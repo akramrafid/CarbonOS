@@ -47,6 +47,7 @@ from inference.carbon_monitoring.tiering import (
     complete_verification_task, list_verification_tasks
 )
 from inference.carbon_monitoring.registry_export import export_vm0047_stocking_index
+from inference.carbon_monitoring.auth import mint_carbon_token
 
 
 class TestDMRVv2TestSuite(unittest.TestCase):
@@ -56,7 +57,13 @@ class TestDMRVv2TestSuite(unittest.TestCase):
         cls.app = FastAPI(title="dMRV v2 Test Harness")
         cls.app.include_router(carbon_router)
         cls.client = TestClient(cls.app)
-        cls.client.headers.update({"Authorization": "Bearer demo-token-operator"})
+        token = mint_carbon_token(
+            sub="dmrv-v2-tester",
+            organization_id="org-dmrv-v2",
+            role="org_owner",
+            is_platform_operator=True,
+        )
+        cls.client.headers.update({"Authorization": f"Bearer {token}"})
 
     def setUp(self):
         self.db: Session = SessionLocal()

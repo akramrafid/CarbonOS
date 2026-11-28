@@ -59,7 +59,20 @@ class ExtractionAuthenticityTest(ESGApiTestCase):
         with mock.patch("esg_rag.extractor.extract_parameters_with_gemini") as llm:
             extract_footprint_from_text("electricity 10 kWh")
             llm.assert_not_called()
-            with mock.patch.dict(os.environ, {"ESG_LLM_EXTRACTION_ENABLED": "true"}):
+            # Flag alone without processing terms ref must remain disabled
+            with mock.patch.dict(
+                os.environ,
+                {"ESG_LLM_EXTRACTION_ENABLED": "true", "ESG_LLM_PROCESSING_TERMS_REF": ""},
+                clear=False,
+            ):
+                extract_footprint_from_text("electricity 10 kWh")
+            llm.assert_not_called()
+            # Explicit opt-in with both flag and declared processing terms ref invokes LLM and falls back safely
+            with mock.patch.dict(
+                os.environ,
+                {"ESG_LLM_EXTRACTION_ENABLED": "true", "ESG_LLM_PROCESSING_TERMS_REF": "terms-v1-test"},
+                clear=False,
+            ):
                 llm.side_effect = RuntimeError("provider down")
                 res = extract_footprint_from_text("electricity 10 kWh")
             llm.assert_called_once()

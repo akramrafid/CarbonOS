@@ -1,8 +1,13 @@
+import datetime
+import os
 import uuid
+from unittest import mock
+from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.utils import timezone
 from rest_framework.test import APIClient
 from rest_framework import status
+from farmers_ai.models import AnalysisJob, CarbonResult
 
 from .models import (
     RegistryProject,
@@ -351,12 +356,19 @@ class RESTApiTests(TestCase):
 
     def setUp(self):
         self.api_client = APIClient()
+        self.user = get_user_model().objects.create_user(
+            username="registry_tester",
+            password="TestPassword123!",
+        )
+        self.api_client.force_authenticate(user=self.user)
         PositiveNegativeRule.objects.all().delete()
         bootstrap_default_rules()
 
         self.project = RegistryProject.objects.create(
             project_name="Coastal Sundarbans Blue Carbon Phase 1",
             external_project_id="BD-AFOLU-001",
+            organization_id=f"user-{self.user.pk}",
+            owner=self.user,
             sector="Forestry",
             sectoral_scope="14",
             mitigation_type="Afforestation",
@@ -366,6 +378,15 @@ class RESTApiTests(TestCase):
             carbon_standard="JCM"
         )
 
+    def test_unauthenticated_endpoints_rejected(self):
+        anon_client = APIClient()
+        for url, method in (
+            ("/api/registry-bridge/btr-summary/?format=csv", "get"),
+            (f"/api/registry-bridge/projects/{self.project.id}/check-eligibility/", "post"),
+        ):
+            resp = getattr(anon_client, method)(url)
+            self.assertIn(resp.status_code, (status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN))
+
     def test_check_eligibility_endpoint(self):
         url = f"/api/registry-bridge/projects/{self.project.id}/check-eligibility/"
         resp = self.api_client.post(url)
@@ -374,13 +395,30 @@ class RESTApiTests(TestCase):
         self.assertEqual(resp.data["current_eligibility"], "positive_list")
 
     def test_submit_monitoring_report_endpoint(self):
+        job = AnalysisJob.objects.create(
+            status="completed",
+            polygon_geojson='{"type":"Polygon","coordinates":[[[89.5,22.25],[89.6,22.25],[89.6,22.35],[89.5,22.35],[89.5,22.25]]]}',
+            analysis_type="carbon_heatmap",
+            start_date=datetime.date(2025, 1, 1),
+            end_date=datetime.date(2025, 12, 31),
+        )
+        carbon_result = CarbonResult.objects.create(
+            job=job,
+            estimated_biomass=160.0,
+            estimated_carbon=75.0,
+            tonnes_co2e=275.0,
+            avg_ndvi=0.76,
+            forest_area_ha=50.0,
+            confidence=0.92,
+        )
         url = f"/api/registry-bridge/projects/{self.project.id}/submit-monitoring-report/"
         payload = {
-            "carbon_result_ids": [str(uuid.uuid4())],
+            "carbon_result_ids": [str(carbon_result.id)],
             "provenance_chain_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
             "force_sandbox_success": True
         }
-        resp = self.api_client.post(url, payload, format="json")
+        with mock.patch.dict(os.environ, {"NATIONAL_REGISTRY_SANDBOX_MODE": "true"}, clear=False):
+            resp = self.api_client.post(url, payload, format="json")
         self.assertEqual(resp.status_code, status.HTTP_201_CREATED)
         self.assertEqual(resp.data["submission_status"], "accepted")
 

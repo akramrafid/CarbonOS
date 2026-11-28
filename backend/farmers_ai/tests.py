@@ -1,3 +1,4 @@
+from django.contrib.auth import get_user_model
 from django.test import TestCase
 from rest_framework.test import APIClient
 from rest_framework import status
@@ -9,7 +10,18 @@ from .models import Diagnosis, WeatherRiskSnapshot
 class FarmersAITests(TestCase):
     def setUp(self):
         self.client = APIClient()
+        self.user = get_user_model().objects.create_user(
+            username="farmer_test",
+            password="TestPassword123!",
+        )
+        self.client.force_authenticate(user=self.user)
+        self.client.credentials(HTTP_AUTHORIZATION="Bearer test-farmer-inference-token")
         Diagnosis.objects.all().delete()
+
+    def test_unauthenticated_diagnose_rejected(self):
+        anon_client = APIClient()
+        resp = anon_client.post('/api/farmers-ai/diagnose/', {})
+        self.assertIn(resp.status_code, (status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN))
 
     def test_diagnose_missing_parameters_returns_400(self):
         resp = self.client.post('/api/farmers-ai/diagnose/', {})

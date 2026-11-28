@@ -17,6 +17,7 @@ from decimal import Decimal as D
 import json
 import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -328,10 +329,20 @@ class TestGasEndToEndRealDetection(unittest.TestCase):
             "created_at": str(snapshot.created_at)
         }
 
-        # Save trace JSON for report evidence
-        trace_file = Path(__file__).resolve().parent.parent / "scratch" / "gas_e2e_trace_output.json"
-        trace_file.parent.mkdir(parents=True, exist_ok=True)
-        trace_file.write_text(json.dumps(trace, indent=2), encoding="utf-8")
+        # Save trace JSON to a temporary path (or explicit ESG_GAS_E2E_TRACE_OUT) without mutating tracked files
+        # trace_file = Path(__file__).resolve().parent.parent / "scratch" / "gas_e2e_trace_output.json"  # [COMMENTED OUT FOR PERSONAL REFERENCE]
+        explicit_out = os.getenv("ESG_GAS_E2E_TRACE_OUT")
+        if explicit_out:
+            trace_file = Path(explicit_out)
+            trace_file.parent.mkdir(parents=True, exist_ok=True)
+            trace_file.write_text(json.dumps(trace, indent=2), encoding="utf-8")
+            parsed = json.loads(trace_file.read_text(encoding="utf-8"))
+        else:
+            with tempfile.TemporaryDirectory() as tmp_dir:
+                trace_file = Path(tmp_dir) / "gas_e2e_trace_output.json"
+                trace_file.write_text(json.dumps(trace, indent=2), encoding="utf-8")
+                parsed = json.loads(trace_file.read_text(encoding="utf-8"))
+        self.assertIn("8_period_calculation", parsed)
         print("\n=== GAS E2E TRACE SUCCESSFUL ===")
         print(json.dumps(trace, indent=2))
 
