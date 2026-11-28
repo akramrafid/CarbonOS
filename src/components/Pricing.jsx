@@ -125,7 +125,7 @@ const Pricing = () => {
           <div className="bg-gradient-to-b from-bg-surface to-bg-canvas border-2 border-border-strong/60 shadow-[0_0_50px_rgba(0,200,83,0.18)] rounded-[2.2rem] p-8 flex flex-col justify-between relative z-10 group">
             <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
               <span className="font-mono text-[10px] text-fg-primary bg-accent-hover px-3.5 py-1 rounded-full font-extrabold uppercase tracking-wider shadow-[0_0_20px_rgba(0,230,118,0.4)] flex items-center gap-1.5 border border-border-strong">
-                <Zap size={12} className="fill-[#050C07] text-fg-primary" />
+                <Zap size={12} className="fill-fg-inverse text-fg-primary" />
                 <span>Primary Sovereign Tier</span>
               </span>
             </div>

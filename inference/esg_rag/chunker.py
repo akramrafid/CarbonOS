@@ -13,6 +13,14 @@ from typing import List, Dict, Any, Optional
 TABLE_ROW_REGEX = re.compile(r"^\s*\|.*\|\s*$")
 HEADING_REGEX = re.compile(r"^(#{1,6})\s+(.+)$")
 BENGALI_REGEX = re.compile(r"[\u0980-\u09FF]")
+FRONTMATTER_REGEX = re.compile(r"\A---\s*\r?\n(.*?)\r?\n---\s*(?:\r?\n|$)", re.DOTALL)
+
+
+def strip_frontmatter(text: str) -> str:
+    """Remove leading YAML front-matter so metadata headers are not embedded into chunks."""
+    if not text:
+        return text
+    return FRONTMATTER_REGEX.sub("", text, count=1)
 
 FUEL_PATTERNS = {
     "natural_gas": [r"\bnatural gas\b", r"\bgas\b", r"\bmmscf\b", r"\bcft\b", r"\bpetrobangla\b"],
@@ -193,7 +201,8 @@ def structure_aware_chunk(
     license_info = meta.get("license", "Open Data / Public Domain / Educational")
     doc_scope = meta.get("scope")
 
-    blocks = parse_structural_blocks(text)
+    clean_text = strip_frontmatter(text)
+    blocks = parse_structural_blocks(clean_text)
     chunks = []
     chunk_idx = 0
     current_section = "Introduction"
@@ -238,11 +247,12 @@ def structure_aware_chunk(
         b_content = b["content"]
 
         if b_type == "heading":
-            current_section = b_section
-            if current_chunk_text and len(current_chunk_text) >= (max_chunk_chars // 2):
+            b_level = b.get("level", 3)
+            if current_chunk_text and (b_level <= 2 or len(current_chunk_text) >= (max_chunk_chars // 2)):
                 save_chunk(current_chunk_text, current_chunk_section)
                 current_chunk_text = ""
-                current_chunk_section = current_section
+            current_section = b_section
+            current_chunk_section = current_section
             continue
 
         # If it's a table, keep it completely intact

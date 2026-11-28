@@ -7,62 +7,62 @@ export function CrystalHubSvg({ hoveredNode }) {
       <defs>
         {/* Standard Silver Metallic Cube Gradients */}
         <linearGradient id="cubeTop" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="100%" stopColor="#cbd5e1" />
+          <stop offset="0%" stopColor="var(--color-viz-white)" />
+          <stop offset="100%" stopColor="var(--color-viz-slate-200)" />
         </linearGradient>
         <linearGradient id="cubeLeft" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#94a3b8" />
-          <stop offset="100%" stopColor="#475569" />
+          <stop offset="0%" stopColor="var(--color-viz-slate-300)" />
+          <stop offset="100%" stopColor="var(--color-viz-slate-600)" />
         </linearGradient>
         <linearGradient id="cubeRight" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#64748b" />
-          <stop offset="100%" stopColor="#1e293b" />
+          <stop offset="0%" stopColor="var(--color-viz-slate-500)" />
+          <stop offset="100%" stopColor="var(--color-viz-slate-800)" />
         </linearGradient>
 
         {/* Glowing Emerald Cube Gradients */}
         <linearGradient id="glowEmeraldTop" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#a7f3d0" />
-          <stop offset="100%" stopColor="#34d399" />
+          <stop offset="0%" stopColor="var(--color-viz-emerald-pale)" />
+          <stop offset="100%" stopColor="var(--color-viz-emerald-soft)" />
         </linearGradient>
         <linearGradient id="glowEmeraldLeft" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#10b981" />
-          <stop offset="100%" stopColor="#047857" />
+          <stop offset="0%" stopColor="var(--color-viz-emerald)" />
+          <stop offset="100%" stopColor="var(--color-viz-emerald-pine)" />
         </linearGradient>
         <linearGradient id="glowEmeraldRight" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#059669" />
-          <stop offset="100%" stopColor="#064e3b" />
+          <stop offset="0%" stopColor="var(--color-viz-emerald-deep)" />
+          <stop offset="100%" stopColor="var(--color-viz-emerald-abyss)" />
         </linearGradient>
 
         {/* Glowing Cyan Cube Gradients */}
         <linearGradient id="glowCyanTop" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#a5f3fc" />
-          <stop offset="100%" stopColor="#22d3ee" />
+          <stop offset="0%" stopColor="var(--color-viz-cyan-pale)" />
+          <stop offset="100%" stopColor="var(--color-viz-cyan-bright)" />
         </linearGradient>
         <linearGradient id="glowCyanLeft" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#06b6d4" />
-          <stop offset="100%" stopColor="#0891b2" />
+          <stop offset="0%" stopColor="var(--color-viz-cyan)" />
+          <stop offset="100%" stopColor="var(--color-viz-cyan-deep)" />
         </linearGradient>
         <linearGradient id="glowCyanRight" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#0891b2" />
-          <stop offset="100%" stopColor="#164e63" />
+          <stop offset="0%" stopColor="var(--color-viz-cyan-deep)" />
+          <stop offset="100%" stopColor="var(--color-viz-cyan-abyss)" />
         </linearGradient>
 
         {/* Hexagon Neon Gradient */}
         <linearGradient id="hexGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#10b981" />
-          <stop offset="100%" stopColor="#06b6d4" />
+          <stop offset="0%" stopColor="var(--color-viz-emerald)" />
+          <stop offset="100%" stopColor="var(--color-viz-cyan)" />
         </linearGradient>
 
         {/* Connection Line Gradients */}
         <linearGradient id="lineGradLeft" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#10b981" stopOpacity="0.2" />
-          <stop offset="60%" stopColor="#10b981" stopOpacity="0.8" />
-          <stop offset="100%" stopColor="#06b6d4" stopOpacity="1" />
+          <stop offset="0%" stopColor="var(--color-viz-emerald)" stopOpacity="0.2" />
+          <stop offset="60%" stopColor="var(--color-viz-emerald)" stopOpacity="0.8" />
+          <stop offset="100%" stopColor="var(--color-viz-cyan)" stopOpacity="1" />
         </linearGradient>
         <linearGradient id="lineGradRight" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#06b6d4" stopOpacity="1" />
-          <stop offset="40%" stopColor="#06b6d4" stopOpacity="0.8" />
-          <stop offset="100%" stopColor="#10b981" stopOpacity="0.2" />
+          <stop offset="0%" stopColor="var(--color-viz-cyan)" stopOpacity="1" />
+          <stop offset="40%" stopColor="var(--color-viz-cyan)" stopOpacity="0.8" />
+          <stop offset="100%" stopColor="var(--color-viz-emerald)" stopOpacity="0.2" />
         </linearGradient>
 
         {/* Glow Filter */}
@@ -150,7 +150,7 @@ export function CrystalHubSvg({ hoveredNode }) {
           />
           <polygon
             points="700,280 786.6,330 786.6,430 700,480 613.4,430 613.4,330"
-            fill="#080F0B"
+            fill="var(--color-bg-canvas)"
             stroke="url(#hexGrad)"
             strokeWidth="1.5"
             opacity="0.9"

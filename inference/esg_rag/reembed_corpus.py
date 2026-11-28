@@ -10,6 +10,7 @@ from typing import List, Dict, Any
 
 from .config import (
     CHROMA_PERSIST_DIR,
+    get_chroma_persist_dir,
     EMBEDDING_MODEL,
     CORPUS_REGULATORY,
     CORPUS_EMISSION_FACTORS,
@@ -17,7 +18,7 @@ from .config import (
     VALID_CORPORA
 )
 from .chunker import structure_aware_chunk
-from .ingest import compute_embedding, get_chroma_client
+from .ingest import compute_embedding, embedding_space, get_chroma_client
 from .hybrid_retriever import reset_bm25_cache
 
 CORPUS_DIR = Path(__file__).resolve().parent / "corpus"
@@ -88,7 +89,8 @@ DOC_CATALOG = [
 
 def reembed_corpus():
     """Ingest and re-embed all documents in the authoritative catalog."""
-    os.makedirs(CHROMA_PERSIST_DIR, exist_ok=True)
+    persist_dir = get_chroma_persist_dir()
+    os.makedirs(persist_dir, exist_ok=True)
     chroma = get_chroma_client()
     corpus_chunks: Dict[str, List[Dict[str, Any]]] = {c: [] for c in VALID_CORPORA}
 
@@ -115,6 +117,7 @@ def reembed_corpus():
 
         for ch in chunks:
             ch_meta = {
+                "embedding_space": embedding_space(),
                 "filename": ch["filename"],
                 "publisher": ch["publisher"],
                 "year": ch["year"],
@@ -146,7 +149,7 @@ def reembed_corpus():
             continue
 
         # 1. Update fallback JSON store
-        fallback_file = os.path.join(CHROMA_PERSIST_DIR, f"fallback_{c_name}.json")
+        fallback_file = os.path.join(persist_dir, f"fallback_{c_name}.json")
         with open(fallback_file, "w", encoding="utf-8") as f:
             json.dump(records, f, indent=2, ensure_ascii=False)
         print(f"[ESG RAG] Wrote {len(records)} records to {fallback_file}")

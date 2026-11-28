@@ -36,17 +36,19 @@ export function AssetHealthAlertsCard({ trendsLoading, hasAlerts, allAlerts }) {
                     }`}
                 >
                   <AlertTriangle
+                    className={`w-5 h-5 mr-3 shrink-0 mt-0.5 ${
                       isCritical ? 'text-red-700 dark:text-red-400' : 'text-amber-700 dark:text-orange-400'
                     }`}
                   />
                   <div className="w-full">
                     <div className="flex justify-between items-center">
                       <div
+                        className={`text-sm font-bold tracking-wide ${
                           isCritical ? 'text-red-700 dark:text-red-400' : 'text-amber-800 dark:text-orange-400'
                         }`}
                       >
-                      {t.region.toUpperCase()}: {t.risk_type === 'offline' ? 'OFFLINE' : 'WARNING'}
-                    </div>
+                        {t.region.toUpperCase()}: {t.risk_type === 'offline' ? 'OFFLINE' : 'WARNING'}
+                      </div>
                       <div className="text-xs font-mono text-fg-primary font-semibold">
                         {t.risk_percentage}% Threat
                       </div>
@@ -75,9 +77,10 @@ export function AssetHealthAlertsCard({ trendsLoading, hasAlerts, allAlerts }) {
               >
                     {t.risk_percentage > 0 ? (
                       <AlertTriangle
-                      t.risk_percentage > 20 ? 'text-red-700 dark:text-red-400' : 'text-amber-700 dark:text-orange-400'
-                    }`}
-                  />
+                        className={`w-5 h-5 mr-3 shrink-0 mt-0.5 ${
+                          t.risk_percentage > 20 ? 'text-red-700 dark:text-red-400' : 'text-amber-700 dark:text-orange-400'
+                        }`}
+                      />
                     ) : (
                     <CheckCircle className="w-5 h-5 text-accent mr-3 shrink-0 mt-0.5" />
                 )}

@@ -144,7 +144,7 @@ export function GisInspectorDrawer(props) {
               </thead>
               <tbody
                 className={`divide-y text-xs ${
-                  isLight ? 'divide-[#E2E8F0] text-fg-primary' : 'divide-white/5 text-registry'
+                  isLight ? 'divide-border-subtle text-fg-primary' : 'divide-white/5 text-registry'
                 }`}
               >
                 {storedLocations.map((loc, idx) => (

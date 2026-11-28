@@ -25,44 +25,44 @@ export function PlatformModulesMobile() {
         <svg className="w-48 h-56 overflow-visible pointer-events-none" viewBox="0 0 220 220">
           <defs>
             <linearGradient id="cubeTop" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#ffffff" />
-              <stop offset="100%" stopColor="#cbd5e1" />
+              <stop offset="0%" stopColor="var(--color-viz-white)" />
+              <stop offset="100%" stopColor="var(--color-viz-slate-200)" />
             </linearGradient>
             <linearGradient id="cubeLeft" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#94a3b8" />
-              <stop offset="100%" stopColor="#475569" />
+              <stop offset="0%" stopColor="var(--color-viz-slate-300)" />
+              <stop offset="100%" stopColor="var(--color-viz-slate-600)" />
             </linearGradient>
             <linearGradient id="cubeRight" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#64748b" />
-              <stop offset="100%" stopColor="#1e293b" />
+              <stop offset="0%" stopColor="var(--color-viz-slate-500)" />
+              <stop offset="100%" stopColor="var(--color-viz-slate-800)" />
             </linearGradient>
             <linearGradient id="glowEmeraldTop" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#a7f3d0" />
-              <stop offset="100%" stopColor="#34d399" />
+              <stop offset="0%" stopColor="var(--color-viz-emerald-pale)" />
+              <stop offset="100%" stopColor="var(--color-viz-emerald-soft)" />
             </linearGradient>
             <linearGradient id="glowEmeraldLeft" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#10b981" />
-              <stop offset="100%" stopColor="#047857" />
+              <stop offset="0%" stopColor="var(--color-viz-emerald)" />
+              <stop offset="100%" stopColor="var(--color-viz-emerald-pine)" />
             </linearGradient>
             <linearGradient id="glowEmeraldRight" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#059669" />
-              <stop offset="100%" stopColor="#064e3b" />
+              <stop offset="0%" stopColor="var(--color-viz-emerald-deep)" />
+              <stop offset="100%" stopColor="var(--color-viz-emerald-abyss)" />
             </linearGradient>
             <linearGradient id="glowCyanTop" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#a5f3fc" />
-              <stop offset="100%" stopColor="#22d3ee" />
+              <stop offset="0%" stopColor="var(--color-viz-cyan-pale)" />
+              <stop offset="100%" stopColor="var(--color-viz-cyan-bright)" />
             </linearGradient>
             <linearGradient id="glowCyanLeft" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#06b6d4" />
-              <stop offset="100%" stopColor="#0891b2" />
+              <stop offset="0%" stopColor="var(--color-viz-cyan)" />
+              <stop offset="100%" stopColor="var(--color-viz-cyan-deep)" />
             </linearGradient>
             <linearGradient id="glowCyanRight" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#0891b2" />
-              <stop offset="100%" stopColor="#164e63" />
+              <stop offset="0%" stopColor="var(--color-viz-cyan-deep)" />
+              <stop offset="100%" stopColor="var(--color-viz-cyan-abyss)" />
             </linearGradient>
             <linearGradient id="hexGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#10b981" />
-              <stop offset="100%" stopColor="#06b6d4" />
+              <stop offset="0%" stopColor="var(--color-viz-emerald)" />
+              <stop offset="100%" stopColor="var(--color-viz-cyan)" />
             </linearGradient>
             <filter id="glowFilter" x="-20%" y="-20%" width="140%" height="140%">
               <feGaussianBlur stdDeviation="3.5" result="blur" />
@@ -83,7 +83,7 @@ export function PlatformModulesMobile() {
             />
             <polygon
               points="110,10 196.6,60 196.6,160 110,210 23.4,160 23.4,60"
-              fill="#080F0B"
+              fill="var(--color-bg-canvas)"
               stroke="url(#hexGrad)"
               strokeWidth="1.5"
               opacity="0.9"

@@ -115,7 +115,7 @@ export function ActivitiesTableTab({
             </thead>
             <tbody
               className={`divide-y ${
-                isLight ? 'divide-slate-100 text-slate-800' : 'divide-[#152B1D]/40 text-slate-200'
+                isLight ? 'divide-slate-100 text-slate-800' : 'divide-border-subtle text-slate-200'
               }`}
             >
               {filteredActivities.length === 0 ? (

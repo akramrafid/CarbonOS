@@ -45,15 +45,16 @@ export const MaterialityPanel = (props) => {
                       return (
                         <div
                           key={key}
+                          className={`absolute w-5 h-5 -ml-2.5 -mt-2.5 rounded-full flex items-center justify-center cursor-pointer transition-transform hover:scale-125 shadow-md ${
                             isMaterial ? 'bg-accent border-2 border-emerald-400 text-fg-inverse' : 'bg-slate-700 keep-white border-2 border-border-subtle text-white'
                           }`}
-                          style={{ left: `${ xPercent } % `, top: `${ yPercent } % ` }}
-                          title={`${ topic.name }(Impact: ${topic.impact}, Financial: ${topic.financial})`}
-                    onClick={() => showToast(`Selected: ${topic.name}. Impact: ${topic.impact}, Financial: ${topic.financial}`, "info")}
+                          style={{ left: `${xPercent}%`, top: `${yPercent}%` }}
+                          title={`${topic.name} (Impact: ${topic.impact}, Financial: ${topic.financial})`}
+                          onClick={() => showToast(`Selected: ${topic.name}. Impact: ${topic.impact}, Financial: ${topic.financial}`, 'info')}
                         >
-                    <span className="text-[7px] font-bold">{topic.name.charAt(0)}</span>
-                  </div>
-                  );
+                          <span className="text-[7px] font-bold">{topic.name.charAt(0)}</span>
+                        </div>
+                      );
                     })}
                 </div>
               </div>
@@ -74,11 +75,15 @@ export const MaterialityPanel = (props) => {
                           <h4 className="font-sans font-bold text-xs text-fg-primary">{topic.name}</h4>
                           <p className="text-[10px] text-fg-secondary mt-0.5 font-sans leading-relaxed">{topic.description}</p>
                         </div>
-                                ? 'bg-accent/20 text-emerald-700 dark:text-emerald-400 border border-border-strong/30'
-                                : 'bg-bg-muted text-fg-secondary'
-                            }`}>
-                            {topic.impact >= 3 && topic.financial >= 3 ? 'Material' : 'Non-Material'}
-                          </span>
+                        <span
+                          className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                            topic.impact >= 3 && topic.financial >= 3
+                              ? 'bg-accent/20 text-emerald-700 dark:text-emerald-400 border border-border-strong/30'
+                              : 'bg-bg-muted text-fg-secondary'
+                          }`}
+                        >
+                          {topic.impact >= 3 && topic.financial >= 3 ? 'Material' : 'Non-Material'}
+                        </span>
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
@@ -99,7 +104,7 @@ export const MaterialityPanel = (props) => {
                                 [key]: { ...prev[key], impact: val }
                               }));
                             }}
-                            className="w-full h-1 bg-bg-surface rounded-lg appearance-none cursor-pointer accent-[#00C853]"
+                            className="w-full h-1 bg-bg-surface rounded-lg appearance-none cursor-pointer accent-accent"
                           />
                         </div>
                         <div className="space-y-1">
@@ -119,7 +124,7 @@ export const MaterialityPanel = (props) => {
                                 [key]: { ...prev[key], financial: val }
                               }));
                             }}
-                            className="w-full h-1 bg-bg-surface rounded-lg appearance-none cursor-pointer accent-[#00C853]"
+                            className="w-full h-1 bg-bg-surface rounded-lg appearance-none cursor-pointer accent-accent"
                           />
                         </div>
                       </div>

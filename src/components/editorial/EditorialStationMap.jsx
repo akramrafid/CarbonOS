@@ -3,6 +3,7 @@ import { MapContainer, TileLayer, Marker, Circle, Tooltip, useMap } from 'react-
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { getPrefersReducedMotion } from '../../lib/motion';
+import { getCssToken } from '../../lib/themeColors';
 
 export const STATION_COORDS = {
   khulna: { lat: 22.58, lng: 89.33, zoom: 11, ndvi: '0.74 NDVI' },
@@ -50,6 +51,8 @@ function StationFlyController({ activeStationId }) {
 export function EditorialStationMap({ stations, activeStation, onSelectStation }) {
   const [layerMode, setLayerMode] = useState('satellite');
   const coords = STATION_COORDS[activeStation?.id] || STATION_COORDS.khulna;
+  const activeStroke = getCssToken('--color-accent-default');
+  const inactiveStroke = getCssToken('--color-viz-slate-300');
 
   return (
     <div className="ed-earthdata-box">
@@ -105,9 +108,9 @@ export function EditorialStationMap({ stations, activeStation, onSelectStation }
                   center={[c.lat, c.lng]}
                   radius={isSelected ? 4200 : 2200}
                   pathOptions={{
-                    color: isSelected ? '#00C853' : '#94A3B8',
+                    color: isSelected ? activeStroke : inactiveStroke,
                     weight: isSelected ? 2 : 1,
-                    fillColor: '#00C853',
+                    fillColor: activeStroke,
                     fillOpacity: isSelected ? 0.18 : 0.06,
                   }}
                 />

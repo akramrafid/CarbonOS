@@ -125,11 +125,11 @@ function TileMicroVisual({ type }) {
     return (
       <div className="w-full h-20 rounded-xl bg-bg-canvas/80 border border-border-subtle p-3 flex items-center justify-between font-mono text-[10px]">
         <div className="px-2 py-1 rounded bg-bg-elevated border border-border-subtle text-fg-secondary">
-          #0491 · 8f3a…c2
+          Seq 0491 · 8f3a…c2
         </div>
         <div className="flex-1 border-t border-dashed border-accent mx-2" />
         <div className="px-2 py-1 rounded bg-accent/15 border border-accent/40 text-accent font-semibold">
-          #0492 · 4d9e…1b
+          Seq 0492 · 4d9e…1b
         </div>
       </div>
     );

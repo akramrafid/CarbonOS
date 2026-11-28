@@ -42,14 +42,14 @@ export function BoundingBoxViewer({ present = [], lowConfidence = [], unmapped =
                         width={w}
                         height={h}
                         fill={isSelected ? 'rgba(52, 211, 153, 0.45)' : 'rgba(52, 211, 153, 0.15)'}
-                        stroke={isSelected ? '#10b981' : 'rgba(52, 211, 153, 0.7)'}
+                        stroke={isSelected ? 'var(--color-viz-emerald)' : 'rgba(52, 211, 153, 0.7)'}
                         strokeWidth={isSelected ? '2.5' : '1.5'}
                         rx="2"
                       />
                       <text
                         x={x0}
                         y={Math.max(y0 - 3, 10)}
-                        fill="#34d399"
+                        fill="var(--color-viz-emerald-soft)"
                         fontSize="9"
                         fontFamily="monospace"
                       >
@@ -70,7 +70,7 @@ export function BoundingBoxViewer({ present = [], lowConfidence = [], unmapped =
                         width={Math.max(x1 - x0, 8)}
                         height={Math.max(y1 - y0, 8)}
                         fill="rgba(251, 191, 36, 0.25)"
-                        stroke="#fbbf24"
+                        stroke="var(--color-viz-amber-soft)"
                         strokeWidth="1.5"
                         strokeDasharray="3 3"
                         rx="2"
@@ -90,7 +90,7 @@ export function BoundingBoxViewer({ present = [], lowConfidence = [], unmapped =
                         width={Math.max(x1 - x0, 8)}
                         height={Math.max(y1 - y0, 8)}
                         fill="rgba(96, 165, 250, 0.2)"
-                        stroke="#60a5fa"
+                        stroke="var(--color-viz-blue-soft)"
                         strokeWidth="1"
                         strokeDasharray="2 2"
                         rx="1"

@@ -23,16 +23,16 @@ export const SemiCircularGauge = ({
       <svg viewBox="0 0 160 92" className="w-36 sm:w-40 h-auto overflow-visible" role="img" aria-label={`${label} gauge: ${score || percentage}`}>
         <defs>
           <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#00E676" />
-            <stop offset="50%" stopColor="#00C853" />
-            <stop offset="100%" stopColor="#10B981" />
+            <stop offset="0%" stopColor="var(--color-viz-emerald-bright)" />
+            <stop offset="50%" stopColor="var(--color-accent-default)" />
+            <stop offset="100%" stopColor="var(--color-viz-emerald)" />
           </linearGradient>
         </defs>
 
         <path
           d="M 16 80 A 64 64 0 0 1 144 80"
           fill="none"
-          stroke={isLight ? '#E8ECE8' : '#152B1D'}
+          stroke={isLight ? 'var(--color-viz-gauge-track-light)' : 'var(--color-viz-gauge-track-dark)'}
           strokeWidth={strokeWidth}
           strokeLinecap="round"
         />

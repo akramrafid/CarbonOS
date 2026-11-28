@@ -26,7 +26,7 @@ export function CameraViewport({
 
       {/* Slow laser scanner sweep overlay */}
       <div
-        className="absolute left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-lime-400 to-transparent shadow-[0_0_12px_#CCFF00] opacity-30 pointer-events-none z-10"
+        className="absolute left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-lime-400 to-transparent shadow-[0_0_12px_var(--color-viz-lime)] opacity-30 pointer-events-none z-10"
         style={{ animation: 'scan-line 4s linear infinite' }}
       />
 
@@ -83,7 +83,7 @@ export function CameraViewport({
             {isProcessing && (
               <div className="absolute inset-0 bg-black/85 backdrop-blur-md z-30 flex flex-col items-center justify-center p-6">
                 <div className="relative w-20 h-20 mb-6">
-                  <div className="absolute inset-0 rounded-full border-4 border-white/10 border-t-[#CCFF00] animate-spin" />
+                  <div className="absolute inset-0 rounded-full border-4 border-white/10 border-t-lime-400 animate-spin" />
                   <div className="absolute inset-3 rounded-full bg-lime-400/10 border border-lime-400/30 flex items-center justify-center text-lime-400" style={{ animation: 'pulse-ring 1.5s infinite' }}>
                     <Sprout className="w-7 h-7" />
                   </div>

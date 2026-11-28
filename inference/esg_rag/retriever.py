@@ -10,6 +10,7 @@ from typing import List, Dict, Any, Optional
 from sqlalchemy.orm import Session
 from .config import (
     CHROMA_PERSIST_DIR,
+    get_chroma_persist_dir,
     TOP_K,
     MIN_CONFIDENCE,
     RAG_CANDIDATE_LIMIT,
@@ -78,6 +79,13 @@ class RetrievedChunk:
             citation["file_sha256"] = meta["file_sha256"]
         return citation
 
+def normalize_similarity(raw_cos: float, space: Optional[str] = None) -> float:
+    """Calibrate asymmetric E5 cosine scores ([0.74, 0.96]) onto [0.0, 1.0] for threshold parity."""
+    if space and "e5" in space.lower():
+        return max(0.0, min(1.0, (float(raw_cos) - 0.74) / 0.22))
+    return float(raw_cos)
+
+
 def cosine_similarity(v1: List[float], v2: List[float]) -> float:
     try:
         a = np.array(v1, dtype=np.float32)
@@ -136,16 +144,17 @@ def _retrieve_sql(query, corpus, tenant_id, top_k, min_confidence, db, document_
     lexical.sort(key=lambda item: (-item[1], rows[item[0]][0].id))
 
     stored = {}
+    persist_dir = get_chroma_persist_dir()
     for c in corpora:
         try:
-            with open(os.path.join(CHROMA_PERSIST_DIR, f'fallback_{c}.json'), encoding='utf-8') as f:
+            with open(os.path.join(persist_dir, f'fallback_{c}.json'), encoding='utf-8') as f:
                 stored.update({r['id']: r for r in json.load(f) if isinstance(r, dict) and 'id' in r})
         except (OSError, ValueError, TypeError):
             pass  # SQL BM25 remains usable when the optional vector index is unavailable.
     dense = []
     if rows and stored and query_terms:
         try:
-            vector, space = compute_embedding(query), embedding_space()
+            vector, space = compute_embedding(query, is_query=True), embedding_space()
         except (ValueError, RuntimeError):
             vector, space = [], None
         for i, (chunk, doc) in enumerate(rows):
@@ -154,7 +163,7 @@ def _retrieve_sql(query, corpus, tenant_id, top_k, min_confidence, db, document_
             if (cached.get('document') != chunk.content or meta.get('tenant_id') != doc.tenant_id
                     or meta.get('embedding_space') != space):
                 continue
-            similarity = cosine_similarity(vector, cached.get('vector', []))
+            similarity = normalize_similarity(cosine_similarity(vector, cached.get('vector', [])), space)
             # Hash collisions are never accepted as semantic evidence.
             if similarity >= min_confidence and (space != 'feature-hash-384-v1' or any(q in terms[i] for q in query_terms)):
                 dense.append((i, similarity))
@@ -189,7 +198,7 @@ def retrieve_from_fallback(
     top_k: int
 ) -> List[RetrievedChunk]:
     """Retrieves from disk JSON store with cosine similarity."""
-    fallback_store_file = os.path.join(CHROMA_PERSIST_DIR, f"fallback_{corpus}.json")
+    fallback_store_file = os.path.join(get_chroma_persist_dir(), f"fallback_{corpus}.json")
     if not os.path.exists(fallback_store_file):
         return []
 
@@ -261,7 +270,7 @@ def legacy_retrieve(
     3. Enforces strict tenant isolation on tenant_docs.
     4. Computes confidence score and filters against threshold.
     """
-    query_vec = compute_embedding(query)
+    query_vec = compute_embedding(query, is_query=True)
     target_corpora = [corpus] if corpus in VALID_CORPORA else list(VALID_CORPORA)
 
     all_retrieved: List[RetrievedChunk] = []

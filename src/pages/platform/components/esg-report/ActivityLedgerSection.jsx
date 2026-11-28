@@ -25,7 +25,7 @@ export function ActivityLedgerSection({ activities, fmt }) {
                 <th className="text-right">tCO₂e</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#152B1D]/40">
+            <tbody className="divide-y divide-border-subtle">
               {activities.map((a) => (
                 <tr key={a.id} className="hover:bg-white/[0.02]">
                   <td className="py-2.5 font-mono text-[11px] text-gray-400">{a.id}</td>

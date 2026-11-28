@@ -13,6 +13,7 @@ import json
 from typing import List, Dict, Any, Optional
 from .config import (
     CHROMA_PERSIST_DIR,
+    get_chroma_persist_dir,
     TOP_K,
     MIN_CONFIDENCE,
     CORPUS_REGULATORY,
@@ -20,8 +21,8 @@ from .config import (
     CORPUS_TENANT_DOCS,
     VALID_CORPORA
 )
-from .ingest import compute_embedding, get_chroma_client
-from .retriever import RetrievedChunk, cosine_similarity
+from .ingest import compute_embedding, embedding_space, get_chroma_client
+from .retriever import RetrievedChunk, cosine_similarity, normalize_similarity
 from .bm25 import BM25Index
 
 RRF_K = 60
@@ -45,17 +46,19 @@ def is_agent_authored_excluded(tenant_is_demo: bool = False) -> bool:
         return True
     return False
 
-_bm25_indexes: Dict[str, BM25Index] = {}
+_bm25_indexes: Dict[tuple, BM25Index] = {}
 
 
 def get_or_build_bm25_index(corpus: str) -> BM25Index:
-    """Builds or returns cached in-memory BM25 index for a given corpus."""
+    """Builds or returns cached in-memory BM25 index for a given corpus and persist dir."""
     global _bm25_indexes
-    if corpus in _bm25_indexes and _bm25_indexes[corpus].corpus_size > 0:
-        return _bm25_indexes[corpus]
+    persist_dir = get_chroma_persist_dir()
+    cache_key = (persist_dir, corpus)
+    if cache_key in _bm25_indexes and _bm25_indexes[cache_key].corpus_size > 0:
+        return _bm25_indexes[cache_key]
 
     idx = BM25Index()
-    fallback_file = os.path.join(CHROMA_PERSIST_DIR, f"fallback_{corpus}.json")
+    fallback_file = os.path.join(persist_dir, f"fallback_{corpus}.json")
     if not os.path.isfile(fallback_file):
         default_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "chroma_data")
         candidate = os.path.join(default_dir, f"fallback_{corpus}.json")
@@ -77,7 +80,7 @@ def get_or_build_bm25_index(corpus: str) -> BM25Index:
             pass
 
     idx.index(docs)
-    _bm25_indexes[corpus] = idx
+    _bm25_indexes[cache_key] = idx
     return idx
 
 
@@ -103,7 +106,9 @@ def hybrid_retrieve(
     - Metadata filtering
     - Honest threshold check
     """
-    query_vec = compute_embedding(query)
+    query_vec = compute_embedding(query, is_query=True)
+    active_space = embedding_space()
+    persist_dir = get_chroma_persist_dir()
     target_corpora = [corpus] if corpus in VALID_CORPORA else list(VALID_CORPORA)
     all_scored_candidates: Dict[str, Dict[str, Any]] = {}
 
@@ -141,7 +146,8 @@ def hybrid_retrieve(
                     for i in range(len(docs)):
                         if c == CORPUS_TENANT_DOCS and metas[i].get("tenant_id") != tenant_id:
                             continue
-                        score = 1.0 - distances[i] if distances[i] is not None else 0.5
+                        raw_score = 1.0 - distances[i] if distances[i] is not None else 0.5
+                        score = normalize_similarity(raw_score, active_space)
                         dense_results.append(RetrievedChunk(
                             content=docs[i],
                             score=score,
@@ -152,7 +158,7 @@ def hybrid_retrieve(
 
         if not dense_results:
             # Fallback dense search
-            fallback_file = os.path.join(CHROMA_PERSIST_DIR, f"fallback_{c}.json")
+            fallback_file = os.path.join(persist_dir, f"fallback_{c}.json")
             if not os.path.isfile(fallback_file):
                 default_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "chroma_data")
                 candidate = os.path.join(default_dir, f"fallback_{c}.json")
@@ -164,6 +170,9 @@ def hybrid_retrieve(
                         records = json.load(f)
                     for r in records:
                         meta = r.get("metadata", {})
+                        rec_space = meta.get("embedding_space")
+                        if rec_space and rec_space != active_space:
+                            continue
                         if c == CORPUS_TENANT_DOCS and meta.get("tenant_id") != tenant_id:
                             continue
                         if filters:
@@ -174,7 +183,7 @@ def hybrid_retrieve(
                                     break
                             if not match:
                                 continue
-                        sim = cosine_similarity(query_vec, r.get("vector", []))
+                        sim = normalize_similarity(cosine_similarity(query_vec, r.get("vector", [])), active_space)
                         dense_results.append(RetrievedChunk(
                             content=r.get("document", ""),
                             score=sim,

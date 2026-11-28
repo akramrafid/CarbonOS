@@ -37,7 +37,7 @@ export function RegistryHeader({
                 <div className="flex items-center space-x-2 px-3 py-1.5 rounded-xl bg-bg-surface border border-border-subtle">
                   <div
                     className={`w-2.5 h-2.5 rounded-full ${isLiveConnected
-                        ? 'bg-accent animate-pulse shadow-[0_0_8px_#00C853]'
+                        ? 'bg-accent animate-pulse shadow-[0_0_8px_var(--color-accent-default)]'
                     : 'bg-emerald-500'
                 }`}
               ></div>

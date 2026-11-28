@@ -18,7 +18,7 @@ export const CarbonDistributionDonut = ({ categories = [], totalKg = 0, totalTon
             cy="90"
             r={radius}
             fill="transparent"
-            stroke={isLight ? "#E2E8F0" : "#0D2214"}
+            stroke={isLight ? 'var(--color-viz-track-light)' : 'var(--color-viz-grid-dark)'}
             strokeWidth={strokeWidth}
           />
           {activeSlices.map((slice) => {

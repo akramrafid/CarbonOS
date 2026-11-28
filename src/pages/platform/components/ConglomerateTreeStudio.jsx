@@ -25,7 +25,7 @@ const CONGLOMERATE_ENTITIES = [
     revenue_crore_bdt: 42.5,
     emissions: { scope1: 54.95, scope2: 85.80, scope3: 1526.84, total: 1667.59 },
     intensity_tco2e_per_crore: 39.24,
-    color: "#10b981"
+    color: "var(--color-viz-emerald)"
   },
   {
     id: "ENT-02",
@@ -37,7 +37,7 @@ const CONGLOMERATE_ENTITIES = [
     revenue_crore_bdt: 68.0,
     emissions: { scope1: 84.10, scope2: 142.50, scope3: 890.40, total: 1117.00 },
     intensity_tco2e_per_crore: 16.42,
-    color: "#06b6d4"
+    color: "var(--color-viz-cyan)"
   },
   {
     id: "ENT-03",
@@ -49,7 +49,7 @@ const CONGLOMERATE_ENTITIES = [
     revenue_crore_bdt: 21.0,
     emissions: { scope1: 112.40, scope2: 14.20, scope3: 340.50, total: 467.10 },
     intensity_tco2e_per_crore: 22.24,
-    color: "#f59e0b"
+    color: "var(--color-viz-amber)"
   },
   {
     id: "ENT-04",
@@ -61,7 +61,7 @@ const CONGLOMERATE_ENTITIES = [
     revenue_crore_bdt: 0.0,
     emissions: { scope1: 8.50, scope2: 24.60, scope3: 95.20, total: 128.30 },
     intensity_tco2e_per_crore: 0.0,
-    color: "#a855f7"
+    color: "var(--color-viz-purple)"
   }
 ];
 

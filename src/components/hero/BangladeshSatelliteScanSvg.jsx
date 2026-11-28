@@ -211,7 +211,7 @@ export function BangladeshSatelliteScanSvg() {
                   cx={node.cx}
                   cy={node.cy}
                   r={isSelected ? '5.5' : '4'}
-                  fill={isSelected ? '#00C853' : '#F0F4F1'}
+                  fill={isSelected ? 'var(--color-accent-default)' : 'var(--color-fg-primary)'}
                 />
               </g>
             );

@@ -12,7 +12,7 @@ const StepCard = ({ step, index, inView }) => {
       {/* Connector Line Point */}
       <div className="hidden md:block absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20">
         <div className={`w-8 h-8 rounded-full border-4 border-border-subtle flex items-center justify-center transition-all duration-700 delay-300 ${
-          inView ? 'bg-emerald shadow-[0_0_20px_#16A34A]' : 'bg-bg-surface'
+          inView ? 'bg-emerald shadow-[0_0_20px_var(--color-viz-emerald-bright)]' : 'bg-bg-surface'
         }`}>
           <div className="w-2 h-2 bg-white rounded-full"></div>
         </div>
@@ -186,7 +186,7 @@ const HowItWorks = () => {
       
       {/* Background Noise & Grid */}
       <div className="fixed inset-0 pointer-events-none z-0 opacity-[0.02]" style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 200 200\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'noiseFilter\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.65\' numOctaves=\'3\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23noiseFilter)\'/%3E%3C/svg%3E")' }}></div>
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#00C85305_1px,transparent_1px),linear-gradient(to_bottom,#00C85305_1px,transparent_1px)] bg-[size:4rem_4rem] z-0 pointer-events-none"></div>
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(0,200,83,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(0,200,83,0.03)_1px,transparent_1px)] bg-[size:4rem_4rem] z-0 pointer-events-none"></div>
 
       {/* Hero Section */}
       <header className="relative pt-16 pb-12 px-6 lg:px-12 z-10 border-b border-white/5">
@@ -209,7 +209,7 @@ const HowItWorks = () => {
           {/* Vertical Connecting Line (Desktop) */}
           <div className="hidden md:block absolute left-1/2 top-0 bottom-0 w-[2px] bg-gradient-to-b from-transparent via-border-subtle to-transparent -translate-x-1/2">
             {/* Animated glowing progress line */}
-            <div className="w-full bg-emerald h-1/3 rounded-full animate-[slide_4s_ease-in-out_infinite] shadow-[0_0_15px_#16A34A]"></div>
+            <div className="w-full bg-emerald h-1/3 rounded-full animate-[slide_4s_ease-in-out_infinite] shadow-[0_0_15px_var(--color-viz-emerald-bright)]"></div>
           </div>
 
           <div className="relative z-10 space-y-8 md:space-y-0">

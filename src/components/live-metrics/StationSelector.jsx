@@ -32,7 +32,7 @@ export const StationSelector = ({ activeStation, onStationChange, lastUpdated })
                   {station.location.split('(')[0]}
                 </div>
               </div>
-              <div className={`w-2 h-2 rounded-full ${isActive ? 'bg-emerald-400 shadow-[0_0_8px_#10B981]' : 'bg-white/20'}`} />
+              <div className={`w-2 h-2 rounded-full ${isActive ? 'bg-emerald-400 shadow-[0_0_8px_var(--color-viz-emerald)]' : 'bg-white/20'}`} />
             </button>
           );
         })}

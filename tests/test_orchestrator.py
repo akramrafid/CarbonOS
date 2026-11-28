@@ -618,6 +618,31 @@ class TestOrchestratorEngineIntegration(unittest.TestCase):
             self.assertTrue(text.startswith("---"), brief.name)
             self.assertIn(f"name: {brief.stem}", text)
 
+    def test_frontend_contract_ignores_venv_and_qa_artifacts(self):
+        from orchestrator.frontend import FrontendContractChecker
+        (self.test_dir / "backend" / "venv" / "Lib" / "site-packages" / "django").mkdir(parents=True, exist_ok=True)
+        (self.test_dir / "backend" / "venv" / "Lib" / "site-packages" / "django" / "err.html").write_text(
+            "<div style='color:#ff0000'>venv</div>", encoding="utf-8"
+        )
+        (self.test_dir / "qa").mkdir(parents=True, exist_ok=True)
+        (self.test_dir / "qa" / "contact-sheet.html").write_text(
+            "<body style='background:#080F0B'></body>", encoding="utf-8"
+        )
+        (self.test_dir / "src").mkdir(parents=True, exist_ok=True)
+        (self.test_dir / "src" / "Sample.jsx").write_text(
+            "export const S = () => <div className='text-fg-primary' />;", encoding="utf-8"
+        )
+        checker = FrontendContractChecker(self.test_dir)
+        findings = checker._source_findings()
+        self.assertEqual(findings, [])
+
+        (self.test_dir / "src" / "Bad.jsx").write_text(
+            "export const B = () => <div style={{ color: '#00C853' }} />;", encoding="utf-8"
+        )
+        findings = checker._source_findings()
+        self.assertEqual(len(findings), 1)
+        self.assertIn("src/Bad.jsx", findings[0])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -8,6 +8,7 @@ from typing import List, Dict, Any, Optional, NamedTuple
 from sqlalchemy.orm import Session
 from .config import (
     CHROMA_PERSIST_DIR,
+    get_chroma_persist_dir,
     CHUNK_SIZE,
     CHUNK_OVERLAP,
     EMBEDDING_MODEL,
@@ -20,18 +21,22 @@ from .models import ESGDocument, ESGChunk
 
 # Vector store client singleton
 _chroma_client = None
+_chroma_client_dir = None
 _embedding_model = None
 
 def get_chroma_client():
-    global _chroma_client
-    if _chroma_client is None:
+    global _chroma_client, _chroma_client_dir
+    persist_dir = get_chroma_persist_dir()
+    if _chroma_client is None or _chroma_client_dir != persist_dir:
         try:
             import chromadb
-            os.makedirs(CHROMA_PERSIST_DIR, exist_ok=True)
-            _chroma_client = chromadb.PersistentClient(path=CHROMA_PERSIST_DIR)
+            os.makedirs(persist_dir, exist_ok=True)
+            _chroma_client = chromadb.PersistentClient(path=persist_dir)
+            _chroma_client_dir = persist_dir
         except Exception as e:
             print(f"[ESG RAG] ChromaDB init error ({e}), using in-memory/file fallback")
             _chroma_client = False
+            _chroma_client_dir = persist_dir
     return _chroma_client if _chroma_client is not False else None
 
 def get_embedding_model(model_name: Optional[str] = None):
@@ -42,10 +47,21 @@ def get_embedding_model(model_name: Optional[str] = None):
     if _embedding_model is None or getattr(_embedding_model, "_model_name", None) != target:
         try:
             from sentence_transformers import SentenceTransformer
+            old_hf_offline = os.environ.get("HF_HUB_OFFLINE")
             try:
+                os.environ["HF_HUB_OFFLINE"] = "1"
                 m = SentenceTransformer(target, local_files_only=True)
             except Exception:
+                if old_hf_offline is None:
+                    os.environ.pop("HF_HUB_OFFLINE", None)
+                else:
+                    os.environ["HF_HUB_OFFLINE"] = old_hf_offline
                 m = SentenceTransformer(target)
+            else:
+                if old_hf_offline is None:
+                    os.environ.pop("HF_HUB_OFFLINE", None)
+                else:
+                    os.environ["HF_HUB_OFFLINE"] = old_hf_offline
             m._model_name = target
             _embedding_model = m
         except Exception as e:
@@ -77,12 +93,16 @@ def embedding_space() -> str:
     return EMBEDDING_MODEL if get_embedding_model() is not None else "feature-hash-384-v1"
 
 
-def compute_embedding(text: str, model_name: Optional[str] = None) -> List[float]:
+def compute_embedding(text: str, model_name: Optional[str] = None, is_query: bool = False) -> List[float]:
     """Generates 384-dimensional dense embedding vector."""
-    model = get_embedding_model(model_name)
+    target = model_name or EMBEDDING_MODEL
+    model = get_embedding_model(target)
     if model is not None:
         try:
-            emb = model.encode(text, convert_to_numpy=True)
+            payload = text
+            if "e5" in target.lower() and not text.lstrip().startswith(("query:", "passage:")):
+                payload = f"{'query' if is_query else 'passage'}: {text}"
+            emb = model.encode(payload, normalize_embeddings=True, convert_to_numpy=True)
             return emb.tolist()
         except Exception as e:
             print(f"[ESG RAG] Error encoding with model: {e}")
@@ -226,7 +246,7 @@ def safe_filename(filename: Optional[str]) -> str:
 
 def _storage_path(tenant_id: str, checksum: str, ext: str) -> str:
     """Server-generated path: uploads/<tenant>/<sha256><ext>, contained in the upload root."""
-    root = os.path.realpath(os.path.join(CHROMA_PERSIST_DIR, "uploads"))
+    root = os.path.realpath(os.path.join(get_chroma_persist_dir(), "uploads"))
     tenant_dir = re.sub(r"[^A-Za-z0-9_-]", "_", tenant_id)
     path = os.path.realpath(os.path.join(root, tenant_dir, checksum + ext))
     if not path.startswith(root + os.sep):
@@ -301,7 +321,7 @@ def ingest_document(
             print(f"[ESG RAG] Chroma collection fetch error: {ce}")
 
     # Fallback file storage for vectors
-    fallback_store_file = os.path.join(CHROMA_PERSIST_DIR, f"fallback_{corpus}.json")
+    fallback_store_file = os.path.join(get_chroma_persist_dir(), f"fallback_{corpus}.json")
 
     ids = []
     embeddings = []

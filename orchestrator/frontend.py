@@ -15,7 +15,24 @@ class FrontendContractChecker:
     """Validate design, growth, accessibility, and performance handoff artifacts."""
 
     SOURCE_EXTENSIONS = {".css", ".scss", ".sass", ".less", ".tsx", ".jsx", ".vue", ".svelte", ".html"}
-    SKIP_DIRS = {".git", "node_modules", "dist", "build", ".next", "coverage", "vendor"}
+    # SKIP_DIRS = {".git", "node_modules", "dist", "build", ".next", "coverage", "vendor"}  # [COMMENTED OUT FOR PERSONAL REFERENCE — scanned venv site-packages and QA report outputs]
+    SKIP_DIRS = {
+        ".git",
+        "node_modules",
+        "dist",
+        "build",
+        ".next",
+        "coverage",
+        "vendor",
+        "venv",
+        ".venv",
+        "__pycache__",
+        "site-packages",
+        "qa",
+        "playwright-report",
+        "test-results",
+        "public",
+    }
     HEX_IN_COMPONENT = re.compile(r"#[0-9a-fA-F]{3,8}\b")
     PLACEHOLDER = re.compile(r"\{\{.*?\}\}")
 

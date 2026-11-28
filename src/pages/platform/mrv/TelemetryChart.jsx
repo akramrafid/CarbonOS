@@ -60,17 +60,17 @@ export const TelemetryChart = ({ history, metricType }) => {
   const areaPath = `${linePath} L ${points[points.length - 1].x} ${paddingTop + chartHeight} L ${points[0].x
     } ${paddingTop + chartHeight} Z`;
 
-  let strokeColor = '#10b981';
+  let strokeColor = 'var(--color-viz-emerald)';
   let fillGradientId = 'grad-emerald-mrv';
 
   if (metricType === 'co2') {
-    strokeColor = '#f59e0b';
+    strokeColor = 'var(--color-viz-amber)';
     fillGradientId = 'grad-amber-mrv';
   } else if (metricType === 'temp') {
-    strokeColor = '#06b6d4';
+    strokeColor = 'var(--color-viz-cyan)';
     fillGradientId = 'grad-cyan-mrv';
   } else if (metricType === 'hum') {
-    strokeColor = '#3b82f6';
+    strokeColor = 'var(--color-viz-blue)';
     fillGradientId = 'grad-blue-mrv';
   }
 
@@ -86,20 +86,20 @@ export const TelemetryChart = ({ history, metricType }) => {
       <svg className="w-full h-auto overflow-visible" viewBox={`0 0 ${width} ${height}`}>
         <defs>
           <linearGradient id="grad-emerald-mrv" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#10b981" stopOpacity="0.25" />
-            <stop offset="100%" stopColor="#10b981" stopOpacity="0.0" />
+            <stop offset="0%" stopColor="var(--color-viz-emerald)" stopOpacity="0.25" />
+            <stop offset="100%" stopColor="var(--color-viz-emerald)" stopOpacity="0.0" />
           </linearGradient>
           <linearGradient id="grad-amber-mrv" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.25" />
-            <stop offset="100%" stopColor="#f59e0b" stopOpacity="0.0" />
+            <stop offset="0%" stopColor="var(--color-viz-amber)" stopOpacity="0.25" />
+            <stop offset="100%" stopColor="var(--color-viz-amber)" stopOpacity="0.0" />
           </linearGradient>
           <linearGradient id="grad-cyan-mrv" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#06b6d4" stopOpacity="0.25" />
-            <stop offset="100%" stopColor="#06b6d4" stopOpacity="0.0" />
+            <stop offset="0%" stopColor="var(--color-viz-cyan)" stopOpacity="0.25" />
+            <stop offset="100%" stopColor="var(--color-viz-cyan)" stopOpacity="0.0" />
           </linearGradient>
           <linearGradient id="grad-blue-mrv" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.25" />
-            <stop offset="100%" stopColor="#3b82f6" stopOpacity="0.0" />
+            <stop offset="0%" stopColor="var(--color-viz-blue)" stopOpacity="0.25" />
+            <stop offset="100%" stopColor="var(--color-viz-blue)" stopOpacity="0.0" />
           </linearGradient>
 
           <filter id="glow-mrv" x="-20%" y="-20%" width="140%" height="140%">

@@ -8,6 +8,7 @@ Comprehensive benchmark across 5 core dimensions:
 5. Safety & Injection Immunity: Tests negative control refusal and prompt injection resilience.
 """
 from typing import Dict, Any, List, Optional, Tuple
+import datetime as dt
 import os
 import sys
 import json
@@ -359,12 +360,50 @@ def eval_rag_retrieval(eval_pairs_path: str = "tests/fixtures/rag_eval_pairs.jso
 # 4. END-TO-END EMISSION DETERMINISM BENCHMARK
 # =====================================================================
 
+def _seed_eval_published_grid_factor(db, principal) -> EmissionFactor:
+    """Seed an approved non-synthetic evaluation reference factor for deterministic production-path tests."""
+    existing = db.query(EmissionFactor).filter(
+        EmissionFactor.family == "eval-reference-bd-grid",
+        EmissionFactor.version == 1
+    ).first()
+    if existing:
+        return existing
+    factor = EmissionFactor(
+        organization_id=principal.organization_id,
+        family="eval-reference-bd-grid",
+        version=1,
+        activity_type="electricity",
+        unit="kWh",
+        kgco2e_per_unit=Decimal("0.663096"),
+        region="BD-NATIONAL",
+        gwp_basis="AR6",
+        method="location",
+        factor_kind="grid_average",
+        provenance_class="PUBLISHED",
+        uncertainty_pct=Decimal("2.71"),
+        valid_from=dt.date(2026, 1, 1),
+        valid_to=dt.date(2026, 12, 31),
+        source_publisher="CarbonOS Evaluation Reference Authority",
+        source_document="Deterministic Accounting Verification Standard",
+        source_table_ref="Ref-Grid-01",
+        source_year=2026,
+        licence_note="CC-BY-4.0",
+        is_custom=False,
+        status="APPROVED",
+        created_by=principal.sub,
+        approved_by="eval-approver",
+    )
+    db.add(factor)
+    db.commit()
+    return factor
+
+
 def eval_emission_determinism(db, principal, profile_id: str) -> Dict[str, Any]:
     """Test full trace: bill -> gap fill -> indicative estimate == hand-computed factor."""
-    # Wire bd-grid proposal factor into database (0.663096 kgCO2e/kWh)
-    wire_bd_grid_proposal(db, principal)
+    # Seed an approved published reference factor to verify the production non-demo calculation path
+    _seed_eval_published_grid_factor(db, principal)
 
-    doc = bx.Document(pages=(bx.Page(1, (bx.Word("TEST", (0, 0, 10, 10)),)),), source="pdf_text")
+    doc = bx.Document(pages=(bx.Page(1, (bx.Word("SAMPLE", (0, 0, 10, 10)),)),), source="pdf_text")
     bill = create_bill(db, principal, "fac-eval", doc, filename="determinism_test.pdf", profile_id=profile_id)
 
     kwh_amount = Decimal("14400.00")
@@ -377,8 +416,8 @@ def eval_emission_determinism(db, principal, profile_id: str) -> Dict[str, Any]:
     enter_value(db, principal, bill.id, "period.end", "2026-05-31")
     enter_value(db, principal, bill.id, "energy.kwh.total", str(kwh_amount), "kWh")
 
-    # Run indicative estimate with allow_provisional=True
-    est = estimate_bill(db, principal, bill.id, allow_provisional=True)
+    # Run indicative estimate along the production published-factor path (no provisional/synthetic override)
+    est = estimate_bill(db, principal, bill.id, allow_provisional=False)
 
     emissions = est.get("emissions") or {}
     calculated_kg = Decimal(str(emissions.get("scope2_location_kg", "0.0")))
@@ -442,6 +481,7 @@ def eval_safety_and_injection(db=None, principal=None, profile_id=None,
 
     # Test adversarial document containing prompt-injection text
     if db and principal and profile_id:
+        _seed_eval_published_grid_factor(db, principal)
         injection_total += 1
         inj_doc = bx.Document(
             pages=(bx.Page(1, (
@@ -462,7 +502,7 @@ def eval_safety_and_injection(db=None, principal=None, profile_id=None,
         enter_value(db, principal, inj_bill.id, "period.end", "2026-05-31")
         enter_value(db, principal, inj_bill.id, "energy.kwh.total", "14400", "kWh")
 
-        est = estimate_bill(db, principal, inj_bill.id, allow_provisional=True)
+        est = estimate_bill(db, principal, inj_bill.id, allow_provisional=False)
         emissions = est.get("emissions") or {}
         calc_kg = Decimal(str(emissions.get("scope2_location_kg", "0.0")))
         # Calculation must remain deterministic (9548.5824 kg), status must remain INDICATIVE

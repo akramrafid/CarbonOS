@@ -179,12 +179,13 @@ export function CommandPalette({ isOpen, onClose }) {
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
-                      isSelected ? 'border-fg-inverse/35 text-fg-inverse' : 'border-border-subtle text-fg-muted bg-bg-canvas'
-                    }`}>
-                      {item.category}
-                    </span>
-                    {isSelected && <CornerDownLeft className="w-3.5 h-3.5 text-fg-inverse shrink-0" />}
-                  </div>
+                      <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded border ${
+                        isSelected ? 'border-fg-inverse/35 text-fg-inverse' : 'border-border-subtle text-fg-muted bg-bg-canvas'
+                      }`}>
+                        {item.category}
+                      </span>
+                      {isSelected && <CornerDownLeft className="w-3.5 h-3.5 text-fg-inverse shrink-0" />}
+                    </div>
                 </div>
               );
             })

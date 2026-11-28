@@ -4,6 +4,7 @@ import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Layers, Mountain, SplitSquareHorizontal, Compass, Maximize2, Crosshair } from 'lucide-react';
 import { pointInRing } from '../lib/carbonFallbackEstimator';
+import { getCssToken, getVizPalette } from '../lib/themeColors';
 
 // Ensure MapLibre v6 resolves its standalone module worker cleanly in Vite dev and production builds
 setWorkerUrl(maplibreWorkerUrl);
@@ -16,6 +17,9 @@ const buildCanopyGridGeoJSON = (drawPoints, activeLayer, selectedJob, baselineDa
   const gridCells = selectedJob?.grid_cells;
   if (!Array.isArray(gridCells) || gridCells.length === 0) return EMPTY_FC;
 
+  const p = getVizPalette();
+  const skyDeep = getCssToken('--color-viz-sky-deep');
+  const emeraldMid = getCssToken('--color-viz-emerald-mid');
   const features = [];
   for (let i = 0; i < gridCells.length; i++) {
     const cell = gridCells[i];
@@ -32,33 +36,33 @@ const buildCanopyGridGeoJSON = (drawPoints, activeLayer, selectedJob, baselineDa
     const cellCarbonTotal = Number(cell.carbon_total ?? cellCarbon);
     const cellHeight = Number(cell.height ?? 0);
 
-    let fillColor = '#00C853';
+    let fillColor = p.accent;
     if (activeLayer === 'carbon_heatmap') {
       if (cell.stratum === 'OPEN_WATER') {
-        fillColor = '#0284C7';
+        fillColor = skyDeep;
       } else {
         const t = Math.min(1, Math.max(0, cellCarbonTotal / 250));
-        fillColor = t > 0.72 ? '#7C3AED' : t > 0.48 ? '#EC4899' : t > 0.22 ? '#F59E0B' : '#94A3B8';
+        fillColor = t > 0.72 ? p.violet : t > 0.48 ? p.pink : t > 0.22 ? p.amber : p.slate300;
       }
     } else if (activeLayer === 'ndwi') {
-      fillColor = cellNdwi > 0.1 ? '#0284C7' : cellNdwi > -0.15 ? '#38BDF8' : '#7DD3FC';
+      fillColor = cellNdwi > 0.1 ? skyDeep : cellNdwi > -0.15 ? p.sky : p.skyPale;
     } else if (activeLayer === 'evi') {
-      fillColor = cellEvi > 0.55 ? '#059669' : cellEvi > 0.3 ? '#10B981' : '#94A3B8';
+      fillColor = cellEvi > 0.55 ? p.emeraldDark : cellEvi > 0.3 ? p.emerald : p.slate300;
     } else if (activeLayer === 'forest_cover') {
-      fillColor = cellNdvi > 0.45 && cellBiomass > 60 ? '#15803D' : cellNdvi > 0.2 ? '#65A30D' : '#94A3B8';
+      fillColor = cellNdvi > 0.45 && cellBiomass > 60 ? p.emeraldForest : cellNdvi > 0.2 ? p.lime : p.slate300;
     } else {
       fillColor =
         cellNdvi < 0.12 && cellNdwi > 0.05
-          ? '#0284C7'
+          ? skyDeep
           : cellNdvi > 0.72
-          ? '#00C853'
+          ? p.accent
           : cellNdvi > 0.52
-          ? '#22C55E'
+          ? emeraldMid
           : cellNdvi > 0.30
-          ? '#84CC16'
+          ? p.lime
           : cellNdvi > 0.15
-          ? '#F59E0B'
-          : '#94A3B8';
+          ? p.amber
+          : p.slate300;
     }
 
     const halfLat = Math.max(0.0001, Number(cell.step_lat ?? 0.0005) * 0.46);
@@ -254,6 +258,7 @@ export const DmrvMapStudio = ({
     }
 
     map.on('load', () => {
+      const p = getVizPalette();
       // GeoJSON sources
       map.addSource('aoi-polygon', { type: 'geojson', data: EMPTY_FC });
       map.addSource('aoi-draw-path', { type: 'geojson', data: EMPTY_FC });
@@ -275,13 +280,13 @@ export const DmrvMapStudio = ({
         id: 'leakage-belt-fill',
         type: 'fill',
         source: 'leakage-belt',
-        paint: { 'fill-color': '#F59E0B', 'fill-opacity': 0.08 },
+        paint: { 'fill-color': p.amber, 'fill-opacity': 0.08 },
       });
       map.addLayer({
         id: 'leakage-belt-line',
         type: 'line',
         source: 'leakage-belt',
-        paint: { 'line-color': '#F59E0B', 'line-width': 2.2, 'line-dasharray': [4, 3] },
+        paint: { 'line-color': p.amber, 'line-width': 2.2, 'line-dasharray': [4, 3] },
       });
 
       // 2. Frontier Encroachment Pressure Heatmap
@@ -312,31 +317,31 @@ export const DmrvMapStudio = ({
         id: 'osm-forest-fill',
         type: 'fill',
         source: 'osm-forest',
-        paint: { 'fill-color': '#10B981', 'fill-opacity': 0.22 },
+        paint: { 'fill-color': p.emerald, 'fill-opacity': 0.22 },
       });
       map.addLayer({
         id: 'osm-forest-line',
         type: 'line',
         source: 'osm-forest',
-        paint: { 'line-color': '#10B981', 'line-width': 1.4 },
+        paint: { 'line-color': p.emerald, 'line-width': 1.4 },
       });
       map.addLayer({
         id: 'osm-water-fill',
         type: 'fill',
         source: 'osm-water',
-        paint: { 'fill-color': '#38BDF8', 'fill-opacity': 0.22 },
+        paint: { 'fill-color': p.sky, 'fill-opacity': 0.22 },
       });
       map.addLayer({
         id: 'osm-water-line',
         type: 'line',
         source: 'osm-water',
-        paint: { 'line-color': '#38BDF8', 'line-width': 1.8 },
+        paint: { 'line-color': p.sky, 'line-width': 1.8 },
       });
       map.addLayer({
         id: 'osm-roads-line',
         type: 'line',
         source: 'osm-roads',
-        paint: { 'line-color': '#FB923C', 'line-width': 2.0, 'line-opacity': 0.9 },
+        paint: { 'line-color': p.orange, 'line-width': 2.0, 'line-opacity': 0.9 },
       });
 
       // 4. Overture Buildings (extrudable footprints)
@@ -345,7 +350,7 @@ export const DmrvMapStudio = ({
         type: 'fill-extrusion',
         source: 'overture-buildings',
         paint: {
-          'fill-extrusion-color': '#A855F7',
+          'fill-extrusion-color': p.purple,
           'fill-extrusion-height': ['coalesce', ['get', 'height_m'], 6],
           'fill-extrusion-opacity': 0.78,
         },
@@ -358,9 +363,9 @@ export const DmrvMapStudio = ({
         source: 'osm-industrial',
         paint: {
           'circle-radius': 6,
-          'circle-color': '#F43F5E',
+          'circle-color': p.rose,
           'circle-stroke-width': 1.5,
-          'circle-stroke-color': '#FFFFFF',
+          'circle-stroke-color': p.white,
         },
       });
 
@@ -370,7 +375,7 @@ export const DmrvMapStudio = ({
         type: 'fill',
         source: 'canopy-grid',
         paint: {
-          'fill-color': ['coalesce', ['get', 'color'], '#00C853'],
+          'fill-color': ['coalesce', ['get', 'color'], p.accent],
           'fill-opacity': 0.44,
           'fill-outline-color': 'rgba(255,255,255,0.12)',
         },
@@ -381,7 +386,7 @@ export const DmrvMapStudio = ({
         source: 'canopy-grid',
         layout: { visibility: 'none' },
         paint: {
-          'fill-extrusion-color': ['coalesce', ['get', 'color'], '#00C853'],
+          'fill-extrusion-color': ['coalesce', ['get', 'color'], p.accent],
           'fill-extrusion-height': ['coalesce', ['get', 'extrude_height'], 600],
           'fill-extrusion-base': 0,
           'fill-extrusion-opacity': 0.85,
@@ -393,20 +398,20 @@ export const DmrvMapStudio = ({
         id: 'aoi-fill',
         type: 'fill',
         source: 'aoi-polygon',
-        paint: { 'fill-color': '#00C853', 'fill-opacity': 0.16 },
+        paint: { 'fill-color': p.accent, 'fill-opacity': 0.16 },
       });
       map.addLayer({
         id: 'aoi-outline',
         type: 'line',
         source: 'aoi-polygon',
-        paint: { 'line-color': '#00E676', 'line-width': 3 },
+        paint: { 'line-color': p.accentBright, 'line-width': 3 },
       });
       map.addLayer({
         id: 'aoi-draw-polyline',
         type: 'line',
         source: 'aoi-draw-path',
         paint: {
-          'line-color': '#FFB300',
+          'line-color': p.amberBright,
           'line-width': 2.5,
           'line-dasharray': [2, 2],
         },
@@ -417,8 +422,8 @@ export const DmrvMapStudio = ({
         source: 'aoi-vertices',
         paint: {
           'circle-radius': 6,
-          'circle-color': '#FFB300',
-          'circle-stroke-color': '#040906',
+          'circle-color': p.amberBright,
+          'circle-stroke-color': p.bgCanvas,
           'circle-stroke-width': 2,
         },
       });
@@ -430,8 +435,8 @@ export const DmrvMapStudio = ({
         source: 'donor-plots',
         paint: {
           'circle-radius': 7,
-          'circle-color': '#14B8A6',
-          'circle-stroke-color': '#FFFFFF',
+          'circle-color': p.teal,
+          'circle-stroke-color': p.white,
           'circle-stroke-width': 2,
         },
       });
@@ -443,8 +448,8 @@ export const DmrvMapStudio = ({
         source: 'alerts-points',
         paint: {
           'circle-radius': 8,
-          'circle-color': ['match', ['get', 'severity'], 'critical', '#EF4444', '#F59E0B'],
-          'circle-stroke-color': '#FFFFFF',
+          'circle-color': ['match', ['get', 'severity'], 'critical', p.red, p.amber],
+          'circle-stroke-color': p.white,
           'circle-stroke-width': 2,
         },
       });
@@ -454,8 +459,8 @@ export const DmrvMapStudio = ({
         source: 'inspected-point',
         paint: {
           'circle-radius': 8,
-          'circle-color': '#00E676',
-          'circle-stroke-color': '#FFFFFF',
+          'circle-color': p.accentBright,
+          'circle-stroke-color': p.white,
           'circle-stroke-width': 2.5,
         },
       });
@@ -499,12 +504,12 @@ export const DmrvMapStudio = ({
         if (featureHit) {
           const props = featureHit.properties || {};
           const html = `
-            <div style="font-family:Poppins,sans-serif;font-size:11px;color:#0F291B;max-width:220px;">
+            <div style="font-family:Poppins,sans-serif;font-size:11px;color:var(--color-viz-popup-ink);max-width:220px;">
               <div style="font-weight:700;margin-bottom:3px;">${props.name || props.donor_id || props.alert_type || 'GIS Feature'}</div>
               ${props.weight_pct != null ? `<div>Match Weight: <b>${props.weight_pct}%</b></div>` : ''}
               ${props.latest_carbon_tc_ha != null ? `<div>Donor Carbon: <b>${props.latest_carbon_tc_ha} tC/ha</b> (${props.distance_km} km away)</div>` : ''}
               ${props.message ? `<div>${props.message}</div>` : ''}
-              ${props.osm_id ? `<div style="color:#64748B;font-size:10px;">ID: ${props.osm_id}</div>` : ''}
+              ${props.osm_id ? `<div style="color:var(--color-viz-slate-500);font-size:10px;">ID: ${props.osm_id}</div>` : ''}
             </div>`;
           new Popup({ offset: 12 }).setLngLat(e.lngLat).setHTML(html).addTo(map);
         }
@@ -818,7 +823,7 @@ export const DmrvMapStudio = ({
         <div className="flex items-center space-x-3">
           <div
             className="w-3 h-20 rounded shadow-inner shrink-0"
-            style={{ background: layerConfig?.[activeLayer]?.gradientCSS || 'linear-gradient(to top, #78350F, #F59E0B, #84CC16, #00C853)' }}
+            style={{ background: layerConfig?.[activeLayer]?.gradientCSS || 'linear-gradient(to top, var(--color-viz-earth), var(--color-viz-amber), var(--color-viz-lime), var(--color-accent-default))' }}
           />
           <div className="flex flex-col justify-between h-20 text-[10px] text-fg-secondary font-mono">
             {(layerConfig?.[activeLayer]?.ticks || ['High (0.85)', 'Med (0.50)', 'Low (0.15)']).map((tick, i) => (

@@ -37,7 +37,7 @@ export function UploadSection({
               />
               <label
                 htmlFor="utility-pdf-upload"
-                className="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-fg-inverse font-sans font-bold text-xs flex items-center space-x-2 cursor-pointer transition-all shadow-md shadow-[#00C853]/20"
+                className="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-fg-inverse font-sans font-bold text-xs flex items-center space-x-2 cursor-pointer transition-all shadow-md shadow-accent/20"
               >
                 {isProcessing ? (
                   <>

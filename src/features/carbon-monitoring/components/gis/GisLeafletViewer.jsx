@@ -11,6 +11,7 @@ import {
 } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import { LAYER_CONFIG } from '../../constants';
+import { getCssToken } from '../../../../lib/themeColors';
 
 const RecenterMap = ({ bounds, center, zoom }) => {
   const map = useMap();
@@ -121,8 +122,8 @@ export function GisLeafletViewer(props) {
             <Polygon
               positions={drawPoints}
               pathOptions={{
-                color: LAYER_CONFIG[activeLayer]?.borderColor || '#00C853',
-                fillColor: LAYER_CONFIG[activeLayer]?.fillColor || '#00C853',
+                color: LAYER_CONFIG[activeLayer]?.borderColor || getCssToken('--color-accent-default'),
+                fillColor: LAYER_CONFIG[activeLayer]?.fillColor || getCssToken('--color-accent-default'),
                 fillOpacity: LAYER_CONFIG[activeLayer]?.fillOpacity || 0.3,
                 weight: 2.5
               }}
@@ -207,43 +208,43 @@ export function GisLeafletViewer(props) {
             {LAYER_CONFIG[activeLayer]?.title || 'INDEX RANGE'}
           </h4>
           <span
-            LAYER_CONFIG[activeLayer]?.badgeClass || 'bg-accent text-fg-inverse'
-            }`}
+            className={`text-[9px] px-1.5 py-0.5 rounded font-bold shrink-0 ${LAYER_CONFIG[activeLayer]?.badgeClass || 'bg-accent text-fg-inverse'
+              }`}
           >
-          {LAYER_CONFIG[activeLayer]?.id?.toUpperCase()}
-        </span>
-      </div>
-
-      <div className="flex items-center space-x-3">
-        <div
-          className="w-3 h-20 rounded shadow-inner"
-          style={{
-            background:
-              LAYER_CONFIG[activeLayer]?.gradientCSS ||
-              'linear-gradient(to top, #78350F, #F59E0B, #84CC16, #00C853)'
-          }}
-        ></div>
-        <div className="flex flex-col justify-between h-20 text-[10px] text-fg-secondary font-mono">
-          {LAYER_CONFIG[activeLayer]?.ticks?.map((tick, i) => (
-            <span key={i} className={i === 0 ? 'text-fg-primary font-semibold' : ''}>
-              {tick}
-            </span>
-          )) || (
-              <>
-                <span>High (0.85)</span>
-                <span>Med (0.50)</span>
-                <span>Low (0.15)</span>
-              </>
-            )}
+            {LAYER_CONFIG[activeLayer]?.id?.toUpperCase()}
+          </span>
         </div>
-      </div>
 
-      <p className="text-[9px] text-fg-muted border-t border-border-subtle pt-1.5 leading-tight">
-        {LAYER_CONFIG[activeLayer]?.description}
-      </p>
-    </div>
-                        </div >
-                        );
+        <div className="flex items-center space-x-3">
+          <div
+            className="w-3 h-20 rounded shadow-inner"
+            style={{
+              background:
+                LAYER_CONFIG[activeLayer]?.gradientCSS ||
+                'linear-gradient(to top, var(--color-viz-earth), var(--color-viz-amber), var(--color-viz-lime), var(--color-accent-default))'
+            }}
+          ></div>
+          <div className="flex flex-col justify-between h-20 text-[10px] text-fg-secondary font-mono">
+            {LAYER_CONFIG[activeLayer]?.ticks?.map((tick, i) => (
+              <span key={i} className={i === 0 ? 'text-fg-primary font-semibold' : ''}>
+                {tick}
+              </span>
+            )) || (
+                <>
+                  <span>High (0.85)</span>
+                  <span>Med (0.50)</span>
+                  <span>Low (0.15)</span>
+                </>
+              )}
+          </div>
+        </div>
+
+        <p className="text-[9px] text-fg-muted border-t border-border-subtle pt-1.5 leading-tight">
+          {LAYER_CONFIG[activeLayer]?.description}
+        </p>
+      </div>
+    </div >
+  );
 }
 
 export default GisLeafletViewer;

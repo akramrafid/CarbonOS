@@ -10,15 +10,22 @@ load_dotenv(os.path.join(os.path.dirname(__file__), "..", "..", ".env"))
 
 # ChromaDB persistence
 # ---------------------------------------------------------------------------
-CHROMA_PERSIST_DIR = os.getenv(
-    "CHROMA_PERSIST_DIR",
-    os.path.join(os.path.dirname(__file__), "..", "chroma_data"),
-)
+_DEFAULT_CHROMA_PERSIST_DIR = os.path.join(os.path.dirname(__file__), "..", "chroma_data")
+
+
+def get_chroma_persist_dir() -> str:
+    """Resolve CHROMA_PERSIST_DIR dynamically so test harnesses overriding env vars remain isolated."""
+    return os.getenv("CHROMA_PERSIST_DIR", _DEFAULT_CHROMA_PERSIST_DIR)
+
+
+CHROMA_PERSIST_DIR = get_chroma_persist_dir()
 
 # ---------------------------------------------------------------------------
 # Embedding model (sentence-transformers hub name)
 # ---------------------------------------------------------------------------
-EMBEDDING_MODEL = os.getenv("ESG_EMBEDDING_MODEL", "all-MiniLM-L6-v2")
+# EMBEDDING_MODEL = os.getenv("ESG_EMBEDDING_MODEL", "all-MiniLM-L6-v2")  # [COMMENTED OUT FOR PERSONAL REFERENCE — English-only model degraded Bengali MRR]
+# EMBEDDING_MODEL = os.getenv("ESG_EMBEDDING_MODEL", "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2")  # [COMMENTED OUT FOR PERSONAL REFERENCE — over-scored unanswerable negatives and script-biased Bengali queries]
+EMBEDDING_MODEL = os.getenv("ESG_EMBEDDING_MODEL", "intfloat/multilingual-e5-small")
 EMBEDDING_DIM = 384  # matches all-MiniLM-L6-v2
 
 # ---------------------------------------------------------------------------

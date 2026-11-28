@@ -59,7 +59,7 @@ export function GradCamComparisonCard({
 
   const layerGradient =
     LAYER_CONFIG[activeLayer]?.gradientCSS ||
-    'linear-gradient(90deg, #064E3B 0%, #10B981 55%, #00E676 100%)';
+    'linear-gradient(90deg, var(--color-viz-emerald-abyss) 0%, var(--color-viz-emerald) 55%, var(--color-viz-emerald-bright) 100%)';
 
   return (
     <div

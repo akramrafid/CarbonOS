@@ -41,7 +41,7 @@ export const OverviewProjectsCard = ({
               <th>Audit Status</th>
             </tr>
           </thead>
-          <tbody className={`divide-y ${isLight ? 'divide-carbon-border' : 'divide-[#122418]'}`}>
+          <tbody className={`divide-y ${isLight ? 'divide-carbon-border' : 'divide-border-subtle'}`}>
             {projects.map(p => (
               <tr key={p.id} className={`transition-colors ${isLight ? 'hover:bg-bg-muted' : 'hover:bg-bg-canvas'}`}>
                 <td className={`py-3 font-bold ${isLight ? 'text-fg-primary' : 'text-white'}`}>{p.name}</td>

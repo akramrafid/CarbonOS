@@ -41,7 +41,7 @@ export function DataTable({
               })}
             </tr>
           </thead>
-          <tbody className="divide-y divide-carbon-border/40 dark:divide-[#1E3326]/40 font-sans">
+          <tbody className="divide-y divide-border-subtle/60 dark:divide-border-subtle font-sans">
             {loading ? (
               Array.from({ length: 4 }).map((_, rIdx) => (
                 <tr key={`loading-row-${rIdx}`} className="animate-pulse">

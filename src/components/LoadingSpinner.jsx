@@ -52,7 +52,7 @@ export const LoadingSpinner = ({
         <div className="absolute w-20 h-20 rounded-full border border-emerald-500/20 dark:border-emerald/20 animate-ping motion-reduce:animate-none opacity-30"></div>
         
         {/* Rotating Segment Ring */}
-        <div className="w-16 h-16 rounded-full border-2 border-emerald-500/20 dark:border-emerald/20 border-t-[#166534] dark:border-t-emerald animate-spin motion-reduce:animate-none"></div>
+        <div className="w-16 h-16 rounded-full border-2 border-emerald-500/20 dark:border-emerald/20 border-t-accent dark:border-t-emerald animate-spin motion-reduce:animate-none"></div>
         
         {/* Inner Glowing Core Icon */}
         <div className="absolute inset-0 flex items-center justify-center">

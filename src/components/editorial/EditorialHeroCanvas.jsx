@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { getPrefersReducedMotion } from '../../lib/motion';
+import { getCssToken } from '../../lib/themeColors';
 
 /**
  * Interactive topographic carbon-flux contour canvas centered on the single accent Zero Line.
@@ -24,14 +25,13 @@ export function EditorialHeroCanvas({ theme, onRipple }) {
     const isFinePointer = window.matchMedia?.('(hover: hover) and (pointer: fine)').matches ?? false;
     const reduced = getPrefersReducedMotion();
 
-    const isDark = theme === 'dark';
-    let inkColor = isDark ? '#F0F4F1' : '#181414';
-    let accentColor = isDark ? '#00C853' : '#166534';
+    let inkColor = getCssToken('--color-fg-primary');
+    let accentColor = getCssToken('--color-accent-default');
 
     const readColors = () => {
       const cs = window.getComputedStyle(rootEl);
-      inkColor = cs.getPropertyValue('--ed-ink').trim() || (theme === 'dark' ? '#F0F4F1' : '#181414');
-      accentColor = cs.getPropertyValue('--ed-accent').trim() || (theme === 'dark' ? '#00C853' : '#166534');
+      inkColor = cs.getPropertyValue('--ed-ink').trim() || getCssToken('--color-fg-primary');
+      accentColor = cs.getPropertyValue('--ed-accent').trim() || getCssToken('--color-accent-default');
     };
 
     readColors();

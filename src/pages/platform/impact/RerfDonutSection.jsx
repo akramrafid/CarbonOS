@@ -36,7 +36,7 @@ export function RerfDonutSection({
             onClick={() => showToast("Solar Irrigation projects are allocated 35% of fund flows.", "info")}
             className={`p-6 rounded-3xl border transition-all duration-300 relative group cursor-pointer text-left lg:text-right ${
               activeSegment === 1 
-                ? 'bg-bg-surface border-border-strong shadow-lg shadow-[#00C853]/5 -translate-y-1' 
+                ? 'bg-bg-surface border-border-strong shadow-lg shadow-accent/5 -translate-y-1'  
                 : 'bg-bg-surface border-border-subtle hover:border-border-strong'
             }`}
           >
@@ -63,7 +63,7 @@ export function RerfDonutSection({
             onClick={() => showToast("Solar Cold Storage setups represent 30% of revolving allocations.", "info")}
             className={`p-6 rounded-3xl border transition-all duration-300 relative group cursor-pointer text-left lg:text-right ${
               activeSegment === 2 
-                ? 'bg-bg-surface border-accent shadow-lg shadow-[#20E070]/5 -translate-y-1' 
+                ? 'bg-bg-surface border-accent shadow-lg shadow-accent/5 -translate-y-1'  
                 : 'bg-bg-surface border-border-subtle hover:border-border-strong'
             }`}
           >
@@ -93,7 +93,7 @@ export function RerfDonutSection({
               cy="60"
               r="40"
               fill="transparent"
-              stroke="#00C853"
+              stroke="var(--color-accent-default)"
               strokeWidth={activeSegment === 1 ? "12" : "8"}
               strokeDasharray="88.0 251.3"
               strokeDashoffset="0"
@@ -109,7 +109,7 @@ export function RerfDonutSection({
               cy="60"
               r="40"
               fill="transparent"
-              stroke="#20E070"
+              stroke="var(--color-viz-emerald-glow)"
               strokeWidth={activeSegment === 2 ? "12" : "8"}
               strokeDasharray="75.4 251.3"
               strokeDashoffset="-88.0"
@@ -125,7 +125,7 @@ export function RerfDonutSection({
               cy="60"
               r="40"
               fill="transparent"
-              stroke="#80F5A0"
+              stroke="var(--color-viz-emerald-mint)"
               strokeWidth={activeSegment === 3 ? "12" : "8"}
               strokeDasharray="50.3 251.3"
               strokeDashoffset="-163.4"
@@ -141,7 +141,7 @@ export function RerfDonutSection({
               cy="60"
               r="40"
               fill="transparent"
-              stroke="#FFB300"
+              stroke="var(--color-viz-amber-bright)"
               strokeWidth={activeSegment === 4 ? "12" : "8"}
               strokeDasharray="37.7 251.3"
               strokeDashoffset="-213.7"
@@ -169,7 +169,7 @@ export function RerfDonutSection({
             onClick={() => showToast("Rooftop Solar in agro-processing consumes 20% of funds.", "info")}
             className={`p-6 rounded-3xl border transition-all duration-300 relative group cursor-pointer text-left ${
               activeSegment === 3 
-                ? 'bg-bg-surface border-emerald-400 shadow-lg shadow-[#80F5A0]/5 -translate-y-1' 
+                ? 'bg-bg-surface border-emerald-400 shadow-lg shadow-accent/5 -translate-y-1'  
                 : 'bg-bg-surface border-border-subtle hover:border-border-strong'
             }`}
           >

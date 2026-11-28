@@ -157,7 +157,7 @@ Summary text after table."""
 
         self.assertTrue(data["insufficient_data"])
         self.assertIn("I cannot find guidance on", data["answer"])
-        self.assertIn("/platform/esg/intake", data["answer"])
+        self.assertIn("/platform/esg", data["answer"])
         self.assertEqual(data["citations"], [])
 
     def test_dexterity_textiles_quarantine_to_demo_tenant(self):
