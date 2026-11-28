@@ -403,7 +403,9 @@
       "section": "GHG Protocol Standards & Accounting Principles",
       "license": "CC-BY-4.0",
       "tenant_id": "global_regulatory",
-      "corpus": "regulatory"
+      "corpus": "regulatory",
+      "verbatim": false,
+      "is_official": false
     }
   },
   {
@@ -810,7 +812,9 @@
       "section": "1. Accounting Principles",
       "license": "CC-BY-4.0",
       "tenant_id": "global_regulatory",
-      "corpus": "regulatory"
+      "corpus": "regulatory",
+      "verbatim": false,
+      "is_official": false
     }
   },
   {
@@ -1217,7 +1221,9 @@
       "section": "2. Organizational Boundaries: Operational Control vs Equity Share",
       "license": "CC-BY-4.0",
       "tenant_id": "global_regulatory",
-      "corpus": "regulatory"
+      "corpus": "regulatory",
+      "verbatim": false,
+      "is_official": false
     }
   },
   {
@@ -1624,7 +1630,9 @@
       "section": "3. Scope 2 Dual-Reporting Guidance (2015)",
       "license": "CC-BY-4.0",
       "tenant_id": "global_regulatory",
-      "corpus": "regulatory"
+      "corpus": "regulatory",
+      "verbatim": false,
+      "is_official": false
     }
   },
   {
@@ -2031,7 +2039,9 @@
       "section": "Scope 2 Market-Based Hierarchy",
       "license": "CC-BY-4.0",
       "tenant_id": "global_regulatory",
-      "corpus": "regulatory"
+      "corpus": "regulatory",
+      "verbatim": false,
+      "is_official": false
     }
   },
   {
@@ -2438,7 +2448,9 @@
       "section": "4. Scope 3 Corporate Value Chain Standard",
       "license": "CC-BY-4.0",
       "tenant_id": "global_regulatory",
-      "corpus": "regulatory"
+      "corpus": "regulatory",
+      "verbatim": false,
+      "is_official": false
     }
   },
   {
@@ -2845,7 +2857,9 @@
       "section": "Bangladesh Climate, Environment & Energy Regulatory Framework",
       "license": "Bangladesh Government Public Domain",
       "tenant_id": "global_regulatory",
-      "corpus": "regulatory"
+      "corpus": "regulatory",
+      "verbatim": false,
+      "is_official": false
     }
   },
   {
@@ -3252,7 +3266,9 @@
       "section": "1. Environment Conservation Rules, 2023 (ECR 2023)",
       "license": "Bangladesh Government Public Domain",
       "tenant_id": "global_regulatory",
-      "corpus": "regulatory"
+      "corpus": "regulatory",
+      "verbatim": false,
+      "is_official": false
     }
   },
   {
@@ -3659,7 +3675,9 @@
       "section": "2. Updated Nationally Determined Contributions (NDC, August 2021)",
       "license": "Bangladesh Government Public Domain",
       "tenant_id": "global_regulatory",
-      "corpus": "regulatory"
+      "corpus": "regulatory",
+      "verbatim": false,
+      "is_official": false
     }
   },
   {
@@ -4066,7 +4084,9 @@
       "section": "3. Bangladesh Energy Regulatory Commission (BERC) & Utility Structures",
       "license": "Bangladesh Government Public Domain",
       "tenant_id": "global_regulatory",
-      "corpus": "regulatory"
+      "corpus": "regulatory",
+      "verbatim": false,
+      "is_official": false
     }
   }
 ]

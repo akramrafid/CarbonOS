@@ -38,7 +38,7 @@ CHUNK_OVERLAP = int(os.getenv("ESG_CHUNK_OVERLAP", "64"))   # characters
 # Retrieval
 # ---------------------------------------------------------------------------
 TOP_K = int(os.getenv("ESG_TOP_K", "5"))
-MIN_CONFIDENCE = float(os.getenv("ESG_MIN_CONFIDENCE", "0.30"))
+MIN_CONFIDENCE = float(os.getenv("ESG_MIN_CONFIDENCE", "0.40"))
 RAG_CANDIDATE_LIMIT = int(os.getenv("ESG_RAG_CANDIDATE_LIMIT", "1000"))
 
 # ---------------------------------------------------------------------------

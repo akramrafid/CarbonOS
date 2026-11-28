@@ -55,6 +55,8 @@ inference/uploads/
 inference/chroma_data/uploads/
 inference/chroma_data/uploads/*/
 tests/fixtures/real_samples/
+!tests/fixtures/real_samples/README.md
+inference/esg_rag/corpus/official/licensed/*.pdf
 
 # Playwright output
 docs/qa/playwright-report/

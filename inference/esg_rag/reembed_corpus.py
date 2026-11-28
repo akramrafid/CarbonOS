@@ -3,10 +3,11 @@ Re-embedding & Ingestion Migration Script for CarbonOS ESG Knowledge Base.
 Ingests the authoritative corpus using structure-aware chunking and records:
 publisher, year, version, license, scope, fuel, gas, region, language, and collection metadata.
 """
+import hashlib
 import os
 import json
 from pathlib import Path
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 
 from .config import (
     CHROMA_PERSIST_DIR,
@@ -18,10 +19,12 @@ from .config import (
     VALID_CORPORA
 )
 from .chunker import structure_aware_chunk
-from .ingest import compute_embedding, embedding_space, get_chroma_client
+from .ingest import chunk_text, compute_embedding, embedding_space, extract_text_from_file, get_chroma_client
 from .hybrid_retriever import reset_bm25_cache
 
 CORPUS_DIR = Path(__file__).resolve().parent / "corpus"
+OFFICIAL_CORPUS_DIR = CORPUS_DIR / "official"
+OFFICIAL_MANIFEST = OFFICIAL_CORPUS_DIR / "manifest.json"
 
 DOC_CATALOG = [
     {
@@ -87,8 +90,85 @@ DOC_CATALOG = [
 ]
 
 
-def reembed_corpus():
-    """Ingest and re-embed all documents in the authoritative catalog."""
+def _file_sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def load_official_pdf_records(
+    manifest_path: Path = OFFICIAL_MANIFEST,
+    official_dir: Path = OFFICIAL_CORPUS_DIR,
+    strict_hash: bool = True,
+) -> Dict[str, List[Dict[str, Any]]]:
+    """Ingest verbatim official PDFs listed in manifest.json with fail-closed SHA-256 verification."""
+    records_by_corpus: Dict[str, List[Dict[str, Any]]] = {c: [] for c in VALID_CORPORA}
+    if not manifest_path.is_file():
+        return records_by_corpus
+
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    for entry in manifest.get("documents", []):
+        filename = entry["filename"]
+        base_dir = official_dir / "licensed" if entry.get("licensed") else official_dir
+        pdf_path = base_dir / filename
+        if not pdf_path.is_file():
+            continue
+
+        actual_sha = _file_sha256(pdf_path)
+        expected_sha = (entry.get("sha256") or "").strip().lower()
+        if strict_hash and expected_sha and actual_sha != expected_sha:
+            raise ValueError(
+                f"SHA-256 mismatch for official PDF '{filename}': expected {expected_sha}, got {actual_sha}"
+            )
+
+        pages = extract_text_from_file(str(pdf_path), filename)
+        if not pages:
+            raise ValueError(f"No extractable text found in official PDF '{filename}'")
+
+        chunks = chunk_text(pages, chunk_size=900, overlap=120)
+        target_corpus = entry["corpus"]
+        if target_corpus not in records_by_corpus:
+            raise ValueError(f"Invalid corpus '{target_corpus}' for official PDF '{filename}'")
+
+        for ch in chunks:
+            ch_meta = {
+                "embedding_space": embedding_space(),
+                "filename": filename,
+                "publisher": entry.get("publisher", ""),
+                "year": entry.get("year"),
+                "version": entry.get("version", ""),
+                "scope": entry.get("scope", "general"),
+                "fuel": entry.get("fuel", "all"),
+                "gas": entry.get("gas", "all"),
+                "region": entry.get("region", "GLOBAL"),
+                "language": entry.get("language", "en"),
+                "page": ch["page_number"],
+                "section": f"Page {ch['page_number']}",
+                "license": entry.get("license", ""),
+                "tenant_id": entry.get("tenant_id", "global_regulatory"),
+                "corpus": target_corpus,
+                "source_url": entry.get("source_url", ""),
+                "file_sha256": actual_sha,
+                "verbatim": True,
+                "is_official": True,
+            }
+            vec = compute_embedding(ch["content"])
+            records_by_corpus[target_corpus].append({
+                "id": f"official_{target_corpus}_{filename}_{ch['chunk_index']}",
+                "document": ch["content"],
+                "vector": vec,
+                "metadata": ch_meta,
+            })
+
+        print(f"[ESG RAG] Indexed {len(chunks)} verbatim chunks from official PDF {filename} (sha256={actual_sha[:12]}...)")
+
+    return records_by_corpus
+
+
+def reembed_corpus(include_official: bool = True):
+    """Ingest and re-embed all documents in the authoritative catalog and optional official PDF manifest."""
     persist_dir = get_chroma_persist_dir()
     os.makedirs(persist_dir, exist_ok=True)
     chroma = get_chroma_client()
@@ -131,7 +211,9 @@ def reembed_corpus():
                 "section": ch["section"],
                 "license": ch["license"],
                 "tenant_id": tenant_id,
-                "corpus": target_corpus
+                "corpus": target_corpus,
+                "verbatim": False,
+                "is_official": False,
             }
             vec = compute_embedding(ch["content"])
             corpus_chunks[target_corpus].append({
@@ -142,6 +224,11 @@ def reembed_corpus():
             })
 
         print(f"[ESG RAG] Parsed {len(chunks)} structure-aware chunks from {doc_entry['filename']} (Corpus: {target_corpus})")
+
+    if include_official:
+        official_records = load_official_pdf_records()
+        for c_name, recs in official_records.items():
+            corpus_chunks[c_name].extend(recs)
 
     # Save to ChromaDB and JSON fallback store
     for c_name, records in corpus_chunks.items():

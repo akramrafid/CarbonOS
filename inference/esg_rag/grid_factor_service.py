@@ -12,7 +12,8 @@ from pathlib import Path
 from typing import Optional, List, Dict, Any
 
 from .ledger_models import EmissionFactor
-from .ledger import audit
+from . import ledger
+from .ledger import DomainError, audit
 
 HERE = Path(__file__).resolve().parent
 PROJECT_ROOT = HERE.parent.parent
@@ -143,3 +144,83 @@ def wire_bd_grid_proposal(db, principal=None, grid_region: str = "BD-NATIONAL") 
     db.commit()
     db.refresh(proposal)
     return proposal
+
+
+def promote_bd_grid_to_global_factor(
+    db,
+    principal,
+    fiscal_year: str,
+    grid_region: str = "BD-NATIONAL",
+    output_path: Path = OUTPUT_FILE,
+    sources_path: Optional[Path] = None,
+) -> EmissionFactor:
+    """
+    Promote a verified DRAFT_REVIEWABLE fiscal-year grid factor from factors/bd_grid/output/bd_grid_factors.json
+    into the Global Reference Factor Registry as DRAFT awaiting a second independent platform operator approval.
+    Strictly rejects BLOCKED, DRAFT_METHOD_GAP, missing cross-check, or SYNTHETIC/UNVERIFIED inputs.
+    """
+    if not getattr(principal, "is_platform_operator", False):
+        raise DomainError(403, "Only platform operators may promote BD grid factors to the Global Reference Factor Registry")
+
+    if not output_path.is_file():
+        raise DomainError(422, f"BD grid output not found at {output_path}; run python -m factors.bd_grid.build first")
+
+    raw_bytes = output_path.read_bytes()
+    output_sha256 = hashlib.sha256(raw_bytes).hexdigest()
+    data = json.loads(raw_bytes.decode("utf-8"))
+
+    inputs_sha256 = str(data.get("inputs_sha256") or "").strip()
+    if len(inputs_sha256) != 64:
+        raise DomainError(422, "bd_grid_factors.json is missing a valid 64-char inputs_sha256")
+
+    years = data.get("years") or []
+    year_entry = next((y for y in years if str(y.get("fiscal_year")) == str(fiscal_year)), None)
+    if year_entry is None:
+        raise DomainError(422, f"Fiscal year '{fiscal_year}' not found in {output_path.name}")
+
+    status = str(year_entry.get("status") or "")
+    if status != "DRAFT_REVIEWABLE":
+        raise DomainError(422, f"Fiscal year {fiscal_year} status is '{status}'; must be DRAFT_REVIEWABLE before promotion")
+
+    rows = year_entry.get("draft_factor_rows") or []
+    if not rows:
+        raise DomainError(422, f"Fiscal year {fiscal_year} contains no draft_factor_rows")
+
+    row = dict(rows[0])
+    text_blob = json.dumps({"year_entry": year_entry, "row": row}, sort_keys=True).upper()
+    if "SYNTHETIC" in text_blob or "UNVERIFIED" in text_blob or "AGENT-WRITTEN" in text_blob:
+        raise DomainError(422, "Cannot promote synthetic or unverified BD grid inputs into published global factors")
+
+    source_url = (row.get("source_url") or "").strip()
+    if not source_url and sources_path is not None and sources_path.is_file():
+        sdata = json.loads(sources_path.read_text(encoding="utf-8"))
+        for src in sdata.get("sources", []):
+            if src.get("url") and src.get("sha256"):
+                source_url = str(src["url"]).strip()
+                break
+    if not source_url:
+        raise DomainError(422, "Empirical global BD grid factor promotion requires a cited source_url")
+
+    payload = {
+        "family": row.get("family", f"bd-grid-average-{fiscal_year}"),
+        "activity_type": row.get("activity_type", "electricity"),
+        "unit": row.get("unit", "kWh"),
+        "kgco2e_per_unit": Decimal(str(row["kgco2e_per_unit"])),
+        "region": grid_region,
+        "gwp_basis": row.get("gwp_basis", "AR6"),
+        "method": row.get("method", "location"),
+        "factor_kind": row.get("factor_kind", "grid_average"),
+        "uncertainty_pct": Decimal(str(row["uncertainty_pct"])) if row.get("uncertainty_pct") is not None else None,
+        "valid_from": dt.date.fromisoformat(row["valid_from"]),
+        "valid_to": dt.date.fromisoformat(row["valid_to"]) if row.get("valid_to") else None,
+        "source_publisher": row.get("source_publisher", "Bangladesh Power Development Board (BPDB) / Petrobangla"),
+        "source_document": row.get("source_document", f"BD Grid Factor Build FY{fiscal_year} (inputs_sha256={inputs_sha256[:12]})"),
+        "source_url": source_url,
+        "source_table_ref": f"FY{fiscal_year}; inputs_sha256:{inputs_sha256[:16]}",
+        "source_file_sha256": row.get("source_file_sha256") or output_sha256,
+        "source_page_number": int(row.get("source_page_number") or 1),
+        "source_year": int(row.get("source_year") or int(str(fiscal_year).split("-")[0])),
+        "licence_note": row.get("licence_note", "Empirically derived from cited national annual reports."),
+        "provenance_class": "DERIVED_FROM_PUBLISHED",
+    }
+    return ledger.create_factor(db, principal, payload, platform_wide=True)

@@ -305,9 +305,17 @@ def eval_rag_retrieval(eval_pairs_path: str = "tests/fixtures/rag_eval_pairs.jso
     reciprocal_ranks = []
     en_rr, bn_rr = [], []
 
+    OFFICIAL_SOURCE_EQUIVALENTS = {
+        "ipcc_2006_combustion_and_ar6_gwp.md": (
+            "V2_1_Ch1_Introduction.pdf",
+            "V2_2_Ch2_Stationary_Combustion.pdf",
+        ),
+    }
+
     for item in retrieval_pairs:
         query = item["question"]
         expected_doc = item["expected_doc"]
+        acceptable_docs = (expected_doc,) + OFFICIAL_SOURCE_EQUIVALENTS.get(expected_doc, ())
         lang = item.get("language", "en")
 
         retrieval = hybrid_retrieve(query, tenant_id="demo_tenant", top_k=5)
@@ -315,7 +323,7 @@ def eval_rag_retrieval(eval_pairs_path: str = "tests/fixtures/rag_eval_pairs.jso
 
         rank = 0
         for idx, doc in enumerate(retrieved_docs, start=1):
-            if expected_doc and expected_doc in doc:
+            if expected_doc and any(target in doc for target in acceptable_docs):
                 rank = idx
                 break
 

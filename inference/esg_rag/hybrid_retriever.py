@@ -229,13 +229,14 @@ def hybrid_retrieve(
                 raw_score = chunk_obj.score if hasattr(chunk_obj, 'score') else 0.5
                 # Only apply consensus RRF boost when semantic similarity is credible (>= min_confidence)
                 if key in dense_ranks and key in bm25_ranks:
-                    if raw_score >= min_confidence:
-                        combined_score = (raw_score * 0.6) + (min(rrf_score * 30.0, 1.0) * 0.4)
+                    if raw_score >= max(min_confidence, 0.42):
+                        combined_score = (raw_score * 0.80) + (min(rrf_score * 30.0, 1.0) * 0.20)
                     else:
                         combined_score = raw_score
                 elif key in bm25_ranks:
                     bm25_score = b_chunk.get("score", 0.0) if b_chunk else 0.0
-                    combined_score = min(bm25_score / 15.0, 0.6)
+                    # Uncorroborated BM25 match (absent from dense top candidates) stays below semantic floor
+                    combined_score = min(bm25_score / 30.0, 0.38)
                 else:
                     # Uncorroborated dense match: keep raw semantic similarity without artificial rank inflation
                     combined_score = raw_score

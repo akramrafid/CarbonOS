@@ -403,7 +403,9 @@
       "section": "Dexterity Textiles Ltd: Fictional Sample Energy Logbook",
       "license": "FICTIONAL_DEMO_DATA: NOT AUDITED",
       "tenant_id": "demo_tenant",
-      "corpus": "tenant_docs"
+      "corpus": "tenant_docs",
+      "verbatim": false,
+      "is_official": false
     }
   },
   {
@@ -810,7 +812,9 @@
       "section": "1. Energy & Utilities Logbook (Scope 1 & Scope 2)",
       "license": "FICTIONAL_DEMO_DATA: NOT AUDITED",
       "tenant_id": "demo_tenant",
-      "corpus": "tenant_docs"
+      "corpus": "tenant_docs",
+      "verbatim": false,
+      "is_official": false
     }
   },
   {
@@ -1217,7 +1221,9 @@
       "section": "2. Value Chain Activities (Scope 3)",
       "license": "FICTIONAL_DEMO_DATA: NOT AUDITED",
       "tenant_id": "demo_tenant",
-      "corpus": "tenant_docs"
+      "corpus": "tenant_docs",
+      "verbatim": false,
+      "is_official": false
     }
   }
 ]
