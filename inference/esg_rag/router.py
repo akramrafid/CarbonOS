@@ -18,7 +18,7 @@ from .schemas import (
     Citation,
     OrganizationCreate,
 )
-from .auth import Identity, Principal, get_identity, require
+from .auth import Identity, Principal, canonicalize_email, get_identity, require
 from .ratelimit import limited
 from .ledger import audit
 from .config import CORPUS_TENANT_DOCS, CORPUS_REGULATORY, CORPUS_EMISSION_FACTORS, GLOBAL_CORPUS_OWNER
@@ -75,7 +75,13 @@ def create_organization(
     org = ESGOrganization(name=body.name.strip(), is_demo=body.is_demo, created_by_sub=identity.sub)
     db.add(org)
     db.flush()
-    db.add(ESGMembership(organization_id=org.id, user_sub=identity.sub, role="org_owner"))
+    db.add(ESGMembership(
+        organization_id=org.id,
+        user_sub=identity.sub,
+        role="org_owner",
+        verified_email=identity.verified_email,
+        canonical_email=canonicalize_email(identity.verified_email),
+    ))
     db.commit()
     return {"id": org.id, "name": org.name, "is_demo": org.is_demo, "role": "org_owner"}
 

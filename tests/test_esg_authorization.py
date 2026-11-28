@@ -224,15 +224,15 @@ class ESGAuthorizationNegativeTest(ESGApiTestCase):
         self_app_res = self.client.post(f"{API}/activities/{act_id}/approve", headers=auth("admin-a"))
         self.assertEqual(self_app_res.status_code, 403)
 
-        # Step 5: Self-approval via second identity SUCCEEDS because created_by != sub!
+        # Step 5: Self-approval via second identity invited by creator MUST BE BLOCKED (403)
         alt_app_res = self.client.post(
             f"{API}/activities/{act_id}/approve",
             headers={"Authorization": f"Bearer {accept_token}", "X-Organization-Id": self.org_a}
         )
-        # Demonstrating that the system permits dual-account bypass:
-        self.assertEqual(alt_app_res.status_code, 200)
-        self.assertEqual(alt_app_res.json()["status"], "APPROVED")
-        print("\n[SECURITY AUDIT PROOF] Multi-account self-approval succeeded: Alice approved her own activity using alice-second-id.")
+        self.assertEqual(alt_app_res.status_code, 403, alt_app_res.text)
+        listed = self.client.get(f"{API}/activities?period_id={period_id}", headers=auth("admin-a")).json()["items"]
+        rec = next(item for item in listed if item["id"] == act_id)
+        self.assertEqual(rec["status"], "SUBMITTED")
 
 
 if __name__ == "__main__":

@@ -279,6 +279,12 @@ class EmissionFactor(EsgBase):
         CheckConstraint("method <> 'direct' OR factor_kind IS NULL", name="ck_esg_factor_direct_kind"),
         CheckConstraint("provenance_class IS NULL OR " + _in("provenance_class", PROVENANCE_CLASSES),
                         name="ck_esg_factor_provenance"),
+        CheckConstraint("source_page_number IS NULL OR source_page_number >= 1",
+                        name="ck_esg_factor_source_page_positive"),
+        Index("uq_esg_global_factor_ref", "family", "version", "region", "valid_from", unique=True,
+              sqlite_where=text("organization_id IS NULL"), postgresql_where=text("organization_id IS NULL")),
+        Index("uq_esg_tenant_factor_ref", "organization_id", "family", "version", "region", "valid_from", unique=True,
+              sqlite_where=text("organization_id IS NOT NULL"), postgresql_where=text("organization_id IS NOT NULL")),
     )
 
     id = Column(String(36), primary_key=True, default=_id)
@@ -305,6 +311,8 @@ class EmissionFactor(EsgBase):
     source_document = Column(String(300), nullable=False)
     source_url = Column(String(500))
     source_table_ref = Column(String(200))
+    source_file_sha256 = Column(String(64))
+    source_page_number = Column(Integer)
     source_year = Column(Integer, nullable=False)
     licence_note = Column(Text)
     is_custom = Column(Boolean, nullable=False, default=False)

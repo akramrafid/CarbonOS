@@ -11,6 +11,8 @@ import datetime as dt
 import hashlib
 import io
 import json
+import os
+import re
 from dataclasses import replace
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Optional
@@ -20,13 +22,13 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from . import accounting, gwp
-from .auth import Principal
+from .auth import Principal, canonicalize_email
 from .ledger_models import (
     ActivityRecord, AuditEvent, CalculationLine, CalculationRun, EmissionFactor, Equipment, EquipmentEvent, Facility,
-    ContractualInstrument, GasCertificate, LegalEntity,
+    ContractualInstrument, GasCertificate, Invitation, LegalEntity,
     MetricObservation, ReportingPeriod, ReportSnapshot, _now,
 )
-from .models import ESGOrganization, ESGDocument
+from .models import ESGMembership, ESGOrganization, ESGDocument
 from .evidence import visible_document_filter
 
 REPORT_SCHEMA = "carbonos.esg.report/2"
@@ -50,6 +52,88 @@ class DomainError(Exception):
 def _need(principal: Principal, permission: str):
     if not principal.can(permission):
         raise DomainError(403, f"Role '{principal.role}' lacks '{permission}' permission")
+
+
+_SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
+
+
+def _validate_sha256(val: Optional[str]) -> Optional[str]:
+    if val is None or val == "":
+        return None
+    s = str(val).strip().lower()
+    if not _SHA256_RE.match(s):
+        raise DomainError(422, "source_file_sha256 must be a 64-character hex SHA-256 digest")
+    return s
+
+
+def _is_ancestor(inviter_of: dict, start: str, target: str, max_depth: int = 10) -> bool:
+    cur = start
+    seen = set()
+    for _ in range(max_depth):
+        parent = inviter_of.get(cur)
+        if not parent or parent in seen:
+            return False
+        if parent == target:
+            return True
+        seen.add(parent)
+        cur = parent
+    return False
+
+
+def _assert_independent_reviewer(
+    db: Session,
+    principal: Principal,
+    creator_sub: str,
+    noun: str = "record",
+    check_org_lineage: bool = True,
+):
+    """Hardened dual-control check: blocks self-approval, invitation ancestry loops, and shared canonical email."""
+    if creator_sub == principal.sub:
+        raise DomainError(403, f"Separation of duties: you cannot approve a {noun} you created")
+
+    if check_org_lineage:
+        memberships = db.query(ESGMembership).filter(
+            ESGMembership.organization_id == principal.organization_id
+        ).all()
+        accepted_invs = db.query(Invitation).filter(
+            Invitation.organization_id == principal.organization_id,
+            Invitation.accepted_by.isnot(None),
+        ).all()
+    else:
+        memberships = db.query(ESGMembership).filter(
+            ESGMembership.user_sub.in_([creator_sub, principal.sub])
+        ).all()
+        accepted_invs = []
+
+    creator_emails = set()
+    approver_emails = set()
+    app_email = canonicalize_email(getattr(principal, "verified_email", None))
+    if app_email:
+        approver_emails.add(app_email)
+
+    inviter_of = {}
+    for inv in accepted_invs:
+        if inv.accepted_by and inv.invited_by:
+            inviter_of.setdefault(inv.accepted_by, inv.invited_by)
+
+    for m in memberships:
+        if m.invited_by_sub:
+            inviter_of[m.user_sub] = m.invited_by_sub
+        c_email = m.canonical_email or canonicalize_email(m.verified_email)
+        if c_email:
+            if m.user_sub == creator_sub:
+                creator_emails.add(c_email)
+            if m.user_sub == principal.sub:
+                approver_emails.add(c_email)
+
+    if creator_emails & approver_emails:
+        raise DomainError(403, f"Separation of duties: approver and preparer of this {noun} share a verified email identity")
+
+    if check_org_lineage:
+        if _is_ancestor(inviter_of, principal.sub, creator_sub):
+            raise DomainError(403, f"Separation of duties: an invited member cannot approve a {noun} created by their inviter")
+        if _is_ancestor(inviter_of, creator_sub, principal.sub):
+            raise DomainError(403, f"Separation of duties: an inviter cannot approve a {noun} created by a member they invited")
 
 
 def audit(db: Session, principal: Principal, action: str, entity_type: str, entity_id: Optional[str], data=None):
@@ -272,8 +356,7 @@ def create_gas_certificate(db, principal, data):
 def approve_gas_certificate(db, principal, cert_id):
     _need(principal, "review")
     cert = _get(db, GasCertificate, principal, cert_id)
-    if cert.created_by == principal.sub:
-        raise DomainError(403, "A certificate must be approved by someone other than the person who entered it")
+    _assert_independent_reviewer(db, principal, cert.created_by, noun="certificate")
     overlapping = db.query(GasCertificate.id).filter(
         GasCertificate.organization_id == principal.organization_id, GasCertificate.facility_id == cert.facility_id,
         GasCertificate.status == "APPROVED", GasCertificate.id != cert.id,
@@ -375,8 +458,7 @@ def approve_contractual_instrument(db, principal, inst_id):
     _need(principal, "review")
     inst = _get(db, ContractualInstrument, principal, inst_id)
     _open_period(db, principal, inst.period_id)
-    if inst.created_by == principal.sub:
-        raise DomainError(403, "An instrument must be approved by someone other than the person who entered it")
+    _assert_independent_reviewer(db, principal, inst.created_by, noun="instrument")
     n = db.execute(update(ContractualInstrument).where(ContractualInstrument.id == inst.id,
                                                        ContractualInstrument.status == "DRAFT")
                    .values(status="APPROVED", approved_by=principal.sub, approved_at=_now())).rowcount
@@ -467,7 +549,7 @@ def _factor_values(data):
 
 
 def create_factor(db, principal, data, platform_wide=False):
-    """New DRAFT factor version. Organization factors are custom; platform factors need an operator."""
+    """New DRAFT factor version. Organization factors are custom; global reference factors need an operator."""
     if platform_wide:
         if not principal.is_platform_operator:
             raise DomainError(403, "Only platform operators may create platform-wide factors")
@@ -491,7 +573,25 @@ def create_factor(db, principal, data, platform_wide=False):
     if (scope == "1") != (data["method"] == "direct"):
         raise DomainError(422, "Scope 1 factors use method 'direct'; Scope 2 factors use 'location' or 'market'")
     _check_factor_kind(data)
+
+    # Optional strict mode: reference grid & residual-mix factors live only in the Global Reference Factor Registry.
+    if not platform_wide and os.getenv("ESG_STRICT_GLOBAL_REFERENCE_FACTORS", "").lower() == "true":
+        if provenance != "TEST" and (
+            data["method"] == "location"
+            or (data["method"] == "market" and data.get("factor_kind") == "residual_mix")
+        ):
+            raise DomainError(
+                403,
+                "Reference grid and residual-mix factors must be managed in the Global Reference Factor Registry by platform operators",
+            )
+
     data = _factor_values(dict(data))
+    sha256_pin = _validate_sha256(data.get("source_file_sha256"))
+    page_num = data.get("source_page_number")
+    if page_num is not None and int(page_num) < 1:
+        raise DomainError(422, "source_page_number must be >= 1")
+    data["source_file_sha256"] = sha256_pin
+    data["source_page_number"] = int(page_num) if page_num is not None else None
 
     # Structural provenance validation: decide on structural provenance_class or synthetic input labeling
     declared_provenance = str(data.get("provenance_class") or "").upper()
@@ -517,13 +617,24 @@ def create_factor(db, principal, data, platform_wide=False):
         provenance = "PUBLISHED"
     data["provenance_class"] = provenance
 
+    if platform_wide and provenance in ("PUBLISHED", "DERIVED_FROM_PUBLISHED"):
+        if not data.get("source_file_sha256") or data.get("source_page_number") is None or not (data.get("source_url") or "").strip():
+            raise DomainError(
+                422,
+                "Global published reference factors require source_file_sha256, source_page_number (>= 1), and source_url",
+            )
+
     latest = db.query(EmissionFactor.version).filter(EmissionFactor.family == family) \
         .order_by(EmissionFactor.version.desc()).first()
     payload = {k: v for k, v in data.items() if k != "family"}
     factor = EmissionFactor(organization_id=org_id, family=family, version=(latest[0] + 1) if latest else 1,
                             is_custom=not platform_wide, status="DRAFT", created_by=principal.sub, **payload)
     db.add(factor)
-    db.flush()
+    try:
+        db.flush()
+    except IntegrityError:
+        db.rollback()
+        raise DomainError(409, f"Factor version already exists for {family}")
     audit(db, principal, "factor.create", "emission_factor", factor.id, {**data, "family": family, "version": factor.version})
     db.commit()
     return factor
@@ -539,8 +650,13 @@ def approve_factor(db, principal, factor_id):
         raise DomainError(403, "Only platform operators may approve platform-wide factors")
     if f.organization_id is not None:
         _need(principal, "admin")
-    if f.created_by == principal.sub:
-        raise DomainError(403, "A factor must be approved by someone other than its author")
+    _assert_independent_reviewer(
+        db,
+        principal,
+        f.created_by,
+        noun="factor",
+        check_org_lineage=(f.organization_id is not None),
+    )
     n = db.execute(update(EmissionFactor).where(EmissionFactor.id == f.id, EmissionFactor.status == "DRAFT")
                    .values(status="APPROVED", approved_by=principal.sub, approved_at=_now())).rowcount
     if n != 1:
@@ -558,7 +674,9 @@ def load_published_factor(db, principal, *, family: str, activity_type: str, uni
                           source_url: Optional[str] = None, gwp_basis: str = "AR6",
                           valid_from: Optional[dt.date] = None, valid_to: Optional[dt.date] = None,
                           method: Optional[str] = None, factor_kind: Optional[str] = None,
-                          platform_wide: bool = False):
+                          platform_wide: bool = False,
+                          source_file_sha256: Optional[str] = None,
+                          source_page_number: Optional[int] = None):
     """Load a factor directly from a named published source without guessing values.
     Creates a DRAFT factor with provenance_class='PUBLISHED' awaiting dual-control approval."""
     if method is None:
@@ -582,6 +700,8 @@ def load_published_factor(db, principal, *, family: str, activity_type: str, uni
         "source_year": source_year,
         "source_table_ref": f"Page {source_page}" if not str(source_page).startswith("Page") else str(source_page),
         "source_url": source_url,
+        "source_file_sha256": source_file_sha256,
+        "source_page_number": source_page_number,
         "provenance_class": "PUBLISHED"
     }
     return create_factor(db, principal, payload, platform_wide=platform_wide)
@@ -833,8 +953,7 @@ def review_activity(db, principal, rec_id, approve: bool, comment: Optional[str]
     _need(principal, "review")
     rec = _get(db, ActivityRecord, principal, rec_id)
     _open_period(db, principal, rec.period_id)
-    if rec.created_by == principal.sub:
-        raise DomainError(403, "Separation of duties: you cannot review a record you created")
+    _assert_independent_reviewer(db, principal, rec.created_by, noun="record")
     if not approve and not (comment or "").strip():
         raise DomainError(422, "A rejection needs a comment")
     _transition(db, principal, rec, "SUBMITTED",
@@ -877,7 +996,7 @@ def _input_hash(period, acts, facs, factors, metric_ids=(), register=(), certifi
                         a.generator_ref, a.heating_value, a.volume_correction, a.refrigerant, a.mass_balance]
                        for a in acts],
         "facilities": [[f.id, f.grid_region, f.operational_control, f.financial_control, f.equity_share_pct] for f in facs],
-        "factors": [[f.id, f.version, f.kgco2e_per_unit, f.status] for f in factors],
+        "factors": [[f.id, f.version, f.kgco2e_per_unit, f.status, getattr(f, "source_file_sha256", None)] for f in factors],
         "metrics": list(metric_ids),  # approved E/S/G observations are immutable, so ids identify them
         # A voided or new register event changes refrigerant equipment charges, so it invalidates a run.
         "equipment_register": [[e.id, e.equipment_id, e.event_type, e.event_date, e.refrigerant, e.charge_kg]
@@ -994,7 +1113,7 @@ def calculate_period(db, principal, period_id):
 
 def lock_period(db, principal, period_id, run_id):
     """Lock with an up-to-date, exception-free run prepared by someone else; writes the snapshot."""
-    _need(principal, "admin")
+    _need(principal, "lock")
     period = _open_period(db, principal, period_id)
     run = _get(db, CalculationRun, principal, run_id)
     if run.period_id != period.id or run.period_revision != period.revision:
@@ -1013,8 +1132,7 @@ def lock_period(db, principal, period_id, run_id):
                    _load_register(db, principal), _approved_certificates(db, principal),
                    _approved_instruments(db, principal, period)) != run.input_sha256:
         raise DomainError(409, "Data or factors changed since this calculation; recalculate before locking")
-    if run.created_by == principal.sub:
-        raise DomainError(403, "Separation of duties: the approver must differ from the preparer of the calculation")
+    _assert_independent_reviewer(db, principal, run.created_by, noun="calculation")
 
     n = db.execute(update(ReportingPeriod).where(ReportingPeriod.id == period.id, ReportingPeriod.status == "OPEN",
                                                  ReportingPeriod.revision == period.revision)

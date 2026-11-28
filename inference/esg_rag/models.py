@@ -1,4 +1,4 @@
-from sqlalchemy import Column, String, Float, Boolean, DateTime, Integer, Text, ForeignKey, JSON, UniqueConstraint, CheckConstraint
+from sqlalchemy import Column, String, Float, Boolean, DateTime, Integer, Text, ForeignKey, JSON, UniqueConstraint, CheckConstraint, Index
 from sqlalchemy.orm import relationship
 from carbon_monitoring.database import Base
 from .database import EsgBase
@@ -10,7 +10,8 @@ def generate_uuid():
 
 ESG_ROLES = (
     "org_owner", "esg_admin", "data_contributor", "facility_manager",
-    "auditor", "executive_viewer", "supplier_collaborator",
+    "auditor", "sustainability_controller", "external_reviewer",
+    "executive_viewer", "supplier_collaborator",
 )
 
 
@@ -32,12 +33,17 @@ class ESGMembership(EsgBase):
     __table_args__ = (
         UniqueConstraint('organization_id', 'user_sub', name='uq_esg_membership_org_user'),
         CheckConstraint("role IN ('" + "','".join(ESG_ROLES) + "')", name='ck_esg_membership_role'),
+        Index('ix_esg_membership_org_invited_by', 'organization_id', 'invited_by_sub'),
+        Index('ix_esg_membership_org_canonical_email', 'organization_id', 'canonical_email'),
     )
 
     id = Column(String(36), primary_key=True, default=generate_uuid)
     organization_id = Column(String(36), ForeignKey('esg_organization.id', ondelete='CASCADE'), nullable=False, index=True)
     user_sub = Column(String(255), nullable=False, index=True)
     role = Column(String(40), nullable=False)
+    invited_by_sub = Column(String(255), nullable=True)
+    verified_email = Column(String(320), nullable=True)
+    canonical_email = Column(String(320), nullable=True)
     created_at = Column(DateTime, default=datetime.datetime.utcnow, nullable=False)
 
 class ESGDocument(Base):

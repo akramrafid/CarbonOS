@@ -7,6 +7,7 @@ sent by CarbonOS yet) and stored only as a SHA-256 hash.
 """
 import datetime as dt
 import hashlib
+import os
 import secrets
 from typing import Literal
 
@@ -14,7 +15,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from .auth import Identity, Principal, get_identity, require
+from .auth import Identity, Principal, canonicalize_email, get_identity, require
 from .database import get_db
 from .ledger import audit
 from .ledger_models import Invitation, _now
@@ -60,7 +61,16 @@ def _owner_count(db, org_id):
 def list_members(p: Principal = Depends(require("admin")), db: Session = Depends(get_db)):
     rows = db.query(ESGMembership).filter(ESGMembership.organization_id == p.organization_id) \
         .order_by(ESGMembership.created_at).all()
-    return [{"id": m.id, "user_sub": m.user_sub, "role": m.role, "created_at": m.created_at} for m in rows]
+    return [
+        {
+            "id": m.id,
+            "user_sub": m.user_sub,
+            "role": m.role,
+            "invited_by_sub": m.invited_by_sub,
+            "created_at": m.created_at,
+        }
+        for m in rows
+    ]
 
 
 @router.patch("/members/{member_id}")
@@ -97,6 +107,8 @@ def remove_member(member_id: str, p: Principal = Depends(require("admin")), db: 
 
 @router.post("/invitations", status_code=201)
 def invite(body: InviteIn, p: Principal = Depends(require("admin")), db: Session = Depends(get_db)):
+    if os.getenv("ESG_REQUIRE_SSO_PROVISIONING", "").lower() == "true" and not p.is_demo:
+        raise HTTPException(403, "In-app invitations are disabled when SSO/SCIM provisioning is enforced")
     _check_grant(p, body.role)
     token = secrets.token_urlsafe(32)
     inv = Invitation(organization_id=p.organization_id, email=body.email.strip().lower(), role=body.role,
@@ -143,12 +155,19 @@ def accept_invitation(body: AcceptIn, identity: Identity = Depends(get_identity)
     if db.query(ESGMembership).filter(ESGMembership.organization_id == inv.organization_id,
                                       ESGMembership.user_sub == identity.sub).first():
         raise HTTPException(409, "You are already a member of this organization")
-    m = ESGMembership(organization_id=inv.organization_id, user_sub=identity.sub, role=inv.role)
+    m = ESGMembership(
+        organization_id=inv.organization_id,
+        user_sub=identity.sub,
+        role=inv.role,
+        invited_by_sub=inv.invited_by,
+        verified_email=identity.verified_email,
+        canonical_email=canonicalize_email(identity.verified_email),
+    )
     db.add(m)
     inv.accepted_by, inv.accepted_at = identity.sub, _now()
     db.flush()
     principal = Principal(sub=identity.sub, organization_id=inv.organization_id, role=inv.role, is_demo=org.is_demo,
-                          is_platform_operator=identity.is_platform_operator)
+                          is_platform_operator=identity.is_platform_operator, verified_email=identity.verified_email)
     audit(db, principal, "invitation.accept", "invitation", inv.id, {"membership_id": m.id})
     db.commit()
     return {"organization_id": org.id, "organization_name": org.name, "role": m.role}

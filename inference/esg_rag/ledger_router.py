@@ -89,6 +89,8 @@ class FactorIn(BaseModel):
     source_document: str = Field(..., min_length=1, max_length=300)
     source_url: Optional[str] = Field(None, max_length=500)
     source_table_ref: Optional[str] = Field(None, max_length=200)
+    source_file_sha256: Optional[str] = Field(None, pattern=r"^[0-9a-fA-F]{64}$")
+    source_page_number: Optional[int] = Field(None, ge=1)
     source_year: int = Field(..., ge=1990, le=2100)
     licence_note: Optional[str] = Field(None, max_length=2000)
     provenance_class: Optional[Literal["SYNTHETIC", "PUBLISHED", "DERIVED_FROM_PUBLISHED"]] = "PUBLISHED"
@@ -381,29 +383,58 @@ def list_periods(limit: int = Limit, offset: int = Offset, p: Principal = Depend
 
 # --- factors -----------------------------------------------------------------------------
 
+def _factor_out(r) -> dict:
+    return {**out(r), "is_global": r.organization_id is None}
+
+
 @router.post("/factors", status_code=201)
 def create_factor(body: FactorIn, platform_wide: bool = False, p: Principal = Depends(require("read")),
                   db: Session = Depends(get_db)):
-    return out(run(ledger.create_factor, db, p, body.model_dump(), platform_wide))
+    return _factor_out(run(ledger.create_factor, db, p, body.model_dump(), platform_wide))
+
+
+@router.post("/factors/global", status_code=201)
+def create_global_factor(body: FactorIn, p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+    return _factor_out(run(ledger.create_factor, db, p, body.model_dump(), True))
 
 
 @router.post("/factors/{factor_id}/approve")
 def approve_factor(factor_id: str, p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
-    return out(run(ledger.approve_factor, db, p, factor_id))
+    return _factor_out(run(ledger.approve_factor, db, p, factor_id))
 
 
-@router.get("/factors")
-def list_factors(status: Optional[str] = None, activity_type: Optional[str] = None, limit: int = Limit,
-                 offset: int = Offset, p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+@router.get("/factors/global")
+def list_global_factors(status: Optional[str] = None, activity_type: Optional[str] = None, limit: int = Limit,
+                        offset: int = Offset, p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
     from .ledger_models import EmissionFactor
-    q = ledger.visible_factors(db, p)
+    q = db.query(EmissionFactor).filter(EmissionFactor.organization_id.is_(None))
     if status:
         q = q.filter(EmissionFactor.status == status)
     if activity_type:
         q = q.filter(EmissionFactor.activity_type == activity_type)
     total = q.count()
     rows = q.order_by(EmissionFactor.family, EmissionFactor.version).limit(limit).offset(offset).all()
-    return {"total": total, "items": [out(r) for r in rows]}
+    return {"total": total, "items": [_factor_out(r) for r in rows]}
+
+
+@router.get("/factors")
+def list_factors(status: Optional[str] = None, activity_type: Optional[str] = None,
+                 scope: Optional[Literal["global", "tenant"]] = None,
+                 limit: int = Limit, offset: int = Offset,
+                 p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+    from .ledger_models import EmissionFactor
+    q = ledger.visible_factors(db, p)
+    if scope == "global":
+        q = q.filter(EmissionFactor.organization_id.is_(None))
+    elif scope == "tenant":
+        q = q.filter(EmissionFactor.organization_id == p.organization_id)
+    if status:
+        q = q.filter(EmissionFactor.status == status)
+    if activity_type:
+        q = q.filter(EmissionFactor.activity_type == activity_type)
+    total = q.count()
+    rows = q.order_by(EmissionFactor.family, EmissionFactor.version).limit(limit).offset(offset).all()
+    return {"total": total, "items": [_factor_out(r) for r in rows]}
 
 
 # --- activities ---------------------------------------------------------------------------
