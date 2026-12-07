@@ -46,16 +46,22 @@ test('Phase 5 Footer Config: brand block, 4 link columns, and factual mission st
   }
 });
 
-test('Phase 5 Route Resolution: every link in footer.config.js resolves to a real route in src/App.jsx', () => {
-  const appPath = path.join(ROOT, 'src/App.jsx');
-  const appCode = fs.readFileSync(appPath, 'utf-8');
-
-  const routeRegex = /<Route\s+path="([^"]+)"/g;
+test('Phase 5 Route Resolution: every link in footer.config.js resolves to a real Next.js App Router page', () => {
+  const appDir = path.join(ROOT, 'src/app');
   const definedRoutes = new Set();
-  let match;
-  while ((match = routeRegex.exec(appCode)) !== null) {
-    definedRoutes.add(match[1]);
+
+  function collectAppRoutes(dir, segments = []) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (entry.isDirectory()) {
+        const nextSegs = /^\(.+\)$/.test(entry.name) ? segments : [...segments, entry.name];
+        collectAppRoutes(path.join(dir, entry.name), nextSegs);
+      } else if (entry.isFile() && entry.name === 'page.jsx') {
+        const routePath = '/' + segments.map((s) => s.replace(/^\[(.+)\]$/, ':$1')).join('/');
+        definedRoutes.add(routePath);
+      }
+    }
   }
+  collectAppRoutes(appDir);
 
   const footerRoutes = getAllFooterRoutes();
   assert.ok(footerRoutes.length >= 18, `Expected at least 18 unique footer routes, got ${footerRoutes.length}`);
@@ -64,7 +70,7 @@ test('Phase 5 Route Resolution: every link in footer.config.js resolves to a rea
   assert.deepEqual(
     unresolved,
     [],
-    `Footer contains links that do not resolve to real routes in src/App.jsx: ${unresolved.join(', ')}`
+    `Footer contains links that do not resolve to real routes in src/app/: ${unresolved.join(', ')}`
   );
 });
 

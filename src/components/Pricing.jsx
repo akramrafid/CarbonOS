@@ -1,5 +1,7 @@
+'use client';
+
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { ArrowRight, CheckCircle2, ShieldCheck, Zap, Building2, HelpCircle, FileCheck2 } from 'lucide-react';
 import { SectionHeader } from './ui/Section';
 import { Badge } from './ui/Badge';
@@ -114,7 +116,7 @@ const Pricing = () => {
             </div>
 
             <Link 
-              to="/platform/saas-dashboard" 
+              href="/platform/saas-dashboard" 
               className="w-full py-3.5 rounded-xl font-sans font-semibold text-xs text-center bg-white/[0.08] hover:bg-white/[0.16] text-white border border-white/15 hover:border-white/30 transition-all duration-200 block cursor-pointer"
             >
               Deploy Starter Node
@@ -185,7 +187,7 @@ const Pricing = () => {
             </div>
 
             <Link 
-              to="/platform/saas-dashboard" 
+              href="/platform/saas-dashboard" 
               className="w-full py-4 rounded-xl font-sans font-bold text-xs text-center bg-accent hover:bg-accent-hover text-fg-primary transition-all duration-200 shadow-[0_0_25px_rgba(0,200,83,0.35)] flex items-center justify-center gap-2 cursor-pointer"
             >
               <span>Provision Institutional Node</span>

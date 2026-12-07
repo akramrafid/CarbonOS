@@ -1,8 +1,12 @@
+'use client';
+
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import Link from 'next/link';
+import { useRouter, usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { LogIn, Sun, Moon } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import BrandLogo from './BrandLogo';
 import RequestDemoModal from './RequestDemoModal';
 
 const Navbar = () => {
@@ -13,8 +17,8 @@ const Navbar = () => {
   const mobileToggleRef = useRef(null);
   const { t, i18n } = useTranslation();
   const { theme, toggleTheme } = useTheme();
-  const navigate = useNavigate();
-  const location = useLocation();
+  const router = useRouter();
+  const pathname = usePathname() || '/';
 
   const toggleLanguage = () => {
     i18n.changeLanguage(i18n.language === 'en' ? 'bn' : 'en');
@@ -80,12 +84,12 @@ const Navbar = () => {
     e.preventDefault();
     closeMenu();
 
-    if (location.pathname === '/') {
+    if (pathname === '/') {
       scrollToHash(hash);
     } else {
-      navigate(`/#${hash}`);
+      router.push(`/#${hash}`);
     }
-  }, [location.pathname, navigate, scrollToHash]);
+  }, [pathname, router, scrollToHash]);
 
   useEffect(() => {
     const sentinel = document.getElementById('hero-sentinel');
@@ -104,11 +108,12 @@ const Navbar = () => {
 
   // Handle initial hash on page load
   useEffect(() => {
-    if (location.pathname === '/' && location.hash) {
-      const hash = location.hash.replace('#', '');
+    if (typeof window === 'undefined') return;
+    if (pathname === '/' && window.location.hash) {
+      const hash = window.location.hash.replace('#', '');
       setTimeout(() => scrollToHash(hash), 200);
     }
-  }, [location, scrollToHash]);
+  }, [pathname, scrollToHash]);
 
   const navLinks = [
     { id: 'Platform', key: 'platform', path: '/platform/saas-dashboard' },
@@ -128,29 +133,24 @@ const Navbar = () => {
           : 'bg-bg-surface/95 dark:bg-bg-elevated/95 border-border-strong/60 shadow-[0_12px_40px_rgba(0,0,0,0.45)]'
           }`}
       >
-        {/* Left Side: Brand Logo */}
+        {/* Left Side: Brand Logo (Official CarbonZero horizontal lockup) */}
         <div className="flex items-center space-x-3 shrink-0">
-          <Link to="/" className="flex items-center space-x-2 group">
-              <span className="serif-drama text-lg sm:text-2xl font-bold tracking-wider text-fg-primary group-hover:text-accent transition-colors whitespace-nowrap">
-                Carbon<span className="text-accent">Zero</span>
-              </span>
-                <span className="font-mono text-[9px] bg-accent/10 border border-accent/25 text-accent px-1.5 py-0.5 rounded tracking-widest uppercase whitespace-nowrap">
-                  BD
-                </span>
-              </Link>
-            </div>
+          <Link href="/" aria-label="CarbonZero Home" className="flex items-center px-1 min-h-[44px] focus-ring-standard rounded-lg">
+            <BrandLogo variant="auto" heightClass="h-8" showBdBadge={false} alt="CarbonZero" />
+          </Link>
+        </div>
 
             {/* Center: Desktop Navigation Links (xl+ only to prevent 1024px overflow) */}
             <div className="hidden xl:flex items-center space-x-1 bg-bg-canvas/80 border border-border-subtle rounded-full p-1.5 shrink-0">
               {navLinks.map((item) => {
-                const isActive = item.path && location.pathname === item.path;
+                const isActive = item.path && pathname === item.path;
                 const hash = item.id.toLowerCase();
 
                 if (item.path) {
                   return (
                     <Link
                       key={item.id}
-                      to={item.path}
+                      href={item.path}
                       className={`font-sans text-[13px] font-medium px-3.5 py-1.5 rounded-full transition-all duration-200 whitespace-nowrap ${isActive
                           ? 'bg-accent/15 text-accent border border-accent/30 shadow-[0_0_10px_rgba(0,200,83,0.15)] font-semibold'
                           : 'text-fg-secondary hover:text-fg-primary hover:bg-bg-elevated'
@@ -221,9 +221,9 @@ const Navbar = () => {
               {/* Desktop Login */}
               {/* [COMMENTED OUT FOR PERSONAL REFERENCE — Login routed to farmer earnings page instead of ESG Auth Workspace] */}
               {/* <Link to="/dashboard/farmer/earnings" ...> */}
-              <Link to="/platform/esg" className="hidden sm:flex items-center space-x-2 cursor-pointer hover:opacity-80 transition-opacity group min-h-[44px] px-2">
-                <span className="font-sans text-[13px] font-medium text-white/80 group-hover:text-white transition-colors">Login</span>
-                <LogIn size={16} className="text-white/80 group-hover:text-white transition-colors" />
+              <Link href="/platform/esg" className="hidden sm:flex items-center space-x-2 cursor-pointer hover:opacity-80 transition-opacity group min-h-[44px] px-2">
+                <span className="font-sans text-[13px] font-medium text-fg-secondary group-hover:text-fg-primary transition-colors">Login</span>
+                <LogIn size={16} className="text-fg-secondary group-hover:text-fg-primary transition-colors" />
               </Link>
 
               {/* Mobile Menu Toggle - Accessible Animated Morphing Hamburger */}
@@ -267,14 +267,14 @@ const Navbar = () => {
         >
           <div className="flex flex-col items-center space-y-5 w-full px-6 py-4">
             {navLinks.map((item) => {
-              const isActive = item.path && location.pathname === item.path;
+              const isActive = item.path && pathname === item.path;
               const hash = item.id.toLowerCase();
 
               if (item.path) {
                 return (
                   <Link
                     key={item.id}
-                    to={item.path}
+                    href={item.path}
                     onClick={closeMenu}
                     className={`font-sans font-bold text-xl transition-colors tracking-wide text-center w-full border-b border-white/10 pb-3 min-h-[44px] flex items-center justify-center ${isActive ? 'text-emerald' : 'text-white/90 hover:text-white'
                       }`}
@@ -297,7 +297,7 @@ const Navbar = () => {
                 return (
                   <Link
                     key={item.id}
-                    to="/how-it-works"
+                    href="/how-it-works"
                     onClick={closeMenu}
                     className="font-sans font-bold text-xl text-white/90 hover:text-white transition-colors tracking-wide text-center w-full border-b border-white/10 pb-3 min-h-[44px] flex items-center justify-center"
                   >
@@ -319,7 +319,7 @@ const Navbar = () => {
             </button>
 
             <Link
-              to="/platform/esg"
+              href="/platform/esg"
               onClick={closeMenu}
               className="w-full max-w-sm mt-2 ghost-btn border border-white/20 text-white font-sans font-bold text-base px-6 py-3.5 rounded-full flex items-center justify-center space-x-2 transition-colors min-h-[48px]"
             >

@@ -53,7 +53,7 @@ function readDirFiles(dir) {
 // 3. Icon-Only Action Buttons Accessible Names (WCAG 1.3.1 / 4.1.2)
 // -------------------------------------------------------------
 test('Action Buttons: icon-only controls have explicit aria-label and >= 44px tap target', () => {
-  const saasPath = path.join(ROOT, 'src/pages/platform/SaaSDashboard.jsx');
+  const saasPath = path.join(ROOT, 'src/views/platform/SaaSDashboard.jsx');
   let saasCode = fs.readFileSync(saasPath, 'utf-8');
   const saasFeaturesDir = path.join(ROOT, 'src/features/saas/components');
   saasCode += readDirFiles(saasFeaturesDir);
@@ -62,7 +62,7 @@ test('Action Buttons: icon-only controls have explicit aria-label and >= 44px ta
   assert.ok(saasCode.includes('aria-label="Inspect carbon target methodology"'), 'Target progress info button must have aria-label');
   assert.ok(saasCode.includes('aria-label="More telemetry options"'), 'Active telemetry options button must have aria-label');
 
-  const cmPath = path.join(ROOT, 'src/pages/platform/CarbonMonitoring.jsx');
+  const cmPath = path.join(ROOT, 'src/views/platform/CarbonMonitoring.jsx');
   let cmCode = fs.readFileSync(cmPath, 'utf-8');
   const cmFeaturesDir = path.join(ROOT, 'src/features/carbon-monitoring/components');
   cmCode += readDirFiles(cmFeaturesDir);
@@ -85,7 +85,7 @@ test('Keyboard Focus: global stylesheet defines crisp :focus-visible indicators'
 // 5. Text Encoding Integrity
 // -------------------------------------------------------------
 test('Encoding Integrity: labels contain valid localized text without corruption', () => {
-  const hgPath = path.join(ROOT, 'src/pages/farmers-ai/components/JoinHarvestGuardCard.jsx');
+  const hgPath = path.join(ROOT, 'src/views/farmers-ai/components/JoinHarvestGuardCard.jsx');
   const hgCode = fs.readFileSync(hgPath, 'utf-8');
 
   assert.ok(hgCode.includes('Password / পাসওয়ার্ড'), 'Password label must contain valid Bengali characters');

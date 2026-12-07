@@ -4,8 +4,7 @@ import colors from 'tailwindcss/colors.js';
 export default {
   darkMode: 'class',
   content: [
-    "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",
+    "./src/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
     extend: {
@@ -91,8 +90,9 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['"Instrument Sans"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
-        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+        sans: ['"Noto Sans"', '"Liberation Sans"', 'Arial', 'sans-serif'],
+        display: ['"Montserrat"', '"Noto Sans"', 'sans-serif'],
+        serif: ['"Montserrat"', '"Noto Sans"', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'monospace'],
       },
       minHeight: {

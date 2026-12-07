@@ -76,11 +76,11 @@ test('Persistent Layout Shells: MarketingLayout and DashboardLayout contain pers
   const mktgCode = fs.readFileSync(mktgPath, 'utf-8');
   assert.ok(mktgCode.includes('<Navbar'), 'MarketingLayout must contain persistent Navbar');
   assert.ok(mktgCode.includes('<Footer'), 'MarketingLayout must contain persistent Footer');
-  assert.ok(mktgCode.includes('<Outlet'), 'MarketingLayout must render Outlet for route content');
+  assert.ok(mktgCode.includes('<RouteTransitionOutlet') && mktgCode.includes('{children}'), 'MarketingLayout must render RouteTransitionOutlet with route children');
 
   const dashPath = path.join(ROOT, 'src/components/layout/DashboardLayout.jsx');
   const dashCode = fs.readFileSync(dashPath, 'utf-8');
-  assert.ok(dashCode.includes('<Outlet'), 'DashboardLayout must render Outlet for route content');
+  assert.ok(dashCode.includes('<RouteTransitionOutlet') && dashCode.includes('{children}'), 'DashboardLayout must render RouteTransitionOutlet with route children');
 });
 
 test('DevGridOverlay: exists and supports "G" key shortcut for 12-column grid and 4px rhythm', () => {
@@ -111,7 +111,7 @@ function walk(dir) {
   return results;
 }
 
-const targetDirs = [path.join(ROOT, 'src/pages'), path.join(ROOT, 'src/features')];
+const targetDirs = [path.join(ROOT, 'src/views'), path.join(ROOT, 'src/features')];
 let allPageAndFeatureFiles = [];
 targetDirs.forEach((dir) => {
   allPageAndFeatureFiles = allPageAndFeatureFiles.concat(walk(dir));
@@ -150,7 +150,7 @@ test('Enforcement: at most ONE variant="primary" Button per page or panel file',
   );
 });
 
-test('Enforcement: no raw <h1> outside PageHeader in src/pages and src/features', () => {
+test('Enforcement: no raw <h1> outside PageHeader in src/views and src/features', () => {
   const violations = [];
   allPageAndFeatureFiles.forEach((f) => {
     const content = fs.readFileSync(f, 'utf8');
@@ -167,7 +167,7 @@ test('Enforcement: no raw <h1> outside PageHeader in src/pages and src/features'
   );
 });
 
-test('Enforcement: zero files over 400 lines in src/pages and src/features', () => {
+test('Enforcement: zero files over 400 lines in src/views and src/features', () => {
   const violations = [];
   allPageAndFeatureFiles.forEach((f) => {
     const lines = fs.readFileSync(f, 'utf8').split('\n').length;
@@ -178,7 +178,7 @@ test('Enforcement: zero files over 400 lines in src/pages and src/features', () 
   assert.strictEqual(
     violations.length,
     0,
-    `Files exceeding 400 lines in src/pages and src/features:\n${violations.join('\n')}`
+    `Files exceeding 400 lines in src/views and src/features:\n${violations.join('\n')}`
   );
 });
 
@@ -281,9 +281,9 @@ test('Phase 2 Enforcement: Zero raw hex class literals in src/ (outside allowed 
   );
 });
 
-test('Phase 2 Enforcement: Zero arbitrary spacing classes in src/pages, src/features, and src/components', () => {
+test('Phase 2 Enforcement: Zero arbitrary spacing classes in src/views, src/features, and src/components', () => {
   const allUiFiles = [
-    ...walk(path.join(ROOT, 'src/pages')),
+    ...walk(path.join(ROOT, 'src/views')),
     ...walk(path.join(ROOT, 'src/features')),
     ...walk(path.join(ROOT, 'src/components'))
   ];
@@ -308,7 +308,7 @@ test('Phase 2 Enforcement: Zero arbitrary spacing classes in src/pages, src/feat
 
 test('Phase 2 Enforcement: Inter-module vertical spacing capped at py-16 (64px) / py-10 (40px mobile)', () => {
   const allUiFiles = [
-    ...walk(path.join(ROOT, 'src/pages')),
+    ...walk(path.join(ROOT, 'src/views')),
     ...walk(path.join(ROOT, 'src/features')),
     ...walk(path.join(ROOT, 'src/components'))
   ];

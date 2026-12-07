@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useMemo } from 'react';
 import PurchaseConfirmModal from '../payments/PurchaseConfirmModal';
 import { useTheme } from '../../context/ThemeContext';

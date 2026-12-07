@@ -67,18 +67,23 @@ test('Phase 6 Direction-Aware & Reduced-Motion Variants: forward (+8px), backwar
 });
 
 test('Phase 6 Route Chunk Prefetch Registry: covers all routes and supports hover, focus, and viewport idle prefetch', () => {
-  const appCode = fs.readFileSync(path.join(ROOT, 'src/App.jsx'), 'utf-8');
-  const routeRegex = /<Route\s+path="([^"]+)"/g;
-  let match;
+  const appDir = path.join(ROOT, 'src/app');
   const missingLoaders = [];
 
-  while ((match = routeRegex.exec(appCode)) !== null) {
-    const routePath = match[1];
-    if (routePath === '*') continue;
-    if (!ROUTE_CHUNK_LOADERS[routePath]) {
-      missingLoaders.push(routePath);
+  function checkAppRoutes(dir, segments = []) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (entry.isDirectory()) {
+        const nextSegs = /^\(.+\)$/.test(entry.name) ? segments : [...segments, entry.name];
+        checkAppRoutes(path.join(dir, entry.name), nextSegs);
+      } else if (entry.isFile() && entry.name === 'page.jsx') {
+        const routePath = '/' + segments.map((s) => s.replace(/^\[(.+)\]$/, ':$1')).join('/');
+        if (!ROUTE_CHUNK_LOADERS[routePath]) {
+          missingLoaders.push(routePath);
+        }
+      }
     }
   }
+  checkAppRoutes(appDir);
 
   assert.deepEqual(
     missingLoaders,

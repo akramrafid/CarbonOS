@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useEffect, useRef } from 'react';
 import { getPrefersReducedMotion } from '../../lib/motion';
 import { getCssToken } from '../../lib/themeColors';

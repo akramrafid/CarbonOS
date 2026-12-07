@@ -1,3 +1,5 @@
+'use client';
+
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import { getPrefersReducedMotion } from '../lib/motion';
@@ -71,23 +73,27 @@ export const useTheme = () => {
 };
 
 export const ThemeProvider = ({ children }) => {
-  const [mode, setModeState] = useState(() => {
-    try {
-      const saved = localStorage.getItem(THEME_STORAGE_KEY) || localStorage.getItem('theme');
-      if (saved === 'light' || saved === 'dark' || saved === 'system') return saved;
-      // [COMMENTED OUT FOR PERSONAL REFERENCE — defaulted initial theme to 'dark' instead of 'system']
-      // return 'dark';
-      return 'system';
-    } catch {
-      // return 'dark';
-      return 'system';
-    }
-  });
-
-  const [systemTheme, setSystemTheme] = useState(() => getSystemTheme());
+  // Start with SSR-deterministic defaults ('system' / 'light') so hydration never mismatches;
+  // inline head script handles pre-paint theming and effect below syncs saved/OS preference immediately on mount.
+  const [mode, setModeState] = useState('system');
+  const [systemTheme, setSystemTheme] = useState('light');
+  const [hydrated, setHydrated] = useState(false);
   const transitionTimerRef = useRef(null);
 
   const resolvedTheme = resolveThemeMode(mode, systemTheme);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(THEME_STORAGE_KEY) || localStorage.getItem('theme');
+      if (saved === 'light' || saved === 'dark' || saved === 'system') {
+        setModeState(saved);
+      }
+    } catch {
+      // Storage unavailable
+    }
+    setSystemTheme(getSystemTheme());
+    setHydrated(true);
+  }, []);
 
   const triggerThemeCrossfade = useCallback(() => {
     if (typeof document === 'undefined') return;
@@ -102,10 +108,11 @@ export const ThemeProvider = ({ children }) => {
     }, THEME_TRANSITION_MS);
   }, []);
 
-  // Apply resolved theme and color-scheme to documentElement
+  // Apply resolved theme and color-scheme to documentElement once hydrated
   useEffect(() => {
+    if (!hydrated) return;
     applyThemeToDom(mode, resolvedTheme);
-  }, [mode, resolvedTheme]);
+  }, [hydrated, mode, resolvedTheme]);
 
   // Listen to OS color-scheme changes
   useEffect(() => {

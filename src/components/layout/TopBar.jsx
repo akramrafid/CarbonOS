@@ -1,5 +1,8 @@
+'use client';
+
 import React, { useState, useRef, useEffect } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import {
   Menu,
@@ -38,8 +41,8 @@ export function TopBar({ onOpenMobileDrawer, onOpenCommandPalette }) {
 
   const { theme, toggleTheme } = useTheme();
   const { t, i18n } = useTranslation();
-  const location = useLocation();
-  const navigate = useNavigate();
+  const pathname = usePathname() || '/';
+  const router = useRouter();
 
   const handleSignOut = async () => {
     setUserMenuOpen(false);
@@ -47,11 +50,11 @@ export function TopBar({ onOpenMobileDrawer, onOpenCommandPalette }) {
     try {
       await signOut();
     } catch {
-      navigate('/');
+      router.push('/');
     }
   };
 
-  const breadcrumbs = getBreadcrumbs(location.pathname);
+  const breadcrumbs = getBreadcrumbs(pathname);
 
   const toggleLanguage = () => {
     i18n.changeLanguage(i18n.language === 'en' ? 'bn' : 'en');
@@ -123,7 +126,7 @@ export function TopBar({ onOpenMobileDrawer, onOpenCommandPalette }) {
                   </span>
                 ) : crumb.route ? (
                   <Link
-                    to={crumb.route}
+                    href={crumb.route}
                     className="hover:text-accent transition-colors truncate max-w-[140px]"
                   >
                     {crumb.label}
@@ -248,7 +251,7 @@ export function TopBar({ onOpenMobileDrawer, onOpenCommandPalette }) {
                     <ThemeToggle variant="segmented" />
                   </div>
                   <Link
-                    to="/platform/verification-workflow"
+                    href="/platform/verification-workflow"
                     onClick={() => setUserMenuOpen(false)}
                     className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-fg-secondary hover:text-fg-primary hover:bg-bg-elevated transition-colors"
                   >
@@ -256,7 +259,7 @@ export function TopBar({ onOpenMobileDrawer, onOpenCommandPalette }) {
                     <span>Verification Queue</span>
                   </Link>
                   <Link
-                    to="/platform/saas-dashboard"
+                    href="/platform/saas-dashboard"
                     onClick={() => setUserMenuOpen(false)}
                     className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-fg-secondary hover:text-fg-primary hover:bg-bg-elevated transition-colors"
                   >

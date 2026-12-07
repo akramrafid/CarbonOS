@@ -1,5 +1,7 @@
+'use client';
+
 import React from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { 
   SunMedium, 
   Wheat, 
@@ -166,14 +168,14 @@ const SectorFocus = () => {
 
                   <div className="flex items-center gap-2.5">
                     <Link 
-                      to={sector.route} 
+                      href={sector.route} 
                       className="flex-1 bg-white/[0.06] hover:bg-emerald-500 hover:text-black text-white py-2.5 px-4 rounded-xl font-sans font-semibold text-xs flex justify-center items-center gap-1.5 transition-all duration-200 border border-white/10 hover:border-emerald-500"
                     >
                       <span>Sector Dossier</span>
                       <ArrowRight size={13} />
                     </Link>
                     <Link
-                      to="/platform/marketplace"
+                      href="/platform/marketplace"
                       className="px-3.5 py-2.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] text-white/70 hover:text-white border border-white/10 text-xs font-mono font-semibold transition-all"
                       title="View active lots in marketplace"
                     >

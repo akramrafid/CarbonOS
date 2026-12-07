@@ -77,7 +77,7 @@ async def startup_event():
 # Tighten CORS: bearer-token API, disallow wildcard/cookies and expose download headers
 allowed_origins_str = os.getenv(
     "ALLOWED_ORIGINS", 
-    "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000,https://carbon-os-beta.vercel.app"
+    "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000,http://127.0.0.1:3000,https://carbon-os-beta.vercel.app"
 )
 allowed_origins = [orig.strip() for orig in allowed_origins_str.split(",") if orig.strip()]
 

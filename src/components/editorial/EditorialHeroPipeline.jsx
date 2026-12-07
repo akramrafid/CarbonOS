@@ -1,5 +1,7 @@
+'use client';
+
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { Upload, FileText, Cpu, ShieldCheck, Download, Layers, Satellite } from 'lucide-react';
 import { PIPELINE_STEPS } from '../saas-pipeline/pipelineStepsData';
 import { getPrefersReducedMotion } from '../../lib/motion';
@@ -616,7 +618,7 @@ export function EditorialHeroPipeline() {
         <span className="ed-mono ed-pipe-muted">
           Every ledger entry traceable to primary source document · v2.4 MRV
         </span>
-        <Link to="/platform/saas-dashboard" className="ed-pipe-foot-link ed-mono">
+        <Link href="/platform/saas-dashboard" className="ed-pipe-foot-link ed-mono">
           Open Workspace →
         </Link>
       </div>

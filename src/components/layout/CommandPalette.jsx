@@ -1,6 +1,8 @@
+'use client';
+
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { useNavigate } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { Search, X, ArrowRight, CornerDownLeft, Sparkles } from 'lucide-react';
 import { getAllSearchableItems } from '../../config/nav.config';
@@ -15,7 +17,7 @@ export function CommandPalette({ isOpen, onClose }) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef(null);
   const listRef = useRef(null);
-  const navigate = useNavigate();
+  const router = useRouter();
   const { t } = useTranslation();
 
   const allItems = useMemo(() => getAllSearchableItems(), []);
@@ -64,7 +66,7 @@ export function CommandPalette({ isOpen, onClose }) {
       e.preventDefault();
       const selected = filteredItems[selectedIndex];
       if (selected) {
-        navigate(selected.route);
+        router.push(selected.route);
         onClose();
       }
     } else if (e.key === 'Escape') {
@@ -155,7 +157,7 @@ export function CommandPalette({ isOpen, onClose }) {
                   aria-selected={isSelected}
                   data-index={index}
                   onClick={() => {
-                    navigate(item.route);
+                    router.push(item.route);
                     onClose();
                   }}
                   onMouseEnter={() => setSelectedIndex(index)}

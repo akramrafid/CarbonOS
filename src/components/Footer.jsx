@@ -1,8 +1,11 @@
+'use client';
+
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, ArrowUp, ChevronDown, Globe, Sun, Moon } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import BrandLogo from './BrandLogo';
 import { ThemeToggle } from './ui/ThemeToggle';
 import { footerConfig } from '../config/footer.config';
 import { getPrefersReducedMotion } from '../lib/motion';
@@ -48,11 +51,10 @@ export const Footer = ({ variant = 'full' }) => {
           className="h-px w-full bg-gradient-to-r from-transparent via-accent/40 to-transparent"
         />
         <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <span className="font-semibold text-fg-secondary">
-              {brand.namePrimary}
-              <span className="text-accent">{brand.nameAccent}</span> {brand.badge}
-            </span>
+          <div className="flex items-center gap-3">
+            <Link href={brand.homeRoute} aria-label="CarbonZero Home" className="inline-flex items-center focus-ring-standard rounded">
+              <BrandLogo variant="mark" heightClass="h-6" showBdBadge={false} alt="CarbonZero" />
+            </Link>
             <span>&middot;</span>
             <span>
               &copy; {currentYear} {t(brand.copyrightEntityKey, brand.copyrightEntityDefault)}.{' '}
@@ -63,7 +65,7 @@ export const Footer = ({ variant = 'full' }) => {
             {legalColumn?.links.map((link) => (
               <Link
                 key={link.id}
-                to={link.to}
+                href={link.to}
                 className="text-fg-secondary hover:text-accent transition-colors focus-ring-standard rounded px-2 py-2 min-h-[44px] inline-flex items-center"
               >
                 {t(link.labelKey, link.defaultLabel)}
@@ -124,7 +126,7 @@ export const Footer = ({ variant = 'full' }) => {
             {t(cta.subtextKey, cta.subtextDefault)}
           </p>
           <Link
-            to={cta.to}
+            href={cta.to}
             className="group inline-flex items-center gap-3 bg-accent hover:bg-accent-hover text-fg-inverse font-sans font-bold text-sm sm:text-base px-8 py-4 rounded-full transition-all duration-300 shadow-lg hover:scale-[1.02] active:scale-[0.98] focus-ring-standard min-h-[44px]"
           >
             <span>{t(cta.buttonKey, cta.buttonDefault)}</span>
@@ -149,16 +151,11 @@ export const Footer = ({ variant = 'full' }) => {
             <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6 pb-8 border-b border-border-subtle mb-10">
               <div className="space-y-3 max-w-lg">
                 <Link
-                  to={brand.homeRoute}
-                  className="inline-flex items-center gap-2 focus-ring-standard rounded-lg"
+                  href={brand.homeRoute}
+                  aria-label="CarbonZero Home"
+                  className="inline-flex items-center focus-ring-standard rounded-lg"
                 >
-                  <span className="serif-drama text-2xl font-bold tracking-wider text-fg-primary">
-                    {brand.namePrimary}
-                    <span className="text-accent">{brand.nameAccent}</span>
-                  </span>
-                  <span className="font-mono text-[10px] bg-accent/15 border border-accent/30 text-accent px-1.5 py-0.5 rounded tracking-widest uppercase font-bold">
-                    {brand.badge}
-                  </span>
+                  <BrandLogo variant="auto" heightClass="h-8 sm:h-9" showBdBadge={false} alt="CarbonZero" />
                 </Link>
                 <p className="text-xs sm:text-sm text-fg-secondary leading-relaxed font-sans">
                   {t(brand.missionKey, brand.missionDefault)}
@@ -236,7 +233,7 @@ export const Footer = ({ variant = 'full' }) => {
                     {col.links.map((link) => (
                       <li key={link.id}>
                         <Link
-                          to={link.to}
+                          href={link.to}
                           className="text-fg-secondary hover:text-accent transition-colors block py-0.5 truncate focus-ring-standard rounded"
                         >
                           {t(link.labelKey, link.defaultLabel)}
@@ -283,7 +280,7 @@ export const Footer = ({ variant = 'full' }) => {
                         {col.links.map((link) => (
                           <li key={link.id}>
                             <Link
-                              to={link.to}
+                              href={link.to}
                               className="text-fg-secondary hover:text-accent transition-colors flex items-center min-h-[44px] py-1.5 focus-ring-standard rounded"
                             >
                               {t(link.labelKey, link.defaultLabel)}
@@ -332,7 +329,7 @@ export const Footer = ({ variant = 'full' }) => {
                 {legalColumn?.links.map((link) => (
                   <Link
                     key={link.id}
-                    to={link.to}
+                    href={link.to}
                     className="text-fg-secondary hover:text-accent transition-colors focus-ring-standard rounded px-1 py-0.5"
                   >
                     {t(link.labelKey, link.defaultLabel)}

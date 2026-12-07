@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import {
@@ -15,7 +17,7 @@ import {
   /* [COMMENTED OUT FOR PERSONAL REFERENCE — unused Sparkles import removed] */
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { BangladeshSatelliteScanSvg } from './hero/BangladeshSatelliteScanSvg';
 import { KpiTicker } from './ui/KpiTicker';
 import { HeroPipelineCard } from './hero/HeroPipelineCard';
@@ -177,7 +179,7 @@ const Hero = () => {
             {/* Action Buttons & Fast Proof */}
             <div className="hero-cta flex flex-wrap gap-4 items-center mb-10 w-full min-w-0">
               <Link
-                to="/platform/marketplace"
+                href="/platform/marketplace"
                 className="group relative inline-flex items-center justify-center bg-accent hover:bg-accent-hover text-fg-inverse font-sans font-bold text-sm sm:text-base px-7 py-4 rounded-full transition-[background-color,border-color,box-shadow,transform] duration-300 shadow-[0_0_30px_rgba(0,200,83,0.35)] hover:shadow-[0_0_45px_rgba(0,200,83,0.55)] hover:scale-[1.02] active:scale-[0.98]"
               >
                 <span>Explore Credit Listings</span>
@@ -185,7 +187,7 @@ const Hero = () => {
               </Link>
 
               <Link
-                to="/platform/carbon-registry"
+                href="/platform/carbon-registry"
                 className="inline-flex items-center justify-center bg-white/[0.06] hover:bg-white/[0.12] text-white border border-white/15 hover:border-emerald/40 font-sans font-medium text-sm sm:text-base px-6 py-4 rounded-full backdrop-blur-md transition-[background-color,border-color,transform] duration-300 hover:scale-[1.02] active:scale-[0.98]"
               >
                 <Terminal size={16} className="mr-2 text-emerald" />
@@ -193,7 +195,7 @@ const Hero = () => {
               </Link>
 
               <Link
-                to="/platform/saas-dashboard"
+                href="/platform/saas-dashboard"
                 className="inline-flex items-center text-xs font-mono text-white/60 hover:text-emerald px-2 py-1 transition-colors"
               >
                 <Lock size={12} className="mr-1.5 text-emerald" />

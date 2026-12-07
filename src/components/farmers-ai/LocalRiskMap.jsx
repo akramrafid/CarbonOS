@@ -1,5 +1,7 @@
+'use client';
+
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -76,7 +78,7 @@ function MapUpdater({ center }) {
 }
 
 const LocalRiskMap = ({ isEmbedded = false }) => {
-  const navigate = useNavigate();
+  const router = useRouter();
   const { batches } = useHarvestStore();
   const [mapMode, setMapMode] = useState('street');
 
@@ -135,7 +137,7 @@ const LocalRiskMap = ({ isEmbedded = false }) => {
   const mapContent = (
     <div className="w-full flex flex-col">
       {!isEmbedded && (
-        <button onClick={() => navigate('/farmers-ai')} className="self-start flex items-center text-gray-600 dark:text-white/50 hover:text-gray-900 dark:hover:text-white mb-6 transition-colors font-medium">
+        <button onClick={() => router.push('/farmers-ai')} className="self-start flex items-center text-gray-600 dark:text-white/50 hover:text-gray-900 dark:hover:text-white mb-6 transition-colors font-medium">
           <ArrowLeft size={20} className="mr-2" /> Back to Landing
         </button>
       )}

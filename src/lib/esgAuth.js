@@ -1,5 +1,5 @@
 // OIDC sign-in & zero-friction ephemeral demo mode for the ESG workspace.
-// Configure OIDC with VITE_OIDC_ISSUER, VITE_OIDC_CLIENT_ID and VITE_OIDC_AUDIENCE.
+// Configure OIDC with NEXT_PUBLIC_OIDC_ISSUER, NEXT_PUBLIC_OIDC_CLIENT_ID and NEXT_PUBLIC_OIDC_AUDIENCE.
 // When unauthenticated or unconfigured, an ephemeral demo session is provisioned
 // without login/password prompts via the backend (/api/esg/demo/session), strictly
 // preserving tenant isolation and segregation of duties.
@@ -7,12 +7,12 @@ import { UserManager, WebStorageStateStore } from 'oidc-client-ts';
 import { clearEsgSession, setEsgSession } from './esgApi';
 import { clearAllUserStorage, safeGetItem, safeRemoveItem, safeSetItem } from './safeStorage';
 
-const issuer = typeof import.meta !== 'undefined' ? import.meta.env?.VITE_OIDC_ISSUER : undefined;
-const clientId = typeof import.meta !== 'undefined' ? import.meta.env?.VITE_OIDC_CLIENT_ID : undefined;
-const audience = typeof import.meta !== 'undefined' ? import.meta.env?.VITE_OIDC_AUDIENCE : undefined;
-const API_BASE = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_FASTAPI_API_URL) || 'http://localhost:8000';
+const issuer = process.env.NEXT_PUBLIC_OIDC_ISSUER;
+const clientId = process.env.NEXT_PUBLIC_OIDC_CLIENT_ID;
+const audience = process.env.NEXT_PUBLIC_OIDC_AUDIENCE;
+const API_BASE = process.env.NEXT_PUBLIC_FASTAPI_API_URL || 'http://localhost:8000';
 const OFFLINE_DEMO_ALLOWED =
-  (typeof import.meta === 'undefined' || !import.meta.env?.PROD || import.meta.env?.VITE_ALLOW_OFFLINE_DEMO === 'true');
+  process.env.NODE_ENV !== 'production' || process.env.NEXT_PUBLIC_ALLOW_OFFLINE_DEMO === 'true';
 
 export const isOfflineDemoAllowed = OFFLINE_DEMO_ALLOWED;
 export const authConfigured = Boolean(issuer && clientId);
@@ -91,8 +91,7 @@ export function createLocalOfflineDemoSession() {
 
 export async function requestDemoSession() {
   const hasExplicitBackend = Boolean(
-    typeof import.meta !== 'undefined' &&
-      (import.meta.env?.VITE_FASTAPI_API_URL || import.meta.env?.VITE_E2E_TEST_HOOK === 'true')
+    process.env.NEXT_PUBLIC_FASTAPI_API_URL || process.env.NEXT_PUBLIC_E2E_TEST_HOOK === 'true'
   );
   if (!hasExplicitBackend) {
     return createLocalOfflineDemoSession();
@@ -234,7 +233,7 @@ function getManager() {
 // Returns {name, email, isDemo, activePersona, demoSession} of the signed-in user, or null.
 export async function loadSession() {
   // Test-only hook, compiled out of production builds
-  if (typeof window !== 'undefined' && import.meta.env?.VITE_E2E_TEST_HOOK === 'true' && window.__ESG_E2E_TOKEN__) {
+  if (typeof window !== 'undefined' && process.env.NEXT_PUBLIC_E2E_TEST_HOOK === 'true' && window.__ESG_E2E_TOKEN__) {
     setEsgSession({ token: window.__ESG_E2E_TOKEN__ });
     return { name: 'E2E test user', email: null, isDemo: false };
   }

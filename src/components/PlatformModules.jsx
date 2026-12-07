@@ -1,5 +1,7 @@
+'use client';
+
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { leftNodes, rightNodes } from './platform-modules/crystalData';
 import { CrystalHubSvg } from './platform-modules/CrystalHubSvg';
 import { PlatformModulesMobile } from './platform-modules/PlatformModulesMobile';
@@ -121,7 +123,7 @@ const PlatformModules = () => {
           {leftNodes.map((node, idx) => (
             <Link
               key={node.id}
-              to={node.to}
+              href={node.to}
               className="absolute left-pill-anim flex items-center bg-bg-canvas/85 hover:bg-bg-elevated border border-emerald/25 hover:border-emerald/80 rounded-full px-4 py-3 cursor-pointer transition-all duration-300 z-20 backdrop-blur-sm shadow-[0_3px_12px_rgba(4,10,6,0.6)] group"
               style={{
                 left: '6.666%',

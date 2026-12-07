@@ -1,11 +1,22 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+'use client';
+
+import { useState, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
 import { useTheme } from '../../../context/ThemeContext';
-import { SaaSLocales } from '../../../pages/platform/SaaSLocalization';
-import { CLIENT_PROFILES } from '../../../pages/platform/clientProfiles';
+import { SaaSLocales } from '../../../views/platform/SaaSLocalization';
+import { CLIENT_PROFILES } from '../../../views/platform/clientProfiles';
 
 export const useSaaSClientState = (showToast) => {
-  const navigate = useNavigate();
+  const router = useRouter();
+  const navigate = useCallback((to, options) => {
+    if (typeof to === 'number') {
+      if (to < 0) router.back();
+      else router.forward();
+      return;
+    }
+    if (options?.replace) router.replace(to);
+    else router.push(to);
+  }, [router]);
   const { theme, toggleTheme } = useTheme();
   const isLight = theme === 'light';
 

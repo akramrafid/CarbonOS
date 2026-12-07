@@ -1,5 +1,8 @@
+'use client';
+
 import React, { useState, useEffect, useRef, memo } from 'react';
-import { NavLink, useLocation, Link } from 'react-router-dom';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import {
   ChevronLeft,
@@ -8,6 +11,7 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { navConfig } from '../../config/nav.config';
+import BrandLogo from '../BrandLogo';
 import { Tooltip } from '../ui/Tooltip';
 import { LayoutGroup, m } from 'framer-motion';
 import { getSharedElementLayoutId, EASINGS, getPrefersReducedMotion } from '../../lib/motion';
@@ -25,7 +29,7 @@ export const DashboardSidebar = memo(function DashboardSidebar({
   collapsed,
   onToggleCollapse
 }) {
-  const location = useLocation();
+  const pathname = usePathname() || '/';
   const { t } = useTranslation();
   const activeLinkRef = useRef(null);
   const navContainerRef = useRef(null);
@@ -50,9 +54,9 @@ export const DashboardSidebar = memo(function DashboardSidebar({
   useEffect(() => {
     navConfig.groups.forEach((group) => {
       const hasActive = group.items.some((item) => {
-        if (item.route === location.pathname) return true;
+        if (item.route === pathname) return true;
         if (item.children) {
-          return item.children.some((c) => c.route === location.pathname);
+          return item.children.some((c) => c.route === pathname);
         }
         return false;
       });
@@ -60,7 +64,7 @@ export const DashboardSidebar = memo(function DashboardSidebar({
         setOpenGroups((prev) => ({ ...prev, [group.id]: true }));
       }
     });
-  }, [location.pathname]);
+  }, [pathname]);
 
   // Scroll active item into view on mount or route change
   useEffect(() => {
@@ -70,7 +74,7 @@ export const DashboardSidebar = memo(function DashboardSidebar({
         behavior: getPrefersReducedMotion() ? 'auto' : 'smooth',
       });
     }
-  }, [location.pathname, collapsed]);
+  }, [pathname, collapsed]);
 
   return (
     <aside
@@ -84,21 +88,13 @@ export const DashboardSidebar = memo(function DashboardSidebar({
       {/* Brand & Collapse Header */}
       <div className={`h-16 flex items-center border-b border-border-subtle shrink-0 ${collapsed ? 'justify-center px-1.5 gap-1' : 'justify-between px-4'}`}>
         {!collapsed ? (
-          <Link to="/" className="flex items-center gap-2.5 font-bold tracking-tight text-fg-primary min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center text-bg-canvas font-mono font-bold text-base shadow-sm shrink-0">
-              C
-            </div>
-            <div className="flex flex-col min-w-0">
-              <span className="font-serif text-lg tracking-normal leading-tight truncate">CarbonOS</span>
-              <span className="text-[10px] font-mono text-accent leading-tight">NATIONAL MRV</span>
-            </div>
+          <Link href="/" aria-label="CarbonZero Home" className="flex items-center min-w-0 focus-ring-standard rounded-lg">
+            <BrandLogo variant="auto" heightClass="h-8" showBdBadge={false} alt="CarbonZero" />
           </Link>
         ) : (
-          <Tooltip content="CarbonOS Home" position="right">
-            <Link to="/" className="shrink-0" aria-label="CarbonOS Home">
-              <div className="w-7 h-7 rounded-lg bg-accent flex items-center justify-center text-bg-canvas font-mono font-bold text-sm shadow-sm">
-                C
-              </div>
+          <Tooltip content="CarbonZero Home" position="right">
+            <Link href="/" className="shrink-0 focus-ring-standard rounded-lg" aria-label="CarbonZero Home">
+              <BrandLogo variant="mark" heightClass="h-7" showBdBadge={false} alt="CarbonZero" />
             </Link>
           </Tooltip>
         )}
@@ -147,19 +143,19 @@ export const DashboardSidebar = memo(function DashboardSidebar({
                   <div className="space-y-0.5">
                     {group.items.map((item) => {
                       const Icon = item.icon;
-                      const isItemActive = location.pathname === item.route;
+                      const isItemActive = pathname === item.route;
                       const itemLabel = item.labelKey ? t(item.labelKey, item.label) : item.label;
 
                       const navLinkElement = (
-                        <NavLink
+                        <Link
                           key={item.id}
-                          to={item.route}
+                          href={item.route}
                           ref={isItemActive ? activeLinkRef : undefined}
                           aria-current={isItemActive ? 'page' : undefined}
-                          className={({ isActive }) => `
+                          className={`
                           group relative flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors duration-150 min-h-[40px]
                           focus-ring-standard min-w-0
-                          ${isActive
+                          ${isItemActive
                               ? 'bg-accent text-fg-inverse font-semibold shadow-sm'
                               : 'text-fg-secondary hover:text-fg-primary hover:bg-bg-elevated'
                             }
@@ -193,7 +189,7 @@ export const DashboardSidebar = memo(function DashboardSidebar({
                               {item.badge}
                             </span>
                           )}
-                        </NavLink>
+                        </Link>
                       );
 
                       // In rail mode, wrap in portaled Tooltip
@@ -224,7 +220,7 @@ export const DashboardSidebar = memo(function DashboardSidebar({
             <span className="font-mono text-[11px] font-medium text-emerald-500">Mainnet v2.4</span>
           </div>
           <Link
-            to="/"
+            href="/"
             className="hover:text-accent flex items-center gap-1 transition-colors text-xs font-mono"
             aria-label="Exit to landing"
           >
@@ -234,7 +230,7 @@ export const DashboardSidebar = memo(function DashboardSidebar({
       ) : (
         <div className="p-2 border-t border-border-subtle flex justify-center shrink-0">
           <Tooltip content="Exit to Landing" position="right">
-            <Link to="/" className="p-2 rounded-lg text-fg-muted hover:text-accent hover:bg-bg-elevated transition-colors" aria-label="Exit to landing">
+            <Link href="/" className="p-2 rounded-lg text-fg-muted hover:text-accent hover:bg-bg-elevated transition-colors" aria-label="Exit to landing">
               <ExternalLink className="w-4 h-4" />
             </Link>
           </Tooltip>

@@ -43,10 +43,10 @@ async function readBoundedStream(stream) {
 
 // Universal FlateDecode decompressor using browser native DecompressionStream with Node fallback
 async function decompressStreamBytes(bytes) {
-  // 1. Node.js runtime fallback
+  // 1. Node.js runtime fallback (using process.getBuiltinModule so client bundlers never trace node:zlib)
   if (typeof process !== 'undefined' && process?.versions?.node) {
     try {
-      const zlib = await import('zlib');
+      const zlib = typeof process.getBuiltinModule === 'function' ? process.getBuiltinModule('zlib') : null;
       if (zlib && (zlib.inflateSync || zlib.default?.inflateSync)) {
         const inflateSync = zlib.inflateSync || zlib.default.inflateSync;
         const inflateRawSync = zlib.inflateRawSync || zlib.default.inflateRawSync;

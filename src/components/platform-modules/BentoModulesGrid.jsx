@@ -1,5 +1,7 @@
+'use client';
+
 import React from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { ArrowUpRight, Satellite, FileSpreadsheet, ShieldCheck, Wallet, Sprout } from 'lucide-react';
 import { useRevealOnScroll } from '../../lib/useRevealOnScroll';
 import { getBoundedStaggerDelay } from '../../lib/motion';
@@ -208,7 +210,7 @@ export function BentoModulesGrid() {
               <TileMicroVisual type={tile.visualType} />
 
               <Link
-                to={tile.to}
+                href={tile.to}
                 className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-accent hover:underline focus-ring-standard rounded py-1"
               >
                 <span>{tile.cta}</span>

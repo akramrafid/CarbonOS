@@ -33,9 +33,9 @@ test('Mobile Viewport Height: Hero & sticky alignment cards use 100dvh', () => {
 // -------------------------------------------------------------
 test('Table Responsiveness: Wide data tables are wrapped in touch-pan-x overflow containers', () => {
   const filesToCheck = [
-    'src/pages/platform/components/activity-workspace/ActivitiesTableTab.jsx',
-    'src/pages/platform/components/esg-report/ActivityLedgerSection.jsx',
-    'src/pages/platform/registry/RegistryRulesTab.jsx'
+    'src/views/platform/components/activity-workspace/ActivitiesTableTab.jsx',
+    'src/views/platform/components/esg-report/ActivityLedgerSection.jsx',
+    'src/views/platform/registry/RegistryRulesTab.jsx'
   ];
 
   for (const relPath of filesToCheck) {
@@ -76,7 +76,7 @@ test('Mobile Touch Targets: Key navigation toggles and buttons meet 44px minimum
     'Navbar buttons (language, theme, mobile menu) must have min-h-[44px] and min-w-[44px]'
   );
 
-  const saasPath = path.join(ROOT, 'src/pages/platform/SaaSDashboard.jsx');
+  const saasPath = path.join(ROOT, 'src/views/platform/SaaSDashboard.jsx');
   let saasCode = fs.readFileSync(saasPath, 'utf-8');
   const saasFeaturesDir = path.join(ROOT, 'src/features/saas/components');
   saasCode += readDirFiles(saasFeaturesDir);
@@ -92,7 +92,7 @@ test('Mobile Touch Targets: Key navigation toggles and buttons meet 44px minimum
 test('Ultra-Wide Monitor Bounds: Layouts contain max-w constraints to prevent text stretching', () => {
   const checkLayoutFiles = [
     'src/components/Navbar.jsx',
-    'src/pages/platform/CarbonMonitoring.jsx',
+    'src/views/platform/CarbonMonitoring.jsx',
     'src/components/FrameworkAlignment.jsx'
   ];
 

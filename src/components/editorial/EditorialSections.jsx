@@ -1,9 +1,15 @@
+'use client';
+
 import React, { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { STATIONS, getAirStatus, getCO2Status } from '../live-metrics/liveMetricsData';
-import { CLIENT_PROFILES, CLIENT_SECTORS } from '../../pages/platform/clientProfiles';
+import { CLIENT_PROFILES, CLIENT_SECTORS } from '../../views/platform/clientProfiles';
 import AnimatedNumber from './AnimatedNumber';
-import EditorialStationMap from './EditorialStationMap';
+const EditorialStationMap = dynamic(() => import('./EditorialStationMap'), {
+  ssr: false,
+  loading: () => <div className="ed-map-frame min-h-[340px]" aria-hidden="true" />,
+});
 import EditorialPortfolioSlider from './EditorialPortfolioSlider';
 
 function computeClientScopeShares(client) {
@@ -346,7 +352,7 @@ export function EditorialLiveTelemetry() {
               Demo frames sampled: 14,820 · Connect signed MRV backend for hardware-attested ingestion
             </span>
           </div>
-          <Link to="/platform/mrv-dashboard" className="ed-pill ed-pill--subtle">
+          <Link href="/platform/mrv-dashboard" className="ed-pill ed-pill--subtle">
             Full MRV Terminal →
           </Link>
         </div>
@@ -508,7 +514,7 @@ export function EditorialClientShowcase() {
                         </div>
                       </div>
                       <div className="ed-client-cta-row">
-                        <Link to="/platform/saas-dashboard" className="ed-pill ed-pill--accent ed-pill--compact">
+                        <Link href="/platform/saas-dashboard" className="ed-pill ed-pill--accent ed-pill--compact">
                           Inspect Baseline in SaaS →
                         </Link>
                       </div>
@@ -541,7 +547,7 @@ export function EditorialClientShowcase() {
               Automated PDF utility invoice extraction and DoE gazette alignment
             </span>
           </div>
-          <Link to="/platform/saas-dashboard" className="ed-pill ed-pill--accent">
+          <Link href="/platform/saas-dashboard" className="ed-pill ed-pill--accent">
             Explore Client Dashboard →
           </Link>
         </div>
@@ -642,7 +648,7 @@ export function EditorialPricing() {
                     </a>
                   ) : (
                     <Link
-                      to={tier.to}
+                      href={tier.to}
                       className={`ed-pill ${tier.featured ? 'ed-pill--accent' : ''}`}
                     >
                       {tier.ctaLabel}

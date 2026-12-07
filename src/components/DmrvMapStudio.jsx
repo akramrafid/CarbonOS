@@ -1,13 +1,17 @@
+'use client';
+
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Map as MapLibreMap, ScaleControl, Popup, setWorkerUrl } from 'maplibre-gl';
-import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Layers, Mountain, SplitSquareHorizontal, Compass, Maximize2, Crosshair } from 'lucide-react';
 import { pointInRing } from '../lib/carbonFallbackEstimator';
 import { getCssToken, getVizPalette } from '../lib/themeColors';
 
-// Ensure MapLibre v6 resolves its standalone module worker cleanly in Vite dev and production builds
-setWorkerUrl(maplibreWorkerUrl);
+// Ensure MapLibre v6 resolves its standalone module worker cleanly from Next.js public/
+const maplibreWorkerUrl = '/maplibre-gl-worker.mjs';
+if (typeof window !== 'undefined') {
+  setWorkerUrl(maplibreWorkerUrl);
+}
 
 const EMPTY_FC = { type: 'FeatureCollection', features: [] };
 

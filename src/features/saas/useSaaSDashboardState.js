@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { CLIENT_PROFILES } from '../../pages/platform/clientProfiles';
+import { CLIENT_PROFILES } from '../../views/platform/clientProfiles';
 import { computeCategoryMatrix } from './constants';
 import { useSaaSClientState } from './hooks/useSaaSClientState';
 import { useSaaSEmissionsCalculator } from './hooks/useSaaSEmissionsCalculator';

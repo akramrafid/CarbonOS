@@ -1,9 +1,13 @@
+'use client';
+
 import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { NavLink, Link } from 'react-router-dom';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { X, ExternalLink } from 'lucide-react';
 import { navConfig } from '../../config/nav.config';
+import BrandLogo from '../BrandLogo';
 
 /**
  * Mobile Navigation Drawer
@@ -11,6 +15,7 @@ import { navConfig } from '../../config/nav.config';
  */
 export function MobileDrawer({ isOpen, onClose }) {
   const { t } = useTranslation();
+  const pathname = usePathname() || '/';
   const drawerRef = useRef(null);
   const previousFocusRef = useRef(null);
 
@@ -82,12 +87,8 @@ export function MobileDrawer({ isOpen, onClose }) {
       >
         {/* Header */}
         <div className="flex items-center justify-between pb-4 mb-3 border-b border-border-subtle shrink-0">
-          <Link to="/" onClick={onClose} className="flex items-center gap-2.5 font-bold tracking-tight text-fg-primary">
-            <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center text-bg-canvas font-mono font-bold text-base shadow-sm">
-              C
-            </div>
-            <span className="font-serif text-lg tracking-normal text-fg-primary">CarbonOS</span>
-            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-accent/15 text-accent">PROD</span>
+          <Link href="/" onClick={onClose} aria-label="CarbonZero Home" className="flex items-center min-w-0 focus-ring-standard rounded-lg">
+            <BrandLogo variant="auto" heightClass="h-8" showBdBadge={false} alt="CarbonZero" />
           </Link>
           <button
             type="button"
@@ -109,13 +110,15 @@ export function MobileDrawer({ isOpen, onClose }) {
               {group.items.map((item) => {
                 const Icon = item.icon;
                 const label = item.labelKey ? t(item.labelKey, item.label) : item.label;
+                const isActive = pathname === item.route;
 
                 return (
-                  <NavLink
+                  <Link
                     key={item.id}
-                    to={item.route}
+                    href={item.route}
                     onClick={onClose}
-                    className={({ isActive }) => `
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`
                       flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium min-h-[44px] transition-colors
                       ${isActive ? 'bg-accent text-fg-inverse font-semibold shadow-sm' : 'text-fg-secondary hover:text-fg-primary hover:bg-bg-elevated'}
                     `.trim()}
@@ -127,8 +130,8 @@ export function MobileDrawer({ isOpen, onClose }) {
                           {item.badge}
                         </span>
                     )}
-                      </NavLink>
-                    );
+                  </Link>
+                );
               })}
                   </div>
                 ))}
@@ -138,7 +141,7 @@ export function MobileDrawer({ isOpen, onClose }) {
             < div className = "pt-3 border-t border-border-subtle mt-2 flex items-center justify-between text-xs text-fg-muted shrink-0" >
           <span className="font-mono text-[11px]">v2.4.0 • Dhaka MRV</span>
           <Link
-            to="/"
+            href="/"
             onClick={onClose}
             className="hover:text-accent flex items-center gap-1 font-mono transition-colors"
           >

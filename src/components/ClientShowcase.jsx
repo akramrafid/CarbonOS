@@ -1,5 +1,7 @@
+'use client';
+
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { 
   ShieldCheck, 
   Leaf, 
@@ -13,7 +15,7 @@ import {
   GraduationCap,
   ShoppingBag
 } from 'lucide-react';
-import { CLIENT_PROFILES, CLIENT_SECTORS } from '../pages/platform/clientProfiles';
+import { CLIENT_PROFILES, CLIENT_SECTORS } from '../views/platform/clientProfiles';
 import { useTheme } from '../context/ThemeContext';
 import { SectionHeader } from './ui/Section';
 import { Badge } from './ui/Badge';
@@ -292,7 +294,7 @@ const ClientShowcase = () => {
           <div className="flex items-center space-x-3 shrink-0">
             {/* [COMMENTED OUT FOR PERSONAL REFERENCE — dead <a href="/platform"> 404 link replaced with SPA Link] */}
             <Link
-              to="/platform/saas-dashboard"
+              href="/platform/saas-dashboard"
               className="keep-white bg-accent hover:bg-accent-hover dark:bg-accent dark:hover:bg-accent-hover text-white dark:text-fg-inverse font-sans font-extrabold text-sm px-7 py-3.5 rounded-full transition-colors shadow-lg flex items-center space-x-2 cursor-pointer"
             >
               <span>Explore Client Dashboard</span>

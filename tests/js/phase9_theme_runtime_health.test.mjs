@@ -7,14 +7,14 @@ import { runContrastAudit } from '../../scripts/check_contrast.mjs';
 const ROOT = path.resolve('.');
 
 test('Phase 9.1 Theme System: supports light/dark/system, cross-tab storage sync, matchMedia listener, color-scheme, and 200ms temporary class', () => {
-  const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const rootLayout = fs.readFileSync(path.join(ROOT, 'src/app/layout.jsx'), 'utf8');
   assert.ok(
-    indexHtml.includes("saved === 'light' || saved === 'dark' || saved === 'system'"),
-    'index.html inline script must support light, dark, and system modes before first paint'
+    rootLayout.includes("saved === 'light' || saved === 'dark' || saved === 'system'"),
+    'src/app/layout.jsx inline script must support light, dark, and system modes before first paint'
   );
   assert.ok(
-    indexHtml.includes('root.style.colorScheme = resolved'),
-    'index.html inline script must set color-scheme before first paint'
+    rootLayout.includes('root.style.colorScheme = resolved'),
+    'src/app/layout.jsx inline script must set color-scheme before first paint'
   );
 
   const themeCtx = fs.readFileSync(path.join(ROOT, 'src/context/ThemeContext.jsx'), 'utf8');
@@ -94,8 +94,8 @@ test('Phase 9.4 Visibility-Aware Polling & Effect Cleanup: all recurring timers 
     'src/components/Hero.jsx',
     'src/components/CorporateSaaSPipeline.jsx',
     'src/components/LiveMetrics.jsx',
-    'src/pages/platform/Impact.jsx',
-    'src/pages/platform/MRVDashboard.jsx',
+    'src/views/platform/Impact.jsx',
+    'src/views/platform/MRVDashboard.jsx',
     'src/hooks/useRealtimeStatus.js',
   ];
 

@@ -1,5 +1,7 @@
+'use client';
+
 import React from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { sortedCubes, leftNodes, rightNodes, renderCube } from './crystalData';
 
 export function PlatformModulesMobile() {
@@ -102,7 +104,7 @@ export function PlatformModulesMobile() {
           {leftNodes.map((node) => (
             <Link
               key={node.id}
-              to={node.to}
+              href={node.to}
               className="flex items-center bg-bg-canvas/80 border border-emerald/20 hover:border-emerald/50 rounded-full px-4 py-3 transition-colors group"
             >
               <div className="w-2 h-2 rounded-full bg-emerald-500 mr-3 relative flex items-center justify-center">

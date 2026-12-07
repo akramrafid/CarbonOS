@@ -1,6 +1,8 @@
+'use client';
+
 import { getPrefersReducedMotion } from '../lib/motion';
 import React, { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { 
@@ -191,7 +193,7 @@ const LiveMetrics = () => {
               Demo frames sampled: <strong className="text-emerald-400">{packetCount.toLocaleString()}</strong>
             </span>
             <Link 
-              to="/platform/mrv-dashboard" 
+              href="/platform/mrv-dashboard" 
               className="inline-flex items-center gap-1 text-emerald-400 hover:text-emerald-300 font-semibold transition-colors"
             >
               <span>Full MRV Terminal</span>

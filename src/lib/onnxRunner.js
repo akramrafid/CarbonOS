@@ -125,7 +125,7 @@ export async function detectSpecies(canvas) {
     validResults.sort((a, b) => b.maxProb - a.maxProb);
     const best = validResults[0];
 
-    if (import.meta.env?.DEV) {
+    if (process.env.NODE_ENV !== 'production') {
         console.debug('[CropDetector] Species confidence scores:', validResults.map(r => `${r.species}: ${(r.maxProb * 100).toFixed(1)}%`));
         console.debug(`[CropDetector] Detected: ${best.species} (${(best.maxProb * 100).toFixed(1)}%)`);
     }

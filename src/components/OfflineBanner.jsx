@@ -1,10 +1,12 @@
+'use client';
+
 import React, { useState, useEffect, useRef } from 'react';
 import { WifiOff, Wifi, RefreshCw, AlertTriangle } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { subscribeDemoDataActive } from '../lib/esgApi';
 
 export const OfflineBanner = () => {
-  const [isOffline, setIsOffline] = useState(typeof navigator !== 'undefined' ? !navigator.onLine : false);
+  const [isOffline, setIsOffline] = useState(false);
   const [showRestored, setShowRestored] = useState(false);
   const [isChecking, setIsChecking] = useState(false);
   const [isDemoData, setIsDemoData] = useState(false);
@@ -14,6 +16,9 @@ export const OfflineBanner = () => {
   const isLight = theme === 'light';
 
   useEffect(() => {
+    if (typeof navigator !== 'undefined' && typeof navigator.onLine === 'boolean') {
+      setIsOffline(!navigator.onLine);
+    }
     const unsub = subscribeDemoDataActive((active) => {
       setIsDemoData(active);
     });

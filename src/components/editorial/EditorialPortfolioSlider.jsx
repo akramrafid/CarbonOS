@@ -1,5 +1,7 @@
+'use client';
+
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { ChevronLeft, ChevronRight, Sun, Sprout, Flame, Recycle, Trees, Factory } from 'lucide-react';
 import { getPrefersReducedMotion } from '../../lib/motion';
 import AnimatedNumber from './AnimatedNumber';
@@ -219,10 +221,10 @@ export function EditorialPortfolioSlider() {
             </div>
 
             <div className="ed-sector-actions">
-              <Link to={active.route} className="ed-pill ed-pill--accent">
+              <Link href={active.route} className="ed-pill ed-pill--accent">
                 Sector Dossier →
               </Link>
-              <Link to="/platform/marketplace" className="ed-pill ed-pill--subtle">
+              <Link href="/platform/marketplace" className="ed-pill ed-pill--subtle">
                 Browse Credits
               </Link>
             </div>

@@ -5,7 +5,7 @@
 
 import { DEMO_ORG_ID, getInitialDemoState } from './esgDemoFixtures';
 
-const BASE_URL = import.meta.env.VITE_FASTAPI_API_URL || 'http://localhost:8000';
+const BASE_URL = process.env.NEXT_PUBLIC_FASTAPI_API_URL || 'http://localhost:8000';
 
 let session = { token: null, organizationId: null };
 let offlineStore = getInitialDemoState();
@@ -617,7 +617,7 @@ async function request(path, { headers = {}, ...options } = {}) {
   }
 
   // Gate offline local demo mocks strictly out of production unless explicitly opted in
-  const allowOfflineDemo = !import.meta.env?.PROD || import.meta.env?.VITE_ALLOW_OFFLINE_DEMO === 'true';
+  const allowOfflineDemo = process.env.NODE_ENV !== 'production' || process.env.NEXT_PUBLIC_ALLOW_OFFLINE_DEMO === 'true';
   if (session.token.startsWith('demo-offline-')) {
     if (!allowOfflineDemo) {
       throw new EsgApiError(401, 'Offline demo mode is disabled in production builds.');
@@ -638,7 +638,7 @@ async function request(path, { headers = {}, ...options } = {}) {
     });
   } catch (err) {
     // In production builds, never silently substitute mock demo data for real backend failures
-    if (import.meta.env.PROD) {
+    if (process.env.NODE_ENV === 'production') {
       throw new EsgApiError(0, 'ESG service is unreachable.');
     }
     // [COMMENTED OUT FOR PERSONAL REFERENCE — do not silently mask backend failures behind mock fixtures]

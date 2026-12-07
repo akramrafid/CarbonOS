@@ -1,5 +1,8 @@
+'use client';
+
 import React from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { 
   BarChart3, 
@@ -15,7 +18,7 @@ import {
  */
 export function MobileTabBar({ onOpenDrawer }) {
   const { t } = useTranslation();
-  const location = useLocation();
+  const pathname = usePathname() || '/';
 
   const primaryTabs = [
     { id: 'esg', label: 'ESG', route: '/platform/saas-dashboard', icon: BarChart3 },
@@ -31,12 +34,12 @@ export function MobileTabBar({ onOpenDrawer }) {
     >
       {primaryTabs.map((tab) => {
         const Icon = tab.icon;
-        const isActive = location.pathname === tab.route;
+        const isActive = pathname === tab.route;
 
         return (
-          <NavLink
+          <Link
             key={tab.id}
-            to={tab.route}
+            href={tab.route}
             aria-current={isActive ? 'page' : undefined}
             className={`
               flex flex-col items-center justify-center flex-1 py-1 px-1 rounded-xl min-h-[48px] text-[10px] font-medium transition-colors
@@ -47,7 +50,7 @@ export function MobileTabBar({ onOpenDrawer }) {
               <Icon className="w-5 h-5" aria-hidden="true" />
             </div>
             <span className="truncate mt-0.5">{tab.label}</span>
-          </NavLink>
+          </Link>
         );
       })}
 

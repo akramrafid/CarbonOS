@@ -1,5 +1,7 @@
+'use client';
+
 import React from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { X, ArrowUpRight, ShieldCheck, Activity, Database, Layers } from 'lucide-react';
 
 function renderModuleMiniVisual(moduleItem) {
@@ -125,7 +127,7 @@ export function EditorialModuleModal({
 
       <div className="ed-mod-modal-foot">
         <span className="ed-mono ed-muted-text">{moduleItem.meta}</span>
-        <Link to={moduleItem.to} className="ed-pill ed-pill--accent ed-pill--compact">
+        <Link href={moduleItem.to} className="ed-pill ed-pill--accent ed-pill--compact">
           <span>Launch Workspace</span>
           <ArrowUpRight size={14} aria-hidden="true" />
         </Link>

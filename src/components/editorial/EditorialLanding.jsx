@@ -1,5 +1,8 @@
+'use client';
+
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -7,19 +10,21 @@ import { useTheme } from '../../context/ThemeContext';
 import { getPrefersReducedMotion } from '../../lib/motion';
 import { footerConfig } from '../../config/footer.config';
 import RequestDemoModal from '../RequestDemoModal';
+import BrandLogo from '../BrandLogo';
 import EditorialHeroCanvas from './EditorialHeroCanvas';
 import EditorialHeroPipeline from './EditorialHeroPipeline';
 import EditorialModuleModal from './EditorialModuleModal';
 import EditorialFrameworkCarousel from './EditorialFrameworkCarousel';
 import {
   EditorialLiveTelemetry,
-  EditorialClientShowcase,
   EditorialSectorFocus,
   EditorialPricing,
 } from './EditorialSections';
 import './editorial.css';
 
-gsap.registerPlugin(ScrollTrigger);
+if (typeof window !== 'undefined') {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 const LOADER_LABELS = [
   'CALIBRATING BASELINE',
@@ -44,10 +49,9 @@ const MENU_EXTRA_ITEMS = [
   { id: 'verification', key: 'nav.verification', defaultLabel: 'Audit & Verification Queue', meta: 'DUAL-CONTROL WORKFLOW', to: '/platform/verification-workflow' },
   { id: 'onboarding', key: 'nav.onboarding', defaultLabel: 'Project Onboarding Portal', meta: 'PIN & GIS BOUNDARIES', to: '/platform/project-onboarding' },
   { id: 'sectors', key: 'nav.sectors', defaultLabel: 'Priority Carbon Sectors', meta: '06 BANGLADESH CORRIDORS', hash: '#sectors' },
-  { id: 'clients', key: 'nav.clients', defaultLabel: 'Corporate Reference Profiles', meta: '07 SECTOR BASELINES', hash: '#clients' },
   { id: 'process', key: 'nav.framework', defaultLabel: 'Process & Sovereign Framework', meta: '5-STEP ROADMAP', hash: '#process' },
   { id: 'pricing', key: 'nav.pricing', defaultLabel: 'Node Licensure & Pricing', meta: 'STARTER · ENTERPRISE · SOVEREIGN', hash: '#pricing' },
-  { id: 'howItWorks', key: 'footer.links.howItWorks', defaultLabel: 'How Carbon Zero Works', meta: 'FIELD TO REGISTRY GUIDE', to: '/how-it-works' },
+  { id: 'howItWorks', key: 'footer.links.howItWorks', defaultLabel: 'How CarbonZero Works', meta: 'FIELD TO REGISTRY GUIDE', to: '/how-it-works' },
   { id: 'technology', key: 'footer.links.technology', defaultLabel: 'Technology Architecture', meta: 'SENTINEL · LORAWAN · LEDGER', to: '/technology' },
   { id: 'contact', key: 'nav.contact', defaultLabel: 'Contact & Onboarding', meta: 'INSTITUTIONAL DESK', hash: '#contact' },
 ];
@@ -195,7 +199,7 @@ const QUICK_MODULE_LINKS = [
   { label: 'AI Change Detection', to: '/platform/ai-detection' },
   { label: 'SDG Impact & MFS Payouts', to: '/platform/impact' },
   { label: 'HarvestGuard Coop', to: '/harvestguard/dashboard' },
-  { label: 'How Carbon Zero Works', to: '/how-it-works' },
+  { label: 'How CarbonZero Works', to: '/how-it-works' },
   { label: 'Technology Stack', to: '/technology' },
 ];
 
@@ -259,7 +263,7 @@ const ROADMAP_STEPS = [
   {
     num: '04 / REGISTRY ISSUANCE',
     title: 'REGISTRY ISSUANCE',
-    desc: 'Recording unique carbon credits with serialized IDs directly onto the sovereign Carbon Zero BD registry.',
+    desc: 'Recording unique carbon credits with serialized IDs directly onto the sovereign CarbonZero registry.',
     metrics: ['Unique IDs', 'Vintage Assignment', 'Ownership Record'],
   },
   {
@@ -277,7 +281,7 @@ const FRAMEWORK_PILLARS = [...];
 export function EditorialLanding() {
   const { theme, mode, setTheme, toggleTheme } = useTheme();
   const { t, i18n } = useTranslation();
-  const location = useLocation();
+  const pathname = usePathname() || '/';
   const currentYear = new Date().getFullYear();
 
   const rootRef = useRef(null);
@@ -356,9 +360,11 @@ export function EditorialLanding() {
 
   // Smoothly scroll to hash anchors (#sectors, #pricing, #platform, #process, etc.)
   useEffect(() => {
-    if (!location.hash) return;
-    const id = location.hash.replace('#', '');
-    const timer = window.setTimeout(() => {
+    if (typeof window === 'undefined') return undefined;
+    const scrollHash = () => {
+      const hash = window.location.hash;
+      if (!hash) return;
+      const id = hash.replace('#', '');
       const target = document.getElementById(id);
       if (target) {
         target.scrollIntoView({
@@ -366,9 +372,14 @@ export function EditorialLanding() {
           block: 'start',
         });
       }
-    }, 120);
-    return () => window.clearTimeout(timer);
-  }, [location.hash]);
+    };
+    const timer = window.setTimeout(scrollHash, 120);
+    window.addEventListener('hashchange', scrollHash);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('hashchange', scrollHash);
+    };
+  }, [pathname]);
 
   // Corner-spreading menu scroll lock + Escape + Tab focus trap
   useEffect(() => {
@@ -619,7 +630,7 @@ export function EditorialLanding() {
       {/* Calibration Loader (000 -> 100) */}
       <div ref={loaderRef} className="ed-loader" aria-hidden="true">
         <div className="ed-loader-top">
-          <span className="ed-mono">CARBON ZERO BD · PROTOCOL v2.4</span>
+          <BrandLogo variant="dark" heightClass="h-8" showBdBadge={false} alt="CarbonZero" />
           <span ref={loaderLabelRef} className="ed-mono">
             CALIBRATING BASELINE
           </span>
@@ -642,10 +653,8 @@ export function EditorialLanding() {
       <header className="ed-nav">
         <div className="ed-container ed-nav-inner">
           <div className="ed-nav-brand-wrap">
-            <Link to="/" className="ed-brand">
-              <span>
-                CARBON ZERO <span className="ed-accent-text">BD</span>
-              </span>
+            <Link href="/" className="ed-brand" aria-label="CarbonZero Home">
+              <BrandLogo variant="auto" heightClass="h-8" showBdBadge={false} alt="CarbonZero" />
             </Link>
             <span className="ed-calibration-cell ed-mono" title="Hero Zero Line Delta">
               Δ <strong>{zeroReading}</strong> tCO₂e
@@ -655,7 +664,7 @@ export function EditorialLanding() {
           {/* Exactly 4 Primary Links in Main Navbar */}
           <nav className="ed-nav-links" aria-label="Primary platform navigation">
             {PRIMARY_NAV_ITEMS.map((item) => (
-              <Link key={item.id} to={item.to} className="ed-nav-link">
+              <Link key={item.id} href={item.to} className="ed-nav-link">
                 {t(item.key, item.defaultLabel)}
               </Link>
             ))}
@@ -700,7 +709,7 @@ export function EditorialLanding() {
           <div className="ed-drawer-head">
             <div className="ed-nav-brand-wrap">
               <span className="ed-brand">
-                CARBON ZERO <span className="ed-accent-text">BD</span>
+                <BrandLogo variant="auto" heightClass="h-8" showBdBadge={false} alt="CarbonZero" />
               </span>
               <span className="ed-mono ed-muted-text">SYSTEM DIRECTORY &amp; CONTROLS</span>
             </div>
@@ -723,7 +732,7 @@ export function EditorialLanding() {
               {PRIMARY_NAV_ITEMS.map((item) => (
                 <Link
                   key={item.id}
-                  to={item.to}
+                  href={item.to}
                   onClick={() => setIsMenuOpen(false)}
                   className="ed-pill ed-pill--subtle"
                 >
@@ -741,7 +750,7 @@ export function EditorialLanding() {
                 return item.to ? (
                   <Link
                     key={item.id}
-                    to={item.to}
+                    href={item.to}
                     onClick={() => setIsMenuOpen(false)}
                     className="ed-drawer-link"
                   >
@@ -815,7 +824,7 @@ export function EditorialLanding() {
                     {t('nav.requestDemo', '[Request Demo]')}
                   </button>
                   <Link
-                    to="/platform/esg"
+                    href="/platform/esg"
                     onClick={() => setIsMenuOpen(false)}
                     className="ed-pill ed-pill--accent"
                   >
@@ -894,16 +903,16 @@ export function EditorialLanding() {
 
               <div className="ed-hero-buttons">
                 <Link
-                  to="/platform/marketplace"
+                  href="/platform/marketplace"
                   data-magnetic
                   className="ed-pill ed-pill--accent"
                 >
                   Explore Credit Listings →
                 </Link>
-                <Link to="/platform/carbon-registry" data-magnetic className="ed-pill">
+                <Link href="/platform/carbon-registry" data-magnetic className="ed-pill">
                   Registry Terminal
                 </Link>
-                <Link to="/platform/saas-dashboard" className="ed-pill ed-pill--subtle">
+                <Link href="/platform/saas-dashboard" className="ed-pill ed-pill--subtle">
                   Enterprise ESG Portal →
                 </Link>
               </div>
@@ -1066,7 +1075,7 @@ export function EditorialLanding() {
                           {activePreviewModule?.idx === item.idx ? 'Hide Preview' : 'Preview Architecture'}
                         </button>
                         <Link
-                          to={item.to}
+                          href={item.to}
                           data-hover-tag={item.hoverTag}
                           className="ed-pill ed-pill--accent ed-pill--compact"
                         >
@@ -1106,7 +1115,7 @@ export function EditorialLanding() {
             <div className="ed-quick-links" aria-label="Additional platform routes">
               <span className="ed-mono ed-muted-text">MORE MODULES:</span>
               {QUICK_MODULE_LINKS.map((q) => (
-                <Link key={q.to} to={q.to} className="ed-pill ed-pill--subtle ed-pill--compact">
+                <Link key={q.to} href={q.to} className="ed-pill ed-pill--subtle ed-pill--compact">
                   {q.label} →
                 </Link>
               ))}
@@ -1117,8 +1126,7 @@ export function EditorialLanding() {
         {/* 6. Live Ecological Telemetry (Interactive Station Selector) */}
         <EditorialLiveTelemetry />
 
-        {/* 7. Sector Reference Profiles (Interactive Client Category Filter) */}
-        <EditorialClientShowcase />
+        {/* 7. Sector Reference Profiles (hidden for now; restore EditorialClientShowcase from ./EditorialSections when needed) */}
 
         {/* 8. High-Integrity Priority Carbon Sectors */}
         <EditorialSectorFocus />
@@ -1132,7 +1140,7 @@ export function EditorialLanding() {
                 SOVEREIGN ARCHITECTURE · PRIMARY SOURCE CITATIONS
               </span>
               <p className="ed-philosophy-kicker">
-                Most climate software is built for Geneva boardrooms. Carbon Zero BD is built for
+                Most climate software is built for Geneva boardrooms. CarbonZero is built for
               </p>
               <h2
                 className={`ed-philosophy-bangladesh ed-bd-kinetic ${
@@ -1173,7 +1181,7 @@ export function EditorialLanding() {
               <div className="ed-section-header ed-sticky-header ed-sticky-header--inv">
                 <div>
                   <span className="ed-mono ed-accent-text">PROCESS OVERVIEW · 5-STEP ROADMAP</span>
-                  <h2 className="ed-section-title">HOW CARBON ZERO BD WORKS</h2>
+                  <h2 className="ed-section-title">How CarbonZero works</h2>
                 </div>
                 <span className="ed-mono">DUAL-CONTROL LEDGER ENGINE</span>
               </div>
@@ -1256,13 +1264,13 @@ export function EditorialLanding() {
                 >
                   Schedule Enterprise Briefing →
                 </button>
-                <Link to="/platform/saas-dashboard" data-magnetic className="ed-pill">
+                <Link href="/platform/saas-dashboard" data-magnetic className="ed-pill">
                   Launch ESG Portal →
                 </Link>
-                <Link to="/platform/carbon-registry" className="ed-pill">
+                <Link href="/platform/carbon-registry" className="ed-pill">
                   Registry Terminal
                 </Link>
-                <Link to="/company/api-docs" className="ed-pill">
+                <Link href="/company/api-docs" className="ed-pill">
                   Developer API
                 </Link>
               </div>
@@ -1324,7 +1332,7 @@ export function EditorialLanding() {
           </div>
 
           <div className="ed-container ed-wordmark-crop ed-wordmark-crop--centered" aria-hidden="true">
-            <span className="ed-wordmark-text ed-wordmark-text--centered">CARBONZERO</span>
+            <BrandLogo variant="auto" heightClass="h-14 sm:h-20" showBdBadge={false} alt="" className="opacity-90" />
           </div>
         </section>
       </main>
@@ -1334,10 +1342,8 @@ export function EditorialLanding() {
         <div className="ed-container">
           <div className="ed-footer-top">
             <div className="ed-footer-brand">
-              <Link to={footerConfig.brand.homeRoute} className="ed-brand">
-                <span>
-                  CARBON ZERO <span className="ed-accent-text">BD</span>
-                </span>
+              <Link href={footerConfig.brand.homeRoute} className="ed-brand" aria-label="CarbonZero Home">
+                <BrandLogo variant="auto" heightClass="h-8 sm:h-9" showBdBadge={false} alt="CarbonZero" />
               </Link>
               <p className="ed-footer-mission">
                 {t(footerConfig.brand.missionKey, footerConfig.brand.missionDefault)}
@@ -1394,7 +1400,7 @@ export function EditorialLanding() {
                 <ul className="ed-footer-list">
                   {col.links.map((link) => (
                     <li key={link.id}>
-                      <Link to={link.to} className="ed-footer-link">
+                      <Link href={link.to} className="ed-footer-link">
                         {t(link.labelKey, link.defaultLabel)}
                       </Link>
                     </li>
@@ -1425,7 +1431,7 @@ export function EditorialLanding() {
                     <ul id={panelId} className="ed-footer-list ed-footer-acc-list">
                       {col.links.map((link) => (
                         <li key={link.id}>
-                          <Link to={link.to} className="ed-footer-link">
+                          <Link href={link.to} className="ed-footer-link">
                             {t(link.labelKey, link.defaultLabel)}
                           </Link>
                         </li>

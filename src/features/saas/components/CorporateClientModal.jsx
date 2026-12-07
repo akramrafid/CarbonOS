@@ -1,6 +1,6 @@
 import React from 'react';
 import { Building, CheckCircle2 } from 'lucide-react';
-import { CLIENT_PROFILES } from '../../../pages/platform/clientProfiles';
+import { CLIENT_PROFILES } from '../../../views/platform/clientProfiles';
 import { Modal } from '../../../components/ui/Modal';
 import { Button } from '../../../components/ui/Button';
 

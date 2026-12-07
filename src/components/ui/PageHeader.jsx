@@ -1,6 +1,8 @@
+'use client';
+
 import React, { useContext } from 'react';
 import { ChevronRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { DashboardLayoutContext } from '../layout/DashboardLayout';
 
 /**
@@ -41,7 +43,7 @@ export function PageHeader({
                   </span>
                 ) : (
                   <Link
-                    to={crumb.path}
+                    href={crumb.path}
                     className="hover:text-emerald transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald rounded"
                   >
                     {crumb.label}
@@ -58,7 +60,7 @@ export function PageHeader({
         <div className={`flex flex-col gap-1 min-w-0 ${isCentered ? 'items-center' : ''}`}>
           <div className={`flex items-center gap-3 flex-wrap ${isCentered ? 'justify-center' : ''}`}>
             {badge && isCentered && <div className="mb-2">{badge}</div>}
-            <h1 className={`text-2xl sm:text-3xl font-sans font-bold text-registry tracking-tight dark:text-fg-primary ${titleClassName}`}>
+            <h1 tabIndex={-1} className={`text-2xl sm:text-3xl font-sans font-bold text-registry tracking-tight dark:text-fg-primary outline-none ${titleClassName}`}>
               {title}
             </h1>
             {badge && !isCentered && <span className="inline-flex shrink-0">{badge}</span>}

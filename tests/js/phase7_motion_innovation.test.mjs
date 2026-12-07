@@ -39,10 +39,10 @@ test('Phase 7.1: motion.js tokens, spring presets, and bounded stagger (<=50ms, 
   );
 });
 
-test('Phase 7.1b: main.jsx wraps app in MotionConfig reducedMotion="user" and LazyMotion', () => {
-  const mainSrc = fs.readFileSync(path.join(ROOT, 'src/main.jsx'), 'utf8');
-  assert.match(mainSrc, /MotionConfig\s+reducedMotion="user"/);
-  assert.match(mainSrc, /LazyMotion\s+strict\s+features=\{domMax\}/);
+test('Phase 7.1b: Providers.jsx wraps app in MotionConfig reducedMotion="user" and LazyMotion', () => {
+  const providersSrc = fs.readFileSync(path.join(ROOT, 'src/components/Providers.jsx'), 'utf8');
+  assert.match(providersSrc, /MotionConfig\s+reducedMotion="user"/);
+  assert.match(providersSrc, /LazyMotion\s+strict\s+features=\{domMax\}/);
 });
 
 test('Phase 7.2: KpiTicker parses formatted telemetry values and exposes sr-only final announcement', () => {
@@ -102,15 +102,15 @@ test('Phase 7.4: Asymmetric 12-column Bento Grid with varied spans and micro-vis
 
 test('Phase 7.5: Guided ESG Flow driven by real state and expandable HowCalculatedPanel', () => {
   const wizardSrc = fs.readFileSync(
-    path.join(ROOT, 'src/pages/platform/esg/BillIntakeWizard.jsx'),
+    path.join(ROOT, 'src/views/platform/esg/BillIntakeWizard.jsx'),
     'utf8'
   );
   const step3Src = fs.readFileSync(
-    path.join(ROOT, 'src/pages/platform/esg/bill-wizard/Step3FillGaps.jsx'),
+    path.join(ROOT, 'src/views/platform/esg/bill-wizard/Step3FillGaps.jsx'),
     'utf8'
   );
   const howCalcSrc = fs.readFileSync(
-    path.join(ROOT, 'src/pages/platform/esg/bill-wizard/HowCalculatedPanel.jsx'),
+    path.join(ROOT, 'src/views/platform/esg/bill-wizard/HowCalculatedPanel.jsx'),
     'utf8'
   );
 
@@ -129,7 +129,7 @@ test('Phase 7.6: Satellite dMRV & Crop AI self-drawing polygon, layer crossfade,
     'utf8'
   );
   const diagnosisSrc = fs.readFileSync(
-    path.join(ROOT, 'src/pages/farmers-ai/DiagnosisResult.jsx'),
+    path.join(ROOT, 'src/views/farmers-ai/DiagnosisResult.jsx'),
     'utf8'
   );
 

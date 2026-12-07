@@ -1,3 +1,5 @@
+'use client';
+
 import React, {
   Suspense,
   useState,
@@ -5,13 +7,7 @@ import React, {
   useRef,
   useTransition,
 } from 'react';
-import {
-  useLocation,
-  useNavigationType,
-  useOutlet,
-} from 'react-router-dom';
-// [COMMENTED OUT FOR PERSONAL REFERENCE — switched motion -> m for LazyMotion strict bundle compatibility]
-// import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { usePathname } from 'next/navigation';
 import { AnimatePresence, m, useReducedMotion } from 'framer-motion';
 import {
   computeRouteDirection,
@@ -54,10 +50,6 @@ function flushScrollMap() {
 }
 
 function saveScrollPosition(key, pathname, y) {
-  /* [COMMENTED OUT FOR PERSONAL REFERENCE — synchronous JSON.parse+setItem on every scroll event replaced with in-memory cache + 180ms debounced bounded persist]
-  const map = readScrollMap();
-  sessionStorage.setItem(SCROLL_STORAGE_KEY, JSON.stringify(map));
-  */
   const map = readScrollMap();
   if (key) map[`key:${key}`] = y;
   if (pathname) map[`path:${pathname}`] = y;
@@ -90,7 +82,7 @@ function formatFallbackTitle(pathname = '/') {
 }
 
 /**
- * Inner lifecycle helper rendered inside `<motion.div key={displayedLocation.pathname}>`
+ * Inner lifecycle helper rendered inside `<m.div key={displayedLocation.pathname}>`
  * so its effect runs ONLY after `AnimatePresence mode="wait"` finishes exiting the previous
  * route and `<Suspense>` mounts the new route's DOM.
  */
@@ -143,7 +135,7 @@ function RouteMountEffect({
       }
 
       if (typeof document !== 'undefined') {
-        document.title = `${pageTitle} | Carbon Zero BD`;
+        document.title = `${pageTitle} | CarbonZero`;
       }
       onAnnounce(`Navigated to ${pageTitle}`);
     };
@@ -171,9 +163,9 @@ function RouteMountEffect({
 }
 
 /**
- * RouteTransitionOutlet (Phase 6)
+ * RouteTransitionOutlet (Next.js App Router Edition)
  *
- * Wraps the content `<Outlet />` inside `MarketingLayout` and `DashboardLayout`:
+ * Wraps the route `{children}` inside `MarketingLayout` and `DashboardLayout`:
  * - Only the content outlet transitions; the persistent shell stays mounted.
  * - Uses Framer Motion `AnimatePresence` (never combined with native View Transitions).
  * - Exit ~120ms, Enter ~220ms, 8px direction-aware vertical translate (fade-only under prefers-reduced-motion).
@@ -182,25 +174,35 @@ function RouteMountEffect({
  * - Scrolls to top on new routes (`PUSH`/`REPLACE`) and restores scroll position on `POP` (Back/Forward).
  * - Moves focus to the page's primary `<h1>` and announces route changes via `aria-live="polite"`.
  */
-export function RouteTransitionOutlet({ mode = 'dashboard' }) {
-  const location = useLocation();
-  const navigationType = useNavigationType();
-  const currentOutlet = useOutlet();
+export function RouteTransitionOutlet({ mode = 'dashboard', children }) {
+  const pathname = usePathname() || '/';
   const prefersReducedMotion = useReducedMotion();
   const [isPending, startTransition] = useTransition();
 
-  const [displayedLocation, setDisplayedLocation] = useState(location);
-  const [displayedOutlet, setDisplayedOutlet] = useState(currentOutlet);
+  const [displayedLocation, setDisplayedLocation] = useState({ pathname, key: pathname });
+  const [displayedChildren, setDisplayedChildren] = useState(children);
   const [direction, setDirection] = useState(1);
+  const [navigationType, setNavigationType] = useState('PUSH');
   const [announcement, setAnnouncement] = useState('');
 
-  const prevLocationRef = useRef(location);
+  const prevPathnameRef = useRef(pathname);
+  const popPendingRef = useRef(false);
   const isInitialMountRef = useRef(true);
   const isRestoringScrollRef = useRef(false);
   const containerRef = useRef(null);
 
+  // Track browser back/forward (popstate) so scroll restoration engages on POP
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const handlePopState = () => {
+      popPendingRef.current = true;
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
   // Activate link hover/focus & viewport-idle chunk prefetching
-  useRoutePrefetcher(location.pathname);
+  useRoutePrefetcher(pathname);
 
   // Set manual history scrollRestoration so browser doesn't reset scrollY during AnimatePresence exit
   useEffect(() => {
@@ -214,7 +216,7 @@ export function RouteTransitionOutlet({ mode = 'dashboard' }) {
     if (typeof window === 'undefined') return undefined;
     const handleScroll = () => {
       if (isRestoringScrollRef.current) return;
-      if (location.pathname !== displayedLocation.pathname) return;
+      if (pathname !== displayedLocation.pathname) return;
       saveScrollPosition(displayedLocation.key, displayedLocation.pathname, window.scrollY || 0);
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
@@ -222,29 +224,28 @@ export function RouteTransitionOutlet({ mode = 'dashboard' }) {
       window.removeEventListener('scroll', handleScroll);
       flushScrollMap();
     };
-  }, [location.pathname, displayedLocation.key, displayedLocation.pathname]);
+  }, [pathname, displayedLocation.key, displayedLocation.pathname]);
 
-  // Transition outlet using React startTransition so previous view stays mounted until next chunk is ready
+  // Transition route children using React startTransition so previous view stays mounted until next chunk is ready
   useEffect(() => {
-    if (location.pathname !== prevLocationRef.current.pathname) {
+    if (pathname !== prevPathnameRef.current) {
       isRestoringScrollRef.current = true;
-      const nextDir = computeRouteDirection(
-        prevLocationRef.current.pathname,
-        location.pathname,
-        navigationType
-      );
+      const nextNavType = popPendingRef.current ? 'POP' : 'PUSH';
+      popPendingRef.current = false;
+      const nextDir = computeRouteDirection(prevPathnameRef.current, pathname, nextNavType);
+      setNavigationType(nextNavType);
       setDirection(nextDir);
 
       startTransition(() => {
-        setDisplayedLocation(location);
-        setDisplayedOutlet(currentOutlet);
+        setDisplayedLocation({ pathname, key: pathname });
+        setDisplayedChildren(children);
       });
 
-      prevLocationRef.current = location;
-    } else if (currentOutlet !== displayedOutlet) {
-      setDisplayedOutlet(currentOutlet);
+      prevPathnameRef.current = pathname;
+    } else if (children !== displayedChildren) {
+      setDisplayedChildren(children);
     }
-  }, [location, currentOutlet, navigationType, displayedOutlet]);
+  }, [pathname, children, displayedChildren]);
 
   const variants = createRouteTransitionVariants({
     direction,
@@ -289,7 +290,7 @@ export function RouteTransitionOutlet({ mode = 'dashboard' }) {
                 isRestoringScrollRef={isRestoringScrollRef}
                 onAnnounce={setAnnouncement}
               />
-              {displayedOutlet}
+              {displayedChildren}
             </Suspense>
           </m.div>
         </AnimatePresence>

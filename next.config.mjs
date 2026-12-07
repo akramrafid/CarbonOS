@@ -1,0 +1,39 @@
+/** @type {import('next').NextConfig} */
+const FASTAPI_BACKEND_URL = process.env.FASTAPI_BACKEND_URL || 'http://127.0.0.1:8000';
+const DJANGO_BACKEND_URL = process.env.DJANGO_BACKEND_URL || 'http://127.0.0.1:8001';
+
+const nextConfig = {
+  reactStrictMode: true,
+  images: {
+    unoptimized: true,
+  },
+  turbopack: {},
+  async rewrites() {
+    return [
+      { source: '/api/esg/:path*', destination: `${FASTAPI_BACKEND_URL}/api/esg/:path*` },
+      { source: '/api/carbon/:path*', destination: `${FASTAPI_BACKEND_URL}/api/carbon/:path*` },
+      { source: '/predict', destination: `${FASTAPI_BACKEND_URL}/predict` },
+      { source: '/predict/:path*', destination: `${FASTAPI_BACKEND_URL}/predict/:path*` },
+      { source: '/health', destination: `${FASTAPI_BACKEND_URL}/health` },
+      { source: '/api/farmers-ai/:path*', destination: `${DJANGO_BACKEND_URL}/api/farmers-ai/:path*` },
+      { source: '/api/registry-bridge/:path*', destination: `${DJANGO_BACKEND_URL}/api/registry-bridge/:path*` },
+      { source: '/api/diagnose', destination: `${DJANGO_BACKEND_URL}/api/diagnose` },
+      { source: '/api/diagnose/:path*', destination: `${DJANGO_BACKEND_URL}/api/diagnose/:path*` },
+    ];
+  },
+  async headers() {
+    return [
+      {
+        source: '/(.*)',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), geolocation=(self)' },
+        ],
+      },
+    ];
+  },
+};
+
+export default nextConfig;

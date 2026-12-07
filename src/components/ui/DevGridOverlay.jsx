@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useEffect } from 'react';
 
 /**
@@ -10,7 +12,7 @@ export function DevGridOverlay() {
 
   useEffect(() => {
     // Only register in dev mode
-    if (!import.meta.env.DEV) return;
+    if (process.env.NODE_ENV === 'production') return;
 
     const handleKeyDown = (e) => {
       // Don't trigger if user is typing in an input or textarea
@@ -32,7 +34,7 @@ export function DevGridOverlay() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  if (!visible || !import.meta.env.DEV) return null;
+  if (!visible || process.env.NODE_ENV === 'production') return null;
 
   return (
     <div

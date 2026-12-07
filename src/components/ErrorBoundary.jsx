@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import { AlertOctagon, RotateCcw, Home, Copy, Check, Terminal } from 'lucide-react';
 
@@ -36,7 +38,7 @@ export class ErrorBoundary extends React.Component {
   };
 
   handleCopyDetails = () => {
-    const isProd = typeof import.meta !== 'undefined' && import.meta.env?.PROD;
+    const isProd = process.env.NODE_ENV === 'production';
     const errorDetails = isProd
       ? [
           `CarbonOS Diagnostic Report`,
@@ -64,7 +66,7 @@ export class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       const isLight = typeof document !== 'undefined' && document.documentElement.classList.contains('light');
-      const isProd = typeof import.meta !== 'undefined' && import.meta.env?.PROD;
+      const isProd = process.env.NODE_ENV === 'production';
 
       return (
         <div

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { calculateESGMetrics } from '../../../pages/platform/esgMetricsCalculator';
+import { calculateESGMetrics } from '../../../views/platform/esgMetricsCalculator';
 import { computeCategoryMatrix } from '../constants';
 
 export const useSaaSEmissionsCalculator = (activeClient, showToast) => {

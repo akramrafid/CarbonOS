@@ -1,5 +1,6 @@
+'use client';
+
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { 
   Building2, 
   Mail, 
@@ -25,7 +26,6 @@ const INITIAL_FORM = {
 };
 
 export const RequestDemoModal = ({ isOpen, onClose }) => {
-  const navigate = useNavigate();
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [status, setStatus] = useState('idle'); // 'idle' | 'submitting' | 'success'
   const [errorMessage, setErrorMessage] = useState('');

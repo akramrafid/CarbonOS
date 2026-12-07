@@ -7,8 +7,13 @@
 body {
   background-color: var(--color-bg-canvas);
   color: var(--color-fg-primary);
-  font-family: 'Instrument Sans', sans-serif; /* impeccable-disable-line overused-font -- intentional primary brand typography */
+  font-family: 'Noto Sans', 'Liberation Sans', Arial, sans-serif;
+  line-height: 1.55;
   overflow-x: clip;
+}
+
+h1, h2, h3, h4 {
+  font-family: 'Montserrat', 'Noto Sans', sans-serif;
 }
 
 /* Light Theme Base Surface & Text */
@@ -537,8 +542,8 @@ select option {
 /* Monospace data style */
 .mono { font-family: 'JetBrains Mono', monospace; }
 
-/* Drama serif */
-.serif-drama { font-family: 'Cormorant Garamond', serif; font-style: italic; }
+/* Display font helper (Montserrat per Brand Guideline v1.0) */
+.serif-drama { font-family: 'Montserrat', 'Noto Sans', sans-serif; font-style: normal; font-weight: 700; }
 
 /* Emerald glow */
 .emerald-glow { box-shadow: var(--shadow-glow); }

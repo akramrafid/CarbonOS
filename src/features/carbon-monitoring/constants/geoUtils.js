@@ -1,6 +1,6 @@
 import { safeGetItem } from '../../../lib/safeStorage';
 
-export const FASTAPI_API_URL = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_FASTAPI_API_URL) || 'http://localhost:8000';
+export const FASTAPI_API_URL = process.env.NEXT_PUBLIC_FASTAPI_API_URL || 'http://localhost:8000';
 
 export const getAuthHeaders = () => {
   let token = null;
@@ -22,8 +22,8 @@ function isTrustedAuthTarget(url) {
   if (typeof url !== 'string' || !url) return false;
   if (url.startsWith('/')) return true;
   try {
-    const target = new URL(url, typeof window !== 'undefined' ? window.location.origin : 'http://localhost:5173');
-    const apiOrigin = new URL(FASTAPI_API_URL, typeof window !== 'undefined' ? window.location.origin : 'http://localhost:5173').origin;
+    const target = new URL(url, typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000');
+    const apiOrigin = new URL(FASTAPI_API_URL, typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000').origin;
     const pageOrigin = typeof window !== 'undefined' ? window.location.origin : '';
     return target.origin === apiOrigin || (pageOrigin && target.origin === pageOrigin);
   } catch {
@@ -32,13 +32,13 @@ function isTrustedAuthTarget(url) {
 }
 
 export const authFetch = (url, options = {}) => {
-  const configuredUrl = typeof import.meta !== 'undefined' ? import.meta.env?.VITE_FASTAPI_API_URL : '';
+  const configuredUrl = process.env.NEXT_PUBLIC_FASTAPI_API_URL || '';
   const hostname = typeof window !== 'undefined' ? window.location.hostname : '';
   const isLocalHostOrigin = !hostname || hostname === 'localhost' || hostname === '127.0.0.1';
   const hasExplicitBackend = Boolean(
     isLocalHostOrigin ||
     (typeof window !== 'undefined' && window.__CARBONOS_LIVE_BACKEND__) ||
-    (typeof import.meta !== 'undefined' && import.meta.env?.VITE_ENABLE_LIVE_BACKEND === 'true') ||
+    process.env.NEXT_PUBLIC_ENABLE_LIVE_BACKEND === 'true' ||
     (configuredUrl && !configuredUrl.includes('localhost:8000'))
   );
   if (!hasExplicitBackend && typeof url === 'string' && url.startsWith('http://localhost:8000')) {

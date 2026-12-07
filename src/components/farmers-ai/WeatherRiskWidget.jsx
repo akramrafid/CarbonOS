@@ -1,5 +1,7 @@
+'use client';
+
 import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useRouter } from 'next/navigation';
 import { useHarvestStore } from '../../lib/useHarvestStore';
 import { fetchMockWeather } from '../../lib/mockWeatherAPI';
 import { calculateETCL, getBanglaAdvisory } from '../../lib/etclPredictor';
@@ -7,8 +9,9 @@ import { CloudRain, ThermometerSun, Droplets, AlertTriangle, ArrowLeft } from 'l
 import { Button } from '../ui/Button';
 
 const WeatherRiskWidget = ({ isInline = false, onBack = null, inlineBatchId = null }) => {
-  const { batchId: paramBatchId } = useParams();
-  const navigate = useNavigate();
+  const params = useParams();
+  const paramBatchId = Array.isArray(params?.batchId) ? params.batchId[0] : params?.batchId;
+  const router = useRouter();
   const { batches } = useHarvestStore();
 
   const [weather, setWeather] = useState(null);
@@ -55,7 +58,7 @@ const WeatherRiskWidget = ({ isInline = false, onBack = null, inlineBatchId = nu
         const widgetContent = (
         <div className="max-w-4xl mx-auto w-full">
           {!isInline && (
-        <Button variant="ghost" size="sm" onClick={() => navigate('/harvestguard/dashboard')} leftIcon={<ArrowLeft size={16} />} className="mb-6">
+        <Button variant="ghost" size="sm" onClick={() => router.push('/harvestguard/dashboard')} leftIcon={<ArrowLeft size={16} />} className="mb-6">
           Back to Dashboard
         </Button>
           )}

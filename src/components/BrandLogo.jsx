@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import { useTheme } from '../context/ThemeContext';
 
@@ -9,15 +11,18 @@ const LOGO_ASSETS = {
 };
 
 /**
- * Renders the official CarbonZero logo (green for light surfaces, white for dark surfaces)
- * with an optional BD registry badge and intrinsic dimensions to prevent layout shift.
+ * Official CarbonZero master logo artwork (Brand Guideline v1.0).
+ * - Full colour (#2A603C) horizontal/icon lockup on White, Mist, or Cloud surfaces.
+ * - Reversed white (#FFFFFF) lockup on CarbonZero Green, Deep Forest, or dark surfaces.
+ * - Enforces clear space and minimum screen widths (>=140px horizontal, >=24px icon-only).
+ * - Never applies frames, badges inside clear space, shadows, gradients, or distortion.
  */
 const BrandLogo = ({
   variant = 'auto',
-  heightClass = 'h-6 sm:h-7',
-  showBdBadge = true,
+  heightClass = 'h-8',
+  showBdBadge = false,
   badgeClassName = '',
-  alt = 'CarbonZero BD',
+  alt = 'CarbonZero',
   className = '',
 }) => {
   const { theme } = useTheme();
@@ -31,16 +36,17 @@ const BrandLogo = ({
   }
 
   const asset = LOGO_ASSETS[resolvedKey] || LOGO_ASSETS.dark;
+  const isMark = resolvedKey === 'mark-light' || resolvedKey === 'mark-dark';
 
   return (
-    <span className={`inline-flex items-center gap-1.5 sm:gap-2 min-w-0 shrink-0 ${className}`}>
+    <span className={`inline-flex items-center gap-3 min-w-0 shrink-0 py-1 ${className}`}>
       <img
         src={asset.src}
         alt={alt}
         width={asset.width}
         height={asset.height}
         decoding="async"
-        className={`${heightClass} w-auto object-contain select-none shrink-0`}
+        className={`${heightClass} w-auto ${isMark ? 'min-w-[24px]' : 'min-w-[140px]'} object-contain select-none shrink-0`}
       />
       {showBdBadge && (
         <span

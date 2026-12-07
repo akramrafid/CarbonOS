@@ -28,7 +28,8 @@
   --ed-inv-accent: #00C853;
   --ed-inv-accent-ink: #080F0B;
 
-  --ed-sans: 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --ed-display: 'Montserrat', 'Noto Sans', sans-serif;
+  --ed-sans: 'Noto Sans', 'Liberation Sans', Arial, sans-serif;
   --ed-mono: 'JetBrains Mono', monospace;
 
   position: relative;
@@ -36,8 +37,15 @@
   background-color: var(--ed-bg);
   color: var(--ed-ink);
   font-family: var(--ed-sans);
+  line-height: 1.55;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
+}
+
+.ed-root h1,
+.ed-root h2,
+.ed-root h3 {
+  font-family: var(--ed-display);
 }
 
 .ed-lang-bn,
@@ -190,11 +198,11 @@ html.anim .ed-loader {
 }
 
 .ed-loader-digits {
-  font-family: var(--ed-sans);
-  font-weight: 800;
+  font-family: var(--ed-display);
+  font-weight: 700;
   font-size: clamp(4.25rem, 15vw, 13.5rem);
   line-height: 0.85;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
   color: #00C853;
 }
@@ -271,11 +279,13 @@ html.anim .ed-root:not(.ed-hero-unlocked) .ed-line-inner {
   align-items: center;
   text-decoration: none;
   color: var(--ed-ink);
-  font-weight: 800;
+  font-family: var(--ed-display);
+  font-weight: 700;
   font-size: clamp(0.78rem, 1.05vw, 1.02rem);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   white-space: nowrap;
   min-height: 44px;
+  padding-inline: 0.25rem;
 }
 
 .ed-calibration-cell {
@@ -645,12 +655,12 @@ html.anim .ed-root:not(.ed-hero-unlocked) .ed-line-inner {
 
 .ed-hero-title {
   margin: 0;
-  font-family: var(--ed-sans);
-  font-weight: 800;
+  font-family: var(--ed-display);
+  font-weight: 700;
   font-size: clamp(2.15rem, 8.2vw, 4.5rem);
-  line-height: 0.98;
-  letter-spacing: -0.04em;
-  text-transform: uppercase;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-transform: none;
   color: var(--ed-ink);
   width: 100%;
   min-height: 3.05em;
@@ -1633,8 +1643,8 @@ html.anim .ed-root:not(.ed-hero-unlocked) .ed-line-inner {
 }
 
 .ed-marquee-text {
-  font-family: var(--ed-sans);
-  font-weight: 800;
+  font-family: var(--ed-display);
+  font-weight: 700;
   font-size: clamp(2.4rem, 7.2vw, 6.6rem);
   line-height: 1.02;
   letter-spacing: -0.035em;
@@ -1701,11 +1711,11 @@ html.anim .ed-root:not(.ed-hero-unlocked) .ed-line-inner {
 
 .ed-compare-title {
   margin: 0.35rem 0 0;
-  font-weight: 800;
+  font-weight: 700;
   font-size: clamp(2.2rem, 5.8vw, 5.2rem);
-  line-height: 0.96;
-  letter-spacing: -0.04em;
-  text-transform: uppercase;
+  line-height: 1.0;
+  letter-spacing: -0.025em;
+  text-transform: none;
 }
 
 .ed-compare-rows {
@@ -1786,11 +1796,11 @@ html.anim .ed-root:not(.ed-hero-unlocked) .ed-line-inner {
 
 .ed-section-title {
   margin: 0.45rem 0 0;
-  font-weight: 800;
+  font-weight: 700;
   font-size: clamp(1.95rem, 4.5vw, 4.25rem);
-  line-height: 0.98;
-  letter-spacing: -0.04em;
-  text-transform: uppercase;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  text-transform: none;
 }
 
 .ed-section-sub {

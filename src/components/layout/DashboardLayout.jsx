@@ -1,9 +1,9 @@
+'use client';
+
 import React, { createContext, useState, useEffect, useCallback } from 'react';
-import { useLocation } from 'react-router-dom';
+import { usePathname } from 'next/navigation';
 import DevGridOverlay from '../ui/DevGridOverlay';
 import ErrorBoundary from '../ErrorBoundary';
-// [COMMENTED OUT FOR PERSONAL REFERENCE — OfflineBanner is mounted globally once in src/App.jsx]
-// import OfflineBanner from '../OfflineBanner';
 import DashboardSidebar from './DashboardSidebar';
 import TopBar from './TopBar';
 import MobileDrawer from './MobileDrawer';
@@ -16,31 +16,27 @@ import { safeGetItem, safeSetItem } from '../../lib/safeStorage';
 export const DashboardLayoutContext = createContext(false);
 
 /**
- * Persistent Dashboard Layout Shell (Phase 4 & Phase 6)
- * Architecture:
- * - DashboardSidebar: persistent, memoized, collapsible (Ctrl+B), accordion groups, fade masks
- * - TopBar: auto-breadcrumbs, search trigger (⌘K), notifications, language, theme, user menu
- * - RouteTransitionOutlet: animates only the inner <Outlet /> with direction-aware Framer Motion,
- *   scroll restoration, <h1> focus management, aria-live announcements, and layout skeleton
- * - MobileDrawer: full slide-in menu with focus trap & Esc dismissal
- * - MobileTabBar: sticky bottom navigation for mobile viewports (<768px)
- * - CommandPalette: global Ctrl+K / Cmd+K search palette across all 36 routes
+ * Persistent Dashboard Layout Shell (Next.js App Router)
  */
-export function DashboardLayout() {
-  const [collapsed, setCollapsed] = useState(() => {
-    try {
-      const saved = safeGetItem('carbonos-sidebar-collapsed');
-      if (saved !== null) return saved === 'true';
-      if (typeof window !== 'undefined' && window.innerWidth < 1280) return true;
-      return false;
-    } catch {
-      return false;
-    }
-  });
-
+export function DashboardLayout({ children }) {
+  const [collapsed, setCollapsed] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
-  const location = useLocation();
+  const pathname = usePathname() || '/';
+
+  // Hydrate saved sidebar collapse state after mount so SSR and initial client render always match
+  useEffect(() => {
+    try {
+      const saved = safeGetItem('carbonos-sidebar-collapsed');
+      if (saved !== null) {
+        setCollapsed(saved === 'true');
+      } else if (typeof window !== 'undefined' && window.innerWidth < 1280) {
+        setCollapsed(true);
+      }
+    } catch {
+      // Ignore storage access failures
+    }
+  }, []);
 
   const toggleCollapsed = useCallback(() => {
     setCollapsed((prev) => {
@@ -53,7 +49,7 @@ export function DashboardLayout() {
   // Close mobile drawer on route change
   useEffect(() => {
     setMobileDrawerOpen(false);
-  }, [location.pathname]);
+  }, [pathname]);
 
   // Global Keyboard Shortcuts (Ctrl/Cmd+B for sidebar, Ctrl/Cmd+K for command palette)
   useEffect(() => {
@@ -72,8 +68,6 @@ export function DashboardLayout() {
 
   return (
     <div className="min-h-screen bg-bg-canvas text-fg-primary font-sans flex flex-col antialiased selection:bg-accent selection:text-bg-canvas min-w-0 overflow-x-clip">
-      {/* <OfflineBanner /> [COMMENTED OUT FOR PERSONAL REFERENCE — rendered once globally in src/App.jsx] */}
-
       {/* Accessibility: Skip to Content */}
       <a
         href="#dashboard-main"
@@ -104,7 +98,7 @@ export function DashboardLayout() {
           >
             <DashboardLayoutContext.Provider value={true}>
               <ErrorBoundary>
-                <RouteTransitionOutlet mode="dashboard" />
+                <RouteTransitionOutlet mode="dashboard">{children}</RouteTransitionOutlet>
               </ErrorBoundary>
             </DashboardLayoutContext.Provider>
           </main>
