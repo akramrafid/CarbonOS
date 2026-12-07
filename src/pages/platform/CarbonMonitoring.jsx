@@ -46,8 +46,16 @@ export const CarbonMonitoring = () => {
     setActiveTab,
     toast,
     verificationTasks = [],
-    activeAlerts = []
+    activeAlerts = [],
+    selectedJob = null
   } = state;
+
+  const isLiveEoVerified = Boolean(
+    selectedJob && (selectedJob.eo_pixel_verified === true || selectedJob.data_source === 'gee_live')
+  );
+  const isSimulatedJob = Boolean(
+    selectedJob && !isLiveEoVerified
+  );
 
   const pendingVerificationCount = verificationTasks.filter(t => t.status === 'pending').length;
   const unresolvedAlertsCount = activeAlerts.filter(a => !a.is_resolved).length;
@@ -106,7 +114,15 @@ export const CarbonMonitoring = () => {
       <PageHeader
         title={isBn ? "জিআইএস রিমোট সেন্সিং ও বায়োমাস হিটম্যাপ" : "GIS Remote Sensing & Biomass Heatmap"}
         description={isBn ? "টায়ার-৩ সেন্টিনেল ১/২ এসএআর রিমোট সেন্সিং, ডিএমআরভি টেলিমেট্রি ও ভেরা ভিএম০০৪৭ ক্রিপ্টোগ্রাফিক লেজার" : "Tier-3 Sentinel-1/2 SAR remote sensing, dMRV telemetry, and Verra VM0047 cryptographic ledger"}
-        badge={<Badge variant="emerald" dot>Live STAC / GEE</Badge>}
+        badge={
+          isLiveEoVerified ? (
+            <Badge variant="emerald" dot>LIVE EO (Pending VVB Verification)</Badge>
+          ) : isSimulatedJob ? (
+            <Badge variant="warning" dot>SIMULATED / ILLUSTRATIVE DATA</Badge>
+          ) : (
+            <Badge variant="emerald" dot>STAC / GEE Pipeline (Draft)</Badge>
+          )
+        }
         breadcrumbs={[
           { label: 'Platform', path: '/platform/mrv-dashboard' },
           { label: 'GIS Biomass Heatmap', path: '/carbon-monitoring' }
