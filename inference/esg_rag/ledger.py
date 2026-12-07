@@ -32,6 +32,7 @@ from .models import ESGMembership, ESGOrganization, ESGDocument
 from .evidence import visible_document_filter
 
 REPORT_SCHEMA = "carbonos.esg.report/2"
+DEMO_EXPORT_NOTICE = "DEMO WORKSPACE — SAMPLE DATA / NOT VERIFIED / NOT FOR REPORTING"
 DISCLAIMERS = [
     "Internal calculation prepared with CarbonOS. Not externally assured or verified.",
     "Scope 3 emissions are not included in this report.",
@@ -1231,9 +1232,13 @@ def _report_content(db, principal, period, run):
     factors = db.query(EmissionFactor).filter(EmissionFactor.id.in_(factor_ids)).order_by(EmissionFactor.id).all() if factor_ids else []
     facilities = {f.id: f for f in db.query(Facility).filter(Facility.organization_id == principal.organization_id)}
     market = _market_disclosure(db, principal, period, lines, facilities)
-    return {
+    is_demo = bool(org.is_demo)
+    disclaimers = [*DISCLAIMERS, DEMO_EXPORT_NOTICE] if is_demo else DISCLAIMERS
+    report = {
         "schema": REPORT_SCHEMA,
-        "organization": {"id": org.id, "name": org.name},
+        # [COMMENTED OUT FOR PERSONAL REFERENCE — added is_demo metadata for demo export labeling]
+        # "organization": {"id": org.id, "name": org.name},
+        "organization": {"id": org.id, "name": org.name, "is_demo": is_demo},
         "period": {"id": period.id, "name": period.name, "start_date": period.start_date, "end_date": period.end_date,
                    "boundary_method": period.boundary_method, "revision": period.revision},
         "methodology_version": run.methodology_version,
@@ -1276,8 +1281,13 @@ def _report_content(db, principal, period, run):
         "exceptions": run.exceptions,
         "excluded": run.excluded,
         "memo_items": run.memo,
-        "disclaimers": DISCLAIMERS,
+        # [COMMENTED OUT FOR PERSONAL REFERENCE — preserves disclaimers[0] while tagging demo exports]
+        # "disclaimers": DISCLAIMERS,
+        "disclaimers": disclaimers,
     }
+    if is_demo:
+        report["demo_notice"] = DEMO_EXPORT_NOTICE
+    return report
 
 
 class SafeCsvWriter:
@@ -1300,6 +1310,8 @@ def export_snapshot(snap: ReportSnapshot, fmt: str) -> str:
     c = json.loads(snap.content)
     out = io.StringIO()
     w = SafeCsvWriter(out)
+    if c.get("demo_notice"):
+        w.writerow(["demo_notice", c["demo_notice"]])
     w.writerow(["organization", c["organization"]["name"]])
     w.writerow(["period", c["period"]["name"], c["period"]["start_date"], c["period"]["end_date"]])
     w.writerow(["boundary_method", c["period"]["boundary_method"], "revision", c["period"]["revision"]])

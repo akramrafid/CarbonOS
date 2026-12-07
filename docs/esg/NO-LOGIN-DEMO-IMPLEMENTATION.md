@@ -29,7 +29,7 @@ Instead, CarbonOS implements an **Isolated Ephemeral Demo Mode (`ESG_ACCESS_MODE
 
 ### `POST /api/esg/demo/session`
 - **Authentication:** None (Public bootstrap endpoint).
-- **Rate Limit:** Rate-limited by client IP (30 requests/hour per IP).
+- **Rate Limit:** Rate-limited by client IP (`10` requests / `60s` per IP by default, configurable via `ESG_DEMO_SESSION_RATE_LIMIT`, returning `429` with `Retry-After: 60`).
 - **Access Guard:** Available only when `ESG_ACCESS_MODE in ("isolated_demo", "demo", "local_dev")`. Returns 403 Forbidden in `protected` mode.
 - **Workflow:**
   1. Mint unguessable subject identifier: `sub = "demo-" + uuid.uuid4().hex[:12]`.
@@ -89,5 +89,46 @@ In demo mode, rather than weakening or bypassing this check:
 1. **Cross-Tenant Isolation:** Visitor A cannot view or mutate Visitor B's demo workspace. `ESGMembership` lookup inside `get_principal()` completely scopes all queries to `principal.organization_id`.
 2. **Corpora Write Protection:** Demo principals are forbidden from uploading to global corpora (`global_regulatory`, `global_ef`).
 3. **No Fake Accreditations:** All sample figures, factors, and calculations are stamped `DEMO / SAMPLE DATA / NOT ASSURED`.
-4. **No LLM Data Leaks:** External Gemini/LLM extraction is disabled by default in demo mode.
-5. **Session Expiry & Memory Footprint:** Demo tokens expire after 2 hours. Storage is transient and cleanable.
+4. **Guarded LLM Usage:** External Gemini RAG calls remain active in demo mode subject to a UTC daily call cap (`ESG_DEMO_LLM_DAILY_CAP`, default `50`) and kill-switch (`ESG_DEMO_LLM_ENABLED`, default `true`), falling back cleanly to deterministic `retrieval-only` excerpts when exhausted; external LLM bill extraction (`ESG_LLM_EXTRACTION_ENABLED`) remains disabled unless explicitly enabled alongside signed processing terms (`ESG_LLM_PROCESSING_TERMS_REF`).
+5. **Upload Safeguards & Quota:** Demo workspaces enforce `ESG_DEMO_UPLOADS_ENABLED` (default `true`), `ESG_DEMO_MAX_UPLOAD_BYTES` (default `5 MB` per file), and `ESG_DEMO_MAX_UPLOADS_PER_ORG` (default `5` tenant docs + bills combined), displaying a sandbox warning against uploading confidential/personal documents.
+6. **Session Expiry & Storage:** Demo tokens expire after 2 hours and are stored in `sessionStorage` only (cleared on tab close or `Sign out`); HTTP `401`/`403`/`429`/`503` responses surface explicit recovery/error states without silent mock fallback when a backend is configured.
+
+---
+
+## 6. Endpoint Classification Matrix
+
+| Route Group | Classification | Behavior in `isolated_demo` |
+| :--- | :--- | :--- |
+| `GET /api/esg/health`, `GET /api/esg/demo/status` | `DEMO_ALLOWED` (public) | Read-only mode/health metadata |
+| `POST /api/esg/demo/session` | `DEMO_ALLOWED` (public, IP-limited) | Provisions isolated `is_demo=True` org + 2h JWTs |
+| `POST /api/esg/demo/reset` | `DEMO_ALLOWED` (`is_demo` only) | Cleans and re-seeds the caller's demo org (403 on real orgs) |
+| `/api/esg/sample-footprint`, `/api/esg/entity-tree` | `DEMO_ALLOWED` (`is_demo` only) | Returns labeled `DEMO_SAMPLE` benchmark payloads (404 on real orgs) |
+| `/api/esg/me`, `/api/esg/organizations` (GET), `/api/esg/facilities*`, `/api/esg/periods*`, `/api/esg/factors*`, `/api/esg/activities*`, `/api/esg/metrics*`, `/api/esg/disclosures*`, `/api/esg/snapshots/*/export`, `/api/esg/audit-trail` | `DEMO_ALLOWED` (tenant-scoped) | Scoped to caller's isolated demo org via JWT `sub` -> `ESGMembership`; snapshots/exports stamped `DEMO WORKSPACE — SAMPLE DATA / NOT VERIFIED / NOT FOR REPORTING` |
+| `/api/esg/bills*`, `/api/esg/ingest`, `/api/esg/extract-footprint` | `DEMO_ALLOWED` (quota-capped) | Enforces `ESG_DEMO_UPLOADS_ENABLED`, 5 MB file cap, and 5-file per-org cap |
+| `/api/esg/query` | `DEMO_ALLOWED` (budget-capped) | Uses Gemini up to `ESG_DEMO_LLM_DAILY_CAP`, then falls back to `retrieval-only` |
+| `POST /api/esg/ingest` (`corpus=regulatory\|emission_factors`), global factor admin writes | `PROTECTED_ONLY` | Denied (`403`) unless caller is a configured `ESG_PLATFORM_OPERATOR_SUBS` |
+| `POST /api/esg/organizations` | `PROTECTED_ONLY` | Denied (`403`) for `identity.is_demo` |
+| Supplier portal remote unauthenticated submission | `DISABLED` | `supplier_collaborator` holds empty permission set (`403`) |
+
+---
+
+## 7. Token Storage & XSS Tradeoffs
+
+- Demo and OIDC SPA sessions use Bearer tokens stored in browser `sessionStorage` rather than `localStorage` and are never passed in URLs.
+- **Why Bearer in `sessionStorage` for this phase:** Cross-origin deployments (e.g., static Vercel frontend calling a Render FastAPI origin) avoid third-party cookie restrictions and CSRF surface on state-changing requests, while `sessionStorage` bounds exposure to the open browser tab and the short 2-hour token lifetime.
+- **Production tradeoff:** Any XSS vulnerability on the frontend origin could read `sessionStorage`. When deploying multi-user production authentication, move session cookies to `HttpOnly; Secure; SameSite=Lax` (or a same-origin BFF proxy) alongside CSP hardening.
+
+---
+
+## 8. Future Auth Upgrade & Demo-to-Real Migration Contract
+
+- **Provider independence:** Backend accounting, ledger, and bill-intake services depend exclusively on `Principal` (`sub`, `organization_id`, `role`, `is_demo`, `is_platform_operator`, `verified_email`) resolved via `ESGMembership` — never on Auth0/Supabase/Keycloak-specific user schemas.
+- **No silent promotion:** Real production organizations (`is_demo=False`) are unreachable by `demo-*` subjects. An ephemeral demo workspace is never automatically promoted to a real customer organization; any future migration feature must require authenticated ownership verification, explicit user consent, and an audited migration flow.
+
+---
+
+## 9. Deferred Pre-Public-Launch Blockers
+
+The following items from the security/demo readiness review remain intentionally deferred for local/controlled use and **must be completed before opening a wide public URL**:
+1. **Scheduled Demo TTL Cleanup & Active Workspace Cap (Prompt Phase B.1 / Req. Test #12):** Background reaper deleting expired `is_demo=True` SQL rows, on-disk `uploads/<org_id>`, and Chroma vectors after TTL, plus global cap (`ESG_MAX_ACTIVE_DEMO_ORGS`) and strict `local_dev` loopback verification.
+2. **Legacy `/platform/saas` Attestation & `AI score` Copy Cleanup (Prompt Phase D):** Removal/replacement of remaining legacy attestation copy and default `9.3 AI score` gauge strings in unused/legacy `/platform/saas` views.

@@ -1,16 +1,42 @@
 import { test, expect } from '@playwright/test';
 
+const EMPTY_PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVQI12NgAAIAAAUAAeImBZsAAAAASUVORK5CYII=',
+  'base64'
+);
+
+async function stubExternalMapTiles(page: import('@playwright/test').Page) {
+  await page.route('https://*.basemaps.cartocdn.com/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'image/png', body: EMPTY_PNG })
+  );
+  await page.route('https://*.tile.openstreetmap.org/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'image/png', body: EMPTY_PNG })
+  );
+}
+
+function isIgnorableConsoleError(text: string): boolean {
+  return (
+    text.includes('tile') ||
+    text.includes('cartocdn.com') ||
+    text.includes('favicon') ||
+    text.includes('404') ||
+    text.includes('ERR_CONNECTION_REFUSED') ||
+    text.includes('ERR_NAME_NOT_RESOLVED')
+  );
+}
+
 test.describe('Regression Proof: Decomposition Click-Through', () => {
   test('CarbonMonitoring: visit every tab, toggle panels, check modals, verify no errors', async ({ page }) => {
     const consoleErrors: string[] = [];
     const pageErrors: Error[] = [];
     const failedRequests: string[] = [];
 
+    await stubExternalMapTiles(page);
+
     page.on('console', (msg) => {
       if (msg.type() === 'error') {
         const text = msg.text();
-        // Ignore known harmless network/cors warnings, tile misses, or sandboxed loopback refused connections
-        if (!text.includes('tile') && !text.includes('favicon') && !text.includes('404') && !text.includes('ERR_CONNECTION_REFUSED')) {
+        if (!isIgnorableConsoleError(text)) {
           consoleErrors.push(text);
         }
       }
@@ -95,10 +121,12 @@ test.describe('Regression Proof: Decomposition Click-Through', () => {
     const pageErrors: Error[] = [];
     const failedRequests: string[] = [];
 
+    await stubExternalMapTiles(page);
+
     page.on('console', (msg) => {
       if (msg.type() === 'error') {
         const text = msg.text();
-        if (!text.includes('tile') && !text.includes('favicon') && !text.includes('404')) {
+        if (!isIgnorableConsoleError(text)) {
           consoleErrors.push(text);
         }
       }

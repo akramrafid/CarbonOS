@@ -1,0 +1,10 @@
+# Full CI test dependencies (ESG + multilingual eval embeddings + dMRV stack, CPU-only torch).
+-r requirements-esg-dev.txt
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+sentence-transformers
+scikit-learn
+joblib
+Pillow
+opencv-python-headless
+xgboost

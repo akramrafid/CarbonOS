@@ -1,4 +1,5 @@
 import React, { Suspense, lazy } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Grid,
   Compass,
@@ -186,6 +187,28 @@ export const SaaSDashboard = () => {
             </Button>
           }
         />
+
+        {/* Persistent Demo Disclosure Banner (Authenticity Register A24) */}
+        <aside
+          role="note"
+          aria-label="Demo dashboard notice"
+          className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-3"
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-block rounded bg-amber-500/20 px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+              DEMO DASHBOARD
+            </span>
+            <span className="text-fg-secondary">
+              Illustrative sample metrics only — not customer data and not externally assured. Real GHG accounting records live in the ESG Workspace.
+            </span>
+          </div>
+          <Link
+            to="/platform/esg"
+            className="font-mono text-xs font-semibold text-accent underline underline-offset-2 shrink-0"
+          >
+            Open ESG Workspace &rarr;
+          </Link>
+        </aside>
 
         {/* Grouped Tabs Navigation */}
         <div className="w-full">

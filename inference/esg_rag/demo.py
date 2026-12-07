@@ -22,6 +22,7 @@ from .database import get_db
 from .ledger_models import (
     ActivityRecord,
     AuditEvent,
+    Bill,
     CalculationLine,
     CalculationRun,
     EmissionFactor,
@@ -31,7 +32,8 @@ from .ledger_models import (
     ReportSnapshot,
     ReportingPeriod,
 )
-from .models import ESGMembership, ESGOrganization
+from .config import CORPUS_TENANT_DOCS
+from .models import ESGDocument, ESGMembership, ESGOrganization
 
 log = logging.getLogger("esg.demo")
 
@@ -359,7 +361,39 @@ def clean_demo_organization(db: Session, org_id: str, delete_org: bool = True):
 # [COMMENTED OUT FOR PERSONAL REFERENCE — decoupled from carbon_monitoring so standalone esg_app runs cleanly]
 # from carbon_monitoring.rate_limiter import SlidingWindowRateLimiter as _RateLimiter
 from .ratelimit import SlidingWindow as _SlidingWindow
-_demo_session_limiter = _SlidingWindow(limit=10, seconds=60.0)
+_demo_session_limiter = _SlidingWindow(
+    limit=max(1, int(os.getenv("ESG_DEMO_SESSION_RATE_LIMIT", "10"))),
+    seconds=60.0,
+)
+
+
+def enforce_demo_upload_limits(db: Session, principal: Principal, file_size_bytes: int) -> None:
+    """Apply demo-only upload kill-switch, per-file size cap, and per-demo-org file quota."""
+    if not principal.is_demo:
+        return
+    if os.getenv("ESG_DEMO_UPLOADS_ENABLED", "true").strip().lower() in ("false", "0", "no", "off"):
+        raise HTTPException(403, "Document uploads are disabled in demo mode on this deployment.")
+    max_bytes = max(1, int(os.getenv("ESG_DEMO_MAX_UPLOAD_BYTES", str(5 * 1024 * 1024))))
+    if file_size_bytes > max_bytes:
+        limit_label = f"{max_bytes // (1024 * 1024)} MB" if max_bytes >= 1024 * 1024 else f"{max_bytes} bytes"
+        raise HTTPException(413, f"Demo workspace uploads are limited to {limit_label} per file.")
+    max_uploads = max(1, int(os.getenv("ESG_DEMO_MAX_UPLOADS_PER_ORG", "5")))
+    doc_count = (
+        db.query(ESGDocument.id)
+        .filter(ESGDocument.tenant_id == principal.organization_id, ESGDocument.corpus == CORPUS_TENANT_DOCS)
+        .count()
+    )
+    bill_count = (
+        db.query(Bill.id)
+        .filter(Bill.organization_id == principal.organization_id)
+        .count()
+    )
+    if doc_count + bill_count >= max_uploads:
+        raise HTTPException(
+            429,
+            f"Demo workspace upload quota reached ({max_uploads} files max). Reset the demo workspace to test additional files.",
+            headers={"Retry-After": "60"},
+        )
 
 
 @router.get("/status")

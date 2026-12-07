@@ -8,7 +8,7 @@ import { Tabs } from '../../../components/ui/Tabs';
 
 const DIMENSIONS = [['facility', 'Facility'], ['meter', 'Meter / account'], ['band', 'TOU band'], ['period', 'Period']];
 
-export default function BillAnalysisPanel({ facilities = [], periods = [] }) {
+export default function BillAnalysisPanel({ facilities = [], periods = [], isDemoWorkspace = false }) {
   const [mode, setMode] = useState('wizard'); // 'wizard' | 'analysis'
   const [query, setQuery] = useState(null);
   const definitions = useEsgData('/api/esg/bill-parameters?status=APPROVED&limit=200');
@@ -38,7 +38,7 @@ export default function BillAnalysisPanel({ facilities = [], periods = [] }) {
       </div>
 
       {mode === 'wizard' ? (
-        <BillIntakeWizard facilities={facilities} periods={periods} />
+        <BillIntakeWizard facilities={facilities} periods={periods} isDemoWorkspace={isDemoWorkspace} />
       ) : (
         <Panel title="Bill analysis"
           description="Totals and ranges of confirmed bill values in each parameter's canonical unit. Extracted values count only after a person confirms or corrects them.">
@@ -63,8 +63,10 @@ export default function BillAnalysisPanel({ facilities = [], periods = [] }) {
           {query && (
             <Loading state={{ ...result, data: result.data && { items: rows } }} empty="No confirmed values for these parameters yet.">
               <Table caption="Bill analysis results" rowKey="rowKey" rows={rows} columns={[
-                ...groupBy.map((d) => ({ key: d, label: DIMENSIONS.find(([v]) => v === d)?.[1] || d,
-                  render: (r) => (d === 'facility' ? facilityName[r.facility] || r.facility : r[d] ?? '—') })),
+                ...groupBy.map((d) => ({
+                  key: d, label: DIMENSIONS.find(([v]) => v === d)?.[1] || d,
+                  render: (r) => (d === 'facility' ? facilityName[r.facility] || r.facility : r[d] ?? '—')
+                })),
                 { key: 'key', label: 'Parameter' },
                 { key: 'unit', label: 'Unit' },
                 { key: 'count', label: 'Values' },

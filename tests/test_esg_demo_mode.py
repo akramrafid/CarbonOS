@@ -4,9 +4,11 @@ Verifies session provisioning, dual-control reviewer persona switching,
 multi-tenant isolation between demo workspaces, reset functionality,
 and rejection under protected access mode.
 """
+import io
 import os
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(__file__))
 from esg_harness import ESGApiTestCase
@@ -197,6 +199,174 @@ class TestEsgDemoMode(ESGApiTestCase):
                 os.environ.pop("ESG_ACCESS_MODE", None)
             else:
                 os.environ["ESG_ACCESS_MODE"] = old_mode
+
+    def test_expired_demo_token_is_rejected(self):
+        """Expired demo JWTs must be rejected with 401 across protected ESG routes."""
+        from esg_rag.auth import mint_token
+
+        expired = mint_token(sub="demo-expired", exp_seconds=-10, is_demo=True)
+        headers = {"Authorization": f"Bearer {expired}"}
+        for path in ("/api/esg/organizations", "/api/esg/activities"):
+            res = self.client.get(path, headers=headers)
+            self.assertEqual(res.status_code, 401, f"Expected 401 on {path}, got {res.status_code}")
+
+    def test_demo_session_bootstrap_rate_limited(self):
+        """POST /api/esg/demo/session enforces IP rate limit and returns 429 with Retry-After."""
+        from esg_rag import demo as demo_mod
+        from esg_rag.ratelimit import SlidingWindow
+
+        with mock.patch.object(demo_mod, "_demo_session_limiter", SlidingWindow(limit=2, seconds=60.0)):
+            r1 = self.client.post("/api/esg/demo/session")
+            r2 = self.client.post("/api/esg/demo/session")
+            r3 = self.client.post("/api/esg/demo/session")
+        self.assertEqual([r1.status_code, r2.status_code, r3.status_code], [200, 200, 429])
+        self.assertEqual(r3.headers.get("retry-after"), "60")
+
+    def test_demo_snapshot_export_carries_demo_labels(self):
+        """Locked demo snapshot JSON & CSV exports must carry unmistakable demo/not-assured notices."""
+        from esg_rag.auth import mint_token
+        from esg_rag.ledger import DEMO_EXPORT_NOTICE
+        from esg_rag.models import ESGMembership
+
+        session_data = self.client.post("/api/esg/demo/session").json()
+        tenant_id = session_data["tenant_id"]
+        owner_headers = {"Authorization": f"Bearer {session_data['personas']['owner']['token']}"}
+        reviewer_headers = {"Authorization": f"Bearer {session_data['personas']['reviewer']['token']}"}
+        period_id = session_data["seed_summary"]["period_id"]
+
+        # Approve seeded SUBMITTED activity via the demo reviewer persona before locking
+        acts = self.client.get("/api/esg/activities", headers=owner_headers).json().get("items", [])
+        for act in acts:
+            if act["status"] == "SUBMITTED":
+                app_res = self.client.post(f"/api/esg/activities/{act['id']}/approve", headers=reviewer_headers)
+                self.assertEqual(app_res.status_code, 200, app_res.text)
+
+        db = self.Session()
+        try:
+            db.add(ESGMembership(organization_id=tenant_id, user_sub="demo-lock-ctrl", role="esg_admin"))
+            db.commit()
+        finally:
+            db.close()
+
+        calc_res = self.client.post(f"/api/esg/periods/{period_id}/calculate", headers=owner_headers)
+        self.assertEqual(calc_res.status_code, 201, calc_res.text)
+        run_id = calc_res.json()["id"]
+
+        ctrl_token = mint_token(sub="demo-lock-ctrl", exp_seconds=3600, is_demo=True, email_verified=False)
+        ctrl_headers = {"Authorization": f"Bearer {ctrl_token}"}
+        lock_res = self.client.post(
+            f"/api/esg/periods/{period_id}/lock",
+            json={"calculation_run_id": run_id},
+            headers=ctrl_headers,
+        )
+        self.assertEqual(lock_res.status_code, 201, lock_res.text)
+        snap_id = lock_res.json()["id"]
+
+        json_res = self.client.get(f"/api/esg/snapshots/{snap_id}/export?format=json", headers=owner_headers)
+        self.assertEqual(json_res.status_code, 200, json_res.text)
+        report = json_res.json()
+        self.assertTrue(report["organization"]["is_demo"])
+        self.assertEqual(report.get("demo_notice"), DEMO_EXPORT_NOTICE)
+        self.assertIn("Not externally assured or verified.", report["disclaimers"][0])
+        self.assertIn(DEMO_EXPORT_NOTICE, report["disclaimers"])
+
+        csv_res = self.client.get(f"/api/esg/snapshots/{snap_id}/export?format=csv", headers=owner_headers)
+        self.assertEqual(csv_res.status_code, 200, csv_res.text)
+        self.assertTrue(csv_res.text.startswith(f"demo_notice,{DEMO_EXPORT_NOTICE}"))
+
+    def test_demo_upload_quota_and_kill_switch(self):
+        """Demo workspaces enforce upload kill-switch, file size limit, and per-org upload quota without affecting non-demo orgs."""
+        session_data = self.client.post("/api/esg/demo/session").json()
+        demo_headers = {"Authorization": f"Bearer {session_data['access_token']}"}
+        fac_id = session_data["seed_summary"]["facility_id"]
+
+        with mock.patch.dict(os.environ, {"ESG_DEMO_UPLOADS_ENABLED": "false"}):
+            r_ingest = self.client.post(
+                "/api/esg/ingest",
+                files={"file": ("demo.txt", io.BytesIO(b"Electricity 10 kWh"), "text/plain")},
+                data={"corpus": "tenant_docs"},
+                headers=demo_headers,
+            )
+            self.assertEqual(r_ingest.status_code, 403)
+
+            r_bill = self.client.post(
+                "/api/esg/bills/upload",
+                files={"file": ("bill.pdf", io.BytesIO(b"%PDF-1.4\n"), "application/pdf")},
+                data={"facility_id": fac_id},
+                headers=demo_headers,
+            )
+            self.assertEqual(r_bill.status_code, 403)
+
+            r_real = self.upload("user-a", "real_doc.txt", b"Electricity 10 kWh")
+            self.assertEqual(r_real.status_code, 200, r_real.text)
+
+        with mock.patch.dict(os.environ, {"ESG_DEMO_UPLOADS_ENABLED": "true", "ESG_DEMO_MAX_UPLOAD_BYTES": "10"}):
+            r_big = self.client.post(
+                "/api/esg/ingest",
+                files={"file": ("big.txt", io.BytesIO(b"12345678901"), "text/plain")},
+                data={"corpus": "tenant_docs"},
+                headers=demo_headers,
+            )
+            self.assertEqual(r_big.status_code, 413)
+
+        with mock.patch.dict(os.environ, {"ESG_DEMO_UPLOADS_ENABLED": "true", "ESG_DEMO_MAX_UPLOADS_PER_ORG": "2"}):
+            r_u1 = self.client.post(
+                "/api/esg/ingest",
+                files={"file": ("u1.txt", io.BytesIO(b"Electricity reading alpha 101 kWh"), "text/plain")},
+                data={"corpus": "tenant_docs"},
+                headers=demo_headers,
+            )
+            r_u2 = self.client.post(
+                "/api/esg/ingest",
+                files={"file": ("u2.txt", io.BytesIO(b"Electricity reading beta 202 kWh"), "text/plain")},
+                data={"corpus": "tenant_docs"},
+                headers=demo_headers,
+            )
+            r_u3 = self.client.post(
+                "/api/esg/ingest",
+                files={"file": ("u3.txt", io.BytesIO(b"Electricity reading gamma 303 kWh"), "text/plain")},
+                data={"corpus": "tenant_docs"},
+                headers=demo_headers,
+            )
+            self.assertEqual([r_u1.status_code, r_u2.status_code, r_u3.status_code], [200, 200, 429])
+
+            r_real2 = self.upload("user-a", "real_doc_2.txt", b"Electricity reading delta 404 kWh")
+            self.assertEqual(r_real2.status_code, 200, r_real2.text)
+
+    def test_demo_llm_daily_cap_falls_back_to_retrieval_only(self):
+        """Demo mode uses Gemini until daily cap is reached, then falls back cleanly to retrieval-only."""
+        from esg_rag.generator import reset_demo_llm_counter
+
+        session_data = self.client.post("/api/esg/demo/session").json()
+        demo_headers = {"Authorization": f"Bearer {session_data['access_token']}"}
+        up = self.client.post(
+            "/api/esg/ingest",
+            files={
+                "file": (
+                    "safety.txt",
+                    io.BytesIO(b"Factory boiler safety policy requires pressure valve inspection every 30 days."),
+                    "text/plain",
+                )
+            },
+            data={"corpus": "tenant_docs"},
+            headers=demo_headers,
+        )
+        self.assertEqual(up.status_code, 200, up.text)
+
+        reset_demo_llm_counter()
+        self.addCleanup(reset_demo_llm_counter)
+        q_payload = {"query": "boiler pressure valve inspection", "corpus": "tenant_docs", "top_k": 3}
+
+        with mock.patch.dict(os.environ, {"ESG_DEMO_LLM_ENABLED": "true", "ESG_DEMO_LLM_DAILY_CAP": "1"}), \
+             mock.patch("esg_rag.generator.generate_answer_with_gemini", return_value=("Grounded Gemini synthesis [Source: safety.txt, Page 1]", "gemini-2.5-flash")) as mock_gem:
+            q1 = self.client.post("/api/esg/query", json=q_payload, headers=demo_headers)
+            q2 = self.client.post("/api/esg/query", json=q_payload, headers=demo_headers)
+
+        self.assertEqual(q1.status_code, 200, q1.text)
+        self.assertEqual(q2.status_code, 200, q2.text)
+        self.assertEqual(q1.json()["model_used"], "gemini-2.5-flash")
+        self.assertEqual(q2.json()["model_used"], "retrieval-only")
+        self.assertEqual(mock_gem.call_count, 1)
 
 
 if __name__ == "__main__":

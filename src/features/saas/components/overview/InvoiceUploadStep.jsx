@@ -1,5 +1,5 @@
 import React from 'react';
-import { Database, Sparkles, Upload, Loader2, CheckCircle2, ArrowRight } from 'lucide-react';
+import { Database, Sparkles, Upload, Loader2, ArrowRight } from 'lucide-react';
 import { Button } from '../../../../components/ui/Button';
 
 export const InvoiceUploadStep = ({
@@ -90,21 +90,6 @@ export const InvoiceUploadStep = ({
             View Metrics & Categories
           </Button>
         </div>
-
-        {extractionResult && (
-          <div className={`flex items-center space-x-2.5 px-4 py-2.5 rounded-xl border ${isLight ? 'bg-emerald-50 border-emerald/30 text-emerald' : 'bg-bg-surface border-border-subtle text-emerald'
-            }`}>
-            <CheckCircle2 className="w-5 h-5 text-emerald" />
-            <div className="text-left leading-none">
-              <div className="font-mono text-[9px] uppercase tracking-wider font-bold text-mist">
-                Status
-              </div>
-              <div className={`font-sans font-bold text-xs ${isLight ? 'text-fg-primary' : 'text-white'}`}>
-                {extractionResult.review_status === 'DEMO_SAMPLE' ? 'DEMO SAMPLE — NOT CUSTOMER DATA' : 'UNREVIEWED — REVIEW REQUIRED'}
-              </div>
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );

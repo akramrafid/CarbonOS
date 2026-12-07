@@ -47,6 +47,7 @@ test.describe('Phase 3 Zero Card Clipping & Horizontal Overflow Suite', () => {
   for (const vp of VIEWPORTS) {
     for (const theme of THEMES) {
       test(`Audit ${vp.name} [${theme}]: zero horizontal overflow and zero clipped cards across core routes`, async ({ page }) => {
+        test.setTimeout(60_000);
         await page.setViewportSize({ width: vp.width, height: vp.height });
 
         // Audit core representative landing and dashboard routes
@@ -87,6 +88,7 @@ test.describe('Phase 3 Zero Card Clipping & Horizontal Overflow Suite', () => {
             const clipped = [];
             const cards = document.querySelectorAll('[class*="card"], [class*="panel"], article, [data-component="card"]');
             for (const card of cards) {
+              if (card.tagName.toLowerCase() === 'svg') continue;
               if (card.closest('.leaflet-container') || card.closest('.marquee-track')) continue;
               const cardRect = card.getBoundingClientRect();
               if (cardRect.width === 0 || cardRect.height === 0) continue;

@@ -19,8 +19,13 @@ async function as(browser: Browser, sub: string, email: string, path = "/platfor
   return page;
 }
 
+async function openTab(page: Page, group: string, tab: string) {
+  await page.getByRole("tab", { name: group, exact: true }).click();
+  await page.getByRole("tab", { name: tab, exact: true }).click();
+}
+
 async function invite(owner: Page, email: string, role: string) {
-  await owner.getByRole("button", { name: "Members" }).click();
+  await openTab(owner, "Governance", "Members");
   const form = owner.getByRole("form", { name: "Invite member" });
   await form.getByLabel("Email").fill(email);
   await form.getByLabel("Role").selectOption(role);
@@ -40,6 +45,7 @@ test("organization admin completes the Scope 2 journey to a locked, reproducible
   await expect(owner.getByText("Role: org_owner")).toBeVisible();
 
   // Structure
+  await openTab(owner, "Overview & Intake", "Setup");
   await owner.getByLabel("Name").first().fill("Alpha Textiles Ltd");
   await owner.getByLabel("Country (ISO-2)").first().fill("BD");
   await owner.getByRole("button", { name: "Add legal entity" }).click();
@@ -55,19 +61,26 @@ test("organization admin completes the Scope 2 journey to a locked, reproducible
   await owner.getByRole("button", { name: "Add period" }).click();
   await expect(owner.getByRole("cell", { name: "FY2025" })).toBeVisible();
 
-  // Colleagues join through invitations bound to their verified email.
+  // Colleagues join as sibling members so approvals never cross inviter/invitee lineage.
   const adminLink = await invite(owner, `admin-${run}@example.test`, "esg_admin");
+  const reviewerLink = await invite(owner, `reviewer-${run}@example.test`, "esg_admin");
   const contribLink = await invite(owner, `contrib-${run}@example.test`, "data_contributor");
   const admin = await as(browser, `admin-${run}`, `admin-${run}@example.test`, adminLink);
+  await admin.getByRole("button", { name: "Accept Invitation" }).click();
   await expect(admin.getByText(/You joined .* as esg_admin/)).toBeVisible();
+  const reviewer = await as(browser, `reviewer-${run}`, `reviewer-${run}@example.test`, reviewerLink);
+  await reviewer.getByRole("button", { name: "Accept Invitation" }).click();
+  await expect(reviewer.getByText(/You joined .* as esg_admin/)).toBeVisible();
   const contrib = await as(browser, `contrib-${run}`, `contrib-${run}@example.test`, contribLink);
+  await contrib.getByRole("button", { name: "Accept Invitation" }).click();
   await expect(contrib.getByText(/You joined .* as data_contributor/)).toBeVisible();
 
-  // Cited factor, approved by someone other than its author.
-  await owner.getByRole("button", { name: "Emission factors" }).click();
-  const ff = owner.getByRole("form", { name: "New emission factor" });
+  // Cited factor, created by admin and approved by sibling reviewer.
+  await openTab(admin, "Accounting & Factors", "Emission Factors");
+  const ff = admin.getByRole("form", { name: "New emission factor" });
   await ff.getByLabel("Factor family").fill("test-grid");
   await ff.getByLabel("Activity").selectOption("electricity");
+  await ff.getByLabel("Factor kind").selectOption("grid_average");
   await ff.getByLabel("kgCO₂e per canonical unit").fill("0.5");
   await ff.getByLabel("Region").fill("TEST-GRID");
   await ff.getByLabel("Valid from").fill("2024-01-01");
@@ -75,14 +88,14 @@ test("organization admin completes the Scope 2 journey to a locked, reproducible
   await ff.getByLabel("Document").fill("E2E fixture — not a real factor");
   await ff.getByLabel("Source year").fill("2024");
   await ff.getByRole("button", { name: "Save draft factor" }).click();
-  await expect(owner.getByText(/saved as DRAFT/)).toBeVisible();
-  await expect(owner.getByRole("button", { name: "Approve" })).toHaveCount(0); // author cannot approve
-  await admin.getByRole("button", { name: "Emission factors" }).click();
-  await admin.getByRole("button", { name: "Approve" }).click();
-  await expect(admin.getByText("Factor approved.")).toBeVisible();
+  await expect(admin.getByText(/saved as DRAFT/)).toBeVisible();
+  await expect(admin.getByRole("button", { name: "Approve" })).toHaveCount(0); // author cannot approve
+  await openTab(reviewer, "Accounting & Factors", "Emission Factors");
+  await reviewer.getByRole("button", { name: "Approve" }).click();
+  await expect(reviewer.getByText("Factor approved.")).toBeVisible();
 
   // Contributor records activity data with evidence and submits it.
-  await contrib.getByRole("button", { name: "Activity ledger" }).click();
+  await openTab(contrib, "Accounting & Factors", "Activity Ledger");
   const af = contrib.getByRole("form", { name: "New activity record" });
   await af.getByLabel("Activity").selectOption("electricity");
   await af.getByLabel("Quantity").fill("10");
@@ -90,20 +103,21 @@ test("organization admin completes the Scope 2 journey to a locked, reproducible
   await af.getByLabel("From").fill("2025-01-01");
   await af.getByLabel("To").fill("2025-01-31");
   await af.getByLabel("Meter / account ref").fill("DESCO-HT-1");
+  await af.getByLabel("Data quality").selectOption("billed");
   await af.getByLabel("Source reference").fill("Invoice 2025-01, page 1");
   await af.getByRole("button", { name: "Save draft" }).click();
   await expect(contrib.getByText("10,000 kWh")).toBeVisible();
   await expect(contrib.getByText("entered 10 MWh")).toBeVisible();
   await contrib.getByRole("button", { name: "Submit" }).click();
-  await expect(contrib.getByText("SUBMITTED", { exact: true })).toBeVisible();
+  await expect(contrib.getByRole("table").getByText("SUBMITTED", { exact: true })).toBeVisible();
 
-  // Owner reviews (not the creator) and approves.
-  await owner.getByRole("button", { name: "Activity ledger" }).click();
-  await owner.getByRole("button", { name: "Approve", exact: true }).click();
-  await expect(owner.getByText("Record approved.")).toBeVisible();
+  // Sibling admin reviews (neither creator nor inviter) and approves.
+  await openTab(admin, "Accounting & Factors", "Activity Ledger");
+  await admin.getByRole("button", { name: "Approve", exact: true }).click();
+  await expect(admin.getByText("Record approved.")).toBeVisible();
 
-  // Environmental metric with evidence, independently approved.
-  await contrib.getByRole("button", { name: "E/S/G metrics" }).click();
+  // Environmental metric with evidence, independently approved by sibling admin.
+  await openTab(contrib, "Accounting & Factors", "E/S/G Metrics");
   const mf = contrib.getByRole("form", { name: "New metric observation" });
   await mf.getByLabel("Metric").selectOption("water_withdrawal");
   await mf.getByLabel("Value (m3)").fill("1200");
@@ -111,27 +125,27 @@ test("organization admin completes the Scope 2 journey to a locked, reproducible
   await mf.getByLabel("Evidence reference").fill("WASA bills 2025");
   await mf.getByRole("button", { name: "Save draft" }).click();
   await contrib.getByRole("button", { name: "Submit" }).click();
-  await owner.getByRole("button", { name: "E/S/G metrics" }).click();
-  await owner.getByRole("button", { name: "Approve" }).click();
-  await expect(owner.getByText("Observation approved.")).toBeVisible();
+  await openTab(admin, "Accounting & Factors", "E/S/G Metrics");
+  await admin.getByRole("button", { name: "Approve" }).click();
+  await expect(admin.getByText("Observation approved.")).toBeVisible();
 
   // Contributor prepares the calculation; contributors cannot lock.
-  await contrib.getByRole("button", { name: "Calculation & reports" }).click();
+  await openTab(contrib, "Accounting & Factors", "Calculations & Reports");
   await contrib.getByRole("button", { name: "Run calculation" }).click();
-  await expect(contrib.getByText("5 tCO₂e")).toBeVisible();
-  await expect(contrib.getByText("Not reported")).toBeVisible(); // market-based missing, not invented
+  await expect(contrib.getByText("5 tCO₂e").first()).toBeVisible();
+  await expect(contrib.getByText(/Grid-average fallback for some electricity/)).toBeVisible(); // market-based disclosed fallback, never silent
   await expect(contrib.getByRole("button", { name: /lock/i })).toHaveCount(0);
 
-  // Owner reviews the contributor's run and locks the period.
-  await owner.getByRole("button", { name: "Calculation & reports" }).click();
-  await expect(owner.getByText(`Prepared by contrib-${run}`)).toBeVisible();
-  await owner.getByRole("button", { name: "Approve & lock period" }).click();
-  await expect(owner.getByText("Period locked and report snapshot recorded.")).toBeVisible();
+  // Sibling admin reviews the contributor's run and locks the period.
+  await openTab(admin, "Accounting & Factors", "Calculations & Reports");
+  await expect(admin.getByText(`Prepared by contrib-${run}`)).toBeVisible();
+  await admin.getByRole("button", { name: "Approve & lock period" }).click();
+  await expect(admin.getByText("Period locked and report snapshot recorded.")).toBeVisible();
 
   const exports: string[] = [];
   for (let i = 0; i < 2; i++) {
-    const download = owner.waitForEvent("download");
-    await owner.getByRole("button", { name: "CSV" }).click();
+    const download = admin.waitForEvent("download");
+    await admin.getByRole("button", { name: "CSV" }).click();
     exports.push(await (await download).createReadStream().then(async (s) => {
       const chunks: Buffer[] = [];
       for await (const c of s!) chunks.push(c as Buffer);
@@ -143,23 +157,30 @@ test("organization admin completes the Scope 2 journey to a locked, reproducible
   expect(exports[0]).toContain("Not externally assured or verified.");
 
   // Disclosure coverage: evidence linked from the locked snapshot, gaps explicit, never "compliant".
-  await owner.getByRole("button", { name: "Disclosures" }).click();
-  const scope2 = owner.getByRole("row").filter({ hasText: "GRI 305-2" });
+  await openTab(admin, "Accounting & Factors", "Disclosures");
+  const scope2 = admin.getByRole("row").filter({ hasText: "GRI 305-2" });
   await expect(scope2.getByText("scope2_location_tco2e: 5.000")).toBeVisible();
-  await expect(owner.getByRole("row").filter({ hasText: "GRI 303-3" }).getByText(/water_withdrawal: 1 approved value/)).toBeVisible();
-  await expect(owner.getByRole("row").filter({ hasText: "GRI 305-3" }).getByText("Scope 3 accounting is not implemented")).toBeVisible();
-  await expect(owner.getByText(/gaps remain/)).toBeVisible();
-  await expect(owner.getByText(/\bcompliant\b/i)).toHaveCount(0);
+  await expect(admin.getByRole("row").filter({ hasText: "GRI 303-3" }).getByText(/water_withdrawal: 1 approved value/)).toBeVisible();
+  await expect(admin.getByRole("row").filter({ hasText: "GRI 305-3" }).getByText("Scope 3 accounting is not implemented")).toBeVisible();
+  await expect(admin.getByText(/gaps remain/)).toBeVisible();
+  await expect(admin.getByRole("region", { name: "Disclosure coverage" }).getByText(/\bcompliant\b/i)).toHaveCount(0);
 
   // Audit trail records the journey.
-  await owner.getByRole("button", { name: "Audit trail" }).click();
+  await openTab(admin, "Governance", "Audit trail");
   for (const action of ["invitation.accept", "factor.approve", "activity.approve", "calculation.run", "period.lock"]) {
-    await expect(owner.getByRole("cell", { name: action, exact: true }).first()).toBeVisible();
+    await expect(admin.getByRole("cell", { name: action, exact: true }).first()).toBeVisible();
   }
 });
 
 test("signed-out visitor sees no workspace data", async ({ page }) => {
   await page.goto("/platform/esg");
-  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  const signOutBtn = page.getByRole("button", { name: "Sign out" });
+  const signedOutMarker = page.getByText(/Sign in|ESG Workspace Offline/);
+  await expect(signOutBtn.or(signedOutMarker)).toBeVisible({ timeout: 15_000 });
+  if (await signOutBtn.isVisible()) {
+    await expect(page.getByText(/DEMO WORKSPACE — SAMPLE DATA \/ NOT ASSURED/)).toBeVisible();
+    await signOutBtn.click();
+  }
+  await expect(signedOutMarker).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole("table")).toHaveCount(0);
 });

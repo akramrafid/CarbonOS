@@ -94,6 +94,27 @@ export const InvoiceFootprintSection = ({
         />
       )}
 
+      {/* Extraction Status Banner (persists across Steps 1-3) */}
+      {extractionResult && (
+        <div
+          role="status"
+          className={`flex items-center space-x-2.5 px-4 py-2.5 rounded-xl border ${
+            isLight ? 'bg-bg-muted border-emerald/30 text-fg-primary' : 'bg-bg-surface border-border-subtle text-white'
+          }`}
+        >
+          <div className="text-left leading-tight">
+            <div className="font-mono text-[10px] uppercase tracking-wider font-bold text-mist">
+              Extraction Status
+            </div>
+            <div className="font-sans font-bold text-xs">
+              {extractionResult.review_status === 'DEMO_SAMPLE'
+                ? 'DEMO SAMPLE — NOT CUSTOMER DATA'
+                : 'UNREVIEWED — REVIEW REQUIRED'}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Headline & Donut (Accessible in Steps 1 & 2) */}
       <InvoiceHeadlineAndDonut
         isLight={isLight}

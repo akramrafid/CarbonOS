@@ -5,7 +5,7 @@ import BenchmarkPanel from './BenchmarkPanel';
 import EvidenceAnswer from './EvidenceAnswer';
 import DocumentComparisonPanel from './DocumentComparisonPanel';
 
-export default function EvidenceAssistantPanel({ canWrite }) {
+export default function EvidenceAssistantPanel({ canWrite, isDemoWorkspace = false }) {
   const documents = useEsgData('/api/esg/documents');
   const [answers, setAnswers] = useState([]);
   const [selectedId, setSelectedId] = useState(null);
@@ -77,7 +77,11 @@ export default function EvidenceAssistantPanel({ canWrite }) {
       <a href="/samples/factory-policy-demo.txt" download className="inline-block text-sm text-emerald underline">Download synthetic policy for RAG rehearsal</a>
       {canWrite && <form onSubmit={addDocument} className="space-y-3" aria-label="Index a source document">
         <Input label="Source document" name="file" type="file" required accept=".txt,.md,.pdf,.csv,.xlsx,.xls,.docx" />
-        <p className="text-xs text-mist">Supported text documents, up to 20 MB. Scanned images require manual text entry; OCR is not implemented.</p>
+        <p className="text-xs text-mist">
+          {isDemoWorkspace
+            ? 'Demo sandbox (max 5 uploads, 5 MB each) — do not upload confidential or personal documents.'
+            : 'Supported text documents, up to 20 MB. Scanned images require manual text entry; OCR is not implemented.'}
+        </p>
         <Button type="submit" disabled={upload.busy}>{upload.busy ? 'Indexing document…' : 'Index source document'}</Button>
       </form>}
       <Notice error={upload.error} message={upload.message} />

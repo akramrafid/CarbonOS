@@ -22,6 +22,7 @@ from .auth import Identity, Principal, canonicalize_email, get_identity, require
 from .ratelimit import limited
 from .ledger import audit
 from .config import CORPUS_TENANT_DOCS, CORPUS_REGULATORY, CORPUS_EMISSION_FACTORS, GLOBAL_CORPUS_OWNER
+from .demo import enforce_demo_upload_limits
 from .ingest import ingest_document, IngestRejected, MAX_UPLOAD_BYTES
 from .retriever import retrieve
 from .generator import generate_answer
@@ -145,7 +146,9 @@ def esg_query(
             db=db,
             document_ids=request.document_ids,
         )
-        gen_res = generate_answer(request.query, retrieval_res)
+        # [COMMENTED OUT FOR PERSONAL REFERENCE — replaced with demo-aware budget check]
+        # gen_res = generate_answer(request.query, retrieval_res)
+        gen_res = generate_answer(request.query, retrieval_res, is_demo=principal.is_demo)
         latency = round((time.time() - start_time) * 1000, 2)
         citations_data = retrieval_res.get("citations", [])
         log = ESGQueryLog(
@@ -270,7 +273,9 @@ def esg_query(
         )
 
     # 3. Generate grounded answer
-    gen_res = generate_answer(request.query, retrieval_res)
+    # [COMMENTED OUT FOR PERSONAL REFERENCE — replaced with demo-aware budget check]
+    # gen_res = generate_answer(request.query, retrieval_res)
+    gen_res = generate_answer(request.query, retrieval_res, is_demo=principal.is_demo)
     latency = round((time.time() - start_time) * 1000, 2)
     citations_data = retrieval_res.get("citations", [])
 
@@ -330,6 +335,7 @@ async def extract_footprint(
 
     if file:
         content_bytes = await _read_upload(file)
+        enforce_demo_upload_limits(db, principal, len(content_bytes))
         # Ingest document into the caller's tenant corpus so it's searchable via RAG
         result = _ingest(db, content_bytes, file.filename, CORPUS_TENANT_DOCS, tenant_id)
         target_filename = result.document.filename
@@ -397,6 +403,7 @@ async def ingest_file(
         raise HTTPException(422, "Unknown corpus")
 
     content = await _read_upload(file)
+    enforce_demo_upload_limits(db, principal, len(content))
     doc, _pages, duplicate = _ingest(db, content, file.filename, corpus, tenant_id)
 
     return IngestResponse(

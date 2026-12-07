@@ -18,6 +18,7 @@ from .bills import OCRUnavailable
 from .auth import Principal, require
 from .ratelimit import limited
 from .database import get_db
+from .demo import enforce_demo_upload_limits
 from .ledger_models import Bill, BillParameter, BillProfile
 from .ledger_router import Limit, Offset, _list, out, run
 
@@ -165,6 +166,7 @@ def upload_bill(facility_id: str = Form(...), file: UploadFile = File(...), ocr:
     data = file.file.read(MAX_UPLOAD_BYTES + 1)
     if len(data) > MAX_UPLOAD_BYTES:
         raise HTTPException(413, "Bill files are limited to 15 MB")
+    enforce_demo_upload_limits(db, p, len(data))
     is_pdf = data[:5] == b"%PDF-"
     try:
         doc = (bx.document_from_image(data) if (ocr or not is_pdf)

@@ -2,9 +2,24 @@
 // Role checks here only hide controls; the API enforces every permission.
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { esgGet, esgSend, hasEsgToken, resetOfflineStore, setEsgSession } from '../../../lib/esgApi';
-import { authConfigured, completeSignIn, createLocalOfflineDemoSession, loadSession, resetDemoSession, saveDemoSession, signIn, signOut, switchDemoPersona } from '../../../lib/esgAuth';
+import { esgGet, esgSend, clearEsgSession, hasEsgToken, resetOfflineStore, setEsgSession } from '../../../lib/esgApi';
+import {
+  authConfigured,
+  clearStoredDemoSession,
+  completeSignIn,
+  createLocalOfflineDemoSession,
+  isOfflineDemoAllowed,
+  loadSession,
+  requestDemoSession,
+  resetDemoSession,
+  resumeDemo,
+  saveDemoSession,
+  signIn,
+  signOut,
+  switchDemoPersona,
+} from '../../../lib/esgAuth';
 import { Button, Input, Notice, Panel, Select, useAction } from './ui';
+import { DemoSessionBanner, DisconnectedWorkspacePanel, ESG_PERMS, buildEsgTabGroups } from './DemoSessionControls';
 import OverviewPanel from './OverviewPanel';
 import EvidenceAssistantPanel from './EvidenceAssistantPanel';
 import SetupPanel from './SetupPanel';
@@ -18,11 +33,8 @@ import { AuditPanel, MembersPanel } from './PeoplePanel';
 import { Tabs } from '../../../components/ui/Tabs';
 import { PageHeader } from '../../../components/ui/PageHeader';
 
-const PERMS = {
-  org_owner: ['read', 'write', 'review', 'admin'], esg_admin: ['read', 'write', 'review', 'admin'],
-  data_contributor: ['read', 'write'], facility_manager: ['read', 'write'], auditor: ['read', 'review'],
-  executive_viewer: ['read'], supplier_collaborator: [],
-};
+// [COMMENTED OUT FOR PERSONAL REFERENCE — moved PERMS to DemoSessionControls.jsx]
+// const PERMS = { ... };
 const ORG_KEY = 'carbonos.esg.org';
 const INVITE_KEY = 'carbonos.esg.invite';
 
@@ -40,11 +52,37 @@ export default function EsgWorkspace() {
   const action = useAction();
 
   const [loadError, setLoadError] = useState(null);
+  const [bootstrapError, setBootstrapError] = useState(null);
+  const [sessionExpired, setSessionExpired] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
+
+  const handleExpiredSession = useCallback((message) => {
+    clearStoredDemoSession();
+    clearEsgSession();
+    setUser(null);
+    setMe(null);
+    setOrgs(null);
+    setOrgId(null);
+    setLoadError(null);
+    setSessionExpired(true);
+    setBootstrapError(message || 'Your demo session has expired or the token is invalid. Start a fresh demo session to continue.');
+  }, []);
+
+  useEffect(() => {
+    const onExpired = (ev) => handleExpiredSession(ev?.detail?.message);
+    window.addEventListener('carbonos:esg:session-expired', onExpired);
+    return () => window.removeEventListener('carbonos:esg:session-expired', onExpired);
+  }, [handleExpiredSession]);
+
   const loadOrgs = useCallback(async () => {
     let list;
     try {
       list = await esgGet('/api/esg/organizations');
     } catch (e) {
+      if (e?.status === 401) {
+        handleExpiredSession(e.message);
+        return;
+      }
       setLoadError(e.message);
       return;
     }
@@ -53,20 +91,31 @@ export default function EsgWorkspace() {
     const pick = list.find((o) => o.id === saved)?.id || list[0]?.id || null;
     setEsgSession({ organizationId: pick });
     setOrgId(pick);
-  }, []);
+  }, [handleExpiredSession]);
 
   const refreshAll = useCallback(async () => {
     let u = null;
-    try { u = await loadSession(); } catch { u = null; }
+    try {
+      u = await loadSession();
+      setBootstrapError(null);
+      setSessionExpired(false);
+    } catch (e) {
+      setBootstrapError(e?.message || 'Unable to start ESG session.');
+      u = null;
+    }
     setUser(u);
     if (!u || !hasEsgToken()) return;
     try {
       setMe(await esgGet('/api/esg/me'));
       await loadOrgs();
     } catch (e) {
+      if (e?.status === 401) {
+        handleExpiredSession(e.message);
+        return;
+      }
       setLoadError(e.message);
     }
-  }, [loadOrgs]);
+  }, [handleExpiredSession, loadOrgs]);
 
   const [pendingInvite, setPendingInvite] = useState(null);
 
@@ -78,10 +127,25 @@ export default function EsgWorkspace() {
     }
     (async () => {
       let u = null;
-      try { u = await loadSession(); } catch { u = null; }
+      try {
+        u = await loadSession();
+        setBootstrapError(null);
+        setSessionExpired(false);
+      } catch (e) {
+        setBootstrapError(e?.message || 'Unable to start ESG session.');
+        u = null;
+      }
       setUser(u);
       if (!u || !hasEsgToken()) return;
-      setMe(await action.run(() => esgGet('/api/esg/me')));
+      try {
+        setMe(await esgGet('/api/esg/me'));
+      } catch (e) {
+        if (e?.status === 401) {
+          handleExpiredSession(e.message);
+          return;
+        }
+        setLoadError(e.message);
+      }
       // Require explicit user confirmation before accepting organization invitations
       const pending = safeStorage(() => sessionStorage.getItem(INVITE_KEY));
       if (pending) {
@@ -89,7 +153,7 @@ export default function EsgWorkspace() {
       }
       await loadOrgs();
     })();
-  }, [loadOrgs]);
+  }, [handleExpiredSession, loadOrgs]);
 
   const handleConfirmInvite = async () => {
     if (!pendingInvite) return;
@@ -153,7 +217,7 @@ export default function EsgWorkspace() {
   };
 
   const shell = (children) => (
-    <div className="mx-auto max-w-7xl space-y-4">
+    <div className="w-full min-w-0 mx-auto max-w-7xl space-y-4">
       <PageHeader
         title="GHG accounting workspace"
         badge="CarbonOS ESG"
@@ -168,195 +232,154 @@ export default function EsgWorkspace() {
       />
       <Notice error={action.error || loadError} message={action.message} />
       {pendingInvite && (
-          <aside aria-label="Pending organization invitation" className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <span className="text-fg-primary font-medium">
-              You have a pending organization invitation link. Accept to join the organization?
-            </span>
-            <div className="flex items-center gap-2">
-              <Button size="sm" onClick={handleConfirmInvite} disabled={action.busy}>Accept Invitation</Button>
-              <Button size="sm" variant="secondary" onClick={handleDismissInvite} disabled={action.busy}>Dismiss</Button>
-            </div>
-          </aside>
+        <aside aria-label="Pending organization invitation" className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <span className="text-fg-primary font-medium">
+            You have a pending organization invitation link. Accept to join the organization?
+          </span>
+          <div className="flex items-center gap-2">
+            <Button size="sm" onClick={handleConfirmInvite} disabled={action.busy}>Accept Invitation</Button>
+            <Button size="sm" variant="secondary" onClick={handleDismissInvite} disabled={action.busy}>Dismiss</Button>
+          </div>
+        </aside>
       )}
-          {children}
-        </div>
-      );
+      {children}
+    </div>
+  );
 
-      if (user === undefined) return shell(<p role="status" className="text-fg-secondary">Loading workspace…</p>);
+  const handleStartFreshDemo = async () => {
+    resumeDemo();
+    clearStoredDemoSession();
+    setSessionExpired(false);
+    setBootstrapError(null);
+    setLoadError(null);
+    try {
+      await requestDemoSession();
+      await refreshAll();
+    } catch (e) {
+      setBootstrapError(e?.message || 'Unable to start a fresh demo session.');
+    }
+  };
 
-      if (!user) {
+  if (user === undefined) return shell(<p role="status" className="text-fg-secondary">Loading workspace…</p>);
+
+  if (!user) {
     return shell(
-      <Panel title="ESG Workspace Offline" description="Unable to connect to the remote ESG cloud service.">
-          <p className="text-sm text-amber-800 dark:text-amber-300">
-            The remote API server ({import.meta.env?.VITE_FASTAPI_API_URL || 'https://carbonos-inference.onrender.com'}) is currently cold-starting or unreachable.
-          </p>
-            <p className="mt-2 text-xs text-fg-secondary">
-              You can immediately launch the interactive client-side demo workspace with Bangladesh manufacturing benchmark data, dual-control persona switching, and GHG Protocol calculation engine.
-            </p>
-            <div className="mt-4 flex flex-wrap gap-3">
-              <Button
-                onClick={async () => {
-                  const demo = createLocalOfflineDemoSession();
-                  saveDemoSession(demo);
-                  await refreshAll();
-                  await loadRef();
-                }}
-              >
-                Launch Demo Workspace
-              </Button>
-              <Button variant="secondary" onClick={() => window.location.reload()}>Retry remote connection</Button>
-              {authConfigured && <Button variant="secondary" onClick={signIn}>Sign in with SSO</Button>}
-            </div>
-          </Panel>,
-          );
+      <DisconnectedWorkspacePanel
+        sessionExpired={sessionExpired}
+        bootstrapError={bootstrapError}
+        isOfflineDemoAllowed={isOfflineDemoAllowed}
+        authConfigured={authConfigured}
+        onStartFreshDemo={handleStartFreshDemo}
+        onLaunchOfflineDemo={async () => {
+          const demo = createLocalOfflineDemoSession();
+          if (!demo) return;
+          saveDemoSession(demo);
+          resumeDemo();
+          setSessionExpired(false);
+          setBootstrapError(null);
+          await refreshAll();
+        }}
+        onSignIn={signIn}
+      />,
+    );
   }
 
-          if (orgs && orgs.length === 0) {
+  if (orgs && orgs.length === 0) {
     return shell(
-          <Panel title="Create your organization" description="You become its owner and can invite colleagues afterwards.">
-            <form onSubmit={createOrg} className="grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-end">
-              <Input label="Organization name" name="name" required maxLength={200} />
-              <label className="flex items-center gap-2 text-sm text-mist"><input type="checkbox" name="is_demo" /> Demo workspace (sample data only)</label>
-              <Button type="submit" disabled={action.busy}>Create organization</Button>
-            </form>
-          </Panel>,
-          );
+      <Panel title="Create your organization" description="You become its owner and can invite colleagues afterwards.">
+        <form onSubmit={createOrg} className="grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-end">
+          <Input label="Organization name" name="name" required maxLength={200} />
+          <label className="flex items-center gap-2 text-sm text-mist"><input type="checkbox" name="is_demo" /> Demo workspace (sample data only)</label>
+          <Button type="submit" disabled={action.busy}>Create organization</Button>
+        </form>
+      </Panel>,
+    );
   }
 
   const org = orgs?.find((o) => o.id === orgId);
-          if (!org) return shell(<p role="status" className="text-mist">Loading organizations…</p>);
-          const perms = PERMS[org.role] || [];
-          const can = {write: perms.includes('write'), review: perms.includes('review'), admin: perms.includes('admin') };
-          const tabGroups = [
-          {
-            id: 'overview-intake',
-          label: 'Overview & Intake',
-          tabs: [
-          {id: 'overview', label: 'Overview' },
-          {id: 'bills', label: 'Bill Intake & Analysis' },
-          {id: 'setup', label: 'Setup' },
-          ],
-    },
-          {
-            id: 'accounting-factors',
-          label: 'Accounting & Factors',
-          tabs: [
-          {id: 'ledger', label: 'Activity Ledger' },
-          {id: 'factors', label: 'Emission Factors' },
-          {id: 'metrics', label: 'E/S/G Metrics' },
-          {id: 'reports', label: 'Calculations & Reports' },
-          {id: 'disclosures', label: 'Disclosures' },
-          ],
-    },
-          {
-            id: 'rag-evidence',
-          label: 'RAG Evidence AI',
-          tabs: [{id: 'evidence', label: 'Evidence AI & Compare' }],
-    },
-          ...(can.admin || can.review
-          ? [{
-            id: 'governance',
-          label: 'Governance',
-          tabs: [
-          ...(can.admin ? [{id: 'members', label: 'Members' }] : []),
-          ...(can.review ? [{id: 'audit', label: 'Audit trail' }] : []),
-          ],
-        }]
-          : []),
-          ];
+  if (!org) return shell(<p role="status" className="text-mist">Loading organizations…</p>);
+  const perms = ESG_PERMS[org.role] || [];
+  const can = { write: perms.includes('write'), review: perms.includes('review'), admin: perms.includes('admin') };
+  const tabGroups = buildEsgTabGroups(can);
 
-          return shell(
+  return shell(
     <>
-            {(user?.isDemo || org.is_demo) && (
-                <aside aria-label="Demo notice" className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="space-y-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="inline-block rounded bg-amber-500/20 px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-300">
-                              DEMO WORKSPACE — SAMPLE DATA / NOT ASSURED
-                            </span>
-                              <span className="font-mono text-[11px] text-amber-800/80 dark:text-amber-200/80">
-                                {user?.isOfflineDemo ? 'Interactive client-side evaluation' : 'Ephemeral zero-friction evaluation'}
-                              </span>
-                              {user?.isOfflineDemo && (
-                  <span className="inline-block rounded bg-emerald-500/20 px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                    Offline Resilient
-                  </span>
-                )}
-              </div>
-              <p className="text-fg-secondary">
-                Synthetic Bangladesh spinning & manufacturing benchmarks. Backend tenant isolation and segregation of duties are strictly enforced.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] text-fg-secondary">Dual-control persona:</span>
-              <Tabs
-                tabs={[
-                  { id: 'owner', label: 'Submitter (Owner)' },
-                  { id: 'reviewer', label: 'Auditor (Reviewer)' }
-                ]}
-                activeTab={user?.activePersona === 'reviewer' ? 'reviewer' : 'owner'}
-                onChange={handlePersonaChange}
-                size="sm"
-              />
-              <Button variant="secondary" onClick={handleResetDemo} disabled={action.busy}>
-                Reset demo data
-              </Button>
-            </div>
-          </div>
-                        </aside>
+      {(user?.isDemo || org.is_demo) && (
+        <DemoSessionBanner
+          user={user}
+          confirmReset={confirmReset}
+          busy={action.busy}
+          onPersonaChange={handlePersonaChange}
+          onRequestReset={() => setConfirmReset(true)}
+          onConfirmReset={async () => {
+            setConfirmReset(false);
+            await handleResetDemo();
+          }}
+          onCancelReset={() => setConfirmReset(false)}
+        />
       )}
 
-                        <div className="flex flex-wrap items-end gap-4">
-                          {orgs.length > 1
-                          ? <div className="w-full sm:w-72"><Select label="Organization" value={orgId} onChange={(e) => switchOrg(e.target.value)} options={orgs.map((o) => [o.id, o.name])} /></div>
-                          : <p className="text-lg text-fg-primary">{org.name}</p>}
-                          <span className="rounded bg-bg-muted px-2 py-1 font-mono text-[11px] text-fg-secondary">Role: {org.role}</span>
-                          {org.is_demo && !user?.isDemo && (
+      <div className="flex flex-wrap items-end gap-4">
+        {orgs.length > 1
+          ? <div className="w-full sm:w-72"><Select label="Organization" value={orgId} onChange={(e) => switchOrg(e.target.value)} options={orgs.map((o) => [o.id, o.name])} /></div>
+          : <p className="text-lg text-fg-primary">{org.name}</p>}
+        <span className="rounded bg-bg-muted px-2 py-1 font-mono text-[11px] text-fg-secondary">Role: {org.role}</span>
+        {org.is_demo && !user?.isDemo && (
           <span className="rounded bg-amber-500/20 px-2 py-1 font-mono text-[11px] text-amber-800 dark:text-amber-300">DEMO WORKSPACE — NOT PRODUCTION DATA</span>
-                          )}
-                        </div>
+        )}
+      </div>
 
-                          <nav aria-label="ESG workspace sections" data-internal-nav="true" className="w-full">
-                            <Tabs
-                              groups={tabGroups}
-                              activeTab={tab}
-                              onChange={setTab}
-                            />
-                          </nav>
-                          <div key={orgId + tab}>
-                            {tab === 'overview' && (
-                              <OverviewPanel
-                                periods={ref.periods}
-                                facilities={ref.facilities}
-                                onNavigateTab={setTab}
-                                isDemoWorkspace={Boolean(user?.isDemo || org.is_demo)}
-                              />
-                            )}
-                            {tab === 'setup' && <SetupPanel canAdmin={can.admin} />}
-                            {tab === 'factors' && <FactorsPanel canAdmin={can.admin} me={me?.sub} types={ref.types} />}
-                            {tab === 'ledger' && <LedgerPanel me={me?.sub} can={can} types={ref.types} periods={ref.periods} facilities={ref.facilities} />}
-                            {tab === 'reports' && <ReportsPanel me={me?.sub} can={can} periods={ref.periods} facilities={ref.facilities} onPeriodsChanged={loadRef} />}
-                            {tab === 'metrics' && <MetricsPanel me={me?.sub} can={can} periods={ref.periods} facilities={ref.facilities} />}
-                            {tab === 'bills' && <BillAnalysisPanel facilities={ref.facilities} periods={ref.periods} />}
-                            {tab === 'disclosures' && <DisclosuresPanel me={me?.sub} can={can} periods={ref.periods} />}
-                            {tab === 'evidence' && <EvidenceAssistantPanel canWrite={can.write} />}
-                            {tab === 'members' && <MembersPanel />}
-                            {tab === 'audit' && <AuditPanel />}
-                          </div>
-                        </>,
-                        );
+      <nav aria-label="ESG workspace sections" data-internal-nav="true" className="w-full">
+        <Tabs
+          groups={tabGroups}
+          activeTab={tab}
+          onChange={setTab}
+        />
+      </nav>
+      <div key={orgId + tab} className="min-w-0">
+        {tab === 'overview' && (
+          <OverviewPanel
+            periods={ref.periods}
+            facilities={ref.facilities}
+            onNavigateTab={setTab}
+            isDemoWorkspace={Boolean(user?.isDemo || org.is_demo)}
+          />
+        )}
+        {tab === 'setup' && <SetupPanel canAdmin={can.admin} />}
+        {tab === 'factors' && <FactorsPanel canAdmin={can.admin} me={me?.sub} types={ref.types} />}
+        {tab === 'ledger' && <LedgerPanel me={me?.sub} can={can} types={ref.types} periods={ref.periods} facilities={ref.facilities} />}
+        {tab === 'reports' && <ReportsPanel me={me?.sub} can={can} periods={ref.periods} facilities={ref.facilities} onPeriodsChanged={loadRef} />}
+        {tab === 'metrics' && <MetricsPanel me={me?.sub} can={can} periods={ref.periods} facilities={ref.facilities} />}
+        {tab === 'bills' && (
+          <BillAnalysisPanel
+            facilities={ref.facilities}
+            periods={ref.periods}
+            isDemoWorkspace={Boolean(user?.isDemo || org.is_demo)}
+          />
+        )}
+        {tab === 'disclosures' && <DisclosuresPanel me={me?.sub} can={can} periods={ref.periods} />}
+        {tab === 'evidence' && (
+          <EvidenceAssistantPanel
+            canWrite={can.write}
+            isDemoWorkspace={Boolean(user?.isDemo || org.is_demo)}
+          />
+        )}
+        {tab === 'members' && <MembersPanel />}
+        {tab === 'audit' && <AuditPanel />}
+      </div>
+    </>,
+  );
 }
 
-                        export function EsgCallback() {
+export function EsgCallback() {
   const navigate = useNavigate();
-                        const [error, setError] = useState(null);
+  const [error, setError] = useState(null);
   useEffect(() => {
-                          completeSignIn().then(() => navigate('/platform/esg', { replace: true }), (e) => setError(e.message));
+    completeSignIn().then(() => navigate('/platform/esg', { replace: true }), (e) => setError(e.message));
   }, [navigate]);
-                        return (
-                        <div className="mx-auto max-w-xl px-4 pt-16">
-                          {error ? <p role="alert" className="text-red-700 dark:text-red-300">Sign-in failed: {error}</p> : <p role="status" className="text-fg-secondary">Completing sign-in…</p>}
-                        </div>
-                        );
+  return (
+    <div className="mx-auto max-w-xl px-4 pt-16">
+      {error ? <p role="alert" className="text-red-700 dark:text-red-300">Sign-in failed: {error}</p> : <p role="status" className="text-fg-secondary">Completing sign-in…</p>}
+    </div>
+  );
 }

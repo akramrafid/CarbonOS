@@ -224,3 +224,29 @@ npm run build                                          → exit 0
 
 **Status.** `ESG_FEATURE_COMPLETE: VERIFIED`, `DEMO_READY: VERIFIED`. `PILOT_READY: GATED`, `PRODUCTION_READY: GATED` (gated on external IdP, accredited verifier review, DPA/penetration testing).
 
+---
+
+## Batch 11 — Demo Mode Safeguards, Explicit Error/Expiry UX, CI Parity & Regression Expansion
+
+**Objective.** Harden no-login isolated demo controls (keeping Gemini active behind a UTC daily cap, enforcing per-demo-org upload quotas, stamping exported demo reports, surfacing `401`/`403`/`429`/`503` and expired-token recovery without silent mock substitution, requiring inline reset confirmation), align Playwright & CI parity, and sync documentation while keeping legacy `/platform/saas` UI edits and scheduled TTL reaper explicitly deferred pre-public-launch.
+
+**Files changed.**
+- Backend safeguards & demo export labels: `inference/esg_rag/demo.py`, `inference/esg_rag/router.py`, `inference/esg_rag/bill_router.py`, `inference/esg_rag/generator.py`, `inference/esg_rag/ledger.py`.
+- Frontend error/expiry/reset UX & upload warnings: `src/lib/esgApi.js`, `src/lib/esgAuth.js`, `src/pages/platform/esg/EsgWorkspace.jsx`, `src/pages/platform/esg/DemoSessionControls.jsx` (new), `src/pages/platform/esg/BillAnalysisPanel.jsx`, `src/pages/platform/esg/BillIntakeWizard.jsx`, `src/pages/platform/esg/bill-wizard/Step1Upload.jsx`, `src/pages/platform/esg/EvidenceAssistantPanel.jsx`.
+- Playwright & regression tests: `playwright.config.ts`, `tests/e2e/esg-demo-session.spec.ts` (new), `tests/e2e/bill-intake-wizard.spec.ts`, `tests/test_esg_demo_mode.py`.
+- Docs: `docs/esg/NO-LOGIN-DEMO-IMPLEMENTATION.md`, `docs/esg/PROGRESS.md`.
+
+**Tests run.**
+```
+python -m unittest tests.test_esg_demo_mode -v         → Ran 10 tests in 47.670s … OK
+python -m unittest discover -s tests                  → Ran 443 tests in 195.000s … OK (skipped=6)
+npm test                                              → 88 passed, 0 failed
+npm run check:colors                                  → PASSED (0 raw hex class literals)
+npm run check:contrast                                → PASSED (74 token pairs >= 4.5:1)
+npm run build                                         → exit 0 (29.05s)
+python -m orchestrator.cli doctor / lint / frontend-check --area all → exit 0 (ok: true)
+npx playwright test esg-demo-session bill-intake-wizard esg-journey esg-authenticity --project=desktop-chromium → 12 passed (1.0m)
+```
+
+**Deferred Pre-Public-Launch.** Scheduled SQL/disk/Chroma TTL cleanup + active demo workspace cap + `local_dev` loopback verification (and Regression Test #12), plus legacy `/platform/saas` attestation/`AI score` copy cleanup.
+

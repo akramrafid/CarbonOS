@@ -57,9 +57,15 @@ export function clearEsgSession() {
 export const hasEsgToken = () => Boolean(session.token);
 
 export class EsgApiError extends Error {
-  constructor(status, message) {
+  // [COMMENTED OUT FOR PERSONAL REFERENCE — added retryAfter metadata for 429 handling]
+  // constructor(status, message) {
+  //   super(message);
+  //   this.status = status;
+  // }
+  constructor(status, message, retryAfter = null) {
     super(message);
     this.status = status;
+    this.retryAfter = retryAfter;
   }
 }
 
@@ -635,31 +641,30 @@ async function request(path, { headers = {}, ...options } = {}) {
     if (import.meta.env.PROD) {
       throw new EsgApiError(0, 'ESG service is unreachable.');
     }
-    // If backend is unreachable (Render cold start, sleeping, offline, network failure),
-    // and this is a demo session or request, serve client-side demo fallback with active banner notification
-    if (session.token.startsWith('demo-') || path.startsWith('/api/esg/')) {
-      notifyDemoDataActive(path, 'network_unreachable');
-      return handleOfflineRequest(path, options);
-    }
-    throw new EsgApiError(0, 'ESG service is unreachable.');
+    // [COMMENTED OUT FOR PERSONAL REFERENCE — do not silently mask backend failures behind mock fixtures]
+    // if (session.token.startsWith('demo-') || path.startsWith('/api/esg/')) {
+    //   notifyDemoDataActive(path, 'network_unreachable');
+    //   return handleOfflineRequest(path, options);
+    // }
+    throw new EsgApiError(0, 'ESG service is unreachable. Check your connection and retry.');
   }
 
-  // If backend returns 404 (e.g. older deployment on Render) or 502/503 during restarts
-  if (!res.ok && (res.status === 404 || res.status >= 500) && (session.token.startsWith('demo-') || path.startsWith('/api/esg/'))) {
-    // In production builds, never mask backend HTTP errors with demo mocks
-    if (import.meta.env.PROD) {
-      let detail = '';
-      try {
-        const body = await res.json();
-        detail = typeof body.detail === 'string' ? body.detail : '';
-      } catch {}
-      throw new EsgApiError(res.status, detail || `ESG request failed (${res.status}).`);
-    }
-    notifyDemoDataActive(path, `HTTP_${res.status}`);
-    return handleOfflineRequest(path, options);
-  }
+  // [COMMENTED OUT FOR PERSONAL REFERENCE — surface real HTTP 404/5xx errors explicitly instead of falling back to mocks]
+  // if (!res.ok && (res.status === 404 || res.status >= 500) && (session.token.startsWith('demo-') || path.startsWith('/api/esg/'))) {
+  //   if (import.meta.env.PROD) {
+  //     let detail = '';
+  //     try {
+  //       const body = await res.json();
+  //       detail = typeof body.detail === 'string' ? body.detail : '';
+  //     } catch {}
+  //     throw new EsgApiError(res.status, detail || `ESG request failed (${res.status}).`);
+  //   }
+  //   notifyDemoDataActive(path, `HTTP_${res.status}`);
+  //   return handleOfflineRequest(path, options);
+  // }
 
   if (!res.ok) {
+    const retryAfter = res.headers?.get ? res.headers.get('Retry-After') : null;
     let detail = '';
     try {
       const body = await res.json();
@@ -667,6 +672,26 @@ async function request(path, { headers = {}, ...options } = {}) {
         : Array.isArray(body.detail) ? body.detail.map((d) => `${(d.loc || []).slice(-1)[0]}: ${d.msg}`).join('; ') : '';
     } catch {
       /* non-JSON error body */
+    }
+    if (res.status === 401) {
+      if (typeof window !== 'undefined' && window.dispatchEvent) {
+        window.dispatchEvent(new CustomEvent('carbonos:esg:session-expired', {
+          detail: { path, status: 401, message: detail || 'Your session expired or the token is invalid.' },
+        }));
+      }
+      throw new EsgApiError(401, detail || 'Your session expired or the token is invalid.');
+    }
+    if (res.status === 403) {
+      throw new EsgApiError(403, detail || 'You do not have permission for this action.');
+    }
+    if (res.status === 429) {
+      const msg = detail || (retryAfter
+        ? `Too many requests. Please retry in ${retryAfter} seconds.`
+        : 'Too many requests. Please retry shortly.');
+      throw new EsgApiError(429, msg, retryAfter);
+    }
+    if (res.status === 503) {
+      throw new EsgApiError(503, detail || 'ESG service is temporarily unavailable. Please retry shortly.');
     }
     throw new EsgApiError(res.status, detail || `ESG request failed (${res.status}).`);
   }
