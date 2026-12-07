@@ -1,12 +1,17 @@
+'use client';
+
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Map as MapLibreMap, ScaleControl, Popup, setWorkerUrl } from 'maplibre-gl';
-import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Layers, Mountain, SplitSquareHorizontal, Compass, Maximize2, Crosshair } from 'lucide-react';
 import { pointInRing } from '../lib/carbonFallbackEstimator';
+import { getCssToken, getVizPalette } from '../lib/themeColors';
 
-// Ensure MapLibre v6 resolves its standalone module worker cleanly in Vite dev and production builds
-setWorkerUrl(maplibreWorkerUrl);
+// Ensure MapLibre v6 resolves its standalone module worker cleanly from Next.js public/
+const maplibreWorkerUrl = '/maplibre-gl-worker.mjs';
+if (typeof window !== 'undefined') {
+  setWorkerUrl(maplibreWorkerUrl);
+}
 
 const EMPTY_FC = { type: 'FeatureCollection', features: [] };
 
@@ -16,6 +21,9 @@ const buildCanopyGridGeoJSON = (drawPoints, activeLayer, selectedJob, baselineDa
   const gridCells = selectedJob?.grid_cells;
   if (!Array.isArray(gridCells) || gridCells.length === 0) return EMPTY_FC;
 
+  const p = getVizPalette();
+  const skyDeep = getCssToken('--color-viz-sky-deep');
+  const emeraldMid = getCssToken('--color-viz-emerald-mid');
   const features = [];
   for (let i = 0; i < gridCells.length; i++) {
     const cell = gridCells[i];
@@ -32,33 +40,33 @@ const buildCanopyGridGeoJSON = (drawPoints, activeLayer, selectedJob, baselineDa
     const cellCarbonTotal = Number(cell.carbon_total ?? cellCarbon);
     const cellHeight = Number(cell.height ?? 0);
 
-    let fillColor = '#00C853';
+    let fillColor = p.accent;
     if (activeLayer === 'carbon_heatmap') {
       if (cell.stratum === 'OPEN_WATER') {
-        fillColor = '#0284C7';
+        fillColor = skyDeep;
       } else {
         const t = Math.min(1, Math.max(0, cellCarbonTotal / 250));
-        fillColor = t > 0.72 ? '#7C3AED' : t > 0.48 ? '#EC4899' : t > 0.22 ? '#F59E0B' : '#94A3B8';
+        fillColor = t > 0.72 ? p.violet : t > 0.48 ? p.pink : t > 0.22 ? p.amber : p.slate300;
       }
     } else if (activeLayer === 'ndwi') {
-      fillColor = cellNdwi > 0.1 ? '#0284C7' : cellNdwi > -0.15 ? '#38BDF8' : '#7DD3FC';
+      fillColor = cellNdwi > 0.1 ? skyDeep : cellNdwi > -0.15 ? p.sky : p.skyPale;
     } else if (activeLayer === 'evi') {
-      fillColor = cellEvi > 0.55 ? '#059669' : cellEvi > 0.3 ? '#10B981' : '#94A3B8';
+      fillColor = cellEvi > 0.55 ? p.emeraldDark : cellEvi > 0.3 ? p.emerald : p.slate300;
     } else if (activeLayer === 'forest_cover') {
-      fillColor = cellNdvi > 0.45 && cellBiomass > 60 ? '#15803D' : cellNdvi > 0.2 ? '#65A30D' : '#94A3B8';
+      fillColor = cellNdvi > 0.45 && cellBiomass > 60 ? p.emeraldForest : cellNdvi > 0.2 ? p.lime : p.slate300;
     } else {
       fillColor =
         cellNdvi < 0.12 && cellNdwi > 0.05
-          ? '#0284C7'
+          ? skyDeep
           : cellNdvi > 0.72
-          ? '#00C853'
+          ? p.accent
           : cellNdvi > 0.52
-          ? '#22C55E'
+          ? emeraldMid
           : cellNdvi > 0.30
-          ? '#84CC16'
+          ? p.lime
           : cellNdvi > 0.15
-          ? '#F59E0B'
-          : '#94A3B8';
+          ? p.amber
+          : p.slate300;
     }
 
     const halfLat = Math.max(0.0001, Number(cell.step_lat ?? 0.0005) * 0.46);
@@ -254,6 +262,7 @@ export const DmrvMapStudio = ({
     }
 
     map.on('load', () => {
+      const p = getVizPalette();
       // GeoJSON sources
       map.addSource('aoi-polygon', { type: 'geojson', data: EMPTY_FC });
       map.addSource('aoi-draw-path', { type: 'geojson', data: EMPTY_FC });
@@ -275,13 +284,13 @@ export const DmrvMapStudio = ({
         id: 'leakage-belt-fill',
         type: 'fill',
         source: 'leakage-belt',
-        paint: { 'fill-color': '#F59E0B', 'fill-opacity': 0.08 },
+        paint: { 'fill-color': p.amber, 'fill-opacity': 0.08 },
       });
       map.addLayer({
         id: 'leakage-belt-line',
         type: 'line',
         source: 'leakage-belt',
-        paint: { 'line-color': '#F59E0B', 'line-width': 2.2, 'line-dasharray': [4, 3] },
+        paint: { 'line-color': p.amber, 'line-width': 2.2, 'line-dasharray': [4, 3] },
       });
 
       // 2. Frontier Encroachment Pressure Heatmap
@@ -312,31 +321,31 @@ export const DmrvMapStudio = ({
         id: 'osm-forest-fill',
         type: 'fill',
         source: 'osm-forest',
-        paint: { 'fill-color': '#10B981', 'fill-opacity': 0.22 },
+        paint: { 'fill-color': p.emerald, 'fill-opacity': 0.22 },
       });
       map.addLayer({
         id: 'osm-forest-line',
         type: 'line',
         source: 'osm-forest',
-        paint: { 'line-color': '#10B981', 'line-width': 1.4 },
+        paint: { 'line-color': p.emerald, 'line-width': 1.4 },
       });
       map.addLayer({
         id: 'osm-water-fill',
         type: 'fill',
         source: 'osm-water',
-        paint: { 'fill-color': '#38BDF8', 'fill-opacity': 0.22 },
+        paint: { 'fill-color': p.sky, 'fill-opacity': 0.22 },
       });
       map.addLayer({
         id: 'osm-water-line',
         type: 'line',
         source: 'osm-water',
-        paint: { 'line-color': '#38BDF8', 'line-width': 1.8 },
+        paint: { 'line-color': p.sky, 'line-width': 1.8 },
       });
       map.addLayer({
         id: 'osm-roads-line',
         type: 'line',
         source: 'osm-roads',
-        paint: { 'line-color': '#FB923C', 'line-width': 2.0, 'line-opacity': 0.9 },
+        paint: { 'line-color': p.orange, 'line-width': 2.0, 'line-opacity': 0.9 },
       });
 
       // 4. Overture Buildings (extrudable footprints)
@@ -345,7 +354,7 @@ export const DmrvMapStudio = ({
         type: 'fill-extrusion',
         source: 'overture-buildings',
         paint: {
-          'fill-extrusion-color': '#A855F7',
+          'fill-extrusion-color': p.purple,
           'fill-extrusion-height': ['coalesce', ['get', 'height_m'], 6],
           'fill-extrusion-opacity': 0.78,
         },
@@ -358,9 +367,9 @@ export const DmrvMapStudio = ({
         source: 'osm-industrial',
         paint: {
           'circle-radius': 6,
-          'circle-color': '#F43F5E',
+          'circle-color': p.rose,
           'circle-stroke-width': 1.5,
-          'circle-stroke-color': '#FFFFFF',
+          'circle-stroke-color': p.white,
         },
       });
 
@@ -370,7 +379,7 @@ export const DmrvMapStudio = ({
         type: 'fill',
         source: 'canopy-grid',
         paint: {
-          'fill-color': ['coalesce', ['get', 'color'], '#00C853'],
+          'fill-color': ['coalesce', ['get', 'color'], p.accent],
           'fill-opacity': 0.44,
           'fill-outline-color': 'rgba(255,255,255,0.12)',
         },
@@ -381,7 +390,7 @@ export const DmrvMapStudio = ({
         source: 'canopy-grid',
         layout: { visibility: 'none' },
         paint: {
-          'fill-extrusion-color': ['coalesce', ['get', 'color'], '#00C853'],
+          'fill-extrusion-color': ['coalesce', ['get', 'color'], p.accent],
           'fill-extrusion-height': ['coalesce', ['get', 'extrude_height'], 600],
           'fill-extrusion-base': 0,
           'fill-extrusion-opacity': 0.85,
@@ -393,20 +402,20 @@ export const DmrvMapStudio = ({
         id: 'aoi-fill',
         type: 'fill',
         source: 'aoi-polygon',
-        paint: { 'fill-color': '#00C853', 'fill-opacity': 0.16 },
+        paint: { 'fill-color': p.accent, 'fill-opacity': 0.16 },
       });
       map.addLayer({
         id: 'aoi-outline',
         type: 'line',
         source: 'aoi-polygon',
-        paint: { 'line-color': '#00E676', 'line-width': 3 },
+        paint: { 'line-color': p.accentBright, 'line-width': 3 },
       });
       map.addLayer({
         id: 'aoi-draw-polyline',
         type: 'line',
         source: 'aoi-draw-path',
         paint: {
-          'line-color': '#FFB300',
+          'line-color': p.amberBright,
           'line-width': 2.5,
           'line-dasharray': [2, 2],
         },
@@ -417,8 +426,8 @@ export const DmrvMapStudio = ({
         source: 'aoi-vertices',
         paint: {
           'circle-radius': 6,
-          'circle-color': '#FFB300',
-          'circle-stroke-color': '#040906',
+          'circle-color': p.amberBright,
+          'circle-stroke-color': p.bgCanvas,
           'circle-stroke-width': 2,
         },
       });
@@ -430,8 +439,8 @@ export const DmrvMapStudio = ({
         source: 'donor-plots',
         paint: {
           'circle-radius': 7,
-          'circle-color': '#14B8A6',
-          'circle-stroke-color': '#FFFFFF',
+          'circle-color': p.teal,
+          'circle-stroke-color': p.white,
           'circle-stroke-width': 2,
         },
       });
@@ -443,8 +452,8 @@ export const DmrvMapStudio = ({
         source: 'alerts-points',
         paint: {
           'circle-radius': 8,
-          'circle-color': ['match', ['get', 'severity'], 'critical', '#EF4444', '#F59E0B'],
-          'circle-stroke-color': '#FFFFFF',
+          'circle-color': ['match', ['get', 'severity'], 'critical', p.red, p.amber],
+          'circle-stroke-color': p.white,
           'circle-stroke-width': 2,
         },
       });
@@ -454,8 +463,8 @@ export const DmrvMapStudio = ({
         source: 'inspected-point',
         paint: {
           'circle-radius': 8,
-          'circle-color': '#00E676',
-          'circle-stroke-color': '#FFFFFF',
+          'circle-color': p.accentBright,
+          'circle-stroke-color': p.white,
           'circle-stroke-width': 2.5,
         },
       });
@@ -499,12 +508,12 @@ export const DmrvMapStudio = ({
         if (featureHit) {
           const props = featureHit.properties || {};
           const html = `
-            <div style="font-family:Poppins,sans-serif;font-size:11px;color:#0F291B;max-width:220px;">
+            <div style="font-family:Poppins,sans-serif;font-size:11px;color:var(--color-viz-popup-ink);max-width:220px;">
               <div style="font-weight:700;margin-bottom:3px;">${props.name || props.donor_id || props.alert_type || 'GIS Feature'}</div>
               ${props.weight_pct != null ? `<div>Match Weight: <b>${props.weight_pct}%</b></div>` : ''}
               ${props.latest_carbon_tc_ha != null ? `<div>Donor Carbon: <b>${props.latest_carbon_tc_ha} tC/ha</b> (${props.distance_km} km away)</div>` : ''}
               ${props.message ? `<div>${props.message}</div>` : ''}
-              ${props.osm_id ? `<div style="color:#64748B;font-size:10px;">ID: ${props.osm_id}</div>` : ''}
+              ${props.osm_id ? `<div style="color:var(--color-viz-slate-500);font-size:10px;">ID: ${props.osm_id}</div>` : ''}
             </div>`;
           new Popup({ offset: 12 }).setLngLat(e.lngLat).setHTML(html).addTo(map);
         }
@@ -676,7 +685,7 @@ export const DmrvMapStudio = ({
   };
 
   return (
-    <div className="relative rounded-3xl overflow-hidden border border-white/10 h-[560px] z-10 select-none">
+    <div className="relative rounded-3xl overflow-hidden border border-border-subtle h-[560px] z-10 select-none bg-bg-surface">
       <div ref={containerRef} className="w-full h-full" />
 
       {/* Epoch T0 vs T1 Split-Swipe Overlay Curtain */}
@@ -694,12 +703,12 @@ export const DmrvMapStudio = ({
             className="absolute top-0 bottom-0 z-20 w-0.5 bg-emerald-400 shadow-[0_0_12px_rgba(0,230,118,0.9)] pointer-events-none"
             style={{ left: `${swipePct}%` }}
           >
-            <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 bg-[#040906]/95 border border-emerald-400 text-emerald-400 text-[10px] font-mono px-2 py-1 rounded-full whitespace-nowrap shadow-lg">
+            <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 bg-bg-surface/95 border border-emerald-400 text-emerald text-[10px] font-mono px-2 py-1 rounded-full whitespace-nowrap shadow-lg">
               T0 2020 ◀ ▶ T1 2026
             </div>
           </div>
-          <div className="absolute bottom-14 left-1/2 -translate-x-1/2 z-30 bg-[#040906]/90 border border-white/15 rounded-full px-4 py-1.5 flex items-center gap-3 shadow-xl">
-            <span className="text-[10px] font-mono text-amber-300 font-bold">Baseline T0</span>
+          <div className="absolute bottom-14 left-1/2 -translate-x-1/2 z-30 bg-bg-surface/95 border border-border-subtle rounded-full px-4 py-1.5 flex items-center gap-3 shadow-xl">
+            <span className="text-[10px] font-mono text-amber font-bold">Baseline T0</span>
             <input
               type="range"
               min={5}
@@ -707,7 +716,7 @@ export const DmrvMapStudio = ({
               value={swipePct}
               onChange={(e) => setSwipePct(Number(e.target.value))}
               aria-label="Epoch comparison split slider"
-              className="w-36 sm:w-48 accent-emerald-400 cursor-ew-resize"
+              className="w-32 sm:w-48 accent-emerald cursor-ew-resize"
             />
             <span className="text-[10px] font-mono text-emerald font-bold">Current T1</span>
           </div>
@@ -715,14 +724,14 @@ export const DmrvMapStudio = ({
       )}
 
       {/* WebGL Studio Controls Bar (Top Left) */}
-      <div className="absolute top-3 left-3 z-20 flex flex-wrap items-center gap-1.5 max-w-[70%]">
+      <div className="absolute top-3 left-3 z-20 flex flex-wrap items-center gap-1.5 max-w-[calc(100%-13.5rem)] sm:max-w-[65%]">
         <button
           type="button"
           onClick={() => setIs3D((v) => !v)}
-          className={`px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5 border backdrop-blur-md transition-all cursor-pointer ${
+          className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5 border backdrop-blur-md transition-all cursor-pointer ${
             is3D
-              ? 'bg-emerald text-carbon border-emerald shadow-md'
-              : 'bg-[#040906]/85 text-white border-white/15 hover:border-emerald/50'
+              ? 'bg-accent text-fg-inverse border-accent shadow-md'
+              : 'bg-bg-surface/90 text-fg-primary border-border-subtle hover:border-accent/50'
           }`}
         >
           <Mountain size={13} />
@@ -732,10 +741,10 @@ export const DmrvMapStudio = ({
         <button
           type="button"
           onClick={() => setShowCanopyGrid((v) => !v)}
-          className={`px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5 border backdrop-blur-md transition-all cursor-pointer ${
+          className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5 border backdrop-blur-md transition-all cursor-pointer ${
             showCanopyGrid
-              ? 'bg-[#040906]/85 text-emerald border-emerald/40'
-              : 'bg-[#040906]/85 text-mist border-white/15'
+              ? 'bg-bg-surface/90 text-emerald border-emerald/40'
+              : 'bg-bg-surface/90 text-fg-muted border-border-subtle'
           }`}
         >
           <Layers size={13} />
@@ -745,10 +754,10 @@ export const DmrvMapStudio = ({
         <button
           type="button"
           onClick={() => setSwipeActive((v) => !v)}
-          className={`px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5 border backdrop-blur-md transition-all cursor-pointer ${
+          className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5 border backdrop-blur-md transition-all cursor-pointer ${
             swipeActive
-              ? 'bg-amber text-carbon border-amber shadow-md'
-              : 'bg-[#040906]/85 text-white border-white/15 hover:border-amber/50'
+              ? 'bg-amber text-fg-inverse border-amber shadow-md'
+              : 'bg-bg-surface/90 text-fg-primary border-border-subtle hover:border-amber/50'
           }`}
         >
           <SplitSquareHorizontal size={13} />
@@ -759,7 +768,7 @@ export const DmrvMapStudio = ({
           type="button"
           onClick={handleFitAoi}
           title="Zoom to Active AOI Polygon"
-          className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1 bg-[#040906]/85 text-mist hover:text-white border border-white/15 backdrop-blur-md transition-all cursor-pointer"
+          className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1 bg-bg-surface/90 text-fg-secondary hover:text-fg-primary border border-border-subtle backdrop-blur-md transition-all cursor-pointer"
         >
           <Crosshair size={13} />
           <span>Fit AOI</span>
@@ -767,7 +776,7 @@ export const DmrvMapStudio = ({
       </div>
 
       {/* Basemap Quick Switcher Pills (Bottom Center-Left) */}
-      <div className="hidden sm:flex items-center gap-1 absolute bottom-12 left-3 z-20 bg-[#040906]/85 backdrop-blur-md border border-white/15 rounded-xl p-1">
+      <div className="hidden sm:flex items-center gap-1 absolute bottom-12 left-3 z-20 bg-bg-surface/90 backdrop-blur-md border border-border-subtle rounded-xl p-1">
         {[
           { id: 'satellite', label: 'Satellite' },
           { id: 'dark', label: 'Dark' },
@@ -779,7 +788,7 @@ export const DmrvMapStudio = ({
             type="button"
             onClick={() => setBasemap && setBasemap(b.id)}
             className={`px-2 py-1 rounded-lg text-[10px] font-bold transition-colors cursor-pointer ${
-              (basemap || 'terrain') === b.id ? 'bg-emerald text-carbon' : 'text-mist hover:text-white'
+              (basemap || 'terrain') === b.id ? 'bg-accent text-fg-inverse' : 'text-fg-muted hover:text-fg-primary'
             }`}
           >
             {b.label}
@@ -788,48 +797,48 @@ export const DmrvMapStudio = ({
       </div>
 
       {/* Lat/Lng/Zoom HUD (Bottom Left) */}
-      <div className="absolute bottom-3 left-3 bg-[#040906]/85 backdrop-blur-md border border-white/10 px-3 py-1.5 rounded-lg text-[10px] text-mist font-mono z-20">
+      <div className="absolute bottom-3 left-3 bg-bg-surface/90 backdrop-blur-md border border-border-subtle px-3 py-1.5 rounded-lg text-[10px] text-fg-secondary font-mono z-20">
         Lat: {hoverInfo.lat.toFixed(5)}, Lng: {hoverInfo.lng.toFixed(5)} · Z{hoverInfo.zoom.toFixed(1)}
         {isDrawing && <span className="ml-2 text-amber font-bold">DRAW MODE</span>}
       </div>
 
       {/* Map Loading overlay */}
       {analyzing && (
-        <div className="absolute inset-0 bg-carbon/80 backdrop-blur-sm z-30 flex flex-col items-center justify-center space-y-4">
-          <div className="w-12 h-12 border-4 border-emerald border-t-transparent rounded-full animate-spin"></div>
-          <h3 className="font-bold font-sans text-lg text-white">Running Multi-Sensor Satellite &amp; dMRV Pipeline...</h3>
-          <p className="text-xs text-mist max-w-sm text-center">
+        <div className="absolute inset-0 bg-bg-canvas/85 backdrop-blur-sm z-30 flex flex-col items-center justify-center space-y-4">
+          <div className="w-12 h-12 border-4 border-accent border-t-transparent rounded-full animate-spin"></div>
+          <h3 className="font-bold font-sans text-lg text-fg-primary">Running Multi-Sensor Satellite &amp; dMRV Pipeline...</h3>
+          <p className="text-xs text-fg-secondary max-w-sm text-center">
             Ingesting Sentinel-2 COG bands, Sentinel-1 backscatter, QuackOSM GeoParquet belt &amp; synthetic control plots.
           </p>
         </div>
       )}
 
       {/* Dynamic Legend Overlay (Top Right) */}
-      <div className="absolute top-2.5 right-2.5 sm:top-4 sm:right-4 bg-[#040906]/90 backdrop-blur-md border border-white/15 p-2.5 sm:p-3.5 rounded-2xl max-w-[175px] sm:max-w-[220px] z-20 space-y-2 shadow-xl">
+      <div className="absolute top-2.5 right-2.5 sm:top-4 sm:right-4 bg-bg-surface/95 backdrop-blur-md border border-border-subtle p-2.5 sm:p-3.5 rounded-2xl w-[158px] sm:w-[220px] z-20 space-y-2 shadow-xl">
         <div className="flex items-center justify-between gap-2">
-          <h4 className="text-[10px] font-bold uppercase tracking-wider text-mist truncate">
+          <h4 className="text-[10px] font-bold uppercase tracking-wider text-fg-secondary truncate">
             {layerConfig?.[activeLayer]?.title || 'INDEX RANGE'}
           </h4>
-          <span className={`text-[9px] px-1.5 py-0.5 rounded font-bold shrink-0 ${layerConfig?.[activeLayer]?.badgeClass || 'bg-emerald text-carbon'}`}>
-            {layerConfig?.[activeLayer]?.id?.toUpperCase()}
+          <span className="text-[9px] px-1.5 py-0.5 rounded font-bold shrink-0 bg-accent text-fg-inverse">
+            {(layerConfig?.[activeLayer]?.id || activeLayer || 'NDVI').toUpperCase()}
           </span>
         </div>
 
         <div className="flex items-center space-x-3">
           <div
-            className="w-3 h-20 rounded shadow-inner"
-            style={{ background: layerConfig?.[activeLayer]?.gradientCSS || 'linear-gradient(to top, #78350F, #F59E0B, #84CC16, #00C853)' }}
+            className="w-3 h-20 rounded shadow-inner shrink-0"
+            style={{ background: layerConfig?.[activeLayer]?.gradientCSS || 'linear-gradient(to top, var(--color-viz-earth), var(--color-viz-amber), var(--color-viz-lime), var(--color-accent-default))' }}
           />
-          <div className="flex flex-col justify-between h-20 text-[10px] text-mist font-mono">
+          <div className="flex flex-col justify-between h-20 text-[10px] text-fg-secondary font-mono">
             {(layerConfig?.[activeLayer]?.ticks || ['High (0.85)', 'Med (0.50)', 'Low (0.15)']).map((tick, i) => (
-              <span key={i} className={i === 0 ? 'text-white font-semibold' : ''}>{tick}</span>
+              <span key={i} className={i === 0 ? 'text-fg-primary font-semibold' : ''}>{tick}</span>
             ))}
           </div>
         </div>
 
-        <div className="text-[9px] text-mist/85 border-t border-white/10 pt-1.5 space-y-1">
-          <div className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-teal-400 inline-block" /> VT0007 Donor Plots</div>
-          <div className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-amber-400 inline-block" /> Overture Buildings</div>
+        <div className="text-[9px] text-fg-muted border-t border-border-subtle pt-1.5 space-y-1">
+          <div className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-teal-500 inline-block" /> VT0007 Donor Plots</div>
+          <div className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-purple-500 inline-block" /> Overture Buildings</div>
           <div className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-rose-500 inline-block" /> Frontier Heat / Kilns</div>
         </div>
       </div>

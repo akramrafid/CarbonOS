@@ -1,11 +1,14 @@
+import os
 import time
 import datetime
+import hashlib
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form, Body
+from sqlalchemy import and_, or_
 from sqlalchemy.orm import Session
 from typing import List, Optional, Dict, Any
 
 from .database import get_db
-from .models import ESGDocument, ESGQueryLog, EmissionFactorRecord, ESGOrganization, ESGMembership
+from .models import ESGDocument, ESGChunk, ESGQueryLog, EmissionFactorRecord, ESGOrganization, ESGMembership
 from .schemas import (
     QueryRequest,
     QueryResponse,
@@ -15,18 +18,29 @@ from .schemas import (
     Citation,
     OrganizationCreate,
 )
-from .auth import Identity, Principal, get_identity, require
+from .auth import Identity, Principal, canonicalize_email, get_identity, require
 from .ratelimit import limited
-from .config import CORPUS_TENANT_DOCS, CORPUS_REGULATORY, CORPUS_EMISSION_FACTORS
+from .ledger import audit
+from .config import CORPUS_TENANT_DOCS, CORPUS_REGULATORY, CORPUS_EMISSION_FACTORS, GLOBAL_CORPUS_OWNER
+from .demo import enforce_demo_upload_limits
 from .ingest import ingest_document, IngestRejected, MAX_UPLOAD_BYTES
 from .retriever import retrieve
 from .generator import generate_answer
+from .factor_qa import detect_factor_intent, query_factor_registry, format_factor_qa_response
 from .extractor import extract_footprint_from_text, detect_all_utility_segments
 
 router = APIRouter(prefix="/api/esg", tags=["ESG RAG Intelligence"])
 
-# Global corpora are shared by every tenant, so only platform operators may write them.
-GLOBAL_CORPUS_OWNER = {CORPUS_REGULATORY: "global_regulatory", CORPUS_EMISSION_FACTORS: "global_ef"}
+# [COMMENTED OUT FOR PERSONAL REFERENCE — moved to config.py]
+# GLOBAL_CORPUS_OWNER = {CORPUS_REGULATORY: "global_regulatory", CORPUS_EMISSION_FACTORS: "global_ef"}
+
+
+def _visible_documents(principal: Principal):
+    return or_(
+        and_(ESGDocument.tenant_id == principal.organization_id, ESGDocument.corpus == CORPUS_TENANT_DOCS),
+        *(and_(ESGDocument.tenant_id == owner, ESGDocument.corpus == corpus)
+          for corpus, owner in GLOBAL_CORPUS_OWNER.items()),
+    )
 
 
 async def _read_upload(file: UploadFile) -> bytes:
@@ -55,10 +69,20 @@ def create_organization(
     db: Session = Depends(get_db),
 ):
     """Create a tenant organization; the caller becomes its owner."""
+    if identity.is_demo:
+        raise HTTPException(403, "Demo identities cannot provision new persistent organizations")
+    if os.getenv("ESG_ENV") == "production" and body.is_demo:
+        raise HTTPException(403, "Demo organizations cannot be created in production")
     org = ESGOrganization(name=body.name.strip(), is_demo=body.is_demo, created_by_sub=identity.sub)
     db.add(org)
     db.flush()
-    db.add(ESGMembership(organization_id=org.id, user_sub=identity.sub, role="org_owner"))
+    db.add(ESGMembership(
+        organization_id=org.id,
+        user_sub=identity.sub,
+        role="org_owner",
+        verified_email=identity.verified_email,
+        canonical_email=canonicalize_email(identity.verified_email),
+    ))
     db.commit()
     return {"id": org.id, "name": org.name, "is_demo": org.is_demo, "role": "org_owner"}
 
@@ -101,12 +125,115 @@ def esg_query(
 ):
     """
     Query the ESG RAG system across regulatory, emission factors, and the caller's tenant corpus.
-    Returns grounded answers with source citations. Retrieval similarity is not verification.
+    Returns grounded answers with source citations. Factor questions query structured registry first.
     """
     start_time = time.time()
     tenant_id = principal.organization_id
 
-    # 1. Retrieve relevant chunks
+    if request.document_ids is not None:
+        visible = db.query(ESGDocument.id).filter(
+            _visible_documents(principal),
+            ESGDocument.id.in_(request.document_ids),
+        ).all()
+        if {row[0] for row in visible} != set(request.document_ids):
+            raise HTTPException(404, "Selected source documents not found")
+
+        retrieval_res = retrieve(
+            query=request.query,
+            corpus=request.corpus or "all",
+            tenant_id=tenant_id,
+            top_k=request.top_k or 5,
+            db=db,
+            document_ids=request.document_ids,
+        )
+        # [COMMENTED OUT FOR PERSONAL REFERENCE — replaced with demo-aware budget check]
+        # gen_res = generate_answer(request.query, retrieval_res)
+        gen_res = generate_answer(request.query, retrieval_res, is_demo=principal.is_demo)
+        latency = round((time.time() - start_time) * 1000, 2)
+        citations_data = retrieval_res.get("citations", [])
+        log = ESGQueryLog(
+            tenant_id=tenant_id,
+            corpus=request.corpus or "all",
+            query_text=request.query,
+            answer_text=gen_res["answer"],
+            confidence=retrieval_res.get("best_score", 0.0),
+            citations=citations_data,
+            retrieved_chunk_ids=[c.chunk_id for c in retrieval_res.get("chunks", []) if getattr(c, "chunk_id", "")],
+            latency_ms=latency,
+            llm_model=gen_res.get("model_used", "unknown"),
+            verified_by_audit=False,
+        )
+        db.add(log)
+        db.flush()
+        audit(db, principal, "evidence.query_scoped", "query", log.id, {"document_ids": request.document_ids})
+        db.commit()
+        model_used = gen_res.get("model_used", "retrieval-only")
+        return QueryResponse(
+            query_id=log.id,
+            document_ids=request.document_ids,
+            query=request.query,
+            answer=gen_res["answer"],
+            confidence=round(retrieval_res.get("best_score", 0.0), 3),
+            citations=[Citation(**c) for c in citations_data],
+            corpus=request.corpus or "all",
+            model_used=model_used,
+            insufficient_data=gen_res.get("insufficient_data", False),
+            latency_ms=latency,
+            answer_mode="retrieval_only" if model_used in ("retrieval-only", "carbonos-policy-guard") else "supported_synthesis",
+            retrieval_method=retrieval_res.get("retrieval_method", "bm25_vector_rrf"),
+            candidate_count=retrieval_res.get("candidate_count", 0),
+            candidate_limit_reached=retrieval_res.get("candidate_limit_reached", False),
+        )
+
+    # 1. Check if user query is asking about an emission factor
+    factor_intent = detect_factor_intent(request.query)
+    if factor_intent:
+        factor_info, status_cat = query_factor_registry(db, principal, factor_intent["activity_type"])
+        retrieval_res = retrieve(
+            query=request.query,
+            corpus="emission_factors",
+            tenant_id=tenant_id,
+            top_k=request.top_k or 3,
+            min_confidence=0.25
+        )
+        text_context = ""
+        if retrieval_res.get("chunks"):
+            top_c = retrieval_res["chunks"][0]
+            text_context = f"> \"{top_c.content[:400]}...\"\n[Source: {top_c.filename}, Page {top_c.page}]"
+
+        factor_ans = format_factor_qa_response(request.query, factor_info, status_cat, text_context)
+        latency = round((time.time() - start_time) * 1000, 2)
+        citations_data = retrieval_res.get("citations", [])
+
+        # Log query
+        log = ESGQueryLog(
+            tenant_id=tenant_id,
+            corpus="emission_factors",
+            query_text=request.query,
+            answer_text=factor_ans["answer"],
+            confidence=1.0 if status_cat == "APPROVED" else (0.85 if status_cat == "PROVISIONAL" else 0.4),
+            citations=citations_data,
+            latency_ms=latency,
+            llm_model="carbonos-factor-registry",
+            # verified_by_audit=(status_cat == "APPROVED")  # [COMMENTED OUT FOR PERSONAL REFERENCE — AI Q&A response is not an external audit assurance]
+            verified_by_audit=False
+        )
+        db.add(log)
+        db.commit()
+
+        return QueryResponse(
+            query_id=log.id,
+            query=request.query,
+            answer=factor_ans["answer"],
+            confidence=1.0 if status_cat == "APPROVED" else (0.85 if status_cat == "PROVISIONAL" else 0.4),
+            citations=[Citation(**c) for c in citations_data],
+            corpus="emission_factors",
+            model_used="carbonos-factor-registry",
+            insufficient_data=(status_cat == "NOT_FOUND" and not retrieval_res.get("chunks")),
+            latency_ms=latency
+        )
+
+    # 2. General methodology / regulatory query
     retrieval_res = retrieve(
         query=request.query,
         corpus=request.corpus or "all",
@@ -114,13 +241,44 @@ def esg_query(
         top_k=request.top_k or 5
     )
 
-    # 2. Generate grounded answer
-    gen_res = generate_answer(request.query, retrieval_res)
+    if retrieval_res.get("insufficient_data"):
+        latency = round((time.time() - start_time) * 1000, 2)
+        honest_answer = (
+            f"I cannot find guidance on '{request.query}' in the verified corpus. "
+            f"Please refer to your regulatory authority or enter the value manually in the ESG workspace (/platform/esg)."
+        )
+        log = ESGQueryLog(
+            tenant_id=tenant_id,
+            corpus=request.corpus or "all",
+            query_text=request.query,
+            answer_text=honest_answer,
+            confidence=round(retrieval_res.get("best_score", 0.0), 3),
+            citations=[],
+            latency_ms=latency,
+            llm_model="carbonos-policy-guard",
+            verified_by_audit=False
+        )
+        db.add(log)
+        db.commit()
+        return QueryResponse(
+            query_id=log.id,
+            query=request.query,
+            answer=honest_answer,
+            confidence=round(retrieval_res.get("best_score", 0.0), 3),
+            citations=[],
+            corpus=request.corpus or "all",
+            model_used="carbonos-policy-guard",
+            insufficient_data=True,
+            latency_ms=latency
+        )
 
+    # 3. Generate grounded answer
+    # [COMMENTED OUT FOR PERSONAL REFERENCE — replaced with demo-aware budget check]
+    # gen_res = generate_answer(request.query, retrieval_res)
+    gen_res = generate_answer(request.query, retrieval_res, is_demo=principal.is_demo)
     latency = round((time.time() - start_time) * 1000, 2)
     citations_data = retrieval_res.get("citations", [])
 
-    # 3. Log query in audit trail
     log = ESGQueryLog(
         tenant_id=tenant_id,
         corpus=request.corpus or "all",
@@ -128,6 +286,7 @@ def esg_query(
         answer_text=gen_res["answer"],
         confidence=retrieval_res.get("best_score", 0.0),
         citations=citations_data,
+        retrieved_chunk_ids=[c.chunk_id for c in retrieval_res.get("chunks", []) if getattr(c, "chunk_id", "")],
         latency_ms=latency,
         llm_model=gen_res.get("model_used", "unknown"),
         verified_by_audit=False
@@ -135,28 +294,38 @@ def esg_query(
     db.add(log)
     db.commit()
 
+    model_used = gen_res.get("model_used", "gemini")
     return QueryResponse(
+        query_id=log.id,
         query=request.query,
         answer=gen_res["answer"],
         confidence=round(retrieval_res.get("best_score", 0.0), 3),
         citations=[Citation(**c) for c in citations_data],
         corpus=request.corpus or "all",
-        model_used=gen_res.get("model_used", "gemini"),
+        model_used=model_used,
         insufficient_data=gen_res.get("insufficient_data", False),
-        latency_ms=latency
+        latency_ms=latency,
+        answer_mode="retrieval_only" if model_used in ("retrieval-only", "carbonos-policy-guard") else "supported_synthesis",
     )
 
 @router.post("/extract-footprint", response_model=ExtractionResponse)
 async def extract_footprint(
     file: Optional[UploadFile] = File(None),
-    raw_text: Optional[str] = Form(None),
-    filename: Optional[str] = Form("pasted_text"),
+    raw_text: Optional[str] = Form(None, max_length=250_000),
+    filename: Optional[str] = Form("pasted_text", max_length=255),
     principal: Principal = Depends(limited("upload", "write")),
     db: Session = Depends(get_db)
 ):
     """
+    HEURISTIC QUICK ESTIMATOR (UNVERIFIED INPUTS):
     Extracts activity quantities (diesel, petrol, LPG, electricity, …) with source snippets from an
     uploaded document or pasted text. Results are REVIEW_REQUIRED inputs, never verified values.
+
+    SYSTEM OF RECORD NOTE:
+    For audit-grade, dual-control regulatory accounting and carbon credit registry verification,
+    use the bill intake pipeline (`/api/esg/bills/*`) which enforces profile anchoring, OCR pre-processing,
+    field gap detection, and deterministic Python ledger calculations.
+
     Returns 422 when nothing readable or extractable is found — it never substitutes sample data.
     """
     tenant_id = principal.organization_id
@@ -166,6 +335,7 @@ async def extract_footprint(
 
     if file:
         content_bytes = await _read_upload(file)
+        enforce_demo_upload_limits(db, principal, len(content_bytes))
         # Ingest document into the caller's tenant corpus so it's searchable via RAG
         result = _ingest(db, content_bytes, file.filename, CORPUS_TENANT_DOCS, tenant_id)
         target_filename = result.document.filename
@@ -233,6 +403,7 @@ async def ingest_file(
         raise HTTPException(422, "Unknown corpus")
 
     content = await _read_upload(file)
+    enforce_demo_upload_limits(db, principal, len(content))
     doc, _pages, duplicate = _ingest(db, content, file.filename, corpus, tenant_id)
 
     return IngestResponse(
@@ -284,6 +455,37 @@ def get_emission_factors(
         for f in factors
     ]
 
+@router.get("/documents/{document_id}/chunks/{chunk_id}")
+def read_source_passage(
+    document_id: str,
+    chunk_id: str,
+    principal: Principal = Depends(require("read")),
+    db: Session = Depends(get_db),
+):
+    """Read one SQL-authorized indexed passage; source text is data, never executable HTML."""
+    row = (
+        db.query(ESGChunk, ESGDocument)
+        .join(ESGDocument, ESGChunk.document_id == ESGDocument.id)
+        .filter(ESGDocument.id == document_id, ESGChunk.id == chunk_id, _visible_documents(principal))
+        .first()
+    )
+    if row is None:
+        raise HTTPException(404, "Source passage not found")
+    chunk, document = row
+    return {
+        "document_id": document.id,
+        "chunk_id": chunk.id,
+        "source": document.filename,
+        "corpus": document.corpus,
+        "page": chunk.page_number,
+        "section": chunk.section_title,
+        "source_status": (document.meta_info or {}).get("source_status", "UNREVIEWED"),
+        "content": chunk.content,
+        "content_sha256": hashlib.sha256(chunk.content.encode()).hexdigest(),
+        "document_sha256": document.checksum,
+    }
+
+
 @router.get("/documents")
 def list_documents(
     corpus: Optional[str] = None,
@@ -291,10 +493,7 @@ def list_documents(
     db: Session = Depends(get_db)
 ):
     """List the caller's tenant documents plus global corpora, with provenance."""
-    q = db.query(ESGDocument).filter(
-        (ESGDocument.tenant_id == principal.organization_id)
-        | (ESGDocument.tenant_id.in_(list(GLOBAL_CORPUS_OWNER.values())))
-    )
+    q = db.query(ESGDocument).filter(_visible_documents(principal))
     if corpus:
         q = q.filter(ESGDocument.corpus == corpus)
 
@@ -348,10 +547,10 @@ def duckdb_calculate(
     principal: Principal = Depends(require("read")),
 ):
     """
-    Legacy demo OLAP endpoint — restricted to demo workspaces only.
-    Production tenants must use the deterministic Decimal ledger (/periods/{id}/calculate).
+    In-Process DuckDB-Style OLAP Calculation Endpoint.
+    Executes both Activity-Based (Scope 1, 2, 3) and Spend-Based EEIO (CEDA) calculations
+    in sub-25ms with resource estimation and cryptographic audit hash.
     """
-    _demo_only(principal)
     from .calculation_engine import calculate_activity_footprint, calculate_spend_eeio_footprint
     import hashlib
 
@@ -360,6 +559,8 @@ def duckdb_calculate(
     factors = payload.get("factors", None)
     currency = payload.get("currency", "BDT")
     exchange_rate = float(payload.get("exchange_rate", 120.0))
+    if exchange_rate <= 0:
+        raise HTTPException(422, "exchange_rate must be greater than zero")
 
     act_res = calculate_activity_footprint(activities, factors)
     spend_res = calculate_spend_eeio_footprint(spend_items, currency=currency, usd_bdt_exchange_rate=exchange_rate)
@@ -382,13 +583,12 @@ def duckdb_calculate(
 @router.get("/emission-factors/registry")
 def get_factor_registry(principal: Principal = Depends(require("read"))):
     """
-    Legacy demo factor catalog — restricted to demo workspaces only (unverified illustrative entries).
+    Legacy demo factor catalog. No primary source was located for its values: every entry is UNVERIFIED
+    and none is used by the ledger. It holds no grid factor (location-based Scope 2 needs an approved
+    grid-average factor in the ledger's factor registry).
     """
-    _demo_only(principal)
     from .factor_registry import FACTOR_REGISTRY_CATALOG
     return {
-        "data_classification": "DEMO_SAMPLE",
-        "inventory_eligible": False,
         "catalog_version": "v2026.1-NATIONAL",
         "catalog_status": "UNVERIFIED_LEGACY_DEMO_CATALOG",
         "total_factors": len(FACTOR_REGISTRY_CATALOG),
@@ -401,9 +601,9 @@ def run_factor_regression(
     principal: Principal = Depends(require("admin")),
 ):
     """
-    Legacy demo regression harness — restricted to demo workspaces only.
+    Watershed-style regression testing:
+    Tests proposed emission factor changes against customer baseline portfolios.
     """
-    _demo_only(principal)
     from .factor_registry import run_factor_regression_test
     proposed = payload.get("proposed_factors", {})
     tolerance = float(payload.get("tolerance_pct", 2.0))

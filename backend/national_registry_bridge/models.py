@@ -26,14 +26,14 @@ class RegistryProject(models.Model):
         max_length=64,
         db_index=True,
         default="default-org",
-        help_text="Tenant organization identifier owning this registry project"
+        help_text="Tenant organization identifier owning this registry project",
     )
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         null=True,
         blank=True,
         on_delete=models.SET_NULL,
-        related_name="registry_projects"
+        related_name="registry_projects",
     )
     external_project_id = models.CharField(
         max_length=64, 
@@ -65,7 +65,7 @@ class RegistryProject(models.Model):
     polygon_geojson = models.TextField(
         blank=True,
         default="",
-        help_text="Project AOI Polygon GeoJSON (EPSG:4326) used for double-counting overlap guard"
+        help_text="Project AOI Polygon GeoJSON (EPSG:4326) used for double-counting overlap guard",
     )
     LOA_STATUS_CHOICES = [
         ("PENDING", "Pending DNA Authorization"),

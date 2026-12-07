@@ -1,5 +1,5 @@
 import os
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 
@@ -19,17 +19,9 @@ DATABASE_URL = os.getenv("DATABASE_URL", SQLITE_URL)
 # For PostgreSQL, use a standard pool; for SQLite, use a single-threaded connection pool or similar
 if DATABASE_URL.startswith("sqlite"):
     engine = create_engine(
-        DATABASE_URL,
-        connect_args={"check_same_thread": False, "timeout": 20},
+        DATABASE_URL, 
+        connect_args={"check_same_thread": False}
     )
-
-    @event.listens_for(engine, "connect")
-    def _configure_sqlite(dbapi_connection, _connection_record):
-        cursor = dbapi_connection.cursor()
-        cursor.execute("PRAGMA busy_timeout = 20000")
-        if DATABASE_URL != "sqlite:///:memory:":
-            cursor.execute("PRAGMA journal_mode = WAL")
-        cursor.close()
 else:
     engine = create_engine(
         DATABASE_URL,
@@ -42,27 +34,67 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 Base = declarative_base()
 
-def upgrade(url: str = DATABASE_URL):
-    """Runs Alembic migrations for carbon_monitoring dMRV tables."""
-    from pathlib import Path
-    from alembic import command
-    from alembic.config import Config
-
-    cfg = Config()
-    cfg.set_main_option("script_location", str(Path(__file__).resolve().parent.parent / "carbon_migrations"))
-    cfg.set_main_option("sqlalchemy.url", str(url))
-    command.upgrade(cfg, "head")
-
-
 def init_db():
     """
-    Applies Alembic migrations for carbon_monitoring dMRV tables cleanly.
+    Create all database tables if they don't exist.
+    Must be called AFTER all models are imported so Base.metadata knows about them.
+    Also dynamically adds any new multi-pool columns to existing SQLite tables.
     """
+    Base.metadata.create_all(bind=engine)
+
     try:
-        upgrade(DATABASE_URL)
+        from sqlalchemy import inspect, text
+        inspector = inspect(engine)
+        if "farmers_ai_carbonresult" in inspector.get_table_names():
+            existing_cols = {c["name"] for c in inspector.get_columns("farmers_ai_carbonresult")}
+            cols_to_add = [
+                ("forest_stratum", "VARCHAR(50) DEFAULT 'SUNDARBANS_MANGROVE'"),
+                ("carbon_agb_tc_ha", "FLOAT"),
+                ("carbon_bgb_tc_ha", "FLOAT"),
+                ("carbon_soc_tc_ha", "FLOAT"),
+                ("relative_margin_of_error", "FLOAT"),
+                ("verra_precision_discount_pct", "FLOAT"),
+                ("conservative_creditable_tco2e", "FLOAT"),
+                ("parcel_id", "VARCHAR(255)"),
+                ("biomass_agb_mg_ha", "FLOAT"),
+                ("biomass_bgb_mg_ha", "FLOAT"),
+                ("indices_json", "TEXT"),
+                ("interval_json", "TEXT"),
+            ]
+            with engine.begin() as conn:
+                for col_name, col_type in cols_to_add:
+                    if col_name not in existing_cols:
+                        conn.execute(text(f"ALTER TABLE farmers_ai_carbonresult ADD COLUMN {col_name} {col_type}"))
+        if "farmers_ai_analysisjob" in inspector.get_table_names():
+            existing_job_cols = {c["name"] for c in inspector.get_columns("farmers_ai_analysisjob")}
+            job_cols = [("user_id", "VARCHAR(100)"), ("organization_id", "VARCHAR(100)")]
+            with engine.begin() as conn:
+                for col_name, col_type in job_cols:
+                    if col_name not in existing_job_cols:
+                        conn.execute(text(f"ALTER TABLE farmers_ai_analysisjob ADD COLUMN {col_name} {col_type}"))
+        if "farmers_ai_uploadedboundary" in inspector.get_table_names():
+            existing_b_cols = {c["name"] for c in inspector.get_columns("farmers_ai_uploadedboundary")}
+            b_cols = [("user_id", "VARCHAR(100)"), ("organization_id", "VARCHAR(100)")]
+            with engine.begin() as conn:
+                for col_name, col_type in b_cols:
+                    if col_name not in existing_b_cols:
+                        conn.execute(text(f"ALTER TABLE farmers_ai_uploadedboundary ADD COLUMN {col_name} {col_type}"))
+        if "farmers_ai_carbonalert" in inspector.get_table_names():
+            existing_alert_cols = {c["name"] for c in inspector.get_columns("farmers_ai_carbonalert")}
+            alert_cols = [("user_id", "VARCHAR(100)"), ("organization_id", "VARCHAR(100)")]
+            with engine.begin() as conn:
+                for col_name, col_type in alert_cols:
+                    if col_name not in existing_alert_cols:
+                        conn.execute(text(f"ALTER TABLE farmers_ai_carbonalert ADD COLUMN {col_name} {col_type}"))
+        if "carbon_mrv_groundtruthplot" in inspector.get_table_names():
+            existing_gt_cols = {c["name"] for c in inspector.get_columns("carbon_mrv_groundtruthplot")}
+            gt_cols = [("user_id", "VARCHAR(100)"), ("organization_id", "VARCHAR(100)")]
+            with engine.begin() as conn:
+                for col_name, col_type in gt_cols:
+                    if col_name not in existing_gt_cols:
+                        conn.execute(text(f"ALTER TABLE carbon_mrv_groundtruthplot ADD COLUMN {col_name} {col_type}"))
     except Exception as e:
-        print(f"[DB Init Warning] Carbon Alembic upgrade fallback ({e}); running create_all.")
-        Base.metadata.create_all(bind=engine)
+        print(f"[DB Init Warning] Schema check/migration error: {e}")
 
 def get_db():
     """

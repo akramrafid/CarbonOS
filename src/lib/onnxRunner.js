@@ -9,7 +9,9 @@ async function getOrt() {
     if (!ort) {
         ort = await import('onnxruntime-web');
         ort.env.wasm.numThreads = 4;
-        ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/';
+        // Serve self-hosted WASM binaries from /ort/ instead of CDN to satisfy strict CSP and offline execution
+        // ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/';  // [COMMENTED OUT FOR PERSONAL REFERENCE]
+        ort.env.wasm.wasmPaths = '/ort/';
     }
     return ort;
 }
@@ -123,11 +125,10 @@ export async function detectSpecies(canvas) {
     validResults.sort((a, b) => b.maxProb - a.maxProb);
     const best = validResults[0];
 
-    console.log('[CropDetector] Species confidence scores:');
-    validResults.forEach(r => {
-        console.log(`  ${r.species}: ${(r.maxProb * 100).toFixed(1)}%`);
-    });
-    console.log(`[CropDetector] Detected: ${best.species} (${(best.maxProb * 100).toFixed(1)}%)`);
+    if (process.env.NODE_ENV !== 'production') {
+        console.debug('[CropDetector] Species confidence scores:', validResults.map(r => `${r.species}: ${(r.maxProb * 100).toFixed(1)}%`));
+        console.debug(`[CropDetector] Detected: ${best.species} (${(best.maxProb * 100).toFixed(1)}%)`);
+    }
 
     return {
         detectedSpecies: best.species,

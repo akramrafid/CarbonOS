@@ -109,5 +109,20 @@
       "tables": []
     }
   ],
-  "files": []
+  "files": [
+    {
+      "file": "V2_1_Ch1_Introduction.pdf",
+      "sha256": "e391cd4676d0891cd77f67d3bd76e0e6775386b468ce5ce7ebe2311a6ea1ac45",
+      "bytes": 875553,
+      "recorded": "2026-11-29",
+      "status": "RECORDED: not yet extracted"
+    },
+    {
+      "file": "V2_2_Ch2_Stationary_Combustion.pdf",
+      "sha256": "a25d9f96d7672df391b328de79d4cfd812c07fe79d5cf4a30d23d82d8f02985b",
+      "bytes": 756401,
+      "recorded": "2026-11-29",
+      "status": "RECORDED: not yet extracted"
+    }
+  ]
 }

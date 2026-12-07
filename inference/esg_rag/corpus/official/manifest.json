@@ -1,0 +1,89 @@
+{
+  "description": "Manifest of verbatim official regulatory and emission-factor PDFs. SHA-256 verification fails closed if bytes differ.",
+  "documents": [
+    {
+      "filename": "V2_1_Ch1_Introduction.pdf",
+      "corpus": "emission_factors",
+      "tenant_id": "global_ef",
+      "publisher": "Intergovernmental Panel on Climate Change (IPCC)",
+      "year": 2006,
+      "version": "2006 IPCC Guidelines Vol. 2 Ch. 1",
+      "license": "IPCC Public Guidelines",
+      "region": "GLOBAL",
+      "source_url": "https://www.ipcc-nggip.iges.or.jp/public/2006gl/pdf/2_Volume2/V2_1_Ch1_Introduction.pdf",
+      "sha256": "e391cd4676d0891cd77f67d3bd76e0e6775386b468ce5ce7ebe2311a6ea1ac45",
+      "licensed": false,
+      "status": "PINNED"
+    },
+    {
+      "filename": "V2_2_Ch2_Stationary_Combustion.pdf",
+      "corpus": "emission_factors",
+      "tenant_id": "global_ef",
+      "publisher": "Intergovernmental Panel on Climate Change (IPCC)",
+      "year": 2006,
+      "version": "2006 IPCC Guidelines Vol. 2 Ch. 2",
+      "license": "IPCC Public Guidelines",
+      "region": "GLOBAL",
+      "source_url": "https://www.ipcc-nggip.iges.or.jp/public/2006gl/pdf/2_Volume2/V2_2_Ch2_Stationary_Combustion.pdf",
+      "sha256": "a25d9f96d7672df391b328de79d4cfd812c07fe79d5cf4a30d23d82d8f02985b",
+      "licensed": false,
+      "status": "PINNED"
+    },
+    {
+      "filename": "Bangladesh_Updated_NDC_2021.pdf",
+      "corpus": "regulatory",
+      "tenant_id": "global_regulatory",
+      "publisher": "Ministry of Environment, Forest and Climate Change (MoEFCC)",
+      "year": 2021,
+      "version": "Updated NDC (August 2021)",
+      "license": "Bangladesh Government Public Domain / UNFCCC",
+      "region": "BD-NATIONAL",
+      "source_url": "https://unfccc.int/sites/default/files/NDC/2022-06/NDC_submission_20210826revised.pdf",
+      "sha256": null,
+      "licensed": false,
+      "status": "AWAITING_OWNER_PDF"
+    },
+    {
+      "filename": "ECR_2023_Gazette_Official.pdf",
+      "corpus": "regulatory",
+      "tenant_id": "global_regulatory",
+      "publisher": "Ministry of Environment, Forest and Climate Change (MoEFCC)",
+      "year": 2023,
+      "version": "S.R.O. No. 53-Ain/2023 (ECR 2023)",
+      "license": "Bangladesh Government Official Gazette",
+      "region": "BD-NATIONAL",
+      "source_url": "http://doe.gov.bd",
+      "sha256": null,
+      "licensed": false,
+      "status": "AWAITING_OWNER_PDF"
+    },
+    {
+      "filename": "GHG_Protocol_Corporate_Standard.pdf",
+      "corpus": "regulatory",
+      "tenant_id": "global_regulatory",
+      "publisher": "WRI & WBCSD",
+      "year": 2004,
+      "version": "Corporate Accounting and Reporting Standard (Revised)",
+      "license": "WRI/WBCSD Copyrighted PDF (local licensed folder)",
+      "region": "GLOBAL",
+      "source_url": "https://ghgprotocol.org/corporate-standard",
+      "sha256": null,
+      "licensed": true,
+      "status": "AWAITING_OWNER_PDF"
+    },
+    {
+      "filename": "GHG_Protocol_Scope2_Guidance.pdf",
+      "corpus": "regulatory",
+      "tenant_id": "global_regulatory",
+      "publisher": "WRI & WBCSD",
+      "year": 2015,
+      "version": "Scope 2 Guidance",
+      "license": "WRI/WBCSD Copyrighted PDF (local licensed folder)",
+      "region": "GLOBAL",
+      "source_url": "https://ghgprotocol.org/scope-2-guidance",
+      "sha256": null,
+      "licensed": true,
+      "status": "AWAITING_OWNER_PDF"
+    }
+  ]
+}

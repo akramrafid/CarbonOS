@@ -5,31 +5,37 @@
 
 import { DEMO_ORG_ID, getInitialDemoState } from './esgDemoFixtures';
 
-export function resolveApiBase() {
-  const configured = typeof import.meta !== 'undefined' ? import.meta.env?.VITE_FASTAPI_API_URL : undefined;
-  if (
-    typeof import.meta !== 'undefined' &&
-    import.meta.env?.DEV &&
-    typeof window !== 'undefined' &&
-    (!configured || /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\]):8000\/?$/i.test(configured))
-  ) {
-    return '';
-  }
-  return configured || 'http://localhost:8000';
-}
-
-export function isRemoteBackendMissing() {
-  const configured = typeof import.meta !== 'undefined' ? import.meta.env?.VITE_FASTAPI_API_URL : undefined;
-  const isDev = typeof import.meta !== 'undefined' && Boolean(import.meta.env?.DEV);
-  if (isDev || configured) return false;
-  if (typeof window === 'undefined') return false;
-  return !['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
-}
-
-const BASE_URL = resolveApiBase();
+const BASE_URL = process.env.NEXT_PUBLIC_FASTAPI_API_URL || 'http://localhost:8000';
 
 let session = { token: null, organizationId: null };
 let offlineStore = getInitialDemoState();
+
+let isDemoDataActive = false;
+const demoDataListeners = new Set();
+
+export function isMockFallbackActive() {
+  return isDemoDataActive;
+}
+
+export function subscribeDemoDataActive(listener) {
+  demoDataListeners.add(listener);
+  try {
+    listener(isDemoDataActive);
+  } catch {}
+  return () => demoDataListeners.delete(listener);
+}
+
+function notifyDemoDataActive(path, reason) {
+  if (!isDemoDataActive) {
+    isDemoDataActive = true;
+    demoDataListeners.forEach((fn) => {
+      try { fn(true, { path, reason }); } catch {}
+    });
+    if (typeof window !== 'undefined' && window.dispatchEvent) {
+      window.dispatchEvent(new CustomEvent('carbonos:esg:demo-data-active', { detail: { path, reason } }));
+    }
+  }
+}
 
 export function resetOfflineStore() {
   offlineStore = getInitialDemoState();
@@ -42,23 +48,24 @@ export function setEsgSession({ token = session.token, organizationId = session.
 
 export function clearEsgSession() {
   session = { token: null, organizationId: null };
+  isDemoDataActive = false;
+  demoDataListeners.forEach((fn) => {
+    try { fn(false); } catch {}
+  });
 }
 
 export const hasEsgToken = () => Boolean(session.token);
 
-export function getEsgAuthHeaders() {
-  if (!session.token) return {};
-  const headers = { Authorization: `Bearer ${session.token}` };
-  if (session.organizationId) {
-    headers['X-Organization-Id'] = session.organizationId;
-  }
-  return headers;
-}
-
 export class EsgApiError extends Error {
-  constructor(status, message) {
+  // [COMMENTED OUT FOR PERSONAL REFERENCE — added retryAfter metadata for 429 handling]
+  // constructor(status, message) {
+  //   super(message);
+  //   this.status = status;
+  // }
+  constructor(status, message, retryAfter = null) {
     super(message);
     this.status = status;
+    this.retryAfter = retryAfter;
   }
 }
 
@@ -118,11 +125,15 @@ function handleOfflineRequest(path, options = {}) {
 
   // 2. Current User Profile
   if (pathname === '/api/esg/me') {
+    const sub = isReviewer ? 'demo-user-reviewer' : 'demo-user';
     return mockResponse({
-      id: isReviewer ? 'demo-user-reviewer' : 'demo-user',
+      id: sub,
+      sub,
+      verified_email: isReviewer ? 'auditor@demo.carbonos.io' : 'submitter@demo.carbonos.io',
       email: isReviewer ? 'auditor@demo.carbonos.io' : 'submitter@demo.carbonos.io',
       name: isReviewer ? 'Demo Auditor (Reviewer)' : 'Demo Submitter (Owner)',
       role: isReviewer ? 'auditor' : 'org_owner',
+      is_platform_operator: false,
       organization_id: session.organizationId || DEMO_ORG_ID,
     });
   }
@@ -158,51 +169,19 @@ function handleOfflineRequest(path, options = {}) {
     const prdId = RegExp.$1;
     const calc = {
       id: `calc-${Date.now()}`,
-      period_id: prdId,
-      period_revision: 1,
-      boundary_method: 'operational_control',
-      methodology_version: 'GHG Protocol Corporate Std (Demo)',
-      gwp_basis: 'AR6',
-      input_sha256: '9f83a45c61234bde77890a1bcdef9823456789abcdef0123456789abcdef0123',
-      scope1_kg: '3886.000',
-      scope2_location_kg: '20605.000',
-      scope2_market_kg: null,
-      blocking: false,
-      exceptions: [],
-      excluded: [],
-      memo: {},
-      by_facility: {
-        'fac-demo-1': { scope1_kg: '3886.000', scope2_location_kg: '20605.000' },
-      },
-      uncertainty: {
-        scope1: { uncertainty_pct: '5.0' },
-        scope2_location: { uncertainty_pct: '4.0' },
-      },
-      created_by: isReviewer ? 'demo-user-reviewer' : 'demo-user',
+      reporting_period_id: prdId,
+      status: 'COMPLETED',
       created_at: new Date().toISOString(),
+      summary: {
+        scope1_tco2e: '12.2020',
+        scope2_tco2e: '20.6050',
+        scope3_tco2e: '4.1500',
+        total_tco2e: '36.9570',
+      },
       lines: [
-        {
-          id: 1,
-          facility_id: 'fac-demo-1',
-          scope: '2',
-          method: 'location',
-          quantity: '32500',
-          unit: 'kWh',
-          factor_version: 1,
-          emissions_kg: '20605.000',
-          formula: '32500 kWh × 0.634000 kgCO2e/kWh (Demo grid average)',
-        },
-        {
-          id: 2,
-          facility_id: 'fac-demo-1',
-          scope: '1',
-          method: 'direct',
-          quantity: '1450',
-          unit: 'L',
-          factor_version: 1,
-          emissions_kg: '3886.000',
-          formula: '1450 L × 2.680000 kgCO2e/L',
-        },
+        { activity_id: 'act-demo-1', scope: 'Scope 2', factor_applied: '0.634000 kgCO2e/kWh', co2e_tonnes: '20.6050' },
+        { activity_id: 'act-demo-2', scope: 'Scope 1', factor_applied: '2.680000 kgCO2e/litres', co2e_tonnes: '3.8860' },
+        { activity_id: 'act-demo-3', scope: 'Scope 1', factor_applied: '1.980000 kgCO2e/m3', co2e_tonnes: '8.3160' },
       ],
     };
     offlineStore.calculations.unshift(calc);
@@ -226,30 +205,28 @@ function handleOfflineRequest(path, options = {}) {
     const snap = {
       id: `snap-${Date.now()}`,
       period_id: prdId,
-      revision: p?.revision || 1,
       created_at: new Date().toISOString(),
-      prepared_by: 'demo-user',
-      approved_by: isReviewer ? 'demo-user-reviewer' : 'auditor',
-      content_sha256: '9f83a45c61234bde77890a1bcdef9823456789abcdef0123456789abcdef0123',
+      summary: offlineStore.calculations[0]?.summary || {},
+      sha256: '9f83a45c61234bde77890a1bcdef9823456789abcdef0123456789abcdef0123',
     };
     offlineStore.snapshots.unshift(snap);
-    return mockResponse(snap, 201);
+    return mockResponse({ message: 'Period locked and immutable snapshot sealed.', snapshot_id: snap.id });
   }
 
   if (/^\/api\/esg\/periods\/([^/]+)\/restate$/.test(pathname)) {
     const prdId = RegExp.$1;
     const p = offlineStore.periods.find((x) => x.id === prdId);
     if (p) {
-      p.status = 'OPEN';
+      p.status = 'REOPENED';
       p.revision = (p.revision || 1) + 1;
     }
-    return mockResponse(p || { message: 'Period restated.' });
+    return mockResponse({ message: 'Period restated and reopened for adjustment.', period: p });
   }
 
   if (/^\/api\/esg\/periods\/([^/]+)\/snapshots$/.test(pathname)) {
     const prdId = RegExp.$1;
     const snaps = offlineStore.snapshots.filter((s) => s.period_id === prdId);
-    return mockResponse(snaps);
+    return mockResponse({ items: snaps, total: snaps.length });
   }
 
   if (/^\/api\/esg\/snapshots\/([^/]+)\/export$/.test(pathname)) {
@@ -272,7 +249,6 @@ function handleOfflineRequest(path, options = {}) {
         grid_region: body?.grid_region || 'BD-NATIONAL-GRID',
         address: body?.address || '',
         operational_control: body?.operational_control ?? true,
-        financial_control: body?.financial_control ?? false,
         equity_share_pct: body?.equity_share_pct || '100.0000',
       };
       offlineStore.facilities.push(fac);
@@ -304,18 +280,24 @@ function handleOfflineRequest(path, options = {}) {
       return mockResponse({ items: offlineStore.factors, total: offlineStore.factors.length });
     }
     if (method === 'POST') {
+      const rate = String(body?.kgco2e_per_unit || body?.co2e_factor || '1.000000');
       const factor = {
         id: `fac-${Date.now()}`,
         family: body?.family || 'custom-factor',
         version: 1,
-        activity_type: body?.activity_type || 'electricity_grid',
+        activity_type: body?.activity_type || 'electricity',
         unit: body?.unit || 'kWh',
-        co2e_factor: String(body?.co2e_factor || '1.000000'),
-        co2_factor: String(body?.co2_factor || '1.000000'),
+        kgco2e_per_unit: rate,
+        co2e_factor: rate,
+        co2_factor: String(body?.co2_factor || rate),
         ch4_factor: String(body?.ch4_factor || '0.000000'),
         n2o_factor: String(body?.n2o_factor || '0.000000'),
+        method: body?.method || 'location',
+        gwp_basis: body?.gwp_basis || 'AR6',
+        region: body?.region || 'BD-NATIONAL-GRID',
         source: body?.source || 'Custom factor entry',
-        status: 'draft',
+        status: 'DRAFT',
+        created_by: 'demo-user',
         first_approved_by: 'demo-user',
       };
       offlineStore.factors.unshift(factor);
@@ -327,7 +309,7 @@ function handleOfflineRequest(path, options = {}) {
     const factorId = RegExp.$1;
     const f = offlineStore.factors.find((x) => x.id === factorId);
     if (f) {
-      f.status = 'approved';
+      f.status = 'APPROVED';
       f.second_approved_by = 'auditor';
     }
     return mockResponse(f || { message: 'Approved' });
@@ -337,33 +319,34 @@ function handleOfflineRequest(path, options = {}) {
   if (pathname === '/api/esg/activities') {
     if (method === 'GET') {
       const pId = searchParams.get('period_id');
-      const items = pId ? offlineStore.activities.filter((a) => a.reporting_period_id === pId) : offlineStore.activities;
+      const items = pId ? offlineStore.activities.filter((a) => (a.reporting_period_id || a.period_id) === pId) : offlineStore.activities;
       return mockResponse({ items, total: items.length });
     }
     if (method === 'POST') {
-      const unit = body?.unit || 'kWh';
-      const qty = String(body?.quantity || '1000');
+      const fac = offlineStore.facilities.find((f) => f.id === body?.facility_id);
       const act = {
         id: `act-${Date.now()}`,
         facility_id: body?.facility_id || 'fac-demo-1',
-        reporting_period_id: body?.reporting_period_id || body?.period_id || 'prd-demo-1',
+        facility_name: fac?.name || 'Savar Spinning Unit 1 [SAMPLE DATA]',
+        reporting_period_id: body?.period_id || body?.reporting_period_id || 'prd-demo-1',
+        period_id: body?.period_id || body?.reporting_period_id || 'prd-demo-1',
         activity_type: body?.activity_type || 'electricity',
-        quantity: qty,
-        unit,
-        quantity_raw: qty,
-        unit_raw: unit,
-        activity_start: body?.activity_start || new Date().toISOString().slice(0, 10),
-        activity_end: body?.activity_end || new Date().toISOString().slice(0, 10),
-        meter_ref: body?.meter_ref || '',
-        source_type: body?.source_type || 'manual',
-        source_ref: body?.source_ref || 'MANUAL-ENTRY',
-        evidence_snippet: body?.evidence_snippet || '',
-        data_quality: body?.data_quality || 'billed',
+        scope: body?.scope || 'Scope 2',
+        date: body?.date || new Date().toISOString().slice(0, 10),
+        activity_start: body?.activity_start || '2024-10-01',
+        activity_end: body?.activity_end || '2024-10-31',
+        quantity: String(body?.quantity || '1000'),
+        unit: body?.unit || 'kWh',
+        emission_factor_id: body?.factor_id || body?.emission_factor_id || 'fac-f-1',
+        factor_id: body?.factor_id || body?.emission_factor_id || 'fac-f-1',
+        co2e_tonnes: ((Number(body?.quantity || 1000) * 0.634) / 1000).toFixed(4),
         status: 'DRAFT',
-        created_by: isReviewer ? 'demo-user-reviewer' : 'demo-user',
+        evidence_ref: body?.evidence_ref || 'MANUAL-ENTRY',
+        created_by: 'demo-user',
+        created_by_sub: 'demo-user',
       };
       offlineStore.activities.unshift(act);
-      return mockResponse({ ...act, created: true }, 201);
+      return mockResponse(act, 201);
     }
   }
 
@@ -373,7 +356,6 @@ function handleOfflineRequest(path, options = {}) {
     const act = offlineStore.activities.find((a) => a.id === actId);
     if (act) {
       act.status = verb === 'submit' ? 'SUBMITTED' : verb === 'approve' ? 'APPROVED' : 'REJECTED';
-      if (body?.comment) act.review_comment = body.comment;
     }
     return mockResponse(act || { message: 'Updated' });
   }
@@ -403,18 +385,9 @@ function handleOfflineRequest(path, options = {}) {
     });
   }
 
-  // 9b. Scope 3 Records
-  if (pathname === '/api/esg/scope3-records') {
-    const pId = searchParams.get('period_id');
-    const items = pId
-      ? (offlineStore.scope3Records || []).filter((r) => r.period_id === pId)
-      : (offlineStore.scope3Records || []);
-    return mockResponse({ items, total: items.length });
-  }
-
   // 11. E/S/G Metrics & Definitions
   if (pathname === '/api/esg/metric-definitions') {
-    return mockResponse(offlineStore.metricDefs);
+    return mockResponse({ items: offlineStore.metricDefs, total: offlineStore.metricDefs.length });
   }
 
   if (pathname === '/api/esg/metrics') {
@@ -423,23 +396,19 @@ function handleOfflineRequest(path, options = {}) {
       const pId = searchParams.get('period_id');
       let items = offlineStore.metrics;
       if (pId) items = items.filter((m) => m.period_id === pId);
-      if (pillar) items = items.filter((m) => String(m.pillar).toUpperCase() === pillar.toUpperCase());
+      if (pillar) items = items.filter((m) => m.pillar === pillar);
       return mockResponse({ items, total: items.length });
     }
     if (method === 'POST') {
-      const def = offlineStore.metricDefs.find((d) => d.metric_key === body?.metric_key);
       const met = {
         id: `met-${Date.now()}`,
         period_id: body?.period_id || 'prd-demo-1',
-        facility_id: body?.facility_id || null,
-        metric_key: body?.metric_key || 'water_withdrawal',
-        pillar: def?.pillar || body?.pillar || 'E',
+        code: body?.code || 'GHG-S1',
+        pillar: body?.pillar || 'environmental',
         value: String(body?.value || '0'),
-        unit: def?.unit || body?.unit || '',
-        dimensions: body?.dimensions || {},
-        evidence_ref: body?.evidence_ref || '',
+        unit: body?.unit || 'tCO2e',
         status: 'DRAFT',
-        created_by: isReviewer ? 'demo-user-reviewer' : 'demo-user',
+        comment: body?.comment || '',
       };
       offlineStore.metrics.unshift(met);
       return mockResponse(met, 201);
@@ -458,17 +427,17 @@ function handleOfflineRequest(path, options = {}) {
 
   // 12. Disclosure Frameworks
   if (pathname === '/api/esg/disclosure-frameworks') {
-    return mockResponse(offlineStore.frameworks);
+    return mockResponse({ items: offlineStore.frameworks, total: offlineStore.frameworks.length });
   }
 
   if (/^\/api\/esg\/periods\/([^/]+)\/disclosures\/([^/]+)$/.test(pathname)) {
     const fw = RegExp.$2;
     const format = searchParams.get('format');
     if (format === 'csv') {
-      const csv = `Framework,Period,Requirement,Status,Narrative\n${fw},FY2024-25,GRI 305-1,APPROVED,Scope 1 demo inventory\n${fw},FY2024-25,GRI 305-2,PUBLISHED,Scope 2 location demo inventory\n`;
+      const csv = `Framework,Period,Section,Metric,Value,Status\n${fw},FY2024-25,Scope 1,Direct GHG Emissions,12.2020 tCO2e,Computed\n${fw},FY2024-25,Scope 2,Location-based Grid,20.6050 tCO2e,Computed\n${fw},FY2024-25,Scope 3,Upstream Freight,4.1500 tCO2e,Computed\n${fw},FY2024-25,Total,Gross Emissions,36.9570 tCO2e,Computed\n`;
       return mockResponse(csv, 200, { 'X-Content-SHA256': '9f83a45c61234bde77890a1bcdef9823456789abcdef0123456789abcdef0123' });
     }
-    const data = offlineStore.disclosures[fw] || offlineStore.disclosures.GRI;
+    const data = offlineStore.disclosures[fw] || offlineStore.disclosures.ghg_protocol;
     return mockResponse(data);
   }
 
@@ -478,7 +447,7 @@ function handleOfflineRequest(path, options = {}) {
 
   // 13. Members & Invitations
   if (pathname === '/api/esg/members') {
-    return mockResponse(offlineStore.members);
+    return mockResponse({ items: offlineStore.members, total: offlineStore.members.length });
   }
 
   if (/^\/api\/esg\/members\/([^/]+)$/.test(pathname)) {
@@ -496,7 +465,7 @@ function handleOfflineRequest(path, options = {}) {
 
   if (pathname === '/api/esg/invitations') {
     if (method === 'GET') {
-      return mockResponse(offlineStore.invitations);
+      return mockResponse({ items: offlineStore.invitations, total: offlineStore.invitations.length });
     }
     if (method === 'POST') {
       const inv = {
@@ -525,13 +494,115 @@ function handleOfflineRequest(path, options = {}) {
     return mockResponse({ items: offlineStore.auditEvents, total: offlineStore.auditEvents.length });
   }
 
-  // 15. AI Query / Assistant
-  if (pathname === '/api/esg/query') {
+  // 15. Indexed Evidence Documents, Chunks, RAG Query & Extraction Benchmark
+  if (pathname === '/api/esg/documents') {
+    const docs = offlineStore.documents || [
+      {
+        id: 'doc-demo-policy',
+        filename: 'factory-policy-demo.txt',
+        corpus: 'tenant_docs',
+        chunk_count: 1,
+        file_size: 349,
+        created_at: new Date().toISOString(),
+        meta_info: { source_status: 'UNREVIEWED' },
+      },
+      {
+        id: 'doc-demo-grid',
+        filename: 'bd_grid_methodology.md',
+        corpus: 'regulatory',
+        chunk_count: 1,
+        file_size: 1240,
+        created_at: new Date().toISOString(),
+        meta_info: { source_status: 'SUMMARY_ONLY' },
+      },
+    ];
+    return mockResponse(docs);
+  }
+
+  if (/^\/api\/esg\/documents\/([^/]+)\/chunks\/([^/]+)$/.test(pathname)) {
+    const docId = RegExp.$1;
+    const chunkId = RegExp.$2;
+    const content = docId === 'doc-demo-grid'
+      ? 'Bangladesh national grid emission factor methodology reference for Scope 2 location-based reporting under GHG Protocol.'
+      : 'Synthetic boiler inspection policy: inspect facility steam boilers every 12 months and archive Titas meter calibration logs.';
     return mockResponse({
-      answer: "Based on Dhaka Apparel Mills' FY2024-25 records, total GHG emissions are 36.957 tCO2e across Scope 1 (12.202 tCO2e), Scope 2 (20.605 tCO2e from DPDC national grid electricity), and Scope 3 (4.150 tCO2e from upstream logistics). Operational control boundary applied in accordance with GHG Protocol and Bangladesh Bank Sustainable Finance Policy.",
-      sources: [
-        { title: 'FY2024-25 Emissions Calculation Run', ref: 'calc-demo-1' },
-        { title: 'Demo placeholder grid factor (not published)', ref: 'fac-f-1' },
+      document_id: docId,
+      chunk_id: chunkId,
+      source: docId === 'doc-demo-grid' ? 'bd_grid_methodology.md' : 'factory-policy-demo.txt',
+      corpus: docId === 'doc-demo-grid' ? 'regulatory' : 'tenant_docs',
+      page: 1,
+      section: 'Corpus passage preview',
+      source_status: 'UNREVIEWED',
+      content,
+      content_sha256: '4a7f2c90b1d4e33159b8c78a1243ef11092a3b4c5d6e7f8091a2b3c4d5e6f708',
+      document_sha256: '8b1d4e33159b8c78a1243ef11092a3b4c5d6e7f8091a2b3c4d5e6f7084a7f2c90',
+    });
+  }
+
+  if (pathname === '/api/esg/ingest') {
+    const uploadedDoc = {
+      document_id: `doc-demo-${Date.now()}`,
+      filename: 'uploaded-evidence.txt',
+      corpus: 'tenant_docs',
+      chunks_created: 1,
+      tenant_id: session.organizationId || DEMO_ORG_ID,
+      duplicate: false,
+      message: 'Document indexed in offline evaluation store.',
+    };
+    return mockResponse(uploadedDoc, 200);
+  }
+
+  if (pathname === '/api/esg/atlas-benchmark/run') {
+    return mockResponse({
+      benchmark_version: 'atlas-synth-1.0',
+      tested_at: new Date().toISOString(),
+      total_test_cases: 10,
+      extraction_method: 'deterministic_rules_v1',
+      metrics: { parameter_accuracy_pct: 90.0 },
+      test_results: [
+        { case_id: 'SYNTH-01', ground_truth: { value: 4321, unit: 'kWh' }, extracted: { value: 4321, unit: 'kWh' }, value_exact_match: true, raw_snippet: 'DESCO Electricity: 4,321 kWh' },
+        { case_id: 'SYNTH-02', ground_truth: { value: 1850, unit: 'm3' }, extracted: { value: 1850, unit: 'm3' }, value_exact_match: true, raw_snippet: 'Titas Gas Consumption: 1,850 m3' },
+      ],
+    });
+  }
+
+  if (pathname === '/api/esg/query') {
+    const qText = body?.query || '';
+    const docIds = Array.isArray(body?.document_ids) ? body.document_ids : null;
+    const primaryDoc = docIds?.[0] || 'doc-demo-policy';
+    const isGrid = primaryDoc === 'doc-demo-grid';
+    return mockResponse({
+      query_id: `q-${Date.now()}`,
+      document_ids: docIds,
+      query: qText,
+      answer: isGrid
+        ? 'Retrieved regulatory excerpt: Bangladesh national grid emission factor methodology applies location-based Scope 2 accounting per GHG Protocol Corporate Standard.'
+        : "Based on Dhaka Apparel Mills' FY2024-25 records, total GHG emissions are 36.957 tCO2e across Scope 1 (12.202 tCO2e) and Scope 2 (20.605 tCO2e from DPDC national grid electricity). Retrieved demo excerpt requires human review.",
+      confidence: 0.78,
+      corpus: body?.corpus || 'all',
+      model_used: 'retrieval-only',
+      insufficient_data: false,
+      latency_ms: 14.2,
+      answer_mode: 'retrieval_only',
+      retrieval_method: 'bm25_vector_rrf',
+      candidate_count: 2,
+      candidate_limit_reached: false,
+      score_kind: 'ranking_score_not_probability',
+      review_required: true,
+      citations: [
+        {
+          source: isGrid ? 'bd_grid_methodology.md' : 'factory-policy-demo.txt',
+          document_id: primaryDoc,
+          chunk_id: `${primaryDoc}_0`,
+          content_sha256: '4a7f2c90b1d4e33159b8c78a1243ef11092a3b4c5d6e7f8091a2b3c4d5e6f708',
+          source_status: 'UNREVIEWED',
+          page: 1,
+          section: isGrid ? 'Corpus: regulatory' : 'Corpus: tenant_docs',
+          snippet: isGrid
+            ? 'Bangladesh national grid emission factor methodology reference for Scope 2 location-based reporting...'
+            : 'Synthetic boiler inspection policy: inspect facility steam boilers every 12 months...',
+          relevance_score: 0.78,
+        },
       ],
     });
   }
@@ -545,8 +616,13 @@ async function request(path, { headers = {}, ...options } = {}) {
     throw new EsgApiError(401, 'Sign in to an organization to use the ESG workspace.');
   }
 
-  // If session is explicitly marked as offline demo, bypass network directly
+  // Gate offline local demo mocks strictly out of production unless explicitly opted in
+  const allowOfflineDemo = process.env.NODE_ENV !== 'production' || process.env.NEXT_PUBLIC_ALLOW_OFFLINE_DEMO === 'true';
   if (session.token.startsWith('demo-offline-')) {
+    if (!allowOfflineDemo) {
+      throw new EsgApiError(401, 'Offline demo mode is disabled in production builds.');
+    }
+    notifyDemoDataActive(path, 'explicit_offline_demo');
     return handleOfflineRequest(path, options);
   }
 
@@ -561,22 +637,34 @@ async function request(path, { headers = {}, ...options } = {}) {
       },
     });
   } catch (err) {
-    // If backend is unreachable (Render cold start, sleeping, offline, network failure),
-    // and this is a demo session or request, seamlessly serve client-side demo fallback
-    if (session.token.startsWith('demo-') || path.startsWith('/api/esg/')) {
-      console.warn(`[ESG API] Backend unreachable for ${path}. Serving client-side demo fallback.`);
-      return handleOfflineRequest(path, options);
+    // In production builds, never silently substitute mock demo data for real backend failures
+    if (process.env.NODE_ENV === 'production') {
+      throw new EsgApiError(0, 'ESG service is unreachable.');
     }
-    throw new EsgApiError(0, 'ESG service is unreachable.');
+    // [COMMENTED OUT FOR PERSONAL REFERENCE — do not silently mask backend failures behind mock fixtures]
+    // if (session.token.startsWith('demo-') || path.startsWith('/api/esg/')) {
+    //   notifyDemoDataActive(path, 'network_unreachable');
+    //   return handleOfflineRequest(path, options);
+    // }
+    throw new EsgApiError(0, 'ESG service is unreachable. Check your connection and retry.');
   }
 
-  // If backend returns 404 (e.g. older deployment on Render) or 502/503 during restarts
-  if (!res.ok && (res.status === 404 || res.status >= 500) && (session.token.startsWith('demo-') || path.startsWith('/api/esg/'))) {
-    console.warn(`[ESG API] Backend returned HTTP ${res.status} for ${path}. Serving client-side demo fallback.`);
-    return handleOfflineRequest(path, options);
-  }
+  // [COMMENTED OUT FOR PERSONAL REFERENCE — surface real HTTP 404/5xx errors explicitly instead of falling back to mocks]
+  // if (!res.ok && (res.status === 404 || res.status >= 500) && (session.token.startsWith('demo-') || path.startsWith('/api/esg/'))) {
+  //   if (import.meta.env.PROD) {
+  //     let detail = '';
+  //     try {
+  //       const body = await res.json();
+  //       detail = typeof body.detail === 'string' ? body.detail : '';
+  //     } catch {}
+  //     throw new EsgApiError(res.status, detail || `ESG request failed (${res.status}).`);
+  //   }
+  //   notifyDemoDataActive(path, `HTTP_${res.status}`);
+  //   return handleOfflineRequest(path, options);
+  // }
 
   if (!res.ok) {
+    const retryAfter = res.headers?.get ? res.headers.get('Retry-After') : null;
     let detail = '';
     try {
       const body = await res.json();
@@ -584,6 +672,26 @@ async function request(path, { headers = {}, ...options } = {}) {
         : Array.isArray(body.detail) ? body.detail.map((d) => `${(d.loc || []).slice(-1)[0]}: ${d.msg}`).join('; ') : '';
     } catch {
       /* non-JSON error body */
+    }
+    if (res.status === 401) {
+      if (typeof window !== 'undefined' && window.dispatchEvent) {
+        window.dispatchEvent(new CustomEvent('carbonos:esg:session-expired', {
+          detail: { path, status: 401, message: detail || 'Your session expired or the token is invalid.' },
+        }));
+      }
+      throw new EsgApiError(401, detail || 'Your session expired or the token is invalid.');
+    }
+    if (res.status === 403) {
+      throw new EsgApiError(403, detail || 'You do not have permission for this action.');
+    }
+    if (res.status === 429) {
+      const msg = detail || (retryAfter
+        ? `Too many requests. Please retry in ${retryAfter} seconds.`
+        : 'Too many requests. Please retry shortly.');
+      throw new EsgApiError(429, msg, retryAfter);
+    }
+    if (res.status === 503) {
+      throw new EsgApiError(503, detail || 'ESG service is temporarily unavailable. Please retry shortly.');
     }
     throw new EsgApiError(res.status, detail || `ESG request failed (${res.status}).`);
   }
@@ -607,4 +715,17 @@ export const esgSend = (method, path, body) => esgFetch(path, {
 export async function esgDownload(path) {
   const res = await request(path);
   return { text: await res.text(), sha256: res.headers.get('X-Content-SHA256') };
+}
+
+// Authenticated binary download (source PDFs / evidence): sends Bearer header & parses filename.
+export async function esgDownloadBlob(path) {
+  const res = await request(path);
+  const blob = await res.blob();
+  const disp = res.headers.get('Content-Disposition') || '';
+  const match = disp.match(/filename="([^"]+)"/i);
+  return {
+    blob,
+    sha256: res.headers.get('X-Content-SHA256'),
+    filename: match ? match[1] : null,
+  };
 }

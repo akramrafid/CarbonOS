@@ -1,4 +1,6 @@
 import os
+os.environ.setdefault("TRANSFORMERS_NO_TF", "1")
+os.environ.setdefault("USE_TF", "0")
 import hashlib
 import json
 import re
@@ -6,6 +8,7 @@ from typing import List, Dict, Any, Optional, NamedTuple
 from sqlalchemy.orm import Session
 from .config import (
     CHROMA_PERSIST_DIR,
+    get_chroma_persist_dir,
     CHUNK_SIZE,
     CHUNK_OVERLAP,
     EMBEDDING_MODEL,
@@ -18,37 +21,88 @@ from .models import ESGDocument, ESGChunk
 
 # Vector store client singleton
 _chroma_client = None
+_chroma_client_dir = None
 _embedding_model = None
 
 def get_chroma_client():
-    global _chroma_client
-    if _chroma_client is None:
+    global _chroma_client, _chroma_client_dir
+    persist_dir = get_chroma_persist_dir()
+    if _chroma_client is None or _chroma_client_dir != persist_dir:
         try:
             import chromadb
-            os.makedirs(CHROMA_PERSIST_DIR, exist_ok=True)
-            _chroma_client = chromadb.PersistentClient(path=CHROMA_PERSIST_DIR)
+            os.makedirs(persist_dir, exist_ok=True)
+            _chroma_client = chromadb.PersistentClient(path=persist_dir)
+            _chroma_client_dir = persist_dir
         except Exception as e:
             print(f"[ESG RAG] ChromaDB init error ({e}), using in-memory/file fallback")
-            _chroma_client = None
-    return _chroma_client
+            _chroma_client = False
+            _chroma_client_dir = persist_dir
+    return _chroma_client if _chroma_client is not False else None
 
-def get_embedding_model():
+def get_embedding_model(model_name: Optional[str] = None):
     global _embedding_model
-    if _embedding_model is None:
+    target = model_name or EMBEDDING_MODEL
+    if os.environ.get("ESG_FAST_EMBEDDING") == "1":
+        return None
+    if _embedding_model is None or getattr(_embedding_model, "_model_name", None) != target:
         try:
             from sentence_transformers import SentenceTransformer
-            _embedding_model = SentenceTransformer(EMBEDDING_MODEL)
+            old_hf_offline = os.environ.get("HF_HUB_OFFLINE")
+            try:
+                os.environ["HF_HUB_OFFLINE"] = "1"
+                m = SentenceTransformer(target, local_files_only=True)
+            except Exception:
+                if old_hf_offline is None:
+                    os.environ.pop("HF_HUB_OFFLINE", None)
+                else:
+                    os.environ["HF_HUB_OFFLINE"] = old_hf_offline
+                m = SentenceTransformer(target)
+            else:
+                if old_hf_offline is None:
+                    os.environ.pop("HF_HUB_OFFLINE", None)
+                else:
+                    os.environ["HF_HUB_OFFLINE"] = old_hf_offline
+            m._model_name = target
+            _embedding_model = m
         except Exception as e:
             print(f"[ESG RAG] SentenceTransformer not loaded ({e}), using fast hash-vector fallback")
-            _embedding_model = None
-    return _embedding_model
+            _embedding_model = False
+    return _embedding_model if _embedding_model is not False else None
 
-def compute_embedding(text: str) -> List[float]:
+
+def get_embedding_info(model_name: Optional[str] = None) -> Dict[str, Any]:
+    target = model_name or EMBEDDING_MODEL
+    model = get_embedding_model(target)
+    if model is not None:
+        dim = getattr(model, "get_sentence_embedding_dimension", lambda: 384)()
+        return {
+            "mode": "PRODUCTION",
+            "model_name": target,
+            "is_fallback": False,
+            "dimension": dim
+        }
+    return {
+        "mode": "FALLBACK EMBEDDING - NOT PRODUCTION",
+        "model_name": "deterministic-hash-vector-384",
+        "is_fallback": True,
+        "dimension": 384
+    }
+
+
+def embedding_space() -> str:
+    return EMBEDDING_MODEL if get_embedding_model() is not None else "feature-hash-384-v1"
+
+
+def compute_embedding(text: str, model_name: Optional[str] = None, is_query: bool = False) -> List[float]:
     """Generates 384-dimensional dense embedding vector."""
-    model = get_embedding_model()
+    target = model_name or EMBEDDING_MODEL
+    model = get_embedding_model(target)
     if model is not None:
         try:
-            emb = model.encode(text, convert_to_numpy=True)
+            payload = text
+            if "e5" in target.lower() and not text.lstrip().startswith(("query:", "passage:")):
+                payload = f"{'query' if is_query else 'passage'}: {text}"
+            emb = model.encode(payload, normalize_embeddings=True, convert_to_numpy=True)
             return emb.tolist()
         except Exception as e:
             print(f"[ESG RAG] Error encoding with model: {e}")
@@ -67,6 +121,18 @@ def compute_embedding(text: str) -> List[float]:
         vec = vec / norm
     return vec.tolist()
 
+MAX_INGEST_PAGES = int(os.getenv("ESG_MAX_INGEST_PAGES", "100"))
+MAX_UNCOMPRESSED_ZIP_BYTES = 50 * 1024 * 1024
+
+
+def _verify_zip_bounds(file_path: str) -> None:
+    import zipfile
+    with zipfile.ZipFile(file_path, "r") as zf:
+        total_uncompressed = sum(info.file_size for info in zf.infolist())
+        if total_uncompressed > MAX_UNCOMPRESSED_ZIP_BYTES:
+            raise ValueError(f"Compressed office archive exceeds {MAX_UNCOMPRESSED_ZIP_BYTES} uncompressed bytes")
+
+
 def extract_text_from_file(file_path: str, filename: str) -> List[Dict[str, Any]]:
     """
     Extracts text and page numbers from PDF, XLSX, CSV, TXT, or MD files.
@@ -80,12 +146,16 @@ def extract_text_from_file(file_path: str, filename: str) -> List[Dict[str, Any]
             # Scanned PDFs yield no text: callers must report that, not parse raw bytes.
             import pdfplumber
             with pdfplumber.open(file_path) as pdf:
+                if len(pdf.pages) > MAX_INGEST_PAGES:
+                    raise IngestRejected(f"PDF exceeds maximum page limit ({MAX_INGEST_PAGES})")
                 for i, p in enumerate(pdf.pages):
                     txt = p.extract_text() or ""
                     if txt.strip():
                         pages_data.append({"page": i + 1, "text": txt})
 
         elif ext in [".xlsx", ".xls"]:
+            if ext == ".xlsx":
+                _verify_zip_bounds(file_path)
             import pandas as pd
             excel = pd.ExcelFile(file_path)
             for i, sheet_name in enumerate(excel.sheet_names):
@@ -99,6 +169,7 @@ def extract_text_from_file(file_path: str, filename: str) -> List[Dict[str, Any]
             pages_data.append({"page": 1, "text": df.to_string()})
 
         elif ext == ".docx":
+            _verify_zip_bounds(file_path)
             import docx
             doc = docx.Document(file_path)
             full_text = "\n".join([p.text for p in doc.paragraphs if p.text.strip()])
@@ -175,7 +246,7 @@ def safe_filename(filename: Optional[str]) -> str:
 
 def _storage_path(tenant_id: str, checksum: str, ext: str) -> str:
     """Server-generated path: uploads/<tenant>/<sha256><ext>, contained in the upload root."""
-    root = os.path.realpath(os.path.join(CHROMA_PERSIST_DIR, "uploads"))
+    root = os.path.realpath(os.path.join(get_chroma_persist_dir(), "uploads"))
     tenant_dir = re.sub(r"[^A-Za-z0-9_-]", "_", tenant_id)
     path = os.path.realpath(os.path.join(root, tenant_dir, checksum + ext))
     if not path.startswith(root + os.sep):
@@ -250,7 +321,7 @@ def ingest_document(
             print(f"[ESG RAG] Chroma collection fetch error: {ce}")
 
     # Fallback file storage for vectors
-    fallback_store_file = os.path.join(CHROMA_PERSIST_DIR, f"fallback_{corpus}.json")
+    fallback_store_file = os.path.join(get_chroma_persist_dir(), f"fallback_{corpus}.json")
 
     ids = []
     embeddings = []
@@ -273,13 +344,19 @@ def ingest_document(
         ids.append(chunk_id)
         embeddings.append(vec)
         documents.append(c["content"])
-        metadatas.append({
+        meta_entry = {
+            "embedding_space": embedding_space(),
             "doc_id": doc_rec.id,
             "tenant_id": tenant_id,
             "filename": filename,
             "corpus": corpus,
             "page": c["page_number"]
-        })
+        }
+        if meta_info:
+            for mk, mv in meta_info.items():
+                if isinstance(mv, (str, int, float, bool)):
+                    meta_entry[mk] = mv
+        metadatas.append(meta_entry)
 
     if collection is not None and ids:
         try:
@@ -313,3 +390,36 @@ def ingest_document(
     db.commit()
     db.refresh(doc_rec)
     return IngestResult(doc_rec, pages, False)
+
+
+def ingest_official_pdf(
+    db: Session,
+    file_bytes: bytes,
+    filename: str,
+    publisher: str,
+    year: int,
+    corpus: str = CORPUS_REGULATORY,
+    tenant_id: str = "global_regulatory",
+    source_url: Optional[str] = None
+) -> IngestResult:
+    """Ingestion path for official PDFs with verifiable provenance.
+    Preserves SHA256, verbatim status, and 1-based page indices so citations point at real pages."""
+    if not filename.lower().endswith(".pdf"):
+        raise IngestRejected("Official document must be a PDF file")
+    checksum = hashlib.sha256(file_bytes).hexdigest()
+    meta_info = {
+        "publisher": publisher,
+        "year": year,
+        "source_url": source_url or "",
+        "file_sha256": checksum,
+        "verbatim": True,
+        "is_official": True
+    }
+    return ingest_document(
+        db=db,
+        file_bytes=file_bytes,
+        filename=filename,
+        corpus=corpus,
+        tenant_id=tenant_id,
+        meta_info=meta_info
+    )

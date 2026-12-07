@@ -1,35 +1,35 @@
 // OIDC sign-in & zero-friction ephemeral demo mode for the ESG workspace.
-// Configure OIDC with VITE_OIDC_ISSUER, VITE_OIDC_CLIENT_ID and VITE_OIDC_AUDIENCE.
+// Configure OIDC with NEXT_PUBLIC_OIDC_ISSUER, NEXT_PUBLIC_OIDC_CLIENT_ID and NEXT_PUBLIC_OIDC_AUDIENCE.
 // When unauthenticated or unconfigured, an ephemeral demo session is provisioned
 // without login/password prompts via the backend (/api/esg/demo/session), strictly
 // preserving tenant isolation and segregation of duties.
 import { UserManager, WebStorageStateStore } from 'oidc-client-ts';
-import { clearEsgSession, resolveApiBase, setEsgSession } from './esgApi';
+import { clearEsgSession, setEsgSession } from './esgApi';
+import { clearAllUserStorage, safeGetItem, safeRemoveItem, safeSetItem } from './safeStorage';
 
-const issuer = typeof import.meta !== 'undefined' ? import.meta.env?.VITE_OIDC_ISSUER : undefined;
-const clientId = typeof import.meta !== 'undefined' ? import.meta.env?.VITE_OIDC_CLIENT_ID : undefined;
-const audience = typeof import.meta !== 'undefined' ? import.meta.env?.VITE_OIDC_AUDIENCE : undefined;
-const API_BASE = resolveApiBase();
+const issuer = process.env.NEXT_PUBLIC_OIDC_ISSUER;
+const clientId = process.env.NEXT_PUBLIC_OIDC_CLIENT_ID;
+const audience = process.env.NEXT_PUBLIC_OIDC_AUDIENCE;
+const API_BASE = process.env.NEXT_PUBLIC_FASTAPI_API_URL || 'http://localhost:8000';
+const OFFLINE_DEMO_ALLOWED =
+  process.env.NODE_ENV !== 'production' || process.env.NEXT_PUBLIC_ALLOW_OFFLINE_DEMO === 'true';
 
+export const isOfflineDemoAllowed = OFFLINE_DEMO_ALLOWED;
 export const authConfigured = Boolean(issuer && clientId);
 export const DEMO_SESSION_KEY = 'carbonos.esg.demo_session';
+const DEMO_SIGNED_OUT_KEY = 'carbonos.esg.demo_signed_out';
 
-function safeStorage(fn) {
-  try {
-    return fn();
-  } catch {
-    return null;
-  }
-}
+export const isDemoSignedOut = () => safeGetItem(DEMO_SIGNED_OUT_KEY, null, 'session') === 'true';
+export const resumeDemo = () => safeRemoveItem(DEMO_SIGNED_OUT_KEY, 'session');
 
 export function getStoredDemoSession() {
-  const raw = safeStorage(() => sessionStorage.getItem(DEMO_SESSION_KEY));
+  const raw = safeGetItem(DEMO_SESSION_KEY, null, 'session');
   if (!raw) return null;
   try {
     const s = JSON.parse(raw);
     if (!s || !s.access_token) return null;
     if (s.expires_at && Math.floor(Date.now() / 1000) > s.expires_at) {
-      safeStorage(() => sessionStorage.removeItem(DEMO_SESSION_KEY));
+      safeRemoveItem(DEMO_SESSION_KEY, 'session');
       return null;
     }
     return s;
@@ -39,14 +39,17 @@ export function getStoredDemoSession() {
 }
 
 export function saveDemoSession(sessionData) {
-  safeStorage(() => sessionStorage.setItem(DEMO_SESSION_KEY, JSON.stringify(sessionData)));
+  safeSetItem(DEMO_SESSION_KEY, JSON.stringify(sessionData), 'session');
 }
 
 export function clearStoredDemoSession() {
-  safeStorage(() => sessionStorage.removeItem(DEMO_SESSION_KEY));
+  safeRemoveItem(DEMO_SESSION_KEY, 'session');
 }
 
 export function createLocalOfflineDemoSession() {
+  if (!OFFLINE_DEMO_ALLOWED) {
+    return null;
+  }
   const demoId = `offline-${Math.random().toString(36).slice(2, 10)}`;
   const tenantId = 'org-demo-bangladesh-benchmark';
   const ownerToken = `demo-offline-owner-${demoId}`;
@@ -87,33 +90,63 @@ export function createLocalOfflineDemoSession() {
 }
 
 export async function requestDemoSession() {
+  const hasExplicitBackend = Boolean(
+    process.env.NEXT_PUBLIC_FASTAPI_API_URL || process.env.NEXT_PUBLIC_E2E_TEST_HOOK === 'true'
+  );
+  if (!hasExplicitBackend) {
+    return createLocalOfflineDemoSession();
+  }
+  let res;
   try {
     const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timeout = controller ? setTimeout(() => controller.abort(new Error('Demo session request timed out after 4s')), 4000) : null;
-    const res = await fetch(`${API_BASE}/api/esg/demo/session`, {
+    const timeout = controller ? setTimeout(() => controller.abort(), 4000) : null;
+    res = await fetch(`${API_BASE}/api/esg/demo/session`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       signal: controller?.signal,
     }).finally(() => {
       if (timeout) clearTimeout(timeout);
     });
-
-    if (!res.ok) {
-      console.warn(`Remote demo session unavailable (${res.status}), using resilient client-side demo session.`);
-      return createLocalOfflineDemoSession();
-    }
-    const data = await res.json();
-    const sessionData = {
-      ...data,
-      active_persona: 'owner',
-      expires_at: Math.floor(Date.now() / 1000) + (data.expires_in || 3600),
-    };
-    saveDemoSession(sessionData);
-    return sessionData;
-  } catch (err) {
-    console.warn('Backend service unreachable, activating resilient client-side demo session:', err);
-    return createLocalOfflineDemoSession();
+  } catch {
+    // [COMMENTED OUT FOR PERSONAL REFERENCE — surface unreachable backend instead of silently launching offline mock]
+    // return createLocalOfflineDemoSession();
+    const netErr = new Error('Unable to reach the ESG backend service.');
+    netErr.status = 0;
+    throw netErr;
   }
+
+  if (!res.ok) {
+    // [COMMENTED OUT FOR PERSONAL REFERENCE — propagate 403/429/503 bootstrap failures to the UI]
+    // return createLocalOfflineDemoSession();
+    const retryAfter = res.headers?.get ? res.headers.get('Retry-After') : null;
+    let detail = '';
+    try {
+      const body = await res.json();
+      detail = typeof body.detail === 'string' ? body.detail : '';
+    } catch {
+      /* non-JSON response */
+    }
+    const fallbackMsg = res.status === 403
+      ? 'Demo sessions are disabled on this deployment.'
+      : res.status === 429
+        ? (retryAfter ? `Too many demo sessions requested. Retry in ${retryAfter}s.` : 'Too many demo sessions requested. Please wait and retry.')
+        : res.status === 503
+          ? 'Demo workspace service is temporarily unavailable. Please retry shortly.'
+          : `Unable to start demo session (HTTP ${res.status}).`;
+    const err = new Error(detail || fallbackMsg);
+    err.status = res.status;
+    err.retryAfter = retryAfter;
+    throw err;
+  }
+
+  const data = await res.json();
+  const sessionData = {
+    ...data,
+    active_persona: 'owner',
+    expires_at: Math.floor(Date.now() / 1000) + (data.expires_in || 3600),
+  };
+  saveDemoSession(sessionData);
+  return sessionData;
 }
 
 export async function resetDemoSession() {
@@ -121,7 +154,9 @@ export async function resetDemoSession() {
   if (current?.isOfflineDemo) {
     clearStoredDemoSession();
     const newSession = createLocalOfflineDemoSession();
-    setEsgSession({ token: newSession.access_token, organizationId: newSession.tenant_id });
+    if (newSession) {
+      setEsgSession({ token: newSession.access_token, organizationId: newSession.tenant_id });
+    }
     return newSession;
   }
   const token = current?.access_token;
@@ -150,7 +185,9 @@ export async function resetDemoSession() {
     }
   }
   const newSession = await requestDemoSession();
-  setEsgSession({ token: newSession.access_token, organizationId: newSession.tenant_id });
+  if (newSession) {
+    setEsgSession({ token: newSession.access_token, organizationId: newSession.tenant_id });
+  }
   return newSession;
 }
 
@@ -196,7 +233,7 @@ function getManager() {
 // Returns {name, email, isDemo, activePersona, demoSession} of the signed-in user, or null.
 export async function loadSession() {
   // Test-only hook, compiled out of production builds
-  if (typeof window !== 'undefined' && import.meta.env?.VITE_E2E_TEST_HOOK === 'true' && window.__ESG_E2E_TOKEN__) {
+  if (typeof window !== 'undefined' && process.env.NEXT_PUBLIC_E2E_TEST_HOOK === 'true' && window.__ESG_E2E_TOKEN__) {
     setEsgSession({ token: window.__ESG_E2E_TOKEN__ });
     return { name: 'E2E test user', email: null, isDemo: false };
   }
@@ -221,15 +258,18 @@ export async function loadSession() {
   }
 
   // 2. Demo session in sessionStorage
+  if (isDemoSignedOut()) return null;
   let demo = getStoredDemoSession();
   if (!demo) {
-    try {
-      demo = await requestDemoSession();
-    } catch (err) {
-      console.warn('Could not auto-provision remote ESG demo session, falling back to local offline demo:', err);
-      demo = createLocalOfflineDemoSession();
-      saveDemoSession(demo);
-    }
+    // [COMMENTED OUT FOR PERSONAL REFERENCE — let bootstrap errors propagate to UI instead of silently mocking]
+    // try {
+    //   demo = await requestDemoSession();
+    // } catch (err) {
+    //   console.warn('Could not auto-provision remote ESG demo session:', err);
+    //   demo = createLocalOfflineDemoSession();
+    //   if (demo) saveDemoSession(demo);
+    // }
+    demo = await requestDemoSession();
   }
 
   if (demo) {
@@ -247,17 +287,22 @@ export async function loadSession() {
     };
   }
 
-  demo = createLocalOfflineDemoSession();
-  saveDemoSession(demo);
-  setEsgSession({ token: demo.access_token, organizationId: demo.tenant_id });
-  return {
-    name: 'Demo Manager (Owner)',
-    email: null,
-    isDemo: true,
-    isOfflineDemo: true,
-    activePersona: 'owner',
-    demoSession: demo,
-  };
+  // [COMMENTED OUT FOR PERSONAL REFERENCE — explicit offline launch only when backend absent or user chooses it]
+  // demo = createLocalOfflineDemoSession();
+  // if (!demo) {
+  //   return null;
+  // }
+  // saveDemoSession(demo);
+  // setEsgSession({ token: demo.access_token, organizationId: demo.tenant_id });
+  // return {
+  //   name: 'Demo Manager (Owner)',
+  //   email: null,
+  //   isDemo: true,
+  //   isOfflineDemo: true,
+  //   activePersona: 'owner',
+  //   demoSession: demo,
+  // };
+  return null;
 }
 
 export const signIn = () => getManager()?.signinRedirect();
@@ -265,6 +310,7 @@ export const signIn = () => getManager()?.signinRedirect();
 export async function signOut() {
   clearStoredDemoSession();
   clearEsgSession();
+  clearAllUserStorage();
   const m = getManager();
   if (m) {
     try {
@@ -274,10 +320,17 @@ export async function signOut() {
       /* ignore */
     }
   }
+  safeSetItem(DEMO_SIGNED_OUT_KEY, 'true', 'session');
   if (typeof window !== 'undefined') {
     window.location.href = '/platform/esg';
   }
 }
 
-export const completeSignIn = () => getManager().signinRedirectCallback();
+export const completeSignIn = () => {
+  const m = getManager();
+  if (!m) {
+    return Promise.reject(new Error('OIDC authentication is not configured for this environment.'));
+  }
+  return m.signinRedirectCallback();
+};
 

@@ -1,0 +1,136 @@
+'use client';
+
+import React, { createContext, useState, useEffect, useCallback } from 'react';
+import { usePathname } from 'next/navigation';
+import DevGridOverlay from '../ui/DevGridOverlay';
+import ErrorBoundary from '../ErrorBoundary';
+import DashboardSidebar from './DashboardSidebar';
+import TopBar from './TopBar';
+import MobileDrawer from './MobileDrawer';
+import MobileTabBar from './MobileTabBar';
+import CommandPalette from './CommandPalette';
+import Footer from '../Footer';
+import RouteTransitionOutlet from './RouteTransitionOutlet';
+import { safeGetItem, safeSetItem } from '../../lib/safeStorage';
+
+export const DashboardLayoutContext = createContext(false);
+
+/**
+ * Persistent Dashboard Layout Shell (Next.js App Router)
+ */
+export function DashboardLayout({ children }) {
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
+  const pathname = usePathname() || '/';
+
+  // Hydrate saved sidebar collapse state after mount so SSR and initial client render always match
+  useEffect(() => {
+    try {
+      const saved = safeGetItem('carbonos-sidebar-collapsed');
+      if (saved !== null) {
+        setCollapsed(saved === 'true');
+      } else if (typeof window !== 'undefined' && window.innerWidth < 1280) {
+        setCollapsed(true);
+      }
+    } catch {
+      // Ignore storage access failures
+    }
+  }, []);
+
+  const toggleCollapsed = useCallback(() => {
+    setCollapsed((prev) => {
+      const next = !prev;
+      safeSetItem('carbonos-sidebar-collapsed', String(next));
+      return next;
+    });
+  }, []);
+
+  // Close mobile drawer on route change
+  useEffect(() => {
+    setMobileDrawerOpen(false);
+  }, [pathname]);
+
+  // Global Keyboard Shortcuts (Ctrl/Cmd+B for sidebar, Ctrl/Cmd+K for command palette)
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        toggleCollapsed();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCommandPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [toggleCollapsed]);
+
+  return (
+    <div className="min-h-screen bg-bg-canvas text-fg-primary font-sans flex flex-col antialiased selection:bg-accent selection:text-bg-canvas min-w-0 overflow-x-clip">
+      {/* Accessibility: Skip to Content */}
+      <a
+        href="#dashboard-main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 z-[9999] px-4 py-2 bg-accent text-fg-inverse font-semibold rounded-lg shadow-xl focus-ring-standard"
+      >
+        Skip to main content
+      </a>
+
+      <div className="flex-1 flex w-full relative min-w-0">
+        {/* Persistent Desktop & Tablet Sidebar */}
+        <DashboardSidebar
+          collapsed={collapsed}
+          onToggleCollapse={toggleCollapsed}
+        />
+
+        {/* Main Content Area */}
+        <div className="flex-1 flex flex-col min-w-0">
+          {/* Top Bar with Breadcrumbs, Search, Telemetry Alerts, and Actions */}
+          <TopBar
+            onOpenMobileDrawer={() => setMobileDrawerOpen(true)}
+            onOpenCommandPalette={() => setCommandPaletteOpen(true)}
+          />
+
+          {/* Dynamic Page Outlet with compact density padding */}
+          <main
+            id="dashboard-main"
+            className="flex-1 px-4 pt-3 sm:px-5 sm:pt-4 lg:px-6 lg:pt-4 pb-20 md:pb-6 max-w-[1600px] w-full mx-auto min-w-0 flex flex-col"
+          >
+            <DashboardLayoutContext.Provider value={true}>
+              <ErrorBoundary>
+                <RouteTransitionOutlet mode="dashboard">{children}</RouteTransitionOutlet>
+              </ErrorBoundary>
+            </DashboardLayoutContext.Provider>
+          </main>
+
+          {/* Slim Workspace Footer (Product Mode) */}
+          <div className="hidden md:block">
+            <Footer variant="slim" />
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile Drawer Navigation */}
+      <MobileDrawer
+        isOpen={mobileDrawerOpen}
+        onClose={() => setMobileDrawerOpen(false)}
+      />
+
+      {/* Mobile Bottom Tab Bar (<768px) */}
+      <MobileTabBar
+        onOpenDrawer={() => setMobileDrawerOpen(true)}
+      />
+
+      {/* Global Command Palette (⌘K) */}
+      <CommandPalette
+        isOpen={commandPaletteOpen}
+        onClose={() => setCommandPaletteOpen(false)}
+      />
+
+      {/* Dev Grid & Spacing Overlay (Toggled with 'G' key) */}
+      <DevGridOverlay />
+    </div>
+  );
+}
+
+export default DashboardLayout;

@@ -1,27 +1,29 @@
+'use client';
+
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { 
-  ExternalLink, 
   ShieldCheck, 
-  CheckCircle2, 
   Leaf, 
   Building2, 
   ArrowUpRight, 
-  Sparkles, 
+  /* [COMMENTED OUT FOR PERSONAL REFERENCE — removed Sparkles] */
   Zap,
-  Globe,
   Award,
   Layers,
   Recycle,
   GraduationCap,
   ShoppingBag
 } from 'lucide-react';
-import { CLIENT_PROFILES, CLIENT_SECTORS } from '../pages/platform/clientProfiles';
+import { CLIENT_PROFILES, CLIENT_SECTORS } from '../views/platform/clientProfiles';
 import { useTheme } from '../context/ThemeContext';
+import { SectionHeader } from './ui/Section';
+import { Badge } from './ui/Badge';
 
 const ClientShowcase = () => {
+  const [selectedCategory, setSelectedCategory] = useState('all');
   const { theme } = useTheme();
   const isLight = theme === 'light';
-  const [selectedCategory, setSelectedCategory] = useState('all');
 
   const getSectorIcon = (id) => {
     switch (id) {
@@ -30,7 +32,7 @@ const ClientShowcase = () => {
       case 'circular': return Recycle;
       case 'education': return GraduationCap;
       case 'fashion': return ShoppingBag;
-      default: return Sparkles;
+      default: return ShieldCheck;
     }
   };
 
@@ -45,105 +47,141 @@ const ClientShowcase = () => {
     return (
       <div
         key={client.id}
-        className={`group relative rounded-2xl ${isLowerRow ? 'p-5 sm:p-6' : 'p-6 sm:p-7'} transition-colors flex flex-col justify-between h-full overflow-hidden border ${
+        className={`group relative rounded-2xl sm:rounded-3xl p-5 sm:p-6 xl:p-6 2xl:p-7 transition-[background-color,border-color,box-shadow,transform] duration-300 flex flex-col justify-between h-full min-h-[440px] sm:min-h-[460px] overflow-hidden ${
           isLight
-            ? 'bg-white border-[#0F291B]/10 hover:border-[#15803d]/40 shadow-[0_8px_24px_-8px_rgba(15,41,27,0.07)]'
-            : 'bg-[#08130C] hover:bg-[#0B1C12] border-[#184227]/75 hover:border-[#00C853]/70'
-        }`}
+            ? 'bg-white border border-border-strong shadow-[0_4px_25px_rgba(4,18,38,0.06)] hover:shadow-[0_12px_35px_rgba(4,18,38,0.12)] hover:border-border-strong/40'
+            : 'bg-gradient-to-b from-bg-surface/95 via-bg-surface/95 to-bg-canvas hover:bg-bg-elevated border border-border-subtle/75 hover:border-border-strong/80 shadow-[0_12px_40px_rgba(0,0,0,0.6)] hover:shadow-[0_20px_60px_rgba(0,200,83,0.18)]'
+        } hover:-translate-y-2`}
       >
-        <div className="relative z-10">
-          {/* Top Row: Logo Badge & Live Site Link */}
-          <div className={`flex items-center justify-between ${isLowerRow ? 'gap-2.5' : 'gap-4'} mb-5 min-w-0`}>
+        {/* Ambient Card Hover Glow */}
+        <div className={`absolute inset-0 rounded-2xl sm:rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none ${
+          isLight 
+            ? 'bg-[radial-gradient(ellipse_at_top,_rgba(21,128,61,0.08),_transparent_70%)]' 
+            : 'bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-emerald-500/[0.08] via-transparent to-transparent'
+        }`} />
+
+        <div className="relative z-10 flex flex-col flex-1">
+          {/* Top Row: Logo Badge & Live Site Link - Aligned Fixed Height Slot */}
+          <div className="flex items-center justify-between gap-3 mb-5 h-14">
+            {/* Enhanced Logo Container with fluid width */}
             <div 
-              className={`${
-                isLowerRow ? 'h-12 w-24 sm:w-26 px-2.5 py-1.5' : 'h-14 w-34 sm:w-38 px-3 py-2'
-              } rounded-xl flex items-center justify-center shrink-0 transition-transform duration-200 ${
+              className={`h-12 sm:h-13.5 max-w-[115px] sm:max-w-[135px] xl:max-w-[130px] 2xl:max-w-[145px] px-3 py-1.5 rounded-xl sm:rounded-2xl flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105 ${
                 isDarkLogo
-                  ? isLight
-                    ? 'client-logo-swatch-dark bg-[#0D2317] border border-[#1B4D2E]'
-                    : 'client-logo-swatch-dark bg-[#06160C] border border-[#1B4D2B]'
-                  : isLight
-                    ? 'bg-[#F5F8F5] border border-[#0F291B]/10'
-                    : 'bg-white border border-slate-200'
+                  ? 'bg-bg-elevated border border-border-strong shadow-[0_0_20px_rgba(0,200,83,0.2)] ring-1 ring-emerald-500/30'
+                  : 'bg-white border border-slate-200 shadow-xs ring-1 ring-black/5'
               }`}
             >
               <img 
                 src={client.logo} 
                 alt={`${client.name} official logo`}
-                className={`${isLowerRow ? 'max-h-8 sm:max-h-9' : 'max-h-10'} max-w-full w-auto object-contain`}
+                className="max-h-9 sm:max-h-10 max-w-full w-auto object-contain transition-transform duration-300"
                 loading="lazy"
               />
             </div>
 
-            <div className="flex flex-col items-end min-w-0 flex-1 gap-1">
-              <span className={`text-[11px] font-mono font-semibold tracking-wide whitespace-nowrap ${
-                isLight ? 'text-[#15803d]' : 'text-[#34D399]'
+            {/* Verified Badge & Live Domain: compact, zero horizontal overflow */}
+            <div className="flex flex-col items-end shrink-0 gap-1.5 min-w-0">
+              <div className={`inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full transition-colors shadow-xs ${
+                isLight
+                  ? 'bg-accent-muted border border-border-strong/30 text-accent'
+                  : 'bg-accent/12 group-hover:bg-accent/20 border border-border-strong/35 text-accent-hover'
               }`}>
-                Active Client
-              </span>
+                <span className={`w-1.5 h-1.5 rounded-full animate-pulse shrink-0 ${isLight ? 'bg-accent' : 'bg-accent-hover'}`} />
+                <ShieldCheck className={`w-3.5 h-3.5 shrink-0 ${isLight ? 'text-accent' : 'text-accent'}`} />
+                <span className={`text-[11px] sm:text-xs font-mono font-semibold tracking-wide whitespace-nowrap ${
+                  isLight ? 'text-accent' : 'text-emerald-400'
+                }`}>
+                  Demo Profile
+                </span>
+              </div>
               <a
                 href={client.website}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`text-[11px] font-mono flex items-center justify-end space-x-1 transition-colors group/link max-w-full min-w-0 ${
-                  isLight ? 'text-[#4A5D52] hover:text-[#15803d]' : 'text-gray-400 hover:text-[#00C853]'
+                className={`text-[11px] sm:text-xs font-mono flex items-center space-x-1 transition-colors group/link px-1 py-0.5 ${
+                  isLight ? 'text-slate-600 hover:text-accent' : 'text-gray-400 hover:text-accent-hover'
                 }`}
                 title={`Visit ${client.name} official website`}
               >
-                <span className="truncate">{cleanUrl}</span>
-                <ArrowUpRight className={`w-3 h-3 shrink-0 ${isLight ? 'text-[#15803d]' : 'text-[#00C853]'}`} />
+                <span className="truncate max-w-[105px] sm:max-w-[125px] xl:max-w-[115px] 2xl:max-w-[140px]">{cleanUrl}</span>
+                <ArrowUpRight className={`w-3.5 h-3.5 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 transition-transform shrink-0 ${
+                  isLight ? 'text-accent' : 'text-accent'
+                }`} />
               </a>
             </div>
           </div>
 
-          {/* Company Name & Sector */}
-          <div className="mb-3">
-            <h3 className={`font-sans font-bold text-xl sm:text-2xl transition-colors tracking-tight leading-snug ${
-              isLight ? 'text-[#0F291B] group-hover:text-[#15803d]' : 'text-white group-hover:text-[#00C853]'
-            }`}>
+          {/* Company Name & Sector - Deterministic Height Slot */}
+          <div className="mb-3.5 min-h-[66px] sm:min-h-[72px] flex flex-col justify-start">
+            <h3 
+              className={`font-sans font-extrabold text-xl sm:text-[22px] tracking-tight leading-snug line-clamp-1 transition-colors ${
+                isLight
+                  ? 'text-fg-primary group-hover:text-accent'
+                  : 'text-white group-hover:text-accent-hover'
+              }`}
+              title={client.name}
+            >
               {client.name}
             </h3>
-            <span className={`text-xs font-mono font-semibold uppercase tracking-wider block mt-1 ${
-              isLight ? 'text-[#15803d]' : 'text-[#00C853]'
+            <span className={`text-[11px] sm:text-xs font-mono font-bold uppercase tracking-wider line-clamp-2 mt-1 ${
+              isLight ? 'text-accent' : 'text-accent-hover'
             }`}>
               {client.sector}
             </span>
           </div>
 
-          {/* Legal Entity / Location */}
-          <div className={`text-xs mb-4 flex items-center space-x-1.5 font-sans ${isLight ? 'text-[#4A5D52]' : 'text-gray-400'}`}>
-            <Building2 className={`w-3.5 h-3.5 shrink-0 ${isLight ? 'text-[#15803d]' : 'text-emerald-400/80'}`} />
+          {/* Legal Entity / Location - Deterministic Height Slot */}
+          <div className={`h-6 mb-4 flex items-center space-x-2 font-sans text-xs sm:text-[13px] ${
+            isLight ? 'text-slate-600' : 'text-gray-400'
+          }`}>
+            <Building2 className={`w-3.5 h-3.5 shrink-0 ${isLight ? 'text-accent' : 'text-emerald-400/80'}`} />
             <span className="truncate" title={client.headquarters}>{client.headquarters}</span>
           </div>
 
-          {/* Sustainability Highlight (Flat Hairline Top Rule — No Nested Card Box) */}
-          <div className={`pt-4 pb-5 border-t flex items-start space-x-2.5 ${
-            isLight ? 'border-[#0F291B]/8' : 'border-white/[0.08]'
+          {/* Sustainability Highlight with Left Accent Bar - Equalized Flex Box */}
+          <div className={`relative p-3.5 sm:p-4 rounded-xl sm:rounded-2xl mb-5 flex-1 min-h-[84px] sm:min-h-[92px] flex items-center overflow-hidden transition-colors ${
+            isLight
+              ? 'bg-bg-muted border border-border-strong group-hover:border-border-strong/40'
+              : 'bg-bg-canvas/90 border border-border-subtle group-hover:border-border-strong/40 shadow-inner'
           }`}>
-            <Leaf className={`w-4 h-4 shrink-0 mt-0.5 ${isLight ? 'text-[#15803d]' : 'text-[#00C853]'}`} />
-            <p className={`text-xs sm:text-[13px] font-sans leading-relaxed ${
-              isLight ? 'text-[#26382E]' : 'text-gray-200'
-            }`}>
-              {client.sustainabilityHighlight}
-            </p>
+            <div className={`absolute left-0 top-0 bottom-0 w-1 rounded-l-xl sm:rounded-l-2xl ${
+              isLight ? 'bg-accent' : 'bg-gradient-to-b from-accent-hover to-accent'
+            }`} />
+            <div className="flex items-start space-x-2.5 pl-1 w-full">
+              <Leaf className={`w-4 h-4 shrink-0 mt-0.5 ${isLight ? 'text-accent' : 'text-accent-hover'}`} />
+              <p className={`text-xs sm:text-[13px] font-sans leading-relaxed font-normal line-clamp-3 ${
+                isLight ? 'text-fg-secondary' : 'text-gray-200'
+              }`}>
+                {client.sustainabilityHighlight}
+              </p>
+            </div>
           </div>
         </div>
 
-        {/* Bottom Card Footer: Facilities & Audit Info */}
-        <div className={`relative z-10 pt-4 border-t flex items-center justify-between text-xs font-mono ${
-          isLight ? 'border-[#0F291B]/10 text-[#4A5D52]' : 'border-white/[0.08] text-gray-400'
+        {/* Bottom Card Footer: Facilities & Audit Info - Strict Baseline Alignment */}
+        <div className={`relative z-10 pt-4 border-t flex items-center justify-between text-xs font-mono mt-auto ${
+          isLight ? 'border-slate-200 text-slate-600' : 'border-white/[0.08] text-gray-400'
         }`}>
           <div className="flex items-center space-x-2">
-            <span className={`inline-flex rounded-full h-2 w-2 ${isLight ? 'bg-[#15803d]' : 'bg-[#00C853]'}`} />
-            <span className={`font-medium text-xs ${isLight ? 'text-[#26382E]' : 'text-gray-300'}`}>
+            <span className="relative flex h-2.5 w-2.5">
+              <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${
+                isLight ? 'bg-accent' : 'bg-accent-hover'
+              }`} />
+              <span className={`relative inline-flex rounded-full h-2.5 w-2.5 ${
+                isLight ? 'bg-accent' : 'bg-accent'
+              }`} />
+            </span>
+            <span className={`font-medium text-xs sm:text-[13px] ${isLight ? 'text-slate-700' : 'text-gray-300'}`}>
               {client.facilities.length} Active Sites
             </span>
           </div>
-          <div className="text-right tabular-nums">
-            <span className={`font-bold font-mono text-base ${isLight ? 'text-[#15803d]' : 'text-[#00C853]'}`}>
+          <div className="text-right">
+            <span className={`font-extrabold font-mono text-base sm:text-lg ${isLight ? 'text-accent' : 'text-accent-hover'}`}>
               {client.activeInsets.toLocaleString()} tCO₂e
             </span>
-            <span className={`text-xs ml-1.5 font-sans ${isLight ? 'text-[#4A5D52]' : 'text-gray-400'}`}>Offset</span>
+            <span className={`text-[11px] sm:text-xs ml-1.5 font-sans ${isLight ? 'text-slate-500' : 'text-gray-400'}`}>
+              Demo Baseline
+            </span>
           </div>
         </div>
       </div>
@@ -151,33 +189,30 @@ const ClientShowcase = () => {
   };
 
   return (
-    <section className={`w-full py-20 sm:py-28 relative overflow-hidden font-sans border-b ${
-      isLight ? 'bg-[#F2F3EE] border-[#0F291B]/8' : 'bg-[#040A06] border-white/5'
+    <section className={`w-full py-10 md:py-16 relative overflow-hidden font-sans border-b transition-colors duration-300 ${
+      isLight ? 'bg-bg-canvas border-border-strong' : 'bg-bg-canvas border-white/5'
     }`}>
-      {/* Expanded Container Width */}
-      <div className="max-w-[2100px] 2xl:max-w-[2300px] w-full mx-auto px-6 sm:px-10 lg:px-14 xl:px-18 2xl:px-24 relative z-10">
+      <div className="w-full max-w-[1720px] 2xl:max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 relative z-10">
         
-        {/* Section Header (No Eyebrow Pill, No Gradient Text) */}
-        <div className="text-center max-w-3xl mx-auto mb-12">
-          <h2 className={`text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight mb-4 ${isLight ? 'text-[#0F291B]' : 'text-white'}`}>
-            Powering Bangladesh's{' '}
-            <span className={isLight ? 'text-[#15803d]' : 'text-[#00C853]'}>
-              Decarbonization Pioneers
-            </span>
-          </h2>
+        <SectionHeader
+          centered
+          badge={
+            <Badge variant="emerald" className="inline-flex items-center gap-1.5 uppercase font-mono text-xs">
+              <Award className="w-3.5 h-3.5" />
+              <span>Demo Data · Illustrative Bangladesh Sector Profiles</span>
+            </Badge>
+          }
+          title="Sector Reference Profiles for Bangladesh ESG Accounting"
+          subtitle="Explore illustrative Scope 1, 2, and 3 operational baselines modeled across electric mobility, student transit, circular jute biopolymers, and higher education campuses."
+          className="max-w-3xl mx-auto mb-16"
+        />
 
-          <p className={`text-sm sm:text-base leading-relaxed font-sans ${isLight ? 'text-[#46574D]' : 'text-gray-400'}`}>
-            From electric mobility and smart student transit to circular jute biopolymers and premier universities, 
-            see how Bangladesh’s industry leaders use <strong className={`font-semibold ${isLight ? 'text-[#0F291B]' : 'text-white'}`}>CarbonZero BD</strong> for ESG carbon accounting.
-          </p>
-        </div>
-
-        {/* Sector Filter Tabs - Segmented Control Dock */}
+        {/* Sector Filter Tabs - Impeccable Segmented Control Dock */}
         <div className="flex justify-center mb-16 px-2">
           <div className={`inline-flex flex-wrap items-center justify-center p-1.5 sm:p-2 rounded-2xl sm:rounded-full backdrop-blur-xl border gap-1.5 sm:gap-2 max-w-full ${
             isLight
-              ? 'bg-white/95 border-[#0F291B]/12 shadow-[0_8px_24px_-6px_rgba(15,41,27,0.08)]'
-              : 'bg-[#051108]/90 border-[#143B22] shadow-[0_12px_40px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)]'
+              ? 'bg-white border-border-strong shadow-[0_4px_20px_rgba(4,18,38,0.06)]'
+              : 'bg-bg-elevated/90 border-border-subtle shadow-[0_12px_40px_rgba(0,0,0,0.6)]'
           }`}>
             {CLIENT_SECTORS.map((sec) => {
               const IconComponent = getSectorIcon(sec.id);
@@ -187,30 +222,24 @@ const ClientShowcase = () => {
                 <button
                   key={sec.id}
                   onClick={() => setSelectedCategory(sec.id)}
-                  className={`group px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl sm:rounded-full text-xs sm:text-[13px] font-sans font-semibold transition-all duration-200 cursor-pointer flex items-center space-x-2.5 border ${
-                    isLight
-                      ? isActive
-                        ? 'bg-[#15803d] text-white font-bold border-transparent shadow-sm'
-                        : 'bg-transparent hover:bg-[#EFF6F1] text-[#37473E] hover:text-[#0F291B] border-transparent'
-                      : isActive
-                        ? 'bg-gradient-to-r from-[#00C853] via-[#00E676] to-[#00C853] text-[#031508] font-extrabold border-[#00E676] shadow-[0_0_24px_rgba(0,200,83,0.35),inset_0_1px_0_rgba(255,255,255,0.35)] scale-[1.02]'
-                        : 'bg-[#08180E]/60 hover:bg-[#0D2616] text-gray-300 hover:text-white border-[#13331E] hover:border-emerald-500/40 shadow-xs'
+                  className={`group px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl sm:rounded-full text-xs sm:text-[13px] font-sans font-semibold transition-[background-color,border-color,color,box-shadow,transform] duration-200 cursor-pointer flex items-center space-x-2.5 border ${
+                    isActive
+                      ? isLight
+                        ? 'bg-accent text-white font-extrabold border-border-strong shadow-md scale-[1.02]'
+                        : 'bg-gradient-to-r from-accent via-accent-hover to-accent text-fg-inverse font-extrabold border-border-strong shadow-[0_0_24px_rgba(0,200,83,0.35)] scale-[1.02]'
+                      : isLight
+                        ? 'bg-transparent hover:bg-slate-100 text-fg-secondary border-transparent hover:border-slate-200'
+                        : 'bg-bg-surface/60 hover:bg-bg-surface text-gray-300 hover:text-white border-border-subtle hover:border-emerald-500/40'
                   }`}
                 >
                   <IconComponent className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 transition-transform group-hover:scale-110 ${
-                    isLight
-                      ? isActive ? 'text-white' : 'text-[#15803d]'
-                      : isActive ? 'text-[#031508]' : 'text-emerald-400/90 group-hover:text-[#00E676]'
+                    isActive ? (isLight ? 'text-white' : 'text-fg-inverse') : (isLight ? 'text-accent' : 'text-emerald-400/90')
                   }`} />
                   <span className="tracking-tight">{sec.label}</span>
                   <span className={`text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full transition-colors ${
-                    isLight
-                      ? isActive
-                        ? 'bg-white/20 text-white'
-                        : 'bg-[#E8F2EC] text-[#15803d]'
-                      : isActive 
-                        ? 'bg-[#031508]/20 text-[#031508] border border-[#031508]/15' 
-                        : 'bg-white/[0.06] text-gray-300 group-hover:text-white group-hover:bg-white/[0.12] border border-white/5'
+                    isActive 
+                      ? (isLight ? 'bg-white/20 text-white' : 'bg-bg-canvas/20 text-fg-inverse')
+                      : (isLight ? 'bg-slate-100 text-slate-700' : 'bg-white/[0.06] text-gray-300')
                   }`}>
                     {sec.count}
                   </span>
@@ -224,18 +253,18 @@ const ClientShowcase = () => {
         {selectedCategory === 'all' ? (
           <div className="space-y-8 xl:space-y-10">
             {/* Upper Row: 3 Clients (Clean Mobility & Aviation Pioneers) */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 xl:gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 xl:gap-6">
               {filteredClients.slice(0, 3).map((client) => renderClientCard(client, false))}
             </div>
 
             {/* Lower Row: 4 Clients (Higher Ed, Transit, Logistics, Circular Packaging) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 xl:gap-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-5 xl:gap-6">
               {filteredClients.slice(3, 7).map((client) => renderClientCard(client, true))}
             </div>
           </div>
         ) : (
           /* Filtered category view */
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 xl:gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 xl:gap-6">
             {filteredClients.map((client) => renderClientCard(client, true))}
           </div>
         )}
@@ -243,37 +272,34 @@ const ClientShowcase = () => {
         {/* Enterprise Bottom Strip */}
         <div className={`mt-16 sm:mt-20 p-6 sm:p-8 rounded-3xl border flex flex-col md:flex-row items-center justify-between gap-6 ${
           isLight
-            ? 'bg-gradient-to-r from-[#EEF6F1] via-white to-[#EEF6F1] border-[#15803d]/20 shadow-[0_12px_32px_-10px_rgba(15,41,27,0.08)]'
-            : 'bg-gradient-to-r from-[#081A0F] via-[#0E2618] to-[#081A0F] border-[#1B4D2E] shadow-2xl'
+            ? 'bg-white border-border-strong shadow-[0_10px_35px_rgba(4,18,38,0.06)]'
+            : 'bg-gradient-to-r from-bg-surface via-bg-surface to-bg-canvas border-border-subtle shadow-2xl'
         }`}>
           <div className="flex items-center space-x-4">
-            <div className={`w-14 h-14 rounded-2xl border flex items-center justify-center shrink-0 ${
-              isLight ? 'bg-[#E3F2E9] border-[#15803d]/20' : 'bg-[#00C853]/20 border-[#00C853]/40'
+            <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 ${
+              isLight ? 'bg-accent-muted border border-border-strong/30' : 'bg-accent/20 border border-border-strong/40'
             }`}>
-              <Sparkles className={`w-7 h-7 ${isLight ? 'text-[#15803d]' : 'text-[#00C853]'}`} />
+              <Leaf className="w-7 h-7 text-accent" />
             </div>
             <div>
-              <h4 className={`font-sans font-bold text-lg ${isLight ? 'text-[#0F291B]' : 'text-white'}`}>
+              <h4 className={`font-sans font-bold text-lg ${isLight ? 'text-fg-primary' : 'text-white'}`}>
                 Join Bangladesh's Premier Sustainability Leaders
               </h4>
-              <p className={`text-xs sm:text-sm font-sans mt-0.5 ${isLight ? 'text-[#46574D]' : 'text-gray-300'}`}>
-                Onboard your enterprise in 24 hours with automated PDF utility invoice extraction and a GHG Protocol Scope 1 and 2 method.
+              <p className={`text-xs sm:text-sm font-sans mt-0.5 ${isLight ? 'text-fg-secondary' : 'text-gray-300'}`}>
+                Onboard your enterprise in 24 hours with automated PDF utility invoice extraction and DoE gazette compliance.
               </p>
             </div>
           </div>
 
           <div className="flex items-center space-x-3 shrink-0">
-            <a
-              href="/platform"
-              className={`font-sans font-bold text-sm px-7 py-3.5 rounded-full transition-all flex items-center space-x-2 cursor-pointer ${
-                isLight
-                  ? 'bg-[#15803d] hover:bg-[#166534] text-white shadow-[0_8px_20px_-6px_rgba(21,128,61,0.45)]'
-                  : 'bg-[#00C853] hover:bg-[#00E676] text-[#050C07] font-extrabold shadow-lg shadow-[#00C853]/25'
-              }`}
+            {/* [COMMENTED OUT FOR PERSONAL REFERENCE — dead <a href="/platform"> 404 link replaced with SPA Link] */}
+            <Link
+              href="/platform/saas-dashboard"
+              className="keep-white bg-accent hover:bg-accent-hover dark:bg-accent dark:hover:bg-accent-hover text-white dark:text-fg-inverse font-sans font-extrabold text-sm px-7 py-3.5 rounded-full transition-colors shadow-lg flex items-center space-x-2 cursor-pointer"
             >
               <span>Explore Client Dashboard</span>
               <ArrowUpRight className="w-4 h-4" />
-            </a>
+            </Link>
           </div>
         </div>
 

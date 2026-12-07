@@ -13,7 +13,7 @@ sys.path.append(BASE_DIR)
 sys.path.append(os.path.join(BASE_DIR, "inference"))
 
 import _isolated_db  # noqa: F401,E402  (temporary database, never backend/db.sqlite3)
-from dmrv_harness import setup_dmrv_test_tenants  # noqa: E402
+from inference.carbon_monitoring.auth import mint_carbon_token
 from inference.carbon_monitoring.database import init_db, SessionLocal
 from inference.carbon_monitoring.models import AnalysisJob, CarbonResult, BaselineAssessment
 from inference.carbon_monitoring.router import router as carbon_router
@@ -28,12 +28,12 @@ from inference.carbon_monitoring.baseline import (
 class TestDMRVDynamicBaseline(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        os.environ["DMRV_FORCE_SIMULATION"] = "1"
         init_db()
-        cls.tenants = setup_dmrv_test_tenants("base")
-        cls.headers = cls.tenants["owner_a"]
         cls.app = FastAPI(title="dMRV Baseline Test Harness")
         cls.app.include_router(carbon_router)
-        cls.client = TestClient(cls.app)
+        token = mint_carbon_token(sub="tester-baseline", organization_id="org-baseline", role="org_owner")
+        cls.client = TestClient(cls.app, headers={"Authorization": f"Bearer {token}"})
 
     def setUp(self):
         self.db: Session = SessionLocal()
@@ -142,7 +142,7 @@ class TestDMRVDynamicBaseline(unittest.TestCase):
             "leakage_belt_loss_rate": 0.015,
             "regional_control_loss_rate": 0.018
         }
-        direct_resp = self.client.post("/api/carbon/baseline/assess", data=direct_payload, headers=self.headers)
+        direct_resp = self.client.post("/api/carbon/baseline/assess", data=direct_payload)
         self.assertEqual(direct_resp.status_code, 200)
         direct_data = direct_resp.json()
         self.assertIn("donor_weights", direct_data)
@@ -156,12 +156,12 @@ class TestDMRVDynamicBaseline(unittest.TestCase):
             "analysis_type": "carbon_heatmap",
             "project_name": "Sundarbans Baseline Pipeline Test"
         }
-        analyze_resp = self.client.post("/api/carbon/analyze", data=analyze_payload, headers=self.headers)
+        analyze_resp = self.client.post("/api/carbon/analyze", data=analyze_payload)
         self.assertEqual(analyze_resp.status_code, 200)
         job_id = analyze_resp.json()["job_id"]
 
         # Fetch baseline via API
-        base_resp = self.client.get(f"/api/carbon/baseline/{job_id}", headers=self.headers)
+        base_resp = self.client.get(f"/api/carbon/baseline/{job_id}")
         self.assertEqual(base_resp.status_code, 200)
         base_data = base_resp.json()
 

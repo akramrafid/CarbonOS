@@ -115,7 +115,8 @@ def flag_for_verification(
     }
 
 def complete_verification_task(
-    task_id: int,
+    # task_id: int,  # [COMMENTED OUT FOR PERSONAL REFERENCE — VerificationTask.id is a UUID string]
+    task_id: str,
     drone_data: Dict[str, Any],
     db: Session
 ) -> Dict[str, Any]:
@@ -171,19 +172,18 @@ def list_verification_tasks(
     organization_id: Optional[str] = None,
 ) -> List[Dict[str, Any]]:
     """
-    Lists verification tasks, optionally filtered by status and tenant organization_id.
+    Lists verification tasks, optionally filtered by status ('pending', 'completed', etc.).
+    Includes parcel and carbon estimate metadata.
     """
     if db is None:
         return []
 
-    from .models import AnalysisJob
+    from .models import CarbonResult, AnalysisJob
     query = db.query(VerificationTask)
     if organization_id is not None:
-        query = (
-            query.join(CarbonResult, CarbonResult.id == VerificationTask.result_id)
-            .join(AnalysisJob, AnalysisJob.id == CarbonResult.job_id)
-            .filter(AnalysisJob.organization_id == organization_id)
-        )
+        query = query.join(CarbonResult, VerificationTask.result_id == CarbonResult.id).join(
+            AnalysisJob, CarbonResult.job_id == AnalysisJob.id
+        ).filter(AnalysisJob.organization_id == organization_id)
     if status:
         query = query.filter(VerificationTask.status == status)
     tasks = query.order_by(VerificationTask.created_at.desc()).all()

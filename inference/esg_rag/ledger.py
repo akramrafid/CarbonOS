@@ -11,6 +11,8 @@ import datetime as dt
 import hashlib
 import io
 import json
+import os
+import re
 from dataclasses import replace
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Optional
@@ -20,15 +22,17 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from . import accounting, gwp
-from .auth import Principal
+from .auth import Principal, canonicalize_email
 from .ledger_models import (
-    ActivityRecord, AuditEvent, BaseYearPolicy, CalculationLine, CalculationRun, ContractualInstrument,
-    EmissionFactor, Equipment, EquipmentEvent, Facility, FacilityOwnership, GasCertificate, LegalEntity,
-    MetricObservation, ReportingPeriod, ReportSnapshot, Scope3Record, _now,
+    ActivityRecord, AuditEvent, CalculationLine, CalculationRun, EmissionFactor, Equipment, EquipmentEvent, Facility,
+    ContractualInstrument, GasCertificate, Invitation, LegalEntity,
+    MetricObservation, ReportingPeriod, ReportSnapshot, _now,
 )
-from .models import ESGOrganization
+from .models import ESGMembership, ESGOrganization, ESGDocument
+from .evidence import visible_document_filter
 
 REPORT_SCHEMA = "carbonos.esg.report/2"
+DEMO_EXPORT_NOTICE = "DEMO WORKSPACE — SAMPLE DATA / NOT VERIFIED / NOT FOR REPORTING"
 DISCLAIMERS = [
     "Internal calculation prepared with CarbonOS. Not externally assured or verified.",
     "Scope 3 emissions are not included in this report.",
@@ -49,6 +53,88 @@ class DomainError(Exception):
 def _need(principal: Principal, permission: str):
     if not principal.can(permission):
         raise DomainError(403, f"Role '{principal.role}' lacks '{permission}' permission")
+
+
+_SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
+
+
+def _validate_sha256(val: Optional[str]) -> Optional[str]:
+    if val is None or val == "":
+        return None
+    s = str(val).strip().lower()
+    if not _SHA256_RE.match(s):
+        raise DomainError(422, "source_file_sha256 must be a 64-character hex SHA-256 digest")
+    return s
+
+
+def _is_ancestor(inviter_of: dict, start: str, target: str, max_depth: int = 10) -> bool:
+    cur = start
+    seen = set()
+    for _ in range(max_depth):
+        parent = inviter_of.get(cur)
+        if not parent or parent in seen:
+            return False
+        if parent == target:
+            return True
+        seen.add(parent)
+        cur = parent
+    return False
+
+
+def _assert_independent_reviewer(
+    db: Session,
+    principal: Principal,
+    creator_sub: str,
+    noun: str = "record",
+    check_org_lineage: bool = True,
+):
+    """Hardened dual-control check: blocks self-approval, invitation ancestry loops, and shared canonical email."""
+    if creator_sub == principal.sub:
+        raise DomainError(403, f"Separation of duties: you cannot approve a {noun} you created")
+
+    if check_org_lineage:
+        memberships = db.query(ESGMembership).filter(
+            ESGMembership.organization_id == principal.organization_id
+        ).all()
+        accepted_invs = db.query(Invitation).filter(
+            Invitation.organization_id == principal.organization_id,
+            Invitation.accepted_by.isnot(None),
+        ).all()
+    else:
+        memberships = db.query(ESGMembership).filter(
+            ESGMembership.user_sub.in_([creator_sub, principal.sub])
+        ).all()
+        accepted_invs = []
+
+    creator_emails = set()
+    approver_emails = set()
+    app_email = canonicalize_email(getattr(principal, "verified_email", None))
+    if app_email:
+        approver_emails.add(app_email)
+
+    inviter_of = {}
+    for inv in accepted_invs:
+        if inv.accepted_by and inv.invited_by:
+            inviter_of.setdefault(inv.accepted_by, inv.invited_by)
+
+    for m in memberships:
+        if m.invited_by_sub:
+            inviter_of[m.user_sub] = m.invited_by_sub
+        c_email = m.canonical_email or canonicalize_email(m.verified_email)
+        if c_email:
+            if m.user_sub == creator_sub:
+                creator_emails.add(c_email)
+            if m.user_sub == principal.sub:
+                approver_emails.add(c_email)
+
+    if creator_emails & approver_emails:
+        raise DomainError(403, f"Separation of duties: approver and preparer of this {noun} share a verified email identity")
+
+    if check_org_lineage:
+        if _is_ancestor(inviter_of, principal.sub, creator_sub):
+            raise DomainError(403, f"Separation of duties: an invited member cannot approve a {noun} created by their inviter")
+        if _is_ancestor(inviter_of, creator_sub, principal.sub):
+            raise DomainError(403, f"Separation of duties: an inviter cannot approve a {noun} created by a member they invited")
 
 
 def audit(db: Session, principal: Principal, action: str, entity_type: str, entity_id: Optional[str], data=None):
@@ -122,140 +208,6 @@ def create_period(db, principal, data):
     audit(db, principal, "period.create", "reporting_period", period.id, data)
     db.commit()
     return period
-
-
-# --- dated facility ownership, Scope 3 (Cat 1-15), and Ch. 5 base-year policy ----------
-
-def create_facility_ownership(db, principal, facility_id, data):
-    _need(principal, "admin")
-    _get(db, Facility, principal, facility_id)
-    if data.get("effective_to") and data["effective_to"] < data["effective_from"]:
-        raise DomainError(422, "effective_to must be on or after effective_from")
-    row = FacilityOwnership(
-        organization_id=principal.organization_id,
-        facility_id=facility_id,
-        created_by=principal.sub,
-        **data,
-    )
-    db.add(row)
-    db.flush()
-    audit(db, principal, "facility_ownership.create", "facility_ownership", row.id,
-          {"facility_id": facility_id, **data})
-    db.commit()
-    return row
-
-
-def create_scope3_record(db, principal, data):
-    _need(principal, "write")
-    _open_period(db, principal, data["period_id"])
-    if data.get("facility_id"):
-        _get(db, Facility, principal, data["facility_id"])
-    if data["category"] not in accounting.SCOPE3_CATEGORIES:
-        raise DomainError(422, f"Unknown Scope 3 category '{data['category']}'")
-    if data["calculation_method"] not in accounting.SCOPE3_METHODS:
-        raise DomainError(422, f"Unknown Scope 3 calculation method '{data['calculation_method']}'")
-    qty = Decimal(str(data["quantity"]))
-    factor = Decimal(str(data["factor_kgco2e_per_unit"]))
-    emissions_kg = (qty * factor).quantize(accounting.KG_PRECISION, rounding=ROUND_HALF_UP)
-    rec = Scope3Record(
-        organization_id=principal.organization_id,
-        emissions_kg=emissions_kg,
-        status="DRAFT",
-        created_by=principal.sub,
-        **data,
-    )
-    db.add(rec)
-    db.flush()
-    audit(db, principal, "scope3.create", "scope3_record", rec.id, data)
-    db.commit()
-    return rec
-
-
-def submit_scope3_record(db, principal, rec_id):
-    _need(principal, "write")
-    rec = _get(db, Scope3Record, principal, rec_id)
-    _open_period(db, principal, rec.period_id)
-    if rec.status not in ("DRAFT", "REJECTED"):
-        raise DomainError(409, f"Cannot submit a {rec.status} Scope 3 record")
-    _transition(db, principal, rec, rec.status, {"status": "SUBMITTED", "submitted_at": _now()}, "scope3.submit")
-    db.commit()
-    db.refresh(rec)
-    return rec
-
-
-def review_scope3_record(db, principal, rec_id, approve: bool, comment: Optional[str]):
-    _need(principal, "review")
-    rec = _get(db, Scope3Record, principal, rec_id)
-    _open_period(db, principal, rec.period_id)
-    if rec.created_by == principal.sub:
-        raise DomainError(403, "Separation of duties: reviewer must differ from creator")
-    if not approve and not (comment or "").strip():
-        raise DomainError(422, "A rejection needs a comment")
-    _transition(
-        db,
-        principal,
-        rec,
-        "SUBMITTED",
-        {"status": "APPROVED" if approve else "REJECTED", "reviewed_by": principal.sub, "reviewed_at": _now(),
-         "review_comment": comment},
-        "scope3.approve" if approve else "scope3.reject",
-        {"comment": comment},
-    )
-    db.commit()
-    db.refresh(rec)
-    return rec
-
-
-def set_base_year_policy(db, principal, data):
-    _need(principal, "admin")
-    _get(db, ReportingPeriod, principal, data["base_year_period_id"])
-    policy = db.query(BaseYearPolicy).filter(BaseYearPolicy.organization_id == principal.organization_id).first()
-    if policy is None:
-        policy = BaseYearPolicy(organization_id=principal.organization_id, updated_by=principal.sub, **data)
-        db.add(policy)
-    else:
-        for k, v in data.items():
-            setattr(policy, k, v)
-        policy.updated_by = principal.sub
-        policy.updated_at = _now()
-    db.flush()
-    audit(db, principal, "base_year_policy.upsert", "base_year_policy", policy.id, data)
-    db.commit()
-    db.refresh(policy)
-    return policy
-
-
-def evaluate_base_year_trigger(db, principal, delta_tco2e: Decimal, reason: str, apply_restatement: bool = False):
-    _need(principal, "admin" if apply_restatement else "read")
-    policy = db.query(BaseYearPolicy).filter(BaseYearPolicy.organization_id == principal.organization_id).first()
-    if policy is None:
-        raise DomainError(404, "No base year policy configured for organization")
-    base_total = (
-        Decimal(policy.base_year_scope1_tco2e)
-        + Decimal(policy.base_year_scope2_tco2e)
-        + Decimal(policy.base_year_scope3_tco2e)
-    )
-    eval_res = accounting.evaluate_base_year_recalculation(
-        base_year_tco2e=base_total,
-        structural_change_delta_tco2e=Decimal(str(delta_tco2e)),
-        reason=reason,
-        significance_threshold_pct=Decimal(policy.significance_threshold_pct),
-    )
-    if apply_restatement and eval_res["recalculation_required"]:
-        hist = list(policy.restatement_history or [])
-        hist.append({
-            "evaluated_at": _now().isoformat(),
-            "actor_sub": principal.sub,
-            "delta_tco2e": str(delta_tco2e),
-            "reason": reason,
-            "recalculated_base_year_tco2e": str(eval_res["recalculated_base_year_tco2e"]),
-        })
-        policy.restatement_history = hist
-        policy.updated_by = principal.sub
-        policy.updated_at = _now()
-        audit(db, principal, "base_year_policy.restate", "base_year_policy", policy.id, eval_res)
-        db.commit()
-    return eval_res
 
 
 # --- facility equipment register --------------------------------------------------------
@@ -405,8 +357,7 @@ def create_gas_certificate(db, principal, data):
 def approve_gas_certificate(db, principal, cert_id):
     _need(principal, "review")
     cert = _get(db, GasCertificate, principal, cert_id)
-    if cert.created_by == principal.sub:
-        raise DomainError(403, "A certificate must be approved by someone other than the person who entered it")
+    _assert_independent_reviewer(db, principal, cert.created_by, noun="certificate")
     overlapping = db.query(GasCertificate.id).filter(
         GasCertificate.organization_id == principal.organization_id, GasCertificate.facility_id == cert.facility_id,
         GasCertificate.status == "APPROVED", GasCertificate.id != cert.id,
@@ -508,8 +459,7 @@ def approve_contractual_instrument(db, principal, inst_id):
     _need(principal, "review")
     inst = _get(db, ContractualInstrument, principal, inst_id)
     _open_period(db, principal, inst.period_id)
-    if inst.created_by == principal.sub:
-        raise DomainError(403, "An instrument must be approved by someone other than the person who entered it")
+    _assert_independent_reviewer(db, principal, inst.created_by, noun="instrument")
     n = db.execute(update(ContractualInstrument).where(ContractualInstrument.id == inst.id,
                                                        ContractualInstrument.status == "DRAFT")
                    .values(status="APPROVED", approved_by=principal.sub, approved_at=_now())).rowcount
@@ -600,7 +550,7 @@ def _factor_values(data):
 
 
 def create_factor(db, principal, data, platform_wide=False):
-    """New DRAFT factor version. Organization factors are custom; platform factors need an operator."""
+    """New DRAFT factor version. Organization factors are custom; global reference factors need an operator."""
     if platform_wide:
         if not principal.is_platform_operator:
             raise DomainError(403, "Only platform operators may create platform-wide factors")
@@ -615,18 +565,77 @@ def create_factor(db, principal, data, platform_wide=False):
     units = (accounting.canonical_unit(data["activity_type"]), accounting.ENERGY_BASIS_UNITS.get(data["activity_type"]))
     if data["unit"] not in units:
         raise DomainError(422, f"Factor unit must be kgCO2e per {' or per '.join(u for u in units if u)}")
+    # Natural gas outside TEST must be on an energy basis (GJ)
+    provenance = str(data.get("provenance_class") or "").upper()
+    if data["activity_type"] == "natural_gas" and data["unit"] in ("m3", "cft"):
+        if provenance != "TEST":
+            raise DomainError(422, "Natural gas emission factors must use an energy basis (GJ) outside TEST fixtures.")
     scope = accounting.ACTIVITY_TYPES[data["activity_type"]][0]
     if (scope == "1") != (data["method"] == "direct"):
         raise DomainError(422, "Scope 1 factors use method 'direct'; Scope 2 factors use 'location' or 'market'")
     _check_factor_kind(data)
+
+    # Optional strict mode: reference grid & residual-mix factors live only in the Global Reference Factor Registry.
+    if not platform_wide and os.getenv("ESG_STRICT_GLOBAL_REFERENCE_FACTORS", "").lower() == "true":
+        if provenance != "TEST" and (
+            data["method"] == "location"
+            or (data["method"] == "market" and data.get("factor_kind") == "residual_mix")
+        ):
+            raise DomainError(
+                403,
+                "Reference grid and residual-mix factors must be managed in the Global Reference Factor Registry by platform operators",
+            )
+
     data = _factor_values(dict(data))
+    sha256_pin = _validate_sha256(data.get("source_file_sha256"))
+    page_num = data.get("source_page_number")
+    if page_num is not None and int(page_num) < 1:
+        raise DomainError(422, "source_page_number must be >= 1")
+    data["source_file_sha256"] = sha256_pin
+    data["source_page_number"] = int(page_num) if page_num is not None else None
+
+    # Structural provenance validation: decide on structural provenance_class or synthetic input labeling
+    declared_provenance = str(data.get("provenance_class") or "").upper()
+    inputs_to_check = [
+        declared_provenance,
+        str(data.get("source_publisher") or ""),
+        str(data.get("source_document") or ""),
+        str(data.get("notes") or ""),
+        str(data.get("family") or "")
+    ]
+    for inp in data.get("source_inputs") or []:
+        inputs_to_check.append(str(inp))
+
+    has_synthetic_input = any("SYNTHETIC" in s.upper() for s in inputs_to_check)
+
+    if declared_provenance == "TEST":
+        provenance = "TEST"
+    elif has_synthetic_input:
+        provenance = "SYNTHETIC"
+    elif declared_provenance in ("PUBLISHED", "DERIVED_FROM_PUBLISHED"):
+        provenance = declared_provenance
+    else:
+        provenance = "PUBLISHED"
+    data["provenance_class"] = provenance
+
+    if platform_wide and provenance in ("PUBLISHED", "DERIVED_FROM_PUBLISHED"):
+        if not data.get("source_file_sha256") or data.get("source_page_number") is None or not (data.get("source_url") or "").strip():
+            raise DomainError(
+                422,
+                "Global published reference factors require source_file_sha256, source_page_number (>= 1), and source_url",
+            )
+
     latest = db.query(EmissionFactor.version).filter(EmissionFactor.family == family) \
         .order_by(EmissionFactor.version.desc()).first()
     payload = {k: v for k, v in data.items() if k != "family"}
     factor = EmissionFactor(organization_id=org_id, family=family, version=(latest[0] + 1) if latest else 1,
                             is_custom=not platform_wide, status="DRAFT", created_by=principal.sub, **payload)
     db.add(factor)
-    db.flush()
+    try:
+        db.flush()
+    except IntegrityError:
+        db.rollback()
+        raise DomainError(409, f"Factor version already exists for {family}")
     audit(db, principal, "factor.create", "emission_factor", factor.id, {**data, "family": family, "version": factor.version})
     db.commit()
     return factor
@@ -636,12 +645,19 @@ def approve_factor(db, principal, factor_id):
     f = visible_factors(db, principal).filter(EmissionFactor.id == factor_id).first()
     if f is None:
         raise DomainError(404, "EmissionFactor not found")
+    if getattr(f, "provenance_class", None) == "SYNTHETIC":
+        raise DomainError(422, "Synthetic factors cannot be approved into the audit ledger")
     if f.organization_id is None and not principal.is_platform_operator:
         raise DomainError(403, "Only platform operators may approve platform-wide factors")
     if f.organization_id is not None:
         _need(principal, "admin")
-    if f.created_by == principal.sub:
-        raise DomainError(403, "A factor must be approved by someone other than its author")
+    _assert_independent_reviewer(
+        db,
+        principal,
+        f.created_by,
+        noun="factor",
+        check_org_lineage=(f.organization_id is not None),
+    )
     n = db.execute(update(EmissionFactor).where(EmissionFactor.id == f.id, EmissionFactor.status == "DRAFT")
                    .values(status="APPROVED", approved_by=principal.sub, approved_at=_now())).rowcount
     if n != 1:
@@ -651,6 +667,45 @@ def approve_factor(db, principal, factor_id):
     db.commit()
     db.refresh(f)
     return f
+
+
+def load_published_factor(db, principal, *, family: str, activity_type: str, unit: str,
+                          kgco2e_per_unit: Decimal, region: str, source_publisher: str,
+                          source_document: str, source_year: int, source_page: str,
+                          source_url: Optional[str] = None, gwp_basis: str = "AR6",
+                          valid_from: Optional[dt.date] = None, valid_to: Optional[dt.date] = None,
+                          method: Optional[str] = None, factor_kind: Optional[str] = None,
+                          platform_wide: bool = False,
+                          source_file_sha256: Optional[str] = None,
+                          source_page_number: Optional[int] = None):
+    """Load a factor directly from a named published source without guessing values.
+    Creates a DRAFT factor with provenance_class='PUBLISHED' awaiting dual-control approval."""
+    if method is None:
+        scope = accounting.ACTIVITY_TYPES.get(activity_type, ("1",))[0]
+        method = "location" if scope == "2" else "direct"
+    if factor_kind is None and activity_type == "electricity" and method == "location":
+        factor_kind = "grid_average"
+    payload = {
+        "family": family,
+        "activity_type": activity_type,
+        "unit": unit,
+        "kgco2e_per_unit": Decimal(str(kgco2e_per_unit)),
+        "region": region,
+        "gwp_basis": gwp_basis,
+        "method": method,
+        "factor_kind": factor_kind,
+        "valid_from": valid_from or dt.date(source_year, 1, 1),
+        "valid_to": valid_to,
+        "source_publisher": source_publisher,
+        "source_document": source_document,
+        "source_year": source_year,
+        "source_table_ref": f"Page {source_page}" if not str(source_page).startswith("Page") else str(source_page),
+        "source_url": source_url,
+        "source_file_sha256": source_file_sha256,
+        "source_page_number": source_page_number,
+        "provenance_class": "PUBLISHED"
+    }
+    return create_factor(db, principal, payload, platform_wide=platform_wide)
 
 
 # --- activity records -------------------------------------------------------------------
@@ -776,6 +831,17 @@ def _captive_meter_clash(db, principal, data):
         ActivityRecord.activity_start <= data["activity_end"], ActivityRecord.activity_end >= data["activity_start"]).first()
 
 
+def _check_source_document(db, principal, document_id):
+    if document_id is None:
+        return
+    source = db.query(ESGDocument.id).filter(
+        ESGDocument.id == document_id,
+        visible_document_filter(principal.organization_id),
+    ).first()
+    if source is None:
+        raise DomainError(404, "Source document not found")
+
+
 def create_activity(db, principal, data):
     """Create a DRAFT activity record. Overlapping records for the same facility, activity and meter
     are rejected (prevents double counting); identical idempotency keys return the original."""
@@ -787,6 +853,7 @@ def create_activity(db, principal, data):
             return existing, False
     period = _open_period(db, principal, data["period_id"])
     _get(db, Facility, principal, data["facility_id"])
+    _check_source_document(db, principal, data.get("source_document_id"))
     if data["activity_type"] not in accounting.ACTIVITY_TYPES and data["activity_type"] not in accounting.MEMO_ACTIVITY_TYPES:
         raise DomainError(422, "Unknown activity type")
     data = _refrigerant_fields(db, principal, _scope1_fields(dict(data)))
@@ -887,8 +954,7 @@ def review_activity(db, principal, rec_id, approve: bool, comment: Optional[str]
     _need(principal, "review")
     rec = _get(db, ActivityRecord, principal, rec_id)
     _open_period(db, principal, rec.period_id)
-    if rec.created_by == principal.sub:
-        raise DomainError(403, "Separation of duties: you cannot review a record you created")
+    _assert_independent_reviewer(db, principal, rec.created_by, noun="record")
     if not approve and not (comment or "").strip():
         raise DomainError(422, "A rejection needs a comment")
     _transition(db, principal, rec, "SUBMITTED",
@@ -921,16 +987,7 @@ def _approved_metric_ids(db, principal, period):
         MetricObservation.status == "APPROVED").order_by(MetricObservation.id)]
 
 
-def _approved_scope3_records(db, principal, period):
-    return db.query(Scope3Record).filter(
-        Scope3Record.organization_id == principal.organization_id,
-        Scope3Record.period_id == period.id,
-        Scope3Record.status == "APPROVED",
-    ).order_by(Scope3Record.category, Scope3Record.id).all()
-
-
-def _input_hash(period, acts, facs, factors, metric_ids=(), register=(), certificates=(), instruments=(),
-                scope3_ids=()) -> str:
+def _input_hash(period, acts, facs, factors, metric_ids=(), register=(), certificates=(), instruments=()) -> str:
     payload = {
         "methodology": accounting.METHODOLOGY_VERSION,
         "boundary": period.boundary_method,
@@ -940,9 +997,8 @@ def _input_hash(period, acts, facs, factors, metric_ids=(), register=(), certifi
                         a.generator_ref, a.heating_value, a.volume_correction, a.refrigerant, a.mass_balance]
                        for a in acts],
         "facilities": [[f.id, f.grid_region, f.operational_control, f.financial_control, f.equity_share_pct] for f in facs],
-        "factors": [[f.id, f.version, f.kgco2e_per_unit, f.status] for f in factors],
+        "factors": [[f.id, f.version, f.kgco2e_per_unit, f.status, getattr(f, "source_file_sha256", None)] for f in factors],
         "metrics": list(metric_ids),  # approved E/S/G observations are immutable, so ids identify them
-        "scope3_records": list(scope3_ids),
         # A voided or new register event changes refrigerant equipment charges, so it invalidates a run.
         "equipment_register": [[e.id, e.equipment_id, e.event_type, e.event_date, e.refrigerant, e.charge_kg]
                                for e, _ in register],
@@ -1012,47 +1068,37 @@ def calculate_period(db, principal, period_id):
                             "activity_type": a.activity_type, "blocking": True,
                             "detail": "Recorded before methodology 1.2 (opening/closing terms): supersede it with "
                                       "stored start/end, purchased and returned/sold kg"} for a in acts if a.id in legacy]
-    scope3_ids = [r.id for r in _approved_scope3_records(db, principal, period)]
-    ownership_rows = db.query(FacilityOwnership).filter(FacilityOwnership.organization_id == principal.organization_id).all()
-    ownership_spans = [
-        accounting.FacilityOwnershipPeriod(
-            facility_id=r.facility_id, effective_from=r.effective_from, effective_to=r.effective_to,
-            operational_control=r.operational_control, financial_control=r.financial_control,
-            equity_share_pct=Decimal(r.equity_share_pct),
-        )
-        for r in ownership_rows
-    ]
-    calc_facilities = {}
-    for f in facs:
-        base_fac = accounting.Facility(f.id, f.grid_region, f.operational_control, f.financial_control,
-                                       Decimal(f.equity_share_pct), f.legal_entity_id)
-        if any(s.facility_id == f.id for s in ownership_spans):
-            eff_share = accounting.time_weighted_inclusion_share(
-                base_fac, period.boundary_method, period.start_date, period.end_date, ownership_spans
-            )
-            if period.boundary_method == "equity_share":
-                base_fac = replace(base_fac, equity_share_pct=eff_share * Decimal(100))
-            elif eff_share == 0:
-                base_fac = replace(base_fac, operational_control=False, financial_control=False)
-        calc_facilities[f.id] = base_fac
-
     result = accounting.calculate(
         [_with_certificate(_with_register(_accounting_activity(a), a, register, register_exceptions), a, certificates)
          for a in acts if a.id not in legacy],
-        calc_facilities,
+        {f.id: accounting.Facility(f.id, f.grid_region, f.operational_control, f.financial_control,
+                                   Decimal(f.equity_share_pct), f.legal_entity_id) for f in facs},
         [_accounting_factor(f) for f in factors],
         period.boundary_method, gwp_basis=period.gwp_basis,
         instruments=[_accounting_instrument(i) for i in instruments],
     )
+    org = db.get(ESGOrganization, principal.organization_id)
+    is_demo = bool(getattr(org, "is_demo", False) or getattr(principal, "is_demo", False))
+    if not is_demo:
+        for f in factors:
+            if getattr(f, "provenance_class", None) in ("TEST", "SYNTHETIC"):
+                code = "TEST_FACTOR_NOT_ALLOWED" if f.provenance_class == "TEST" else "SYNTHETIC_FACTOR_NOT_ALLOWED"
+                register_exceptions.append({
+                    "code": code,
+                    "factor_id": f.id,
+                    "blocking": True,
+                    "detail": f"Factor '{f.family}' v{f.version} has provenance '{f.provenance_class}' and cannot be used in audit-grade calculations outside demo tenants."
+                })
     result.exceptions.extend(register_exceptions)
+    is_blocking = result.blocking or any(e.get("blocking") for e in register_exceptions)
     run = CalculationRun(
         organization_id=principal.organization_id, period_id=period.id, period_revision=period.revision,
         methodology_version=result.methodology_version, boundary_method=result.boundary_method,
         input_sha256=_input_hash(period, acts, facs, factors, _approved_metric_ids(db, principal, period), register,
-                                 certificates, instruments, scope3_ids),
+                                 certificates, instruments),
         scope1_kg=result.scope1_kg,
         scope2_location_kg=result.scope2_location_kg, scope2_market_kg=result.scope2_market_kg,
-        blocking=result.blocking, exceptions=result.exceptions, excluded=result.excluded,
+        blocking=is_blocking, exceptions=result.exceptions, excluded=result.excluded,
         memo=_jsonable(result.memo), by_facility=_jsonable(result.by_facility), created_by=principal.sub,
         gwp_basis=result.gwp_basis, uncertainty=_jsonable(result.uncertainty),
     )
@@ -1068,7 +1114,7 @@ def calculate_period(db, principal, period_id):
 
 def lock_period(db, principal, period_id, run_id):
     """Lock with an up-to-date, exception-free run prepared by someone else; writes the snapshot."""
-    _need(principal, "admin")
+    _need(principal, "lock")
     period = _open_period(db, principal, period_id)
     run = _get(db, CalculationRun, principal, run_id)
     if run.period_id != period.id or run.period_revision != period.revision:
@@ -1079,20 +1125,15 @@ def lock_period(db, principal, period_id, run_id):
     pending += db.query(MetricObservation).filter(MetricObservation.organization_id == principal.organization_id,
                                                   MetricObservation.period_id == period.id,
                                                   MetricObservation.status.in_(("DRAFT", "SUBMITTED"))).count()
-    pending += db.query(Scope3Record).filter(Scope3Record.organization_id == principal.organization_id,
-                                             Scope3Record.period_id == period.id,
-                                             Scope3Record.status.in_(("DRAFT", "SUBMITTED"))).count()
     if pending:
-        raise DomainError(409, f"{pending} activity record(s), metric observation(s), or Scope 3 record(s) are still DRAFT or SUBMITTED")
+        raise DomainError(409, f"{pending} activity record(s) or metric observation(s) are still DRAFT or SUBMITTED")
     if run.blocking:
         raise DomainError(409, "Calculation has blocking data-quality exceptions")
-    scope3_ids = [r.id for r in _approved_scope3_records(db, principal, period)]
     if _input_hash(period, *_calc_inputs(db, principal, period), _approved_metric_ids(db, principal, period),
                    _load_register(db, principal), _approved_certificates(db, principal),
-                   _approved_instruments(db, principal, period), scope3_ids) != run.input_sha256:
+                   _approved_instruments(db, principal, period)) != run.input_sha256:
         raise DomainError(409, "Data or factors changed since this calculation; recalculate before locking")
-    if run.created_by == principal.sub:
-        raise DomainError(403, "Separation of duties: the approver must differ from the preparer of the calculation")
+    _assert_independent_reviewer(db, principal, run.created_by, noun="calculation")
 
     n = db.execute(update(ReportingPeriod).where(ReportingPeriod.id == period.id, ReportingPeriod.status == "OPEN",
                                                  ReportingPeriod.revision == period.revision)
@@ -1191,43 +1232,13 @@ def _report_content(db, principal, period, run):
     factors = db.query(EmissionFactor).filter(EmissionFactor.id.in_(factor_ids)).order_by(EmissionFactor.id).all() if factor_ids else []
     facilities = {f.id: f for f in db.query(Facility).filter(Facility.organization_id == principal.organization_id)}
     market = _market_disclosure(db, principal, period, lines, facilities)
-    acts_raw, facs_raw, _ = _calc_inputs(db, principal, period)
-    certs = _approved_certificates(db, principal)
-    calc_acts = [_with_certificate(_accounting_activity(a), a, certs) for a in acts_raw]
-    calc_facs = {f.id: accounting.Facility(f.id, f.grid_region, f.operational_control, f.financial_control,
-                                           Decimal(f.equity_share_pct), f.legal_entity_id) for f in facs_raw}
-    energy = _jsonable(accounting.energy_consumption_summary(calc_acts, calc_facs, period.boundary_method))
-    s3_rows = _approved_scope3_records(db, principal, period)
-    if s3_rows:
-        s3_res = accounting.calculate_scope3([
-            accounting.Scope3Activity(
-                id=r.id, category=r.category, method=r.calculation_method,
-                quantity=Decimal(r.quantity), unit=r.unit,
-                factor_kgco2e_per_unit=Decimal(r.factor_kgco2e_per_unit),
-                factor_source=r.factor_source, facility_id=r.facility_id,
-                uncertainty_pct=_dec(r.uncertainty_pct),
-            )
-            for r in s3_rows
-        ])
-        scope3_total_t = _jsonable(s3_res["total_tco2e"])
-        scope3_status = "INCLUDED"
-        scope3_by_cat = _jsonable(s3_res["by_category_tco2e"])
-        scope3_unc = _jsonable(s3_res["uncertainty_pct"])
-        combined_unc = _jsonable(accounting.combine_scope123_uncertainty(
-            Decimal(run.scope1_kg), _dec((run.uncertainty or {}).get("scope1", {}).get("uncertainty_pct")),
-            Decimal(run.scope2_location_kg), _dec((run.uncertainty or {}).get("scope2_location", {}).get("uncertainty_pct")),
-            s3_res["total_kg"], s3_res["uncertainty_pct"],
-        ))
-    else:
-        scope3_total_t = None
-        scope3_status = "NOT_INCLUDED"
-        scope3_by_cat = {}
-        scope3_unc = None
-        combined_unc = None
-
-    return {
+    is_demo = bool(org.is_demo)
+    disclaimers = [*DISCLAIMERS, DEMO_EXPORT_NOTICE] if is_demo else DISCLAIMERS
+    report = {
         "schema": REPORT_SCHEMA,
-        "organization": {"id": org.id, "name": org.name},
+        # [COMMENTED OUT FOR PERSONAL REFERENCE — added is_demo metadata for demo export labeling]
+        # "organization": {"id": org.id, "name": org.name},
+        "organization": {"id": org.id, "name": org.name, "is_demo": is_demo},
         "period": {"id": period.id, "name": period.name, "start_date": period.start_date, "end_date": period.end_date,
                    "boundary_method": period.boundary_method, "revision": period.revision},
         "methodology_version": run.methodology_version,
@@ -1244,13 +1255,9 @@ def _report_content(db, principal, period, run):
                                            "GRID_AVERAGE_FALLBACK" if market["grid_average_fallback_kwh"] else
                                            "LOCATION_RATE_FALLBACK" if market["steam_gj_by_level"]["location_rate"]
                                            else "COMPLETE"),
-            "scope3": scope3_total_t,
-            "scope3_status": scope3_status,
+            "scope3": None,
+            "scope3_status": "NOT_INCLUDED",
         },
-        "scope3_by_category": scope3_by_cat,
-        "scope3_uncertainty_pct": scope3_unc,
-        "combined_uncertainty_scope123": combined_unc,
-        "energy_consumption": energy,
         "scope2_market_based_disclosure": market,
         "by_facility": [{"facility_id": fid, "facility_name": facilities[fid].name if fid in facilities else None,
                          **{k: _t(v) for k, v in vals.items()}} for fid, vals in sorted(run.by_facility.items())],
@@ -1274,8 +1281,13 @@ def _report_content(db, principal, period, run):
         "exceptions": run.exceptions,
         "excluded": run.excluded,
         "memo_items": run.memo,
-        "disclaimers": DISCLAIMERS,
+        # [COMMENTED OUT FOR PERSONAL REFERENCE — preserves disclaimers[0] while tagging demo exports]
+        # "disclaimers": DISCLAIMERS,
+        "disclaimers": disclaimers,
     }
+    if is_demo:
+        report["demo_notice"] = DEMO_EXPORT_NOTICE
+    return report
 
 
 class SafeCsvWriter:
@@ -1298,6 +1310,8 @@ def export_snapshot(snap: ReportSnapshot, fmt: str) -> str:
     c = json.loads(snap.content)
     out = io.StringIO()
     w = SafeCsvWriter(out)
+    if c.get("demo_notice"):
+        w.writerow(["demo_notice", c["demo_notice"]])
     w.writerow(["organization", c["organization"]["name"]])
     w.writerow(["period", c["period"]["name"], c["period"]["start_date"], c["period"]["end_date"]])
     w.writerow(["boundary_method", c["period"]["boundary_method"], "revision", c["period"]["revision"]])

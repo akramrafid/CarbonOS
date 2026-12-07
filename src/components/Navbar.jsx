@@ -1,7 +1,10 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+'use client';
+
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import Link from 'next/link';
+import { useRouter, usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-import { LogIn, Menu, X, Sun, Moon } from 'lucide-react';
+import { LogIn, Sun, Moon } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import BrandLogo from './BrandLogo';
 import RequestDemoModal from './RequestDemoModal';
@@ -10,17 +13,63 @@ const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);
+  const mobileDrawerRef = useRef(null);
+  const mobileToggleRef = useRef(null);
   const { t, i18n } = useTranslation();
   const { theme, toggleTheme } = useTheme();
-  const isLight = theme === 'light';
-  const navigate = useNavigate();
-  const location = useLocation();
+  const router = useRouter();
+  const pathname = usePathname() || '/';
 
   const toggleLanguage = () => {
     i18n.changeLanguage(i18n.language === 'en' ? 'bn' : 'en');
   };
 
   const closeMenu = () => setIsMobileMenuOpen(false);
+
+  // Lock body scroll + Escape & Tab focus trap when mobile drawer is open
+  useEffect(() => {
+    if (!isMobileMenuOpen) {
+      document.body.style.overflow = '';
+      return undefined;
+    }
+
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setIsMobileMenuOpen(false);
+        mobileToggleRef.current?.focus();
+        return;
+      }
+      if (e.key === 'Tab' && mobileDrawerRef.current) {
+        const focusable = mobileDrawerRef.current.querySelectorAll(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    const focusTimer = setTimeout(() => {
+      const firstLink = mobileDrawerRef.current?.querySelector('a[href], button:not([disabled])');
+      firstLink?.focus();
+    }, 50);
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      clearTimeout(focusTimer);
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = '';
+    };
+  }, [isMobileMenuOpen]);
 
   // Helper: scroll to a hash target on the home page
   const scrollToHash = useCallback((hash) => {
@@ -30,19 +79,17 @@ const Navbar = () => {
     }
   }, []);
 
-  // Handle hash-based nav clicks (Platform, Sectors)
+  // Handle hash-based nav clicks (Platform, Sectors, Pricing)
   const handleHashClick = useCallback((e, hash) => {
     e.preventDefault();
     closeMenu();
 
-    if (location.pathname === '/') {
-      // Already on home — just scroll
+    if (pathname === '/') {
       scrollToHash(hash);
     } else {
-      // Let React Router handle the navigation + the useEffect below handles the scroll
-      navigate(`/#${hash}`);
+      router.push(`/#${hash}`);
     }
-  }, [location.pathname, navigate, scrollToHash]);
+  }, [pathname, router, scrollToHash]);
 
   useEffect(() => {
     const sentinel = document.getElementById('hero-sentinel');
@@ -59,259 +106,236 @@ const Navbar = () => {
     return () => observer.disconnect();
   }, []);
 
-  // Handle initial hash on page load (e.g. user lands on /#platform)
+  // Handle initial hash on page load
   useEffect(() => {
-    if (location.pathname === '/' && location.hash) {
-      const hash = location.hash.replace('#', '');
+    if (typeof window === 'undefined') return;
+    if (pathname === '/' && window.location.hash) {
+      const hash = window.location.hash.replace('#', '');
       setTimeout(() => scrollToHash(hash), 200);
     }
-  }, [location, scrollToHash]);
-
-  // Close mobile menu on route change or Escape
-  useEffect(() => {
-    setIsMobileMenuOpen(false);
-  }, [location.pathname]);
-
-  useEffect(() => {
-    if (!isMobileMenuOpen) return;
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') setIsMobileMenuOpen(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isMobileMenuOpen]);
+  }, [pathname, scrollToHash]);
 
   const navLinks = [
+    { id: 'Platform', key: 'platform', path: '/platform/saas-dashboard' },
     { id: 'Farmers AI', key: 'farmersAi', path: '/farmers-ai' },
     { id: 'Carbon Credit', key: 'carbonCredit', path: '/carbon-monitoring' },
     { id: 'Marketplace', key: 'marketplace', path: '/platform/marketplace' },
     { id: 'Carbon Registry', key: 'carbonRegistry', path: '/platform/carbon-registry' },
-    { id: 'ESG', key: 'esg', path: '/esg' }
+    { id: 'Sectors', key: 'sectors', isHash: true },
+    { id: 'Pricing', key: 'pricing', isHash: true },
   ];
 
   return (
-    <>
-    <nav className="fixed top-3 sm:top-5 left-0 w-full z-50 flex justify-center px-2.5 sm:px-5 xl:px-8 pointer-events-none pt-[env(safe-area-inset-top)]">
-      <div 
-        className={`w-full max-w-[1780px] rounded-full border transition-all duration-500 ease-out flex items-center justify-between px-3 sm:px-5 lg:px-6 xl:px-8 py-1.5 sm:py-2.5 pointer-events-auto gap-1.5 sm:gap-3 ${
-          isLight
-            ? 'bg-white/92 backdrop-blur-xl border-[#0F291B]/12 shadow-[0_10px_30px_-10px_rgba(15,41,27,0.10)]'
-            : scrolled 
-              ? 'bg-[#040A06]/85 dark:bg-[#040A06]/85 backdrop-blur-xl border-emerald/20 shadow-[0_8px_32px_rgba(0,0,0,0.37)]' 
-              : 'bg-[#040A06]/60 dark:bg-[#040A06]/60 backdrop-blur-md border-white/10'
-        }`}
+    <nav data-floating-nav="true" className="fixed bottom-3 sm:bottom-6 left-0 w-full z-50 flex justify-center px-2 sm:px-6 pointer-events-none">
+      <div
+        className={`w-full max-w-[1780px] rounded-full border transition-all duration-300 ease-out flex items-center justify-between px-3 sm:px-6 py-2 sm:py-2.5 pointer-events-auto gap-1.5 sm:gap-4 ${scrolled
+          ? 'bg-bg-surface dark:bg-bg-elevated border-emerald/30 shadow-[0_12px_40px_rgba(0,0,0,0.6)]'
+          : 'bg-bg-surface/95 dark:bg-bg-elevated/95 border-border-strong/60 shadow-[0_12px_40px_rgba(0,0,0,0.45)]'
+          }`}
       >
-        {/* Left Side: Brand Logo */}
-        <div className="flex items-center shrink-0 min-w-0">
-          <Link to="/" aria-label="CarbonZero BD Home" className="flex items-center group min-h-[40px] sm:min-h-[44px]">
-            <BrandLogo
-              variant="auto"
-              heightClass="h-[22px] min-[375px]:h-6 sm:h-7"
-              showBdBadge={true}
-            />
+        {/* Left Side: Brand Logo (Official CarbonZero horizontal lockup) */}
+        <div className="flex items-center space-x-3 shrink-0">
+          <Link href="/" aria-label="CarbonZero Home" className="flex items-center px-1 min-h-[44px] focus-ring-standard rounded-lg">
+            <BrandLogo variant="auto" heightClass="h-8" showBdBadge={false} alt="CarbonZero" />
           </Link>
         </div>
 
-        {/* Center: Desktop Navigation Links */}
-        <div className="hidden lg:flex items-center space-x-0.5 xl:space-x-1 bg-white/[0.03] border border-white/5 rounded-full p-1 xl:p-1.5 backdrop-blur-sm min-w-0">
-          {navLinks.map((item) => {
-            const isHash = ['Platform', 'Sectors'].includes(item.id);
-            const hash = item.id.toLowerCase();
+            {/* Center: Desktop Navigation Links (xl+ only to prevent 1024px overflow) */}
+            <div className="hidden xl:flex items-center space-x-1 bg-bg-canvas/80 border border-border-subtle rounded-full p-1.5 shrink-0">
+              {navLinks.map((item) => {
+                const isActive = item.path && pathname === item.path;
+                const hash = item.id.toLowerCase();
 
-            if (item.path) {
-              return (
-                <Link
-                  key={item.id}
-                  to={item.path}
-                  className="font-sans text-[11.5px] xl:text-[13px] font-medium text-white/80 hover:text-white px-2 xl:px-3.5 py-1.5 rounded-full transition-all duration-300 hover:bg-white/5 whitespace-nowrap"
-                >
-                  {t(`nav.${item.key}`, item.id)}
-                </Link>
-              );
-            } else if (isHash) {
-              return (
-                <a
-                  key={item.id}
-                  href={`/#${hash}`}
-                  onClick={(e) => handleHashClick(e, hash)}
-                  className="font-sans text-[11.5px] xl:text-[13px] font-medium text-white/80 hover:text-white px-2 xl:px-3.5 py-1.5 rounded-full transition-all duration-300 hover:bg-white/5 cursor-pointer whitespace-nowrap"
-                >
-                  {t(`nav.${item.key}`)}
-                </a>
-              );
-            } else {
-              return (
-                <button
-                  key={item.id}
-                  className="font-sans text-[11.5px] xl:text-[13px] font-medium text-white/80 hover:text-white px-2 xl:px-3.5 py-1.5 rounded-full transition-all duration-300 hover:bg-white/5 cursor-pointer whitespace-nowrap"
-                >
-                  {t(`nav.${item.key}`)}
-                </button>
-              );
-            }
-          })}
+                if (item.path) {
+                  return (
+                    <Link
+                      key={item.id}
+                      href={item.path}
+                      className={`font-sans text-[13px] font-medium px-3.5 py-1.5 rounded-full transition-all duration-200 whitespace-nowrap ${isActive
+                          ? 'bg-accent/15 text-accent border border-accent/30 shadow-[0_0_10px_rgba(0,200,83,0.15)] font-semibold'
+                          : 'text-fg-secondary hover:text-fg-primary hover:bg-bg-elevated'
+                        }`}
+                    >
+                      {t(`nav.${item.key}`, item.id)}
+                    </Link>
+                  );
+                } else if (item.isHash) {
+                  return (
+                    <a
+                      key={item.id}
+                      href={`/#${hash}`}
+                      onClick={(e) => handleHashClick(e, hash)}
+                      className="font-sans text-[13px] font-medium text-fg-secondary hover:text-fg-primary px-3.5 py-1.5 rounded-full transition-all duration-200 hover:bg-bg-elevated cursor-pointer whitespace-nowrap"
+                    >
+                      {t(`nav.${item.key}`, item.id)}
+                    </a>
+                  );
+                } else {
+                  return (
+                    <button
+                      key={item.id}
+                      className="font-sans text-[13px] font-medium text-fg-secondary hover:text-fg-primary px-3.5 py-1.5 rounded-full transition-all duration-200 hover:bg-bg-elevated cursor-pointer whitespace-nowrap"
+                    >
+                      {t(`nav.${item.key}`, item.id)}
+                    </button>
+                  );
+                }
+              })}
 
-          {/* Visual ESG Showcase Quick Link */}
-          <Link
-            to="/demo-showcase"
-            className="font-mono text-[10px] xl:text-[11px] font-medium text-white/80 hover:text-white border border-white/20 hover:border-[#00C853]/50 px-2.5 xl:px-3 py-1.5 rounded-full transition-all duration-300 whitespace-nowrap shrink-0"
-          >
-            {t('nav.esgDemo', 'ESG Showcase')}
-          </Link>
+              {/* Request Demo Pill Button */}
+              <button
+                type="button"
+                onClick={() => setIsDemoModalOpen(true)}
+                className="font-mono text-[11px] font-bold text-fg-inverse bg-accent hover:bg-accent-hover border border-accent/40 px-3.5 py-1.5 rounded-full transition-all duration-300 shadow-[0_0_12px_rgba(0,200,83,0.15)] ml-2 whitespace-nowrap shrink-0 cursor-pointer min-h-[44px] inline-flex items-center"
+              >
+                {t('nav.requestDemo', '[Request Demo]')}
+              </button>
+            </div>
 
-          {/* Request Demo Pill Button */}
-          <button
-            type="button"
-            onClick={() => setIsDemoModalOpen(true)}
-            className="font-mono text-[10px] xl:text-[11px] font-bold text-white bg-[#0A1F13] hover:bg-[#00C853] hover:text-[#0A1F13] border border-[#00C853]/40 px-2.5 xl:px-3.5 py-1.5 rounded-full transition-all duration-300 shadow-[0_0_12px_rgba(0,200,83,0.15)] ml-1 xl:ml-2 whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            {t('nav.requestDemo', '[Request Demo]')}
-          </button>
+            {/* Right Side: Language Switcher, Theme Toggle, Login, Mobile Menu Toggle */}
+            <div className="flex items-center justify-end space-x-0.5 sm:space-x-3 shrink-0 z-50">
+
+              {/* Language Toggle */}
+              <button
+                onClick={toggleLanguage}
+                aria-label={`Current language is ${i18n.language === 'en' ? 'English' : 'Bengali'}. Click to switch language`}
+                className="ghost-btn font-sans font-bold text-xs px-1.5 sm:px-2.5 py-1.5 min-h-[44px] min-w-[44px] rounded-lg flex items-center justify-center space-x-1 sm:space-x-2 focus-visible:ring-2 focus-visible:ring-accent/60 focus:outline-none cursor-pointer"
+              >
+                <span className={i18n.language === 'en' ? 'text-fg-primary font-bold' : 'text-fg-muted'}>EN</span>
+                <span className="text-border-subtle">|</span>
+                <span className={i18n.language === 'bn' ? 'text-fg-primary font-bold' : 'text-fg-muted'}>বাংলা</span>
+              </button>
+
+              {/* Theme Toggle */}
+              <button
+                id="theme-toggle-btn"
+                onClick={toggleTheme}
+                className="theme-toggle min-w-[44px] min-h-[44px] focus-visible:ring-2 focus-visible:ring-emerald/60 focus:outline-none cursor-pointer"
+                aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              >
+                <Sun size={16} className="icon icon-sun text-amber" />
+                <Moon size={16} className="icon icon-moon text-emerald" />
+              </button>
+
+              {/* Desktop Login */}
+              {/* [COMMENTED OUT FOR PERSONAL REFERENCE — Login routed to farmer earnings page instead of ESG Auth Workspace] */}
+              {/* <Link to="/dashboard/farmer/earnings" ...> */}
+              <Link href="/platform/esg" className="hidden sm:flex items-center space-x-2 cursor-pointer hover:opacity-80 transition-opacity group min-h-[44px] px-2">
+                <span className="font-sans text-[13px] font-medium text-fg-secondary group-hover:text-fg-primary transition-colors">Login</span>
+                <LogIn size={16} className="text-fg-secondary group-hover:text-fg-primary transition-colors" />
+              </Link>
+
+              {/* Mobile Menu Toggle - Accessible Animated Morphing Hamburger */}
+              <button
+                ref={mobileToggleRef}
+                className="xl:hidden min-w-[44px] min-h-[44px] p-2 flex flex-col items-center justify-center text-fg-primary transition-colors focus-visible:ring-2 focus-visible:ring-emerald/60 focus:outline-none rounded-lg cursor-pointer space-y-1.5"
+                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+                aria-expanded={isMobileMenuOpen}
+                aria-controls="mobile-menu-drawer"
+              >
+                <span
+                  className={`w-6 h-0.5 bg-fg-primary rounded-full transition-transform duration-300 transform origin-center ${isMobileMenuOpen ? 'rotate-45 translate-y-2' : ''
+                    }`}
+                />
+                <span
+                  className={`w-6 h-0.5 bg-fg-primary rounded-full transition-opacity duration-200 ${isMobileMenuOpen ? 'opacity-0' : 'opacity-100'
+                    }`}
+                />
+                <span
+                  className={`w-6 h-0.5 bg-fg-primary rounded-full transition-transform duration-300 transform origin-center ${isMobileMenuOpen ? '-rotate-45 -translate-y-2' : ''
+                    }`}
+                />
+              </button>
+
+            </div>
         </div>
 
-        {/* Right Side: Language Switcher, Theme Toggle, Login, Mobile Menu Toggle */}
-        <div className="flex items-center justify-end space-x-1 sm:space-x-2 xl:space-x-3 shrink-0 z-50">
-          
-          {/* Language Toggle */}
-          <button 
-            onClick={toggleLanguage}
-            aria-label={`Current language is ${i18n.language === 'en' ? 'English' : 'Bengali'}. Click to switch language`}
-            className="ghost-btn font-sans font-bold text-[11px] sm:text-xs px-2 sm:px-2.5 py-1.5 min-h-[40px] sm:min-h-[44px] min-w-[40px] sm:min-w-[44px] rounded-lg flex items-center justify-center space-x-1 focus-visible:ring-2 focus-visible:ring-emerald/60 focus:outline-none whitespace-nowrap"
-          >
-            <span className={i18n.language === 'en' ? 'text-white drop-shadow-sm' : 'text-white/40'}>EN</span>
-            <span className="text-white/20">|</span>
-            <span className={i18n.language === 'bn' ? 'text-white drop-shadow-sm' : 'text-white/40'}>বাংলা</span>
-          </button>
-
-          {/* Theme Toggle */}
-          <button
-            id="theme-toggle-btn"
-            onClick={toggleTheme}
-            className="theme-toggle min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] shrink-0 focus-visible:ring-2 focus-visible:ring-emerald/60 focus:outline-none"
-            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-          >
-            <Sun size={16} className="icon icon-sun text-amber" />
-            <Moon size={16} className="icon icon-moon text-emerald" />
-          </button>
-          
-          {/* Desktop Login */}
-          <Link
-            to="/dashboard/farmer/earnings"
-            aria-label="Login"
-            title="Login to Registry"
-            className="hidden sm:flex items-center space-x-1.5 xl:space-x-2 cursor-pointer hover:opacity-80 transition-opacity group min-h-[44px] min-w-[40px] px-1.5 xl:px-2 shrink-0"
-          >
-            <span className="hidden xl:inline font-sans text-[13px] font-medium text-white/80 group-hover:text-white transition-colors">Login</span>
-            <LogIn size={16} className="text-white/80 group-hover:text-white transition-colors" />
-          </Link>
-
-          {/* Mobile Menu Toggle */}
-          <button 
-            className="lg:hidden min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] p-1.5 sm:p-2 flex items-center justify-center text-white/80 hover:text-white transition-colors focus-visible:ring-2 focus-visible:ring-emerald/60 focus:outline-none rounded-lg shrink-0"
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-            aria-expanded={isMobileMenuOpen}
-            aria-controls="mobile-menu-drawer"
-          >
-            {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
-          </button>
-
-        </div>
-      </div>
-
-      {/* Mobile Menu Drawer */}
-      <div 
-        id="mobile-menu-drawer"
-        className={`fixed inset-0 top-0 pt-20 pb-[max(2rem,env(safe-area-inset-bottom))] bg-[#040A06]/95 backdrop-blur-3xl transition-all duration-300 z-40 flex flex-col items-center overflow-y-auto lg:hidden ${
-          isMobileMenuOpen ? 'translate-x-0 opacity-100 visible pointer-events-auto' : 'translate-x-full opacity-0 invisible pointer-events-none'
-        }`}
-        aria-hidden={!isMobileMenuOpen}
-      >
-        <button
-          type="button"
-          onClick={closeMenu}
-          aria-label="Dismiss navigation drawer"
-          className="fixed top-5 right-5 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center border border-white/20 bg-white/10 text-white hover:border-emerald transition-colors cursor-pointer"
+        {/* Mobile Menu Drawer - Responsive with Vertical Scrolling & Scroll-Lock */}
+        <div
+          ref={mobileDrawerRef}
+          id="mobile-menu-drawer"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile navigation menu"
+          className={`fixed inset-0 top-0 pt-16 bg-bg-canvas transition-[transform,opacity] duration-300 z-40 flex flex-col items-center xl:hidden overflow-y-auto max-h-[100dvh] pb-[max(5rem,env(safe-area-inset-bottom,5rem))] ${isMobileMenuOpen
+            ? 'translate-x-0 opacity-100 visible pointer-events-auto'
+            : 'translate-x-full opacity-0 invisible pointer-events-none'
+            }`}
+          aria-hidden={!isMobileMenuOpen}
         >
-          <X size={20} />
-        </button>
-        <div className="flex flex-col items-center space-y-3 sm:space-y-5 w-full max-w-md px-5 my-auto">
-          <BrandLogo variant="auto" heightClass="h-7" showBdBadge={true} className="mb-2" />
-          {navLinks.map((item) => {
-            const isHash = ['Platform', 'Sectors'].includes(item.id);
-            const hash = item.id.toLowerCase();
+          <div className="flex flex-col items-center space-y-5 w-full px-6 py-4">
+            {navLinks.map((item) => {
+              const isActive = item.path && pathname === item.path;
+              const hash = item.id.toLowerCase();
 
-            if (item.path) {
-              return (
-                <Link
-                  key={item.id}
-                  to={item.path}
-                  onClick={closeMenu}
-                  className="font-sans font-bold text-lg sm:text-2xl text-white/90 hover:text-white transition-colors tracking-wide text-center w-full border-b border-white/10 py-3"
-                >
-                  {t(`nav.${item.key}`, item.id)}
-                </Link>
-              );
-            } else if (isHash) {
-              return (
-                <a
-                  key={item.id}
-                  href={`/#${hash}`}
-                  onClick={(e) => handleHashClick(e, hash)}
-                  className="font-sans font-bold text-lg sm:text-2xl text-white/90 hover:text-white transition-colors tracking-wide text-center w-full border-b border-white/10 py-3 cursor-pointer"
-                >
-                  {t(`nav.${item.key}`)}
-                </a>
-              );
-            } else {
-              return (
-                <Link
-                  key={item.id}
-                  to="/how-it-works"
-                  onClick={closeMenu}
-                  className="font-sans font-bold text-lg sm:text-2xl text-white/90 hover:text-white transition-colors tracking-wide text-center w-full border-b border-white/10 py-3"
-                >
-                  {t(`nav.${item.key}`)}
-                </Link>
-              );
-            }
-          })}
+              if (item.path) {
+                return (
+                  <Link
+                    key={item.id}
+                    href={item.path}
+                    onClick={closeMenu}
+                    className={`font-sans font-bold text-xl transition-colors tracking-wide text-center w-full border-b border-white/10 pb-3 min-h-[44px] flex items-center justify-center ${isActive ? 'text-emerald' : 'text-white/90 hover:text-white'
+                      }`}
+                  >
+                    {t(`nav.${item.key}`, item.id)}
+                  </Link>
+                );
+              } else if (item.isHash) {
+                return (
+                  <a
+                    key={item.id}
+                    href={`/#${hash}`}
+                    onClick={(e) => handleHashClick(e, hash)}
+                    className="font-sans font-bold text-xl text-white/90 hover:text-white transition-colors tracking-wide text-center w-full border-b border-white/10 pb-3 cursor-pointer min-h-[44px] flex items-center justify-center"
+                  >
+                    {t(`nav.${item.key}`, item.id)}
+                  </a>
+                );
+              } else {
+                return (
+                  <Link
+                    key={item.id}
+                    href="/how-it-works"
+                    onClick={closeMenu}
+                    className="font-sans font-bold text-xl text-white/90 hover:text-white transition-colors tracking-wide text-center w-full border-b border-white/10 pb-3 min-h-[44px] flex items-center justify-center"
+                  >
+                    {t(`nav.${item.key}`, item.id)}
+                  </Link>
+                );
+              }
+            })}
 
-          <Link
-            to="/demo-showcase"
-            onClick={closeMenu}
-            className="font-sans font-bold text-lg sm:text-2xl text-emerald/90 hover:text-emerald transition-colors tracking-wide text-center w-full border-b border-white/10 py-3"
-          >
-            {t('nav.esgDemo', 'ESG Showcase')}
-          </Link>
-          
-          <button 
-            type="button"
-            onClick={() => {
-              closeMenu();
-              setIsDemoModalOpen(true);
-            }} 
-            className="w-full mt-3 bg-emerald text-carbon font-sans font-bold text-base sm:text-lg px-6 py-3.5 rounded-full transition-colors shadow-lg flex items-center justify-center cursor-pointer min-h-[48px]"
-          >
-            {t('nav.requestDemo', '[Request Demo]')}
-          </button>
-          
-          <Link to="/dashboard/farmer/earnings" onClick={closeMenu} className="w-full mt-2 ghost-btn border border-white/20 text-white font-sans font-bold text-base sm:text-lg px-6 py-3.5 rounded-full flex items-center justify-center space-x-2 transition-colors min-h-[48px]">
-            <span>Login to Registry</span>
-            <LogIn size={18} />
-          </Link>
+            <button
+              type="button"
+              onClick={() => {
+                closeMenu();
+                setIsDemoModalOpen(true);
+              }}
+              className="w-full max-w-sm mt-4 bg-accent hover:bg-accent-hover text-fg-inverse font-sans font-bold text-base px-6 py-3.5 rounded-full transition-colors shadow-lg flex items-center justify-center cursor-pointer min-h-[48px]"
+            >
+              {t('nav.requestDemo', '[Request Demo]')}
+            </button>
+
+            <Link
+              href="/platform/esg"
+              onClick={closeMenu}
+              className="w-full max-w-sm mt-2 ghost-btn border border-white/20 text-white font-sans font-bold text-base px-6 py-3.5 rounded-full flex items-center justify-center space-x-2 transition-colors min-h-[48px]"
+            >
+              <span>Login to Registry</span>
+              <LogIn size={18} />
+            </Link>
+          </div>
         </div>
-      </div>
+
+        {/* Enterprise Demo Request Modal - Preserved from main */}
+        <RequestDemoModal
+          isOpen={isDemoModalOpen}
+          onClose={() => setIsDemoModalOpen(false)}
+        />
 
     </nav>
-
-      {/* Enterprise Demo Request Modal (outside pointer-events-none nav stacking context) */}
-      <RequestDemoModal 
-        isOpen={isDemoModalOpen} 
-        onClose={() => setIsDemoModalOpen(false)} 
-      />
-    </>
   );
 };
 

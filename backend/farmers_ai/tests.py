@@ -7,19 +7,21 @@ from io import BytesIO
 from django.core.files.uploadedfile import SimpleUploadedFile
 from .models import Diagnosis, WeatherRiskSnapshot
 
-User = get_user_model()
-
 class FarmersAITests(TestCase):
     def setUp(self):
-        self.user = User.objects.create_user(username="farmer_test", password="pw")
-        self.unauth_client = APIClient()
         self.client = APIClient()
+        self.user = get_user_model().objects.create_user(
+            username="farmer_test",
+            password="TestPassword123!",
+        )
         self.client.force_authenticate(user=self.user)
+        self.client.credentials(HTTP_AUTHORIZATION="Bearer test-farmer-inference-token")
         Diagnosis.objects.all().delete()
 
-    def test_unauthenticated_requests_rejected(self):
-        self.assertIn(self.unauth_client.get('/api/farmers-ai/journal/').status_code, (401, 403))
-        self.assertIn(self.unauth_client.post('/api/farmers-ai/diagnose/', {}).status_code, (401, 403))
+    def test_unauthenticated_diagnose_rejected(self):
+        anon_client = APIClient()
+        resp = anon_client.post('/api/farmers-ai/diagnose/', {})
+        self.assertIn(resp.status_code, (status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN))
 
     def test_diagnose_missing_parameters_returns_400(self):
         resp = self.client.post('/api/farmers-ai/diagnose/', {})

@@ -27,11 +27,12 @@ _ephemeral_demo_secret: Optional[str] = None
 
 
 def get_access_mode() -> str:
+    # Check production first so stray ESG_ACCESS_MODE=demo/isolated_demo can never downgrade production
+    if os.getenv("ESG_ENV") == "production":
+        return "protected"
     env_mode = os.getenv("ESG_ACCESS_MODE", "").strip().lower()
     if env_mode in ("protected", "isolated_demo", "demo", "local_dev", "private_single_tenant", "oidc"):
         return "isolated_demo" if env_mode == "demo" else env_mode
-    if os.getenv("ESG_ENV") == "production":
-        return "protected"
     # When ESG_ACCESS_MODE is not specified, fail-closed to protected
     return "protected"
 
@@ -73,15 +74,34 @@ def mint_token(sub: str, exp_seconds: int = 7200, is_demo: bool = False, **extra
     return jwt.encode(claims, secret, algorithm="HS256")
 
 ROLE_PERMISSIONS = {
-    "org_owner": {"read", "write", "review", "admin"},
-    "esg_admin": {"read", "write", "review", "admin"},
+    "org_owner": {"read", "write", "review", "admin", "lock"},
+    "esg_admin": {"read", "write", "review", "admin", "lock"},
     "data_contributor": {"read", "write"},
     "facility_manager": {"read", "write"},
     "auditor": {"read", "review"},
+    "sustainability_controller": {"read", "review", "lock"},
+    "external_reviewer": {"read", "review"},
     "executive_viewer": {"read"},
     # Supplier portal is not built yet: suppliers get no access to the tenant workspace.
     "supplier_collaborator": set(),
 }
+
+
+def canonicalize_email(email: Optional[str]) -> Optional[str]:
+    """Normalize verified email for alias collision checks (plus-subaddress everywhere; dots only on Gmail)."""
+    if not isinstance(email, str):
+        return None
+    cleaned = email.strip().lower()
+    if "@" not in cleaned:
+        return None
+    local, domain = cleaned.rsplit("@", 1)
+    if not local or not domain:
+        return None
+    local = local.split("+", 1)[0]
+    if domain in ("gmail.com", "googlemail.com"):
+        local = local.replace(".", "")
+        domain = "gmail.com"
+    return f"{local}@{domain}"
 
 
 @dataclass(frozen=True)
@@ -91,6 +111,7 @@ class Principal:
     role: str
     is_demo: bool
     is_platform_operator: bool
+    verified_email: Optional[str] = None
 
     def can(self, permission: str) -> bool:
         return permission in ROLE_PERMISSIONS.get(self.role, set())
@@ -102,6 +123,7 @@ class Identity:
     is_platform_operator: bool
     # Only set when the identity provider asserts the address is verified (OIDC email_verified).
     verified_email: Optional[str] = None
+    is_demo: bool = False
 
 
 def _operator_subs() -> set:
@@ -145,9 +167,13 @@ def get_identity(authorization: Optional[str] = Header(None)) -> Identity:
         log.info("rejected ESG token: %s", type(e).__name__)
         raise HTTPException(401, "Invalid or expired token", headers={"WWW-Authenticate": "Bearer"})
     sub = str(claims["sub"])
+    is_demo = bool(claims.get("is_demo", False))
+    if os.getenv("ESG_ENV") == "production" and is_demo:
+        raise HTTPException(401, "Demo tokens are rejected in production", headers={"WWW-Authenticate": "Bearer"})
     email = claims.get("email") if claims.get("email_verified") is True else None
     return Identity(sub=sub, is_platform_operator=sub in _operator_subs(),
-                    verified_email=email.strip().lower() if isinstance(email, str) else None)
+                    verified_email=email.strip().lower() if isinstance(email, str) else None,
+                    is_demo=is_demo)
 
 
 def get_principal(
@@ -171,12 +197,19 @@ def get_principal(
         raise HTTPException(400, "X-Organization-Id header is required for users with several organizations")
 
     membership, org = rows[0]
+    if identity.verified_email:
+        c_email = canonicalize_email(identity.verified_email)
+        if membership.verified_email != identity.verified_email or membership.canonical_email != c_email:
+            membership.verified_email = identity.verified_email
+            membership.canonical_email = c_email
+            db.commit()
     return Principal(
         sub=identity.sub,
         organization_id=org.id,
         role=membership.role,
         is_demo=bool(org.is_demo),
         is_platform_operator=identity.is_platform_operator,
+        verified_email=identity.verified_email,
     )
 
 

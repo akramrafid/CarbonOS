@@ -8,6 +8,10 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
+.next/
+out/
+next-env.d.ts
+tsconfig.tsbuildinfo
 dist
 dist-ssr
 *.local
@@ -25,13 +29,26 @@ dist-ssr
 
 # Database
 *.sqlite3
+*.sqlite3-shm
+*.sqlite3-wal
+*.sqlite
+*.db
+backend/db.sqlite3
 
 # Python
 __pycache__/
 *.py[cod]
 *.egg-info/
 venv/
+.venv/
+.venv*/
 .env
+.env.*
+*.env
+*.pem
+*.key
+!.env.example
+!**/.env.example
 
 # Akram-Stack
 STOP
@@ -39,18 +56,19 @@ STOP
 
 # ESG local env and tenant uploads (never commit customer documents)
 .venv-esg/
+uploads/
+inference/uploads/
+inference/chroma_data/uploads/
 inference/chroma_data/uploads/*/
+tests/fixtures/real_samples/
+!tests/fixtures/real_samples/README.md
+inference/esg_rag/corpus/official/licensed/*.pdf
 
 # Playwright output
 docs/qa/playwright-report/
 test-results/
+qa-screenshots/
 inference/.e2e_store/
 
 # Hypothesis caches (unicode tables, temp files; the example database is disabled in tests/test_esg_properties.py)
 .hypothesis/
-
-# OpenStreetMap PBF extracts and DuckDB/QuackOSM vector cache
-*.osm.pbf
-*.parquet
-*.geoparquet
-inference/data/osm_cache/

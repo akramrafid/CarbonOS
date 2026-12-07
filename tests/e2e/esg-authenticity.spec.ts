@@ -4,6 +4,7 @@ import { test, expect } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/platform/saas-dashboard");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 15_000 });
 });
 
 test("unextractable upload shows an error, not sample consumption", async ({ page }) => {

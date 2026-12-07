@@ -14,7 +14,7 @@ from typing import Optional
 from sqlalchemy.exc import IntegrityError
 
 from . import disclosures_catalog as dc
-from .ledger import DomainError, _get, _need, _now, _open_period, _transition, audit, SafeCsvWriter
+from .ledger import DomainError, _get, _need, _now, _open_period, _transition, _check_source_document, audit, SafeCsvWriter
 from .ledger_models import DisclosureResponse, Facility, MetricObservation, ReportingPeriod, ReportSnapshot
 from .metrics_catalog import METRICS, MetricError, validate
 
@@ -31,6 +31,7 @@ def create_observation(db, principal, data):
     _open_period(db, principal, data["period_id"])
     if data.get("facility_id"):
         _get(db, Facility, principal, data["facility_id"])
+    _check_source_document(db, principal, data.get("source_document_id"))
     value = Decimal(str(data["value"]))
     try:
         dim_key = validate(data["metric_key"], value, data.get("dimensions") or {})
@@ -122,9 +123,7 @@ def coverage(db, principal, period_id, framework):
     snap = db.query(ReportSnapshot).filter(ReportSnapshot.organization_id == principal.organization_id,
                                            ReportSnapshot.period_id == period.id) \
         .order_by(ReportSnapshot.revision.desc()).first()
-    snap_content = json.loads(snap.content) if snap else None
-    totals = snap_content["totals_tco2e"] if snap_content else None
-    energy_summary = snap_content.get("energy_consumption") if snap_content else None
+    totals = json.loads(snap.content)["totals_tco2e"] if snap else None
     metrics = {}
     for o in approved_metrics(db, principal, period.id):
         metrics.setdefault(o.metric_key, []).append(
@@ -137,38 +136,21 @@ def coverage(db, principal, period_id, framework):
     rows = []
     for req in fw["requirements"]:
         missing, evidence = [], {}
-        def _miss(msg):
-            if msg not in missing:
-                missing.append(msg)
-
         for kind, key in req["data"]:
             if kind == "unsupported":
-                _miss(key)
+                missing.append(key)
             elif kind == "metric":
                 if key in metrics:
                     evidence[key] = metrics[key]
                 else:
-                    _miss(f"No approved '{METRICS[key]['name']}' observation for this period")
+                    missing.append(f"No approved '{METRICS[key]['name']}' observation for this period")
             elif kind == "ghg":
                 if snap is None:
-                    _miss("No locked GHG inventory for this period")
+                    missing.append("No locked GHG inventory for this period")
                 elif key == "methodology":
                     evidence["ghg_snapshot"] = {"snapshot_id": snap.id, "revision": snap.revision, "sha256": snap.content_sha256}
-                elif key == "energy_consumption":
-                    if energy_summary is None:
-                        _miss("Locked snapshot does not include energy consumption (re-lock period after NCV upgrade)")
-                    else:
-                        evidence["energy_consumption"] = energy_summary
-                        evidence["ghg_snapshot"] = {"snapshot_id": snap.id, "revision": snap.revision, "sha256": snap.content_sha256}
                 elif key == "scope2_market" and totals["scope2_market_based"] is None:
-                    _miss("Market-based Scope 2 inputs are incomplete")
-                elif key == "scope3":
-                    if totals.get("scope3") is None:
-                        _miss("Scope 3 inventory is not included in locked snapshot")
-                    else:
-                        evidence["scope3_tco2e"] = totals["scope3"]
-                        evidence["scope3_by_category"] = snap_content.get("scope3_by_category") or {}
-                        evidence["ghg_snapshot"] = {"snapshot_id": snap.id, "revision": snap.revision, "sha256": snap.content_sha256}
+                    missing.append("Market-based Scope 2 inputs are incomplete")
                 else:
                     field = {"scope1": "scope1", "scope2_location": "scope2_location_based",
                              "scope2_market": "scope2_market_based"}[key]
