@@ -10,6 +10,7 @@ export function useCarbonMonitoringState() {
   const isBn = i18n.language === 'bn';
   const { theme } = useTheme();
   const isLight = theme === 'light';
+  const [projectType, setProjectType] = useState('MANGROVE');
 
   // Floating Toast notification state
   const [toast, setToast] = useState({ show: false, message: '', type: 'success' });
@@ -55,6 +56,8 @@ export function useCarbonMonitoringState() {
     isBn,
     theme,
     isLight,
+    projectType,
+    setProjectType,
     toast,
     setToast,
     showToast,

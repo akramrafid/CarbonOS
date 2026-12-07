@@ -781,3 +781,39 @@ class Scope3Record(EsgBase):
     reviewed_by = Column(String(255))
     reviewed_at = Column(DateTime(timezone=True))
     review_comment = Column(Text)
+RESTATEMENT_TRIGGERS = ("ERROR_CORRECTION", "STRUCTURAL_CHANGE", "METHODOLOGY_UPDATE", "AUDITOR_FINDING")
+RESTATEMENT_STATUSES = ("PENDING", "APPROVED", "REJECTED")
+
+
+class PeriodRestatementRequest(EsgBase):
+    """Dual-control request to reopen a LOCKED reporting period as revision N+1.
+
+    Earlier ReportSnapshot rows stay immutable; reopening requires an independent reviewer.
+    """
+    __tablename__ = "esg_period_restatement_request"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["organization_id", "period_id"],
+            ["esg_reporting_period.organization_id", "esg_reporting_period.id"],
+            name="fk_esg_restate_req_period",
+        ),
+        CheckConstraint(_in("trigger_category", RESTATEMENT_TRIGGERS), name="ck_esg_restate_req_trigger"),
+        CheckConstraint(_in("status", RESTATEMENT_STATUSES), name="ck_esg_restate_req_status"),
+        CheckConstraint("reviewed_by IS NULL OR reviewed_by <> requested_by", name="ck_esg_restate_req_dual_control"),
+        Index("ix_esg_restate_req_period_status", "organization_id", "period_id", "status"),
+    )
+
+    id = Column(String(36), primary_key=True, default=_id)
+    organization_id = _org_fk()
+    period_id = Column(String(36), nullable=False)
+    from_revision = Column(Integer, nullable=False)
+    to_revision = Column(Integer)
+    prior_snapshot_sha256 = Column(String(64))
+    trigger_category = Column(String(30), nullable=False, default="ERROR_CORRECTION")
+    reason = Column(Text, nullable=False)
+    status = Column(String(12), nullable=False, default="PENDING")
+    requested_by = Column(String(255), nullable=False)
+    requested_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+    reviewed_by = Column(String(255))
+    reviewed_at = Column(DateTime(timezone=True))
+    review_comment = Column(Text)

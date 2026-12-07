@@ -26,6 +26,8 @@ import SetupPanel from './SetupPanel';
 import FactorsPanel from './FactorsPanel';
 import LedgerPanel from './LedgerPanel';
 import ReportsPanel from './ReportsPanel';
+import Scope3Panel from './Scope3Panel';
+import ComplianceAndBoundariesPanel from './ComplianceAndBoundariesPanel';
 import MetricsPanel from './MetricsPanel';
 import DisclosuresPanel from './DisclosuresPanel';
 import BillAnalysisPanel from './BillAnalysisPanel';
@@ -348,7 +350,9 @@ export default function EsgWorkspace() {
         {tab === 'setup' && <SetupPanel canAdmin={can.admin} />}
         {tab === 'factors' && <FactorsPanel canAdmin={can.admin} me={me?.sub} types={ref.types} />}
         {tab === 'ledger' && <LedgerPanel me={me?.sub} can={can} types={ref.types} periods={ref.periods} facilities={ref.facilities} />}
+        {tab === 'scope3' && <Scope3Panel me={me?.sub} can={can} periods={ref.periods} facilities={ref.facilities} />}
         {tab === 'reports' && <ReportsPanel me={me?.sub} can={can} periods={ref.periods} facilities={ref.facilities} onPeriodsChanged={loadRef} />}
+        {tab === 'compliance' && <ComplianceAndBoundariesPanel can={can} periods={ref.periods} facilities={ref.facilities} />}
         {tab === 'metrics' && <MetricsPanel me={me?.sub} can={can} periods={ref.periods} facilities={ref.facilities} />}
         {tab === 'bills' && (
           <BillAnalysisPanel

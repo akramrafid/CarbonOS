@@ -341,7 +341,7 @@ const MRVDashboard = () => {
           <PageHeader
             title="MRV Dashboard"
             description="Real-time Measurement, Reporting, and Verification data feeds from IoT sensor stations and satellite telemetry."
-            badge={<Badge variant="emerald">Live STAC & IoT</Badge>}
+            badge={<DataProvenanceBadge status={deviceConnected ? "LIVE" : "SIMULATED"} label={deviceConnected ? "LIVE IoT Feed (Draft)" : "IoT Offline · Pending Sync"} />}
             breadcrumbs={[
               { label: 'Platform', path: '/platform/mrv-dashboard' },
               { label: 'MRV Telemetry', path: '/platform/mrv-dashboard' }

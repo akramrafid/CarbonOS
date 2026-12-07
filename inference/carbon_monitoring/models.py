@@ -330,3 +330,11 @@ class AccreditedValidator(Base):
     revoked_at = Column(DateTime, nullable=True)
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
 
+# Register Phase P2.0 universal dMRV spine models on Base.metadata
+from . import project_models  # noqa: E402,F401
+# Register Phase P2.1 Boichitra Biochar models on Base.metadata
+from . import biochar_models  # noqa: E402,F401
+# Register Phase P2.2 Forestry ARR/Mangrove models on Base.metadata
+from . import forestry_models  # noqa: E402,F401
+# Register Phase P2.3 Grouped Factory Solar models on Base.metadata
+from . import solar_models  # noqa: E402,F401

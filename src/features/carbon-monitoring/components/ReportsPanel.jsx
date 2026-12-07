@@ -10,6 +10,8 @@ import {
   Database
 } from 'lucide-react';
 import { Button } from '../../../components/ui/Button';
+import { DataProvenanceBadge, IllustrativeDataWatermark } from '../../../components/ui/DataProvenanceBadge';
+import { VvbAuditPortalCard } from './vvb/VvbAuditPortalCard';
 
 export function ReportsPanel(props) {
   const {
@@ -28,7 +30,22 @@ export function ReportsPanel(props) {
   } = props;
 
   return (
-    <div className={`border rounded-3xl p-6 transition-all ${
+    <div className="space-y-5">
+      <IllustrativeDataWatermark
+        status="ROADMAP"
+        title={
+          isBn
+            ? 'অডিট ট্রেইল ও খসড়া PDD/MR এক্সপোর্ট (ROADMAP / DRAFT)'
+            : 'Audit Trail, Evidence Pack & Draft PDD/MR Export — ROADMAP (Draft Downloads Active)'
+        }
+        description={
+          isBn
+            ? 'নিচের PDF/JSON/CSV ডাউনলোডগুলো খসড়া অডিট ডসিয়ার। প্রতিটি সংখ্যার raw ডেটা লিঙ্কেজ, ডকুমেন্ট ভার্সনিং এবং VVB read-only পোর্টাল পূর্ণ পাইলট ডেটার সাথে যুক্ত হবে।'
+            : 'Draft PDF, JSON, and CSV exports below reflect recorded analysis jobs with SHA-256 chain verification. Full VVB read-only portal, PDD templates, and clickable raw-artifact evidence packs are scheduled for Phase P2.'
+        }
+        sourceNote="SHA-256 Immutable Ledger · Draft Export Only (Not Issued Carbon Credits)"
+      />
+      <div className={`border rounded-3xl p-6 transition-all ${
           isLight ? 'bg-white border-border-subtle shadow-xs' : 'bg-bg-elevated border-border-subtle'
         }`}>
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
@@ -86,7 +103,7 @@ export function ReportsPanel(props) {
                     <th className="pb-4">Forest Area</th>
                     <th className="pb-4">Multi-Pool Stock</th>
                     <th className="pb-4">Baseline Additionality</th>
-                    <th className="pb-4">Net Creditable</th>
+                    <th className="pb-4">Draft Net Est. (Unverified)</th>
                     <th className="pb-4 text-right">Audit & Export Actions</th>
                   </tr>
                 </thead>
@@ -139,17 +156,27 @@ export function ReportsPanel(props) {
                         }
                       }
 
-                      const stratum = job.result?.forest_stratum || (locationName.includes("Sundarbans") ? "MANGROVE_TIDAL_HALOPHYTE" : "TROPICAL_HILL_FOREST");
-                      const agb = job.result?.carbon_agb_tc_ha || job.result?.estimated_carbon || 98.4;
-                      const bgb = job.result?.carbon_bgb_tc_ha || Number((agb * 0.49).toFixed(2));
-                      const soc = job.result?.carbon_soc_tc_ha || 180.4;
-                      const totalPools = Number((agb + bgb + soc).toFixed(1));
+                      const stratum = job.result?.forest_stratum || 'UNSPECIFIED_STRATUM';
+                      const agb = job.result?.carbon_agb_tc_ha ?? job.result?.estimated_carbon ?? null;
+                      const bgb = job.result?.carbon_bgb_tc_ha ?? null;
+                      const soc = job.result?.carbon_soc_tc_ha ?? null;
+                      const hasPools = agb !== null || bgb !== null || soc !== null;
+                      const totalPools = hasPools
+                        ? Number(((agb || 0) + (bgb || 0) + (soc || 0)).toFixed(1))
+                        : null;
 
-                      const counterfactual = job.baseline?.counterfactual_carbon_tc_ha || Number((agb * 0.94).toFixed(1));
-                      const additionalityStock = Math.max(0, Number((agb - counterfactual).toFixed(1)));
-                      const netCreditable = job.baseline?.net_creditable_tco2e || job.result?.conservative_creditable_tco2e || Math.round((agb - counterfactual) * 3.6667 * (job.result?.forest_area_ha || 1000) * 0.82);
-                      const hashDigest = job.provenance?.sha256_hash || job.provenance_hash || "a4f89d34e2c14092b7c62b48ec42f3609341ef99b2184adbb08764ef1a0c8672";
-                      const rme = job.result?.relative_margin_of_error ?? 5.1;
+                      const counterfactual = job.baseline?.counterfactual_carbon_tc_ha ?? null;
+                      const additionalityStock =
+                        agb !== null && counterfactual !== null
+                          ? Math.max(0, Number((agb - counterfactual).toFixed(1)))
+                          : null;
+                      const netCreditable =
+                        job.baseline?.net_creditable_tco2e ??
+                        job.result?.conservative_creditable_tco2e ??
+                        null;
+                      const hashDigest = job.provenance?.sha256_hash || job.provenance?.record_hash || job.provenance_hash || null;
+                      const rme = job.result?.relative_margin_of_error ?? null;
+                      const isLiveRow = Boolean(job.eo_pixel_verified === true || job.data_source === 'gee_live');
 
                       return (
                         <tr key={job.id} className={`border-b transition-colors ${
@@ -157,11 +184,14 @@ export function ReportsPanel(props) {
                         }`}>
                           <td className="py-4">
                             <div className="font-mono font-bold text-emerald text-xs">{job.id.slice(0, 10).toUpperCase()}</div>
-                            <div className="flex items-center space-x-1 mt-0.5" title={hashDigest}>
+                            <div className="flex items-center space-x-1 mt-0.5" title={hashDigest || 'No provenance hash recorded'}>
                               <Lock size={10} className="text-emerald shrink-0" />
                               <span className={`font-mono text-[10px] truncate max-w-[100px] ${isLight ? 'text-fg-secondary' : 'text-mist'}`}>
-                                {hashDigest.slice(0, 8)}...
+                                {hashDigest ? `${hashDigest.slice(0, 8)}...` : 'Unrecorded'}
                               </span>
+                            </div>
+                            <div className="mt-1">
+                              <DataProvenanceBadge status={isLiveRow ? 'LIVE' : 'SIMULATED'} />
                             </div>
                           </td>
 
@@ -190,35 +220,37 @@ export function ReportsPanel(props) {
                               {job.result?.forest_area_ha ? job.result.forest_area_ha.toFixed(1) : '-'} ha
                             </span>
                             <span className="block text-[10px] font-mono text-emerald mt-0.5">
-                              NDVI {job.result?.avg_ndvi ? job.result.avg_ndvi.toFixed(3) : '0.742'}
+                              NDVI {typeof job.result?.avg_ndvi === 'number' ? job.result.avg_ndvi.toFixed(3) : '—'}
                             </span>
                           </td>
 
                           <td className="py-4">
-                            <div className={`font-bold font-mono text-xs ${isLight ? 'text-fg-primary' : 'text-white'}`}>
-                              {totalPools} <span className={`text-[10px] font-normal ${isLight ? 'text-fg-secondary' : 'text-mist'}`}>tC/ha</span>
+                            <div className={`font-bold font-mono tabular-nums text-xs ${isLight ? 'text-fg-primary' : 'text-white'}`}>
+                              {totalPools !== null ? totalPools : '—'} <span className={`text-[10px] font-normal ${isLight ? 'text-fg-secondary' : 'text-mist'}`}>tC/ha</span>
                             </div>
-                            <div className={`text-[9px] font-mono mt-0.5 ${isLight ? 'text-fg-secondary' : 'text-mist'}`}>
-                              AGB {agb} · BGB {bgb} · SOC {soc}
+                            <div className={`text-[9px] font-mono tabular-nums mt-0.5 ${isLight ? 'text-fg-secondary' : 'text-mist'}`}>
+                              AGB {agb ?? '—'} · BGB {bgb ?? '—'} · SOC {soc ?? '—'}
                             </div>
                           </td>
 
                           <td className="py-4">
                             <div className="flex items-center space-x-1">
-                              <span className="font-bold font-mono text-xs text-emerald">+{additionalityStock}</span>
+                              <span className="font-bold font-mono tabular-nums text-xs text-emerald">
+                                {additionalityStock !== null ? `+${additionalityStock}` : '—'}
+                              </span>
                               <span className={`text-[10px] font-mono ${isLight ? 'text-fg-secondary' : 'text-mist'}`}>tC/ha</span>
                             </div>
-                            <div className={`text-[9px] font-mono mt-0.5 ${isLight ? 'text-fg-secondary' : 'text-mist'}`}>
-                              Base: {counterfactual} tC/ha (VM0048)
+                            <div className={`text-[9px] font-mono tabular-nums mt-0.5 ${isLight ? 'text-fg-secondary' : 'text-mist'}`}>
+                              Base: {counterfactual !== null ? `${counterfactual} tC/ha` : 'Not computed'}
                             </div>
                           </td>
 
                           <td className="py-4">
-                            <div className={`font-bold font-mono text-xs ${isLight ? 'text-fg-primary' : 'text-white'}`}>
-                              {netCreditable.toLocaleString()} <span className="text-[10px] text-emerald font-semibold">tCO₂e</span>
+                            <div className={`font-bold font-mono tabular-nums text-xs ${isLight ? 'text-fg-primary' : 'text-white'}`}>
+                              {netCreditable !== null ? netCreditable.toLocaleString() : '—'} <span className="text-[10px] text-emerald font-semibold">tCO₂e</span>
                             </div>
-                            <div className={`text-[9px] font-mono mt-0.5 ${isLight ? 'text-fg-secondary' : 'text-mist'}`}>
-                              Buf: -18% · RME: {rme}%
+                            <div className={`text-[9px] font-mono tabular-nums mt-0.5 ${isLight ? 'text-fg-secondary' : 'text-mist'}`}>
+                              Draft · RME: {rme !== null ? `${rme}%` : '—'}
                             </div>
                           </td>
 
@@ -286,6 +318,8 @@ export function ReportsPanel(props) {
             </div>
           )}
         </div>
+      <VvbAuditPortalCard isBn={isBn} />
+    </div>
   );
 }
 

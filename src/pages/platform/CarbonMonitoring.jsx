@@ -7,14 +7,21 @@ import {
   Sliders,
   FileText,
   AlertTriangle,
-  Settings as SettingsIcon
-  /* [COMMENTED OUT FOR PERSONAL REFERENCE — unused Sparkles import removed] */
+  Settings as SettingsIcon,
+  Plane,
+  ClipboardList,
+  Beaker,
+  Flame,
+  ListChecks,
+  Sun
 } from 'lucide-react';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { Tabs } from '../../components/ui/Tabs';
 import { Badge } from '../../components/ui/Badge';
-import { LAYER_CONFIG } from '../../features/carbon-monitoring/constants';
+import { DataProvenanceBadge } from '../../components/ui/DataProvenanceBadge';
+import { LAYER_CONFIG, PROJECT_PROFILES } from '../../features/carbon-monitoring/constants';
 import { useCarbonMonitoringState } from '../../features/carbon-monitoring/useCarbonMonitoringState';
+import { DemoWalkthroughBar } from '../../features/carbon-monitoring/components/DemoWalkthroughBar';
 
 // Lazy-loaded Feature Panels
 const BiomassOverviewPanel = lazy(() => import('../../features/carbon-monitoring/components/BiomassOverviewPanel'));
@@ -27,6 +34,14 @@ const AlertsPanel = lazy(() => import('../../features/carbon-monitoring/componen
 const SettingsPanel = lazy(() => import('../../features/carbon-monitoring/components/SettingsPanel'));
 const DmrvMapStudio = lazy(() => import('../../components/DmrvMapStudio'));
 
+// Lazy-loaded 10-Screen Forest Dept Demo Panels
+const DroneModulePanel = lazy(() => import('../../features/carbon-monitoring/components/demo/DroneModulePanel'));
+const FieldPlotPanel = lazy(() => import('../../features/carbon-monitoring/components/demo/FieldPlotPanel'));
+const SoilLabImportPanel = lazy(() => import('../../features/carbon-monitoring/components/demo/SoilLabImportPanel'));
+const BiocharModulePanel = lazy(() => import('../../features/carbon-monitoring/components/demo/BiocharModulePanel'));
+const ReadinessChecklistPanel = lazy(() => import('../../features/carbon-monitoring/components/demo/ReadinessChecklistPanel'));
+const GroupedSolarPanel = lazy(() => import('../../features/carbon-monitoring/components/solar/GroupedSolarPanel'));
+
 const PanelLoadingFallback = () => (
   <div className="w-full min-h-[360px] rounded-2xl border border-border bg-surface/60 flex items-center justify-center text-sm font-mono text-fg-muted animate-pulse">
     Loading panel...
@@ -35,8 +50,7 @@ const PanelLoadingFallback = () => (
 
 /**
  * CarbonMonitoring Page
- * Decomposed from 5,707-line monolith into focused feature panels.
- * Operates strictly in Product Mode: dense, functional, and accessible.
+ * Operates strictly in Product Mode with explicit LIVE / SIMULATED / MOCK / ROADMAP provenance badges.
  */
 export const CarbonMonitoring = () => {
   const state = useCarbonMonitoringState();
@@ -44,18 +58,18 @@ export const CarbonMonitoring = () => {
     isBn,
     activeTab,
     setActiveTab,
-    toast,
+    projectType = 'MANGROVE',
+    setProjectType,
     verificationTasks = [],
     activeAlerts = [],
     selectedJob = null
   } = state;
 
+  const activeProfile = PROJECT_PROFILES[projectType] || PROJECT_PROFILES.MANGROVE;
   const isLiveEoVerified = Boolean(
     selectedJob && (selectedJob.eo_pixel_verified === true || selectedJob.data_source === 'gee_live')
   );
-  const isSimulatedJob = Boolean(
-    selectedJob && !isLiveEoVerified
-  );
+  const isSimulatedJob = Boolean(selectedJob && !isLiveEoVerified);
 
   const pendingVerificationCount = verificationTasks.filter(t => t.status === 'pending').length;
   const unresolvedAlertsCount = activeAlerts.filter(a => !a.is_resolved).length;
@@ -67,9 +81,56 @@ export const CarbonMonitoring = () => {
       icon: <Activity className="w-4 h-4" />,
       tabs: [
         { id: 'dashboard', label: isBn ? 'ড্যাশবোর্ড' : 'Overview', icon: <Activity className="w-4 h-4" /> },
-        { id: 'map', label: isBn ? 'ইন্টারঅ্যাক্টিভ ম্যাপ' : 'Interactive Map', icon: <MapIcon className="w-4 h-4" /> },
+        {
+          id: 'map',
+          label: isBn ? 'প্রজেক্ট সেটআপ ও ম্যাপ' : 'Project Setup & Map',
+          icon: <MapIcon className="w-4 h-4" />,
+          badge: <DataProvenanceBadge status="LIVE" />
+        },
         { id: 'dmrv_3d', label: isBn ? '৩ডি স্যাটেলাইট ডিএমআরভি' : '3D Satellite dMRV', icon: <Mountain className="w-4 h-4" /> },
-        { id: 'satellite', label: isBn ? 'স্যাটেলাইট ইঞ্জিন' : 'Satellite Engine', icon: <Sliders className="w-4 h-4" /> }
+        {
+          id: 'satellite',
+          label: isBn ? 'স্যাটেলাইট ইঞ্জিন' : 'Satellite Engine',
+          icon: <Sliders className="w-4 h-4" />,
+          badge: <DataProvenanceBadge status="LIVE" />
+        }
+      ]
+    },
+    {
+      id: 'field-biochar-demo',
+      label: isBn ? 'ড্রোন, ফিল্ড, সয়েল ও বায়োচার' : 'Drone, Field, Soil & Biochar',
+      icon: <Beaker className="w-4 h-4" />,
+      tabs: [
+        {
+          id: 'drone_module',
+          label: isBn ? 'ড্রোন মডিউল' : 'Drone Module',
+          icon: <Plane className="w-4 h-4" />,
+          badge: <DataProvenanceBadge status="SIMULATED" />
+        },
+        {
+          id: 'field_plots',
+          label: isBn ? 'ফিল্ড প্লট অ্যাপ' : 'Field Plot App',
+          icon: <ClipboardList className="w-4 h-4" />,
+          badge: <DataProvenanceBadge status="MOCK" />
+        },
+        {
+          id: 'soil_lab',
+          label: isBn ? 'সয়েল ল্যাব ইমপোর্ট' : 'Soil Lab Import',
+          icon: <Beaker className="w-4 h-4" />,
+          badge: <DataProvenanceBadge status="SIMULATED" />
+        },
+        {
+          id: 'biochar_module',
+          label: isBn ? 'বায়োচার ট্রেসেবিলিটি' : 'Biochar',
+          icon: <Flame className="w-4 h-4" />,
+          badge: <DataProvenanceBadge status="MOCK" />
+        },
+        {
+          id: 'grouped_solar',
+          label: isBn ? 'গ্রুপড সোলার (AMS-I.D)' : 'Grouped Solar',
+          icon: <Sun className="w-4 h-4" />,
+          badge: <DataProvenanceBadge status="MOCK" />
+        }
       ]
     },
     {
@@ -79,17 +140,27 @@ export const CarbonMonitoring = () => {
       tabs: [
         {
           id: 'verra_audit',
-          label: isBn ? 'ভেরা VM0047 অডিট' : 'Verra VM0047 dMRV',
+          label: isBn ? 'কার্বন ইঞ্জিন ও অডিট' : 'Carbon Engine & Audit',
           icon: <ShieldCheck className="w-4 h-4" />,
-          badge: <Badge variant="emerald" size="sm">VM0047</Badge>
+          badge: <DataProvenanceBadge status={isLiveEoVerified ? 'LIVE' : 'SIMULATED'} />
         },
         {
           id: 'tiered_verification',
-          label: isBn ? 'টায়ার্ড ভেরিফিকেশন' : 'Tiered Verification',
+          label: isBn ? 'এআই ও কিউএ প্যানেল' : 'AI & QA Panel',
           icon: <Mountain className="w-4 h-4" />,
-          badge: pendingVerificationCount > 0 ? <Badge variant="warning" size="sm">{pendingVerificationCount}</Badge> : undefined
+          badge: pendingVerificationCount > 0 ? <Badge variant="warning" size="sm">{pendingVerificationCount}</Badge> : <DataProvenanceBadge status="MOCK" />
         },
-        { id: 'reports', label: isBn ? 'বিশ্লেষণ রিপোর্ট' : 'Reports', icon: <FileText className="w-4 h-4" /> }
+        {
+          id: 'reports',
+          label: isBn ? 'অডিট ট্রেইল ও রিপোর্ট' : 'Audit Trail & Export',
+          icon: <FileText className="w-4 h-4" />,
+          badge: <DataProvenanceBadge status="ROADMAP" />
+        },
+        {
+          id: 'readiness_checklist',
+          label: isBn ? 'প্রস্তুতি চেকলিস্ট' : 'Readiness Checklist',
+          icon: <ListChecks className="w-4 h-4" />
+        }
       ]
     },
     {
@@ -112,21 +183,35 @@ export const CarbonMonitoring = () => {
     <div className="w-full max-w-[1780px] mx-auto flex flex-col space-y-4">
       {/* Page Header (Design Principle 1: Exactly 1 H1 per page) */}
       <PageHeader
-        title={isBn ? "জিআইএস রিমোট সেন্সিং ও বায়োমাস হিটম্যাপ" : "GIS Remote Sensing & Biomass Heatmap"}
-        description={isBn ? "টায়ার-৩ সেন্টিনেল ১/২ এসএআর রিমোট সেন্সিং, ডিএমআরভি টেলিমেট্রি ও ভেরা ভিএম০০৪৭ ক্রিপ্টোগ্রাফিক লেজার" : "Tier-3 Sentinel-1/2 SAR remote sensing, dMRV telemetry, and Verra VM0047 cryptographic ledger"}
+        title={isBn ? 'জিআইএস রিমোট সেন্সিং ও ডিজিটাল এমআরভি' : 'GIS Remote Sensing & Digital MRV'}
+        description={
+          isBn
+            ? `${activeProfile.nameBn} — ${activeProfile.methodologyCode} · ডেমো বা খসড়া অনুমান, ভিভিবি যাচাই সাপেক্ষে`
+            : `${activeProfile.nameEn} (${activeProfile.methodologyCode}) — Draft estimates pending VVB validation & verification`
+        }
         badge={
           isLiveEoVerified ? (
-            <Badge variant="emerald" dot>LIVE EO (Pending VVB Verification)</Badge>
+            <DataProvenanceBadge status="LIVE" label="LIVE EO (Pending VVB)" />
           ) : isSimulatedJob ? (
-            <Badge variant="warning" dot>SIMULATED / ILLUSTRATIVE DATA</Badge>
+            <DataProvenanceBadge status="SIMULATED" label="SIMULATED / ILLUSTRATIVE DATA" />
           ) : (
-            <Badge variant="emerald" dot>STAC / GEE Pipeline (Draft)</Badge>
+            <DataProvenanceBadge status="LIVE" label="STAC / GEE Pipeline (Draft)" />
           )
         }
         breadcrumbs={[
           { label: 'Platform', path: '/platform/mrv-dashboard' },
-          { label: 'GIS Biomass Heatmap', path: '/carbon-monitoring' }
+          { label: 'Digital MRV Studio', path: '/carbon-monitoring' }
         ]}
+      />
+
+      {/* Unified ARR / Mangrove / Biochar Project-Type Switch & 10-Screen Demo Guide */}
+      <DemoWalkthroughBar
+        isBn={isBn}
+        projectType={projectType}
+        setProjectType={setProjectType}
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        isLiveEoVerified={isLiveEoVerified}
       />
 
       {/* Grouped Tabs Navigation */}
@@ -142,45 +227,65 @@ export const CarbonMonitoring = () => {
       <div className="w-full">
         <Suspense fallback={<PanelLoadingFallback />}>
           {activeTab === 'dashboard' && <BiomassOverviewPanel {...state} />}
-          {activeTab === 'verra_audit' && <VerraAuditPanel {...state} />}
+          {activeTab === 'verra_audit' && (
+            <VerraAuditPanel {...state} isLiveEoVerified={isLiveEoVerified} />
+          )}
           {activeTab === 'tiered_verification' && <TieredVerificationPanel {...state} />}
           {activeTab === 'map' && <GisMapPanel {...state} />}
           {activeTab === 'dmrv_3d' && (
-              <div className="h-[560px] w-full rounded-3xl overflow-hidden bg-bg-surface">
-                <DmrvMapStudio
-                  drawPoints={state.drawPoints}
-                  setDrawPoints={state.setDrawPoints}
-                  isDrawing={state.isDrawing}
-                  basemap={state.basemap}
-                  setBasemap={state.setBasemap}
-                  activeLayer={state.activeLayer}
-                  layerConfig={LAYER_CONFIG}
-                  osmContext={state.selectedJob?.osm_context || null}
-                  osmOverlays={state.selectedJob?.osm_overlays || { leakage_belt: true, forest: true, water: true, roads: true, industrial: true }}
-                  baselineData={state.selectedJob?.baseline_data || state.dashboardData || null}
-                  donorPlotsGeoJson={state.selectedJob?.donor_plots_geojson || null}
-                  inspectedPixel={state.inspectedPixel}
-                  activeAlerts={state.activeAlerts}
-                  selectedJob={state.selectedJob}
-                  mapBounds={state.mapBounds}
-                  mapCenter={state.mapCenter}
-                  mapZoom={state.mapZoom}
-                  onPixelClick={state.handlePixelClick}
-                  onHoverCoords={state.setHoverCoords}
-                  onFinishDrawing={() => {
-                    state.setIsDrawing(false);
-                    state.handleRunAnalysis();
-                  }}
-                  analyzing={state.analyzing}
-                  isLight={state.isLight}
-                />
-              </div>
+            <div className="h-[560px] w-full rounded-3xl overflow-hidden bg-bg-surface">
+              <DmrvMapStudio
+                drawPoints={state.drawPoints}
+                setDrawPoints={state.setDrawPoints}
+                isDrawing={state.isDrawing}
+                basemap={state.basemap}
+                setBasemap={state.setBasemap}
+                activeLayer={state.activeLayer}
+                layerConfig={LAYER_CONFIG}
+                osmContext={state.selectedJob?.osm_context || null}
+                osmOverlays={state.selectedJob?.osm_overlays || { leakage_belt: true, forest: true, water: true, roads: true, industrial: true }}
+                baselineData={state.selectedJob?.baseline_data || state.dashboardData || null}
+                donorPlotsGeoJson={state.selectedJob?.donor_plots_geojson || null}
+                inspectedPixel={state.inspectedPixel}
+                activeAlerts={state.activeAlerts}
+                selectedJob={state.selectedJob}
+                mapBounds={state.mapBounds}
+                mapCenter={state.mapCenter}
+                mapZoom={state.mapZoom}
+                onPixelClick={state.handlePixelClick}
+                onHoverCoords={state.setHoverCoords}
+                onFinishDrawing={() => {
+                  state.setIsDrawing(false);
+                  state.handleRunAnalysis();
+                }}
+                analyzing={state.analyzing}
+                isLight={state.isLight}
+              />
+            </div>
           )}
-              {activeTab === 'satellite' && <SatelliteScenePanel {...state} />}
-              {activeTab === 'reports' && <ReportsPanel {...state} />}
-              {activeTab === 'alerts' && <AlertsPanel {...state} />}
-              {activeTab === 'settings' && <SettingsPanel {...state} />}
-            </Suspense>
+          {activeTab === 'satellite' && <SatelliteScenePanel {...state} />}
+          {activeTab === 'drone_module' && (
+            <DroneModulePanel isBn={isBn} projectType={projectType} />
+          )}
+          {activeTab === 'field_plots' && (
+            <FieldPlotPanel isBn={isBn} projectType={projectType} />
+          )}
+          {activeTab === 'soil_lab' && (
+            <SoilLabImportPanel isBn={isBn} projectType={projectType} />
+          )}
+          {activeTab === 'biochar_module' && (
+            <BiocharModulePanel isBn={isBn} />
+          )}
+          {activeTab === 'grouped_solar' && (
+            <GroupedSolarPanel isBn={isBn} />
+          )}
+          {activeTab === 'reports' && <ReportsPanel {...state} />}
+          {activeTab === 'readiness_checklist' && (
+            <ReadinessChecklistPanel isBn={isBn} />
+          )}
+          {activeTab === 'alerts' && <AlertsPanel {...state} />}
+          {activeTab === 'settings' && <SettingsPanel {...state} />}
+        </Suspense>
       </div>
     </div>
   );

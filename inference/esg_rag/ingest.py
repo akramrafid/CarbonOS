@@ -23,6 +23,7 @@ from .models import ESGDocument, ESGChunk
 _chroma_client = None
 _chroma_client_dir = None
 _embedding_model = None
+_embedding_model_target = None
 
 def get_chroma_client():
     global _chroma_client, _chroma_client_dir
@@ -40,11 +41,12 @@ def get_chroma_client():
     return _chroma_client if _chroma_client is not False else None
 
 def get_embedding_model(model_name: Optional[str] = None):
-    global _embedding_model
+    global _embedding_model, _embedding_model_target
     target = model_name or EMBEDDING_MODEL
     if os.environ.get("ESG_FAST_EMBEDDING") == "1":
         return None
-    if _embedding_model is None or getattr(_embedding_model, "_model_name", None) != target:
+    if _embedding_model is None or _embedding_model_target != target:
+        _embedding_model_target = target
         try:
             from sentence_transformers import SentenceTransformer
             old_hf_offline = os.environ.get("HF_HUB_OFFLINE")

@@ -17,7 +17,7 @@ from .database import get_db
 from .ledger import DomainError
 from .ledger_models import (
     ActivityRecord, AuditEvent, BaseYearPolicy, CalculationLine, CalculationRun, Equipment, Facility,
-    FacilityOwnership, LegalEntity, ReportingPeriod, ReportSnapshot, Scope3Record,
+    FacilityOwnership, LegalEntity, PeriodRestatementRequest, ReportingPeriod, ReportSnapshot, Scope3Record,
 )
 
 router = APIRouter(tags=["ESG Ledger"])
@@ -217,6 +217,13 @@ class LockIn(BaseModel):
 
 class RestateIn(BaseModel):
     reason: str = Field(..., min_length=1, max_length=2000)
+
+
+class RestatementRequestIn(BaseModel):
+    reason: str = Field(..., min_length=1, max_length=2000)
+    trigger_category: Literal[
+        "ERROR_CORRECTION", "STRUCTURAL_CHANGE", "METHODOLOGY_UPDATE", "AUDITOR_FINDING"
+    ] = "ERROR_CORRECTION"
 
 
 def out(row) -> dict:
@@ -512,6 +519,49 @@ def lock_period(period_id: str, body: LockIn, p: Principal = Depends(require("re
 def restate_period(period_id: str, body: RestateIn, p: Principal = Depends(require("read")),
                    db: Session = Depends(get_db)):
     return out(run(ledger.restate_period, db, p, period_id, body.reason))
+
+
+@router.post("/periods/{period_id}/restatement-requests", status_code=201)
+def create_restatement_request(period_id: str, body: RestatementRequestIn,
+                               p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+    return out(run(ledger.create_restatement_request, db, p, period_id, body.reason, body.trigger_category))
+
+
+@router.get("/periods/{period_id}/restatement-requests")
+def list_restatement_requests(period_id: str, limit: int = Limit, offset: int = Offset,
+                              p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+    return _list(
+        db,
+        PeriodRestatementRequest,
+        p,
+        limit,
+        offset,
+        PeriodRestatementRequest.period_id == period_id,
+        order=PeriodRestatementRequest.requested_at.desc(),
+    )
+
+
+@router.post("/restatement-requests/{request_id}/approve")
+def approve_restatement_request(request_id: str, body: ReviewIn = ReviewIn(),
+                                p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+    return out(run(ledger.review_restatement_request, db, p, request_id, True, body.comment))
+
+
+@router.post("/restatement-requests/{request_id}/reject")
+def reject_restatement_request(request_id: str, body: ReviewIn,
+                               p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+    return out(run(ledger.review_restatement_request, db, p, request_id, False, body.comment))
+
+
+@router.get("/periods/{period_id}/revisions/compare")
+def compare_period_revisions(
+    period_id: str,
+    from_revision: Optional[int] = Query(None, ge=1),
+    to_revision: Optional[int] = Query(None, ge=1),
+    p: Principal = Depends(require("read")),
+    db: Session = Depends(get_db),
+):
+    return run(ledger.compare_period_revisions, db, p, period_id, from_revision, to_revision)
 
 
 @router.get("/periods/{period_id}/snapshots")

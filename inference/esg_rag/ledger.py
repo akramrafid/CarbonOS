@@ -26,7 +26,7 @@ from .auth import Principal, canonicalize_email
 from .ledger_models import (
     ActivityRecord, AuditEvent, BaseYearPolicy, CalculationLine, CalculationRun, ContractualInstrument,
     EmissionFactor, Equipment, EquipmentEvent, Facility, FacilityOwnership, GasCertificate, Invitation, LegalEntity,
-    MetricObservation, ReportingPeriod, ReportSnapshot, Scope3Record, _now,
+    MetricObservation, PeriodRestatementRequest, RESTATEMENT_TRIGGERS, ReportingPeriod, ReportSnapshot, Scope3Record, _now,
 )
 from .models import ESGMembership, ESGOrganization, ESGDocument
 from .evidence import visible_document_filter
@@ -1322,6 +1322,12 @@ def lock_period(db, principal, period_id, run_id):
 
 
 def restate_period(db, principal, period_id, reason):
+    if os.getenv("ESG_STRICT_DUAL_RESTATEMENT", "").strip().lower() in ("true", "1", "yes"):
+        raise DomainError(
+            409,
+            "Single-actor restatement is disabled (ESG_STRICT_DUAL_RESTATEMENT=true). "
+            "Submit a dual-control restatement request for independent approval.",
+        )
     _need(principal, "admin")
     if not (reason or "").strip():
         raise DomainError(422, "A restatement needs a reason")
@@ -1337,6 +1343,247 @@ def restate_period(db, principal, period_id, reason):
     db.commit()
     db.refresh(period)
     return period
+
+
+def create_restatement_request(db, principal, period_id, reason: str, trigger_category: str = "ERROR_CORRECTION"):
+    """Open a dual-control restatement request for a LOCKED reporting period."""
+    if not (principal.can("admin") or principal.can("lock")):
+        raise DomainError(403, f"Role '{principal.role}' lacks 'admin' or 'lock' permission to request restatement")
+    clean_reason = (reason or "").strip()
+    if not clean_reason:
+        raise DomainError(422, "A restatement request needs a non-empty reason")
+    if trigger_category not in RESTATEMENT_TRIGGERS:
+        raise DomainError(422, f"trigger_category must be one of: {', '.join(RESTATEMENT_TRIGGERS)}")
+    period = _get(db, ReportingPeriod, principal, period_id)
+    if period.status != "LOCKED":
+        raise DomainError(409, "Only a LOCKED reporting period can be requested for restatement")
+    existing = db.query(PeriodRestatementRequest).filter(
+        PeriodRestatementRequest.organization_id == principal.organization_id,
+        PeriodRestatementRequest.period_id == period.id,
+        PeriodRestatementRequest.from_revision == period.revision,
+        PeriodRestatementRequest.status == "PENDING",
+    ).first()
+    if existing is not None:
+        raise DomainError(409, f"A pending restatement request ({existing.id}) already exists for revision {period.revision}")
+    snap = db.query(ReportSnapshot).filter(
+        ReportSnapshot.organization_id == principal.organization_id,
+        ReportSnapshot.period_id == period.id,
+        ReportSnapshot.revision == period.revision,
+    ).first()
+    req = PeriodRestatementRequest(
+        organization_id=principal.organization_id,
+        period_id=period.id,
+        from_revision=period.revision,
+        prior_snapshot_sha256=snap.content_sha256 if snap else None,
+        trigger_category=trigger_category,
+        reason=clean_reason,
+        status="PENDING",
+        requested_by=principal.sub,
+    )
+    db.add(req)
+    db.flush()
+    audit(db, principal, "period.restate_request", "period_restatement_request", req.id, {
+        "period_id": period.id,
+        "from_revision": period.revision,
+        "trigger_category": trigger_category,
+        "reason": clean_reason,
+        "prior_snapshot_sha256": req.prior_snapshot_sha256,
+    })
+    db.commit()
+    db.refresh(req)
+    return req
+
+
+def review_restatement_request(db, principal, request_id: str, approve: bool, comment: Optional[str] = None):
+    """Independently approve or reject a pending period restatement request."""
+    _need(principal, "review")
+    req = _get(db, PeriodRestatementRequest, principal, request_id)
+    _assert_independent_reviewer(db, principal, req.requested_by, noun="restatement request")
+    if req.status != "PENDING":
+        raise DomainError(409, f"Restatement request is already {req.status}")
+    clean_comment = (comment or "").strip() or None
+    if not approve:
+        if not clean_comment:
+            raise DomainError(422, "Rejecting a restatement request requires a review comment")
+        n = db.execute(
+            update(PeriodRestatementRequest)
+            .where(PeriodRestatementRequest.id == req.id, PeriodRestatementRequest.status == "PENDING")
+            .values(status="REJECTED", reviewed_by=principal.sub, reviewed_at=_now(), review_comment=clean_comment)
+        ).rowcount
+        if n != 1:
+            db.rollback()
+            raise DomainError(409, "Restatement request was already reviewed concurrently")
+        audit(db, principal, "period.restate_rejected", "period_restatement_request", req.id, {
+            "period_id": req.period_id,
+            "from_revision": req.from_revision,
+            "comment": clean_comment,
+        })
+        db.commit()
+        db.refresh(req)
+        return req
+
+    next_rev = req.from_revision + 1
+    p_updated = db.execute(
+        update(ReportingPeriod)
+        .where(
+            ReportingPeriod.id == req.period_id,
+            ReportingPeriod.organization_id == principal.organization_id,
+            ReportingPeriod.status == "LOCKED",
+            ReportingPeriod.revision == req.from_revision,
+        )
+        .values(status="OPEN", revision=next_rev)
+    ).rowcount
+    if p_updated != 1:
+        db.rollback()
+        raise DomainError(409, f"Period is no longer LOCKED at revision {req.from_revision}")
+
+    r_updated = db.execute(
+        update(PeriodRestatementRequest)
+        .where(PeriodRestatementRequest.id == req.id, PeriodRestatementRequest.status == "PENDING")
+        .values(
+            status="APPROVED",
+            to_revision=next_rev,
+            reviewed_by=principal.sub,
+            reviewed_at=_now(),
+            review_comment=clean_comment,
+        )
+    ).rowcount
+    if r_updated != 1:
+        db.rollback()
+        raise DomainError(409, "Restatement request was already reviewed concurrently")
+
+    audit(db, principal, "period.restate_approved", "reporting_period", req.period_id, {
+        "request_id": req.id,
+        "from_revision": req.from_revision,
+        "to_revision": next_rev,
+        "trigger_category": req.trigger_category,
+        "reason": req.reason,
+        "prior_snapshot_sha256": req.prior_snapshot_sha256,
+        "comment": clean_comment,
+    })
+    db.commit()
+    db.refresh(req)
+    return req
+
+
+def _metric_delta(old_val, new_val):
+    old_d = _dec(old_val)
+    new_d = _dec(new_val)
+    if old_d is None and new_d is None:
+        return {"from": None, "to": None, "delta": None, "delta_pct": None}
+    if old_d is None or new_d is None:
+        return {
+            "from": format(old_d, "f") if old_d is not None else None,
+            "to": format(new_d, "f") if new_d is not None else None,
+            "delta": None,
+            "delta_pct": None,
+        }
+    diff = (new_d - old_d).quantize(Decimal("0.001"), rounding=ROUND_HALF_UP)
+    pct = None
+    if old_d != 0:
+        pct = ((diff / old_d) * Decimal(100)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    return {
+        "from": format(old_d, "f"),
+        "to": format(new_d, "f"),
+        "delta": format(diff, "f"),
+        "delta_pct": format(pct, "f") if pct is not None else None,
+    }
+
+
+def compare_period_revisions(db, principal, period_id: str, from_revision: Optional[int] = None,
+                             to_revision: Optional[int] = None) -> dict:
+    """Compare two immutable locked ReportSnapshot revisions for a reporting period."""
+    _need(principal, "read")
+    period = _get(db, ReportingPeriod, principal, period_id)
+    snaps = db.query(ReportSnapshot).filter(
+        ReportSnapshot.organization_id == principal.organization_id,
+        ReportSnapshot.period_id == period.id,
+    ).order_by(ReportSnapshot.revision).all()
+    available = [s.revision for s in snaps]
+    if len(snaps) < 2:
+        return {
+            "period_id": period.id,
+            "period_name": period.name,
+            "comparable": False,
+            "available_revisions": available,
+            "message": "At least two locked snapshots are required to compare revisions.",
+        }
+
+    by_rev = {s.revision: s for s in snaps}
+    s_from = by_rev.get(from_revision) if from_revision is not None else snaps[-2]
+    s_to = by_rev.get(to_revision) if to_revision is not None else snaps[-1]
+    if s_from is None or s_to is None:
+        raise DomainError(404, f"Requested revision not found; available revisions: {available}")
+    if s_from.revision == s_to.revision:
+        raise DomainError(422, "Select two distinct snapshot revisions to compare")
+
+    c_from = json.loads(s_from.content)
+    c_to = json.loads(s_to.content)
+    t_from = c_from.get("totals_tco2e") or {}
+    t_to = c_to.get("totals_tco2e") or {}
+
+    def _s12(totals):
+        s1 = _dec(totals.get("scope1"))
+        s2 = _dec(totals.get("scope2_location_based"))
+        if s1 is None and s2 is None:
+            return None
+        return (s1 or Decimal(0)) + (s2 or Decimal(0))
+
+    e_from = (c_from.get("energy_consumption") or {}).get("total_mwh")
+    e_to = (c_to.get("energy_consumption") or {}).get("total_mwh")
+
+    lo, hi = sorted((s_from.revision, s_to.revision))
+    reqs = db.query(PeriodRestatementRequest).filter(
+        PeriodRestatementRequest.organization_id == principal.organization_id,
+        PeriodRestatementRequest.period_id == period.id,
+        PeriodRestatementRequest.from_revision >= lo,
+        PeriodRestatementRequest.from_revision < hi,
+    ).order_by(PeriodRestatementRequest.from_revision, PeriodRestatementRequest.requested_at).all()
+
+    return {
+        "period_id": period.id,
+        "period_name": period.name,
+        "comparable": True,
+        "available_revisions": available,
+        "from_snapshot": {
+            "id": s_from.id,
+            "revision": s_from.revision,
+            "content_sha256": s_from.content_sha256,
+            "prepared_by": s_from.prepared_by,
+            "approved_by": s_from.approved_by,
+            "created_at": s_from.created_at.isoformat() if s_from.created_at else None,
+        },
+        "to_snapshot": {
+            "id": s_to.id,
+            "revision": s_to.revision,
+            "content_sha256": s_to.content_sha256,
+            "prepared_by": s_to.prepared_by,
+            "approved_by": s_to.approved_by,
+            "created_at": s_to.created_at.isoformat() if s_to.created_at else None,
+        },
+        "deltas": {
+            "scope1_tco2e": _metric_delta(t_from.get("scope1"), t_to.get("scope1")),
+            "scope2_location_tco2e": _metric_delta(t_from.get("scope2_location_based"), t_to.get("scope2_location_based")),
+            "scope2_market_tco2e": _metric_delta(t_from.get("scope2_market_based"), t_to.get("scope2_market_based")),
+            "scope3_tco2e": _metric_delta(t_from.get("scope3"), t_to.get("scope3")),
+            "total_scope1_2_location_tco2e": _metric_delta(_s12(t_from), _s12(t_to)),
+            "energy_total_mwh": _metric_delta(e_from, e_to),
+        },
+        "restatement_trail": [
+            {
+                "id": r.id,
+                "from_revision": r.from_revision,
+                "to_revision": r.to_revision,
+                "trigger_category": r.trigger_category,
+                "reason": r.reason,
+                "status": r.status,
+                "requested_by": r.requested_by,
+                "reviewed_by": r.reviewed_by,
+                "review_comment": r.review_comment,
+            }
+            for r in reqs
+        ],
+    }
 
 
 def _t(kg):
@@ -1433,7 +1680,13 @@ def _report_content(db, principal, period, run):
         scope3_unc = None
         combined_unc = None
     is_demo = bool(org.is_demo)
-    disclaimers = [*DISCLAIMERS, DEMO_EXPORT_NOTICE] if is_demo else DISCLAIMERS
+    base_disclaimers = list(DISCLAIMERS)
+    if s3_rows:
+        base_disclaimers[1] = (
+            "Scope 3 emissions included in this report cover only the approved value-chain "
+            "categories listed in scope3_by_category."
+        )
+    disclaimers = [*base_disclaimers, DEMO_EXPORT_NOTICE] if is_demo else base_disclaimers
     report = {
         "schema": REPORT_SCHEMA,
         # [COMMENTED OUT FOR PERSONAL REFERENCE — added is_demo metadata for demo export labeling]

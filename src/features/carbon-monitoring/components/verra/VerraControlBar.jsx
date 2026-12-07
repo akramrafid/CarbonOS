@@ -9,7 +9,8 @@ export function VerraControlBar({
   analysisHistory = [],
   setSelectedJob,
   ledgerStatus,
-  triggerDossierDownload
+  triggerDossierDownload,
+  activeProfile
 }) {
   return (
     <div className={`border rounded-2xl p-5 md:p-6 transition-all ${isLight ? 'bg-white border-border-subtle shadow-xs' : 'bg-bg-elevated border-border-subtle'
@@ -19,11 +20,11 @@ export function VerraControlBar({
           <div className="flex flex-wrap items-center gap-2 mb-2">
             <span className={`text-[11px] font-mono font-bold uppercase px-2.5 py-0.5 rounded-full border ${isLight ? 'bg-accent-muted text-accent border-border-subtle' : 'bg-emerald/10 text-emerald border-emerald/25'
               }`}>
-              Verra VM0047 v1.0 & VM0048
+              {activeProfile?.methodologyCode || 'Verra VM0047 v1.0 & VM0048'}
             </span>
             <span className={`text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full border ${isLight ? 'bg-bg-canvas text-fg-secondary border-border-subtle' : 'bg-white/5 text-mist border-white/10'
               }`}>
-              VVB Audit Package
+              DRAFT — NOT VALIDATED
             </span>
             <span className={`text-[11px] font-mono px-2.5 py-0.5 rounded-full border flex items-center space-x-1.5 ${ledgerStatus.chain_valid
                 ? (isLight ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-emerald/10 text-emerald border-emerald/20')
@@ -79,7 +80,7 @@ export function VerraControlBar({
           className="flex items-center space-x-2 text-xs font-bold px-3.5 py-2"
         >
           <Download size={13} />
-          <span>Download VVB Dossier (PDF)</span>
+          <span>Download Draft VVB Dossier (PDF)</span>
         </Button>
 
         {/* Secondary: Markdown */}
