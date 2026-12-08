@@ -309,7 +309,7 @@ def run_async_analysis(job_id: str):
         except Exception as e_tier:
             print(f"[Tiering Warning] Failed to evaluate verification task: {e_tier}")
 
-        # Create system Alerts if forest health is poor (NDVI < 0.35) and area is significant
+        # Create system Alerts only from verifiable measurements (never random/probabilistic triggers)
         if sat_result["average_ndvi"] < 0.40 and forest_area_ha > 5.0:
             alert = CarbonAlert(
                 organization_id=job.organization_id,
@@ -321,15 +321,18 @@ def run_async_analysis(job_id: str):
                 suggested_action="Deploy drone inspections or local forestry patrol immediately."
             )
             db.add(alert)
-        elif random_trigger_fire_alert(coords):
+        elif evaluate_fire_risk_signal(
+            thermal_anomaly_kelvin=sat_result.get("thermal_anomaly_kelvin"),
+            firms_hotspot_count=int(sat_result.get("firms_hotspot_count") or 0),
+        ):
             alert = CarbonAlert(
                 organization_id=job.organization_id,
                 alert_type="fire_risk",
                 severity="warning",
                 location_lat=coords[0][0],
                 location_lng=coords[0][1],
-                message="High canopy dryness and elevated thermal readings suggest fire risk in this forest block.",
-                suggested_action="Alert local fire suppression units; monitor weather patterns."
+                message="Thermal anomaly / active fire hotspot signal detected from verified satellite input.",
+                suggested_action="Alert local fire suppression units and confirm against field patrol."
             )
             db.add(alert)
 
@@ -352,11 +355,24 @@ def run_async_analysis(job_id: str):
     finally:
         db.close()
 
-def random_trigger_fire_alert(coords):
-    # Generates alerts probabilistically to showcase alert list functionality
-    import random
-    random.seed(int(coords[0][0] * 1000))
-    return random.random() < 0.20
+
+def evaluate_fire_risk_signal(
+    *,
+    thermal_anomaly_kelvin: Optional[float] = None,
+    firms_hotspot_count: int = 0,
+) -> bool:
+    """Deterministic fire-risk check requiring verifiable thermal or NASA FIRMS hotspot input.
+
+    Never fabricates probabilistic alerts when thermal observations are absent.
+    """
+    if firms_hotspot_count and int(firms_hotspot_count) > 0:
+        return True
+    if thermal_anomaly_kelvin is not None:
+        try:
+            return float(thermal_anomaly_kelvin) >= 315.0
+        except (TypeError, ValueError):
+            return False
+    return False
 
 # Endpoints
 

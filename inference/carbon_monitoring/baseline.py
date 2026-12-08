@@ -611,6 +611,26 @@ def run_dynamic_baseline_assessment(
         "synthetic_baseline_carbon_tc_ha": full_synthetic
     }
 
+    baseline_data_origin = donors_data.get("baseline_data_origin", "simulated_donor_trajectories")
+    is_real_eo_baseline = baseline_data_origin == "real_eo_donor_trajectories"
+    vvb_baseline_eligible = bool(donors_data.get("vvb_baseline_eligible", False)) and is_real_eo_baseline
+
+    from esg_rag.provenance import build_provenance
+    now_iso = datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z")
+    provenance = build_provenance(
+        origin="modeled" if is_real_eo_baseline else "synthetic",
+        verification="draft_unverified" if is_real_eo_baseline else "not_verifiable",
+        connectivity="connected" if is_real_eo_baseline else "unconfigured",
+        observed_at=now_iso if is_real_eo_baseline else None,
+        source_system="carbonos-dynamic-baseline",
+        methodology="Abadie Synthetic Control (Verra VM0047 experimental prototype)",
+    )
+    disclaimer = (
+        "Draft EO-derived baseline estimate — requires independent VVB review."
+        if is_real_eo_baseline
+        else "EXPERIMENTAL SYNTHETIC BASELINE — simulated donor trajectories (NOT assurance-grade or VVB-eligible)."
+    )
+
     return {
         "job_id": job_id,
         "baseline_method": "synthetic_control_abadie",
@@ -637,6 +657,8 @@ def run_dynamic_baseline_assessment(
         "donor_plots_geojson": donor_geo,
         "placebo_test": placebo_test,
         "covariate_balance_smd": donors_data.get("covariate_balance_smd"),
-        "baseline_data_origin": donors_data.get("baseline_data_origin", "simulated_donor_trajectories"),
-        "vvb_baseline_eligible": bool(donors_data.get("vvb_baseline_eligible", False)),
+        "baseline_data_origin": baseline_data_origin,
+        "vvb_baseline_eligible": vvb_baseline_eligible,
+        "provenance": provenance,
+        "experimental_disclaimer": disclaimer,
     }
