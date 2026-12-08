@@ -29,7 +29,7 @@ export function Badge({
     danger:
       'bg-red-500/10 text-red-600 border border-red-500/20 dark:bg-red-950/30 dark:text-red-400 dark:border-red-800/40',
     info:
-      'bg-blue-500/10 text-blue-600 border border-blue-500/20 dark:bg-blue-950/30 dark:text-blue-400 dark:border-blue-800/40'
+      'bg-blue-500/10 text-blue-700 border border-blue-500/20 dark:bg-blue-950/30 dark:text-blue-300 dark:border-blue-800/40'
   }[variant] || '';
 
   const dotColor = {

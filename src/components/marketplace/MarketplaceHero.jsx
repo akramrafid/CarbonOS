@@ -60,11 +60,13 @@ export function MarketplaceHero({ isLight = false }) {
               className="rounded-2xl border overflow-hidden transition-all bg-bg-surface border-border-strong"
             >
               <div
-                className="px-4 py-2 border-b flex items-center space-x-6 overflow-x-auto text-[11px] font-mono no-scrollbar bg-bg-elevated/60 border-border-subtle"
+                tabIndex={0}
+                role="region"
+                aria-label="Demo reference price ticker (sample data only)"
+                className="px-4 py-2 border-b flex items-center space-x-6 overflow-x-auto text-[11px] font-mono no-scrollbar bg-bg-elevated/60 border-border-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                   <span className="font-bold text-accent shrink-0 flex items-center space-x-1.5">
-                    <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
-                    <span>LIVE SPOT TICKER:</span>
+                    <span>DEMO REFERENCE TICKER:</span>
                   </span>
                   <div className="flex items-center space-x-6 shrink-0">
                     <span className="text-fg-secondary">BD-SOLAR (demo): <strong className="text-fg-primary">৳1,450/t</strong> <span className="text-accent font-bold">▲+2.4%</span></span>

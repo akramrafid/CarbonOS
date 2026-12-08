@@ -197,12 +197,13 @@ const Navbar = () => {
 
               {/* Language Toggle */}
               <button
+                type="button"
                 onClick={toggleLanguage}
-                aria-label={`Current language is ${i18n.language === 'en' ? 'English' : 'Bengali'}. Click to switch language`}
+                title={`Current language is ${i18n.language === 'en' ? 'English' : 'Bengali'}. Click to switch language`}
                 className="ghost-btn font-sans font-bold text-xs px-1.5 sm:px-2.5 py-1.5 min-h-[44px] min-w-[44px] rounded-lg flex items-center justify-center space-x-1 sm:space-x-2 focus-visible:ring-2 focus-visible:ring-accent/60 focus:outline-none cursor-pointer"
               >
                 <span className={i18n.language === 'en' ? 'text-fg-primary font-bold' : 'text-fg-muted'}>EN</span>
-                <span className="text-border-subtle">|</span>
+                <span aria-hidden="true" className="text-border-subtle">|</span>
                 <span className={i18n.language === 'bn' ? 'text-fg-primary font-bold' : 'text-fg-muted'}>বাংলা</span>
               </button>
 

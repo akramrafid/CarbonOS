@@ -182,7 +182,7 @@ export const DashboardSidebar = memo(function DashboardSidebar({
                             <span
                               data-badge="live"
                               className={`relative z-10 ml-auto text-[10px] font-mono px-1.5 py-0.5 rounded font-semibold ${isItemActive
-                                ? 'bg-fg-inverse/20 text-fg-inverse border border-fg-inverse/30'
+                                ? 'bg-bg-canvas text-fg-primary border border-border-subtle'
                                 : 'bg-accent/15 text-accent'
                                 }`}
                             >
@@ -216,8 +216,8 @@ export const DashboardSidebar = memo(function DashboardSidebar({
       {!collapsed ? (
         <div className="p-3 border-t border-border-subtle text-xs text-fg-secondary flex items-center justify-between shrink-0">
           <div className="flex flex-col">
-            <span className="font-mono text-[10px] text-fg-muted">Protocol Node</span>
-            <span className="font-mono text-[11px] font-medium text-emerald-500">Mainnet v2.4</span>
+            <span className="font-mono text-[10px] text-fg-muted">Workspace Mode</span>
+            <span className="font-mono text-[11px] font-medium text-accent">CarbonOS Preview</span>
           </div>
           <Link
             href="/"

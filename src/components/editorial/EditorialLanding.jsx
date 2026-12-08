@@ -840,11 +840,16 @@ export function EditorialLanding() {
       <main id="main-content">
         {/* 2. Hero with Background Landscape Image + Zero-Line Canvas + 4 Auto-Playing Concept Titles + Right Pipeline Board */}
         <section id="hero" className="ed-hero">
-          {/* Restored Hero Background Landscape Photography + Theme-Adaptive Contrast Scrim */}
-          <div
-            className="ed-hero-bg-photo"
-            style={{ backgroundImage: 'url("/hero_landscape.png")' }}
+          {/* Optimized Hero Background Landscape Photography (WebP + high fetch priority for LCP) */}
+          <img
+            src="/hero_landscape.webp"
+            alt=""
             aria-hidden="true"
+            width={1024}
+            height={1024}
+            fetchPriority="high"
+            decoding="async"
+            className="ed-hero-bg-photo w-full h-full object-cover"
           />
           <div className="ed-hero-bg-scrim" aria-hidden="true" />
 
@@ -857,7 +862,7 @@ export function EditorialLanding() {
                 <span className="ed-mono ed-accent-text">
                   {activeHeroSlide.kicker}
                 </span>
-                <span className="ed-mono ed-muted-text">97% DIRECT PAYOUT</span>
+                <span className="ed-mono ed-muted-text">DUAL-CONTROL LEDGER · PROTOTYPE</span>
               </div>
 
               <h1 key={activeHeroSlide.id} className="ed-hero-title">
@@ -1240,10 +1245,15 @@ export function EditorialLanding() {
 
         {/* 11. Contact (Footer Background Image + Mailto Link + Auto-Carousel Facts + Centered CARBONZERO Wordmark) */}
         <section id="contact" className="ed-contact">
-          <div
-            className="ed-contact-bg-photo"
-            style={{ backgroundImage: 'url("/footer_landscape.png")' }}
+          <img
+            src="/footer_landscape.webp"
+            alt=""
             aria-hidden="true"
+            width={1024}
+            height={1024}
+            loading="lazy"
+            decoding="async"
+            className="ed-contact-bg-photo w-full h-full object-cover"
           />
           <div className="ed-contact-bg-scrim" aria-hidden="true" />
 

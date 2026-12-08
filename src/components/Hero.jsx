@@ -114,10 +114,16 @@ const Hero = () => {
       className="relative min-h-[100dvh] w-full flex items-center justify-center overflow-hidden bg-bg-canvas"
     >
       {/* Background Photography with Modern Composite Layering */}
-      <div
-        className="hero-bg absolute inset-0 z-0 bg-cover bg-center"
-        style={{ backgroundImage: 'url("/hero_landscape.png")' }}
-      ></div>
+      <img
+        src="/hero_landscape.webp"
+        alt=""
+        aria-hidden="true"
+        width={1024}
+        height={1024}
+        fetchPriority="high"
+        decoding="async"
+        className="hero-bg absolute inset-0 z-0 w-full h-full object-cover"
+      />
 
       {/* High-End Dark Gradient & Contrast Overlays */}
       <div className="absolute inset-0 z-0 bg-gradient-to-t from-bg-canvas via-bg-canvas/75 to-bg-canvas/60"></div>

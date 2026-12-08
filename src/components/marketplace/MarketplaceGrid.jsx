@@ -112,23 +112,23 @@ export function MarketplaceGrid({
                       >
                         <div className="grid grid-cols-2 gap-3 mb-2.5">
                           <div>
-                            <span className="font-mono text-[10px] text-slate-400 block mb-0.5">VOLUME</span>
+                            <span className="font-mono text-[10px] text-fg-secondary block mb-0.5">VOLUME</span>
                             <span className={`font-mono text-xl font-bold ${isLight ? 'text-fg-primary' : 'text-white'}`}>
-                              {credit.tonnage} <span className="text-xs font-sans text-slate-400">tCO₂e</span>
+                              {credit.tonnage} <span className="text-xs font-sans text-fg-secondary">tCO₂e</span>
                             </span>
                           </div>
                           <div className="text-right">
-                            <span className="font-mono text-[10px] text-slate-400 block mb-0.5">TOTAL SETTLEMENT</span>
-                            <span className="font-mono text-xl font-bold text-emerald">
+                            <span className="font-mono text-[10px] text-fg-secondary block mb-0.5">SAMPLE VALUE</span>
+                            <span className="font-mono text-xl font-bold text-accent">
                               ৳{credit.price.toLocaleString()}
                             </span>
                           </div>
                         </div>
 
-                        {/* 97% Farmer Remittance Callout */}
-                        <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[10px] font-mono">
-                          <span className="text-slate-400">97% Mobile Payout:</span>
-                          <span className="font-bold text-emerald">৳{farmerRemittance.toLocaleString()} direct to wallet</span>
+                        {/* Illustrative Grower Share Callout */}
+                        <div className="pt-2 border-t border-border-subtle flex items-center justify-between text-[10px] font-mono">
+                          <span className="text-fg-secondary">Illustrative Grower Share:</span>
+                          <span className="font-bold text-accent">৳{farmerRemittance.toLocaleString()} (sample)</span>
                         </div>
                       </div>
 

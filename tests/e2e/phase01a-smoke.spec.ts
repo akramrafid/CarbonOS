@@ -4,8 +4,9 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 const BASE_URL = process.env.QA_BASE_URL || 'http://127.0.0.1:3105';
-const OUT_SHOTS = path.resolve('docs/carbonos-v3/phase-01a/screenshots');
-const OUT_LOGS = path.resolve('docs/carbonos-v3/phase-01a/logs');
+const OUT_BASE = process.env.QA_OUT_DIR || 'docs/carbonos-v3/phase-01a';
+const OUT_SHOTS = path.resolve(OUT_BASE, 'screenshots');
+const OUT_LOGS = path.resolve(OUT_BASE, 'logs');
 
 fs.mkdirSync(OUT_SHOTS, { recursive: true });
 fs.mkdirSync(OUT_LOGS, { recursive: true });

@@ -170,7 +170,7 @@ export function EditorialPortfolioSlider() {
           <div className="ed-portfolio-visual">
             <div
               className="ed-portfolio-photo"
-              style={{ backgroundImage: 'url("/farmers_hero_banner.png")' }}
+              style={{ backgroundImage: 'url("/farmers_hero_banner.webp")' }}
               aria-hidden="true"
             />
             <div className="ed-portfolio-scrim" aria-hidden="true" />

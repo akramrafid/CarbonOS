@@ -89,7 +89,7 @@ export const Footer = ({ variant = 'full' }) => {
   return (
     <section
       className="relative w-full flex flex-col justify-end bg-cover bg-center overflow-hidden"
-      style={{ backgroundImage: 'url("/footer_landscape.png")' }}
+      style={{ backgroundImage: 'url("/footer_landscape.webp")' }}
     >
       {/* Top Gradient Hairline */}
       <div
@@ -177,10 +177,10 @@ export const Footer = ({ variant = 'full' }) => {
                 <button
                   type="button"
                   onClick={handleLanguageSwitch}
-                  aria-label={t('footer.switchLanguage', 'Switch language')}
+                  title={t('footer.switchLanguage', 'Switch language')}
                   className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-full bg-bg-elevated border border-border-subtle text-fg-secondary hover:text-fg-primary hover:border-border-strong transition-colors cursor-pointer min-h-[44px] min-w-[44px] focus-ring-standard"
                 >
-                  <Globe size={14} className="text-accent" />
+                  <Globe size={14} className="text-accent" aria-hidden="true" />
                   <span>{i18n.language === 'en' ? 'বাংলা' : 'EN'}</span>
                 </button>
 

@@ -1,4 +1,5 @@
 import React from 'react';
+import Script from 'next/script';
 import Providers from '../components/Providers';
 import '../styles/tokens.css';
 import '../index.css';
@@ -39,7 +40,8 @@ export default function RootLayout({ children }) {
     <html lang="en" suppressHydrationWarning>
       <head>
         <meta name="referrer" content="strict-origin-when-cross-origin" />
-        <script src="/theme-init.js" />
+        <link rel="preload" as="image" href="/hero_landscape.webp" type="image/webp" fetchPriority="high" />
+        <Script src="/theme-init.js" strategy="beforeInteractive" />
         <link rel="preconnect" href="https://fonts.googleapis.com" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://fonts.googleapis.com" />

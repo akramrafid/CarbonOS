@@ -10,7 +10,8 @@ import { chromium } from '@playwright/test';
 import lighthouse from 'lighthouse';
 
 const BASE_URL = process.env.QA_BASE_URL || 'http://127.0.0.1:3105';
-const OUT_FILE = path.resolve('docs/carbonos-v3/phase-01a/logs/lighthouse-baseline.json');
+const OUT_BASE = process.env.QA_OUT_DIR || 'docs/carbonos-v3/phase-01a';
+const OUT_FILE = path.resolve(OUT_BASE, 'logs/lighthouse-baseline.json');
 fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true });
 
 const ROUTES = ['/', '/platform/esg', '/carbon-monitoring', '/platform/marketplace'];

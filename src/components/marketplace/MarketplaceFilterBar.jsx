@@ -50,6 +50,7 @@ export function MarketplaceFilterBar({
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-fg-muted" size={16} />
           <input
             type="text"
+            aria-label="Search credit listings by project title, farmer, region, or serial ID"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by project title, farmer name, region, or serial ID (e.g. BD-2026-CR-000142)..."
@@ -71,6 +72,7 @@ export function MarketplaceFilterBar({
         <div className="flex flex-wrap items-center gap-2">
           {/* Standard Dropdown */}
           <select
+            aria-label="Filter by carbon standard"
             value={selectedStandard}
             onChange={(e) => setSelectedStandard(e.target.value)}
             className="text-xs px-3 py-2.5 rounded-xl border focus:outline-none focus:border-accent cursor-pointer bg-bg-canvas border-border-subtle text-fg-primary"
@@ -82,6 +84,7 @@ export function MarketplaceFilterBar({
 
           {/* Division Dropdown */}
           <select
+            aria-label="Filter by Bangladesh division"
             value={selectedRegion}
             onChange={(e) => setSelectedRegion(e.target.value)}
             className="text-xs px-3 py-2.5 rounded-xl border focus:outline-none focus:border-accent cursor-pointer bg-bg-canvas border-border-subtle text-fg-primary"
@@ -99,6 +102,7 @@ export function MarketplaceFilterBar({
 
           {/* Sort Dropdown */}
           <select
+            aria-label="Sort credit listings"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
             className={`text-xs px-3 py-2.5 rounded-xl border focus:outline-none focus:border-emerald cursor-pointer ${isLight ? 'bg-bg-canvas border-slate-200 text-fg-primary' : 'bg-bg-canvas border-white/10 text-slate-200'
@@ -119,20 +123,24 @@ export function MarketplaceFilterBar({
             <button
               type="button"
               onClick={() => setViewMode('grid')}
+              aria-label="Grid cards view"
+              aria-pressed={viewMode === 'grid'}
               className={`p-1.5 rounded-lg transition-colors cursor-pointer ${viewMode === 'grid' ? 'bg-emerald text-carbon shadow-sm' : 'text-slate-400 hover:text-white'
                 }`}
               title="Grid Cards View"
             >
-              <Grid size={15} />
+              <Grid size={15} aria-hidden="true" />
             </button>
             <button
               type="button"
               onClick={() => setViewMode('table')}
+              aria-label="Order book table view"
+              aria-pressed={viewMode === 'table'}
               className={`p-1.5 rounded-lg transition-colors cursor-pointer ${viewMode === 'table' ? 'bg-emerald text-carbon shadow-sm' : 'text-slate-400 hover:text-white'
                 }`}
               title="Order Book Table View"
             >
-              <List size={15} />
+              <List size={15} aria-hidden="true" />
             </button>
           </div>
         </div>
