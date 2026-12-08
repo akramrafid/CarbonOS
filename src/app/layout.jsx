@@ -7,7 +7,6 @@ import '../index.css';
 
 const inter = Inter({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
   variable: '--font-inter',
   display: 'swap',
 });
@@ -17,6 +16,7 @@ const plusJakarta = Plus_Jakarta_Sans({
   weight: ['600', '700', '800'],
   variable: '--font-display-face',
   display: 'swap',
+  preload: false,
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -24,6 +24,7 @@ const jetbrainsMono = JetBrains_Mono({
   weight: ['400', '500', '600', '700'],
   variable: '--font-mono-face',
   display: 'swap',
+  preload: false,
 });
 
 const notoBengali = Noto_Sans_Bengali({
@@ -75,7 +76,6 @@ export default function RootLayout({ children }) {
     <html lang="en" className={fontVars} suppressHydrationWarning>
       <head>
         <meta name="referrer" content="strict-origin-when-cross-origin" />
-        <link rel="preload" as="image" href="/hero_landscape.webp" type="image/webp" fetchPriority="high" />
         <Script src="/theme-init.js" strategy="beforeInteractive" />
       </head>
       <body>

@@ -229,7 +229,7 @@ const Navbar = () => {
               onClick={() => setIsDemoModalOpen(true)}
               className="hidden xl:inline-flex items-center gap-1.5 font-sans text-[13px] font-semibold text-fg-inverse bg-accent hover:bg-accent-hover px-4 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer min-h-[40px] focus-ring-standard"
             >
-              <span>{t('nav.requestDemo', 'Request Pilot')}</span>
+              <span>{i18n.language === 'bn' ? t('nav.requestDemo', 'পাইলট অনুরোধ') : 'Request Pilot'}</span>
               <ArrowUpRight size={14} aria-hidden="true" />
             </button>
 
@@ -349,7 +349,7 @@ const Navbar = () => {
                 }}
                 className="w-full bg-accent hover:bg-accent-hover text-fg-inverse font-sans font-semibold text-sm px-5 py-3 rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer min-h-[48px] focus-ring-standard"
               >
-                <span>{t('nav.requestDemo', 'Request Pilot')}</span>
+                <span>{i18n.language === 'bn' ? t('nav.requestDemo', 'পাইলট অনুরোধ') : 'Request Pilot'}</span>
                 <ArrowUpRight size={16} aria-hidden="true" />
               </button>
 

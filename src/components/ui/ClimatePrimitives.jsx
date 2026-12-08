@@ -133,13 +133,16 @@ const CONNECTIVITY_MAP = {
   DEMO_ISOLATED: { icon: CheckCircle2, label: 'Isolated Demo Session', cls: 'border-amber-600/40 dark:border-amber-400/40 bg-amber-500/10 text-fg-primary' },
 };
 
-export function ConnectivityStatus({ status = 'OFFLINE' }) {
-  const cfg = CONNECTIVITY_MAP[status] || CONNECTIVITY_MAP.OFFLINE;
+export function ConnectivityStatus({ status, state, label }) {
+  const raw = String(status || state || 'OFFLINE').toUpperCase();
+  const normalized =
+    raw === 'DEMO' || raw === 'SANDBOX' || raw === 'PREVIEW' ? 'DEMO_ISOLATED' : raw;
+  const cfg = CONNECTIVITY_MAP[normalized] || CONNECTIVITY_MAP.OFFLINE;
   const Icon = cfg.icon;
   return (
     <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold ${cfg.cls}`}>
       <Icon className="w-3 h-3 shrink-0" aria-hidden="true" />
-      <span>{cfg.label}</span>
+      <span>{label || cfg.label}</span>
     </span>
   );
 }

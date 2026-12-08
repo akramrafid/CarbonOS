@@ -135,7 +135,7 @@ function RouteMountEffect({
       }
 
       if (typeof document !== 'undefined') {
-        document.title = `${pageTitle} | CarbonZero`;
+        document.title = `${pageTitle} | CarbonOS`;
       }
       onAnnounce(`Navigated to ${pageTitle}`);
     };

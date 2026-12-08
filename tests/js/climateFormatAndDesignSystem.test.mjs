@@ -151,7 +151,7 @@ test('Public Navbar is a sticky top header without floating bottom bar', () => {
 
 test('Dev-only Design System Showcase is strictly gated out of production', () => {
   const pageSrc = fs.readFileSync(
-    path.join(ROOT, 'src/app/(dashboard)/dev/design-system/page.jsx'),
+    path.join(ROOT, 'src/app/dev/design-system/page.jsx'),
     'utf8'
   );
   assert.ok(
