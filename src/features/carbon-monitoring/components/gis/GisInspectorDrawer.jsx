@@ -1,5 +1,5 @@
 import React from 'react';
-import { Eye, MapPin, Database } from 'lucide-react';
+import { Eye, MapPin, Database, Satellite } from 'lucide-react';
 import { Button } from '../../../../components/ui/Button';
 
 export function GisInspectorDrawer(props) {
@@ -23,14 +23,36 @@ export function GisInspectorDrawer(props) {
           isLight ? 'bg-white border-border-subtle shadow-xs' : 'bg-bg-elevated border-border-subtle'
         }`}
       >
-        <h3
-          className={`font-bold text-sm mb-4 uppercase tracking-wider flex items-center space-x-2 ${
-            isLight ? 'text-fg-primary' : 'text-mist'
-          }`}
-        >
-          <Eye size={18} className="text-emerald" />
-          <span>Pixel Level Inspector & Location Resolver</span>
-        </h3>
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h3
+            className={`font-bold text-sm uppercase tracking-wider flex items-center space-x-2 ${
+              isLight ? 'text-fg-primary' : 'text-mist'
+            }`}
+          >
+            <Eye size={18} className="text-emerald" />
+            <span>Pixel Level Inspector & Location Resolver</span>
+          </h3>
+          {inspectedPixel?.dataSource === 'copernicus_cdse_live' && inspectedPixel?.eoPixelVerified ? (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald/15 text-emerald border border-emerald/30">
+              <Satellite size={12} />
+              <span>LIVE · COPERNICUS CDSE</span>
+            </span>
+          ) : inspectedPixel?.dataSource === 'loading' ? (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-bg-surface text-fg-secondary border border-border-subtle animate-pulse">
+              <Satellite size={12} />
+              <span>QUERYING COPERNICUS...</span>
+            </span>
+          ) : inspectedPixel?.eoPixelVerified ? (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald/15 text-emerald border border-emerald/30">
+              <Satellite size={12} />
+              <span>LIVE EO · {inspectedPixel.dataSource}</span>
+            </span>
+          ) : inspectedPixel ? (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-amber/15 text-amber border border-amber/30">
+              <span>OFFLINE FALLBACK · NOT COPERNICUS</span>
+            </span>
+          ) : null}
+        </div>
 
         {inspectedPixel ? (
           <div className="space-y-4">
@@ -49,6 +71,31 @@ export function GisInspectorDrawer(props) {
               <p className={`text-[11px] mt-1 font-mono ${isLight ? 'text-fg-secondary' : 'text-mist'}`}>
                 {inspectedPixel.region} • <span className="text-emerald font-bold">{inspectedPixel.forestType}</span>
               </p>
+              {inspectedPixel.satelliteSources && (
+                <div className={`mt-2 pt-2 border-t text-[10px] font-mono flex flex-wrap items-center gap-x-3 gap-y-1 ${isLight ? 'border-border-subtle text-fg-secondary' : 'border-emerald/15 text-mist'}`}>
+                  <span className="font-semibold text-emerald">{inspectedPixel.satelliteSources}</span>
+                  {inspectedPixel.s2SceneIds?.[0] && (
+                    <span className="truncate max-w-full" title={inspectedPixel.s2SceneIds[0]}>
+                      Scene: {inspectedPixel.s2SceneIds[0].replace(/\.SAFE$/, '')}
+                    </span>
+                  )}
+                  {inspectedPixel.acquisitionDate && (
+                    <span>Acquired: {String(inspectedPixel.acquisitionDate).slice(0, 10)}</span>
+                  )}
+                  {inspectedPixel.evi !== null && inspectedPixel.evi !== undefined && (
+                    <span>EVI: {inspectedPixel.evi}</span>
+                  )}
+                  {inspectedPixel.ndwi !== null && inspectedPixel.ndwi !== undefined && (
+                    <span>NDWI: {inspectedPixel.ndwi}</span>
+                  )}
+                  {inspectedPixel.vvDb !== null && inspectedPixel.vhDb !== null && (
+                    <span>S1 SAR: VV {inspectedPixel.vvDb} / VH {inspectedPixel.vhDb} dB</span>
+                  )}
+                  {inspectedPixel.validPixelCount != null && (
+                    <span>10m Samples: {inspectedPixel.validPixelCount} px</span>
+                  )}
+                </div>
+              )}
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-5 gap-4">

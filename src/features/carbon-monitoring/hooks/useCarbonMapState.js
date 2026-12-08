@@ -1,12 +1,36 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import {
   FASTAPI_API_URL,
   SUNDARBANS_RESERVE,
   authFetch,
-  calculateGeodesicMetrics,
+  getAuthHeaders,
   getBangladeshEcoZone
 } from '../constants';
+import { resolveFastApiBaseUrl } from '../../../lib/apiClient';
 import { safeGetItem, safeSetItem } from '../../../lib/safeStorage';
+
+const DEMO_SESSION_KEY = 'carbonos.esg.demo_session';
+
+async function ensureCarbonReadHeaders(apiBase) {
+  const existing = getAuthHeaders();
+  if (existing.Authorization) return existing;
+  try {
+    const res = await fetch(`${apiBase}/api/esg/demo/session`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data?.access_token) {
+        safeSetItem(DEMO_SESSION_KEY, JSON.stringify(data), 'session');
+        return { Authorization: `Bearer ${data.access_token}` };
+      }
+    }
+  } catch {
+    // Backend unavailable; caller handles fallback transparently
+  }
+  return {};
+}
 
 export const useCarbonMapState = ({ selectedJob, showToast }) => {
   const [mapCenter, setMapCenter] = useState([22.15, 89.50]);
@@ -42,15 +66,26 @@ export const useCarbonMapState = ({ selectedJob, showToast }) => {
   const [inspectedPixel, setInspectedPixel] = useState({
     lat: "22.25000",
     lng: "89.50000",
-    name: "Sundarbans Mangrove Reserve (Block B)",
-    region: "Khulna Division, Bangladesh",
-    ndvi: "0.762",
-    biomass: "248.50",
-    carbon: "118.04",
-    confidence: "94% (model estimate, unverified)",
-    timestamp: "10:30:00 AM",
-    forestType: "Dense Coastal Mangrove"
+    name: "Querying Copernicus CDSE (Sentinel-2 L2A & Sentinel-1 GRD)...",
+    region: "Sundarbans Mangrove Reserve, Khulna Division",
+    ndvi: "...",
+    evi: null,
+    ndwi: null,
+    biomass: "...",
+    carbon: "...",
+    confidence: "Fetching live Copernicus EO...",
+    timestamp: "",
+    forestType: "Resolving stratum...",
+    dataSource: "loading",
+    eoPixelVerified: false,
+    satelliteSources: "Copernicus Data Space Ecosystem (CDSE)",
+    s2SceneIds: [],
+    acquisitionDate: null,
+    validPixelCount: null,
+    vvDb: null,
+    vhDb: null,
   });
+  const pixelReqSeqRef = useRef(0);
 
   const getJobBounds = (job) => {
     if (!job) return null;
@@ -134,106 +169,182 @@ export const useCarbonMapState = ({ selectedJob, showToast }) => {
     }
   };
 
-  const handlePixelClick = async (lat, lng) => {
+  const handlePixelClick = useCallback(async (lat, lng, options = {}) => {
+    const { storeInRegistry = true } = options;
     const parsedLat = typeof lat === 'number' ? lat : parseFloat(lat);
     const parsedLng = typeof lng === 'number' ? lng : parseFloat(lng);
     if (isNaN(parsedLat) || isNaN(parsedLng)) return;
 
+    const reqSeq = ++pixelReqSeqRef.current;
     const latStr = parsedLat.toFixed(5);
     const lngStr = parsedLng.toFixed(5);
 
     setInspectedPixel({
       lat: latStr,
       lng: lngStr,
-      name: "Resolving location details...",
-      region: "Contacting geocoder...",
-      ndvi: "Calculating...",
-      biomass: "Calculating...",
-      carbon: "Calculating...",
-      confidence: "...",
-      forestType: "Classifying..."
+      name: "Querying Copernicus CDSE & geocoding...",
+      region: "Contacting Copernicus Sentinel-2/1...",
+      ndvi: "...",
+      evi: null,
+      ndwi: null,
+      biomass: "...",
+      carbon: "...",
+      confidence: "Fetching live Copernicus EO...",
+      forestType: "Classifying...",
+      dataSource: "loading",
+      eoPixelVerified: false,
+      satelliteSources: "Copernicus Data Space Ecosystem (CDSE)",
+      s2SceneIds: [],
+      acquisitionDate: null,
+      validPixelCount: null,
+      vvDb: null,
+      vhDb: null,
     });
 
     const ecoZone = getBangladeshEcoZone(parsedLat, parsedLng);
-    let forestType = ecoZone.forestType;
-    let estimatedBiomass = (ecoZone.biomassMin + ecoZone.biomassMax) / 2;
-    let estimatedCarbon = estimatedBiomass * 0.475;
-    let ndvi = ecoZone.baseNdvi;
-
-    let usedJobData = false;
     const activeJob = selectedJob && 'current' in selectedJob ? selectedJob.current : selectedJob;
-    if (activeJob && activeJob.result) {
-      const bounds = getJobBounds(activeJob);
-      const minLat = bounds[0][0];
-      const maxLat = bounds[1][0];
-      const minLng = bounds[0][1];
-      const maxLng = bounds[1][1];
+    const apiBase = resolveFastApiBaseUrl() || '';
 
-      if (parsedLat >= minLat && parsedLat <= maxLat && parsedLng >= minLng && parsedLng <= maxLng) {
-        usedJobData = true;
-        const latFraction = (parsedLat - minLat) / (maxLat - minLat || 1);
-        const lngFraction = (parsedLng - minLng) / (maxLng - minLng || 1);
-        const distSeed = Math.sin(latFraction * Math.PI) * Math.cos(lngFraction * Math.PI);
-        const ndviDeviation = distSeed * 0.18;
-        const avgNdvi = activeJob.result.avg_ndvi || ecoZone.baseNdvi;
-        ndvi = Math.min(0.92, Math.max(0.08, avgNdvi + ndviDeviation));
-        estimatedBiomass = (activeJob.result.estimated_biomass || estimatedBiomass) * (ndvi / (avgNdvi || 1));
-        estimatedCarbon = estimatedBiomass * 0.475;
-        forestType = ndvi > 0.6 ? `${ecoZone.forestType} Canopy` : "Secondary Canopy / Mixed Growth";
-      }
-    }
-
-    if (!usedJobData) {
-      const variation = Math.sin(parsedLat * 100) * Math.cos(parsedLng * 100);
-      ndvi = Math.min(0.92, Math.max(0.12, ecoZone.baseNdvi + variation * 0.08));
-      const biomassSpan = ecoZone.biomassMax - ecoZone.biomassMin;
-      estimatedBiomass = ecoZone.biomassMin + (ndvi / 0.8) * biomassSpan;
-      estimatedCarbon = estimatedBiomass * 0.475;
-    }
-
-    let locationName = `Coordinates: ${latStr}, ${lngStr}`;
-    let districtInfo = ecoZone.zone;
-
-    try {
-      const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${parsedLat}&lon=${parsedLng}&zoom=10&addressdetails=1`, {
-        headers: { 'Accept-Language': 'en', 'User-Agent': 'CarbonZero-BD-App' }
-      });
-      if (res.ok) {
-        const data = await res.json();
-        locationName = data.display_name || locationName;
-        if (data.address) {
-          const district = data.address.district || data.address.state_district || data.address.county || data.address.city || "";
-          const state = data.address.state || "";
-          const country = data.address.country || "Bangladesh";
-          districtInfo = [district, state, country].filter(Boolean).join(", ");
+    const fetchCopernicusPixel = async () => {
+      try {
+        let authHdrs = await ensureCarbonReadHeaders(apiBase);
+        const bodyPayload = JSON.stringify({
+          lat: parsedLat,
+          lng: parsedLng,
+          job_id: activeJob?.id || null,
+        });
+        let res = await fetch(`${apiBase}/api/carbon/pixel-inspect`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', ...authHdrs },
+          body: bodyPayload,
+        });
+        if (res.status === 401) {
+          try {
+            window.sessionStorage?.removeItem(DEMO_SESSION_KEY);
+          } catch {
+            // ignore
+          }
+          authHdrs = await ensureCarbonReadHeaders(apiBase);
+          res = await fetch(`${apiBase}/api/carbon/pixel-inspect`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', ...authHdrs },
+            body: bodyPayload,
+          });
         }
+        if (res.ok) {
+          return await res.json();
+        }
+      } catch {
+        // Fall through to honest offline fallback
       }
-    } catch {
-      locationName = `${ecoZone.zone} (${latStr}, ${lngStr})`;
-      districtInfo = "Bangladesh Sovereign Territory";
-    }
-
-    const newPixel = {
-      lat: latStr,
-      lng: lngStr,
-      name: locationName,
-      region: districtInfo,
-      ndvi: ndvi.toFixed(3),
-      biomass: estimatedBiomass.toFixed(2),
-      carbon: estimatedCarbon.toFixed(2),
-      confidence: "94% (NFI Tier-2 Calibrated)",
-      timestamp: new Date().toLocaleTimeString(),
-      forestType
+      return null;
     };
+
+    const fetchNominatim = async () => {
+      let locationName = `Coordinates: ${latStr}, ${lngStr}`;
+      let districtInfo = ecoZone.zone;
+      try {
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/reverse?format=json&lat=${parsedLat}&lon=${parsedLng}&zoom=10&addressdetails=1`,
+          { headers: { 'Accept-Language': 'en' } }
+        );
+        if (res.ok) {
+          const data = await res.json();
+          locationName = data.display_name || locationName;
+          if (data.address) {
+            const district = data.address.district || data.address.state_district || data.address.county || data.address.city || "";
+            const state = data.address.state || "";
+            const country = data.address.country || "Bangladesh";
+            districtInfo = [district, state, country].filter(Boolean).join(", ");
+          }
+        }
+      } catch {
+        locationName = `${ecoZone.zone} (${latStr}, ${lngStr})`;
+        districtInfo = "Bangladesh Sovereign Territory";
+      }
+      return { locationName, districtInfo };
+    };
+
+    const [eoData, geoData] = await Promise.all([fetchCopernicusPixel(), fetchNominatim()]);
+    if (reqSeq !== pixelReqSeqRef.current) return;
+
+    let newPixel;
+    if (eoData && typeof eoData.ndvi === 'number') {
+      const stratumLabel = (eoData.forest_stratum || ecoZone.forestType)
+        .replace(/_/g, ' ')
+        .toLowerCase()
+        .replace(/\b\w/g, (c) => c.toUpperCase());
+      newPixel = {
+        lat: latStr,
+        lng: lngStr,
+        name: geoData.locationName,
+        region: geoData.districtInfo,
+        ndvi: Number(eoData.ndvi).toFixed(3),
+        evi: typeof eoData.evi === 'number' ? Number(eoData.evi).toFixed(3) : null,
+        ndwi: typeof eoData.ndwi === 'number' ? Number(eoData.ndwi).toFixed(3) : null,
+        biomass: Number(eoData.estimated_biomass_mg_ha ?? 0).toFixed(2),
+        carbon: Number(eoData.estimated_carbon_tc_ha ?? 0).toFixed(2),
+        confidence: eoData.confidence_label || `${Math.round((eoData.confidence || 0.85) * 100)}% (Copernicus EO model)`,
+        timestamp: new Date().toLocaleTimeString(),
+        forestType: stratumLabel,
+        dataSource: eoData.data_source || 'copernicus_cdse_live',
+        eoPixelVerified: Boolean(eoData.eo_pixel_verified),
+        satelliteSources: eoData.satellite_sources || 'Copernicus CDSE Sentinel-2 L2A & Sentinel-1 GRD',
+        s2SceneIds: Array.isArray(eoData.s2_scene_ids) ? eoData.s2_scene_ids : [],
+        acquisitionDate: eoData.latest_acquisition_date || null,
+        validPixelCount: eoData.valid_pixel_count ?? null,
+        vvDb: typeof eoData.vv_db === 'number' ? Number(eoData.vv_db).toFixed(2) : null,
+        vhDb: typeof eoData.vh_db === 'number' ? Number(eoData.vh_db).toFixed(2) : null,
+      };
+    } else {
+      // Honest offline fallback only when backend is unreachable
+      const variation = Math.sin(parsedLat * 100) * Math.cos(parsedLng * 100);
+      const ndvi = Math.min(0.92, Math.max(0.12, ecoZone.baseNdvi + variation * 0.08));
+      const biomassSpan = ecoZone.biomassMax - ecoZone.biomassMin;
+      const estimatedBiomass = ecoZone.biomassMin + (ndvi / 0.8) * biomassSpan;
+      const estimatedCarbon = estimatedBiomass * 0.475;
+      newPixel = {
+        lat: latStr,
+        lng: lngStr,
+        name: geoData.locationName,
+        region: geoData.districtInfo,
+        ndvi: ndvi.toFixed(3),
+        evi: null,
+        ndwi: null,
+        biomass: estimatedBiomass.toFixed(2),
+        carbon: estimatedCarbon.toFixed(2),
+        confidence: "Offline estimate (backend unreachable — not Copernicus)",
+        timestamp: new Date().toLocaleTimeString(),
+        forestType: ecoZone.forestType,
+        dataSource: "offline_fallback",
+        eoPixelVerified: false,
+        satelliteSources: "Offline baseline (Copernicus API unreachable)",
+        s2SceneIds: [],
+        acquisitionDate: null,
+        validPixelCount: null,
+        vvDb: null,
+        vhDb: null,
+      };
+    }
 
     setInspectedPixel(newPixel);
 
-    setStoredLocations(prev => {
-      const exists = prev.find(p => p.lat === newPixel.lat && p.lng === newPixel.lng);
-      if (exists) return prev;
-      return [newPixel, ...prev].slice(0, 20);
-    });
-  };
+    if (storeInRegistry) {
+      setStoredLocations(prev => {
+        const exists = prev.find(p => p.lat === newPixel.lat && p.lng === newPixel.lng);
+        if (exists) return prev;
+        return [newPixel, ...prev].slice(0, 20);
+      });
+    }
+  }, [selectedJob]);
+
+  // Populate initial Sundarbans pixel live from Copernicus CDSE on mount
+  const didInitialInspectRef = useRef(false);
+  useEffect(() => {
+    if (didInitialInspectRef.current) return;
+    didInitialInspectRef.current = true;
+    handlePixelClick(22.25, 89.50, { storeInRegistry: false });
+  }, [handlePixelClick]);
 
   const handleBoundaryUpload = async (e, onComplete) => {
     const file = e.target.files[0];

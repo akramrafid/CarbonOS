@@ -696,7 +696,7 @@ def inspect_pixel_carbon(
     instead of client-side approximations.
     """
     today = datetime.date.today()
-    s_date = payload.start_date or (today - datetime.timedelta(days=180)).strftime("%Y-%m-%d")
+    s_date = payload.start_date or (today - datetime.timedelta(days=90)).strftime("%Y-%m-%d")
     e_date = payload.end_date or today.strftime("%Y-%m-%d")
 
     delta = 0.0005  # ~110m pixel inspection window
@@ -796,6 +796,11 @@ def inspect_pixel_carbon(
         "satellite_sources": sat_result.get("satellite_sources", "Unknown"),
         "s2_scene_ids": sat_meta.get("s2_scene_ids", []),
         "s1_scene_ids": sat_meta.get("s1_scene_ids", []),
+        "latest_acquisition_date": sat_meta.get("latest_acquisition_date"),
+        "valid_pixel_count": sat_meta.get("valid_pixel_count"),
+        "valid_pixel_ratio": sat_meta.get("valid_pixel_ratio"),
+        "vv_db": round(sanitized_sat["average_vv"], 2),
+        "vh_db": round(sanitized_sat["average_vh"], 2),
         "date_range": {"start_date": s_date, "end_date": e_date},
         "model_used": model_used,
         "model_version": est.get("model_version"),
