@@ -3,8 +3,11 @@
 import { test, expect } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/platform/saas-dashboard");
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 15_000 });
+  await page.goto("/platform/saas-dashboard", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 20_000 });
+  // Wait for client hydration so SSR-rendered buttons and file inputs have React handlers attached.
+  await expect(page.locator('[data-hydrated="true"]')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("button", { name: /Load Demo Sample/ }).first()).toBeVisible({ timeout: 15_000 });
 });
 
 test("unextractable upload shows an error, not sample consumption", async ({ page }) => {

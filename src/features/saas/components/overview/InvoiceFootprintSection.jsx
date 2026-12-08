@@ -16,6 +16,7 @@ export const InvoiceFootprintSection = ({
   extractionStep = 1,
   setExtractionStep,
   extractionResult,
+  extractionError,
   executeAIExtraction,
   isUploading,
   handleFileDrop,
@@ -92,6 +93,18 @@ export const InvoiceFootprintSection = ({
           setExtractionStep={setExtractionStep}
           extractionResult={extractionResult}
         />
+      )}
+
+      {/* Persistent Inline Extraction Error Banner */}
+      {extractionError && (
+        <div
+          role="alert"
+          className={`flex items-center space-x-2.5 px-4 py-2.5 rounded-xl border text-xs font-sans ${
+            isLight ? 'bg-rose-500/10 border-rose-500/30 text-rose-800' : 'bg-rose-500/15 border-rose-500/40 text-rose-200'
+          }`}
+        >
+          <span>{extractionError}</span>
+        </div>
       )}
 
       {/* Extraction Status Banner (persists across Steps 1-3) */}

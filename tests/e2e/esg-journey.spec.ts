@@ -161,7 +161,7 @@ test("organization admin completes the Scope 2 journey to a locked, reproducible
   const scope2 = admin.getByRole("row").filter({ hasText: "GRI 305-2" });
   await expect(scope2.getByText("scope2_location_tco2e: 5.000")).toBeVisible();
   await expect(admin.getByRole("row").filter({ hasText: "GRI 303-3" }).getByText(/water_withdrawal: 1 approved value/)).toBeVisible();
-  await expect(admin.getByRole("row").filter({ hasText: "GRI 305-3" }).getByText("Scope 3 accounting is not implemented")).toBeVisible();
+  await expect(admin.getByRole("row").filter({ hasText: "GRI 305-3" }).getByText("Scope 3 inventory is not included in locked snapshot")).toBeVisible();
   await expect(admin.getByText(/gaps remain/)).toBeVisible();
   await expect(admin.getByRole("region", { name: "Disclosure coverage" }).getByText(/\bcompliant\b/i)).toHaveCount(0);
 
