@@ -1,0 +1,287 @@
+{
+  "executedAt": "2026-12-08T16:31:06.848Z",
+  "screenshots": [
+    {
+      "file": "screenshots/home-dark-1440x900.png",
+      "route": "/",
+      "theme": "dark",
+      "viewport": "1440x900",
+      "language": "en",
+      "overflowPx": 0,
+      "h1Count": 1
+    },
+    {
+      "file": "screenshots/home-light-1440x900.png",
+      "route": "/",
+      "theme": "light",
+      "viewport": "1440x900",
+      "language": "en",
+      "overflowPx": 0,
+      "h1Count": 1
+    },
+    {
+      "file": "screenshots/platform-esg-dark-1440x900.png",
+      "route": "/platform/esg",
+      "theme": "dark",
+      "viewport": "1440x900",
+      "language": "en",
+      "overflowPx": 0,
+      "h1Count": 1
+    },
+    {
+      "file": "screenshots/platform-esg-light-1440x900.png",
+      "route": "/platform/esg",
+      "theme": "light",
+      "viewport": "1440x900",
+      "language": "en",
+      "overflowPx": 0,
+      "h1Count": 1
+    },
+    {
+      "file": "screenshots/carbon-monitoring-dark-1440x900.png",
+      "route": "/carbon-monitoring",
+      "theme": "dark",
+      "viewport": "1440x900",
+      "language": "en",
+      "overflowPx": 0,
+      "h1Count": 1
+    },
+    {
+      "file": "screenshots/carbon-monitoring-light-1440x900.png",
+      "route": "/carbon-monitoring",
+      "theme": "light",
+      "viewport": "1440x900",
+      "language": "en",
+      "overflowPx": 0,
+      "h1Count": 1
+    },
+    {
+      "file": "screenshots/carbon-registry-dark-1440x900.png",
+      "route": "/platform/carbon-registry",
+      "theme": "dark",
+      "viewport": "1440x900",
+      "language": "en",
+      "overflowPx": 0,
+      "h1Count": 1
+    },
+    {
+      "file": "screenshots/carbon-registry-light-1440x900.png",
+      "route": "/platform/carbon-registry",
+      "theme": "light",
+      "viewport": "1440x900",
+      "language": "en",
+      "overflowPx": 0,
+      "h1Count": 1
+    },
+    {
+      "file": "screenshots/mrv-dashboard-dark-1440x900.png",
+      "route": "/platform/mrv-dashboard",
+      "theme": "dark",
+      "viewport": "1440x900",
+      "language": "en",
+      "overflowPx": 0,
+      "h1Count": 1
+    },
+    {
+      "file": "screenshots/mrv-dashboard-light-1440x900.png",
+      "route": "/platform/mrv-dashboard",
+      "theme": "light",
+      "viewport": "1440x900",
+      "language": "en",
+      "overflowPx": 0,
+      "h1Count": 1
+    },
+    {
+      "file": "screenshots/marketplace-dark-1440x900.png",
+      "route": "/platform/marketplace",
+      "theme": "dark",
+      "viewport": "1440x900",
+      "language": "en",
+      "overflowPx": 0,
+      "h1Count": 1
+    },
+    {
+      "file": "screenshots/marketplace-light-1440x900.png",
+      "route": "/platform/marketplace",
+      "theme": "light",
+      "viewport": "1440x900",
+      "language": "en",
+      "overflowPx": 0,
+      "h1Count": 1
+    },
+    {
+      "file": "screenshots/forbidden-dark-1440x900.png",
+      "route": "/forbidden",
+      "theme": "dark",
+      "viewport": "1440x900",
+      "language": "en",
+      "overflowPx": 0,
+      "h1Count": 1
+    },
+    {
+      "file": "screenshots/forbidden-light-1440x900.png",
+      "route": "/forbidden",
+      "theme": "light",
+      "viewport": "1440x900",
+      "language": "en",
+      "overflowPx": 0,
+      "h1Count": 1
+    },
+    {
+      "file": "screenshots/not-found-404-dark-1440x900.png",
+      "route": "/nonexistent-phase01c-404",
+      "theme": "dark",
+      "viewport": "1440x900",
+      "language": "en",
+      "overflowPx": 0,
+      "h1Count": 1
+    },
+    {
+      "file": "screenshots/not-found-404-light-1440x900.png",
+      "route": "/nonexistent-phase01c-404",
+      "theme": "light",
+      "viewport": "1440x900",
+      "language": "en",
+      "overflowPx": 0,
+      "h1Count": 1
+    },
+    {
+      "file": "screenshots/home-dark-1920x1080.png",
+      "route": "/",
+      "theme": "dark",
+      "viewport": "1920x1080",
+      "language": "en",
+      "overflowPx": 0
+    },
+    {
+      "file": "screenshots/home-dark-1440x900.png",
+      "route": "/",
+      "theme": "dark",
+      "viewport": "1440x900",
+      "language": "en",
+      "overflowPx": 0
+    },
+    {
+      "file": "screenshots/home-dark-1280x800.png",
+      "route": "/",
+      "theme": "dark",
+      "viewport": "1280x800",
+      "language": "en",
+      "overflowPx": 0
+    },
+    {
+      "file": "screenshots/home-dark-1024x768.png",
+      "route": "/",
+      "theme": "dark",
+      "viewport": "1024x768",
+      "language": "en",
+      "overflowPx": 0
+    },
+    {
+      "file": "screenshots/mrv-dashboard-light-1024x768.png",
+      "route": "/platform/mrv-dashboard",
+      "theme": "light",
+      "viewport": "1024x768",
+      "language": "en",
+      "overflowPx": 0
+    },
+    {
+      "file": "screenshots/home-dark-768x1024.png",
+      "route": "/",
+      "theme": "dark",
+      "viewport": "768x1024",
+      "language": "en",
+      "overflowPx": 0
+    },
+    {
+      "file": "screenshots/mrv-dashboard-light-768x1024.png",
+      "route": "/platform/mrv-dashboard",
+      "theme": "light",
+      "viewport": "768x1024",
+      "language": "en",
+      "overflowPx": 0
+    },
+    {
+      "file": "screenshots/home-dark-390x844.png",
+      "route": "/",
+      "theme": "dark",
+      "viewport": "390x844",
+      "language": "en",
+      "overflowPx": 0
+    },
+    {
+      "file": "screenshots/mrv-dashboard-light-390x844.png",
+      "route": "/platform/mrv-dashboard",
+      "theme": "light",
+      "viewport": "390x844",
+      "language": "en",
+      "overflowPx": 0
+    },
+    {
+      "file": "screenshots/home-dark-360x800.png",
+      "route": "/",
+      "theme": "dark",
+      "viewport": "360x800",
+      "language": "en",
+      "overflowPx": 0
+    },
+    {
+      "file": "screenshots/technology-dark-1440x900.png",
+      "route": "/technology",
+      "theme": "dark",
+      "viewport": "1440x900",
+      "language": "en",
+      "overflowPx": 0
+    },
+    {
+      "file": "screenshots/how-it-works-dark-1440x900.png",
+      "route": "/how-it-works",
+      "theme": "dark",
+      "viewport": "1440x900",
+      "language": "en",
+      "overflowPx": 0
+    },
+    {
+      "file": "screenshots/saas-dashboard-dark-1440x900.png",
+      "route": "/platform/saas-dashboard",
+      "theme": "dark",
+      "viewport": "1440x900",
+      "language": "en",
+      "overflowPx": 0
+    },
+    {
+      "file": "screenshots/home-bn-dark-1440x900.png",
+      "route": "/",
+      "theme": "dark",
+      "viewport": "1440x900",
+      "language": "bn",
+      "overflowPx": 0
+    },
+    {
+      "file": "screenshots/platform-esg-bn-dark-1440x900.png",
+      "route": "/platform/esg",
+      "theme": "dark",
+      "viewport": "1440x900",
+      "language": "bn",
+      "overflowPx": 0
+    },
+    {
+      "file": "screenshots/dev-design-system-dark-1440x900.png",
+      "route": "/dev/design-system",
+      "theme": "dark",
+      "viewport": "1440x900",
+      "language": "en",
+      "mode": "development-only",
+      "overflowPx": 0
+    },
+    {
+      "file": "screenshots/dev-design-system-light-1440x900.png",
+      "route": "/dev/design-system",
+      "theme": "light",
+      "viewport": "1440x900",
+      "language": "en",
+      "mode": "development-only",
+      "overflowPx": 0
+    }
+  ]
+}

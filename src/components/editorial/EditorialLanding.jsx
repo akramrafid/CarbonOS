@@ -444,50 +444,22 @@ export function EditorialLanding() {
       const counter = { value: 0 };
       const heroLines = rootEl.querySelectorAll('.ed-hero-title .ed-line-inner');
 
-      const tl = gsap.timeline({
-        defaults: { ease: 'power3.out' },
-      });
+      // Do not block LCP behind a full-screen splash curtain; reveal immediately and settle subtly
+      if (loaderRef.current) {
+        gsap.set(loaderRef.current, { yPercent: -100, pointerEvents: 'none', display: 'none' });
+      }
+      rootEl.classList.add('ed-hero-unlocked');
 
-      tl.to(counter, {
-        value: 100,
-        duration: 0.9,
-        ease: 'power2.inOut',
-        onUpdate: () => {
-          const val = Math.round(counter.value);
-          if (counterElRef.current) {
-            counterElRef.current.textContent = String(val).padStart(3, '0');
-          }
-          if (loaderLabelRef.current) {
-            const labelIdx = Math.min(
-              LOADER_LABELS.length - 1,
-              Math.floor((val / 100) * LOADER_LABELS.length)
-            );
-            loaderLabelRef.current.textContent = LOADER_LABELS[labelIdx];
-          }
-        },
-      })
-        .to(loaderRef.current, {
-          yPercent: -100,
-          duration: 0.58,
-          ease: 'power4.inOut',
-          onComplete: () => {
-            if (loaderRef.current) loaderRef.current.style.pointerEvents = 'none';
-          },
-        })
-        .to(
-          heroLines,
-          {
-            y: '0%',
-            duration: 0.65,
-            stagger: 0.08,
-            ease: 'power4.out',
-            onComplete: () => {
-              // Remove initial class gate on hero title lines so subsequent auto-playing titles render immediately
-              rootEl.classList.add('ed-hero-unlocked');
-            },
-          },
-          '-=0.2'
-        );
+      gsap.fromTo(
+        heroLines,
+        { y: '8%' },
+        {
+          y: '0%',
+          duration: 0.24,
+          stagger: 0.04,
+          ease: 'power3.out',
+        }
+      );
 
       // 2. Pinned two-state scrubbed clip-path wipe (>= 861px only)
       const mm = gsap.matchMedia();
@@ -630,7 +602,7 @@ export function EditorialLanding() {
       {/* Calibration Loader (000 -> 100) */}
       <div ref={loaderRef} className="ed-loader" aria-hidden="true">
         <div className="ed-loader-top">
-          <BrandLogo variant="dark" heightClass="h-8" showBdBadge={false} alt="CarbonZero" />
+          <BrandLogo variant="dark" heightClass="h-8" alt="CarbonOS" />
           <span ref={loaderLabelRef} className="ed-mono">
             CALIBRATING BASELINE
           </span>
@@ -653,8 +625,8 @@ export function EditorialLanding() {
       <header className="ed-nav">
         <div className="ed-container ed-nav-inner">
           <div className="ed-nav-brand-wrap">
-            <Link href="/" className="ed-brand" aria-label="CarbonZero Home">
-              <BrandLogo variant="auto" heightClass="h-8" showBdBadge={false} alt="CarbonZero" />
+            <Link href="/" className="ed-brand" aria-label="CarbonOS Home">
+              <BrandLogo variant="auto" heightClass="h-8" alt="CarbonOS" />
             </Link>
             <span className="ed-calibration-cell ed-mono" title="Hero Zero Line Delta">
               Δ <strong>{zeroReading}</strong> tCO₂e
@@ -709,7 +681,7 @@ export function EditorialLanding() {
           <div className="ed-drawer-head">
             <div className="ed-nav-brand-wrap">
               <span className="ed-brand">
-                <BrandLogo variant="auto" heightClass="h-8" showBdBadge={false} alt="CarbonZero" />
+                <BrandLogo variant="auto" heightClass="h-8" alt="CarbonOS" />
               </span>
               <span className="ed-mono ed-muted-text">SYSTEM DIRECTORY &amp; CONTROLS</span>
             </div>
@@ -1352,8 +1324,8 @@ export function EditorialLanding() {
         <div className="ed-container">
           <div className="ed-footer-top">
             <div className="ed-footer-brand">
-              <Link href={footerConfig.brand.homeRoute} className="ed-brand" aria-label="CarbonZero Home">
-                <BrandLogo variant="auto" heightClass="h-8 sm:h-9" showBdBadge={false} alt="CarbonZero" />
+              <Link href={footerConfig.brand.homeRoute} className="ed-brand" aria-label="CarbonOS Home">
+                <BrandLogo variant="auto" heightClass="h-8 sm:h-9" alt="CarbonOS" />
               </Link>
               <p className="ed-footer-mission">
                 {t(footerConfig.brand.missionKey, footerConfig.brand.missionDefault)}

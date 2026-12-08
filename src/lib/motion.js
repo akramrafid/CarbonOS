@@ -65,7 +65,104 @@ export const EASINGS = {
 export const SPRING_PRESETS = {
   snappy: { type: 'spring', stiffness: 420, damping: 28, mass: 0.8 },
   gentle: { type: 'spring', stiffness: 220, damping: 26, mass: 1.0 },
+  calibrated: { type: 'spring', stiffness: 320, damping: 30, mass: 0.9 },
 };
+
+/**
+ * Phase 01C Canonical Motion Scale (seconds & milliseconds)
+ * Aligned with CSS custom properties --motion-micro..--motion-cinematic.
+ */
+export const MOTION_SCALE = {
+  micro: 0.12,
+  fast: 0.18,
+  standard: 0.24,
+  deliberate: 0.36,
+  cinematic: 0.72,
+  microMs: 120,
+  fastMs: 180,
+  standardMs: 240,
+  deliberateMs: 360,
+  cinematicMs: 720,
+};
+
+/**
+ * Phase 01C Named Interaction & Motion Presets
+ * Strictly GPU-composited (transform & opacity) and prefers-reduced-motion aware.
+ */
+export const MOTION_PRESETS = {
+  buttonInteraction: {
+    whileTap: { scale: 0.98 },
+    transition: { duration: MOTION_SCALE.micro, ease: EASINGS.easeOut },
+  },
+  focusFeedback: {
+    durationMs: MOTION_SCALE.microMs,
+    cssTransition: 'box-shadow 120ms cubic-bezier(0.22, 1, 0.36, 1), border-color 120ms ease',
+  },
+  menuTransition: {
+    initial: { opacity: 0, y: -4, scale: 0.98 },
+    animate: { opacity: 1, y: 0, scale: 1, transition: { duration: MOTION_SCALE.fast, ease: EASINGS.easeOut } },
+    exit: { opacity: 0, y: -4, scale: 0.98, transition: { duration: MOTION_SCALE.micro, ease: EASINGS.exit } },
+  },
+  dialogEntryExit: {
+    initial: { opacity: 0, scale: 0.97, y: 8 },
+    animate: { opacity: 1, scale: 1, y: 0, transition: { duration: MOTION_SCALE.standard, ease: EASINGS.easeOut } },
+    exit: { opacity: 0, scale: 0.98, y: 6, transition: { duration: MOTION_SCALE.fast, ease: EASINGS.exit } },
+  },
+  sidebarExpansion: {
+    durationMs: MOTION_SCALE.standardMs,
+    easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+  },
+  tooltipAppearance: {
+    initial: { opacity: 0, y: 3 },
+    animate: { opacity: 1, y: 0, transition: { duration: MOTION_SCALE.micro, ease: EASINGS.easeOut } },
+    exit: { opacity: 0, transition: { duration: MOTION_SCALE.micro, ease: EASINGS.exit } },
+  },
+  tabTransition: {
+    initial: { opacity: 0, y: 4 },
+    animate: { opacity: 1, y: 0, transition: { duration: MOTION_SCALE.fast, ease: EASINGS.easeOut } },
+    exit: { opacity: 0, transition: { duration: MOTION_SCALE.micro, ease: EASINGS.exit } },
+  },
+  accordionExpansion: {
+    initial: { opacity: 0, y: -4 },
+    animate: { opacity: 1, y: 0, transition: { duration: MOTION_SCALE.standard, ease: EASINGS.easeOut } },
+    exit: { opacity: 0, y: -4, transition: { duration: MOTION_SCALE.fast, ease: EASINGS.exit } },
+  },
+  loadingSkeleton: {
+    durationMs: 1400,
+    reducedMotionBehavior: 'static-surface',
+  },
+  staggeredEntry: {
+    staggerChildren: 0.04,
+    maxItems: 8,
+    itemYOffset: 10,
+    duration: MOTION_SCALE.standard,
+  },
+  pageTransition: {
+    enterMs: PAGE_TRANSITION_TIMING.enterMs,
+    exitMs: PAGE_TRANSITION_TIMING.exitMs,
+    translatePx: PAGE_TRANSITION_TIMING.translatePx,
+  },
+  chartUpdate: {
+    durationMs: MOTION_SCALE.deliberateMs,
+    easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+    disabledInsideDenseTables: true,
+  },
+  mapLayerTransition: {
+    durationMs: MOTION_SCALE.deliberateMs,
+    property: 'opacity',
+    easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+  },
+};
+
+export function createMotionPreset(name, { reducedMotion = getPrefersReducedMotion() } = {}) {
+  const preset = MOTION_PRESETS[name] || MOTION_PRESETS.tabTransition;
+  if (!reducedMotion) return preset;
+  return {
+    initial: { opacity: 0 },
+    animate: { opacity: 1, transition: { duration: MOTION_SCALE.micro } },
+    exit: { opacity: 0, transition: { duration: MOTION_SCALE.micro } },
+  };
+}
 
 export const MAX_STAGGER_DELAY_SEC = 0.05; // 50ms max per item
 export const MAX_STAGGER_ITEMS = 8;        // Cap stagger at 8 items

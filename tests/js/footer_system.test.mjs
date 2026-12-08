@@ -9,7 +9,7 @@ const ROOT = path.resolve('.');
 test('Phase 5 Footer Config: brand block, 4 link columns, and factual mission statement', () => {
   assert.ok(footerConfig.brand, 'footerConfig must define brand block');
   assert.equal(footerConfig.brand.namePrimary, 'Carbon');
-  assert.equal(footerConfig.brand.nameAccent, 'Zero');
+  assert.equal(footerConfig.brand.nameAccent, 'OS');
   assert.equal(footerConfig.brand.badge, 'BD');
   assert.ok(footerConfig.brand.missionKey, 'brand must have i18n missionKey');
   assert.ok(

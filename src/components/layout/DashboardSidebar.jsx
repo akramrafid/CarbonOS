@@ -34,6 +34,8 @@ export const DashboardSidebar = memo(function DashboardSidebar({
   const activeLinkRef = useRef(null);
   const navContainerRef = useRef(null);
 
+  const [suiteFilter, setSuiteFilter] = useState('all');
+
   // Group open state for accordions (default all open)
   const [openGroups, setOpenGroups] = useState(() => {
     const state = {};
@@ -88,13 +90,13 @@ export const DashboardSidebar = memo(function DashboardSidebar({
       {/* Brand & Collapse Header */}
       <div className={`h-16 flex items-center border-b border-border-subtle shrink-0 ${collapsed ? 'justify-center px-1.5 gap-1' : 'justify-between px-4'}`}>
         {!collapsed ? (
-          <Link href="/" aria-label="CarbonZero Home" className="flex items-center min-w-0 focus-ring-standard rounded-lg">
-            <BrandLogo variant="auto" heightClass="h-8" showBdBadge={false} alt="CarbonZero" />
+          <Link href="/" aria-label="CarbonOS Home" className="flex items-center min-w-0 focus-ring-standard rounded-lg">
+            <BrandLogo variant="auto" heightClass="h-8" alt="CarbonOS" />
           </Link>
         ) : (
-          <Tooltip content="CarbonZero Home" position="right">
-            <Link href="/" className="shrink-0 focus-ring-standard rounded-lg" aria-label="CarbonZero Home">
-              <BrandLogo variant="mark" heightClass="h-7" showBdBadge={false} alt="CarbonZero" />
+          <Tooltip content="CarbonOS Home" position="right">
+            <Link href="/" className="shrink-0 focus-ring-standard rounded-lg" aria-label="CarbonOS Home">
+              <BrandLogo variant="mark" heightClass="h-7" alt="CarbonOS" />
             </Link>
           </Tooltip>
         )}
@@ -109,13 +111,46 @@ export const DashboardSidebar = memo(function DashboardSidebar({
         </button>
       </div>
 
+      {/* Module Suite Switcher (Expanded mode: distinguishes Core CarbonOS vs Agri-Field Suite) */}
+      {!collapsed && (
+        <div className="px-3 pt-3 pb-1 shrink-0" role="group" aria-label="Workspace module filter">
+          <div className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-bg-muted border border-border-subtle">
+            {[
+              { id: 'all', label: 'All' },
+              { id: 'core', label: 'Core OS' },
+              { id: 'agri', label: 'Field' },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setSuiteFilter(tab.id)}
+                aria-pressed={suiteFilter === tab.id}
+                className={`px-2 py-1 rounded-md text-[11px] font-mono font-medium transition-colors focus-ring-standard cursor-pointer ${
+                  suiteFilter === tab.id
+                    ? 'bg-bg-surface text-fg-primary shadow-sm border border-border-subtle'
+                    : 'text-fg-muted hover:text-fg-primary'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Navigation Body with Independent Scroll & Gradient Fade Masks */}
       <div
         ref={navContainerRef}
         className="flex-1 overflow-y-auto p-3 space-y-6 scrollbar-thin [mask-image:linear-gradient(to_bottom,transparent,black_12px,black_calc(100%-12px),transparent)] min-w-0"
       >
         <LayoutGroup id="dashboard-sidebar">
-          {navConfig.groups.map((group) => {
+          {navConfig.groups
+            .filter((group) => {
+              if (collapsed || suiteFilter === 'all') return true;
+              if (suiteFilter === 'core') return group.id !== 'agriculture';
+              return group.id === 'agriculture';
+            })
+            .map((group) => {
             const isOpen = openGroups[group.id] !== false;
 
             return (
@@ -216,8 +251,8 @@ export const DashboardSidebar = memo(function DashboardSidebar({
       {!collapsed ? (
         <div className="p-3 border-t border-border-subtle text-xs text-fg-secondary flex items-center justify-between shrink-0">
           <div className="flex flex-col">
-            <span className="font-mono text-[10px] text-fg-muted">Workspace Mode</span>
-            <span className="font-mono text-[11px] font-medium text-accent">CarbonOS Preview</span>
+            <span className="font-mono text-[10px] text-fg-muted">Climate OS</span>
+            <span className="font-mono text-[11px] font-medium text-accent">CarbonOS 3.0</span>
           </div>
           <Link
             href="/"

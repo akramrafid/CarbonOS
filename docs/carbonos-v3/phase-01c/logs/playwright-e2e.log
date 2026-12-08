@@ -1,0 +1,120 @@
+[1A[2K[327/345] [mobile-chromium] › tests/e2e/smoke-screenshots.spec.ts:58:9 › E2E QA Smoke Screenshots › Capture carbon-registry at 768px [light]
+[1A[2K[WebServer] {"service": "carbonos-esg", "request_id": "440f19333d304174bdf7398fd0c5e651", "method": "GET", "path": "/healthz", "status": 200, "latency_ms": 4.5}
+
+[1A[2K[WebServer] {"service": "carbonos-esg", "request_id": "9495562989b04d9eb2412ee2f6667734", "method": "GET", "path": "/healthz", "status": 200, "latency_ms": 3.1}
+
+[1A[2K[WebServer] {"service": "carbonos-esg", "request_id": "2c3961b57e3b48a18fe7f365ce9a0644", "method": "OPTIONS", "path": "/api/carbon/dashboard", "status": 200, "latency_ms": 9.0}
+[WebServer] {"service": "carbonos-esg", "request_id": "fda58bb4141a47e38a9b864db4810e30", "method": "OPTIONS", "path": "/api/carbon/history", "status": 200, "latency_ms": 8.8}
+
+[1A[2K[WebServer] {"service": "carbonos-esg", "request_id": "9f7a84d0fc1e499ebbb645309225f67c", "method": "OPTIONS", "path": "/api/carbon/alerts", "status": 200, "latency_ms": 5.7}
+
+[1A[2K[WebServer] {"service": "carbonos-esg", "request_id": "0bde56161d624b4aaf0cac02b0d4172d", "method": "OPTIONS", "path": "/api/carbon/verification-tasks", "status": 200, "latency_ms": 5.7}
+
+[1A[2K[WebServer] {"service": "carbonos-esg", "request_id": "02595743e77c48b686f628bc55d831b7", "method": "OPTIONS", "path": "/api/carbon/settings", "status": 200, "latency_ms": 5.9}
+
+[1A[2K[WebServer] {"service": "carbonos-esg", "request_id": "49344e0145854d0384f873aadd2bd82a", "method": "OPTIONS", "path": "/api/carbon/provenance/mrv-2026-06-25-sundarbans", "status": 200, "latency_ms": 6.8}
+
+[1A[2K[WebServer] {"service": "carbonos-esg", "request_id": "ea6d937dabd3423cbadd6702204fd1e9", "method": "GET", "path": "/api/carbon/dashboard", "status": 404, "latency_ms": 15.5}
+
+[1A[2K[WebServer] {"service": "carbonos-esg", "request_id": "574bfa75fcc044c08ec6d80267044dbc", "method": "GET", "path": "/api/carbon/history", "status": 404, "latency_ms": 22.2}
+
+[1A[2K[WebServer] {"service": "carbonos-esg", "request_id": "8402ce6a7dca45d4b2b8e7b2b97816b1", "method": "GET", "path": "/api/carbon/alerts", "status": 404, "latency_ms": 42.2}
+[WebServer] {"service": "carbonos-esg", "request_id": "e4bc16a9e4a9464db19a2db9bbf97778", "method": "GET", "path": "/api/carbon/verification-tasks", "status": 404, "latency_ms": 42.5}
+
+[1A[2K[WebServer] {"service": "carbonos-esg", "request_id": "ab96fc6d34544fe6b19203dd038606c0", "method": "GET", "path": "/api/carbon/settings", "status": 404, "latency_ms": 52.7}
+
+[1A[2K[WebServer] {"service": "carbonos-esg", "request_id": "93616aa2df9046d6b0552148acaee37a", "method": "GET", "path": "/api/carbon/provenance/mrv-2026-06-25-sundarbans", "status": 404, "latency_ms": 75.0}
+
+[1A[2K[328/345] [mobile-chromium] › tests/e2e/smoke-screenshots.spec.ts:58:9 › E2E QA Smoke Screenshots › Capture harvestguard-dashboard at 768px [light]
+[1A[2K[329/345] [mobile-chromium] › tests/e2e/smoke-screenshots.spec.ts:58:9 › E2E QA Smoke Screenshots › Capture farmers-ai at 768px [dark]
+[1A[2K[330/345] [mobile-chromium] › tests/e2e/smoke-screenshots.spec.ts:58:9 › E2E QA Smoke Screenshots › Capture carbon-registry at 1440px [dark]
+[1A[2K[331/345] [mobile-chromium] › tests/e2e/smoke-screenshots.spec.ts:58:9 › E2E QA Smoke Screenshots › Capture forbidden at 768px [dark]
+[1A[2K[332/345] [mobile-chromium] › tests/e2e/smoke-screenshots.spec.ts:58:9 › E2E QA Smoke Screenshots › Capture harvestguard-dashboard at 1440px [dark]
+[1A[2K[WebServer] [36m[browser][39m Camera access error: [31mNotSupportedError: Not supported[39m [2m(src/views/farmers-ai/CameraCapture.jsx:69:15)[22m
+
+[1A[2K[WebServer] [36m[browser][39m Camera access error: [31mNotSupportedError: Not supported[39m [2m(src/views/farmers-ai/CameraCapture.jsx:69:15)[22m
+
+[1A[2K[WebServer] [36m[browser][39m A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:
+[WebServer] 
+[WebServer] - A server/client branch `if (typeof window !== 'undefined')`.
+[WebServer] - Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+[WebServer] - Date formatting in a user's locale which doesn't match the server.
+[WebServer] - External changing data without sending a snapshot of it along with the HTML.
+[WebServer] - Invalid HTML tag nesting.
+[WebServer] 
+[WebServer] It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+[WebServer] 
+[WebServer] https://react.dev/link/hydration-mismatch
+[WebServer] 
+[WebServer]   ...
+[WebServer]     <ErrorBoundary errorComponent={undefined} errorStyles={undefined} errorScripts={undefined}>
+[WebServer]       <LoadingBoundary name="dashboard/" loading={null}>
+[WebServer]         <HTTPAccessFallbackBoundary notFound={undefined} forbidden={undefined} unauthorized={undefined}>
+[WebServer]           <RedirectBoundary>
+[WebServer]             <RedirectErrorBoundary router={{...}}>
+[WebServer]               <InnerLayoutRouter url="/harvestgu..." tree={[...]} params={{}} renderTree={{...}} segmentPath={[...]} ...>
+[WebServer]                 <SegmentViewNode type="page" pagePath="(dashboard...">
+[WebServer]                   <SegmentTrieNode>
+[WebServer]                   <Page>
+[WebServer]                     <HarvestGuardDashboard>
+[WebServer]                       <JoinHarvestGuardCard isInline={false} onBack={null} name="" ...>
+[WebServer]                         <div className="flex items...">
+[WebServer]                           <div className="bg-white/5...">
+[WebServer]                             <div>
+[WebServer]                             <form onSubmit={function handleRegister} className="space-y-4">
+[WebServer]                               <div>
+[WebServer]                                 <label>
+[WebServer]                                 <input
+[WebServer]                                   type="text"
+[WebServer]                                   value=""
+[WebServer]                                   onChange={function onChange}
+[WebServer]                                   required={true}
+[WebServer]                                   className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white ..."
+[WebServer] -                                 style={{caret-color:"transparent"}}
+[WebServer]                                 >
+[WebServer]                               <div>
+[WebServer]                                 <label>
+[WebServer]                                 <input
+[WebServer]                                   type="tel"
+[WebServer]                                   value=""
+[WebServer]                                   onChange={function onChange}
+[WebServer]                                   required={true}
+[WebServer]                                   className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white ..."
+[WebServer] -                                 style={{caret-color:"transparent"}}
+[WebServer]                                 >
+[WebServer]                               <div>
+[WebServer]                                 <label>
+[WebServer]                                 <input
+[WebServer]                                   type="password"
+[WebServer]                                   value=""
+[WebServer]                                   onChange={function onChange}
+[WebServer]                                   required={true}
+[WebServer]                                   className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white ..."
+[WebServer] -                                 style={{caret-color:"transparent"}}
+[WebServer]                                 >
+[WebServer]                               ...
+[WebServer]                 ...
+[WebServer]               ...
+[WebServer]  
+
+[1A[2K[333/345] [mobile-chromium] › tests/e2e/smoke-screenshots.spec.ts:58:9 › E2E QA Smoke Screenshots › Capture forbidden at 768px [light]
+[1A[2K[334/345] [mobile-chromium] › tests/e2e/smoke-screenshots.spec.ts:58:9 › E2E QA Smoke Screenshots › Capture harvestguard-dashboard at 1440px [light]
+[1A[2K[335/345] [mobile-chromium] › tests/e2e/smoke-screenshots.spec.ts:58:9 › E2E QA Smoke Screenshots › Capture forbidden at 1440px [dark]
+[1A[2K[336/345] [mobile-chromium] › tests/e2e/smoke-screenshots.spec.ts:58:9 › E2E QA Smoke Screenshots › Capture forbidden at 375px [dark]
+[1A[2K[337/345] [mobile-chromium] › tests/e2e/smoke-screenshots.spec.ts:58:9 › E2E QA Smoke Screenshots › Capture forbidden at 1440px [light]
+[1A[2K[338/345] [mobile-chromium] › tests/e2e/smoke-screenshots.spec.ts:58:9 › E2E QA Smoke Screenshots › Capture forbidden at 375px [light]
+[1A[2K[339/345] [mobile-chromium] › tests/e2e/smoke-screenshots.spec.ts:58:9 › E2E QA Smoke Screenshots › Capture not-found at 375px [dark]
+[1A[2K[340/345] [mobile-chromium] › tests/e2e/smoke-screenshots.spec.ts:58:9 › E2E QA Smoke Screenshots › Capture not-found at 375px [light]
+[1A[2K[341/345] [mobile-chromium] › tests/e2e/smoke-screenshots.spec.ts:58:9 › E2E QA Smoke Screenshots › Capture not-found at 768px [dark]
+[1A[2K[342/345] [mobile-chromium] › tests/e2e/smoke-screenshots.spec.ts:58:9 › E2E QA Smoke Screenshots › Capture not-found at 768px [light]
+[1A[2K[343/345] [mobile-chromium] › tests/e2e/phase01a-smoke.spec.ts:197:3 › Phase 01A Browser Smoke & Axe-Core Baseline › ESG signed-out state keeps demo signed out when flag is set
+[1A[2K[344/345] [mobile-chromium] › tests/e2e/smoke-screenshots.spec.ts:58:9 › E2E QA Smoke Screenshots › Capture not-found at 1440px [dark]
+[1A[2K[345/345] [mobile-chromium] › tests/e2e/smoke-screenshots.spec.ts:58:9 › E2E QA Smoke Screenshots › Capture not-found at 1440px [light]
+[1A[2K  1 failed
+    [desktop-chromium] › tests/e2e/regression-decomposition.spec.ts:114:3 › Regression Proof: Decomposition Click-Through › SaaSDashboard: visit every tab, toggle panels, check modals, verify no errors 
+  344 passed (4.6m)
+
+To open last HTML report run:
+
+  npx playwright show-report docs/qa/playwright-report
+

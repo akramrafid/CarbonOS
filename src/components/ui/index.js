@@ -1,8 +1,7 @@
 export { Button } from './Button';
 export { IconButton } from './IconButton';
 export { Input } from './Input';
-// [COMMENTED OUT FOR PERSONAL REFERENCE — Card.jsx only exports Card; sub-exports caused broken barrel imports]
-// export { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from './Card';
+export { Textarea, Select, Checkbox, RadioGroup, Switch, Slider, SearchInput } from './FormControls';
 export { Card } from './Card';
 export { PageHeader } from './PageHeader';
 export { Section, SectionHeader } from './Section';
@@ -19,4 +18,33 @@ export { Grid } from './Grid';
 export { Dropdown, DropdownItem } from './Dropdown';
 export { Tooltip } from './Tooltip';
 export { Toast } from './Toast';
+export { ThemeToggle } from './ThemeToggle';
+export {
+  Alert,
+  Accordion,
+  ConfirmDialog,
+  ErrorState,
+  OfflineState,
+  FilterChips,
+  Pagination,
+  AuditTimeline,
+} from './FeedbackPrimitives';
 export { DataProvenanceBadge, IllustrativeDataWatermark } from './DataProvenanceBadge';
+export {
+  EmissionsMetric,
+  ScopeIndicator,
+  UncertaintyIndicator,
+  EvidenceStatus,
+  ModelReadinessBadge,
+  AssuranceBoundary,
+  ConnectivityStatus,
+  FreshnessIndicator,
+  MethodologyReference,
+} from './ClimatePrimitives';
+export { ScopeBreakdownBar, EmissionsTrendChart } from './ClimateCharts';
+export {
+  MotionSurface,
+  MotionStaggerGroup,
+  MotionStaggerItem,
+  MotionDisclosure,
+} from './MotionPrimitives';

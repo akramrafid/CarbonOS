@@ -238,34 +238,34 @@ const MRVDashboard = () => {
 
   const getAirStatus = (raw) => {
     if (raw === null || isNaN(raw))
-      return { text: 'Waiting...', style: 'text-mist bg-white/5 border-white/10', color: 'text-mist' };
+      return { text: 'Waiting...', style: 'text-fg-secondary bg-bg-muted border border-border-subtle', color: 'text-fg-secondary' };
     if (raw <= 250)
-      return { text: 'GOOD', style: 'text-emerald bg-emerald/10 border-emerald/20', color: 'text-emerald' };
+      return { text: 'GOOD', style: 'text-accent bg-bg-muted border border-accent/30', color: 'text-accent' };
     if (raw <= 450)
       return {
         text: 'MODERATE',
-        style: 'text-amber-400 bg-amber-400/10 border-amber-400/20',
-        color: 'text-amber-400'
+        style: 'text-status-warning bg-bg-muted border border-border-strong',
+        color: 'text-status-warning'
       };
-    return { text: 'POOR', style: 'text-rose-500 bg-rose-500/10 border-rose-500/20', color: 'text-rose-500' };
+    return { text: 'POOR', style: 'text-status-danger bg-bg-muted border border-border-strong', color: 'text-status-danger' };
   };
 
   const getCO2Status = (raw) => {
     if (raw === null || isNaN(raw))
-      return { text: 'Waiting...', style: 'text-mist bg-white/5 border-white/10', color: 'text-mist' };
+      return { text: 'Waiting...', style: 'text-fg-secondary bg-bg-muted border border-border-subtle', color: 'text-fg-secondary' };
     if (raw <= 5000)
       return {
         text: 'EXCELLENT',
-        style: 'text-emerald bg-emerald/10 border-emerald/20',
-        color: 'text-emerald'
+        style: 'text-accent bg-bg-muted border border-accent/30',
+        color: 'text-accent'
       };
     if (raw <= 10000)
       return {
         text: 'FAIR',
-        style: 'text-amber-400 bg-amber-400/10 border-amber-400/20',
-        color: 'text-amber-400'
+        style: 'text-status-warning bg-bg-muted border border-border-strong',
+        color: 'text-status-warning'
       };
-    return { text: 'HIGH', style: 'text-rose-500 bg-rose-500/10 border-rose-500/20', color: 'text-rose-500' };
+    return { text: 'HIGH', style: 'text-status-danger bg-bg-muted border border-border-strong', color: 'text-status-danger' };
   };
 
   const getBlynkAlerts = () => {
@@ -324,15 +324,15 @@ const MRVDashboard = () => {
     ? getAirStatus(metrics.air)
     : {
       text: 'OFFLINE',
-      style: 'text-rose-400 bg-rose-500/10 border-rose-500/20',
-      color: 'text-rose-400'
+      style: 'text-status-danger bg-bg-muted border border-border-strong',
+      color: 'text-status-danger'
     };
   const co2Status = deviceConnected
     ? getCO2Status(metrics.co2)
     : {
       text: 'OFFLINE',
-      style: 'text-rose-400 bg-rose-500/10 border-rose-500/20',
-      color: 'text-rose-400'
+      style: 'text-status-danger bg-bg-muted border border-border-strong',
+      color: 'text-status-danger'
     };
 
   const blynkAlerts = getBlynkAlerts();

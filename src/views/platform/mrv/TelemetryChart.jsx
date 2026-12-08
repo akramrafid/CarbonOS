@@ -6,9 +6,9 @@ export const TelemetryChart = ({ history, metricType }) => {
 
   if (data.length < 2) {
     return (
-      <div className="h-[180px] flex flex-col items-center justify-center border border-dashed border-emerald/10 rounded-xl bg-bg-canvas/80 p-4">
-        <Activity className="w-8 h-8 text-emerald/30 animate-pulse mb-2" />
-        <span className="text-xs text-mist/40 font-mono">Waiting for additional telemetry logs...</span>
+      <div className="h-[180px] w-full flex flex-col items-center justify-center border border-dashed border-border-strong rounded-xl bg-bg-surface p-4">
+        <Activity className="w-8 h-8 text-fg-muted mb-2" aria-hidden="true" />
+        <span className="text-xs text-fg-secondary font-mono">Waiting for additional telemetry logs...</span>
       </div>
     );
   }

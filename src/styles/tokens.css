@@ -1,11 +1,114 @@
 /* ==========================================================================
-   CarbonOS Design Language - Semantic Tokens & Effects System
-   Phase 2: Semantic Tokens, Spacing Rhythm, Premium Effects & Typography
+   CarbonOS 3.0 Design Language — 8-Layer Semantic Token Architecture
+   Direction A: Obsidian Forest (Dark — Cinematic / Geospatial / Low-Light)
+   Direction B: Editorial Ivory (Light — Calm Financial-Grade Enterprise)
+   All foreground/surface pairs mathematically verified >= 4.5:1 (WCAG 2.2 AA).
+   Interactive control borders verified >= 3.0:1 (WCAG 2.2 1.4.11).
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
-   1. DARK THEME TOKENS (Default - Calm, Deep Charcoal & Forest)
-   Tuned independently. Not pure black. High contrast, zero eye strain.
+   LAYER 1: PRIMITIVE PALETTE, SCALE, MOTION & Z-INDEX TOKENS
+   -------------------------------------------------------------------------- */
+:root {
+  /* Primitive Palette */
+  --primitive-obsidian-950: #091612;
+  --primitive-obsidian-900: #0C1B16;
+  --primitive-obsidian-800: #11231D;
+  --primitive-obsidian-700: #172F27;
+  --primitive-obsidian-600: #284139;
+  --primitive-obsidian-500: #4F786A;
+
+  --primitive-ivory-50: #FFFFFF;
+  --primitive-ivory-100: #FAFAF7;
+  --primitive-ivory-200: #F4F5EF;
+  --primitive-ivory-300: #ECEEE6;
+  --primitive-ivory-400: #DCE2D7;
+  --primitive-ivory-500: #788B81;
+  --primitive-ivory-700: #52645B;
+  --primitive-ivory-800: #324A41;
+  --primitive-ivory-950: #142C24;
+
+  --primitive-chlorophyll-300: #B8EE8A;
+  --primitive-chlorophyll-400: #A4E66E;
+  --primitive-chlorophyll-500: #8ED954;
+  --primitive-pine-600: #397A48;
+  --primitive-pine-700: #2E6B3E;
+  --primitive-pine-800: #235530;
+  --primitive-delta-400: #56C6AD;
+  --primitive-delta-700: #256D67;
+
+  /* Spacing Scale (4px Base Rhythm) */
+  --space-1: 0.25rem;   /* 4px */
+  --space-2: 0.5rem;    /* 8px */
+  --space-3: 0.75rem;   /* 12px */
+  --space-4: 1rem;      /* 16px */
+  --space-5: 1.25rem;   /* 20px */
+  --space-6: 1.5rem;    /* 24px */
+  --space-8: 2rem;      /* 32px */
+  --space-10: 2.5rem;   /* 40px */
+  --space-12: 3rem;     /* 48px */
+  --space-16: 4rem;     /* 64px */
+  --space-24: 6rem;     /* 96px */
+
+  /* Container Widths */
+  --container-marketing: 80rem;  /* 1280px */
+  --container-product: 90rem;    /* 1440px */
+  --sidebar-expanded: 15.5rem;   /* 248px */
+  --sidebar-collapsed: 4.5rem;   /* 72px */
+
+  /* Border Radius Scale */
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
+  --radius-pill: 9999px;
+
+  /* Opacity Scale */
+  --opacity-disabled: 0.45;
+  --opacity-subtle: 0.12;
+  --opacity-muted: 0.65;
+
+  /* Typography Families (bound to next/font CSS variables with system fallbacks) */
+  --font-display: var(--font-display-face, 'Plus Jakarta Sans'), var(--font-inter, 'Inter'), system-ui, -apple-system, sans-serif;
+  --font-ui: var(--font-inter, 'Inter'), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-data: var(--font-mono-face, 'JetBrains Mono'), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-bengali-stack: var(--font-bengali, 'Noto Sans Bengali'), 'Hind Siliguri', var(--font-ui);
+
+  /* Fluid Type Scale */
+  --type-display: clamp(2.75rem, 5.5vw, 5.25rem);
+  --type-h1: clamp(1.875rem, 3.2vw, 2.75rem);
+  --type-h2: clamp(1.45rem, 2.2vw, 2rem);
+  --type-h3: clamp(1.15rem, 1.5vw, 1.4rem);
+  --type-body: clamp(1rem, 1.05vw, 1.0625rem);
+  --type-small: 0.875rem;
+  --type-caption: 0.75rem;
+
+  /* Motion Duration & Easing Tokens (Phase 01C) */
+  --motion-micro: 120ms;
+  --motion-fast: 180ms;
+  --motion-standard: 240ms;
+  --motion-deliberate: 360ms;
+  --motion-cinematic: 720ms;
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-emphasis: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Z-Index Scale */
+  --z-base: 0;
+  --z-sticky: 30;
+  --z-nav: 50;
+  --z-dropdown: 60;
+  --z-drawer: 70;
+  --z-modal: 80;
+  --z-toast: 100;
+  --z-tooltip: 120;
+}
+
+/* --------------------------------------------------------------------------
+   LAYER 2-8 (DARK): OBSIDIAN FOREST
+   Refined botanical obsidian + chlorophyll lime + delta teal.
    -------------------------------------------------------------------------- */
 :root,
 [data-theme="dark"],
@@ -13,86 +116,118 @@
   color-scheme: dark;
 
   /* Canvas & Surfaces */
-  --color-bg-canvas: #080F0B;        /* Deep charcoal-forest canvas */
-  --color-bg-surface: #0D1812;       /* Calm dark pine container */
-  --color-bg-muted: #0A130E;         /* Deep neutral inset surface */
-  --color-bg-elevated: #13241B;      /* Raised interactive card surface */
-  --color-bg-glass: rgba(13, 24, 18, 0.75);
+  --color-bg-canvas: #091612;
+  --color-bg-surface: #11231D;
+  --color-bg-muted: #0C1B16;
+  --color-bg-elevated: #172F27;
+  --color-bg-glass: rgba(17, 35, 29, 0.82);
 
-  /* RGB Channels for Tailwind v3 <alpha-value> modifiers */
-  --color-bg-canvas-rgb: 8 15 11;
-  --color-bg-surface-rgb: 13 24 18;
-  --color-bg-muted-rgb: 10 19 14;
-  --color-bg-elevated-rgb: 19 36 27;
-  --color-fg-primary-rgb: 240 244 241;
-  --color-fg-secondary-rgb: 194 202 197;
-  --color-fg-muted-rgb: 158 168 162;
-  --color-fg-accent-rgb: 0 200 83;
-  --color-fg-inverse-rgb: 8 15 11;
-  --color-border-subtle-rgb: 46 61 52;
-  --color-border-strong-rgb: 14 116 58;
-  --color-accent-default-rgb: 0 200 83;
-  --color-accent-hover-rgb: 0 230 118;
-  --color-accent-active-rgb: 0 178 72;
-  --color-forest-rgb: 13 24 18;
-  --color-carbon-rgb: 8 15 11;
-  --color-emerald-rgb: 0 200 83;
-  --color-amber-rgb: 245 158 11;
-  --color-registry-rgb: 240 244 241;
-  --color-mist-rgb: 194 202 197;
+  /* RGB Channels for Tailwind <alpha-value> */
+  --color-bg-canvas-rgb: 9 22 18;
+  --color-bg-surface-rgb: 17 35 29;
+  --color-bg-muted-rgb: 12 27 22;
+  --color-bg-elevated-rgb: 23 47 39;
+  --color-fg-primary-rgb: 234 243 236;
+  --color-fg-secondary-rgb: 192 211 200;
+  --color-fg-muted-rgb: 149 176 164;
+  --color-fg-accent-rgb: 164 230 110;
+  --color-fg-inverse-rgb: 9 22 18;
+  --color-border-subtle-rgb: 40 65 57;
+  --color-border-strong-rgb: 79 120 106;
+  --color-accent-default-rgb: 164 230 110;
+  --color-accent-hover-rgb: 184 238 138;
+  --color-accent-active-rgb: 142 217 84;
+  --color-secondary-accent-rgb: 86 198 173;
+  --color-forest-rgb: 17 35 29;
+  --color-carbon-rgb: 9 22 18;
+  --color-emerald-rgb: 164 230 110;
+  --color-amber-rgb: 251 191 36;
+  --color-registry-rgb: 234 243 236;
+  --color-mist-rgb: 192 211 200;
   --color-brand-bkash-rgb: 226 19 110;
   --color-brand-nagad-rgb: 247 148 29;
   --color-brand-rocket-rgb: 140 52 148;
 
-  /* Typography & Foreground */
-  --color-fg-primary: #F0F4F1;       /* Crisp chalk white (WCAG AAA 16.2:1) */
-  --color-fg-secondary: rgba(240, 244, 241, 0.78); /* High-readability secondary (WCAG AA 12.6:1) */
-  --color-fg-muted: rgba(240, 244, 241, 0.62);     /* Muted metadata (WCAG AA >= 5.1:1 on all surfaces) */
-  --color-fg-accent: #00C853;        /* Vivid emerald for singular key telemetry */
-  --color-fg-inverse: #080F0B;
+  /* Foreground Hierarchy (All >= 6.13:1 across dark surfaces) */
+  --color-fg-primary: #EAF3EC;
+  --color-fg-secondary: #C0D3C8;
+  --color-fg-muted: #95B0A4;
+  --color-fg-accent: #A4E66E;
+  --color-fg-inverse: #091612;
 
-  /* Borders */
-  --color-border-subtle: rgba(240, 244, 241, 0.08); /* 1px hairline border */
-  --color-border-strong: rgba(0, 200, 83, 0.28);     /* Emerald-accented strong border */
+  /* Borders (Control border #4F786A = 3.30:1 WCAG 1.4.11) */
+  --color-border-subtle: rgba(234, 243, 236, 0.10);
+  --color-border-strong: #4F786A;
 
-  /* Primary Accent & Interactive Action */
-  --color-accent-default: #00C853;   /* Signature Emerald */
-  --color-accent-hover: #00E676;     /* Luminous hover */
-  --color-accent-active: #00B248;    /* Pressed active state */
-  --color-accent-muted: rgba(0, 200, 83, 0.12);
+  /* Interactive States */
+  --color-accent-default: #A4E66E;
+  --color-accent-hover: #B8EE8A;
+  --color-accent-active: #8ED954;
+  --color-accent-muted: rgba(164, 230, 110, 0.14);
+  --color-secondary-accent: #56C6AD;
+  --color-interactive-hover: rgba(234, 243, 236, 0.06);
+  --color-interactive-selected: rgba(164, 230, 110, 0.14);
+  --color-interactive-disabled: rgba(234, 243, 236, 0.04);
 
-  /* Focus & Glow */
-  --color-focus-ring: #00C853;
-  --shadow-glow: 0 0 20px rgba(0, 200, 83, 0.15);
-  --shadow-glow-hover: 0 0 35px rgba(0, 200, 83, 0.28);
+  /* Focus, Elevation & Shadows */
+  --color-focus-ring: #A4E66E;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
   --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.35);
+  --shadow-elevated: 0 12px 32px rgba(0, 0, 0, 0.48);
+  --shadow-glow: 0 0 20px rgba(164, 230, 110, 0.14);
+  --shadow-glow-hover: 0 0 32px rgba(164, 230, 110, 0.24);
 
-  /* Semantic Status Indicators (WCAG AA >= 4.5:1 across all dark surfaces) */
-  --color-status-success: #10B981;
-  --color-status-warning: #F59E0B;
-  --color-status-error: #F87171;
-  --color-status-info: #22D3EE;
+  /* Semantic Status (All >= 7.51:1 across dark surfaces) */
+  --color-status-success: #6EE7B7;
+  --color-status-warning: #FBBF24;
+  --color-status-error: #FCA5A5;
+  --color-status-info: #67E8F9;
+
+  /* Scientific Provenance Tokens */
+  --color-prov-live: #6EE7B7;
+  --color-prov-calculated: #A4E66E;
+  --color-prov-estimated: #67E8F9;
+  --color-prov-synthetic: #FBBF24;
+  --color-prov-demo: #FBBF24;
+  --color-prov-unverified: #FCA5A5;
+
+  /* Risk & Severity Tokens */
+  --color-severity-low: #6EE7B7;
+  --color-severity-moderate: #FBBF24;
+  --color-severity-high: #FB923C;
+  --color-severity-critical: #FCA5A5;
+
+  /* Ordered Data Visualization & Scope Series (Color-Blind Safe) */
+  --color-viz-series-1: #A4E66E;
+  --color-viz-series-2: #56C6AD;
+  --color-viz-series-3: #67E8F9;
+  --color-viz-series-4: #FBBF24;
+  --color-viz-series-5: #FB923C;
+  --color-viz-series-6: #CBD5E1;
+  --color-scope-1: #FBBF24;
+  --color-scope-2: #56C6AD;
+  --color-scope-3: #67E8F9;
 
   /* Bangladesh MFS Brand Colors */
   --color-brand-bkash: #E2136E;
   --color-brand-nagad: #F7941D;
   --color-brand-rocket: #8C3494;
 
-  /* Data Visualization, GIS & Schematic Tokens */
-  --color-viz-emerald: #10B981;
-  --color-viz-emerald-bright: #00E676;
-  --color-viz-emerald-soft: #34D399;
+  /* Legacy Visualization & GIS Compatibility Tokens */
+  --color-viz-emerald: #56C6AD;
+  --color-viz-emerald-bright: #A4E66E;
+  --color-viz-emerald-soft: #6EE7B7;
   --color-viz-emerald-pale: #A7F3D0;
-  --color-viz-emerald-mint: #80F5A0;
-  --color-viz-emerald-glow: #20E070;
-  --color-viz-emerald-mid: #22C55E;
-  --color-viz-emerald-deep: #059669;
-  --color-viz-emerald-forest: #15803D;
-  --color-viz-emerald-pine: #047857;
-  --color-viz-emerald-abyss: #064E3B;
-  --color-viz-lime: #84CC16;
-  --color-viz-cyan: #06B6D4;
-  --color-viz-cyan-bright: #22D3EE;
+  --color-viz-emerald-mint: #A4E66E;
+  --color-viz-emerald-glow: #A4E66E;
+  --color-viz-emerald-mid: #56C6AD;
+  --color-viz-emerald-deep: #256D67;
+  --color-viz-emerald-forest: #2E6B3E;
+  --color-viz-emerald-pine: #1F5B4E;
+  --color-viz-emerald-abyss: #11231D;
+  --color-viz-lime: #A4E66E;
+  --color-viz-cyan: #56C6AD;
+  --color-viz-cyan-bright: #67E8F9;
   --color-viz-cyan-deep: #0891B2;
   --color-viz-cyan-pale: #A5F3FC;
   --color-viz-cyan-abyss: #164E63;
@@ -101,16 +236,16 @@
   --color-viz-sky-pale: #7DD3FC;
   --color-viz-blue: #3B82F6;
   --color-viz-blue-soft: #60A5FA;
-  --color-viz-teal: #14B8A6;
-  --color-viz-amber: #F59E0B;
-  --color-viz-amber-bright: #FFB300;
-  --color-viz-amber-soft: #FBBF24;
+  --color-viz-teal: #56C6AD;
+  --color-viz-amber: #FBBF24;
+  --color-viz-amber-bright: #FBBF24;
+  --color-viz-amber-soft: #FCD34D;
   --color-viz-orange: #FB923C;
-  --color-viz-rose: #F43F5E;
-  --color-viz-red: #EF4444;
-  --color-viz-pink: #EC4899;
-  --color-viz-purple: #A855F7;
-  --color-viz-violet: #7C3AED;
+  --color-viz-rose: #FB7185;
+  --color-viz-red: #FCA5A5;
+  --color-viz-pink: #F472B6;
+  --color-viz-purple: #C084FC;
+  --color-viz-violet: #A78BFA;
   --color-viz-earth: #78350F;
   --color-viz-slate-200: #CBD5E1;
   --color-viz-slate-300: #94A3B8;
@@ -118,16 +253,16 @@
   --color-viz-slate-600: #475569;
   --color-viz-slate-800: #1E293B;
   --color-viz-white: #FFFFFF;
-  --color-viz-grid-dark: #122418;
-  --color-viz-grid-light: #E5ECE5;
-  --color-viz-track-light: #E2E8F0;
-  --color-viz-gauge-track-light: #E8ECE8;
-  --color-viz-gauge-track-dark: #152B1D;
-  --color-viz-axis-dark-muted: #557361;
-  --color-viz-axis-dark-soft: #7C9A88;
-  --color-viz-axis-light-muted: #8BA192;
-  --color-viz-target-dark: #385443;
-  --color-viz-popup-ink: #0F291B;
+  --color-viz-grid-dark: #1A332A;
+  --color-viz-grid-light: #DCE2D7;
+  --color-viz-track-light: #DCE2D7;
+  --color-viz-gauge-track-light: #ECEEE6;
+  --color-viz-gauge-track-dark: #172F27;
+  --color-viz-axis-dark-muted: #7FA193;
+  --color-viz-axis-dark-soft: #95B0A4;
+  --color-viz-axis-light-muted: #52645B;
+  --color-viz-target-dark: #4F786A;
+  --color-viz-popup-ink: #091612;
 
   /* Backward Compatibility Mappings */
   --color-forest: var(--color-bg-surface);
@@ -146,258 +281,253 @@
   --color-border: var(--color-border-strong);
   --color-card-bg: var(--color-bg-surface);
   --color-card-border: var(--color-border-subtle);
-  --color-nav-bg: rgba(8, 15, 11, 0.88);
+  --color-nav-bg: rgba(9, 22, 18, 0.90);
   --color-nav-text: var(--color-fg-secondary);
   --color-nav-text-hover: var(--color-fg-primary);
 }
 
 /* --------------------------------------------------------------------------
-   2. LIGHT THEME TOKENS (Warm, Editorial, Linen & Soft Mint Paper)
-   Tuned independently. Not harsh stark white. Natural tactile warmth.
+   LAYER 2-8 (LIGHT): EDITORIAL IVORY
+   Calm financial-grade enterprise workspace theme (all pairs >= 5.18:1).
    -------------------------------------------------------------------------- */
 [data-theme="light"],
 .light {
   color-scheme: light;
 
   /* Canvas & Surfaces */
-  --color-bg-canvas: #F2F3EE;        /* Warm tactile linen paper canvas */
-  --color-bg-surface: #FFFFFF;       /* Crisp white card surface */
-  --color-bg-muted: #E8ECE6;         /* Soft warm paper container */
-  --color-bg-elevated: #FFFFFF;      /* Clean elevated surface */
-  --color-bg-glass: rgba(255, 255, 255, 0.85);
+  --color-bg-canvas: #F4F5EF;
+  --color-bg-surface: #FFFFFF;
+  --color-bg-muted: #ECEEE6;
+  --color-bg-elevated: #FAFAF7;
+  --color-bg-glass: rgba(255, 255, 255, 0.88);
 
-  /* RGB Channels for Tailwind v3 <alpha-value> modifiers */
-  --color-bg-canvas-rgb: 242 243 238;
+  /* RGB Channels for Tailwind <alpha-value> */
+  --color-bg-canvas-rgb: 244 245 239;
   --color-bg-surface-rgb: 255 255 255;
-  --color-bg-muted-rgb: 232 236 230;
-  --color-bg-elevated-rgb: 255 255 255;
-  --color-fg-primary-rgb: 24 20 20;
-  --color-fg-secondary-rgb: 65 63 63;
-  --color-fg-muted-rgb: 100 98 98;
-  --color-fg-accent-rgb: 22 101 52;
+  --color-bg-muted-rgb: 236 238 230;
+  --color-bg-elevated-rgb: 250 250 247;
+  --color-fg-primary-rgb: 20 44 36;
+  --color-fg-secondary-rgb: 50 74 65;
+  --color-fg-muted-rgb: 82 100 91;
+  --color-fg-accent-rgb: 46 107 62;
   --color-fg-inverse-rgb: 255 255 255;
-  --color-border-subtle-rgb: 209 213 211;
-  --color-border-strong-rgb: 219 240 234;
-  --color-accent-default-rgb: 22 101 52;
-  --color-accent-hover-rgb: 21 128 61;
-  --color-accent-active-rgb: 20 83 45;
-  --color-forest-rgb: 219 240 234;
-  --color-carbon-rgb: 242 243 238;
-  --color-emerald-rgb: 22 101 52;
-  --color-amber-rgb: 146 64 14;
-  --color-registry-rgb: 65 63 63;
-  --color-mist-rgb: 100 98 98;
+  --color-border-subtle-rgb: 220 226 215;
+  --color-border-strong-rgb: 120 139 129;
+  --color-accent-default-rgb: 46 107 62;
+  --color-accent-hover-rgb: 57 122 72;
+  --color-accent-active-rgb: 35 85 48;
+  --color-secondary-accent-rgb: 37 109 103;
+  --color-forest-rgb: 236 238 230;
+  --color-carbon-rgb: 244 245 239;
+  --color-emerald-rgb: 46 107 62;
+  --color-amber-rgb: 138 75 8;
+  --color-registry-rgb: 20 44 36;
+  --color-mist-rgb: 82 100 91;
   --color-brand-bkash-rgb: 226 19 110;
   --color-brand-nagad-rgb: 247 148 29;
   --color-brand-rocket-rgb: 140 52 148;
 
-  /* Typography & Foreground */
-  --color-fg-primary: #181414;       /* Deep charcoal black (WCAG AAA 15.3:1) */
-  --color-fg-secondary: #413F3F;     /* Slate graphite (WCAG AA 6.9:1) */
-  --color-fg-muted: rgba(65, 63, 63, 0.80); /* Soft slate (WCAG AA >= 5.3:1 on all surfaces) */
-  --color-fg-accent: #166534;        /* Deep forest emerald (WCAG AA 6.4:1) */
+  /* Foreground Hierarchy (All >= 5.38:1 across light surfaces) */
+  --color-fg-primary: #142C24;
+  --color-fg-secondary: #324A41;
+  --color-fg-muted: #52645B;
+  --color-fg-accent: #2E6B3E;
   --color-fg-inverse: #FFFFFF;
 
-  /* Borders */
-  --color-border-subtle: rgba(65, 63, 63, 0.12); /* Subtle divider */
-  --color-border-strong: #DBF0EA;     /* Soft mint structural border */
+  /* Borders (Control border #788B81 = 3.62:1 WCAG 1.4.11) */
+  --color-border-subtle: rgba(20, 44, 36, 0.12);
+  --color-border-strong: #788B81;
 
-  /* Primary Accent & Interactive Action */
-  --color-accent-default: #166534;   /* Accessible deep emerald */
-  --color-accent-hover: #15803D;     /* Vibrant hover */
-  --color-accent-active: #14532D;    /* Pressed tone */
-  --color-accent-muted: rgba(22, 101, 52, 0.08);
+  /* Interactive States (Tuned #2E6B3E = 5.45:1 on mutedBg, 6.39:1 on surface) */
+  --color-accent-default: #2E6B3E;
+  --color-accent-hover: #397A48;
+  --color-accent-active: #235530;
+  --color-accent-muted: rgba(46, 107, 62, 0.10);
+  --color-secondary-accent: #256D67;
+  --color-interactive-hover: rgba(20, 44, 36, 0.05);
+  --color-interactive-selected: rgba(46, 107, 62, 0.10);
+  --color-interactive-disabled: rgba(20, 44, 36, 0.04);
 
-  /* Focus & Glow */
-  --color-focus-ring: #166534;
-  --shadow-glow: 0 4px 20px rgba(4, 18, 38, 0.06);
-  --shadow-glow-hover: 0 8px 30px rgba(4, 18, 38, 0.12);
-  --shadow-card: 0 2px 12px rgba(4, 18, 38, 0.04), 0 1px 2px rgba(4, 18, 38, 0.06);
+  /* Focus, Elevation & Shadows */
+  --color-focus-ring: #2E6B3E;
+  --shadow-sm: 0 1px 2px rgba(20, 44, 36, 0.06);
+  --shadow-card: 0 2px 12px rgba(20, 44, 36, 0.05), 0 1px 2px rgba(20, 44, 36, 0.06);
+  --shadow-elevated: 0 12px 28px rgba(20, 44, 36, 0.10);
+  --shadow-glow: 0 4px 20px rgba(20, 44, 36, 0.07);
+  --shadow-glow-hover: 0 8px 28px rgba(20, 44, 36, 0.12);
 
-  /* Semantic Status Indicators (WCAG AA >= 4.5:1 across all light surfaces) */
-  --color-status-success: #166534;
-  --color-status-warning: #92400E;
-  --color-status-error: #B91C1C;
-  --color-status-info: #0369A1;
+  /* Semantic Status (All >= 5.62:1 across light surfaces) */
+  --color-status-success: #23643A;
+  --color-status-warning: #8A4B08;
+  --color-status-error: #B42318;
+  --color-status-info: #1D5E7A;
 
-  /* Data Visualization, GIS & Schematic Tokens (Light Theme Overrides) */
-  --color-viz-emerald: #059669;
-  --color-viz-emerald-bright: #16A34A;
-  --color-viz-emerald-soft: #10B981;
+  /* Scientific Provenance Tokens */
+  --color-prov-live: #23643A;
+  --color-prov-calculated: #2E6B3E;
+  --color-prov-estimated: #1D5E7A;
+  --color-prov-synthetic: #8A4B08;
+  --color-prov-demo: #8A4B08;
+  --color-prov-unverified: #B42318;
+
+  /* Risk & Severity Tokens */
+  --color-severity-low: #23643A;
+  --color-severity-moderate: #8A4B08;
+  --color-severity-high: #B54708;
+  --color-severity-critical: #B42318;
+
+  /* Ordered Data Visualization & Scope Series (Light Theme) */
+  --color-viz-series-1: #2E6B3E;
+  --color-viz-series-2: #256D67;
+  --color-viz-series-3: #1D5E7A;
+  --color-viz-series-4: #8A4B08;
+  --color-viz-series-5: #B54708;
+  --color-viz-series-6: #52645B;
+  --color-scope-1: #8A4B08;
+  --color-scope-2: #256D67;
+  --color-scope-3: #1D5E7A;
+
+  /* Legacy Visualization & GIS Compatibility Tokens (Light Theme Overrides) */
+  --color-viz-emerald: #2E6B3E;
+  --color-viz-emerald-bright: #397A48;
+  --color-viz-emerald-soft: #256D67;
   --color-viz-emerald-pale: #6EE7B7;
-  --color-viz-emerald-mint: #34D399;
-  --color-viz-emerald-glow: #16A34A;
-  --color-viz-emerald-mid: #16A34A;
-  --color-viz-emerald-deep: #047857;
-  --color-viz-emerald-forest: #15803D;
-  --color-viz-emerald-pine: #065F46;
-  --color-viz-emerald-abyss: #064E3B;
-  --color-viz-lime: #65A30D;
-  --color-viz-cyan: #0891B2;
-  --color-viz-cyan-bright: #06B6D4;
-  --color-viz-cyan-deep: #0E7490;
+  --color-viz-emerald-mint: #56C6AD;
+  --color-viz-emerald-glow: #2E6B3E;
+  --color-viz-emerald-mid: #397A48;
+  --color-viz-emerald-deep: #235530;
+  --color-viz-emerald-forest: #2E6B3E;
+  --color-viz-emerald-pine: #142C24;
+  --color-viz-emerald-abyss: #091612;
+  --color-viz-lime: #4D7C0F;
+  --color-viz-cyan: #256D67;
+  --color-viz-cyan-bright: #0E7490;
+  --color-viz-cyan-deep: #1D5E7A;
   --color-viz-cyan-pale: #67E8F9;
   --color-viz-cyan-abyss: #164E63;
   --color-viz-sky: #0284C7;
-  --color-viz-sky-deep: #0369A1;
+  --color-viz-sky-deep: #1D5E7A;
   --color-viz-sky-pale: #38BDF8;
-  --color-viz-blue: #2563EB;
-  --color-viz-blue-soft: #3B82F6;
-  --color-viz-teal: #0D9488;
-  --color-viz-amber: #D97706;
-  --color-viz-amber-bright: #D97706;
-  --color-viz-amber-soft: #F59E0B;
-  --color-viz-orange: #EA580C;
-  --color-viz-rose: #E11D48;
-  --color-viz-red: #DC2626;
-  --color-viz-pink: #DB2777;
-  --color-viz-purple: #9333EA;
+  --color-viz-blue: #1D4ED8;
+  --color-viz-blue-soft: #2563EB;
+  --color-viz-teal: #256D67;
+  --color-viz-amber: #8A4B08;
+  --color-viz-amber-bright: #B45309;
+  --color-viz-amber-soft: #D97706;
+  --color-viz-orange: #C2410C;
+  --color-viz-rose: #BE123C;
+  --color-viz-red: #B42318;
+  --color-viz-pink: #BE185D;
+  --color-viz-purple: #7E22CE;
   --color-viz-violet: #6D28D9;
   --color-viz-earth: #78350F;
   --color-viz-slate-200: #CBD5E1;
   --color-viz-slate-300: #94A3B8;
-  --color-viz-slate-500: #64748B;
-  --color-viz-slate-600: #475569;
-  --color-viz-slate-800: #1E293B;
+  --color-viz-slate-500: #52645B;
+  --color-viz-slate-600: #324A41;
+  --color-viz-slate-800: #142C24;
   --color-viz-white: #FFFFFF;
-  --color-viz-grid-dark: #122418;
-  --color-viz-grid-light: #E5ECE5;
-  --color-viz-track-light: #E2E8F0;
-  --color-viz-gauge-track-light: #E8ECE8;
-  --color-viz-gauge-track-dark: #152B1D;
-  --color-viz-axis-dark-muted: #557361;
-  --color-viz-axis-dark-soft: #7C9A88;
-  --color-viz-axis-light-muted: #8BA192;
-  --color-viz-target-dark: #385443;
-  --color-viz-popup-ink: #0F291B;
+  --color-viz-grid-dark: #1A332A;
+  --color-viz-grid-light: #DCE2D7;
+  --color-viz-track-light: #DCE2D7;
+  --color-viz-gauge-track-light: #ECEEE6;
+  --color-viz-gauge-track-dark: #172F27;
+  --color-viz-axis-dark-muted: #52645B;
+  --color-viz-axis-dark-soft: #52645B;
+  --color-viz-axis-light-muted: #52645B;
+  --color-viz-target-dark: #324A41;
+  --color-viz-popup-ink: #142C24;
 
   /* Backward Compatibility Mappings */
-  --color-forest: #DBF0EA;
+  --color-forest: #ECEEE6;
   --color-carbon: var(--color-bg-canvas);
   --color-emerald: var(--color-accent-default);
   --color-amber: var(--color-status-warning);
-  --color-registry: var(--color-fg-secondary);
+  --color-registry: var(--color-fg-primary);
   --color-mist: var(--color-fg-muted);
   --color-surface-base: var(--color-bg-canvas);
   --color-surface-muted: var(--color-bg-muted);
-  --color-surface-strong: #DBF0EA;
+  --color-surface-strong: #ECEEE6;
   --color-text-primary: var(--color-fg-primary);
   --color-text-secondary: var(--color-fg-secondary);
   --color-text-muted: var(--color-fg-muted);
   --color-text-inverse: var(--color-fg-inverse);
   --color-border: var(--color-border-strong);
   --color-card-bg: var(--color-bg-surface);
-  --color-card-border: var(--color-border-strong);
-  --color-nav-bg: rgba(242, 243, 238, 0.92);
+  --color-card-border: var(--color-border-subtle);
+  --color-nav-bg: rgba(244, 245, 239, 0.92);
   --color-nav-text: var(--color-fg-primary);
   --color-nav-text-hover: var(--color-accent-default);
 }
 
 /* --------------------------------------------------------------------------
-   3. SPACING & LAYOUT SCALE (4px BASE RHYTHM)
-   Permitted tokens: 4, 8, 12, 16, 24, 32, 48, 64, 96 px
-   Desktop module max gap: 64px | Mobile module max gap: 40px
+   TYPOGRAPHY & BENGALI SCRIPT RULES
    -------------------------------------------------------------------------- */
-:root {
-  --space-1: 0.25rem;  /* 4px */
-  --space-2: 0.5rem;   /* 8px */
-  --space-3: 0.75rem;  /* 12px */
-  --space-4: 1rem;     /* 16px */
-  --space-6: 1.5rem;   /* 24px */
-  --space-8: 2rem;     /* 32px */
-  --space-12: 3rem;    /* 48px */
-  --space-16: 4rem;    /* 64px - Maximum inter-module vertical spacing on desktop */
-  --space-24: 6rem;    /* 96px - Hero display boundary */
-
-  /* Max-width container tokens */
-  --container-marketing: 80rem; /* 1280px (Brand mode) */
-  --container-product: 90rem;   /* 1440px (Product mode workspace) */
-}
-
-/* --------------------------------------------------------------------------
-   4. FLUID TYPOGRAPHY SCALE (clamp() BASED)
-   16px minimum body. Line length capped at ~65ch.
-   -------------------------------------------------------------------------- */
-:root {
-  --font-display: 'Montserrat', 'Noto Sans', sans-serif;
-  --font-ui: 'Noto Sans', 'Liberation Sans', Arial, sans-serif;
-  --font-data: 'JetBrains Mono', monospace;
-
-  /* Fluid typography */
-  --type-display: clamp(3.25rem, 6.5vw, 6.5rem); /* 52px - 104px (Display hero only) */
-  --type-h1: clamp(2rem, 3.8vw, 3rem);           /* 32px - 48px */
-  --type-h2: clamp(1.5rem, 2.4vw, 2.125rem);      /* 24px - 34px */
-  --type-h3: clamp(1.2rem, 1.6vw, 1.5rem);        /* 19px - 24px */
-  --type-body: clamp(1rem, 1.1vw, 1.125rem);      /* 16px - 18px */
-  --type-small: 0.875rem;                         /* 14px */
-  --type-caption: 0.75rem;                        /* 12px */
-}
-
-/* Display Headline (Montserrat Bold, tight leading per Brand Guideline v1.0) */
 .font-display-hero {
   font-family: var(--font-display);
   font-size: var(--type-display);
   line-height: 1.04;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.03em;
   font-style: normal;
   font-weight: 700;
 }
 
-/* Non-Latin (Bangla) Script Typography Tuning */
+.font-data-num,
+[data-metric="true"] {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+}
+
 :lang(bn),
 [lang="bn"],
 .script-bengali {
-  font-family: 'Hind Siliguri', 'Noto Sans Bengali', var(--font-ui);
-  letter-spacing: normal !important; /* Never apply negative tracking to Indic scripts */
-  line-height: 1.65 !important;      /* Ample ascender/descender clearance */
+  font-family: var(--font-bengali-stack);
+  letter-spacing: normal !important;
+  line-height: 1.65 !important;
 }
 
 /* --------------------------------------------------------------------------
-   5. TWO BRAND GRADIENTS MAX (RESTRAINED, NON-RAINBOW)
-   - Aurora: Cool Emerald to Deep Teal (Eco / Satellite telemetry)
-   - Sunrise: Warm Amber to Muted Rose (Solar / Payout alerts)
+   RESTRAINED BRAND GRADIENTS (MAX 2)
    -------------------------------------------------------------------------- */
 .bg-gradient-aurora {
-  background: linear-gradient(135deg, rgba(0, 200, 83, 0.12) 0%, rgba(13, 148, 136, 0.10) 50%, rgba(6, 78, 59, 0.05) 100%);
+  background: linear-gradient(135deg, rgba(164, 230, 110, 0.12) 0%, rgba(86, 198, 173, 0.10) 50%, rgba(17, 35, 29, 0.06) 100%);
 }
 
 [data-theme="light"] .bg-gradient-aurora,
 .light .bg-gradient-aurora {
-  background: linear-gradient(135deg, rgba(22, 101, 52, 0.08) 0%, rgba(15, 118, 110, 0.06) 50%, rgba(219, 240, 234, 0.40) 100%);
+  background: linear-gradient(135deg, rgba(46, 107, 62, 0.08) 0%, rgba(37, 109, 103, 0.06) 50%, rgba(236, 238, 230, 0.45) 100%);
 }
 
 .bg-gradient-sunrise {
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.14) 0%, rgba(225, 29, 72, 0.08) 100%);
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.12) 0%, rgba(251, 146, 60, 0.08) 100%);
 }
 
-[data-theme="light"] .bg-gradient-sunrise {
-  background: linear-gradient(135deg, rgba(180, 83, 9, 0.08) 0%, rgba(190, 24, 93, 0.05) 100%);
+[data-theme="light"] .bg-gradient-sunrise,
+.light .bg-gradient-sunrise {
+  background: linear-gradient(135deg, rgba(138, 75, 8, 0.08) 0%, rgba(180, 35, 24, 0.05) 100%);
 }
 
 /* --------------------------------------------------------------------------
-   6. PREMIUM EFFECTS (NOISE TEXTURE, GLASSMORPHISM, MICRO-INTERACTIONS)
+   SURFACES, INTERACTION & ACCESSIBLE FOCUS RING
    -------------------------------------------------------------------------- */
-/* Subtle Performant Noise Overlay (SVG Data-URI, 0.025 opacity, hardware-accelerated) */
 .bg-noise {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.028'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.024'/%3E%3C/svg%3E");
 }
 
 [data-theme="light"] .bg-noise,
 .light .bg-noise {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.018'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.015'/%3E%3C/svg%3E");
 }
 
-/* Glassmorphism Surface Token */
 .glass-panel {
   background-color: var(--color-bg-glass);
-  backdrop-filter: blur(14px) saturate(160%);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
   border: 1px solid var(--color-border-subtle);
 }
 
-/* Card Glow Micro-interaction (Hover-capable pointer devices only) */
 .card-glow-hover {
-  transition: box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease;
+  transition: box-shadow var(--motion-standard) var(--ease-standard), transform var(--motion-standard) var(--ease-standard), border-color var(--motion-fast) ease;
 }
 
 @media (hover: hover) {
@@ -408,19 +538,18 @@
   }
 }
 
-/* Smooth Focus Ring System (2px ring with 2px offset) */
 .focus-ring-standard {
   outline: none;
 }
+
 .focus-ring-standard:focus-visible {
   outline: none;
   box-shadow: 0 0 0 2px var(--color-bg-canvas), 0 0 0 4px var(--color-focus-ring);
 }
 
 /* --------------------------------------------------------------------------
-   7. PHASE 9: THEME CROSSFADE, AUTOFILL, SCROLLBARS & CODE BLOCKS
+   THEME CROSSFADE, AUTOFILL, SCROLLBARS & CODE BLOCKS
    -------------------------------------------------------------------------- */
-/* Scoped ~200ms theme crossfade on color/background/border only via temporary class */
 html.theme-transitioning,
 html.theme-transitioning *,
 html.theme-transitioning *::before,
@@ -439,7 +568,6 @@ html.theme-transitioning *::after {
   }
 }
 
-/* Browser Autofill Overrides (Dark & Light Themes) */
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,
@@ -455,15 +583,14 @@ select:-webkit-autofill:focus {
   transition: background-color 5000s ease-in-out 0s;
 }
 
-/* Custom Dual-Theme Scrollbars */
 html {
   scrollbar-width: thin;
-  scrollbar-color: rgba(240, 244, 241, 0.22) var(--color-bg-canvas);
+  scrollbar-color: rgba(149, 176, 164, 0.32) var(--color-bg-canvas);
 }
 
 html[data-theme="light"],
 html.light {
-  scrollbar-color: rgba(65, 63, 63, 0.28) var(--color-bg-canvas);
+  scrollbar-color: rgba(82, 100, 91, 0.32) var(--color-bg-canvas);
 }
 
 ::-webkit-scrollbar {
@@ -476,7 +603,7 @@ html.light {
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: rgba(240, 244, 241, 0.22);
+  background-color: rgba(149, 176, 164, 0.30);
   border-radius: 9999px;
   border: 2px solid var(--color-bg-canvas);
 }
@@ -487,7 +614,7 @@ html.light {
 
 [data-theme="light"] ::-webkit-scrollbar-thumb,
 .light ::-webkit-scrollbar-thumb {
-  background-color: rgba(65, 63, 63, 0.28);
+  background-color: rgba(82, 100, 91, 0.30);
   border: 2px solid var(--color-bg-canvas);
 }
 
@@ -496,7 +623,6 @@ html.light {
   background-color: var(--color-accent-default);
 }
 
-/* Dual-Theme Code Blocks & Keyboard Shortcuts */
 pre,
 code {
   font-family: var(--font-data);
@@ -515,4 +641,3 @@ kbd {
   color: var(--color-fg-secondary);
   border: 1px solid var(--color-border-subtle);
 }
-

@@ -125,7 +125,7 @@ export function MarketplaceFilterBar({
               onClick={() => setViewMode('grid')}
               aria-label="Grid cards view"
               aria-pressed={viewMode === 'grid'}
-              className={`p-1.5 rounded-lg transition-colors cursor-pointer ${viewMode === 'grid' ? 'bg-emerald text-carbon shadow-sm' : 'text-slate-400 hover:text-white'
+              className={`p-1.5 rounded-lg transition-colors cursor-pointer ${viewMode === 'grid' ? 'bg-accent text-fg-inverse shadow-sm' : 'text-fg-muted hover:text-fg-primary'
                 }`}
               title="Grid Cards View"
             >
@@ -136,7 +136,7 @@ export function MarketplaceFilterBar({
               onClick={() => setViewMode('table')}
               aria-label="Order book table view"
               aria-pressed={viewMode === 'table'}
-              className={`p-1.5 rounded-lg transition-colors cursor-pointer ${viewMode === 'table' ? 'bg-emerald text-carbon shadow-sm' : 'text-slate-400 hover:text-white'
+              className={`p-1.5 rounded-lg transition-colors cursor-pointer ${viewMode === 'table' ? 'bg-accent text-fg-inverse shadow-sm' : 'text-fg-muted hover:text-fg-primary'
                 }`}
               title="Order Book Table View"
             >

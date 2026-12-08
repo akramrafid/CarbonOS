@@ -14,28 +14,29 @@
 export const footerConfig = {
   brand: {
     namePrimary: 'Carbon',
-    nameAccent: 'Zero',
+    nameAccent: 'OS',
     badge: 'BD',
     homeRoute: '/',
+    tagline: 'Measure. Verify. Transform.',
     missionKey: 'footer.mission',
     missionDefault:
-      'Digital Measurement, Reporting, and Verification (dMRV), corporate ESG accounting, and agricultural risk intelligence for Bangladesh.',
-    wordmark: 'CARBON ZERO BD',
+      'The Climate Intelligence Operating System — Digital Measurement, Reporting, and Verification (dMRV), corporate ESG accounting, and supply-chain carbon intelligence.',
+    wordmark: 'CARBONOS',
     copyrightEntityKey: 'footer.copyrightEntity',
-    copyrightEntityDefault: 'Carbon Zero BD (CarbonOS)',
+    copyrightEntityDefault: 'CarbonOS',
   },
 
   cta: {
     badgeKey: 'footer.ctaBadge',
-    badgeDefault: 'CLIMATE INFRASTRUCTURE & DMRV',
+    badgeDefault: 'CLIMATE INTELLIGENCE OPERATING SYSTEM',
     titleKey: 'footer.ctaTitle',
-    titleDefault: "Ready to Scale Bangladesh's Green Infrastructure?",
+    titleDefault: 'Evidence-Driven Carbon Intelligence for Industry & Climate Projects',
     subtextKey: 'footer.ctaSubtext',
     subtextDefault:
-      'Explore how Carbon Zero BD helps organizations plan, manage, and verify emission reduction projects across the country.',
+      'Explore how CarbonOS helps industrial organizations, verifiers, and climate projects measure, verify, and transform emissions workflows.',
     buttonKey: 'footer.ctaButton',
     buttonDefault: 'Explore Platform',
-    to: '/platform/saas-dashboard',
+    to: '/platform/esg',
   },
 
   columns: [
@@ -133,7 +134,7 @@ export const footerConfig = {
         {
           id: 'about',
           labelKey: 'footer.links.about',
-          defaultLabel: 'About Carbon Zero BD',
+          defaultLabel: 'About CarbonOS',
           to: '/company/about',
         },
         {

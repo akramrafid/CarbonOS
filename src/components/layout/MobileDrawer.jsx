@@ -87,8 +87,8 @@ export function MobileDrawer({ isOpen, onClose }) {
       >
         {/* Header */}
         <div className="flex items-center justify-between pb-4 mb-3 border-b border-border-subtle shrink-0">
-          <Link href="/" onClick={onClose} aria-label="CarbonZero Home" className="flex items-center min-w-0 focus-ring-standard rounded-lg">
-            <BrandLogo variant="auto" heightClass="h-8" showBdBadge={false} alt="CarbonZero" />
+          <Link href="/" onClick={onClose} aria-label="CarbonOS Home" className="flex items-center min-w-0 focus-ring-standard rounded-lg">
+            <BrandLogo variant="auto" heightClass="h-8" alt="CarbonOS" />
           </Link>
           <button
             type="button"
@@ -137,9 +137,9 @@ export function MobileDrawer({ isOpen, onClose }) {
                 ))}
             </div>
 
-        {/* Drawer Footer */ }
-            < div className = "pt-3 border-t border-border-subtle mt-2 flex items-center justify-between text-xs text-fg-muted shrink-0" >
-          <span className="font-mono text-[11px]">v2.4.0 • Dhaka MRV</span>
+        {/* Drawer Footer */}
+        <div className="pt-3 border-t border-border-subtle mt-2 flex items-center justify-between text-xs text-fg-muted shrink-0">
+          <span className="font-mono text-[11px]">CarbonOS 3.0 • Dhaka MRV</span>
           <Link
             href="/"
             onClick={onClose}
