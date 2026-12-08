@@ -12,7 +12,7 @@ export const useCarbonMapState = ({ selectedJob, showToast }) => {
   const [mapCenter, setMapCenter] = useState([22.15, 89.50]);
   const [mapZoom, setMapZoom] = useState(8);
   const [mapBounds, setMapBounds] = useState([[21.65, 89.02], [22.50, 89.85]]);
-  const [basemap, setBasemap] = useState('dark');
+  const [basemap, setBasemap] = useState('satellite');
   const [activeLayer, setActiveLayer] = useState('ndvi');
 
   const [storedLocations, setStoredLocations] = useState(() => {

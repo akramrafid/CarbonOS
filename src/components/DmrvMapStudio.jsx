@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Map as MapLibreMap, ScaleControl, Popup, setWorkerUrl } from 'maplibre-gl';
+import { Map as MapLibreMap, NavigationControl, ScaleControl, Popup, setWorkerUrl } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Layers, Mountain, SplitSquareHorizontal, Compass, Maximize2, Crosshair } from 'lucide-react';
 import { pointInRing } from '../lib/carbonFallbackEstimator';
@@ -103,8 +103,15 @@ const buildCanopyGridGeoJSON = (drawPoints, activeLayer, selectedJob, baselineDa
   return { type: 'FeatureCollection', features };
 };
 
+const normalizeBasemap = (id) => {
+  if (id === 'carto') return 'dark';
+  if (id === 'satellite' || id === 'dark' || id === 'terrain' || id === 'light') return id;
+  return 'satellite';
+};
+
 const createUnifiedMapStyle = (initialBasemap) => {
-  const vis = (id) => (initialBasemap === id ? 'visible' : 'none');
+  const active = normalizeBasemap(initialBasemap);
+  const vis = (id) => (active === id ? 'visible' : 'none');
   return {
     version: 8,
     sources: {
@@ -112,29 +119,50 @@ const createUnifiedMapStyle = (initialBasemap) => {
         type: 'raster',
         tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
         tileSize: 256,
-        attribution: 'ESRI World Imagery',
+        attribution: 'Tiles &copy; Esri &mdash; World Imagery',
+        maxzoom: 19,
+      },
+      'src-satellite-labels': {
+        type: 'raster',
+        tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'],
+        tileSize: 256,
+        attribution: 'Labels &copy; Esri',
         maxzoom: 19,
       },
       'src-dark': {
         type: 'raster',
-        tiles: ['https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png'],
+        tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}'],
         tileSize: 256,
-        attribution: '&copy; OpenStreetMap &copy; CARTO',
-        maxzoom: 19,
+        attribution: 'Tiles &copy; Esri &mdash; Dark Gray Canvas',
+        maxzoom: 16,
+      },
+      'src-dark-labels': {
+        type: 'raster',
+        tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}'],
+        tileSize: 256,
+        attribution: 'Labels &copy; Esri',
+        maxzoom: 16,
       },
       'src-terrain': {
         type: 'raster',
-        tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+        tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}'],
         tileSize: 256,
-        attribution: '&copy; OpenStreetMap contributors',
+        attribution: 'Tiles &copy; Esri &mdash; World Topographic Map',
         maxzoom: 19,
       },
       'src-light': {
         type: 'raster',
-        tiles: ['https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}@2x.png'],
+        tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}'],
         tileSize: 256,
-        attribution: '&copy; OpenStreetMap &copy; CARTO',
-        maxzoom: 19,
+        attribution: 'Tiles &copy; Esri &mdash; Light Gray Canvas',
+        maxzoom: 16,
+      },
+      'src-light-labels': {
+        type: 'raster',
+        tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}'],
+        tileSize: 256,
+        attribution: 'Labels &copy; Esri',
+        maxzoom: 16,
       },
       'src-terrarium-dem': {
         type: 'raster-dem',
@@ -146,9 +174,12 @@ const createUnifiedMapStyle = (initialBasemap) => {
     },
     layers: [
       { id: 'basemap-satellite', type: 'raster', source: 'src-satellite', layout: { visibility: vis('satellite') } },
+      { id: 'basemap-satellite-labels', type: 'raster', source: 'src-satellite-labels', layout: { visibility: vis('satellite') } },
       { id: 'basemap-dark', type: 'raster', source: 'src-dark', layout: { visibility: vis('dark') } },
+      { id: 'basemap-dark-labels', type: 'raster', source: 'src-dark-labels', layout: { visibility: vis('dark') } },
       { id: 'basemap-terrain', type: 'raster', source: 'src-terrain', layout: { visibility: vis('terrain') } },
       { id: 'basemap-light', type: 'raster', source: 'src-light', layout: { visibility: vis('light') } },
+      { id: 'basemap-light-labels', type: 'raster', source: 'src-light-labels', layout: { visibility: vis('light') } },
     ],
   };
 };
@@ -193,6 +224,8 @@ export const DmrvMapStudio = ({
   const loadedRef = useRef(false);
   const isDrawingRef = useRef(isDrawing);
   const drawPointsRef = useRef(drawPoints);
+  const basemapRef = useRef(basemap);
+  const mapBoundsRef = useRef(mapBounds);
   const onPixelClickRef = useRef(onPixelClick);
   const onHoverCoordsRef = useRef(onHoverCoords);
   const onFinishDrawingRef = useRef(onFinishDrawing);
@@ -207,10 +240,12 @@ export const DmrvMapStudio = ({
   useEffect(() => {
     isDrawingRef.current = isDrawing;
     drawPointsRef.current = drawPoints;
+    basemapRef.current = basemap;
+    mapBoundsRef.current = mapBounds;
     onPixelClickRef.current = onPixelClick;
     onHoverCoordsRef.current = onHoverCoords;
     onFinishDrawingRef.current = onFinishDrawing;
-  }, [isDrawing, drawPoints, onPixelClick, onHoverCoords, onFinishDrawing]);
+  }, [isDrawing, drawPoints, basemap, mapBounds, onPixelClick, onHoverCoords, onFinishDrawing]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -237,7 +272,7 @@ export const DmrvMapStudio = ({
 
     const map = new MapLibreMap({
       container: containerRef.current,
-      style: createUnifiedMapStyle(basemap || 'terrain'),
+      style: createUnifiedMapStyle(basemap || 'satellite'),
       center: [mapCenter?.[1] ?? 89.5, mapCenter?.[0] ?? 22.15],
       zoom: mapZoom ?? 8,
       pitch: 0,
@@ -246,6 +281,7 @@ export const DmrvMapStudio = ({
     });
     mapRef.current = map;
 
+    map.addControl(new NavigationControl({ visualizePitch: true }), 'bottom-right');
     map.addControl(new ScaleControl({ maxWidth: 110, unit: 'metric' }), 'bottom-right');
 
     const resizeObserver = typeof ResizeObserver !== 'undefined'
@@ -470,6 +506,12 @@ export const DmrvMapStudio = ({
       });
 
       loadedRef.current = true;
+      const activeBasemap = normalizeBasemap(basemapRef.current);
+      ['satellite', 'dark', 'terrain', 'light'].forEach((id) => {
+        const isVis = activeBasemap === id;
+        safeSetVis(map, `basemap-${id}`, isVis);
+        safeSetVis(map, `basemap-${id}-labels`, isVis);
+      });
       if (isDrawingRef.current) {
         const canvas = map.getCanvas?.();
         if (canvas) canvas.style.cursor = 'crosshair';
@@ -477,6 +519,16 @@ export const DmrvMapStudio = ({
       }
       if (syncLatestRef.current) {
         syncLatestRef.current();
+      }
+      if (mapBoundsRef.current && mapBoundsRef.current.length === 2) {
+        try {
+          const [[minLat, minLng], [maxLat, maxLng]] = mapBoundsRef.current;
+          if ([minLat, minLng, maxLat, maxLng].every((v) => Number.isFinite(v))) {
+            map.fitBounds([[minLng, minLat], [maxLng, maxLat]], { padding: 48, maxZoom: 13, duration: 0 });
+          }
+        } catch {
+          // Ignore malformed initial bounds
+        }
       }
     });
 
@@ -533,14 +585,32 @@ export const DmrvMapStudio = ({
     };
   }, []);
 
-  // Sync basemap raster layer visibility
+  // Sync basemap raster & reference label layer visibility
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !loadedRef.current) return;
+    const active = normalizeBasemap(basemap);
     ['satellite', 'dark', 'terrain', 'light'].forEach((id) => {
-      safeSetVis(map, `basemap-${id}`, (basemap || 'terrain') === id);
+      const isVis = active === id;
+      safeSetVis(map, `basemap-${id}`, isVis);
+      safeSetVis(map, `basemap-${id}-labels`, isVis);
     });
   }, [basemap]);
+
+  // Sync AOI polygon tint and outline with active GIS layer
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !loadedRef.current) return;
+    const cfg = layerConfig?.[activeLayer];
+    const p = getVizPalette();
+    if (map.getLayer('aoi-fill')) {
+      map.setPaintProperty('aoi-fill', 'fill-color', cfg?.fillColor || p.accent);
+      map.setPaintProperty('aoi-fill', 'fill-opacity', Math.min(0.32, cfg?.fillOpacity ?? 0.22));
+    }
+    if (map.getLayer('aoi-outline')) {
+      map.setPaintProperty('aoi-outline', 'line-color', cfg?.borderColor || p.accentBright);
+    }
+  }, [activeLayer, layerConfig]);
 
   // Sync 2D vs 3D Terrain & Biomass Extrusion mode
   useEffect(() => {
@@ -600,9 +670,10 @@ export const DmrvMapStudio = ({
       safeSetVis(map, 'canopy-grid-2d', showCanopyGrid && !is3D);
       safeSetVis(map, 'canopy-grid-3d', showCanopyGrid && is3D);
 
+      const showLeakage = Boolean(osmOverlays?.leakageBelt ?? osmOverlays?.leakage_belt);
       safeSetGeoJSON(map, 'leakage-belt', osmContext?.leakage_belt?.geojson || EMPTY_FC);
-      safeSetVis(map, 'leakage-belt-fill', Boolean(osmOverlays?.leakageBelt));
-      safeSetVis(map, 'leakage-belt-line', Boolean(osmOverlays?.leakageBelt));
+      safeSetVis(map, 'leakage-belt-fill', showLeakage);
+      safeSetVis(map, 'leakage-belt-line', showLeakage);
 
       safeSetGeoJSON(map, 'osm-forest', osmContext?.layers?.forest || EMPTY_FC);
       safeSetVis(map, 'osm-forest-fill', Boolean(osmOverlays?.forest));
@@ -788,7 +859,7 @@ export const DmrvMapStudio = ({
             type="button"
             onClick={() => setBasemap && setBasemap(b.id)}
             className={`px-2 py-1 rounded-lg text-[10px] font-bold transition-colors cursor-pointer ${
-              (basemap || 'terrain') === b.id ? 'bg-accent text-fg-inverse' : 'text-fg-muted hover:text-fg-primary'
+              normalizeBasemap(basemap) === b.id ? 'bg-accent text-fg-inverse' : 'text-fg-muted hover:text-fg-primary'
             }`}
           >
             {b.label}

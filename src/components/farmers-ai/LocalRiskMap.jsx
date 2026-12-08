@@ -188,11 +188,6 @@ const LocalRiskMap = ({ isEmbedded = false }) => {
           scrollWheelZoom={true}
           className="w-full h-full rounded-[24px] z-0"
         >
-          {/* [COMMENTED OUT FOR PERSONAL REFERENCE — CARTO basemaps occasionally block or show key overlays]
-          <TileLayer
-            attribution='&copy; OpenStreetMap contributors &copy; CARTO'
-            url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-          /> */}
           {mapMode === 'satellite' ? (
             <TileLayer
               key="esri-satellite"

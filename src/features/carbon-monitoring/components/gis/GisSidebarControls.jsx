@@ -135,16 +135,23 @@ export function GisSidebarControls(props) {
             <span>Basemap Style</span>
           </h3>
           <span className="text-[10px] text-emerald font-mono font-bold uppercase">
-            {basemap === 'terrain' ? 'Terrain (Active)' : basemap}
+            {basemap === 'satellite'
+              ? 'Satellite'
+              : basemap === 'terrain'
+                ? 'Topo'
+                : basemap === 'light'
+                  ? 'Light'
+                  : 'Dark'}
           </span>
         </div>
         <Tabs
           tabs={[
-            { id: 'terrain', label: 'Terrain' },
             { id: 'satellite', label: 'Satellite' },
-            { id: 'dark', label: isLight ? 'Carto Light' : 'Carto Dark' }
+            { id: 'dark', label: 'Dark' },
+            { id: 'terrain', label: 'Terrain' },
+            { id: 'light', label: 'Light' }
           ]}
-          activeTab={basemap}
+          activeTab={basemap === 'carto' ? 'dark' : basemap}
           onChange={setBasemap}
           className="w-full justify-center"
         />

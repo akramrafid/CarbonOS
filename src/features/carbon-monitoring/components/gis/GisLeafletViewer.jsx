@@ -90,29 +90,47 @@ export function GisLeafletViewer(props) {
       >
         <MapResizeHandler />
 
-        {basemap === 'dark' || basemap === 'carto' ? (
-          <TileLayer
-            key={isLight ? 'carto-light' : 'carto-dark'}
-            url={
-              isLight
-                ? 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png'
-                : 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-            }
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-            maxZoom={19}
-          />
+        {basemap === 'dark' || basemap === 'carto' || basemap === 'light' ? (
+          <>
+            <TileLayer
+              key={basemap === 'light' || (basemap !== 'dark' && isLight) ? 'esri-light-base' : 'esri-dark-base'}
+              url={
+                basemap === 'light' || (basemap !== 'dark' && isLight)
+                  ? 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}'
+                  : 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}'
+              }
+              attribution='Tiles &copy; Esri &mdash; Esri Canvas'
+              maxZoom={16}
+            />
+            <TileLayer
+              key={basemap === 'light' || (basemap !== 'dark' && isLight) ? 'esri-light-ref' : 'esri-dark-ref'}
+              url={
+                basemap === 'light' || (basemap !== 'dark' && isLight)
+                  ? 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}'
+                  : 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}'
+              }
+              maxZoom={16}
+            />
+          </>
         ) : basemap === 'satellite' ? (
-          <TileLayer
-            key="satellite"
-            url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-            attribution="&copy; ESRI ArcGIS World Imagery"
-            maxZoom={19}
-          />
+          <>
+            <TileLayer
+              key="satellite"
+              url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+              attribution="&copy; Esri World Imagery"
+              maxZoom={19}
+            />
+            <TileLayer
+              key="satellite-labels"
+              url="https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"
+              maxZoom={19}
+            />
+          </>
         ) : (
           <TileLayer
             key="terrain"
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}"
+            attribution='Tiles &copy; Esri &mdash; World Topographic Map'
             maxZoom={19}
           />
         )}

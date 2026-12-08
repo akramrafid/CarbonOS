@@ -1,7 +1,17 @@
-import React from 'react';
+'use client';
+
+import React, { Suspense, lazy } from 'react';
 import GisSidebarControls from './gis/GisSidebarControls';
-import GisLeafletViewer from './gis/GisLeafletViewer';
 import GisInspectorDrawer from './gis/GisInspectorDrawer';
+import { LAYER_CONFIG } from '../constants';
+
+const DmrvMapStudio = lazy(() => import('../../../components/DmrvMapStudio'));
+
+const MapStudioFallback = () => (
+  <div className="h-[560px] w-full rounded-3xl border border-border-subtle bg-bg-surface/60 flex items-center justify-center text-sm font-mono text-fg-muted animate-pulse">
+    Initializing WebGL Satellite Studio...
+  </div>
+);
 
 export function GisMapPanel(props) {
   const {
@@ -24,7 +34,6 @@ export function GisMapPanel(props) {
     setDrawPoints,
     searchQuery,
     setSearchQuery,
-    hoverCoords,
     setHoverCoords,
     inspectedPixel,
     analyzing,
@@ -35,7 +44,9 @@ export function GisMapPanel(props) {
     selectedJob,
     setSelectedJob,
     analysisHistory,
-    getJobBounds
+    getJobBounds,
+    dashboardData,
+    activeAlerts
   } = props;
 
   return (
@@ -62,26 +73,45 @@ export function GisMapPanel(props) {
         setBasemap={setBasemap}
       />
 
-      {/* Interactive Leaflet Map & Inspection Content */}
+      {/* Interactive WebGL MapLibre Studio & Inspection Content */}
       <div className="lg:col-span-3 flex flex-col space-y-4">
-        <GisLeafletViewer
-          isLight={isLight}
-          mapCenter={mapCenter}
-          mapZoom={mapZoom}
-          mapBounds={mapBounds}
-          basemap={basemap}
-          activeLayer={activeLayer}
-          drawPoints={drawPoints}
-          setDrawPoints={setDrawPoints}
-          isDrawing={isDrawing}
-          inspectedPixel={inspectedPixel}
-          selectedJob={selectedJob}
-          getJobBounds={getJobBounds}
-          handlePixelClick={handlePixelClick}
-          hoverCoords={hoverCoords}
-          setHoverCoords={setHoverCoords}
-          analyzing={analyzing}
-        />
+        <Suspense fallback={<MapStudioFallback />}>
+          <DmrvMapStudio
+            drawPoints={drawPoints}
+            setDrawPoints={setDrawPoints}
+            isDrawing={isDrawing}
+            basemap={basemap}
+            setBasemap={setBasemap}
+            activeLayer={activeLayer}
+            layerConfig={LAYER_CONFIG}
+            osmContext={selectedJob?.osm_context || null}
+            osmOverlays={
+              selectedJob?.osm_overlays || {
+                leakageBelt: true,
+                forest: true,
+                water: true,
+                roads: true,
+                industrial: true
+              }
+            }
+            baselineData={selectedJob?.baseline_data || dashboardData || null}
+            donorPlotsGeoJson={selectedJob?.donor_plots_geojson || null}
+            inspectedPixel={inspectedPixel}
+            activeAlerts={activeAlerts}
+            selectedJob={selectedJob}
+            mapBounds={mapBounds}
+            mapCenter={mapCenter}
+            mapZoom={mapZoom}
+            onPixelClick={handlePixelClick}
+            onHoverCoords={setHoverCoords}
+            onFinishDrawing={() => {
+              setIsDrawing(false);
+              handleRunAnalysis();
+            }}
+            analyzing={analyzing}
+            isLight={isLight}
+          />
+        </Suspense>
 
         <GisInspectorDrawer
           isLight={isLight}
