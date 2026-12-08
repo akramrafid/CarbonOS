@@ -2,20 +2,21 @@
 
 import { useCallback, useRef, useState } from 'react';
 
-const MOVES = {
+const HORIZONTAL = {
   ArrowRight: (i) => i + 1,
-  ArrowDown: (i) => i + 1,
   ArrowLeft: (i) => i - 1,
-  ArrowUp: (i) => i - 1,
   Home: () => 0,
   End: (_, count) => count - 1,
 };
+const BOTH = { ...HORIZONTAL, ArrowDown: (i) => i + 1, ArrowUp: (i) => i - 1 };
 
 /**
  * WAI-ARIA tabs with automatic activation: one tab in the tab order, arrow keys move and select (wrapping),
  * Home/End jump. `tabRef(i)` registers each tab element; `onKeyDown` goes on the tablist.
+ * orientation 'horizontal' leaves Up/Down to page scrolling; 'both' is for a list that is vertical on some layouts.
  */
-export function useRovingTabs(count, initial = 0) {
+export function useRovingTabs(count, { initial = 0, orientation = 'horizontal' } = {}) {
+  const moves = orientation === 'both' ? BOTH : HORIZONTAL;
   const [index, setIndex] = useState(initial);
   const refs = useRef([]);
 
@@ -29,7 +30,7 @@ export function useRovingTabs(count, initial = 0) {
   );
 
   const onKeyDown = (event) => {
-    const move = MOVES[event.key];
+    const move = moves[event.key];
     if (!move) return;
     event.preventDefault();
     select(move(index, count), { focus: true });

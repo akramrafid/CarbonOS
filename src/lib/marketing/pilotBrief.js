@@ -27,7 +27,7 @@ export function validatePilotBrief(values) {
   if (clean.email && !EMAIL_PATTERN.test(clean.email)) errors.email = 'email';
   if (clean.segment && !PILOT_SEGMENTS.includes(clean.segment)) errors.segment = 'segment';
   for (const field of PILOT_FIELDS) {
-    if (clean[field].length > PILOT_LIMITS[field]) errors[field] = field;
+    if (clean[field].length > PILOT_LIMITS[field]) errors[field] = 'tooLong';
   }
   return errors;
 }
@@ -49,12 +49,19 @@ export function buildPilotBriefText(values, copy, date) {
   ].join('\n');
 }
 
-/** mailto: link whose encoded body stays under ~1.8 KB, a size mail clients reliably accept. */
+const LONE_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
+
+/**
+ * mailto: link whose encoded body stays under ~1.8 KB, a size mail clients reliably accept.
+ * Truncates on code points, never inside a surrogate pair (encodeURIComponent throws on a lone surrogate).
+ */
 export function buildMailtoHref(email, subject, body) {
-  let text = body;
-  while (encodeURIComponent(text).length > MAILTO_BODY_LIMIT) {
-    text = `${text.slice(0, Math.floor(text.length * 0.9)).trimEnd()}`;
+  const chars = Array.from(String(body).replace(LONE_SURROGATE, '\uFFFD'));
+  let count = chars.length;
+  while (count > 0 && encodeURIComponent(chars.slice(0, count).join('')).length > MAILTO_BODY_LIMIT) {
+    count = Math.floor(count * 0.9);
   }
-  const encodedBody = encodeURIComponent(text === body ? body : `${text}\n…`);
+  const text = chars.slice(0, count).join('');
+  const encodedBody = encodeURIComponent(count === chars.length ? text : `${text.trimEnd()}\n…`);
   return `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodedBody}`;
 }

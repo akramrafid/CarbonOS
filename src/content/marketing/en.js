@@ -23,7 +23,7 @@ const en = {
     secondaryCta: 'Request a Pilot',
     proofPoints: [
       'Deterministic decimal arithmetic. AI never calculates a number.',
-      'Every extracted value is confirmed by a person.',
+      'Every extracted value is confirmed by a person before it reaches the ledger.',
       'Demonstration data is labelled wherever it appears.',
     ],
     visualLabel: 'Earth centred on Bangladesh',
@@ -589,6 +589,8 @@ const en = {
       email: 'Enter a valid work email address.',
       organisation: 'Enter your organisation.',
       goals: 'Tell us briefly what you need.',
+      segment: 'Choose an organisation type from the list.',
+      tooLong: 'This answer is too long. Please shorten it.',
       summary: 'Please fix the highlighted fields.',
     },
     submit: 'Prepare pilot brief',

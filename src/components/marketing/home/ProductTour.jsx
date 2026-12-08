@@ -29,7 +29,8 @@ function Screenshot({ id, theme, alt, className }) {
 /** Section 05: accessible tabbed tour of real screenshots, one per implemented product area. */
 export default function ProductTour() {
   const { tour, common } = useMarketingCopy();
-  const { index, select, onKeyDown, tabRef } = useRovingTabs(tour.tabs.length);
+  // Vertical list on desktop, horizontal strip on phones: both arrow axes move between tabs.
+  const { index, select, onKeyDown, tabRef } = useRovingTabs(tour.tabs.length, { orientation: 'both' });
   const tab = tour.tabs[index];
   const shot = TOUR_SHOTS[tab.id];
   const alt = `${tour.captionPrefix} ${shot.route} — ${tab.label}`;

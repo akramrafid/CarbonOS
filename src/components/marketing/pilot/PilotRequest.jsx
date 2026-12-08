@@ -144,7 +144,17 @@ export default function PilotRequest() {
   const [values, setValues] = useState(EMPTY);
   const [errors, setErrors] = useState({});
   const [brief, setBrief] = useState(null);
+  const returnToFormRef = useRef(false);
   const summaryRef = useRef(null);
+  const formHeadingRef = useRef(null);
+
+  // After "Edit answers" the result view unmounts; move focus to the form instead of letting it fall to <body>.
+  useEffect(() => {
+    if (!brief && returnToFormRef.current) {
+      returnToFormRef.current = false;
+      formHeadingRef.current?.focus();
+    }
+  }, [brief]);
   const contactEmail = getPilotContactEmail();
 
   const handleChange = (field, value) => {
@@ -219,10 +229,20 @@ export default function PilotRequest() {
       <div className="lg:col-span-7">
         <div className="rounded-xl border border-border-subtle bg-bg-surface p-6 shadow-[0_24px_60px_-40px_rgb(0_0_0/0.5)] sm:p-8">
           {brief ? (
-            <BriefResult copy={copy} brief={brief} contactEmail={contactEmail} onEdit={() => setBrief(null)} />
+            <BriefResult
+              copy={copy}
+              brief={brief}
+              contactEmail={contactEmail}
+              onEdit={() => {
+                returnToFormRef.current = true;
+                setBrief(null);
+              }}
+            />
           ) : (
             <form noValidate onSubmit={handleSubmit} aria-labelledby="pilot-form-title" className="flex flex-col gap-6">
-              <h2 id="pilot-form-title" className="font-display text-2xl font-bold text-fg-primary">{copy.formTitle}</h2>
+              <h2 id="pilot-form-title" ref={formHeadingRef} tabIndex={-1} className="font-display text-2xl font-bold text-fg-primary focus:outline-none">
+                {copy.formTitle}
+              </h2>
               {errorFields.length > 0 && (
                 <div ref={summaryRef} tabIndex={-1} role="alert" className="rounded-md border border-[color:var(--color-status-error)] p-4 text-sm focus:outline-none">
                   <p className="font-semibold text-fg-primary">{copy.errors.summary}</p>

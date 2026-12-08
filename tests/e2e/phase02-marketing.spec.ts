@@ -152,6 +152,10 @@ test.describe('Phase 02 pilot request', () => {
     await expect(page.locator('[data-pilot-result]')).toContainText('Nothing has been sent');
     await expect(page.locator('[data-pilot-result] a[href^="mailto:"]')).toHaveCount(0);
     expect(outgoing, 'the pilot page must not transmit the form').toEqual([]);
+
+    await page.getByRole('button', { name: 'Edit answers' }).click();
+    await expect(page.locator('#pilot-form-title')).toBeFocused();
+    await expect(page.locator('#pilot-organisation')).toHaveValue('E2E Test Mills (fictional)');
   });
 });
 

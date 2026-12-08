@@ -29,7 +29,8 @@ test('validatePilotBrief requires name, a valid email, organisation and goals', 
 
 test('validatePilotBrief rejects unknown segments and over-long values instead of truncating silently', () => {
   assert.equal(validatePilotBrief({ ...VALID, segment: 'enterprise-whale' }).segment, 'segment');
-  assert.equal(validatePilotBrief({ ...VALID, goals: 'x'.repeat(PILOT_LIMITS.goals + 1) }).goals, 'goals');
+  assert.equal(validatePilotBrief({ ...VALID, goals: 'x'.repeat(PILOT_LIMITS.goals + 1) }).goals, 'tooLong');
+  assert.equal(validatePilotBrief({ ...VALID, role: 'x'.repeat(PILOT_LIMITS.role + 1) }).role, 'tooLong');
 });
 
 test('normalisePilotBrief trims and strips control characters', () => {
@@ -52,6 +53,22 @@ test('buildMailtoHref encodes the address and body and caps the body length', ()
   const href = buildMailtoHref('team@example.org', 'Pilot brief', 'a&b?c\n'.repeat(1000));
   assert.ok(href.startsWith('mailto:team%40example.org?subject=Pilot%20brief&body='));
   assert.ok(href.length < 2600, `mailto too long: ${href.length}`);
+});
+
+test('buildMailtoHref never splits a surrogate pair and tolerates lone surrogates (Bangla + emoji)', () => {
+  const body = `${'পাইলট ব্রিফ 🌱 '.repeat(400)}`;
+  let href = '';
+  assert.doesNotThrow(() => { href = buildMailtoHref('team@example.org', 'Pilot brief', body); });
+  assert.ok(href.length < 2600, `mailto too long: ${href.length}`);
+  assert.doesNotThrow(() => buildMailtoHref('team@example.org', 'Pilot brief', 'broken \uD83C tail'));
+});
+
+test('every validation error key has a message in both languages', async () => {
+  const { bn } = await import('../../src/content/marketing/index.js');
+  for (const key of ['name', 'email', 'organisation', 'goals', 'segment', 'tooLong', 'summary']) {
+    assert.ok(en.pilot.errors[key], `en missing ${key}`);
+    assert.ok(bn.pilot.errors[key], `bn missing ${key}`);
+  }
 });
 
 test('pilot contact email is only used when configured and valid; nothing is invented', () => {
