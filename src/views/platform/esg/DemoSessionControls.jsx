@@ -74,9 +74,11 @@ export function buildEsgTabGroups(can) {
       label: 'Accounting & Factors',
       tabs: [
         { id: 'ledger', label: 'Activity Ledger' },
+        { id: 'scope3', label: 'Scope 3 Value Chain' },
         { id: 'factors', label: 'Emission Factors' },
         { id: 'metrics', label: 'E/S/G Metrics' },
         { id: 'reports', label: 'Calculations & Reports' },
+        { id: 'compliance', label: 'Boundaries, CBAM & EUDR' },
         { id: 'disclosures', label: 'Disclosures' },
       ],
     },

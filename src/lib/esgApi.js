@@ -3,7 +3,7 @@
 // Includes transparent client-side fallback to Bangladesh benchmark demo state
 // when the remote backend is waking up, deploying, or offline.
 
-import { DEMO_ORG_ID, getInitialDemoState } from './esgDemoFixtures';
+import { DEMO_ORG_ID, getInitialDemoState } from './esgDemoFixtures.js';
 
 const BASE_URL = process.env.NEXT_PUBLIC_FASTAPI_API_URL || 'http://localhost:8000';
 
@@ -607,6 +607,227 @@ function handleOfflineRequest(path, options = {}) {
     });
   }
 
+  // Phase P3 / Unified ESG offline demo handlers
+  if (pathname === '/api/esg/corpus/status') {
+    return mockResponse({
+      grounding_readiness: 'NO_OFFICIAL_REGULATORY_PDFS_INDEXED',
+      agent_authored_excluded_for_caller: false,
+      is_demo_workspace: true,
+      official_sql_documents: 0,
+      official_indexed_chunks: 0,
+      official_manifest_entries: 0,
+      summary_documents_count: 5,
+      summary_indexed_chunks: 12,
+      tenant_documents_count: 1,
+      official_documents: [],
+      guidance: 'Offline demo workspace uses sample summary passages only. Index SHA-256 verified official PDFs for production regulatory grounding.',
+    });
+  }
+
+  if (pathname === '/api/esg/scope3/categories') {
+    return mockResponse({
+      categories: [
+        { key: 'cat_1_purchased_goods', name: 'Cat 1: Purchased goods & services' },
+        { key: 'cat_4_upstream_transport', name: 'Cat 4: Upstream transportation & distribution' },
+        { key: 'cat_5_waste_generated', name: 'Cat 5: Waste generated in operations' },
+        { key: 'cat_6_business_travel', name: 'Cat 6: Business travel' },
+        { key: 'cat_7_employee_commuting', name: 'Cat 7: Employee commuting' },
+      ],
+      methods: ['supplier_specific', 'hybrid', 'average_data', 'spend_based'],
+    });
+  }
+
+  if (pathname === '/api/esg/scope3-records') {
+    offlineStore.scope3Records = offlineStore.scope3Records || [];
+    if (method === 'GET') {
+      const pid = searchParams.get('period_id');
+      const cat = searchParams.get('category');
+      const items = offlineStore.scope3Records.filter((r) => (!pid || r.period_id === pid) && (!cat || r.category === cat));
+      return mockResponse({ items, total: items.length });
+    }
+    if (method === 'POST') {
+      const emissionsKg = (Number(body?.quantity || 0) * Number(body?.factor_kgco2e_per_unit || 0)).toFixed(6);
+      const rec = {
+        id: `s3-${Date.now()}`,
+        organization_id: session.organizationId || DEMO_ORG_ID,
+        ...body,
+        emissions_kg: emissionsKg,
+        status: 'DRAFT',
+        created_by: isReviewer ? 'demo-user-reviewer' : 'demo-user',
+        created_at: new Date().toISOString(),
+      };
+      offlineStore.scope3Records.unshift(rec);
+      return mockResponse(rec, 201);
+    }
+  }
+
+  if (/^\/api\/esg\/scope3-records\/([^/]+)\/(submit|approve|reject)$/.test(pathname)) {
+    const recId = RegExp.$1;
+    const verb = RegExp.$2;
+    const rec = (offlineStore.scope3Records || []).find((r) => r.id === recId);
+    if (!rec) return mockResponse({ detail: 'Scope 3 record not found' }, 404);
+    const actor = isReviewer ? 'demo-user-reviewer' : 'demo-user';
+    if (verb === 'submit') {
+      rec.status = 'SUBMITTED';
+      rec.submitted_at = new Date().toISOString();
+      return mockResponse(rec);
+    }
+    if (rec.created_by === actor) {
+      return mockResponse({ detail: 'Separation of duties: independent reviewer required' }, 403);
+    }
+    rec.status = verb === 'approve' ? 'APPROVED' : 'REJECTED';
+    rec.reviewed_by = actor;
+    rec.reviewed_at = new Date().toISOString();
+    rec.review_comment = body?.comment || null;
+    return mockResponse(rec);
+  }
+
+  if (/^\/api\/esg\/facilities\/([^/]+)\/ownership$/.test(pathname)) {
+    const facId = RegExp.$1;
+    offlineStore.ownership = offlineStore.ownership || [];
+    if (method === 'GET') {
+      const items = offlineStore.ownership.filter((o) => o.facility_id === facId);
+      return mockResponse({ items, total: items.length });
+    }
+    if (method === 'POST') {
+      const row = { id: `own-${Date.now()}`, facility_id: facId, ...body, created_by: isReviewer ? 'demo-user-reviewer' : 'demo-user' };
+      offlineStore.ownership.push(row);
+      return mockResponse(row, 201);
+    }
+  }
+
+  if (pathname === '/api/esg/base-year-policy') {
+    if (method === 'GET') {
+      if (!offlineStore.baseYearPolicy) return mockResponse({ detail: 'No base year policy configured' }, 404);
+      return mockResponse(offlineStore.baseYearPolicy);
+    }
+    if (method === 'PUT') {
+      offlineStore.baseYearPolicy = {
+        id: 'byp-demo-1',
+        ...body,
+        restatement_history: offlineStore.baseYearPolicy?.restatement_history || [],
+      };
+      return mockResponse(offlineStore.baseYearPolicy);
+    }
+  }
+
+  if (pathname === '/api/esg/base-year-policy/evaluate') {
+    const pol = offlineStore.baseYearPolicy;
+    if (!pol) return mockResponse({ detail: 'No base year policy configured' }, 404);
+    const baseTotal = Number(pol.base_year_scope1_tco2e || 0) + Number(pol.base_year_scope2_tco2e || 0) + Number(pol.base_year_scope3_tco2e || 0);
+    const delta = Number(body?.structural_change_delta_tco2e || 0);
+    const pct = baseTotal > 0 ? Math.abs((delta / baseTotal) * 100) : 100;
+    const thresh = Number(pol.significance_threshold_pct || 5);
+    const reqd = pct >= thresh;
+    const recalc = (baseTotal + delta).toFixed(3);
+    if (body?.apply_restatement && reqd) {
+      pol.restatement_history = [...(pol.restatement_history || []), {
+        evaluated_at: new Date().toISOString(),
+        actor_sub: isReviewer ? 'demo-user-reviewer' : 'demo-user',
+        delta_tco2e: String(delta),
+        reason: body?.reason || '',
+        recalculated_base_year_tco2e: recalc,
+      }];
+    }
+    return mockResponse({
+      recalculation_required: reqd,
+      delta_pct: pct.toFixed(2),
+      significance_threshold_pct: thresh.toFixed(2),
+      structural_change_delta_tco2e: String(delta),
+      recalculated_base_year_tco2e: recalc,
+    });
+  }
+
+  if (/^\/api\/esg\/periods\/([^/]+)\/restatement-requests$/.test(pathname)) {
+    const prdId = RegExp.$1;
+    offlineStore.restatementRequests = offlineStore.restatementRequests || [];
+    if (method === 'GET') {
+      const items = offlineStore.restatementRequests.filter((r) => r.period_id === prdId);
+      return mockResponse({ items, total: items.length });
+    }
+    if (method === 'POST') {
+      const p = offlineStore.periods.find((x) => x.id === prdId);
+      const req = {
+        id: `rreq-${Date.now()}`,
+        period_id: prdId,
+        from_revision: p?.revision || 1,
+        to_revision: null,
+        prior_snapshot_sha256: offlineStore.snapshots?.[0]?.sha256 || null,
+        trigger_category: body?.trigger_category || 'ERROR_CORRECTION',
+        reason: body?.reason || '',
+        status: 'PENDING',
+        requested_by: isReviewer ? 'demo-user-reviewer' : 'demo-user',
+        requested_at: new Date().toISOString(),
+      };
+      offlineStore.restatementRequests.unshift(req);
+      return mockResponse(req, 201);
+    }
+  }
+
+  if (/^\/api\/esg\/restatement-requests\/([^/]+)\/(approve|reject)$/.test(pathname)) {
+    const reqId = RegExp.$1;
+    const verb = RegExp.$2;
+    const req = (offlineStore.restatementRequests || []).find((r) => r.id === reqId);
+    if (!req) return mockResponse({ detail: 'Restatement request not found' }, 404);
+    const actor = isReviewer ? 'demo-user-reviewer' : 'demo-user';
+    if (req.requested_by === actor) {
+      return mockResponse({ detail: 'Separation of duties: independent reviewer required' }, 403);
+    }
+    req.status = verb === 'approve' ? 'APPROVED' : 'REJECTED';
+    req.reviewed_by = actor;
+    req.reviewed_at = new Date().toISOString();
+    req.review_comment = body?.comment || null;
+    if (verb === 'approve') {
+      req.to_revision = req.from_revision + 1;
+      const p = offlineStore.periods.find((x) => x.id === req.period_id);
+      if (p) {
+        p.status = 'OPEN';
+        p.revision = req.to_revision;
+      }
+    }
+    return mockResponse(req);
+  }
+
+  if (/^\/api\/esg\/periods\/([^/]+)\/revisions\/compare$/.test(pathname)) {
+    const prdId = RegExp.$1;
+    return mockResponse({
+      period_id: prdId,
+      comparable: false,
+      available_revisions: (offlineStore.snapshots || []).map((s, idx) => s.revision || idx + 1),
+      message: 'At least two locked snapshots are required to compare revisions.',
+    });
+  }
+
+  if (/^\/api\/esg\/periods\/([^/]+)\/export\/cbam$/.test(pathname)) {
+    const fmt = searchParams.get('format') || 'json';
+    if (fmt === 'xml') {
+      return mockResponse('<?xml version="1.0" encoding="UTF-8"?>\n<CBAMQuarterlyReport schema="eu-cbam-transitional-2023-1773-v1"><Header><Status>VALIDATED_FOR_SUBMISSION</Status></Header></CBAMQuarterlyReport>\n', 200, { 'Content-Type': 'application/xml' });
+    }
+    return mockResponse({
+      schema: 'eu-cbam-transitional-2023-1773-v1',
+      status: 'VALIDATED_FOR_SUBMISSION',
+      blockers: [],
+      imported_goods: (body?.goods_declarations || []).map((g) => ({
+        cn_code: g.cn_code,
+        good_name: g.good_name,
+        installation: { facility_id: g.facility_id, name: 'Savar Spinning Unit 1 [SAMPLE DATA]', country: 'BD' },
+        quantity_tonnes: String(g.produced_tonnes),
+        specific_embedded_direct_tco2e_per_t: '0.0122',
+        specific_embedded_indirect_tco2e_per_t: '0.0206',
+        specific_embedded_total_tco2e_per_t: '0.0328',
+      })),
+    });
+  }
+
+  if (/^\/api\/esg\/periods\/([^/]+)\/eudr-tnfd-check$/.test(pathname)) {
+    return mockResponse({
+      status: 'DEMO_OFFLINE_SCREEN',
+      eudr_compliant: true,
+      cutoff_date: body?.cutoff_date || '2020-12-31',
+      note: 'Offline demo screening result; connect to backend for satellite-linked EUDR/TNFD evaluation.',
+    });
+  }
+
   // Default fallback
   return mockResponse({ items: [], total: 0 });
 }
@@ -712,6 +933,16 @@ export const esgSend = (method, path, body) => esgFetch(path, {
 });
 
 // Authenticated download (exports): returns the body text and the server's content hash.
+// Authenticated POST returning raw text (e.g. EU CBAM XML export).
+export async function esgPostText(path, body) {
+  const res = await request(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  return { text: await res.text(), contentType: res.headers.get('Content-Type') };
+}
+
 export async function esgDownload(path) {
   const res = await request(path);
   return { text: await res.text(), sha256: res.headers.get('X-Content-SHA256') };

@@ -9,6 +9,8 @@ import { RemoteSensingCard } from './verra/RemoteSensingCard';
 import { CryptographicLedgerCard } from './verra/CryptographicLedgerCard';
 import { VvbAttestationCard } from './verra/VvbAttestationCard';
 import { VerraSignModal } from './verra/VerraSignModal';
+import { IllustrativeDataWatermark } from '../../../components/ui/DataProvenanceBadge';
+import { PROJECT_PROFILES } from '../constants/projectProfiles';
 
 export function VerraAuditPanel(props) {
   const {
@@ -37,10 +39,15 @@ export function VerraAuditPanel(props) {
     setShowPrivateKey,
     generatedPublicKey,
     provenanceSignatures,
-    dashboardData
+    dashboardData,
+    projectType = 'MANGROVE',
+    isLiveEoVerified = false
   } = props;
 
+  const usingFallbackSample = !selectedJob && analysisHistory.length === 0;
   const currentJob = selectedJob || analysisHistory[0] || DEFAULT_ANALYSIS_HISTORY[0];
+  const activeProfile = PROJECT_PROFILES[projectType] || PROJECT_PROFILES.MANGROVE;
+  const isLiveRecord = Boolean(isLiveEoVerified && !usingFallbackSample);
   const res = currentJob?.result || DEFAULT_ANALYSIS_HISTORY[0].result;
   const base = currentJob?.baseline || DEFAULT_ANALYSIS_HISTORY[0].baseline;
   const prov = currentJob?.provenance || DEFAULT_ANALYSIS_HISTORY[0].provenance;
@@ -74,6 +81,21 @@ export function VerraAuditPanel(props) {
   return (
     <>
       <div className="space-y-6">
+        <IllustrativeDataWatermark
+          status={isLiveRecord ? 'LIVE' : 'SIMULATED'}
+          title={
+            isLiveRecord
+              ? `LIVE Satellite Run (${activeProfile.methodologyCode}) — Draft Pending VVB Verification`
+              : `Carbon Engine (${activeProfile.methodologyCode}) — ILLUSTRATIVE DATA (Not Verified Credits)`
+          }
+          description={
+            isLiveRecord
+              ? 'Derived from ingested Earth Observation pixels and deterministic methodology equations. Ground-truth plot calibration and third-party VVB attestation are required before credit issuance.'
+              : 'Showing simulated/illustrative multi-pool carbon stock and counterfactual calculations until real EO pixels, field plots, and soil lab cores are ingested for this parcel.'
+          }
+          sourceNote={`${activeProfile.allometry} · Pools: ${activeProfile.pools.join(', ')}`}
+        />
+
         {/* AUDITOR CONTROL BAR */}
         <VerraControlBar
           isLight={isLight}
@@ -82,6 +104,7 @@ export function VerraAuditPanel(props) {
           setSelectedJob={setSelectedJob}
           ledgerStatus={ledgerStatus}
           triggerDossierDownload={triggerDossierDownload}
+          activeProfile={activeProfile}
         />
 
         {/* 7-SECTION AUDIT DOSSIER GRID (High-Density Layout) */}

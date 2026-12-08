@@ -1,46 +1,46 @@
 import json
-import os
-import re
 import time
 import datetime
 from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks, UploadFile, File, Form
 from fastapi.responses import Response, StreamingResponse
 from sqlalchemy.orm import Session
-from typing import List, Optional
+from typing import Any, List, Optional
 
 from pydantic import BaseModel, Field
-
-
-def _safe_disposition_id(raw_id: str) -> str:
-    cleaned = re.sub(r"[^A-Za-z0-9._-]+", "_", (raw_id or "export").strip())
-    return (cleaned or "export")[:64]
 
 from .database import get_db, SessionLocal
 from .models import (AnalysisJob, CarbonResult, SatelliteLayer, UploadedBoundary, CarbonReport,
                       CarbonAlert, GroundTruthPlot, EstimateProvenance, BaselineAssessment,
-                      VerificationTask, DroneSurveyResult, ValidatorSignature)
-from .satellite import SatelliteEngine
+                      VerificationTask, DroneSurveyResult, ValidatorSignature, AccreditedValidator)
+from esg_rag.auth import Principal, require
+from .rate_limiter import rate_limit_analyze, rate_limit_upload, rate_limit_standard
+from .satellite import SatelliteEngine, RASTERIO_AVAILABLE
 from .estimator import CarbonEstimator, XGB_AVAILABLE
 from .report_generator import ReportGenerator
 from . import provenance as provenance_utils
 from .calibration import run_recalibration
 from .baseline import run_dynamic_baseline_assessment, LeakageMonitoringEngine, RiskBufferCalculator
+from .osm_intelligence import extract_osm_context
 from .uncertainty import (compute_conformal_verra_assessment, ConformalUncertaintyEngine,
                           VerraPrecisionDeductionEngine)
 from .tiering import flag_for_verification, complete_verification_task, list_verification_tasks
 from .registry_export import export_vm0047_stocking_index
-from .auth import (
-    CarbonUser,
-    get_current_user,
-    require_permission,
-    verify_job_ownership,
-    verify_boundary_ownership,
-)
-from .rate_limiter import (
-    rate_limit_analyze,
-    rate_limit_upload,
-    rate_limit_standard,
-)
+
+
+class OsmLayersRequest(BaseModel):
+    polygon_geojson: Any
+    buffer_km: float = Field(default=10.0, ge=1.0, le=25.0)
+    gross_additionality_tco2e: Optional[float] = Field(default=None, ge=0.0)
+    regional_control_loss_rate: float = Field(default=0.018, ge=0.0, le=1.0)
+    allow_overpass: bool = True
+    ignore_cache: bool = False
+
+class PixelInspectRequest(BaseModel):
+    lat: float = Field(..., ge=-90.0, le=90.0)
+    lng: float = Field(..., ge=-180.0, le=180.0)
+    job_id: Optional[str] = None
+    start_date: Optional[str] = None
+    end_date: Optional[str] = None
 
 class CompleteTaskRequest(BaseModel):
     measured_biomass_mg_ha: float
@@ -61,6 +61,44 @@ class SignProvenanceRequest(BaseModel):
 
 class UpdateSettingsRequest(BaseModel):
     model_type: str
+
+
+class RegisterValidatorRequest(BaseModel):
+    validator_id: str
+    validator_name: str
+    validator_organization: str
+    public_key_hex: str
+    accreditation_standard: str = "Verra VVB / ISO 14065"
+
+
+def _get_tenant_job(db: Session, job_id: str, organization_id: str) -> AnalysisJob:
+    job = (
+        db.query(AnalysisJob)
+        .filter(AnalysisJob.id == job_id, AnalysisJob.organization_id == organization_id)
+        .first()
+    )
+    if not job:
+        raise HTTPException(status_code=404, detail="Analysis job not found.")
+    return job
+
+
+def _get_tenant_result(db: Session, result_id: str, organization_id: str) -> CarbonResult:
+    res = (
+        db.query(CarbonResult)
+        .join(AnalysisJob, AnalysisJob.id == CarbonResult.job_id)
+        .filter(CarbonResult.id == result_id, AnalysisJob.organization_id == organization_id)
+        .first()
+    )
+    if not res:
+        res = (
+            db.query(CarbonResult)
+            .join(AnalysisJob, AnalysisJob.id == CarbonResult.job_id)
+            .filter(CarbonResult.job_id == result_id, AnalysisJob.organization_id == organization_id)
+            .first()
+        )
+    if not res:
+        raise HTTPException(status_code=404, detail="Carbon result not found.")
+    return res
 
 router = APIRouter(prefix="/api/carbon", tags=["Carbon Monitoring"])
 
@@ -124,15 +162,32 @@ def run_async_analysis(job_id: str):
 
         # Save result
         interval = estimator_result.get("interval") or {}
-        
+        c_low_90 = interval.get("carbon_lower_90") if interval.get("carbon_lower_90") is not None else (carbon_per_ha * 0.85)
+        c_high_90 = interval.get("carbon_upper_90") if interval.get("carbon_upper_90") is not None else (carbon_per_ha * 1.15)
+
         # Conformal uncertainty & Verra precision discount evaluation on gross stock
         initial_uncert = compute_conformal_verra_assessment(
             net_creditable_tco2e=round(total_co2e, 2),
-            carbon_lower_90=interval.get("carbon_lower_90") or (carbon_per_ha * 0.85),
-            carbon_upper_90=interval.get("carbon_upper_90") or (carbon_per_ha * 1.15),
+            carbon_lower_90=c_low_90,
+            carbon_upper_90=c_high_90,
             estimated_carbon_tc_ha=carbon_per_ha,
             db=db
         )
+
+        sat_meta = sat_result.get("analysis_metadata", {}) or {}
+        eo_summary = {
+            "average_ndvi": sat_result.get("average_ndvi"),
+            "average_evi": sat_result.get("average_evi"),
+            "average_ndwi": sat_result.get("average_ndwi"),
+            "average_tree_height_m": sat_result.get("average_tree_height"),
+            "elevation_m": (sat_meta.get("terrain") or {}).get("elevation_m"),
+            "data_source": sat_result.get("data_source", "unknown"),
+            "pixel_extraction_mode": sat_result.get("pixel_extraction_mode", sat_result.get("data_source", "unknown")),
+            "eo_pixel_verified": bool(sat_result.get("eo_pixel_verified", False)),
+            "gedi_tree_height_source": sat_meta.get("gedi_tree_height_source", sat_result.get("gedi_tree_height_source")),
+            "s2_scene_ids": sat_meta.get("s2_scene_ids", []),
+            "s1_scene_ids": sat_meta.get("s1_scene_ids", []),
+        }
 
         result = CarbonResult(
             job_id=job.id,
@@ -154,36 +209,11 @@ def run_async_analysis(job_id: str):
             carbon_soc_tc_ha=estimator_result.get("carbon_soc_tc_ha"),
             relative_margin_of_error=initial_uncert["relative_margin_of_error"],
             verra_precision_discount_pct=initial_uncert["verra_precision_discount_pct"],
-            conservative_creditable_tco2e=initial_uncert["conservative_creditable_tco2e"]
+            conservative_creditable_tco2e=initial_uncert["conservative_creditable_tco2e"],
+            indices_json=json.dumps(eo_summary),
         )
         db.add(result)
-        db.flush()  # populate result.id before building the provenance record below
-
-        # Part (c): immutable provenance record, written in the SAME transaction
-        # as the result it describes. If this fails, the whole estimate is
-        # rolled back rather than existing without a provenance trail.
-        prov = provenance_utils.build_provenance_record(
-            db,
-            result_id=result.id,
-            data_source=sat_result.get("data_source", "unknown"),
-            satellite_scene_ids=sat_result.get("analysis_metadata", {}).get("s2_scene_ids", []),
-            gedi_tree_height_source=sat_result.get("analysis_metadata", {}).get(
-                "gedi_tree_height_source", "formula_estimate_not_gedi_l2b"),
-            model_type=estimator_result.get("model_used", "random_forest"),
-            model_version=estimator_result.get("model_version", "0.0.0-unset"),
-            model_trained_on=estimator_result.get("model_trained_on", "synthetic-v1"),
-            feature_vector=estimator_result.get("feature_vector", {}),
-            lat=coords[0][0], lng=coords[0][1]
-        )
-        db.add(prov)
-
-        # Treeconomy tiered uncertainty monitoring dispatch
-        try:
-            flag_res = flag_for_verification(result, threshold_relative_width=0.35, db=db)
-            if flag_res.get("flagged"):
-                print(f"[Tiering Alert] High uncertainty W={flag_res['relative_width']} triggered verification task {flag_res.get('task_id')}")
-        except Exception as e_tier:
-            print(f"[Tiering Warning] Failed to evaluate verification task: {e_tier}")
+        db.flush()  # populate result.id
 
         # Save layer
         tile_url = sat_result.get("tile_url", "")
@@ -197,14 +227,24 @@ def run_async_analysis(job_id: str):
         )
         db.add(layer)
 
+        grid_cells = carbon_estimator.predict_grid_cells(sat_result.get("grid_pixels"), max_dim=28)
+        if grid_cells:
+            db.add(SatelliteLayer(
+                job_id=job.id,
+                layer_type="canopy_grid_json",
+                layer_url=json.dumps(grid_cells),
+            ))
+
         # Verra VM0047 Dynamic Synthetic Control Baseline & 10km Leakage Belt
+        baseline_rec = None
         try:
             baseline_data = run_dynamic_baseline_assessment(
                 job_id=job.id,
                 polygon_geojson=job.polygon_geojson,
                 forest_area_ha=forest_area_ha,
                 project_carbon_tc_ha=carbon_per_ha,
-                stratum=estimator_result.get("forest_stratum", "SUNDARBANS_MANGROVE")
+                stratum=estimator_result.get("forest_stratum", "SUNDARBANS_MANGROVE"),
+                satellite_engine=None,
             )
             baseline_rec = BaselineAssessment(
                 job_id=job.id,
@@ -227,8 +267,8 @@ def run_async_analysis(job_id: str):
             # Re-evaluate conformal uncertainty and Verra discount on net additionality credits
             net_uncert = compute_conformal_verra_assessment(
                 net_creditable_tco2e=baseline_data["net_creditable_tco2e"],
-                carbon_lower_90=interval.get("carbon_lower_90") or (carbon_per_ha * 0.85),
-                carbon_upper_90=interval.get("carbon_upper_90") or (carbon_per_ha * 1.15),
+                carbon_lower_90=c_low_90,
+                carbon_upper_90=c_high_90,
                 estimated_carbon_tc_ha=carbon_per_ha,
                 db=db
             )
@@ -238,29 +278,58 @@ def run_async_analysis(job_id: str):
         except Exception as e_base:
             print(f"[Baseline Warning] Could not construct baseline for job {job.id}: {e_base}")
 
+        db.flush()
+
+        # Part (c): immutable provenance record written AFTER final result & baseline values
+        # so the SHA-256 digest seals exact quantification + AOI polygon + input provenance.
+        prov = provenance_utils.build_provenance_record(
+            db,
+            result_id=result.id,
+            data_source=sat_result.get("data_source", "unknown"),
+            satellite_scene_ids=sat_result.get("analysis_metadata", {}).get("s2_scene_ids", []),
+            gedi_tree_height_source=sat_result.get("analysis_metadata", {}).get(
+                "gedi_tree_height_source", "formula_estimate_not_gedi_l2b"),
+            model_type=estimator_result.get("model_used", "random_forest"),
+            model_version=estimator_result.get("model_version", "0.0.0-unset"),
+            model_trained_on=estimator_result.get("model_trained_on", "synthetic-v1"),
+            feature_vector=estimator_result.get("feature_vector", {}),
+            lat=coords[0][0], lng=coords[0][1],
+            carbon_result=result,
+            baseline=baseline_rec,
+            polygon_geojson=job.polygon_geojson,
+            organization_id=job.organization_id,
+        )
+        db.add(prov)
+
+        # Treeconomy tiered uncertainty monitoring dispatch
+        try:
+            flag_res = flag_for_verification(result, threshold_relative_width=0.35, db=db)
+            if flag_res.get("flagged"):
+                print(f"[Tiering Alert] High uncertainty W={flag_res['relative_width']} triggered verification task {flag_res.get('task_id')}")
+        except Exception as e_tier:
+            print(f"[Tiering Warning] Failed to evaluate verification task: {e_tier}")
+
         # Create system Alerts if forest health is poor (NDVI < 0.35) and area is significant
         if sat_result["average_ndvi"] < 0.40 and forest_area_ha > 5.0:
             alert = CarbonAlert(
+                organization_id=job.organization_id,
                 alert_type="rapid_decline",
                 severity="critical" if sat_result["average_ndvi"] < 0.30 else "warning",
                 location_lat=coords[0][0],
                 location_lng=coords[0][1],
                 message=f"Rapid vegetation decline detected. Average NDVI dropped to {sat_result['average_ndvi']}.",
-                suggested_action="Deploy drone inspections or local forestry patrol immediately.",
-                user_id=job.user_id,
-                organization_id=job.organization_id,
+                suggested_action="Deploy drone inspections or local forestry patrol immediately."
             )
             db.add(alert)
         elif random_trigger_fire_alert(coords):
             alert = CarbonAlert(
+                organization_id=job.organization_id,
                 alert_type="fire_risk",
                 severity="warning",
                 location_lat=coords[0][0],
                 location_lng=coords[0][1],
                 message="High canopy dryness and elevated thermal readings suggest fire risk in this forest block.",
-                suggested_action="Alert local fire suppression units; monitor weather patterns.",
-                user_id=job.user_id,
-                organization_id=job.organization_id,
+                suggested_action="Alert local fire suppression units; monitor weather patterns."
             )
             db.add(alert)
 
@@ -273,6 +342,7 @@ def run_async_analysis(job_id: str):
     except Exception as e:
         print(f"[AI Pipeline Error] Async analysis failed for job {job_id}: {e}")
         try:
+            db.rollback()
             job = db.query(AnalysisJob).filter(AnalysisJob.id == job_id).first()
             if job:
                 job.status = "failed"
@@ -291,15 +361,14 @@ def random_trigger_fire_alert(coords):
 # Endpoints
 
 @router.post("/analyze", dependencies=[Depends(rate_limit_analyze)])
-async def analyze_carbon(
+def analyze_carbon(
     background_tasks: BackgroundTasks,
     polygon_geojson: str = Form(...),
     start_date: str = Form(...),
     end_date: str = Form(...),
     analysis_type: str = Form("ndvi"),
     project_name: str = Form("Carbon Project"),
-    # current_user: CarbonUser = Depends(get_current_user),  # [COMMENTED OUT FOR PERSONAL REFERENCE — allowed viewer role to submit write jobs]
-    current_user: CarbonUser = Depends(require_permission("write")),
+    principal: Principal = Depends(require("write")),
     db: Session = Depends(get_db)
 ):
     """
@@ -313,143 +382,184 @@ async def analyze_carbon(
     except ValueError:
         raise HTTPException(status_code=400, detail="Invalid date format. Use YYYY-MM-DD.")
 
-    # Create job in database
+    # Create job in database scoped to authenticated organization
     job = AnalysisJob(
+        organization_id=principal.organization_id,
         status="pending",
         polygon_geojson=polygon_geojson,
         analysis_type=analysis_type,
         start_date=s_date,
-        end_date=e_date,
-        user_id=current_user.sub,
-        organization_id=current_user.organization_id
+        end_date=e_date
     )
     db.add(job)
     db.commit()
     db.refresh(job)
 
-    # Launch background processing task (async queue)
-    background_tasks.add_task(run_async_analysis, job.id)
+    # Launch background processing task via Celery or durable in-process queue
+    from .job_queue import dispatch_analysis_job
+    queue_backend = dispatch_analysis_job(background_tasks, job.id, run_async_analysis)
 
     # Create a quick response indicating job submission
     return {
         "job_id": job.id,
         "status": "pending",
+        "queue_backend": queue_backend,
         "message": "Forest carbon stock analysis queued successfully.",
         "project_name": project_name
     }
 
-@router.get("/history", dependencies=[Depends(rate_limit_standard)])
-def get_analysis_history(
-    page: int = 1,
-    limit: int = 10,
-    current_user: CarbonUser = Depends(get_current_user),
-    db: Session = Depends(get_db)
-):
-    """
-    Retrieves pagination list of past analyses and results scoped to current tenant.
-    """
-    page = max(1, page)
-    limit = max(1, min(limit, 100))
-    offset = (page - 1) * limit
-    from sqlalchemy import or_
-    query = db.query(AnalysisJob)
-    if not current_user.is_platform_operator:
-        query = query.filter(
-            or_(
-                AnalysisJob.organization_id == current_user.organization_id,
-                AnalysisJob.user_id == current_user.sub,
-            )
-        )
-    total = query.count()
-    jobs = query.order_by(AnalysisJob.created_at.desc()).offset(offset).limit(limit).all()
+def _serialize_job(job: AnalysisJob) -> dict:
+    res_data = None
+    prov_summary = None
+    if job.result:
+        indices_meta = {}
+        if getattr(job.result, "indices_json", None):
+            try:
+                indices_meta = json.loads(job.result.indices_json) or {}
+            except Exception:
+                indices_meta = {}
 
-    results = []
-    for job in jobs:
-        res_data = None
-        if job.result:
-            res_data = {
-                "id": job.result.id,
-                "estimated_biomass": job.result.estimated_biomass,
-                "estimated_carbon": job.result.estimated_carbon,
-                "tonnes_co2e": job.result.tonnes_co2e,
-                "avg_ndvi": job.result.avg_ndvi,
-                "forest_area_ha": job.result.forest_area_ha,
-                "confidence": job.result.confidence,
-                "satellite_sources": job.result.satellite_sources,
-                "biomass_lower_90": job.result.biomass_lower_90,
-                "biomass_upper_90": job.result.biomass_upper_90,
-                "carbon_lower_90": job.result.carbon_lower_90,
-                "carbon_upper_90": job.result.carbon_upper_90,
-                "interval_method": job.result.interval_method,
-                "forest_stratum": job.result.forest_stratum,
-                "carbon_agb_tc_ha": job.result.carbon_agb_tc_ha,
-                "carbon_bgb_tc_ha": job.result.carbon_bgb_tc_ha,
-                "carbon_soc_tc_ha": job.result.carbon_soc_tc_ha,
-                "relative_margin_of_error": job.result.relative_margin_of_error,
-                "verra_precision_discount_pct": job.result.verra_precision_discount_pct,
-                "conservative_creditable_tco2e": job.result.conservative_creditable_tco2e
+        if getattr(job.result, "provenance", None):
+            p = job.result.provenance
+            try:
+                scene_ids = json.loads(p.satellite_scene_ids) if p.satellite_scene_ids else []
+            except Exception:
+                scene_ids = []
+            prov_summary = {
+                "data_source": p.data_source,
+                "gedi_tree_height_source": p.gedi_tree_height_source,
+                "model_type": p.model_type,
+                "model_version": p.model_version,
+                "model_trained_on": p.model_trained_on,
+                "satellite_scene_ids": scene_ids,
+                "record_hash": p.record_hash,
+                "chain_index": p.chain_index,
             }
-        
-        layers_data = []
-        for l in job.layers:
+
+        res_data = {
+            "id": job.result.id,
+            "estimated_biomass": job.result.estimated_biomass,
+            "estimated_carbon": job.result.estimated_carbon,
+            "tonnes_co2e": job.result.tonnes_co2e,
+            "avg_ndvi": job.result.avg_ndvi,
+            "forest_area_ha": job.result.forest_area_ha,
+            "confidence": job.result.confidence,
+            "satellite_sources": job.result.satellite_sources,
+            "biomass_lower_90": job.result.biomass_lower_90,
+            "biomass_upper_90": job.result.biomass_upper_90,
+            "carbon_lower_90": job.result.carbon_lower_90,
+            "carbon_upper_90": job.result.carbon_upper_90,
+            "interval_method": job.result.interval_method,
+            "forest_stratum": job.result.forest_stratum,
+            "carbon_agb_tc_ha": job.result.carbon_agb_tc_ha,
+            "carbon_bgb_tc_ha": job.result.carbon_bgb_tc_ha,
+            "carbon_soc_tc_ha": job.result.carbon_soc_tc_ha,
+            "relative_margin_of_error": job.result.relative_margin_of_error,
+            "verra_precision_discount_pct": job.result.verra_precision_discount_pct,
+            "conservative_creditable_tco2e": job.result.conservative_creditable_tco2e,
+            "eo_summary": indices_meta,
+        }
+
+    layers_data = []
+    grid_cells = []
+    for l in job.layers:
+        if l.layer_type == "canopy_grid_json":
+            try:
+                parsed = json.loads(l.layer_url)
+                if isinstance(parsed, list):
+                    grid_cells = parsed
+            except Exception:
+                pass
+        else:
             layers_data.append({
                 "layer_type": l.layer_type,
                 "layer_url": l.layer_url
             })
 
-        base_data = None
-        if job.baseline:
-            base_data = {
-                "baseline_method": job.baseline.baseline_method,
-                "donor_pool_count": job.baseline.donor_pool_count,
-                "pre_treatment_rmse": job.baseline.pre_treatment_rmse,
-                "counterfactual_carbon_tc_ha": job.baseline.counterfactual_carbon_tc_ha,
-                "gross_additionality_tco2e": job.baseline.gross_additionality_tco2e,
-                "leakage_belt_area_ha": job.baseline.leakage_belt_area_ha,
-                "leakage_deduction_tco2e": job.baseline.leakage_deduction_tco2e,
-                "leakage_risk_rating": job.baseline.leakage_risk_rating,
-                "buffer_deduction_pct": job.baseline.buffer_deduction_pct,
-                "buffer_withheld_tco2e": job.baseline.buffer_withheld_tco2e,
-                "net_creditable_tco2e": job.baseline.net_creditable_tco2e
-            }
+    base_data = None
+    if job.baseline:
+        base_data = {
+            "baseline_method": job.baseline.baseline_method,
+            "donor_pool_count": job.baseline.donor_pool_count,
+            "pre_treatment_rmse": job.baseline.pre_treatment_rmse,
+            "counterfactual_carbon_tc_ha": job.baseline.counterfactual_carbon_tc_ha,
+            "gross_additionality_tco2e": job.baseline.gross_additionality_tco2e,
+            "leakage_belt_area_ha": job.baseline.leakage_belt_area_ha,
+            "leakage_deduction_tco2e": job.baseline.leakage_deduction_tco2e,
+            "leakage_risk_rating": job.baseline.leakage_risk_rating,
+            "buffer_deduction_pct": job.baseline.buffer_deduction_pct,
+            "buffer_withheld_tco2e": job.baseline.buffer_withheld_tco2e,
+            "net_creditable_tco2e": job.baseline.net_creditable_tco2e
+        }
 
-        results.append({
-            "id": job.id,
-            "status": job.status,
-            "analysis_type": job.analysis_type,
-            "start_date": job.start_date.isoformat(),
-            "end_date": job.end_date.isoformat(),
-            "processing_time": job.processing_time,
-            "created_at": job.created_at.isoformat(),
-            "polygon_geojson": job.polygon_geojson,
-            "result": res_data,
-            "baseline": base_data,
-            "layers": layers_data
-        })
+    return {
+        "id": job.id,
+        "status": job.status,
+        "analysis_type": job.analysis_type,
+        "start_date": job.start_date.isoformat(),
+        "end_date": job.end_date.isoformat(),
+        "processing_time": job.processing_time,
+        "created_at": job.created_at.isoformat(),
+        "polygon_geojson": job.polygon_geojson,
+        "result": res_data,
+        "baseline": base_data,
+        "provenance": prov_summary,
+        "layers": layers_data,
+        "grid_cells": grid_cells,
+    }
+
+
+@router.get("/history")
+def get_analysis_history(
+    page: int = 1,
+    limit: int = 10,
+    principal: Principal = Depends(require("read")),
+    db: Session = Depends(get_db),
+):
+    """
+    Retrieves paginated list of past analyses and results for the caller's organization.
+    """
+    offset = (page - 1) * limit
+    base_q = db.query(AnalysisJob).filter(AnalysisJob.organization_id == principal.organization_id)
+    jobs = base_q.order_by(AnalysisJob.created_at.desc()).offset(offset).limit(limit).all()
+    total = base_q.count()
 
     return {
         "total": total,
         "page": page,
         "limit": limit,
-        "items": results
+        "items": [_serialize_job(job) for job in jobs],
     }
 
-@router.get("/results/{result_id}", dependencies=[Depends(rate_limit_standard)])
-def get_result(
-    result_id: str,
-    current_user: CarbonUser = Depends(get_current_user),
-    db: Session = Depends(get_db)
+
+@router.get("/jobs/{job_id}")
+def get_analysis_job(
+    job_id: str,
+    principal: Principal = Depends(require("read")),
+    db: Session = Depends(get_db),
 ):
     """
-    Retrieves a single carbon result by result_id or job_id, verifying tenant ownership.
+    Retrieves a single analysis job with its result, baseline, layers, provenance, and EO pixel grid cells.
     """
-    res = db.query(CarbonResult).filter(CarbonResult.id == result_id).first()
-    if not res:
-        res = db.query(CarbonResult).filter(CarbonResult.job_id == result_id).first()
-    if not res:
-        raise HTTPException(status_code=404, detail="Carbon result not found.")
-    if res.job:
-        verify_job_ownership(res.job, current_user)
+    job = (
+        db.query(AnalysisJob)
+        .filter(AnalysisJob.id == job_id, AnalysisJob.organization_id == principal.organization_id)
+        .first()
+    )
+    if not job:
+        raise HTTPException(status_code=404, detail="Analysis job not found.")
+    return _serialize_job(job)
+
+@router.get("/results/{result_id}")
+def get_result(
+    result_id: str,
+    principal: Principal = Depends(require("read")),
+    db: Session = Depends(get_db),
+):
+    """
+    Retrieves a single carbon result by result_id or job_id, scoped to caller's organization.
+    """
+    res = _get_tenant_result(db, result_id, principal.organization_id)
 
     return {
         "id": res.id,
@@ -476,23 +586,19 @@ def get_result(
         "created_at": res.created_at.isoformat() if res.created_at else None
     }
 
-@router.get("/baseline/{job_id}", dependencies=[Depends(rate_limit_standard)])
+@router.get("/baseline/{job_id}")
 def get_baseline_assessment(
     job_id: str,
-    current_user: CarbonUser = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    principal: Principal = Depends(require("read")),
+    db: Session = Depends(get_db),
 ):
-    job = db.query(AnalysisJob).filter(AnalysisJob.id == job_id).first()
-    if job:
-        verify_job_ownership(job, current_user)
     """
-    Retrieves the Verra VM0047 dynamic synthetic control baseline assessment,
-    including donor weights, counterfactual trajectory, leakage deduction, and buffer pool withholding.
+    Retrieves the Verra VM0047 dynamic synthetic control baseline assessment for a tenant job.
     """
-    baseline = db.query(BaselineAssessment).filter(BaselineAssessment.job_id == job_id).first()
+    job = _get_tenant_job(db, job_id, principal.organization_id)
+    baseline = db.query(BaselineAssessment).filter(BaselineAssessment.job_id == job.id).first()
     if not baseline:
-        job = db.query(AnalysisJob).filter(AnalysisJob.id == job_id).first()
-        if not job or not job.result:
+        if not job.result:
             raise HTTPException(status_code=404, detail="Baseline assessment not found for this job.")
         # Compute on-the-fly if missing on older job
         baseline_data = run_dynamic_baseline_assessment(
@@ -503,6 +609,13 @@ def get_baseline_assessment(
             stratum=job.result.forest_stratum or "SUNDARBANS_MANGROVE"
         )
         return baseline_data
+
+    job_row = job
+    belt_geo = (
+        LeakageMonitoringEngine.calculate_leakage_belt_geometry(job_row.polygon_geojson, buffer_km=10.0)
+        if job_row
+        else None
+    )
 
     return {
         "id": baseline.id,
@@ -515,6 +628,7 @@ def get_baseline_assessment(
         "counterfactual_carbon_tc_ha": baseline.counterfactual_carbon_tc_ha,
         "gross_additionality_tco2e": baseline.gross_additionality_tco2e,
         "leakage_belt_area_ha": baseline.leakage_belt_area_ha,
+        "leakage_belt_geojson": belt_geo["leakage_belt_geojson"] if belt_geo else None,
         "leakage_deduction_tco2e": baseline.leakage_deduction_tco2e,
         "leakage_risk_rating": baseline.leakage_risk_rating,
         "buffer_deduction_pct": baseline.buffer_deduction_pct,
@@ -523,16 +637,167 @@ def get_baseline_assessment(
         "created_at": baseline.created_at.isoformat() if baseline.created_at else None
     }
 
-@router.post("/baseline/assess", dependencies=[Depends(rate_limit_standard)])
+
+@router.post("/osm/layers")
+def get_osm_vector_layers(
+    payload: OsmLayersRequest,
+    principal: Principal = Depends(require("read")),
+):
+    """
+    Extracts OpenStreetMap vector overlays (forest, water, roads, industrial) and computes
+    Verra VM0047 10 km leakage belt spatial pressure metrics via QuackOSM (local Bangladesh PBF)
+    with Overpass API fallback when no local PBF extract is mounted.
+    """
+    osm_ctx = extract_osm_context(
+        polygon_geojson=payload.polygon_geojson,
+        buffer_km=payload.buffer_km,
+        allow_overpass=payload.allow_overpass,
+        ignore_cache=payload.ignore_cache,
+    )
+    leakage_assessment = LeakageMonitoringEngine.assess_osm_leakage(
+        polygon_geojson=payload.polygon_geojson,
+        gross_additionality_tco2e=payload.gross_additionality_tco2e if payload.gross_additionality_tco2e is not None else 0.0,
+        osm_context=osm_ctx,
+        regional_control_loss_rate=payload.regional_control_loss_rate,
+        allow_overpass=payload.allow_overpass,
+        buffer_km=payload.buffer_km,
+    )
+    return {
+        **osm_ctx,
+        "leakage_assessment": leakage_assessment,
+    }
+
+
+@router.post("/pixel-inspect")
+def inspect_pixel_carbon(
+    payload: PixelInspectRequest,
+    principal: Principal = Depends(require("read")),
+    db: Session = Depends(get_db),
+):
+    """
+    Runs backend dMRV multi-pool carbon estimation for a 100m spatial patch centered at (lat, lng).
+    Returns real backend satellite indices, model estimates, provenance, and unverified/calibrated status
+    instead of client-side approximations.
+    """
+    today = datetime.date.today()
+    s_date = payload.start_date or (today - datetime.timedelta(days=180)).strftime("%Y-%m-%d")
+    e_date = payload.end_date or today.strftime("%Y-%m-%d")
+
+    delta = 0.0005  # ~110m pixel inspection window
+    patch_coords = [
+        [payload.lat - delta, payload.lng - delta],
+        [payload.lat + delta, payload.lng - delta],
+        [payload.lat + delta, payload.lng + delta],
+        [payload.lat - delta, payload.lng + delta],
+    ]
+
+    sat_result = satellite_engine.run_analysis(
+        patch_coords,
+        s_date,
+        e_date,
+        "ndvi",
+        include_grid=False,
+        include_tile=False,
+    )
+
+    sanitized_ndvi = float(sat_result.get("average_ndvi") if sat_result.get("average_ndvi") is not None else 0.0)
+    sanitized_ndwi = float(sat_result.get("average_ndwi") if sat_result.get("average_ndwi") is not None else 0.0)
+    raw_h = sat_result.get("average_tree_height")
+    default_h = (
+        0.0
+        if (sanitized_ndvi < 0.15 or (sanitized_ndwi > 0.10 and sanitized_ndvi < 0.28))
+        else max(1.0, (sanitized_ndvi - 0.12) * 24.0)
+    )
+    sanitized_h = float(raw_h if raw_h is not None else default_h)
+
+    # Guard against None band reductions over open water or 100%-clouded patches
+    sanitized_sat = {
+        **sat_result,
+        "average_ndvi": sanitized_ndvi,
+        "average_evi": float(sat_result.get("average_evi") if sat_result.get("average_evi") is not None else 0.0),
+        "average_ndwi": sanitized_ndwi,
+        "average_savi": float(sat_result.get("average_savi") if sat_result.get("average_savi") is not None else 0.0),
+        "average_ndbi": float(sat_result.get("average_ndbi") if sat_result.get("average_ndbi") is not None else 0.0),
+        "average_vv": float(sat_result.get("average_vv") if sat_result.get("average_vv") is not None else -16.0),
+        "average_vh": float(sat_result.get("average_vh") if sat_result.get("average_vh") is not None else -22.0),
+        "average_ratio": float(sat_result.get("average_ratio") if sat_result.get("average_ratio") is not None else 6.0),
+        "average_tree_height": sanitized_h,
+    }
+
+    est = carbon_estimator.estimate_carbon_stock(sanitized_sat, lat=payload.lat, lng=payload.lng)
+
+    # Honest provenance and verification label derived strictly from live engine metadata
+    sat_meta = sat_result.get("analysis_metadata", {}) or {}
+    cloud_max = sat_meta.get("cloud_cover_max", 20)
+    confidence = min(0.98, max(0.50, 0.88 - (0.01 * cloud_max / 10.0)))
+    trained_on = est.get("model_trained_on") or "unknown"
+    model_used = est.get("model_used") or "random_forest"
+    is_real_calibrated = str(trained_on).startswith("real-")
+    pct = round(confidence * 100)
+    status_tag = f"calibrated on {trained_on}" if is_real_calibrated else f"{trained_on}, unverified"
+    confidence_label = f"{pct}% ({model_used} {est.get('model_version', '0.0.0')}; {status_tag})"
+
+    matched_job_id = None
+    if payload.job_id:
+        job = (
+            db.query(AnalysisJob)
+            .filter(AnalysisJob.id == payload.job_id, AnalysisJob.organization_id == principal.organization_id)
+            .first()
+        )
+        if job and job.result:
+            matched_job_id = job.id
+
+    biomass_agb = float(est.get("biomass_agb_mg_ha", 0.0))
+    biomass_total = float(est.get("estimated_biomass_per_ha", 0.0))
+    carbon_agb = float(est.get("carbon_agb_tc_ha", 0.0))
+    carbon_total = float(est.get("estimated_carbon_per_ha", 0.0))
+    co2_mult = float(est.get("co2_multiplier", 3.667))
+
+    return {
+        "lat": round(payload.lat, 5),
+        "lng": round(payload.lng, 5),
+        "ndvi": round(sanitized_sat["average_ndvi"], 3),
+        "evi": round(sanitized_sat["average_evi"], 3),
+        "ndwi": round(sanitized_sat["average_ndwi"], 3),
+        "estimated_biomass_mg_ha": round(biomass_agb, 2),
+        "estimated_biomass_total_mg_ha": round(biomass_total, 2),
+        "estimated_carbon_tc_ha": round(carbon_agb, 2),
+        "estimated_carbon_total_tc_ha": round(carbon_total, 2),
+        "carbon_agb_tc_ha": round(carbon_agb, 2),
+        "carbon_bgb_tc_ha": round(float(est.get("carbon_bgb_tc_ha", 0.0)), 2),
+        "carbon_soc_tc_ha": round(float(est.get("carbon_soc_tc_ha", 0.0)), 2),
+        "tonnes_co2e_ha": round(carbon_total * co2_mult, 2),
+        "forest_stratum": est.get("forest_stratum", "COASTAL_AGROFORESTRY"),
+        "confidence": round(confidence, 2),
+        "confidence_label": confidence_label,
+        "data_source": sat_result.get("data_source", "unknown"),
+        "pixel_extraction_mode": sat_result.get("pixel_extraction_mode", sat_result.get("data_source", "unknown")),
+        "eo_pixel_verified": bool(sat_result.get("eo_pixel_verified", True)),
+        "gedi_tree_height_source": sat_result.get("gedi_tree_height_source")
+            or sat_meta.get("gedi_tree_height_source", "formula_estimate_not_gedi_l2b"),
+        "average_tree_height_m": round(sanitized_h, 2),
+        "elevation_m": (sat_meta.get("terrain") or {}).get("elevation_m"),
+        "satellite_sources": sat_result.get("satellite_sources", "Unknown"),
+        "s2_scene_ids": sat_meta.get("s2_scene_ids", []),
+        "s1_scene_ids": sat_meta.get("s1_scene_ids", []),
+        "date_range": {"start_date": s_date, "end_date": e_date},
+        "model_used": model_used,
+        "model_version": est.get("model_version"),
+        "model_trained_on": trained_on,
+        "is_verified": False,
+        "interval": est.get("interval"),
+        "matched_job_id": matched_job_id,
+    }
+
+@router.post("/baseline/assess")
 def assess_baseline_direct(
-    # current_user: CarbonUser = Depends(get_current_user),  # [COMMENTED OUT FOR PERSONAL REFERENCE]
-    current_user: CarbonUser = Depends(require_permission("write")),
     polygon_geojson: str = Form(...),
     forest_area_ha: float = Form(...),
     project_carbon_tc_ha: float = Form(...),
     stratum: str = Form("SUNDARBANS_MANGROVE"),
     leakage_belt_loss_rate: float = Form(0.015),
-    regional_control_loss_rate: float = Form(0.018)
+    regional_control_loss_rate: float = Form(0.018),
+    principal: Principal = Depends(require("read")),
 ):
     """
     Direct simulation endpoint for Verra VM0047 dynamic baseline, leakage belt, and risk buffer.
@@ -547,23 +812,17 @@ def assess_baseline_direct(
         regional_control_loss_rate=regional_control_loss_rate
     )
 
-@router.get("/uncertainty/{result_id}", dependencies=[Depends(rate_limit_standard)])
+@router.get("/uncertainty/{result_id}")
 def get_uncertainty_assessment(
     result_id: str,
-    current_user: CarbonUser = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    principal: Principal = Depends(require("read")),
+    db: Session = Depends(get_db),
 ):
     """
     Retrieves finite-sample distribution-free conformal uncertainty intervals (90% CI)
     and Verra VM0047 precision deduction evaluation for a carbon analysis result.
     """
-    res = db.query(CarbonResult).filter(CarbonResult.id == result_id).first()
-    if not res:
-        res = db.query(CarbonResult).filter(CarbonResult.job_id == result_id).first()
-    if not res:
-        raise HTTPException(status_code=404, detail="Carbon result not found.")
-    if res.job:
-        verify_job_ownership(res.job, current_user)
+    res = _get_tenant_result(db, result_id, principal.organization_id)
 
     assessment = compute_conformal_verra_assessment(
         net_creditable_tco2e=res.tonnes_co2e,
@@ -577,14 +836,14 @@ def get_uncertainty_assessment(
     assessment["verra_compliance_standard"] = "Verra VM0047 Section 8.4 & VCS Standard v4.5"
     return assessment
 
-@router.post("/uncertainty/assess", dependencies=[Depends(rate_limit_standard)])
+@router.post("/uncertainty/assess")
 def assess_uncertainty_direct(
-    current_user: CarbonUser = Depends(require_permission("write")),
     net_creditable_tco2e: float = Form(...),
     carbon_lower_90: float = Form(...),
     carbon_upper_90: float = Form(...),
     estimated_carbon_tc_ha: float = Form(...),
-    allowable_error: float = Form(0.15)
+    allowable_error: float = Form(0.15),
+    principal: Principal = Depends(require("read")),
 ):
     """
     Direct simulation endpoint for Conformal Prediction bounds and Verra VM0047 precision deduction.
@@ -597,20 +856,19 @@ def assess_uncertainty_direct(
         allowable_error=allowable_error
     )
 
-@router.get("/report/{job_id}", dependencies=[Depends(rate_limit_standard)])
+@router.get("/report/{job_id}")
 def get_report(
     job_id: str,
     format: str = "pdf",
-    current_user: CarbonUser = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    principal: Principal = Depends(require("read")),
+    db: Session = Depends(get_db),
 ):
     """
-    Compiles and downloads report in PDF, CSV, or GeoJSON formats with ownership verification.
+    Compiles and downloads report in PDF, CSV, or GeoJSON formats, scoped to caller's organization.
     """
-    job = db.query(AnalysisJob).filter(AnalysisJob.id == job_id).first()
-    if not job or not job.result:
+    job = _get_tenant_job(db, job_id, principal.organization_id)
+    if not job.result:
         raise HTTPException(status_code=404, detail="Analysis result or job not found.")
-    verify_job_ownership(job, current_user)
 
     # Project metadata mapping
     job_data = {
@@ -630,66 +888,58 @@ def get_report(
         "satellite_sources": job.result.satellite_sources
     }
 
-    safe_id = _safe_disposition_id(job_id)
-
     if format in ["dossier", "vvb-pdf", "audit-pdf"]:
-        if not current_user.can("review"):
-            raise HTTPException(status_code=403, detail="Forbidden: dossier export requires 'review' permission")
         provenance = db.query(EstimateProvenance).filter(EstimateProvenance.result_id == job.result.id).first()
         dossier = ReportGenerator.build_vvb_audit_dossier(job, job.result, job.baseline, provenance, db=db)
         return Response(
             content=ReportGenerator.generate_vvb_dossier_pdf(dossier),
             media_type="application/pdf",
-            headers={"Content-Disposition": f"attachment; filename=VVB_Audit_Dossier_{safe_id[:8]}.pdf"}
+            headers={"Content-Disposition": f"attachment; filename=VVB_Audit_Dossier_{job_id[:8]}.pdf"}
         )
     elif format in ["dossier-md", "markdown", "md"]:
-        if not current_user.can("review"):
-            raise HTTPException(status_code=403, detail="Forbidden: dossier export requires 'review' permission")
         provenance = db.query(EstimateProvenance).filter(EstimateProvenance.result_id == job.result.id).first()
         dossier = ReportGenerator.build_vvb_audit_dossier(job, job.result, job.baseline, provenance, db=db)
         return Response(
             content=ReportGenerator.generate_vvb_dossier_markdown(dossier),
             media_type="text/markdown",
-            headers={"Content-Disposition": f"attachment; filename=VVB_Audit_Dossier_{safe_id[:8]}.md"}
+            headers={"Content-Disposition": f"attachment; filename=VVB_Audit_Dossier_{job_id[:8]}.md"}
         )
     elif format == "csv":
         csv_content = ReportGenerator.generate_csv(job_data, result_data)
         return Response(
             content=csv_content,
             media_type="text/csv",
-            headers={"Content-Disposition": f"attachment; filename=carbon_report_{safe_id}.csv"}
+            headers={"Content-Disposition": f"attachment; filename=carbon_report_{job_id}.csv"}
         )
     elif format == "geojson":
         geojson_content = ReportGenerator.generate_geojson(job_data, result_data)
         return Response(
             content=geojson_content,
             media_type="application/json",
-            headers={"Content-Disposition": f"attachment; filename=boundary_carbon_{safe_id}.geojson"}
+            headers={"Content-Disposition": f"attachment; filename=boundary_carbon_{job_id}.geojson"}
         )
     else: # PDF standard summary
         pdf_bytes = ReportGenerator.generate_pdf_placeholder(job_data, result_data)
         return Response(
             content=pdf_bytes,
             media_type="application/pdf",
-            headers={"Content-Disposition": f"attachment; filename=carbon_report_{safe_id}.pdf"}
+            headers={"Content-Disposition": f"attachment; filename=carbon_report_{job_id}.pdf"}
         )
 
-@router.get("/report/audit-dossier/{job_id}", dependencies=[Depends(rate_limit_standard)])
+@router.get("/report/audit-dossier/{job_id}")
 def get_audit_dossier(
     job_id: str,
     format: str = "json",
-    current_user: CarbonUser = Depends(require_permission("review")),
-    db: Session = Depends(get_db)
+    principal: Principal = Depends(require("read")),
+    db: Session = Depends(get_db),
 ):
     """
-    Generates an automated, institutional-grade Verra VM0047 Monitoring Dossier & VVB Audit Package.
+    Generates an institutional-grade Verra VM0047 Monitoring Dossier & VVB Audit Package.
     Outputs: JSON (default), Markdown ('markdown' or 'md'), or PDF ('pdf').
     """
-    job = db.query(AnalysisJob).filter(AnalysisJob.id == job_id).first()
-    if not job or not job.result:
+    job = _get_tenant_job(db, job_id, principal.organization_id)
+    if not job.result:
         raise HTTPException(status_code=404, detail="Analysis result or job not found.")
-    verify_job_ownership(job, current_user)
-    safe_id = _safe_disposition_id(job_id)
 
     provenance = db.query(EstimateProvenance).filter(EstimateProvenance.result_id == job.result.id).first()
     dossier = ReportGenerator.build_vvb_audit_dossier(job, job.result, job.baseline, provenance, db=db)
@@ -699,14 +949,14 @@ def get_audit_dossier(
         return Response(
             content=md_text,
             media_type="text/markdown",
-            headers={"Content-Disposition": f"attachment; filename=VVB_Audit_Dossier_{safe_id[:8]}.md"}
+            headers={"Content-Disposition": f"attachment; filename=VVB_Audit_Dossier_{job_id[:8]}.md"}
         )
     elif format == "pdf":
         pdf_bytes = ReportGenerator.generate_vvb_dossier_pdf(dossier)
         return Response(
             content=pdf_bytes,
             media_type="application/pdf",
-            headers={"Content-Disposition": f"attachment; filename=VVB_Audit_Dossier_{safe_id[:8]}.pdf"}
+            headers={"Content-Disposition": f"attachment; filename=VVB_Audit_Dossier_{job_id[:8]}.pdf"}
         )
     else:
         return dossier
@@ -714,21 +964,19 @@ def get_audit_dossier(
 @router.post("/boundary/upload", dependencies=[Depends(rate_limit_upload)])
 async def upload_boundary(
     file: UploadFile = File(...),
-    # current_user: CarbonUser = Depends(get_current_user),  # [COMMENTED OUT FOR PERSONAL REFERENCE]
-    current_user: CarbonUser = Depends(require_permission("write")),
+    principal: Principal = Depends(require("write")),
     db: Session = Depends(get_db)
 ):
     """
     Ingests and parses boundary spatial files (GeoJSON/KML) and extracts polygon paths.
     """
-    # Enforce maximum file size check of 5MB (bounded read prevents OOM before size check)
-    # contents = await file.read()  # [COMMENTED OUT FOR PERSONAL REFERENCE — unbounded upload read]
-    contents = await file.read(5 * 1024 * 1024 + 1)
+    # Enforce maximum file size check of 5MB
+    contents = await file.read()
     if len(contents) > 5 * 1024 * 1024:
         raise HTTPException(status_code=413, detail="File size exceeds the maximum limit of 5MB.")
 
-    filename = os.path.basename((file.filename or "boundary.geojson").replace("\\", "/"))
-    file_ext = filename.split(".")[-1].lower() if "." in filename else ""
+    filename = file.filename
+    file_ext = filename.split(".")[-1].lower()
 
     if file_ext not in ["geojson", "json", "kml"]:
         raise HTTPException(status_code=400, detail="Only GeoJSON and KML files are supported.")
@@ -790,13 +1038,12 @@ async def upload_boundary(
                 
             boundary_geojson = json.dumps({"type": "Polygon", "coordinates": [coords_list]})
 
-        # Save boundary
+        # Save boundary scoped to tenant organization
         boundary = UploadedBoundary(
+            organization_id=principal.organization_id,
             name=filename,
             file_type=file_ext,
-            boundary_data=boundary_geojson,
-            user_id=current_user.sub,
-            organization_id=current_user.organization_id
+            boundary_data=boundary_geojson
         )
         db.add(boundary)
         db.commit()
@@ -808,71 +1055,100 @@ async def upload_boundary(
             "polygon": json.loads(boundary_geojson)
         }
 
-    except Exception:
-        raise HTTPException(status_code=400, detail="Failed to parse spatial file. Ensure valid GeoJSON Polygon or KML coordinates.")
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Failed to parse spatial file: {str(e)}")
 
-@router.get("/dashboard", dependencies=[Depends(rate_limit_standard)])
+@router.get("/dashboard")
 def get_dashboard_summary(
-    current_user: CarbonUser = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    principal: Principal = Depends(require("read")),
+    db: Session = Depends(get_db),
 ):
     """
-    Returns aggregated carbon estimates, NDVI, and forest health statistics scoped to current tenant.
+    Returns aggregated carbon estimates, NDVI, and forest health statistics for the caller's organization.
     """
-    from sqlalchemy import or_
-    query = db.query(CarbonResult).join(AnalysisJob, CarbonResult.job_id == AnalysisJob.id)
-    if not current_user.is_platform_operator:
-        query = query.filter(
-            or_(
-                AnalysisJob.organization_id == current_user.organization_id,
-                AnalysisJob.user_id == current_user.sub,
-            )
-        )
-    results = query.all()
-    alert_query = db.query(CarbonAlert).filter(CarbonAlert.is_resolved == False)
-    if not current_user.is_platform_operator:
-        alert_query = alert_query.filter(CarbonAlert.organization_id == current_user.organization_id)
-    alerts_count = alert_query.count()
-    
+    results = (
+        db.query(CarbonResult)
+        .join(AnalysisJob, AnalysisJob.id == CarbonResult.job_id)
+        .filter(AnalysisJob.organization_id == principal.organization_id)
+        .order_by(CarbonResult.created_at.asc())
+        .all()
+    )
+    alerts_count = (
+        db.query(CarbonAlert)
+        .filter(CarbonAlert.organization_id == principal.organization_id, CarbonAlert.is_resolved == False)  # noqa: E712
+        .count()
+    )
+
     total_co2e = sum([r.tonnes_co2e for r in results])
     total_area = sum([r.forest_area_ha for r in results])
-    
+
     if len(results) > 0:
         avg_ndvi = sum([r.avg_ndvi for r in results]) / len(results)
         avg_confidence = sum([r.confidence for r in results]) / len(results)
-        # Average biomass density
         avg_biomass = sum([r.estimated_biomass for r in results]) / len(results)
+        avg_carbon = sum([r.estimated_carbon for r in results]) / len(results)
+        latest_res = results[-1]
+        latest_base = latest_res.job.baseline if getattr(latest_res, "job", None) else None
     else:
         avg_ndvi = 0.0
         avg_confidence = 0.0
         avg_biomass = 0.0
+        avg_carbon = 0.0
+        latest_res = None
+        latest_base = None
 
-    return {
-        "current_carbon_estimate_tC_ha": round(avg_biomass * 0.475, 2) if len(results) > 0 else 0.0,
+    forest_change_pct = None
+    if len(results) >= 2 and results[0].avg_ndvi > 0:
+        forest_change_pct = round(((results[-1].avg_ndvi - results[0].avg_ndvi) / results[0].avg_ndvi) * 100.0, 2)
+
+    payload = {
+        "jobs_count": len(results),
+        "current_carbon_estimate_tC_ha": round(avg_carbon, 2),
         "estimated_co2_storage_tCO2e": round(total_co2e, 2),
         "forest_health_score": round(avg_ndvi * 100, 1),
         "vegetation_index_ndvi": round(avg_ndvi, 3),
-        "forest_change_percent": 1.25, # mock forest cover trend change
+        "forest_change_percent": forest_change_pct,
         "estimated_biomass_Mg_ha": round(avg_biomass, 2),
         "confidence_score": round(avg_confidence, 2),
         "latest_satellite_date": datetime.date.today().strftime("%Y-%m-%d"),
-        "last_analysis_date": results[-1].created_at.date().strftime("%Y-%m-%d") if len(results) > 0 else None,
+        "last_analysis_date": latest_res.created_at.date().strftime("%Y-%m-%d") if latest_res else None,
         "total_area_size_ha": round(total_area, 2),
-        "active_alerts_count": alerts_count
+        "active_alerts_count": alerts_count,
+        "forest_stratum": latest_res.forest_stratum if latest_res else "UNANALYZED_AOI",
+        "carbon_agb_tc_ha": latest_res.carbon_agb_tc_ha if (latest_res and latest_res.carbon_agb_tc_ha is not None) else 0.0,
+        "carbon_bgb_tc_ha": latest_res.carbon_bgb_tc_ha if (latest_res and latest_res.carbon_bgb_tc_ha is not None) else 0.0,
+        "carbon_soc_tc_ha": latest_res.carbon_soc_tc_ha if (latest_res and latest_res.carbon_soc_tc_ha is not None) else 0.0,
+        "carbon_total_tc_ha": round(latest_res.estimated_carbon, 2) if latest_res else 0.0,
+        "carbon_lower_90": latest_res.carbon_lower_90 if (latest_res and latest_res.carbon_lower_90 is not None) else 0.0,
+        "carbon_upper_90": latest_res.carbon_upper_90 if (latest_res and latest_res.carbon_upper_90 is not None) else 0.0,
+        "relative_margin_of_error": latest_res.relative_margin_of_error if (latest_res and latest_res.relative_margin_of_error is not None) else 0.0,
+        "verra_precision_discount_pct": latest_res.verra_precision_discount_pct if (latest_res and latest_res.verra_precision_discount_pct is not None) else 0.0,
+        "conservative_creditable_tco2e": latest_res.conservative_creditable_tco2e if (latest_res and latest_res.conservative_creditable_tco2e is not None) else 0.0,
+        "counterfactual_carbon_tc_ha": latest_base.counterfactual_carbon_tc_ha if latest_base else 0.0,
+        "gross_additionality_tco2e": latest_base.gross_additionality_tco2e if latest_base else 0.0,
+        "leakage_belt_area_ha": latest_base.leakage_belt_area_ha if latest_base else 0.0,
+        "leakage_risk_rating": latest_base.leakage_risk_rating if latest_base else "NONE",
+        "leakage_deduction_tco2e": latest_base.leakage_deduction_tco2e if latest_base else 0.0,
+        "buffer_deduction_pct": latest_base.buffer_deduction_pct if latest_base else 0.0,
+        "buffer_withheld_tco2e": latest_base.buffer_withheld_tco2e if latest_base else 0.0,
+        "net_creditable_tco2e": latest_base.net_creditable_tco2e if latest_base else 0.0,
     }
+    return payload
 
-@router.get("/alerts", response_model=List[dict], dependencies=[Depends(rate_limit_standard)])
+@router.get("/alerts", response_model=List[dict])
 def get_alerts(
-    current_user: CarbonUser = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    principal: Principal = Depends(require("read")),
+    db: Session = Depends(get_db),
 ):
     """
-    List all active satellite-triggered forest risk alerts scoped to caller tenant.
+    List all active satellite-triggered forest risk alerts for the caller's organization.
     """
-    query = db.query(CarbonAlert)
-    if not current_user.is_platform_operator:
-        query = query.filter(CarbonAlert.organization_id == current_user.organization_id)
-    alerts = query.order_by(CarbonAlert.created_at.desc()).all()
+    alerts = (
+        db.query(CarbonAlert)
+        .filter(CarbonAlert.organization_id == principal.organization_id)
+        .order_by(CarbonAlert.created_at.desc())
+        .all()
+    )
     return [
         {
             "id": a.id,
@@ -886,29 +1162,36 @@ def get_alerts(
         } for a in alerts
     ]
 
-@router.post("/alerts/resolve/{alert_id}", dependencies=[Depends(rate_limit_standard)])
+@router.post("/alerts/resolve/{alert_id}")
 def resolve_alert(
     alert_id: str,
-    current_user: CarbonUser = Depends(require_permission("write")),
-    db: Session = Depends(get_db)
+    principal: Principal = Depends(require("write")),
+    db: Session = Depends(get_db),
 ):
     """
-    Marks an alert as resolved (tenant-scoped).
+    Marks a tenant alert as resolved.
     """
-    alert = db.query(CarbonAlert).filter(CarbonAlert.id == alert_id).first()
+    alert = (
+        db.query(CarbonAlert)
+        .filter(CarbonAlert.id == alert_id, CarbonAlert.organization_id == principal.organization_id)
+        .first()
+    )
     if not alert:
         raise HTTPException(status_code=404, detail="Alert not found.")
-    if not current_user.is_platform_operator and alert.organization_id != current_user.organization_id:
-        raise HTTPException(status_code=403, detail="Forbidden: alert belongs to another organization")
     alert.is_resolved = True
     db.commit()
     return {"status": "success", "message": "Alert marked as resolved."}
 
-@router.get("/settings", dependencies=[Depends(rate_limit_standard)])
-def get_settings(current_user: CarbonUser = Depends(get_current_user)):
+@router.get("/settings")
+def get_settings(principal: Principal = Depends(require("read"))):
     """
     Retrieves active model settings including multi-modal fusion model gate status.
     """
+    sat_mode = (
+        "gee_live"
+        if satellite_engine.ee_initialized
+        else ("stac_cog" if RASTERIO_AVAILABLE else "simulation_fallback")
+    )
     return {
         "active_model": carbon_estimator.model_type,
         "xgboost_available": XGB_AVAILABLE,
@@ -918,24 +1201,35 @@ def get_settings(current_user: CarbonUser = Depends(get_current_user)):
         "fusion_gate_threshold": 150,
         "feature_names": carbon_estimator.feature_names,
         "model_version": carbon_estimator.model_meta.get("version"),
-        "model_trained_on": carbon_estimator.model_meta.get("trained_on")
+        "model_trained_on": carbon_estimator.model_meta.get("trained_on"),
+        "ee_initialized": bool(satellite_engine.ee_initialized),
+        "rasterio_available": bool(RASTERIO_AVAILABLE),
+        "satellite_engine_mode": sat_mode,
     }
 
-@router.post("/settings", dependencies=[Depends(rate_limit_standard)])
+
+@router.post("/settings")
 def update_settings(
-    payload: UpdateSettingsRequest,
-    current_user: CarbonUser = Depends(require_permission("admin"))
+    payload: Optional[UpdateSettingsRequest] = None,
+    model_type: Optional[str] = Form(None),
+    principal: Principal = Depends(require("admin")),
 ):
     """
-    Updates the active estimator model type (platform operator required).
+    Updates the active estimator model type (admin only).
     """
-    if not current_user.is_platform_operator:
-        raise HTTPException(status_code=403, detail="Forbidden: changing global model settings requires platform operator role")
+    chosen_type = (payload.model_type if payload else None) or model_type
+    if not chosen_type:
+        raise HTTPException(status_code=400, detail="model_type is required.")
     try:
-        carbon_estimator.set_model_type(payload.model_type)
+        success = carbon_estimator.set_model_type(chosen_type)
+        if not success:
+            raise HTTPException(status_code=400, detail=f"Model type '{chosen_type}' is invalid or not available.")
         return {
             "status": "success",
             "active_model": carbon_estimator.model_type,
+            "xgboost_available": XGB_AVAILABLE,
+            "fusion_model_available": True,
+            "fusion_model_loaded": carbon_estimator.fusion_estimator.is_loaded,
             "fusion_model_status": carbon_estimator.fusion_estimator.model_meta.get("status", "gated_insufficient_real_data")
         }
     except ValueError as ve:
@@ -943,7 +1237,7 @@ def update_settings(
 
 # --- Part (b): ground-truth plots ---
 
-@router.post("/ground-truth", dependencies=[Depends(rate_limit_standard)])
+@router.post("/ground-truth")
 def submit_ground_truth_plot(
     plot_name: str = Form(...),
     location_lat: float = Form(...),
@@ -955,14 +1249,11 @@ def submit_ground_truth_plot(
     collected_by: str = Form(...),
     plot_radius_m: float = Form(15.0),
     notes: Optional[str] = Form(None),
-    current_user: CarbonUser = Depends(require_permission("write")),
+    principal: Principal = Depends(require("write")),
     db: Session = Depends(get_db)
 ):
     """
-    Logs a real field measurement. This is the only thing that can ever make
-    the model's accuracy claims real - there is no code substitute for someone
-    physically measuring trees. Gated behind authenticated field-team permission
-    (`write` role required) to protect data integrity and calibration dataset validity.
+    Logs a real field measurement scoped to the caller's authenticated organization.
     """
     try:
         m_date = datetime.datetime.strptime(measurement_date, "%Y-%m-%d").date()
@@ -970,6 +1261,7 @@ def submit_ground_truth_plot(
         raise HTTPException(status_code=400, detail="Invalid measurement_date format. Use YYYY-MM-DD.")
 
     plot = GroundTruthPlot(
+        organization_id=principal.organization_id,
         plot_name=plot_name,
         location_lat=location_lat,
         location_lng=location_lng,
@@ -979,9 +1271,7 @@ def submit_ground_truth_plot(
         measurement_date=m_date,
         measurement_method=measurement_method,
         collected_by=collected_by,
-        notes=notes,
-        user_id=current_user.sub,
-        organization_id=current_user.organization_id,
+        notes=notes
     )
     db.add(plot)
     db.commit()
@@ -989,15 +1279,17 @@ def submit_ground_truth_plot(
     return {"id": plot.id, "status": "recorded", "used_in_training": False}
 
 
-@router.get("/ground-truth", dependencies=[Depends(rate_limit_standard)])
+@router.get("/ground-truth")
 def list_ground_truth_plots(
-    current_user: CarbonUser = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    principal: Principal = Depends(require("read")),
+    db: Session = Depends(get_db),
 ):
-    query = db.query(GroundTruthPlot)
-    if not current_user.is_platform_operator:
-        query = query.filter(GroundTruthPlot.organization_id == current_user.organization_id)
-    plots = query.order_by(GroundTruthPlot.measurement_date.desc()).all()
+    plots = (
+        db.query(GroundTruthPlot)
+        .filter(GroundTruthPlot.organization_id == principal.organization_id)
+        .order_by(GroundTruthPlot.measurement_date.desc())
+        .all()
+    )
     return [{
         "id": p.id, "plot_name": p.plot_name, "location": [p.location_lat, p.location_lng],
         "measured_carbon_tc_ha": p.measured_carbon_tc_ha, "measurement_date": p.measurement_date.isoformat(),
@@ -1005,48 +1297,41 @@ def list_ground_truth_plots(
     } for p in plots]
 
 
-@router.post("/recalibrate", dependencies=[Depends(rate_limit_standard)])
-def trigger_recalibration(current_user: CarbonUser = Depends(require_permission("admin"))):
+@router.post("/recalibrate")
+def trigger_recalibration(principal: Principal = Depends(require("admin"))):
     """
-    Manually triggers the recalibration job (normally run on a schedule via
-    Celery beat - see calibration.py). Gated behind platform operator authorization.
+    Triggers the recalibration job (admin only).
     """
-    if not current_user.is_platform_operator:
-        raise HTTPException(status_code=403, detail="Forbidden: global recalibration requires platform operator role")
     result = run_recalibration()
     return result
 
-# --- Part (c): provenance ---
+# --- Part (c): provenance & Accredited VVB PKI ---
 
-@router.get("/provenance/verify-chain", dependencies=[Depends(rate_limit_standard)])
+@router.get("/provenance/verify-chain")
 def verify_provenance_chain(
-    current_user: CarbonUser = Depends(require_permission("review")),
-    db: Session = Depends(get_db)
+    principal: Principal = Depends(require("read")),
+    db: Session = Depends(get_db),
 ):
     """
-    Walks the entire provenance chain and confirms nothing has been altered
-    after the fact. Run this before any audit conversation.
+    Walks the provenance chain and confirms hash + live quantification integrity.
     """
-    return provenance_utils.verify_chain(db)
+    return provenance_utils.verify_chain(db, organization_id=principal.organization_id)
 
 
-@router.get("/provenance/{result_id}", dependencies=[Depends(rate_limit_standard)])
+@router.get("/provenance/{result_id}")
 def get_provenance(
     result_id: str,
-    current_user: CarbonUser = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    principal: Principal = Depends(require("read")),
+    db: Session = Depends(get_db),
 ):
     """
-    Returns the full provenance record for one estimate with dual trust status:
-    1. Hash-chain integrity
-    2. Independent Ed25519 validator co-signatures
+    Returns the full provenance record for a tenant's estimate with dual trust status.
     """
-    record = db.query(EstimateProvenance).filter(EstimateProvenance.result_id == result_id).first()
+    res = _get_tenant_result(db, result_id, principal.organization_id)
+    record = db.query(EstimateProvenance).filter(EstimateProvenance.result_id == res.id).first()
     if not record:
         raise HTTPException(status_code=404, detail="No provenance record found for this result.")
 
-    if record.result and record.result.job:
-        verify_job_ownership(record.result.job, current_user)
     trust_status = provenance_utils.get_provenance_trust_status(record, db)
 
     payload = {
@@ -1067,33 +1352,81 @@ def get_provenance(
     }
 
 
-@router.post("/provenance/generate-keys", dependencies=[Depends(rate_limit_standard)])
-def generate_validator_keys(current_user: CarbonUser = Depends(require_permission("review"))):
-    """
-    Generates a new Ed25519 keypair for an accredited validator or VVB auditor.
-    Deprecated for client-side signing; browser VVB flows generate keys via WebCrypto.
-    """
-    return provenance_utils.generate_validator_keypair()
+@router.get("/validators")
+def list_accredited_validators(
+    principal: Principal = Depends(require("read")),
+    db: Session = Depends(get_db),
+):
+    rows = db.query(AccreditedValidator).order_by(AccreditedValidator.created_at.desc()).all()
+    return [
+        {
+            "validator_id": v.validator_id,
+            "validator_name": v.validator_name,
+            "validator_organization": v.validator_organization,
+            "public_key_hex": v.public_key_hex,
+            "accreditation_standard": v.accreditation_standard,
+            "is_active": v.is_active,
+            "revoked_at": v.revoked_at.isoformat() if v.revoked_at else None,
+        }
+        for v in rows
+    ]
 
 
-@router.post("/provenance/{result_id}/sign", dependencies=[Depends(rate_limit_standard)])
+@router.post("/validators", status_code=201)
+def create_accredited_validator(
+    payload: RegisterValidatorRequest,
+    principal: Principal = Depends(require("admin")),
+    db: Session = Depends(get_db),
+):
+    """Registers an external accredited VVB/DOE Ed25519 public key (admin only)."""
+    try:
+        entry = provenance_utils.register_accredited_validator(
+            db,
+            validator_id=payload.validator_id,
+            validator_name=payload.validator_name,
+            validator_organization=payload.validator_organization,
+            public_key_hex=payload.public_key_hex,
+            accreditation_standard=payload.accreditation_standard,
+            registered_by_sub=principal.sub,
+        )
+        return {
+            "status": "registered",
+            "validator_id": entry.validator_id,
+            "validator_organization": entry.validator_organization,
+            "public_key_hex": entry.public_key_hex,
+        }
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Invalid validator registration: {e}")
+
+
+@router.delete("/validators/{validator_id}")
+def revoke_validator(
+    validator_id: str,
+    principal: Principal = Depends(require("admin")),
+    db: Session = Depends(get_db),
+):
+    try:
+        entry = provenance_utils.revoke_accredited_validator(db, validator_id)
+        return {"status": "revoked", "validator_id": entry.validator_id}
+    except ValueError as ve:
+        raise HTTPException(status_code=404, detail=str(ve))
+
+
+@router.post("/provenance/{result_id}/sign")
 def sign_provenance(
     result_id: str,
     payload: SignProvenanceRequest,
-    current_user: CarbonUser = Depends(require_permission("review")),
-    db: Session = Depends(get_db)
+    principal: Principal = Depends(require("review")),
+    db: Session = Depends(get_db),
 ):
     """
-    Attaches an external validator's Ed25519 co-signature to the provenance record.
-    Cryptographically verifies the signature over record_hash.
+    Attaches an accredited VVB validator's Ed25519 co-signature to a tenant provenance record.
     """
-    record = db.query(EstimateProvenance).filter(EstimateProvenance.result_id == result_id).first()
-    if record and record.result and record.result.job:
-        verify_job_ownership(record.result.job, current_user)
+    res = _get_tenant_result(db, result_id, principal.organization_id)
     try:
         sig_record = provenance_utils.add_validator_signature(
             db=db,
-            result_id=result_id,
+            result_id=res.id,
             validator_id=payload.validator_id,
             validator_name=payload.validator_name,
             validator_organization=payload.validator_organization,
@@ -1110,90 +1443,72 @@ def sign_provenance(
         }
     except ValueError as ve:
         raise HTTPException(status_code=400, detail=str(ve))
-    except Exception:
-        raise HTTPException(status_code=500, detail="Failed to add validator signature")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to add signature: {e}")
 
 
 # --- Tiered Monitoring & Drone Verification Tasks (Treeconomy Pattern) ---
 
-@router.get("/verification-tasks", dependencies=[Depends(rate_limit_standard)])
+@router.get("/verification-tasks")
 def get_verification_tasks(
     status: Optional[str] = None,
-    current_user: CarbonUser = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    principal: Principal = Depends(require("read")),
+    db: Session = Depends(get_db),
 ):
     """
-    Lists verification tasks flagged due to high model prediction uncertainty.
+    Lists verification tasks flagged due to high model prediction uncertainty for caller's organization.
     """
-    org_filter = None if current_user.is_platform_operator else current_user.organization_id
-    return list_verification_tasks(status=status, db=db, organization_id=org_filter)
+    return list_verification_tasks(status=status, db=db, organization_id=principal.organization_id)
 
 
-@router.post("/verification-tasks/{task_id}/complete", dependencies=[Depends(rate_limit_standard)])
+@router.post("/verification-tasks/{task_id}/complete")
 def complete_task(
-    # task_id: int,  # [COMMENTED OUT FOR PERSONAL REFERENCE — VerificationTask.id is a UUID string]
     task_id: str,
     payload: CompleteTaskRequest,
-    current_user: CarbonUser = Depends(require_permission("write")),
-    db: Session = Depends(get_db)
+    principal: Principal = Depends(require("write")),
+    db: Session = Depends(get_db),
 ):
     """
-    Marks a verification task as completed and ingests drone survey measurements.
+    Marks a verification task as completed and ingests drone survey measurements (tenant-scoped).
     """
     task = db.query(VerificationTask).filter(VerificationTask.id == task_id).first()
     if not task:
-        raise HTTPException(status_code=404, detail=f"VerificationTask with ID {task_id} not found.")
-    if task.result and task.result.job:
-        verify_job_ownership(task.result.job, current_user)
+        raise HTTPException(status_code=404, detail="Verification task not found.")
+    _get_tenant_result(db, task.result_id, principal.organization_id)
     try:
-        res = complete_verification_task(task_id, payload.dict(), db)
+        res = complete_verification_task(task_id, payload.model_dump(), db)
         return res
     except ValueError as ve:
         raise HTTPException(status_code=404, detail=str(ve))
-    except Exception:
-        raise HTTPException(status_code=500, detail="Failed to complete verification task")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to complete task: {e}")
 
 
 # --- Verra VM0047 Dynamic Stocking Index Registry Export ---
 
-@router.get("/registry-export/vm0047/{project_id}", dependencies=[Depends(rate_limit_standard)])
+@router.get("/registry-export/vm0047/{project_id}")
 def get_vm0047_export(
     project_id: str,
     result_id: Optional[str] = None,
     buffer_pool_pct: float = 18.0,
-    current_user: CarbonUser = Depends(get_current_user),
+    principal: Principal = Depends(require("read")),
     db: Session = Depends(get_db)
 ):
     """
-    Exports a Verra VM0047-compliant Dynamic Stocking Index submission bundle.
-    Contains multi-pool carbon stocks, sensor telemetry, conformal uncertainty deductions,
-    risk buffer pool withholding, and cryptographic multi-validator provenance.
+    Exports a Verra VM0047-compliant Dynamic Stocking Index submission bundle scoped to caller's organization.
     """
-    query = db.query(CarbonResult)
-    if result_id:
-        c_res = query.filter(CarbonResult.id == result_id).first()
-        if not c_res:
-            c_res = query.filter(CarbonResult.job_id == result_id).first()
-    else:
-        c_res = query.filter(
-            (CarbonResult.parcel_id == project_id) |
-            (CarbonResult.job_id == project_id) |
-            (CarbonResult.id == project_id)
-        ).order_by(CarbonResult.created_at.desc()).first()
-    if c_res and c_res.job:
-        verify_job_ownership(c_res.job, current_user)
-
     try:
         bundle = export_vm0047_stocking_index(
             project_id=project_id,
             db=db,
             result_id=result_id,
-            buffer_pool_pct=buffer_pool_pct
+            buffer_pool_pct=buffer_pool_pct,
+            organization_id=principal.organization_id,
         )
         return bundle
     except ValueError as ve:
         raise HTTPException(status_code=404, detail=str(ve))
-    except Exception:
-        raise HTTPException(status_code=500, detail="Failed to generate VM0047 export")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to generate VM0047 export: {e}")
 
 

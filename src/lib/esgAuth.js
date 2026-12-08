@@ -4,8 +4,8 @@
 // without login/password prompts via the backend (/api/esg/demo/session), strictly
 // preserving tenant isolation and segregation of duties.
 import { UserManager, WebStorageStateStore } from 'oidc-client-ts';
-import { clearEsgSession, setEsgSession } from './esgApi';
-import { clearAllUserStorage, safeGetItem, safeRemoveItem, safeSetItem } from './safeStorage';
+import { clearEsgSession, setEsgSession } from './esgApi.js';
+import { clearAllUserStorage, safeGetItem, safeRemoveItem, safeSetItem } from './safeStorage.js';
 
 const issuer = process.env.NEXT_PUBLIC_OIDC_ISSUER;
 const clientId = process.env.NEXT_PUBLIC_OIDC_CLIENT_ID;

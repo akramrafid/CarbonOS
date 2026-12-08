@@ -8,3 +8,8 @@ joblib
 Pillow
 opencv-python-headless
 xgboost
+shapely
+networkx
+rasterio
+duckdb
+geopandas

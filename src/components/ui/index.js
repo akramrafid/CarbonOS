@@ -19,3 +19,4 @@ export { Grid } from './Grid';
 export { Dropdown, DropdownItem } from './Dropdown';
 export { Tooltip } from './Tooltip';
 export { Toast } from './Toast';
+export { DataProvenanceBadge, IllustrativeDataWatermark } from './DataProvenanceBadge';

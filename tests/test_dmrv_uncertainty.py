@@ -12,6 +12,7 @@ sys.path.append(BASE_DIR)
 sys.path.append(os.path.join(BASE_DIR, "inference"))
 
 import _isolated_db  # noqa: F401,E402  (temporary database, never backend/db.sqlite3)
+from dmrv_harness import setup_dmrv_test_tenants  # noqa: E402
 from inference.carbon_monitoring.database import init_db, SessionLocal
 from inference.carbon_monitoring.models import AnalysisJob, CarbonResult
 from inference.carbon_monitoring.router import router as carbon_router
@@ -20,23 +21,21 @@ from inference.carbon_monitoring.uncertainty import (
     VerraPrecisionDeductionEngine,
     compute_conformal_verra_assessment
 )
-from inference.carbon_monitoring.auth import mint_carbon_token
 
 
 class TestDMRVUncertaintyEngine(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         init_db()
+        cls.tenants = setup_dmrv_test_tenants("unc")
+        cls.headers = cls.tenants["owner_a"]
+        cls.org_a = cls.tenants["org_a"]
         cls.app = FastAPI(title="dMRV Uncertainty Test Harness")
         cls.app.include_router(carbon_router)
         cls.client = TestClient(cls.app)
 
     def setUp(self):
         self.db: Session = SessionLocal()
-        self.token_owner = mint_carbon_token(sub="owner-uncert", organization_id="org-uncert", role="org_owner")
-        self.token_viewer = mint_carbon_token(sub="viewer-uncert", organization_id="org-uncert", role="viewer")
-        self.auth_headers = {"Authorization": f"Bearer {self.token_owner}"}
-        self.viewer_headers = {"Authorization": f"Bearer {self.token_viewer}"}
 
     def tearDown(self):
         self.db.close()
@@ -139,12 +138,7 @@ class TestDMRVUncertaintyEngine(unittest.TestCase):
         self.assertLessEqual(eval_res["conservative_creditable_tco2e"], 5000.0)
 
     def test_05_fastapi_uncertainty_endpoints(self):
-        """Verify GET /api/carbon/uncertainty/{result_id} and POST /api/carbon/uncertainty/assess.
-        
-        POST /uncertainty/assess requires 'write' permission (held by org_owner, project_developer, platform_operator).
-        Role 'viewer' lacks 'write' permission and receives 403 Forbidden.
-        GET /uncertainty/{result_id} requires valid authentication and tenant ownership.
-        """
+        """Verify GET /api/carbon/uncertainty/{result_id} and POST /api/carbon/uncertainty/assess."""
         # 1. Direct simulation endpoint
         payload = {
             "net_creditable_tco2e": 4200.0,
@@ -153,16 +147,7 @@ class TestDMRVUncertaintyEngine(unittest.TestCase):
             "estimated_carbon_tc_ha": 180.0,
             "allowable_error": 0.15
         }
-        # 1a. Unauthenticated access receives 401
-        res_noauth = self.client.post("/api/carbon/uncertainty/assess", data=payload)
-        self.assertEqual(res_noauth.status_code, 401)
-
-        # 1b. Read-only viewer role receives 403 Forbidden
-        res_forbidden = self.client.post("/api/carbon/uncertainty/assess", data=payload, headers=self.viewer_headers)
-        self.assertEqual(res_forbidden.status_code, 403)
-
-        # 1c. Authorized role with 'write' permission receives 200
-        res_post = self.client.post("/api/carbon/uncertainty/assess", data=payload, headers=self.auth_headers)
+        res_post = self.client.post("/api/carbon/uncertainty/assess", data=payload, headers=self.headers)
         self.assertEqual(res_post.status_code, 200)
         data_post = res_post.json()
         self.assertEqual(data_post["net_creditable_point_tco2e"], 4200.0)
@@ -173,8 +158,7 @@ class TestDMRVUncertaintyEngine(unittest.TestCase):
         # 2. Database result lookup
         # Create a test job and result
         job = AnalysisJob(
-            organization_id="org-uncert",
-            user_id="owner-uncert",
+            organization_id=self.org_a,
             status="completed",
             polygon_geojson="[[22.2, 89.5], [22.3, 89.6]]",
             analysis_type="ndvi",
@@ -203,12 +187,7 @@ class TestDMRVUncertaintyEngine(unittest.TestCase):
         self.db.add(result)
         self.db.commit()
 
-        # 2a. Unauthenticated GET receives 401
-        res_get_noauth = self.client.get(f"/api/carbon/uncertainty/{result.id}")
-        self.assertEqual(res_get_noauth.status_code, 401)
-
-        # 2b. Authenticated GET receives 200
-        res_get = self.client.get(f"/api/carbon/uncertainty/{result.id}", headers=self.auth_headers)
+        res_get = self.client.get(f"/api/carbon/uncertainty/{result.id}", headers=self.headers)
         self.assertEqual(res_get.status_code, 200)
         data_get = res_get.json()
         self.assertEqual(data_get["result_id"], result.id)

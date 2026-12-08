@@ -34,6 +34,10 @@ from carbon_monitoring.auth import CarbonUser, get_current_user
 from carbon_monitoring.rate_limiter import rate_limit_predict
 from ml_pipeline.model import MultiHeadFarmerAIModel
 from carbon_monitoring.router import router as carbon_router
+from carbon_monitoring.spine_router import router as dmrv_spine_router
+from carbon_monitoring.biochar_router import router as dmrv_biochar_router
+from carbon_monitoring.forestry_router import router as dmrv_forestry_router
+from carbon_monitoring.solar_router import router as dmrv_solar_router
 from carbon_monitoring.database import init_db
 import carbon_monitoring.models  # ensure models are registered on Base.metadata
 from esg_rag.router import router as esg_router
@@ -96,11 +100,15 @@ app.add_middleware(
     # allow_credentials=True,  # [COMMENTED OUT FOR PERSONAL REFERENCE — unnecessary with Authorization Bearer headers]
     allow_credentials=False,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allow_headers=["Authorization", "Content-Type", "X-Organization-Id", "X-Request-Id"],
+    allow_headers=["Authorization", "Content-Type", "X-Organization-Id", "X-Request-Id", "X-VVB-Token"],
     expose_headers=["X-Request-Id", "X-Content-SHA256", "Content-Disposition"],
 )
 
 app.include_router(carbon_router)
+app.include_router(dmrv_spine_router)
+app.include_router(dmrv_biochar_router)
+app.include_router(dmrv_forestry_router)
+app.include_router(dmrv_solar_router)
 app.include_router(esg_router)
 
 # Load Model

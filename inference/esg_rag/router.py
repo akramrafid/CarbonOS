@@ -61,6 +61,58 @@ def _ingest(db: Session, content: bytes, filename: str, corpus: str, tenant_id: 
     except IngestRejected as e:
         raise HTTPException(422, str(e))
 
+def _assess_corpus_grounding(
+    citations_data: List[Dict[str, Any]],
+    requested_corpus: str,
+    is_demo: bool,
+    insufficient_data: bool,
+) -> tuple:
+    """Classify citation provenance so regulatory answers never masquerade as official gazette text."""
+    if insufficient_data or not citations_data:
+        warn = None
+        if not is_demo and requested_corpus in (CORPUS_REGULATORY, CORPUS_EMISSION_FACTORS, "all"):
+            warn = (
+                "No verified verbatim regulatory or emission-factor PDFs matched this query. "
+                "Platform operators should index SHA-256 verified official PDFs via the official corpus pipeline."
+            )
+        return "INSUFFICIENT_EVIDENCE", warn
+
+    summary_label = "CarbonOS summary (not the official text)"
+    has_summary = False
+    has_official = False
+    all_tenant = True
+    for c in citations_data:
+        src = str(c.get("source") or "")
+        sec = str(c.get("section") or "")
+        status = str(c.get("source_status") or "")
+        is_summary = (src == summary_label)
+        is_tenant = (sec == f"Corpus: {CORPUS_TENANT_DOCS}")
+        if not is_tenant:
+            all_tenant = False
+        if is_summary:
+            has_summary = True
+        elif not is_tenant and (bool(c.get("file_sha256")) or status in ("OFFICIAL_VERBATIM", "APPROVED", "VERIFIED")):
+            has_official = True
+
+    if all_tenant:
+        return "TENANT_DOCUMENTS_ONLY", None
+    if has_official and not has_summary:
+        return "OFFICIAL_VERBATIM", None
+    if has_official and has_summary:
+        return (
+            "MIXED_OFFICIAL_AND_SUMMARY",
+            "Response combines official verbatim PDFs with non-official CarbonOS summary passages. "
+            "Verify every regulatory claim directly against the official PDF.",
+        )
+    if has_summary:
+        return (
+            "SUMMARY_ONLY_NOT_OFFICIAL",
+            "Retrieved passages are non-official CarbonOS summaries (not verbatim regulatory text). "
+            "Confirm against official gazettes or primary standards before reporting.",
+        )
+    return "UNREVIEWED_SOURCES", None
+
+
 
 @router.post("/organizations", status_code=201)
 def create_organization(
@@ -168,6 +220,9 @@ def esg_query(
         audit(db, principal, "evidence.query_scoped", "query", log.id, {"document_ids": request.document_ids})
         db.commit()
         model_used = gen_res.get("model_used", "retrieval-only")
+        g_status, g_warn = _assess_corpus_grounding(
+            citations_data, request.corpus or "all", principal.is_demo, gen_res.get("insufficient_data", False)
+        )
         return QueryResponse(
             query_id=log.id,
             document_ids=request.document_ids,
@@ -183,6 +238,8 @@ def esg_query(
             retrieval_method=retrieval_res.get("retrieval_method", "bm25_vector_rrf"),
             candidate_count=retrieval_res.get("candidate_count", 0),
             candidate_limit_reached=retrieval_res.get("candidate_limit_reached", False),
+            corpus_grounding_status=g_status,
+            corpus_warning=g_warn,
         )
 
     # 1. Check if user query is asking about an emission factor
@@ -221,6 +278,13 @@ def esg_query(
         db.add(log)
         db.commit()
 
+        f_insuff = (status_cat == "NOT_FOUND" and not retrieval_res.get("chunks"))
+        g_status, g_warn = (
+            ("APPROVED_FACTOR_REGISTRY", None) if status_cat == "APPROVED"
+            else ("PROVISIONAL_FACTOR_REGISTRY", "Factor is provisional and awaits independent dual-control approval.")
+            if status_cat == "PROVISIONAL"
+            else _assess_corpus_grounding(citations_data, "emission_factors", principal.is_demo, f_insuff)
+        )
         return QueryResponse(
             query_id=log.id,
             query=request.query,
@@ -229,8 +293,10 @@ def esg_query(
             citations=[Citation(**c) for c in citations_data],
             corpus="emission_factors",
             model_used="carbonos-factor-registry",
-            insufficient_data=(status_cat == "NOT_FOUND" and not retrieval_res.get("chunks")),
-            latency_ms=latency
+            insufficient_data=f_insuff,
+            latency_ms=latency,
+            corpus_grounding_status=g_status,
+            corpus_warning=g_warn,
         )
 
     # 2. General methodology / regulatory query
@@ -260,6 +326,7 @@ def esg_query(
         )
         db.add(log)
         db.commit()
+        g_status, g_warn = _assess_corpus_grounding([], request.corpus or "all", principal.is_demo, True)
         return QueryResponse(
             query_id=log.id,
             query=request.query,
@@ -269,7 +336,9 @@ def esg_query(
             corpus=request.corpus or "all",
             model_used="carbonos-policy-guard",
             insufficient_data=True,
-            latency_ms=latency
+            latency_ms=latency,
+            corpus_grounding_status=g_status,
+            corpus_warning=g_warn,
         )
 
     # 3. Generate grounded answer
@@ -295,6 +364,9 @@ def esg_query(
     db.commit()
 
     model_used = gen_res.get("model_used", "gemini")
+    g_status, g_warn = _assess_corpus_grounding(
+        citations_data, request.corpus or "all", principal.is_demo, gen_res.get("insufficient_data", False)
+    )
     return QueryResponse(
         query_id=log.id,
         query=request.query,
@@ -306,6 +378,8 @@ def esg_query(
         insufficient_data=gen_res.get("insufficient_data", False),
         latency_ms=latency,
         answer_mode="retrieval_only" if model_used in ("retrieval-only", "carbonos-policy-guard") else "supported_synthesis",
+        corpus_grounding_status=g_status,
+        corpus_warning=g_warn,
     )
 
 @router.post("/extract-footprint", response_model=ExtractionResponse)
@@ -510,6 +584,85 @@ def list_documents(
         }
         for d in docs
     ]
+
+@router.get("/corpus/status")
+def get_corpus_status(
+    principal: Principal = Depends(require("read")),
+    db: Session = Depends(get_db),
+):
+    """Report official verbatim PDF grounding readiness vs non-official summary coverage."""
+    import json as _json
+    from .config import get_chroma_persist_dir
+    from .hybrid_retriever import is_agent_authored_excluded
+    from .reembed_corpus import OFFICIAL_MANIFEST
+
+    docs = db.query(ESGDocument).filter(_visible_documents(principal)).all()
+    official_sql = []
+    summary_sql_count = 0
+    tenant_count = 0
+    for d in docs:
+        meta = d.meta_info or {}
+        if d.corpus == CORPUS_TENANT_DOCS:
+            tenant_count += 1
+        elif meta.get("verbatim") is True or meta.get("is_official") is True:
+            official_sql.append({
+                "id": d.id,
+                "filename": d.filename,
+                "corpus": d.corpus,
+                "chunk_count": d.chunk_count,
+                "publisher": meta.get("publisher"),
+                "year": meta.get("year"),
+                "file_sha256": meta.get("file_sha256") or d.checksum,
+            })
+        else:
+            summary_sql_count += 1
+
+    manifest_entries = 0
+    if OFFICIAL_MANIFEST.is_file():
+        try:
+            mdata = _json.loads(OFFICIAL_MANIFEST.read_text(encoding="utf-8"))
+            manifest_entries = len(mdata.get("documents", []))
+        except (OSError, ValueError):
+            manifest_entries = 0
+
+    official_indexed_chunks = 0
+    summary_indexed_chunks = 0
+    persist_dir = get_chroma_persist_dir()
+    for c_name in (CORPUS_REGULATORY, CORPUS_EMISSION_FACTORS):
+        fpath = os.path.join(persist_dir, f"fallback_{c_name}.json")
+        if os.path.isfile(fpath):
+            try:
+                recs = _json.loads(open(fpath, "r", encoding="utf-8").read())
+                for rec in recs:
+                    meta = rec.get("metadata") or {}
+                    if meta.get("verbatim") is True or meta.get("is_official") is True:
+                        official_indexed_chunks += 1
+                    else:
+                        summary_indexed_chunks += 1
+            except (OSError, ValueError, TypeError):
+                pass
+
+    ready = (len(official_sql) > 0) or (official_indexed_chunks > 0)
+    return {
+        "grounding_readiness": "READY_OFFICIAL_CORPUS" if ready else "NO_OFFICIAL_REGULATORY_PDFS_INDEXED",
+        "agent_authored_excluded_for_caller": is_agent_authored_excluded(tenant_is_demo=principal.is_demo),
+        "is_demo_workspace": bool(principal.is_demo),
+        "official_sql_documents": len(official_sql),
+        "official_indexed_chunks": official_indexed_chunks,
+        "official_manifest_entries": manifest_entries,
+        "summary_documents_count": summary_sql_count,
+        "summary_indexed_chunks": summary_indexed_chunks,
+        "tenant_documents_count": tenant_count,
+        "official_documents": official_sql,
+        "guidance": (
+            "Official verbatim regulatory/emission-factor PDFs are indexed and active."
+            if ready
+            else "No verbatim official regulatory PDFs are currently indexed. Platform operators should place "
+                 "official gazette/methodology PDFs with SHA-256 hashes in inference/esg_rag/corpus/official/manifest.json "
+                 "or upload via the operator official PDF pipeline."
+        ),
+    }
+
 
 @router.get("/audit-trail")
 def get_audit_trail(

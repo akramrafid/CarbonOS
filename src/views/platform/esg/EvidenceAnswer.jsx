@@ -46,7 +46,15 @@ export default function EvidenceAnswer({ answer }) {
       <Button variant="secondary" onClick={download}>Download answer record</Button>
     </div>
     <p className="break-words text-sm text-registry"><strong>Question:</strong> {answer.query}</p>
-    <p className="text-xs text-mist">Method: {answer.retrieval_method} · Model: {answer.model_used}. Ranking scores are not accuracy or verification.</p>
+    <p className="text-xs text-mist">
+      Method: {answer.retrieval_method} · Model: {answer.model_used}
+      {answer.corpus_grounding_status ? ` · Grounding: ${answer.corpus_grounding_status}` : ''}. Ranking scores are not accuracy or verification.
+    </p>
+    {answer.corpus_warning && (
+      <p role="status" className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-300">
+        {answer.corpus_warning}
+      </p>
+    )}
     {answer.candidate_limit_reached && <p role="status" className="esg-notice esg-tone-warning rounded-lg p-3 text-sm">The search reached its candidate limit. Narrow the selected corpus; this result may omit older passages.</p>}
     <p className="whitespace-pre-wrap break-words text-sm text-registry">{answer.answer}</p>
     {answer.citations.length > 0 && <ul className="space-y-3" aria-label="Answer sources">

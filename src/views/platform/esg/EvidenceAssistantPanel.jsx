@@ -7,6 +7,7 @@ import DocumentComparisonPanel from './DocumentComparisonPanel';
 
 export default function EvidenceAssistantPanel({ canWrite, isDemoWorkspace = false }) {
   const documents = useEsgData('/api/esg/documents');
+  const corpusStatus = useEsgData('/api/esg/corpus/status');
   const [answers, setAnswers] = useState([]);
   const [selectedId, setSelectedId] = useState(null);
   const nextId = useRef(0);
@@ -36,6 +37,24 @@ export default function EvidenceAssistantPanel({ canWrite, isDemoWorkspace = fal
   return <div className="space-y-6">
     <Panel title="Evidence assistant" description="Search your organization's documents and shared references. Answers support review; they cannot change activities, approve factors, or calculate an inventory.">
       <p className="text-sm text-mist">Use synthetic material for the showcase. When model answering is enabled, relevant passages are sent to the configured external AI provider. Otherwise, you receive a labeled source excerpt.</p>
+      {corpusStatus.data && (
+        <aside
+          aria-label="Official regulatory corpus status"
+          className={`rounded-xl border p-3 text-xs ${
+            corpusStatus.data.grounding_readiness === 'READY_OFFICIAL_CORPUS'
+              ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+              : 'border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300'
+          }`}
+        >
+          <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-semibold">
+            <span>CORPUS STATUS: {corpusStatus.data.grounding_readiness}</span>
+            <span>· Official verbatim PDFs: {corpusStatus.data.official_sql_documents}</span>
+            <span>· Official indexed chunks: {corpusStatus.data.official_indexed_chunks}</span>
+            <span>· Tenant docs: {corpusStatus.data.tenant_documents_count}</span>
+          </div>
+          <p className="mt-1">{corpusStatus.data.guidance}</p>
+        </aside>
+      )}
       <form onSubmit={ask} className="space-y-4" aria-label="Ask about evidence">
         <Input label="Question" name="question" required minLength={1} maxLength={2000} placeholder="What does our boiler inspection policy require?" />
         <div className="grid items-end gap-3 sm:grid-cols-2">

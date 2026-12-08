@@ -2,6 +2,7 @@ import React from 'react';
 import { Satellite, FileText } from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
+import { DataProvenanceBadge } from '@/components/ui/DataProvenanceBadge';
 
 export function MrvDossierModal({
   inspectCredit,
@@ -38,10 +39,8 @@ export function MrvDossierModal({
       }
     >
       <div className="space-y-4 text-xs">
-        <div className="flex items-center space-x-2 mb-2">
-            <span className="font-mono text-[10px] text-accent bg-accent/10 px-2 py-0.5 rounded font-bold uppercase">
-              CARBON ZERO BD • AUDIT DOSSIER
-            </span>
+        <div className="flex flex-wrap items-center gap-2 mb-2">
+            <DataProvenanceBadge status="MOCK" label="DEMO LISTING · NOT VERIFIED CREDITS" />
             <span className="font-mono text-[10px] text-fg-secondary">Serial ID: {inspectCredit.id}</span>
         </div>
 

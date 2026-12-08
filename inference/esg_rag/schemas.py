@@ -11,6 +11,7 @@ class Citation(BaseModel):
     chunk_id: str = ""
     content_sha256: str = ""
     source_status: str = "UNREVIEWED"
+    file_sha256: Optional[str] = None
 
 class OrganizationCreate(BaseModel):
     name: str = Field(..., min_length=1, max_length=200)
@@ -49,6 +50,8 @@ class QueryResponse(BaseModel):
     candidate_limit_reached: bool = False
     score_kind: str = "ranking_score_not_probability"
     review_required: bool = True
+    corpus_grounding_status: str = "UNVERIFIED_OR_TENANT"
+    corpus_warning: Optional[str] = None
 
 class IngestResponse(BaseModel):
     document_id: str
