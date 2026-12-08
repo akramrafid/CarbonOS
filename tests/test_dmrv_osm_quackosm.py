@@ -112,11 +112,17 @@ class TestDMRVOsmQuackOSM(unittest.TestCase):
                 crs="EPSG:4326",
             )
 
+            from types import SimpleNamespace
+            from unittest.mock import MagicMock
+            mock_quack = MagicMock(return_value=mock_gdf)
             with patch.dict(
                 os.environ,
                 {"OSM_PBF_PATH": str(fake_pbf), "OSM_CACHE_DIR": str(cache_dir)},
                 clear=False,
-            ), patch("inference.carbon_monitoring.osm_intelligence.quackosm.convert_pbf_to_geodataframe", return_value=mock_gdf) as mock_quack:
+            ), patch(
+                "inference.carbon_monitoring.osm_intelligence.quackosm",
+                SimpleNamespace(convert_pbf_to_geodataframe=mock_quack),
+            ):
                 ctx = extract_osm_context(SUNDARBANS_AOI, buffer_km=10.0, allow_overpass=False, ignore_cache=True)
 
             self.assertTrue(mock_quack.called)
