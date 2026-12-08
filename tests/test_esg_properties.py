@@ -28,9 +28,19 @@ from esg_rag.bill_rules import (  # noqa: E402
 from esg_rag.bill_text import BillParseError, parse_number  # noqa: E402
 
 _SLOW = [HealthCheck.too_slow, HealthCheck.data_too_large]
+# mutmut 3.8 invokes pytest.main() multiple times in the same process (stats collection, clean-test
+# check, and forked mutant runs), creating a new unittest.TestCase executor per invocation. Scoping
+# ONLY HealthCheck.differing_executors to the derandomized, database=None mutation profile keeps
+# full default Hypothesis health checks enforced in normal CI runs.
 settings.register_profile("ci", max_examples=100, deadline=None, database=None, suppress_health_check=_SLOW)
-settings.register_profile("mutation", max_examples=15, deadline=None, database=None, derandomize=True,
-                          suppress_health_check=_SLOW)
+settings.register_profile(
+    "mutation",
+    max_examples=15,
+    deadline=None,
+    database=None,
+    derandomize=True,
+    suppress_health_check=[*_SLOW, HealthCheck.differing_executors],
+)
 settings.load_profile(os.environ.get("HYPOTHESIS_PROFILE", "ci"))
 
 KG = D("0.000001")  # lines are rounded to this; totals of n lines may differ from exact arithmetic by n × KG
