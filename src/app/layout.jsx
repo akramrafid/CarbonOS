@@ -2,6 +2,7 @@ import React from 'react';
 import Script from 'next/script';
 import { Inter, Plus_Jakarta_Sans, JetBrains_Mono, Noto_Sans_Bengali } from 'next/font/google';
 import Providers from '../components/Providers';
+import { SITE_URL } from '../lib/site';
 import '../styles/tokens.css';
 import '../index.css';
 
@@ -35,7 +36,16 @@ const notoBengali = Noto_Sans_Bengali({
   preload: false,
 });
 
+const SOCIAL_IMAGE = {
+  url: '/og/carbonos-og.png',
+  width: 1200,
+  height: 630,
+  alt: 'CarbonOS — Measure. Verify. Transform. Illustrated Earth centred on Bangladesh.',
+};
+
 export const metadata = {
+  metadataBase: new URL(SITE_URL),
+  applicationName: 'CarbonOS',
   title: {
     default: 'CarbonOS | The Climate Intelligence Operating System',
     template: '%s | CarbonOS',
@@ -55,13 +65,17 @@ export const metadata = {
   },
   openGraph: {
     type: 'website',
-    url: 'https://carbon-os-beta.vercel.app/',
+    siteName: 'CarbonOS',
+    locale: 'en_US',
+    url: '/',
+    images: [SOCIAL_IMAGE],
     title: 'CarbonOS | The Climate Intelligence Operating System',
     description:
       'Evidence-driven carbon intelligence for industrial organizations, climate projects, and sustainable supply chains.',
   },
   twitter: {
     card: 'summary_large_image',
+    images: [SOCIAL_IMAGE.url],
     title: 'CarbonOS | The Climate Intelligence Operating System',
     description:
       'Evidence-driven carbon intelligence for industrial organizations, climate projects, and sustainable supply chains.',
