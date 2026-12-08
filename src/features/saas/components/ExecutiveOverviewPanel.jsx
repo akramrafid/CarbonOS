@@ -35,6 +35,7 @@ export const ExecutiveOverviewPanel = (props) => {
     uploadedFile,
     uploadedFileObj,
     extractionResult,
+    extractionError,
     activeMatrix,
     extractionStep,
     setExtractionStep,
@@ -128,6 +129,7 @@ export const ExecutiveOverviewPanel = (props) => {
             extractionStep={extractionStep}
             setExtractionStep={setExtractionStep}
             extractionResult={extractionResult}
+            extractionError={extractionError}
             executeAIExtraction={executeAIExtraction}
             isUploading={isUploading}
             handleFileDrop={handleFileDrop}

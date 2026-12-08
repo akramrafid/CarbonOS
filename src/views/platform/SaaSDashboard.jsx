@@ -26,8 +26,9 @@ import { Button } from '../../components/ui/Button';
 // State hook
 import { useSaaSDashboardState } from '../../features/saas/useSaaSDashboardState';
 
-// Lazy-loaded Feature Panels
-const ExecutiveOverviewPanel = lazy(() => import('../../features/saas/components/ExecutiveOverviewPanel'));
+// Default initial tab imported eagerly so /platform/saas-dashboard hydrates without a Suspense flash
+import ExecutiveOverviewPanel from '../../features/saas/components/ExecutiveOverviewPanel';
+// Lazy-loaded secondary Feature Panels
 const MaterialityPanel = lazy(() => import('../../features/saas/components/MaterialityPanel'));
 const TasksPanel = lazy(() => import('../../features/saas/components/TasksPanel'));
 const EsgCalendarPanel = lazy(() => import('../../features/saas/components/EsgCalendarPanel'));
@@ -59,6 +60,8 @@ const PanelFallback = () => (
 
 export const SaaSDashboard = () => {
   const [retiredInsets, setRetiredInsets] = React.useState(250);
+  const [hydrated, setHydrated] = React.useState(false);
+  React.useEffect(() => { setHydrated(true); }, []);
     const state = useSaaSDashboardState();
     const {
       isLight,
@@ -146,7 +149,10 @@ export const SaaSDashboard = () => {
     ];
 
     return (
-      <div className="w-full max-w-[1600px] mx-auto flex flex-col space-y-4">
+      <div
+        className="w-full max-w-[1600px] mx-auto flex flex-col space-y-4"
+        data-hydrated={hydrated ? 'true' : undefined}
+      >
         {/* [COMMENTED OUT FOR PERSONAL REFERENCE — replaced local fixed toast box with ToastContext]
       {toast.show && (
         <div role="status" aria-live="polite" className="fixed bottom-6 right-6 z-[100] ...">

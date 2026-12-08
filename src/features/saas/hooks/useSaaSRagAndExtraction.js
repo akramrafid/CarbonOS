@@ -20,6 +20,7 @@ export const useSaaSRagAndExtraction = ({
 
   // Carbon Zero BD ESG Multi-Corpus RAG State
   const [extractionResult, setExtractionResult] = useState(null);
+  const [extractionError, setExtractionError] = useState(null);
   const [showExtractionEvidence, setShowExtractionEvidence] = useState(false);
   const [ragQuery, setRagQuery] = useState('');
   const [ragCorpus, setRagCorpus] = useState('all');
@@ -31,6 +32,7 @@ export const useSaaSRagAndExtraction = ({
 
   const executeAIExtraction = async (fileOrName = "ESG_Statement_Q2_2026.xlsx") => {
     setIsUploading(true);
+    setExtractionError(null);
     const fileName = typeof fileOrName === 'string' ? fileOrName : fileOrName.name;
     showToast(`Extracting activity data from ${fileName}...`, "info");
 
@@ -84,7 +86,9 @@ export const useSaaSRagAndExtraction = ({
       ]);
       showToast(`Extracted ${data.details.length} value(s). Review each value before use.`, "success");
     } catch (err) {
-      showToast(`Extraction failed: ${err.message || "unknown error."} Enter values manually.`, "error");
+      const msg = `Extraction failed: ${err.message || "unknown error."} Enter values manually.`;
+      setExtractionError(msg);
+      showToast("Document could not be parsed. Review the notice above or enter values manually.", "error");
     } finally {
       setIsUploading(false);
     }
@@ -166,6 +170,7 @@ export const useSaaSRagAndExtraction = ({
     setUploadedFileObj,
     extractionResult,
     setExtractionResult,
+    extractionError,
     showExtractionEvidence,
     setShowExtractionEvidence,
     ragQuery,
