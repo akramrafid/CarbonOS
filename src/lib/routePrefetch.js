@@ -66,6 +66,9 @@ export const ROUTE_CHUNK_LOADERS = {
   // Direct Farmer Ledger
   '/dashboard/farmer': () => import('../components/dashboard/FarmerCreditsWidget'),
   '/dashboard/farmer/earnings': () => import('../views/platform/FarmerEarnings'),
+
+  // Development-Only Design System Showcase (404 in production)
+  '/dev/design-system': () => import('../views/dev/DesignSystemShowcase'),
 };
 
 const prefetchedRoutes = new Set();

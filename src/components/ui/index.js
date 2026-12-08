@@ -18,6 +18,7 @@ export { Grid } from './Grid';
 export { Dropdown, DropdownItem } from './Dropdown';
 export { Tooltip } from './Tooltip';
 export { Toast } from './Toast';
+export { ThemeToggle } from './ThemeToggle';
 export {
   Alert,
   Accordion,

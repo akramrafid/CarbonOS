@@ -141,3 +141,25 @@ test('Enterprise and climate UI barrel exports all required Phase 01C primitives
     assert.ok(indexSrc.includes(sym), `src/components/ui/index.js must export ${sym}`);
   }
 });
+
+test('Public Navbar is a sticky top header without floating bottom bar', () => {
+  const navSrc = fs.readFileSync(path.join(ROOT, 'src/components/Navbar.jsx'), 'utf8');
+  assert.ok(navSrc.includes('sticky top-0'), 'Navbar must render as a sticky top header');
+  assert.ok(!navSrc.includes('fixed bottom-'), 'Navbar must not use a floating bottom bar');
+  assert.ok(!navSrc.includes('text-white/90'), 'Mobile drawer must use semantic tokens instead of dark-only text-white/90');
+});
+
+test('Dev-only Design System Showcase is strictly gated out of production', () => {
+  const pageSrc = fs.readFileSync(
+    path.join(ROOT, 'src/app/(dashboard)/dev/design-system/page.jsx'),
+    'utf8'
+  );
+  assert.ok(
+    pageSrc.includes("process.env.NODE_ENV === 'production'") && pageSrc.includes('notFound()'),
+    '/dev/design-system must call notFound() when NODE_ENV === production'
+  );
+  assert.ok(
+    pageSrc.includes("dynamic = 'force-dynamic'"),
+    '/dev/design-system must use force-dynamic so production always executes the 404 gate'
+  );
+});
