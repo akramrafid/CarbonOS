@@ -120,6 +120,9 @@ class TestDMRVOsmQuackOSM(unittest.TestCase):
                 {"OSM_PBF_PATH": str(fake_pbf), "OSM_CACHE_DIR": str(cache_dir)},
                 clear=False,
             ), patch(
+                "inference.carbon_monitoring.osm_intelligence.QUACKOSM_AVAILABLE",
+                True,
+            ), patch(
                 "inference.carbon_monitoring.osm_intelligence.quackosm",
                 SimpleNamespace(convert_pbf_to_geodataframe=mock_quack),
             ):

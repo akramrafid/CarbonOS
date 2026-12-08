@@ -154,7 +154,8 @@ class MarketHierarchyTests(unittest.TestCase):
         self.assertFalse(r.exceptions[1]["blocking"])
 
     def test_instrument_types_match_the_migration_check(self):
-        source = (Path(__file__).resolve().parents[1] / "inference" / "esg_migrations" / "versions"
+        import esg_rag
+        source = (Path(esg_rag.__file__).resolve().parents[1] / "esg_migrations" / "versions"
                   / "0009_contractual_instruments.py").read_text(encoding="utf-8")
         listed = re.search(r"instrument_type IN \(([^)]*)\)", source).group(1)
         self.assertEqual(tuple(v.strip(" '") for v in listed.split(",")), INSTRUMENT_TYPES)
