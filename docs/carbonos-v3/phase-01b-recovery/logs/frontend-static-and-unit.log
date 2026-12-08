@@ -1,0 +1,1325 @@
+
+> carbonos-landing@0.0.0 env:check
+> node scripts/validate_env.mjs
+
+[env:check] PASSED (mode=dev, templates verified, 0 forbidden NEXT_PUBLIC_* secrets).
+
+> carbonos-landing@0.0.0 audit:deps
+> npm audit --audit-level=high
+
+found 0 vulnerabilities
+
+> carbonos-landing@0.0.0 lint
+> eslint src
+
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/app/layout.jsx
+  48:9  warning  Custom fonts not added in `pages/_document.js` will only load for a single page. This is discouraged. See: https://nextjs.org/docs/messages/no-page-custom-font  @next/next/no-page-custom-font
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/components/BrandLogo.jsx
+  43:7  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/components/ClientShowcase.jsx
+   43:37  warning  'isLowerRow' is assigned a value but never used. Allowed unused args must match /^_/u                                                                                                                                                                                                    no-unused-vars
+   74:15  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  286:32  warning  `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`                                                                                                                                                                                                                          react/no-unescaped-entities
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/components/DmrvMapStudio.jsx
+    6:51  warning  'Compass' is defined but never used. Allowed unused vars must match /^_/u                                                                                                                                                                                                           no-unused-vars
+    6:60  warning  'Maximize2' is defined but never used. Allowed unused vars must match /^_/u                                                                                                                                                                                                         no-unused-vars
+  189:3   warning  'isLight' is defined but never used. Allowed unused args must match /^_/u                                                                                                                                                                                                           no-unused-vars
+  534:6   warning  React Hook useEffect has missing dependencies: 'basemap', 'mapCenter', 'mapZoom', and 'setDrawPoints'. Either include them or remove the dependency array. If 'setDrawPoints' changes too often, find the parent component that defines it and wrap that definition in useCallback  react-hooks/exhaustive-deps
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/components/ErrorBoundary.jsx
+  37:5  warning  Do not use `window.location.href` to navigate to internal Next.js pages. Use `redirect()` in the render phase, or `useRouter().push()` in Client Components' event handlers instead. See: https://nextjs.org/docs/messages/no-location-assign-relative-destination  @next/next/no-location-assign-relative-destination
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/components/Footer.jsx
+   6:51  warning  'Sun' is defined but never used. Allowed unused vars must match /^_/u                   no-unused-vars
+   6:56  warning  'Moon' is defined but never used. Allowed unused vars must match /^_/u                  no-unused-vars
+  15:11  warning  'theme' is assigned a value but never used. Allowed unused vars must match /^_/u        no-unused-vars
+  15:18  warning  'toggleTheme' is assigned a value but never used. Allowed unused vars must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/components/FrameworkAlignment.jsx
+  253:47  warning  `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/components/Hero.jsx
+    6:3   warning  'Zap' is defined but never used. Allowed unused vars must match /^_/u                                                                                                                                                                                                                    no-unused-vars
+   10:3   warning  'Activity' is defined but never used. Allowed unused vars must match /^_/u                                                                                                                                                                                                               no-unused-vars
+   11:3   warning  'TrendingUp' is defined but never used. Allowed unused vars must match /^_/u                                                                                                                                                                                                             no-unused-vars
+   12:3   warning  'Radio' is defined but never used. Allowed unused vars must match /^_/u                                                                                                                                                                                                                  no-unused-vars
+   16:3   warning  'Layers' is defined but never used. Allowed unused vars must match /^_/u                                                                                                                                                                                                                 no-unused-vars
+   21:10  warning  'BangladeshSatelliteScanSvg' is defined but never used. Allowed unused vars must match /^_/u                                                                                                                                                                                             no-unused-vars
+   22:10  warning  'KpiTicker' is defined but never used. Allowed unused vars must match /^_/u                                                                                                                                                                                                              no-unused-vars
+   27:11  warning  't' is assigned a value but never used. Allowed unused vars must match /^_/u                                                                                                                                                                                                             no-unused-vars
+  117:7   warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  166:27  warning  `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`                                                                                                                                                                                                                          react/no-unescaped-entities
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/components/LiveMetrics.jsx
+  37:10  warning  'loading' is assigned a value but never used. Allowed unused vars must match /^_/u                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          no-unused-vars
+  41:23  warning  'setPacketCount' is assigned a value but never used. Allowed unused vars must match /^_/u                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   no-unused-vars
+  73:7   warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  71 |   useEffect(() => {
+  72 |     if (activeStation.isLiveFeed) {
+> 73 |       fetchLiveBlynkData();
+     |       ^^^^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  74 |       const interval = setInterval(() => {
+  75 |         if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+  76 |         fetchLiveBlynkData();  react-hooks/set-state-in-effect
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/components/LoadingSpinner.jsx
+  8:3  warning  'size' is assigned a value but never used. Allowed unused args must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/components/OfflineBanner.jsx
+  20:7  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  18 |   useEffect(() => {
+  19 |     if (typeof navigator !== 'undefined' && typeof navigator.onLine === 'boolean') {
+> 20 |       setIsOffline(!navigator.onLine);
+     |       ^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  21 |     }
+  22 |     const unsub = subscribeDemoDataActive((active) => {
+  23 |       setIsDemoData(active);  react-hooks/set-state-in-effect
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/components/Pricing.jsx
+  5:36  warning  'ShieldCheck' is defined but never used. Allowed unused vars must match /^_/u  no-unused-vars
+  5:65  warning  'HelpCircle' is defined but never used. Allowed unused vars must match /^_/u   no-unused-vars
+  5:77  warning  'FileCheck2' is defined but never used. Allowed unused vars must match /^_/u   no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/components/RequestDemoModal.jsx
+    5:3   warning  'Building2' is defined but never used. Allowed unused vars must match /^_/u   no-unused-vars
+    6:3   warning  'Mail' is defined but never used. Allowed unused vars must match /^_/u        no-unused-vars
+    7:3   warning  'User' is defined but never used. Allowed unused vars must match /^_/u        no-unused-vars
+    8:3   warning  'Phone' is defined but never used. Allowed unused vars must match /^_/u       no-unused-vars
+    9:3   warning  'ArrowRight' is defined but never used. Allowed unused vars must match /^_/u  no-unused-vars
+   10:3   warning  'Loader2' is defined but never used. Allowed unused vars must match /^_/u     no-unused-vars
+  170:50  warning  `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`               react/no-unescaped-entities
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/components/SectorFocus.jsx
+  13:3  warning  'CheckCircle2' is defined but never used. Allowed unused vars must match /^_/u  no-unused-vars
+  14:3  warning  'TrendingUp' is defined but never used. Allowed unused vars must match /^_/u    no-unused-vars
+  15:3  warning  'ShieldAlert' is defined but never used. Allowed unused vars must match /^_/u   no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/components/editorial/AnimatedNumber.jsx
+  29:7  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  27 |
+  28 |     if (typeof IntersectionObserver === 'undefined') {
+> 29 |       setHasEntered(true);
+     |       ^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  30 |       return undefined;
+  31 |     }
+  32 |                                                                   react-hooks/set-state-in-effect
+  50:7  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  48 |     if (!isValid) return undefined;
+  49 |     if (getPrefersReducedMotion() || !hasEntered) {
+> 50 |       setDisplay(numValue);
+     |       ^^^^^^^^^^ Avoid calling setState() directly within an effect
+  51 |       prevRef.current = numValue;
+  52 |       return undefined;
+  53 |     }  react-hooks/set-state-in-effect
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/components/editorial/EditorialHeroCanvas.jsx
+  17:3  warning  Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+  15 |   const canvasRef = useRef(null);
+  16 |   const onRippleRef = useRef(onRipple);
+> 17 |   onRippleRef.current = onRipple;
+     |   ^^^^^^^^^^^^^^^^^^^ Cannot update ref during render
+  18 |
+  19 |   useEffect(() => {
+  20 |     const canvas = canvasRef.current;  react-hooks/refs
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/components/editorial/EditorialLanding.jsx
+   844:11  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  1248:11  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/components/editorial/EditorialSections.jsx
+   40:7   warning  'SECTORS_LIST' is assigned a value but never used. Allowed unused vars must match /^_/u                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          no-unused-vars
+  199:5   warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  197 |   useEffect(() => {
+  198 |     if (!activeStation.isLiveFeed) return undefined;
+> 199 |     fetchReferenceFeed();
+      |     ^^^^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  200 |     const interval = window.setInterval(() => {
+  201 |       if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+  202 |       fetchReferenceFeed();  react-hooks/set-state-in-effect
+  374:9   warning  'handleEnterClient' is assigned a value but never used. Allowed unused vars must match /^_/u                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     no-unused-vars
+  381:9   warning  'handleLeaveClient' is assigned a value but never used. Allowed unused vars must match /^_/u                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     no-unused-vars
+  445:21  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          @next/next/no-img-element
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/components/farmers-ai/LocalRiskMap.jsx
+  93:5  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  91 |     // 1. Center map on farmer's district
+  92 |     const coords = districtCoords[activeDistrict] || defaultCenter;
+> 93 |     setCenter(coords);
+     |     ^^^^^^^^^ Avoid calling setState() directly within an effect
+  94 |
+  95 |     // 2. Generate Mock Neighbor Data Points (Anonymous)
+  96 |     const generateNeighbors = () => {  react-hooks/set-state-in-effect
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/components/farmers-ai/WeatherRiskWidget.jsx
+  25:7  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  23 |   useEffect(() => {
+  24 |     if (batch) {
+> 25 |       setLoading(true);
+     |       ^^^^^^^^^^ Avoid calling setState() directly within an effect
+  26 |       fetchMockWeather(batch.district).then(data => {
+  27 |         setWeather(data);
+  28 |         setLoading(false);  react-hooks/set-state-in-effect
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/components/hero/HeroPipelineCard.jsx
+  2:82  warning  'Activity' is defined but never used. Allowed unused vars must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/components/layout/CommandPalette.jsx
+  43:5  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  41 |   // Reset selected index when filtered list changes
+  42 |   useEffect(() => {
+> 43 |     setSelectedIndex(0);
+     |     ^^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  44 |   }, [query]);
+  45 |
+  46 |   // Focus input on open   react-hooks/set-state-in-effect
+  49:7  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  47 |   useEffect(() => {
+  48 |     if (isOpen) {
+> 49 |       setQuery('');
+     |       ^^^^^^^^ Avoid calling setState() directly within an effect
+  50 |       setSelectedIndex(0);
+  51 |       setTimeout(() => {
+  52 |         inputRef.current?.focus();  react-hooks/set-state-in-effect
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/components/layout/DashboardLayout.jsx
+  32:9  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  30 |       const saved = safeGetItem('carbonos-sidebar-collapsed');
+  31 |       if (saved !== null) {
+> 32 |         setCollapsed(saved === 'true');
+     |         ^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  33 |       } else if (typeof window !== 'undefined' && window.innerWidth < 1280) {
+  34 |         setCollapsed(true);
+  35 |       }  react-hooks/set-state-in-effect
+  51:5  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  49 |   // Close mobile drawer on route change
+  50 |   useEffect(() => {
+> 51 |     setMobileDrawerOpen(false);
+     |     ^^^^^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  52 |   }, [pathname]);
+  53 |
+  54 |   // Global Keyboard Shortcuts (Ctrl/Cmd+B for sidebar, Ctrl/Cmd+K for command palette)                                             react-hooks/set-state-in-effect
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/components/layout/MobileTabBar.jsx
+  20:11  warning  't' is assigned a value but never used. Allowed unused vars must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/components/layout/TopBar.jsx
+  14:3   warning  'User' is defined but never used. Allowed unused vars must match /^_/u                   no-unused-vars
+  20:3   warning  'MoreVertical' is defined but never used. Allowed unused vars must match /^_/u           no-unused-vars
+  38:10  warning  'moreMenuOpen' is assigned a value but never used. Allowed unused vars must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/components/layout/TopProgressBar.jsx
+  34:7  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  32 |       }, PAGE_TRANSITION_TIMING.progressDelayMs);
+  33 |     } else if (visible) {
+> 34 |       setProgress(100);
+     |       ^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  35 |       delayTimer = setTimeout(() => {
+  36 |         setVisible(false);
+  37 |         setProgress(0);  react-hooks/set-state-in-effect
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/components/marketplace/MarketplaceBrowse.jsx
+   27:27  warning  'setSelectedVintage' is assigned a value but never used. Allowed unused vars must match /^_/u  no-unused-vars
+  154:49  warning  `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`                                react/no-unescaped-entities
+  154:63  warning  `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`                                react/no-unescaped-entities
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/components/marketplace/MarketplaceHero.jsx
+  5:35  warning  'isLight' is assigned a value but never used. Allowed unused args must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/components/marketplace/MrvDossierModal.jsx
+   2:21  warning  'FileText' is defined but never used. Allowed unused vars must match /^_/u          no-unused-vars
+  11:3   warning  'isLight' is assigned a value but never used. Allowed unused args must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/components/payments/FarmerPaidCard.jsx
+   7:5   warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+   5 |
+   6 |   useEffect(() => {
+>  7 |     setShowConfetti(true);
+     |     ^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+   8 |   }, []);
+   9 |
+  10 |   return (  react-hooks/set-state-in-effect
+  25:11  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         @next/next/no-img-element
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/components/payments/PurchaseConfirmModal.jsx
+   54:19  warning  Error: Cannot call impure function during render
+
+`Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+  52 |   // Memoize demo receipt identifiers so keystrokes in modal inputs do not regenerate random values during render
+  53 |   const { certificateSerial, verificationHash } = useMemo(() => {
+> 54 |     const token = Date.now().toString(36).toUpperCase().slice(-6);
+     |                   ^^^^^^^^^^ Cannot call impure function
+  55 |     const idSlug = String(activeCredit.id || 'DEMO').replace(/[^A-Za-z0-9]/g, '').slice(-6);
+  56 |     return {
+  57 |       certificateSerial: `DEMO-CZBD-RET-2026-${idSlug}-${token}`,  react-hooks/purity
+  195:66  warning  `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              react/no-unescaped-entities
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/components/payments/purchase-modal/ConfigureStep.jsx
+  2:22  warning  'ShieldCheck' is defined but never used. Allowed unused vars must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/components/payments/purchase-modal/PaymentStep.jsx
+  2:58  warning  'ArrowRight' is defined but never used. Allowed unused vars must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/components/technology/DeploymentTimeline.jsx
+  50:29  warning  'idx' is defined but never used. Allowed unused args must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/components/technology/TechStackDiagram.jsx
+  45:27  warning  'idx' is defined but never used. Allowed unused args must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/components/ui/DevGridOverlay.jsx
+  60:41  warning  `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`  react/no-unescaped-entities
+  60:43  warning  `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`  react/no-unescaped-entities
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/components/ui/Dropdown.jsx
+  85:6  warning  React Hook useEffect has missing dependencies: 'close' and 'updatePosition'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/components/ui/IconButton.jsx
+  15:5  warning  'size' is assigned a value but never used. Allowed unused args must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/components/ui/KpiTicker.jsx
+  37:7  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  35 |
+  36 |     if (reducedMotion) {
+> 37 |       setDisplayNumber(parsed.number);
+     |       ^^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  38 |       prevValueRef.current = parsed.number;
+  39 |       hasAnimatedInitialRef.current = true;
+  40 |       return undefined;  react-hooks/set-state-in-effect
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/components/ui/Tooltip.jsx
+  20:39  warning  Error: Cannot call impure function during render
+
+`Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+  18 |   const triggerRef = useRef(null);
+  19 |   const timeoutRef = useRef(null);
+> 20 |   const tooltipId = useRef(`tooltip-${Math.random().toString(36).substr(2, 9)}`);
+     |                                       ^^^^^^^^^^^^^ Cannot call impure function
+  21 |   const [coords, setCoords] = useState({ top: 0, left: 0 });
+  22 |
+  23 |   const calculatePosition = () => {  react-hooks/purity
+  67:6   warning  React Hook useEffect has a missing dependency: 'calculatePosition'. Either include it or remove the dependency array                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         react-hooks/exhaustive-deps
+  77:37  warning  Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+  75 |       onFocus={showTooltip}
+  76 |       onBlur={hideTooltip}
+> 77 |       aria-describedby={isVisible ? tooltipId.current : undefined}
+     |                                     ^^^^^^^^^^^^^^^^^ Cannot access ref value during render
+  78 |     >
+  79 |       {children}
+  80 |                                                                           react-hooks/refs
+  83:15  warning  Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+  81 |       {isVisible && content && typeof document !== 'undefined' && createPortal(
+  82 |         <div
+> 83 |           id={tooltipId.current}
+     |               ^^^^^^^^^^^^^^^^^ Cannot access ref value during render
+  84 |           role="tooltip"
+  85 |           style={{
+  86 |             position: 'fixed',                                         react-hooks/refs
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/context/ThemeContext.jsx
+  89:9  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  87 |       const saved = localStorage.getItem(THEME_STORAGE_KEY) || localStorage.getItem('theme');
+  88 |       if (saved === 'light' || saved === 'dark' || saved === 'system') {
+> 89 |         setModeState(saved);
+     |         ^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  90 |       }
+  91 |     } catch {
+  92 |       // Storage unavailable  react-hooks/set-state-in-effect
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/context/ToastContext.jsx
+  60:5  warning  Error: This value cannot be modified
+
+This modifies a variable that React considers immutable.
+
+  58 |   const toast = useMemo(() => {
+  59 |     const fn = (message, options) => addToast('info', message, options);
+> 60 |     fn.success = (message, options) => addToast('success', message, options);
+     |     ^^ value cannot be modified
+  61 |     fn.error = (message, options) => addToast('error', message, options);
+  62 |     fn.warning = (message, options) => addToast('warning', message, options);
+  63 |     fn.info = (message, options) => addToast('info', message, options);  react-hooks/immutability
+  61:5  warning  Error: This value cannot be modified
+
+This modifies a variable that React considers immutable.
+
+  59 |     const fn = (message, options) => addToast('info', message, options);
+  60 |     fn.success = (message, options) => addToast('success', message, options);
+> 61 |     fn.error = (message, options) => addToast('error', message, options);
+     |     ^^ value cannot be modified
+  62 |     fn.warning = (message, options) => addToast('warning', message, options);
+  63 |     fn.info = (message, options) => addToast('info', message, options);
+  64 |     fn.dismiss = removeToast;    react-hooks/immutability
+  62:5  warning  Error: This value cannot be modified
+
+This modifies a variable that React considers immutable.
+
+  60 |     fn.success = (message, options) => addToast('success', message, options);
+  61 |     fn.error = (message, options) => addToast('error', message, options);
+> 62 |     fn.warning = (message, options) => addToast('warning', message, options);
+     |     ^^ value cannot be modified
+  63 |     fn.info = (message, options) => addToast('info', message, options);
+  64 |     fn.dismiss = removeToast;
+  65 |     return fn;                                                              react-hooks/immutability
+  63:5  warning  Error: This value cannot be modified
+
+This modifies a variable that React considers immutable.
+
+  61 |     fn.error = (message, options) => addToast('error', message, options);
+  62 |     fn.warning = (message, options) => addToast('warning', message, options);
+> 63 |     fn.info = (message, options) => addToast('info', message, options);
+     |     ^^ value cannot be modified
+  64 |     fn.dismiss = removeToast;
+  65 |     return fn;
+  66 |   }, [addToast, removeToast]);                                                                                                             react-hooks/immutability
+  64:5  warning  Error: This value cannot be modified
+
+This modifies a variable that React considers immutable.
+
+  62 |     fn.warning = (message, options) => addToast('warning', message, options);
+  63 |     fn.info = (message, options) => addToast('info', message, options);
+> 64 |     fn.dismiss = removeToast;
+     |     ^^ value cannot be modified
+  65 |     return fn;
+  66 |   }, [addToast, removeToast]);
+  67 |                                                                                                                                                                                       react-hooks/immutability
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/features/carbon-monitoring/components/AlertsPanel.jsx
+   5:3  warning  'MapPin' is defined but never used. Allowed unused vars must match /^_/u         no-unused-vars
+   6:3  warning  'ChevronRight' is defined but never used. Allowed unused vars must match /^_/u   no-unused-vars
+   7:3  warning  'TrendingDown' is defined but never used. Allowed unused vars must match /^_/u   no-unused-vars
+  16:5  warning  'isBn' is assigned a value but never used. Allowed unused vars must match /^_/u  no-unused-vars
+  17:5  warning  't' is assigned a value but never used. Allowed unused vars must match /^_/u     no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/features/carbon-monitoring/components/GradCamComparisonCard.jsx
+  50:7  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  48 |   useEffect(() => {
+  49 |     if (getPrefersReducedMotion()) {
+> 50 |       setPolygonDrawn(true);
+     |       ^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  51 |       return undefined;
+  52 |     }
+  53 |     setPolygonDrawn(false);  react-hooks/set-state-in-effect
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/features/carbon-monitoring/components/ReportsPanel.jsx
+   5:3  warning  'ExternalLink' is defined but never used. Allowed unused vars must match /^_/u          no-unused-vars
+   7:3  warning  'CheckCircle' is defined but never used. Allowed unused vars must match /^_/u           no-unused-vars
+  20:5  warning  't' is assigned a value but never used. Allowed unused vars must match /^_/u            no-unused-vars
+  22:5  warning  'selectedJob' is assigned a value but never used. Allowed unused vars must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/features/carbon-monitoring/components/SatelliteScenePanel.jsx
+   4:3  warning  'Sparkles' is defined but never used. Allowed unused vars must match /^_/u              no-unused-vars
+   6:3  warning  'CloudRain' is defined but never used. Allowed unused vars must match /^_/u             no-unused-vars
+   7:3  warning  'MapPin' is defined but never used. Allowed unused vars must match /^_/u                no-unused-vars
+   8:3  warning  'Calendar' is defined but never used. Allowed unused vars must match /^_/u              no-unused-vars
+   9:3  warning  'Layers' is defined but never used. Allowed unused vars must match /^_/u                no-unused-vars
+  10:3  warning  'ChevronRight' is defined but never used. Allowed unused vars must match /^_/u          no-unused-vars
+  19:3  warning  'FASTAPI_API_URL' is defined but never used. Allowed unused vars must match /^_/u       no-unused-vars
+  31:5  warning  'isBn' is assigned a value but never used. Allowed unused vars must match /^_/u         no-unused-vars
+  32:5  warning  't' is assigned a value but never used. Allowed unused vars must match /^_/u            no-unused-vars
+  42:5  warning  'selectedJob' is assigned a value but never used. Allowed unused vars must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/features/carbon-monitoring/components/SettingsPanel.jsx
+   4:3  warning  'Sliders' is defined but never used. Allowed unused vars must match /^_/u                    no-unused-vars
+   7:3  warning  'ShieldCheck' is defined but never used. Allowed unused vars must match /^_/u                no-unused-vars
+   8:3  warning  'Check' is defined but never used. Allowed unused vars must match /^_/u                      no-unused-vars
+   9:3  warning  'RefreshCw' is defined but never used. Allowed unused vars must match /^_/u                  no-unused-vars
+  10:3  warning  'Info' is defined but never used. Allowed unused vars must match /^_/u                       no-unused-vars
+  16:5  warning  'isBn' is assigned a value but never used. Allowed unused vars must match /^_/u              no-unused-vars
+  17:5  warning  't' is assigned a value but never used. Allowed unused vars must match /^_/u                 no-unused-vars
+  19:5  warning  'setModelSettings' is assigned a value but never used. Allowed unused vars must match /^_/u  no-unused-vars
+  20:5  warning  'modelPerformance' is assigned a value but never used. Allowed unused vars must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/features/carbon-monitoring/components/TieredVerificationPanel.jsx
+  12:5  warning  't' is assigned a value but never used. Allowed unused vars must match /^_/u                           no-unused-vars
+  18:5  warning  'triggerLocalBundleDownload' is assigned a value but never used. Allowed unused vars must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/features/carbon-monitoring/components/VerraAuditPanel.jsx
+  18:5  warning  'isBn' is assigned a value but never used. Allowed unused vars must match /^_/u  no-unused-vars
+  19:5  warning  't' is assigned a value but never used. Allowed unused vars must match /^_/u     no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/features/carbon-monitoring/components/verra/SpatialBoundaryCard.jsx
+  2:24  warning  'Check' is defined but never used. Allowed unused vars must match /^_/u  no-unused-vars
+  4:10  warning  'Badge' is defined but never used. Allowed unused vars must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/features/carbon-monitoring/components/verra/VerraControlBar.jsx
+  4:10  warning  'Badge' is defined but never used. Allowed unused vars must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/features/carbon-monitoring/constants/mapComponents.jsx
+   1:8  warning  'React' is defined but never used. Allowed unused vars must match /^_/u        no-unused-vars
+  36:3  warning  'hoverCoords' is defined but never used. Allowed unused args must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/features/carbon-monitoring/hooks/useCarbonMapState.js
+   6:3  warning  'calculateGeodesicMetrics' is defined but never used. Allowed unused vars must match /^_/u                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            no-unused-vars
+  92:9  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  90 |       const eco = getBangladeshEcoZone(avgLat, avgLng);
+  91 |       if (eco?.zone) {
+> 92 |         setProjectName(`${eco.zone} Carbon Project`);
+     |         ^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  93 |       }
+  94 |     }
+  95 |   }, [drawPoints]);  react-hooks/set-state-in-effect
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/features/carbon-monitoring/hooks/useCarbonTelemetryData.js
+  1:20  warning  'useEffect' is defined but never used. Allowed unused vars must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/features/carbon-monitoring/hooks/useCarbonVerraProvenance.js
+  108:6  warning  React Hook useEffect has a missing dependency: 'droneState'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/features/carbon-monitoring/useCarbonMonitoringState.js
+  10:11  warning  't' is assigned a value but never used. Allowed unused vars must match /^_/u                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             no-unused-vars
+  39:3   warning  Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+  37 |   const mapState = useCarbonMapState({ selectedJob: selectedJobRef, showToast });
+  38 |   const telemetryState = useCarbonTelemetryData({ mapState, showToast });
+> 39 |   selectedJobRef.current = telemetryState.selectedJob;
+     |   ^^^^^^^^^^^^^^^^^^^^^^ Cannot update ref during render
+  40 |   const verraState = useCarbonVerraProvenance({
+  41 |     selectedJob: telemetryState.selectedJob,
+  42 |     dashboardData: telemetryState.dashboardData,                                                                                                                                                                                                                          react-hooks/refs
+  55:7   warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  53 |     const baseUrl = resolveFastApiBaseUrl();
+  54 |     if (!baseUrl) {
+> 55 |       setBackendConnectionState(API_CONNECTION_STATES.OFFLINE_DEMO_AVAILABLE);
+     |       ^^^^^^^^^^^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  56 |       return undefined;
+  57 |     }
+  58 |     (async () => {  react-hooks/set-state-in-effect
+  73:6   warning  React Hook useEffect has missing dependencies: 'telemetryState' and 'verraState'. Either include them or remove the dependency array                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     react-hooks/exhaustive-deps
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/features/saas/components/AddMemberModal.jsx
+  2:10  warning  'Users' is defined but never used. Allowed unused vars must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/features/saas/components/AddProjectModal.jsx
+  2:10  warning  'Building' is defined but never used. Allowed unused vars must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/features/saas/components/CorporateClientModal.jsx
+   2:10  warning  'Building' is defined but never used. Allowed unused vars must match /^_/u          no-unused-vars
+  11:5   warning  'isLight' is assigned a value but never used. Allowed unused vars must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/features/saas/components/EsgAnalyticsPanel.jsx
+  2:10  warning  'TrendingDown' is defined but never used. Allowed unused vars must match /^_/u           no-unused-vars
+  2:24  warning  'TrendingUp' is defined but never used. Allowed unused vars must match /^_/u             no-unused-vars
+  2:36  warning  'BarChart2' is defined but never used. Allowed unused vars must match /^_/u              no-unused-vars
+  9:5   warning  'activeClient' is assigned a value but never used. Allowed unused vars must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/features/saas/components/EsgCalendarPanel.jsx
+  2:22  warning  'CalendarIcon' is defined but never used. Allowed unused vars must match /^_/u  no-unused-vars
+  2:36  warning  'CheckCircle2' is defined but never used. Allowed unused vars must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/features/saas/components/EsgSettingsPanel.jsx
+   9:5  warning  'baseYear' is assigned a value but never used. Allowed unused vars must match /^_/u                    no-unused-vars
+  10:5  warning  'setBaseYear' is assigned a value but never used. Allowed unused vars must match /^_/u                 no-unused-vars
+  11:5  warning  'baseYearEmissions' is assigned a value but never used. Allowed unused vars must match /^_/u           no-unused-vars
+  12:5  warning  'setBaseYearEmissions' is assigned a value but never used. Allowed unused vars must match /^_/u        no-unused-vars
+  13:5  warning  'acquisitionsDivestments' is assigned a value but never used. Allowed unused vars must match /^_/u     no-unused-vars
+  14:5  warning  'setAcquisitionsDivestments' is assigned a value but never used. Allowed unused vars must match /^_/u  no-unused-vars
+  15:5  warning  'cbamCommodity' is assigned a value but never used. Allowed unused vars must match /^_/u               no-unused-vars
+  16:5  warning  'setCbamCommodity' is assigned a value but never used. Allowed unused vars must match /^_/u            no-unused-vars
+  17:5  warning  'cbamWeight' is assigned a value but never used. Allowed unused vars must match /^_/u                  no-unused-vars
+  18:5  warning  'setCbamWeight' is assigned a value but never used. Allowed unused vars must match /^_/u               no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/features/saas/components/EsgTeamPanel.jsx
+   2:10  warning  'Users' is defined but never used. Allowed unused vars must match /^_/u                                                                                                                                                                                                                  no-unused-vars
+  44:21  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/features/saas/components/MaterialityPanel.jsx
+  2:10  warning  'Compass' is defined but never used. Allowed unused vars must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/features/saas/components/TasksPanel.jsx
+  2:10  warning  'Plus' is defined but never used. Allowed unused vars must match /^_/u   no-unused-vars
+  2:16  warning  'Check' is defined but never used. Allowed unused vars must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/features/saas/components/overview/EsgAiRagSection.jsx
+  2:34  warning  'Loader2' is defined but never used. Allowed unused vars must match /^_/u       no-unused-vars
+  2:43  warning  'Quote' is defined but never used. Allowed unused vars must match /^_/u         no-unused-vars
+  2:60  warning  'ExternalLink' is defined but never used. Allowed unused vars must match /^_/u  no-unused-vars
+  2:74  warning  'HelpCircle' is defined but never used. Allowed unused vars must match /^_/u    no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/features/saas/components/overview/InvoiceEvidenceTable.jsx
+  20:38  warning  `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`  react/no-unescaped-entities
+  20:67  warning  `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`  react/no-unescaped-entities
+  78:19  warning  `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`  react/no-unescaped-entities
+  78:38  warning  `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`  react/no-unescaped-entities
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/features/saas/components/overview/InvoiceUploadStep.jsx
+   2:38  warning  'Loader2' is defined but never used. Allowed unused vars must match /^_/u           no-unused-vars
+  13:3   warning  'extractionResult' is defined but never used. Allowed unused args must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/features/saas/components/overview/OverviewSideCards.jsx
+    2:41  warning  'CheckCircle2' is defined but never used. Allowed unused vars must match /^_/u                                                                                                                                                                                                           no-unused-vars
+   11:3   warning  'projects' is assigned a value but never used. Allowed unused args must match /^_/u                                                                                                                                                                                                      no-unused-vars
+   12:3   warning  'setIsAddProjectOpen' is defined but never used. Allowed unused args must match /^_/u                                                                                                                                                                                                    no-unused-vars
+  122:17  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/features/saas/constants/CarbonDistributionDonut.jsx
+  27:13  warning  Error: Cannot reassign variable after render completes
+
+Reassigning `accumulatedPct` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+  25 |             const strokeDash = (slice.percentage / 100) * circumference;
+  26 |             const strokeOffset = -((accumulatedPct / 100) * circumference);
+> 27 |             accumulatedPct += slice.percentage;
+     |             ^^^^^^^^^^^^^^ Cannot reassign `accumulatedPct` after render completes
+  28 |             const isHovered = hoveredId === slice.id;
+  29 |
+  30 |             return (  react-hooks/immutability
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/features/saas/hooks/useSaaSEmissionsCalculator.js
+   3:10  warning  'computeCategoryMatrix' is defined but never used. Allowed unused vars must match /^_/u                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      no-unused-vars
+  96:5   warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  94 |
+  95 |   useEffect(() => {
+> 96 |     calculateEmissions(inputs, ef);
+     |     ^^^^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  97 |   }, [inputs, ef]);
+  98 |
+  99 |   const clearCalculator = () => {  react-hooks/set-state-in-effect
+  97:6   warning  React Hook useEffect has a missing dependency: 'calculateEmissions'. Either include it or remove the dependency array                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        react-hooks/exhaustive-deps
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/lib/esgApi.js
+  871:12  warning  'err' is defined but never used. Allowed unused caught errors must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/lib/esgAuth.js
+  344:5  warning  Do not use `window.location.href` to navigate to internal Next.js pages. Use `redirect()` in the render phase, or `useRouter().push()` in Client Components' event handlers instead. See: https://nextjs.org/docs/messages/no-location-assign-relative-destination  @next/next/no-location-assign-relative-destination
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/lib/esgDocumentExtractor.js
+  634:12  warning  'readErr' is defined but never used. Allowed unused caught errors must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/lib/useHarvestStore.js
+  24:9  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  22 |           safeSetItem('hg_profile', JSON.stringify(p));
+  23 |         }
+> 24 |         setProfile(p);
+     |         ^^^^^^^^^^ Avoid calling setState() directly within an effect
+  25 |       } catch (e) {
+  26 |         console.error("Failed to parse stored profile", e);
+  27 |       }  react-hooks/set-state-in-effect
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/lib/useRevealOnScroll.js
+  21:7  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  19 |   useEffect(() => {
+  20 |     if (aboveFold || getPrefersReducedMotion()) {
+> 21 |       setIsVisible(true);
+     |       ^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  22 |       return undefined;
+  23 |     }
+  24 |  react-hooks/set-state-in-effect
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/views/Forbidden.jsx
+  6:33  warning  'ShieldAlert' is defined but never used. Allowed unused vars must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/views/farmers-ai/BatchRegistration.jsx
+  77:18  warning  'err' is defined but never used. Allowed unused caught errors must match /^_/u                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 no-unused-vars
+  92:5   warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  90 |
+  91 |   useEffect(() => {
+> 92 |     detectLocation();
+     |     ^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  93 |   }, []);
+  94 |
+  95 |   const handleSubmit = (e) => {  react-hooks/set-state-in-effect
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/views/farmers-ai/CameraCapture.jsx
+   31:24  warning  'setDeviceCoords' is assigned a value but never used. Allowed unused vars must match /^_/u                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              no-unused-vars
+   83:5   warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  81 |
+  82 |   useEffect(() => {
+> 83 |     startCamera();
+     |     ^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  84 |     return () => stopCamera();
+  85 |   }, []);
+  86 |  react-hooks/set-state-in-effect
+  192:9   warning  The 'handleFileUpload' function makes the dependencies of useCallback Hook (at line 255) change on every render. To fix this, wrap the definition of 'handleFileUpload' in its own useCallback() Hook                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   react-hooks/exhaustive-deps
+  310:92  warning  `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         react/no-unescaped-entities
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/views/farmers-ai/DiagnosisResult.jsx
+  136:11  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  138:13  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/views/farmers-ai/HarvestGuardDashboard.jsx
+    7:10  warning  'User' is defined but never used. Allowed unused vars must match /^_/u                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   no-unused-vars
+    7:16  warning  'LogIn' is defined but never used. Allowed unused vars must match /^_/u                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  no-unused-vars
+   30:5   warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  28 |   useEffect(() => {
+  29 |     let isMounted = true;
+> 30 |     setWeatherLoading(true);
+     |     ^^^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  31 |
+  32 |     const fetchWeather = async () => {
+  33 |       const djangoApiUrl = process.env.NEXT_PUBLIC_DJANGO_API_URL || '';  react-hooks/set-state-in-effect
+  146:99  warning  `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          react/no-unescaped-entities
+  187:29  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  @next/next/no-img-element
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/views/platform/CarbonRegistry.jsx
+  23:11  warning  't' is assigned a value but never used. Allowed unused vars must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/views/platform/MRVDashboard.jsx
+    5:8   warning  'Badge' is defined but never used. Allowed unused vars must match /^_/u                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  no-unused-vars
+   30:10  warning  'blynkError' is assigned a value but never used. Allowed unused vars must match /^_/u                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    no-unused-vars
+   91:9   warning  'saveTelemetry' is assigned a value but never used. Allowed unused vars must match /^_/u                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 no-unused-vars
+  217:5   warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  215 |
+  216 |   useEffect(() => {
+> 217 |     fetchTrends();
+      |     ^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  218 |     fetchTelemetryHistory();
+  219 |     fetchBlynkLive();
+  220 |  react-hooks/set-state-in-effect
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/views/platform/SaaSDashboard.jsx
+  64:27  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  62 |   const [retiredInsets, setRetiredInsets] = React.useState(250);
+  63 |   const [hydrated, setHydrated] = React.useState(false);
+> 64 |   React.useEffect(() => { setHydrated(true); }, []);
+     |                           ^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  65 |     const state = useSaaSDashboardState();
+  66 |     const {
+  67 |       isLight,  react-hooks/set-state-in-effect
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/views/platform/components/ActivityEvidenceWorkspace.jsx
+  21:3  warning  'locale' is assigned a value but never used. Allowed unused args must match /^_/u          no-unused-vars
+  23:3  warning  'onSelectClient' is assigned a value but never used. Allowed unused args must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/views/platform/components/AtlasBenchmarkStudio.jsx
+    3:3    warning  'CheckCircle2' is defined but never used. Allowed unused vars must match /^_/u           no-unused-vars
+    5:3    warning  'FileText' is defined but never used. Allowed unused vars must match /^_/u               no-unused-vars
+    6:3    warning  'Zap' is defined but never used. Allowed unused vars must match /^_/u                    no-unused-vars
+    8:3    warning  'Award' is defined but never used. Allowed unused vars must match /^_/u                  no-unused-vars
+    9:3    warning  'Clock' is defined but never used. Allowed unused vars must match /^_/u                  no-unused-vars
+   10:3    warning  'Check' is defined but never used. Allowed unused vars must match /^_/u                  no-unused-vars
+   11:3    warning  'AlertCircle' is defined but never used. Allowed unused vars must match /^_/u            no-unused-vars
+   12:3    warning  'RefreshCw' is defined but never used. Allowed unused vars must match /^_/u              no-unused-vars
+   13:3    warning  'Search' is defined but never used. Allowed unused vars must match /^_/u                 no-unused-vars
+   14:3    warning  'Quote' is defined but never used. Allowed unused vars must match /^_/u                  no-unused-vars
+  120:10   warning  'activeTab' is assigned a value but never used. Allowed unused vars must match /^_/u     no-unused-vars
+  120:21   warning  'setActiveTab' is assigned a value but never used. Allowed unused vars must match /^_/u  no-unused-vars
+  121:21   warning  'setTestCases' is assigned a value but never used. Allowed unused vars must match /^_/u  no-unused-vars
+  224:92   warning  `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`                          react/no-unescaped-entities
+  224:105  warning  `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`                          react/no-unescaped-entities
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/views/platform/components/ConglomerateTreeStudio.jsx
+   3:3   warning  'Building' is defined but never used. Allowed unused vars must match /^_/u              no-unused-vars
+   5:3   warning  'Layers' is defined but never used. Allowed unused vars must match /^_/u                no-unused-vars
+   6:3   warning  'TrendingUp' is defined but never used. Allowed unused vars must match /^_/u            no-unused-vars
+   7:3   warning  'Users' is defined but never used. Allowed unused vars must match /^_/u                 no-unused-vars
+   8:3   warning  'DollarSign' is defined but never used. Allowed unused vars must match /^_/u            no-unused-vars
+   9:3   warning  'MapPin' is defined but never used. Allowed unused vars must match /^_/u                no-unused-vars
+  10:3   warning  'ArrowRight' is defined but never used. Allowed unused vars must match /^_/u            no-unused-vars
+  11:3   warning  'ChevronRight' is defined but never used. Allowed unused vars must match /^_/u          no-unused-vars
+  12:3   warning  'ShieldCheck' is defined but never used. Allowed unused vars must match /^_/u           no-unused-vars
+  13:3   warning  'BarChart3' is defined but never used. Allowed unused vars must match /^_/u             no-unused-vars
+  70:10  warning  'viewMode' is assigned a value but never used. Allowed unused vars must match /^_/u     no-unused-vars
+  70:20  warning  'setViewMode' is assigned a value but never used. Allowed unused vars must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/views/platform/components/DuckDBEngineView.jsx
+   4:3   warning  'Cpu' is defined but never used. Allowed unused vars must match /^_/u                       no-unused-vars
+   5:3   warning  'Zap' is defined but never used. Allowed unused vars must match /^_/u                       no-unused-vars
+   7:3   warning  'ShieldCheck' is defined but never used. Allowed unused vars must match /^_/u               no-unused-vars
+   8:3   warning  'TrendingUp' is defined but never used. Allowed unused vars must match /^_/u                no-unused-vars
+   9:3   warning  'CheckCircle' is defined but never used. Allowed unused vars must match /^_/u               no-unused-vars
+  12:3   warning  'Layers' is defined but never used. Allowed unused vars must match /^_/u                    no-unused-vars
+  13:3   warning  'ArrowRight' is defined but never used. Allowed unused vars must match /^_/u                no-unused-vars
+  14:3   warning  'Info' is defined but never used. Allowed unused vars must match /^_/u                      no-unused-vars
+  61:24  warning  'setExchangeRate' is assigned a value but never used. Allowed unused vars must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/views/platform/components/EsgAuditModal.jsx
+   3:3  warning  'ShieldCheck' is defined but never used. Allowed unused vars must match /^_/u       no-unused-vars
+  20:3  warning  'isLight' is assigned a value but never used. Allowed unused args must match /^_/u  no-unused-vars
+  25:3  warning  'ef' is defined but never used. Allowed unused args must match /^_/u                no-unused-vars
+  26:3  warning  'marketFactor' is defined but never used. Allowed unused args must match /^_/u      no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/views/platform/components/EsgReportGenerator.jsx
+  25:3  warning  'locale' is assigned a value but never used. Allowed unused args must match /^_/u          no-unused-vars
+  27:3  warning  'onSelectClient' is assigned a value but never used. Allowed unused args must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/views/platform/components/FactorRegistryStudio.jsx
+   4:3   warning  'AlertCircle' is defined but never used. Allowed unused vars must match /^_/u                   no-unused-vars
+   6:3   warning  'GitBranch' is defined but never used. Allowed unused vars must match /^_/u                     no-unused-vars
+   8:3   warning  'RefreshCw' is defined but never used. Allowed unused vars must match /^_/u                     no-unused-vars
+   9:3   warning  'FileText' is defined but never used. Allowed unused vars must match /^_/u                      no-unused-vars
+  10:3   warning  'Sliders' is defined but never used. Allowed unused vars must match /^_/u                       no-unused-vars
+  11:3   warning  'ArrowRight' is defined but never used. Allowed unused vars must match /^_/u                    no-unused-vars
+  12:3   warning  'Info' is defined but never used. Allowed unused vars must match /^_/u                          no-unused-vars
+  13:3   warning  'Check' is defined but never used. Allowed unused vars must match /^_/u                         no-unused-vars
+  93:19  warning  'setFactors' is assigned a value but never used. Allowed unused vars must match /^_/u           no-unused-vars
+  94:10  warning  'candidateFactors' is assigned a value but never used. Allowed unused vars must match /^_/u     no-unused-vars
+  94:28  warning  'setCandidateFactors' is assigned a value but never used. Allowed unused vars must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/views/platform/components/SatelliteMRVStudio.jsx
+    3:3   warning  'Trees' is defined but never used. Allowed unused vars must match /^_/u                                                                                                                                                                                                                  no-unused-vars
+    7:3   warning  'Layers' is defined but never used. Allowed unused vars must match /^_/u                                                                                                                                                                                                                 no-unused-vars
+    8:3   warning  'TrendingUp' is defined but never used. Allowed unused vars must match /^_/u                                                                                                                                                                                                             no-unused-vars
+    9:3   warning  'MapPin' is defined but never used. Allowed unused vars must match /^_/u                                                                                                                                                                                                                 no-unused-vars
+   11:3   warning  'ArrowRight' is defined but never used. Allowed unused vars must match /^_/u                                                                                                                                                                                                             no-unused-vars
+   13:3   warning  'Flame' is defined but never used. Allowed unused vars must match /^_/u                                                                                                                                                                                                                  no-unused-vars
+   14:3   warning  'Eye' is defined but never used. Allowed unused vars must match /^_/u                                                                                                                                                                                                                    no-unused-vars
+   16:3   warning  'RefreshCw' is defined but never used. Allowed unused vars must match /^_/u                                                                                                                                                                                                              no-unused-vars
+  178:23  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/views/platform/components/UniversalUtilityExtractor.jsx
+  14:3  warning  'locale' is assigned a value but never used. Allowed unused args must match /^_/u       no-unused-vars
+  40:5  warning  'scope3Total' is assigned a value but never used. Allowed unused vars must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/views/platform/components/VerificationReadinessCenter.jsx
+  15:3  warning  'locale' is assigned a value but never used. Allowed unused args must match /^_/u    no-unused-vars
+  16:3  warning  'currency' is assigned a value but never used. Allowed unused args must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/views/platform/components/activity-workspace/EvidenceDetailModal.jsx
+  11:3  warning  'isLight' is assigned a value but never used. Allowed unused args must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/views/platform/components/activity-workspace/useActivityWorkspaceState.js
+  19:5  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  17 |   useEffect(() => {
+  18 |     const data = generateClientActivityData(activeClient);
+> 19 |     setActivities(data.activities);
+     |     ^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  20 |     setEvidenceList(data.evidenceList);
+  21 |   }, [activeClient]);
+  22 |  react-hooks/set-state-in-effect
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/views/platform/components/esg-report/ExecutiveSummarySection.jsx
+  5:3  warning  'isLight' is defined but never used. Allowed unused args must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/views/platform/components/esg-report/HotspotsAndCommitmentsSection.jsx
+  120:105  warning  `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/views/platform/components/utility-extractor/EditSegmentModal.jsx
+  2:10  warning  'Edit3' is defined but never used. Allowed unused vars must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/views/platform/components/utility-extractor/ExtractorHeader.jsx
+  71:23  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/views/platform/components/utility-extractor/SegmentsTable.jsx
+  6:3  warning  'isLight' is assigned a value but never used. Allowed unused args must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/views/platform/components/verification-readiness/BaseYearTab.jsx
+  6:3  warning  'isLight' is assigned a value but never used. Allowed unused args must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/views/platform/components/verification-readiness/CbamTab.jsx
+  6:3  warning  'isLight' is assigned a value but never used. Allowed unused args must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/views/platform/components/verification-readiness/DataGapsTab.jsx
+  7:3  warning  'isLight' is assigned a value but never used. Allowed unused args must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/views/platform/components/verification-readiness/SignoffTab.jsx
+   6:3  warning  'isLight' is assigned a value but never used. Allowed unused args must match /^_/u  no-unused-vars
+  10:3  warning  'showToast' is defined but never used. Allowed unused args must match /^_/u         no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/views/platform/esg/BillIntakeWizard.jsx
+  23:7  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  21 |   useEffect(() => {
+  22 |     if (!selectedPeriod && periods?.length) {
+> 23 |       setSelectedPeriod(periods[0].id);
+     |       ^^^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  24 |     }
+  25 |   }, [periods, selectedPeriod]);
+  26 |   const [postResult, setPostResult] = useState(null);  react-hooks/set-state-in-effect
+  83:7  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  81 |   useEffect(() => {
+  82 |     if (billId) {
+> 83 |       loadGaps(billId);
+     |       ^^^^^^^^ Avoid calling setState() directly within an effect
+  84 |     }
+  85 |   }, [billId]);
+  86 |                                                                                                                              react-hooks/set-state-in-effect
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/views/platform/esg/EsgWorkspace.jsx
+  187:21  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  185 |   }, [orgId]);
+  186 |   // Refresh shared reference data on every tab change so new facilities/periods appear everywhere.
+> 187 |   useEffect(() => { loadRef(); }, [loadRef, tab]);
+      |                     ^^^^^^^ Avoid calling setState() directly within an effect
+  188 |
+  189 |   const switchOrg = (id) => {
+  190 |     setEsgSession({ organizationId: id });  react-hooks/set-state-in-effect
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/views/platform/esg/OverviewCharts.jsx
+  41:7  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  39 |   useEffect(() => {
+  40 |     if (getPrefersReducedMotion()) {
+> 41 |       setMounted(true);
+     |       ^^^^^^^^^^ Avoid calling setState() directly within an effect
+  42 |       return undefined;
+  43 |     }
+  44 |     const id = window.requestAnimationFrame(() => setMounted(true));  react-hooks/set-state-in-effect
+  61:5  warning  Error: Cannot reassign variable after render completes
+
+Reassigning `cumulativeOffset` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+  59 |     const length = mounted ? (item.pct / 100) * SVG_CIRCUMFERENCE : 0;
+  60 |     const dashOffset = -cumulativeOffset;
+> 61 |     cumulativeOffset += length;
+     |     ^^^^^^^^^^^^^^^^ Cannot reassign `cumulativeOffset` after render completes
+  62 |     return { ...item, length, dashOffset };
+  63 |   });
+  64 |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   react-hooks/immutability
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/views/platform/esg/OverviewPanel.jsx
+  23:7  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  21 |   useEffect(() => {
+  22 |     if (periods?.length && !periods.some((p) => p.id === periodId)) {
+> 23 |       setPeriodId(periods[0].id);
+     |       ^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  24 |     }
+  25 |   }, [periods, periodId]);
+  26 |  react-hooks/set-state-in-effect
+  45:7  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  43 |   useEffect(() => {
+  44 |     if (!periodId) {
+> 45 |       setLatestRun(null);
+     |       ^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  46 |       return;
+  47 |     }
+  48 |     let live = true;                                                  react-hooks/set-state-in-effect
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/views/platform/esg/ui.jsx
+  18:21  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  16 |     }
+  17 |   }, [path]);
+> 18 |   useEffect(() => { reload(); }, [reload]);
+     |                     ^^^^^^ Avoid calling setState() directly within an effect
+  19 |   return { ...state, reload };
+  20 | }
+  21 |  react-hooks/set-state-in-effect
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/views/platform/esgMetricsCalculator.js
+  75:9  warning  'locationScope2' is assigned a value but never used. Allowed unused vars must match /^_/u  no-unused-vars
+  76:9  warning  'marketScope2' is assigned a value but never used. Allowed unused vars must match /^_/u    no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/views/platform/impact/VerificationCtaSection.jsx
+  49:157  warning  `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/views/platform/registry/RegistryHeader.jsx
+  2:10  warning  'Landmark' is defined but never used. Allowed unused vars must match /^_/u  no-unused-vars
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/views/platform/registry/RegistryModals.jsx
+   2:10  warning  'Send' is defined but never used. Allowed unused vars must match /^_/u      no-unused-vars
+   2:16  warning  'Globe' is defined but never used. Allowed unused vars must match /^_/u     no-unused-vars
+   2:23  warning  'FileText' is defined but never used. Allowed unused vars must match /^_/u  no-unused-vars
+  60:83  warning  `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`             react/no-unescaped-entities
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/views/platform/registry/RegistryRulesTab.jsx
+  26:93  warning  `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/src/views/platform/registry/useRegistryState.js
+  100:5  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+   98 |
+   99 |   useEffect(() => {
+> 100 |     fetchRegistryData();
+      |     ^^^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  101 |   }, []);
+  102 |
+  103 |   const handleCopyHash = (text) => {  react-hooks/set-state-in-effect
+
+✖ 306 problems (0 errors, 306 warnings)
+
+
+> carbonos-landing@0.0.0 typecheck
+> tsc -p tsconfig.typecheck.json --noEmit
+
+
+> carbonos-landing@0.0.0 check:colors
+> node scripts/check_colors.mjs
+
+[32m[check:colors] PASSED: Zero raw hex class literals found in src/.[0m
+
+> carbonos-landing@0.0.0 check:contrast
+> node scripts/check_contrast.mjs
+
+WCAG AA Contrast Audit PASSED: 74 token pairs verified across Dark & Light themes (all >= 4.5:1).
+
+> carbonos-landing@0.0.0 test
+> node --test tests/js/*.test.mjs
+
+✔ Modal: implements focus trap, Escape key handling, and ARIA dialog semantics (3.677875ms)
+✔ ToastContext: provides aria-live announcements and accessible region (0.456709ms)
+✔ Action Buttons: icon-only controls have explicit aria-label and >= 44px tap target (41.098167ms)
+✔ Keyboard Focus: global stylesheet defines crisp :focus-visible indicators (0.829792ms)
+✔ Encoding Integrity: labels contain valid localized text without corruption (0.13475ms)
+✔ Console Hygiene: zero un-guarded console.log statements in src/ (242.353458ms)
+✔ resolveFastApiBaseUrl returns null when unconfigured instead of silently hardcoding localhost (0.815125ms)
+✔ requestWithPolicy retries idempotent GET once on 503 and succeeds on recovery (288.45475ms)
+✔ requestWithPolicy never retries non-idempotent POST or 401/403 auth errors (37.768208ms)
+✔ requestWithPolicy aborts and classifies timeout cleanly (31.750042ms)
+✔ probeBackendHealth returns offline_demo_available when baseUrl is null (0.830417ms)
+✔ getBangladeshEcoZone identifies Sundarbans and Inland Agroforestry strata (1.249125ms)
+✔ estimateExpectedPixel returns deterministic unverified baseline pools and metrics (0.551125ms)
+✔ estimateExpectedPolygonAnalysis produces clipped canopy grid cells and Verra pools (13.549417ms)
+✔ parseLocalBoundaryFileText handles both GeoJSON Polygon and KML polygons (7.705875ms)
+✔ city weather uses public city coordinates, correct units and preserves zero (10.103084ms)
+✔ bad weather payloads and provider failures never return invented values (1.905167ms)
+✔ WCAG AA: Dark theme text and accents on carbon background (#080F0B) (4.576375ms)
+✔ WCAG AA: Light theme text on linen canvas (#f2f3ee) (0.268ms)
+✔ WCAG AA: Light theme text on crisp card surface (#ffffff) (0.211125ms)
+✔ WCAG AA: Button and interactive component contrast (0.233292ms)
+✔ Universal Button: variants, heights, and mobile 44px minimum tap target (2.103375ms)
+✔ Universal IconButton: requires aria-label and >= 44px hit area (5.361041ms)
+✔ Universal Input: shares height and focus ring tokens with Button (0.205417ms)
+✔ PageHeader: renders semantic hierarchy with exactly one <h1> (0.219916ms)
+✔ StatCard: enforces tabular-nums and font-mono for quantitative telemetry (0.106791ms)
+✔ Persistent Layout Shells: MarketingLayout and DashboardLayout contain persistent containers (0.137583ms)
+✔ DevGridOverlay: exists and supports "G" key shortcut for 12-column grid and 4px rhythm (0.08425ms)
+✔ Enforcement: no raw <button> with className styling outside src/components/ui (30.094041ms)
+✔ Enforcement: at most ONE variant="primary" Button per page or panel file (13.699375ms)
+✔ Enforcement: no raw <h1> outside PageHeader in src/views and src/features (14.642292ms)
+✔ Enforcement: zero files over 400 lines in src/views and src/features (16.017833ms)
+✔ Enforcement: all modal components (*Modal.jsx) must be built on ui/Modal (2.665041ms)
+✔ Phase 2 Tokens: tokens.css defines complete dual-theme palette, typography, and effects (1.11525ms)
+✔ Phase 2 Enforcement: Zero raw hex class literals in src/ (outside allowed layerConfig and tokens) (41.304916ms)
+✔ Phase 2 Enforcement: Zero arbitrary spacing classes in src/views, src/features, and src/components (83.072292ms)
+✔ Phase 2 Enforcement: Inter-module vertical spacing capped at py-16 (64px) / py-10 (40px mobile) (55.655833ms)
+✔ Phase 2 Tailwind Config: maps semantic tokens and MFS brands (0.358ms)
+✔ Project profiles define unified ARR (VM0047), Mangrove (VM0033), and Biochar (VM0044) switches (0.463917ms)
+✔ 10-screen Forest Department demo script has explicit provenance tags and every tabId wired in CarbonMonitoring.jsx (0.279667ms)
+✔ calculateSocStockTcHa computes exact SOC = BD * depth * C% and rejects invalid inputs (0.796542ms)
+✔ evaluateBiocharPermanenceGate fails closed above H/C_org 0.70 or on contaminant failure (0.334ms)
+✔ dMRV UI honesty sweep: zero fabricated hashes, zero hardcoded Live STAC & IoT, zero ALOS PALSAR-2 misclaim (1.585375ms)
+✔ ErrorBoundary: implements error catching, stack masking in prod, and dual-theme recovery UI (1.037709ms)
+✔ Routing: Next.js App Router registers 404 NotFound, 403 Forbidden, 401 Unauthorized, and OfflineBanner (0.386166ms)
+✔ Forbidden Page: on-brand 403 status, reason handling, and dual-theme styling (0.769833ms)
+✔ NotFound Page: on-brand 404 status, dual-theme styling, and rescue pathways (0.700541ms)
+✔ LoadingSpinner: provides screen, container, and skeleton variants with reduced-motion safety (0.211542ms)
+✔ OfflineBanner: monitors navigator.onLine and window online/offline events (0.094ms)
+✔ concurrent requestDemoSession calls deduplicate into a single in-flight fetch (256.990958ms)
+✔ malformed demo session response missing token or tenant rejects fail-closed with 502 (3.137583ms)
+✔ auth failure 401/403/503 never silently falls back to an offline demo session (3.322083ms)
+✔ signing out clears demo credentials and keeps demo signed out until resumeDemo is called (2.126042ms)
+✔ network failure propagates status 0 and remains recoverable on retry (1.333917ms)
+✔ expired stored demo sessions are discarded cleanly (0.625583ms)
+✔ no matches → zeros and no details, not a sample baseline (7.229ms)
+✔ real value extracted with snippet and no invented confidence (0.390416ms)
+✔ Phase P3 ESG tabs (Scope 3 Value Chain & Boundaries, CBAM & EUDR) are registered and mounted (1.942792ms)
+✔ Phase P3 Scope3Panel wires all 5 Scope 3 endpoints and dual-control reviewer guard (0.230625ms)
+✔ Phase P3 ComplianceAndBoundariesPanel & RegulatoryExportsSection wire ownership, base-year, CBAM, and EUDR (0.800958ms)
+✔ Phase P3 ReportsPanel wires dual-control restatement requests, revision diff, and dynamic Scope 3 status (0.332291ms)
+✔ Phase P3 EvidenceAssistantPanel & EvidenceAnswer surface official corpus grounding status (0.621916ms)
+✔ answer export preserves actual response and inspected provenance with an explicit review boundary (1.336792ms)
+✔ export never presents changed, foreign or uninspected passages as verified citations (1.171333ms)
+✔ comparison rejects unconfirmed question/document scope and citations from another source (1.345458ms)
+✔ combined comparison record preserves partial failures without inventing conflict conclusions (4.219584ms)
+✔ Phase 5 Footer Config: brand block, 4 link columns, and factual mission statement (1.198959ms)
+✔ Phase 5 Route Resolution: every link in footer.config.js resolves to a real Next.js App Router page (67.556416ms)
+✔ Phase 5 Honesty & Copy Audit: no invented contacts, social links, or fake newsletter forms (3.399125ms)
+✔ Phase 5 Footer Component: config-driven, gradient hairline, faded wordmark mask, accordions, switchers, slim mode (0.249209ms)
+✔ Phase 5 i18n Coverage: all footer column titles and link keys are translated in English and Bengali (0.247ms)
+✔ source type, record status and blank fields never count as reference metadata (0.940292ms)
+✔ each actual reference field can count as metadata without changing review status (19.200334ms)
+✔ Motion System Tokens: Standard durations & easings are defined (7.713666ms)
+✔ Framer Motion Variants: Respects standard motion properties (transform & opacity only) (0.308834ms)
+✔ GSAP Motion Safety: All 5 GSAP components check reduced motion and clean up with ctx.revert (29.885292ms)
+✔ CSS Motion Performance: Interactive animations use transform/opacity and reduced motion guards (0.363291ms)
+✔ Phase 4 Nav Config: structure, routes, icons, and keyword index (0.538292ms)
+✔ Phase 4 Nav Helpers: findNavItemByRoute and getBreadcrumbs hierarchy (0.171667ms)
+✔ Phase 4 Nav Helpers: getAllSearchableItems index coverage (0.141667ms)
+✔ Phase 4 Component Architecture: DashboardLayout integrates all sub-systems (0.194625ms)
+✔ Phase 4 Component Architecture: DashboardSidebar implements rail, tooltips, and masks (0.111083ms)
+✔ Phase 4 Component Architecture: CommandPalette implements portaled accessible modal (0.098209ms)
+✔ Phase 4 Component Architecture: MobileTabBar implements touch targets and safe areas (0.087542ms)
+✔ offlineSyncQueue: canonical JSON hashing is deterministic regardless of key order (10.359375ms)
+✔ offlineSyncQueue: enqueue deduplicates identical pending payloads and preserves attachment hash (3.10225ms)
+✔ offlineSyncQueue: flush handles 200 SYNCED, 409 CONFLICT, and transient retry -> FAILED cleanly (118.0625ms)
+✔ offlineSyncQueue: wired into ChtFarmerOnboardingCard and FieldPlotPanel (0.306792ms)
+✔ Phase 6 Transition Mechanism & Timing: AnimatePresence only, 120ms exit, 220ms enter, 8px translate (1.1675ms)
+✔ Phase 6 Direction-Aware & Reduced-Motion Variants: forward (+8px), backward (-8px), and fade-only (0.221792ms)
+✔ Phase 6 Route Chunk Prefetch Registry: covers all routes and supports hover, focus, and viewport idle prefetch (62.663583ms)
+✔ Phase 6 No Blank Flash, 150ms Progress Bar, and Layout-Matched Skeleton (0.185292ms)
+✔ Phase 6 Scroll Restoration, Heading Focus, Aria-Live Announcement, and Shared-Element LayoutId (0.180459ms)
+✔ Phase 10.1: Fluid Typography Scale defines clamp() for all heading levels (1.426625ms)
+✔ Phase 10.2: Dynamic Viewport Height (dvh) standard configured in tailwind.config.js (0.507041ms)
+✔ Phase 10.3: Safe-Area Insets applied on mobile fixed navigation and drawers (1.204875ms)
+✔ Phase 10.4: DataTable implements responsive touch-pan-x and sticky column pattern (0.392875ms)
+✔ Phase 10.5: Persistent layout shells guard against horizontal page overflow with overflow-x-clip and min-w-0 (0.35925ms)
+✔ Phase 7.1: motion.js tokens, spring presets, and bounded stagger (<=50ms, max 8 items) (0.724ms)
+✔ Phase 7.1b: Providers.jsx wraps app in MotionConfig reducedMotion="user" and LazyMotion (1.127875ms)
+✔ Phase 7.2: KpiTicker parses formatted telemetry values and exposes sr-only final announcement (0.363ms)
+✔ Phase 7.3: Hero features interactive Bangladesh satellite scan SVG and 4-stage storytelling (0.244916ms)
+✔ Phase 7.4: Asymmetric 12-column Bento Grid with varied spans and micro-visuals (0.162959ms)
+✔ Phase 7.5: Guided ESG Flow driven by real state and expandable HowCalculatedPanel (0.179167ms)
+✔ Phase 7.6: Satellite dMRV & Crop AI self-drawing polygon, layer crossfade, and Grad-CAM opacity slider (0.174875ms)
+✔ Phase 7.7: Micro-interactions, @media (hover: hover), swipeable Toast, and EmptyState (0.297458ms)
+✔ Phase 8 Copy Slop: zero banned AI-slop buzzwords across src/ (36.787209ms)
+✔ Phase 8 Visual Slop: zero pictograph emojis used as icons, zero purple/blue gradients, zero blur blobs (229.462541ms)
+✔ Phase 8 Honesty & Demo Data: simulated profiles, roadmap targets, and seed data are labeled Demo data (0.338125ms)
+✔ Phase 8 Report: docs/slop-report.md exists with itemized counts (3.758292ms)
+✔ Phase 9.1 Theme System: supports light/dark/system, cross-tab storage sync, matchMedia listener, color-scheme, and 200ms temporary class (0.621959ms)
+✔ Phase 9.2 Dual-Theme CSS Safeguards: color-scheme, ~200ms crossfade, autofill, scrollbars, and code blocks (1.024083ms)
+✔ Phase 9.3 WCAG AA Contrast Audit: all 74 token pairs pass >= 4.5:1 across Dark and Light themes (1.039292ms)
+✔ Phase 9.4 Visibility-Aware Polling & Effect Cleanup: all recurring timers pause when document.visibilityState === "hidden" (1.241042ms)
+✔ live badge only renders for live_observed + connected + fresh data (1.314209ms)
+✔ stale, offline, synthetic, demo, and modeled data can NEVER display a live badge (0.135083ms)
+✔ synthetic and demo data cannot claim external verification even if caller passes externally_verified (0.08ms)
+✔ externally_verified requires an explicit evidenceRef (0.093167ms)
+✔ missing or invalid timestamps yield unknown freshness (0.378875ms)
+✔ Mobile Viewport Height: Hero & sticky alignment cards use 100dvh (0.76575ms)
+✔ Table Responsiveness: Wide data tables are wrapped in touch-pan-x overflow containers (0.786042ms)
+✔ Mobile Touch Targets: Key navigation toggles and buttons meet 44px minimum (2.19225ms)
+✔ Ultra-Wide Monitor Bounds: Layouts contain max-w constraints to prevent text stretching (0.727333ms)
+✔ Ultra-Narrow 320px Support: Hero heading scales gracefully without overflowing (0.131208ms)
+ℹ tests 124
+ℹ suites 0
+ℹ pass 124
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 945.4125

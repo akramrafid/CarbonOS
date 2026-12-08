@@ -1,0 +1,37 @@
+Frontend contract: all
+  [OK] design-system/MASTER.md: design-system/MASTER.md
+  [OK] design-system:Color: missing Color section
+  [OK] design-system:Typography: missing Typography section
+  [OK] design-system:Spacing: missing Spacing section
+  [OK] design-system:Motion: missing Motion section
+  [OK] design-system:component: missing component section
+  [OK] design-system:Breakpoint: missing Breakpoint section
+  [OK] design-system:resolved: contains unresolved {{placeholders}}
+  [OK] screen-specs: add at least one screen spec under docs/design/ or design-system/pages/
+  [OK] component-traceability: docs/design/component-traceability.md
+  [OK] component-traceability:resolved: contains unresolved {{placeholders}}
+  [OK] funnel-contract: docs/discovery/funnel.md
+  [OK] measurement-plan: docs/analytics/measurement-plan.md
+  [OK] technical-seo: docs/seo/technical-seo.md
+  [OK] measurement-plan:resolved: contains unresolved {{placeholders}}
+  [OK] technical-seo:resolved: contains unresolved {{placeholders}}
+  [OK] funnel-contract:resolved: contains unresolved {{placeholders}}
+  [OK] measurement-plan:north-star: missing north-star section
+  [OK] measurement-plan:funnel: missing funnel section
+  [OK] measurement-plan:event contract: missing event contract section
+  [OK] measurement-plan:experiment: missing experiment section
+  [OK] technical-seo:public route: missing public route section
+  [OK] technical-seo:metadata: missing metadata section
+  [OK] technical-seo:sitemap: missing sitemap section
+  [OK] technical-seo:json-ld: missing json-ld section
+  [OK] accessibility-evidence: docs/design/accessibility-spec.md
+  [OK] accessibility-evidence:resolved: contains unresolved {{placeholders}}
+  [OK] accessibility-evidence:automated: missing automated section
+  [OK] accessibility-evidence:manual: missing manual section
+  [OK] accessibility-evidence:decision: missing decision section
+  [OK] performance-evidence: docs/performance/report.md
+  [OK] performance-evidence:resolved: contains unresolved {{placeholders}}
+  [OK] performance-evidence:metrics: missing metrics section
+  [OK] performance-evidence:review: missing review section
+  [OK] performance-evidence:decision: missing decision section
+  [OK] source-heuristics: no hardcoded component colors or unsafe HTML patterns found

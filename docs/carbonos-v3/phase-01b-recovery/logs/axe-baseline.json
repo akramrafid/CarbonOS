@@ -1,0 +1,76 @@
+{
+  "baseUrl": "http://127.0.0.1:3106",
+  "executedAt": "2026-12-08T13:08:52.032Z",
+  "standard": "wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa",
+  "routes": [
+    {
+      "route": "/",
+      "violationCount": 0,
+      "passesCount": 29,
+      "incompleteCount": 3,
+      "violations": []
+    },
+    {
+      "route": "/platform/esg",
+      "violationCount": 0,
+      "passesCount": 24,
+      "incompleteCount": 1,
+      "violations": []
+    },
+    {
+      "route": "/carbon-monitoring",
+      "violationCount": 0,
+      "passesCount": 26,
+      "incompleteCount": 1,
+      "violations": []
+    },
+    {
+      "route": "/platform/carbon-registry",
+      "violationCount": 0,
+      "passesCount": 27,
+      "incompleteCount": 1,
+      "violations": []
+    },
+    {
+      "route": "/platform/mrv-dashboard",
+      "violationCount": 1,
+      "passesCount": 26,
+      "incompleteCount": 1,
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodeCount": 12,
+          "sampleTargets": [
+            ".mt-1",
+            ".duration-300.hover\\:border-cyan-500\\/30.p-5:nth-child(1) > .mb-2.justify-between.flex > .text-mist\\/50.text-\\[9px\\].uppercase",
+            ".duration-300.hover\\:border-cyan-500\\/30.p-5:nth-child(1) > .items-baseline.mb-1.flex > .text-mist\\/60.ml-0\\.5.text-xs"
+          ]
+        }
+      ]
+    },
+    {
+      "route": "/platform/marketplace",
+      "violationCount": 0,
+      "passesCount": 27,
+      "incompleteCount": 1,
+      "violations": []
+    },
+    {
+      "route": "/forbidden",
+      "violationCount": 0,
+      "passesCount": 26,
+      "incompleteCount": 1,
+      "violations": []
+    },
+    {
+      "route": "/nonexistent-phase01a-404",
+      "violationCount": 0,
+      "passesCount": 26,
+      "incompleteCount": 1,
+      "violations": []
+    }
+  ]
+}

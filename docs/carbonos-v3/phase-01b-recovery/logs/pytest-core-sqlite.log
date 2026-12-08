@@ -1,0 +1,203 @@
+..........................................................s............. [ 15%]
+..sss................................................................... [ 30%]
+.....................................s.................................. [ 45%]
+........................................................................ [ 61%]
+........s.............................................s................s [ 76%]
+........................................................................ [ 91%]
+......................................                                   [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/starlette/testclient.py:41
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/starlette/testclient.py:41: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    [], typing.ContextManager[anyio.abc.BlockingPortal]
+
+inference/carbon_monitoring/database.py:43
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/tests/../inference/carbon_monitoring/database.py:43: MovedIn20Warning: The ``declarative_base()`` function is now available as sqlalchemy.orm.declarative_base(). (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    Base = declarative_base()
+
+inference/esg_rag/ledger_models.py:187
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/tests/../inference/esg_rag/ledger_models.py:187: SAWarning: Attribute name 'registry' should be left reserved for the Declarative class registry when using a Declarative class.
+    class ContractualInstrument(EsgBase):
+
+inference/carbon_monitoring/database.py:43
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/database.py:43: MovedIn20Warning: The ``declarative_base()`` function is now available as sqlalchemy.orm.declarative_base(). (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    Base = declarative_base()
+
+inference/esg_app.py:98
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/tests/../inference/esg_app.py:98: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+.venv/lib/python3.12/site-packages/fastapi/applications.py:4495
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/fastapi/applications.py:4495: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)
+
+tests/test_bd_grid_promotion.py: 3 warnings
+tests/test_dmrv_allometry.py: 1 warning
+tests/test_dmrv_baseline.py: 1 warning
+tests/test_dmrv_biochar.py: 2 warnings
+tests/test_dmrv_dossier.py: 1 warning
+tests/test_dmrv_forestry_epochs.py: 3 warnings
+tests/test_dmrv_grouped_solar.py: 1 warning
+tests/test_dmrv_ops_readiness.py: 1 warning
+tests/test_dmrv_osm_quackosm.py: 1 warning
+tests/test_dmrv_provenance.py: 1 warning
+tests/test_dmrv_spine.py: 3 warnings
+tests/test_dmrv_uncertainty.py: 1 warning
+tests/test_esg_app.py: 1 warning
+tests/test_esg_approval_separation.py: 5 warnings
+tests/test_esg_authenticity.py: 8 warnings
+tests/test_esg_authorization.py: 5 warnings
+tests/test_esg_bill_cases.py: 2 warnings
+tests/test_esg_bill_estimate.py: 6 warnings
+tests/test_esg_bill_gaps.py: 6 warnings
+tests/test_esg_bill_profiles.py: 13 warnings
+tests/test_esg_bill_value_constraints.py: 3 warnings
+tests/test_esg_data_migrations.py: 1 warning
+tests/test_esg_demo_mode.py: 10 warnings
+tests/test_esg_disclosures.py: 7 warnings
+tests/test_esg_document_queries.py: 4 warnings
+tests/test_esg_evidence_links.py: 3 warnings
+tests/test_esg_evidence_retention.py: 5 warnings
+tests/test_esg_global_factors.py: 5 warnings
+tests/test_esg_hardening.py: 5 warnings
+tests/test_esg_health_readiness.py: 3 warnings
+tests/test_esg_ledger.py: 32 warnings
+tests/test_esg_market_based.py: 3 warnings
+tests/test_esg_members.py: 6 warnings
+tests/test_esg_ocr_pipeline.py: 6 warnings
+tests/test_esg_rag_phase5.py: 7 warnings
+tests/test_esg_restatement.py: 3 warnings
+tests/test_esg_security.py: 14 warnings
+tests/test_esg_source_passages.py: 3 warnings
+tests/test_phase01b_security_rbac.py: 5 warnings
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/httpx/_client.py:690: DeprecationWarning: The 'app' shortcut is now deprecated. Use the explicit style 'transport=WSGITransport(app=...)' instead.
+    warnings.warn(message, DeprecationWarning)
+
+tests/test_bd_grid_promotion.py: 12 warnings
+tests/test_dmrv_allometry.py: 16 warnings
+tests/test_dmrv_baseline.py: 16 warnings
+tests/test_dmrv_biochar.py: 37 warnings
+tests/test_dmrv_dossier.py: 27 warnings
+tests/test_dmrv_forestry_epochs.py: 281 warnings
+tests/test_dmrv_grouped_solar.py: 22 warnings
+tests/test_dmrv_osm_quackosm.py: 7 warnings
+tests/test_dmrv_provenance.py: 17 warnings
+tests/test_dmrv_spine.py: 41 warnings
+tests/test_dmrv_uncertainty.py: 10 warnings
+tests/test_esg_approval_separation.py: 39 warnings
+tests/test_esg_authenticity.py: 44 warnings
+tests/test_esg_authorization.py: 36 warnings
+tests/test_esg_bill_cases.py: 12 warnings
+tests/test_esg_bill_estimate.py: 54 warnings
+tests/test_esg_bill_gaps.py: 30 warnings
+tests/test_esg_bill_profiles.py: 92 warnings
+tests/test_esg_bill_value_constraints.py: 13 warnings
+tests/test_esg_data_migrations.py: 6 warnings
+tests/test_esg_demo_mode.py: 86 warnings
+tests/test_esg_disclosures.py: 49 warnings
+tests/test_esg_document_queries.py: 41 warnings
+tests/test_esg_evidence_links.py: 29 warnings
+tests/test_esg_evidence_retention.py: 25 warnings
+tests/test_esg_factor_provenance.py: 13 warnings
+tests/test_esg_gas_e2e.py: 21 warnings
+tests/test_esg_global_factors.py: 31 warnings
+tests/test_esg_hardening.py: 46 warnings
+tests/test_esg_ledger.py: 225 warnings
+tests/test_esg_market_based.py: 21 warnings
+tests/test_esg_members.py: 28 warnings
+tests/test_esg_ocr_pipeline.py: 27 warnings
+tests/test_esg_rag_phase5.py: 49 warnings
+tests/test_esg_restatement.py: 26 warnings
+tests/test_esg_security.py: 82 warnings
+tests/test_esg_source_passages.py: 31 warnings
+tests/test_phase01b_security_rbac.py: 30 warnings
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/sqlalchemy/sql/schema.py:4362: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore[call-arg, no-any-return, no-untyped-call]  # noqa: E501
+
+tests/test_dmrv_biochar.py::TestBoichitraBiocharPilot::test_01_category_c_auto_rejection_and_category_b_customary_safeguards
+tests/test_dmrv_biochar.py::TestBoichitraBiocharPilot::test_01_category_c_auto_rejection_and_category_b_customary_safeguards
+tests/test_dmrv_biochar.py::TestBoichitraBiocharPilot::test_02_full_biochar_lifecycle_mass_balance_gates_and_exact_decimal_math
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/tests/../inference/carbon_monitoring/biochar_onboarding.py:195: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    overlap_checked_at=datetime.datetime.utcnow(),
+
+tests/test_dmrv_biochar.py::TestBoichitraBiocharPilot::test_01_category_c_auto_rejection_and_category_b_customary_safeguards
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/tests/../inference/carbon_monitoring/biochar_onboarding.py:203: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    farmer.file_checked_at = datetime.datetime.utcnow()
+
+tests/test_dmrv_biochar.py::TestBoichitraBiocharPilot::test_01_category_c_auto_rejection_and_category_b_customary_safeguards
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/tests/../inference/carbon_monitoring/biochar_onboarding.py:236: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    farmer.file_checked_at = datetime.datetime.utcnow()
+
+tests/test_dmrv_biochar.py::TestBoichitraBiocharPilot::test_01_category_c_auto_rejection_and_category_b_customary_safeguards
+tests/test_dmrv_biochar.py::TestBoichitraBiocharPilot::test_02_full_biochar_lifecycle_mass_balance_gates_and_exact_decimal_math
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/tests/../inference/carbon_monitoring/biochar_onboarding.py:293: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    farmer.file_checked_at = datetime.datetime.utcnow()
+
+tests/test_dmrv_dossier.py::TestDMRVAuditDossier::test_03_generate_vvb_dossier_pdf
+tests/test_dmrv_dossier.py::TestDMRVAuditDossier::test_04_fastapi_audit_dossier_endpoints
+tests/test_dmrv_dossier.py::TestDMRVAuditDossier::test_04_fastapi_audit_dossier_endpoints
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/report_generator.py:1153: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    date_str = dossier.get("reported_at", datetime.datetime.utcnow().strftime("%Y-%m-%d"))
+
+tests/test_dmrv_grouped_solar.py::TestGroupedFactorySolar::test_01_tool07_cm_enforcement_inclusion_qa_merkle_and_exact_decimal_math
+tests/test_dmrv_grouped_solar.py::TestGroupedFactorySolar::test_01_tool07_cm_enforcement_inclusion_qa_merkle_and_exact_decimal_math
+tests/test_dmrv_grouped_solar.py::TestGroupedFactorySolar::test_01_tool07_cm_enforcement_inclusion_qa_merkle_and_exact_decimal_math
+tests/test_dmrv_grouped_solar.py::TestGroupedFactorySolar::test_01_tool07_cm_enforcement_inclusion_qa_merkle_and_exact_decimal_math
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/tests/../inference/carbon_monitoring/solar_engine.py:218: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    now_utc = datetime.datetime.utcnow() + datetime.timedelta(minutes=5)
+
+tests/test_dmrv_spine.py::TestUniversalDmrvSpine::test_02_dual_control_qa_blockers_evidence_tamper_and_restatement
+tests/test_dmrv_spine.py::TestUniversalDmrvSpine::test_03_vvb_read_only_grant_comments_and_revocation
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/tests/../inference/carbon_monitoring/spine_service.py:448: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    period.submitted_at = datetime.datetime.utcnow()
+
+tests/test_dmrv_spine.py::TestUniversalDmrvSpine::test_02_dual_control_qa_blockers_evidence_tamper_and_restatement
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/tests/../inference/carbon_monitoring/spine_service.py:429: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    finding.resolved_at = datetime.datetime.utcnow()
+
+tests/test_dmrv_spine.py::TestUniversalDmrvSpine::test_02_dual_control_qa_blockers_evidence_tamper_and_restatement
+tests/test_dmrv_spine.py::TestUniversalDmrvSpine::test_03_vvb_read_only_grant_comments_and_revocation
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/tests/../inference/carbon_monitoring/spine_service.py:527: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    period.approved_at = datetime.datetime.utcnow()
+
+tests/test_dmrv_spine.py::TestUniversalDmrvSpine::test_03_vvb_read_only_grant_comments_and_revocation
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/tests/../inference/carbon_monitoring/spine_service.py:614: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    expires_at=datetime.datetime.utcnow() + datetime.timedelta(hours=expires_hours),
+
+tests/test_dmrv_spine.py::TestUniversalDmrvSpine::test_03_vvb_read_only_grant_comments_and_revocation
+tests/test_dmrv_spine.py::TestUniversalDmrvSpine::test_03_vvb_read_only_grant_comments_and_revocation
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/tests/../inference/carbon_monitoring/spine_service.py:647: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    if grant.expires_at <= datetime.datetime.utcnow():
+
+tests/test_dmrv_spine.py::TestUniversalDmrvSpine::test_03_vvb_read_only_grant_comments_and_revocation
+tests/test_dmrv_spine.py::TestUniversalDmrvSpine::test_03_vvb_read_only_grant_comments_and_revocation
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/tests/../inference/carbon_monitoring/spine_service.py:651: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    grant.last_accessed_at = datetime.datetime.utcnow()
+
+tests/test_dmrv_spine.py::TestUniversalDmrvSpine::test_03_vvb_read_only_grant_comments_and_revocation
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/tests/../inference/carbon_monitoring/spine_service.py:631: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    grant.revoked_at = datetime.datetime.utcnow()
+
+tests/test_esg_authenticity.py::ExtractionAuthenticityTest::test_real_values_are_review_required_and_never_sealed
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/tests/../inference/esg_rag/router.py:455: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    extracted_at=datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC"),
+
+tests/test_esg_gas_e2e.py::TestGasEndToEndRealDetection::test_test_factor_refused_for_non_demo_tenant
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/tests/test_esg_gas_e2e.py:496: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    status="APPROVED", created_by="nd-user", reviewed_by="nd-approver", reviewed_at=dt.datetime.utcnow(),
+
+tests/test_esg_security.py::ESGSecurityTest::test_every_esg_route_except_health_requires_auth
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/tests/../inference/esg_rag/router.py:169: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": datetime.datetime.utcnow().isoformat()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+462 passed, 8 skipped, 1896 warnings in 40.22s

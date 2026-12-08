@@ -19,3 +19,21 @@
 ## Overall Phase 01B Classification
 
 **PASS (Code & Verification Complete; External Cloud Deployment Recovery Explicitly Tracked as Operator Infrastructure Blocker)**
+
+*(Historical Note: Subsequent remote CI review of Phase 01B HEAD `896a377` classified Phase 01B as **CONDITIONAL PASS** due to three remote `esg-ci` failures in run `48002155939`: PostgreSQL `ck_esg_bill_value_status` constraint drift, 13 Playwright E2E failures/flakes, and `mutmut==3.8.0` Hypothesis `differing_executors` failure.)*
+
+---
+
+## Phase 01B-R Recovery Closure Addendum (2026-12-08)
+
+All three Phase 01B remote CI failures were resolved at root cause on `upgrade/carbonos-v3-phase-01b` (`69e8927`, `28c837a`, `df9ebb6`, `abb1bf5`) without weakening assertions or lowering evaluation thresholds:
+
+| Phase 01B-R Closure Item | Closure Status | Verified Evidence |
+|---|:---:|---|
+| **PostgreSQL Alembic `0014` Constraint Reconciliation (P0)** | **CLOSED — PASS** | `docs/carbonos-v3/phase-01b-recovery/01_POSTGRESQL_MIGRATION_RECOVERY.md` (`368/368` PostgreSQL tests OK + `alembic.command.check` green in `esg-ci` run `48071312514`) |
+| **Playwright E2E Matrix (13 Failures/Flakes Resolved)** | **CLOSED — PASS** | `docs/carbonos-v3/phase-01b-recovery/02_E2E_FAILURE_RESOLUTION_MATRIX.md` (`345/345` Playwright tests passed, `0` failed, `0` flaky in `esg-ci` run `48071312514`) |
+| **Mutation Testing (`mutmut==3.8.0` + `accounting.py >= 80%`)** | **CLOSED — PASS** | `docs/carbonos-v3/phase-01b-recovery/03_MUTATION_TESTING_RECOVERY.md` (`81.93%` score, `1,938` killed, `3` timeout, `0` `no_tests` in `esg-ci` run `48071312514`) |
+| **Security, Provenance, Accessibility & Mobile 4G LCP Non-Regression** | **CLOSED — PASS** | `docs/carbonos-v3/phase-01b-recovery/04_SECURITY_AND_PROVENANCE_REGRESSION.md`, `05_FINAL_LOCAL_AND_REMOTE_CI_RESULTS.md` (`frontend-quality` run `48071312629` green) |
+| **Hosted Production Render Backend Recovery** | **BLOCKED (Operator Prerequisite)** | Separately classified `PRODUCTION RECOVERY BLOCKED — OWNER AUTHORIZATION REQUIRED`; local/deployable `esg_app:app` + PostgreSQL 16 verified end-to-end |
+
+**Updated Phase 01B / 01B-R Overall Status:** **PASS — CI CLOSED & READY FOR PHASE 01C** (with operator production deployment, ClamAV/S3 WORM storage, and official licensed PDF corpus ingestion tracked as explicit pre-production gates in `docs/carbonos-v3/phase-01b-recovery/06_PHASE_01C_READINESS_DECISION.md`).
