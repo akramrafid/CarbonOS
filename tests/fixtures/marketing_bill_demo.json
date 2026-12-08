@@ -1,0 +1,60 @@
+{
+  "_note": "Homepage bill-to-carbon demonstration. Inputs mirror act-demo-1 / fac-f-1 in src/lib/esgDemoFixtures.js. The factor is a DEMO PLACEHOLDER, not a published Bangladesh grid factor. Expected values are what esg_rag.accounting.calculate produces for these inputs.",
+  "activity": {
+    "id": "act-demo-1",
+    "facility_id": "fac-demo-1",
+    "activity_type": "electricity",
+    "quantity": "32500.0000",
+    "unit": "kWh",
+    "period_start": "2024-10-01",
+    "period_end": "2024-10-31"
+  },
+  "facility": {
+    "id": "fac-demo-1",
+    "region": "BD-NATIONAL-GRID",
+    "operational_control": true,
+    "financial_control": true,
+    "equity_share_pct": "100.0000"
+  },
+  "factor": {
+    "id": "fac-f-1",
+    "version": 1,
+    "family": "grid-electricity-bd",
+    "activity_type": "electricity",
+    "unit": "kWh",
+    "kgco2e_per_unit": "0.634000",
+    "region": "BD-NATIONAL-GRID",
+    "gwp_basis": "AR6",
+    "method": "location",
+    "kind": "grid_average",
+    "valid_from": "2024-07-01"
+  },
+  "boundary_method": "operational_control",
+  "expected": {
+    "lines": [
+      {
+        "scope": "2",
+        "method": "location",
+        "factor_id": "fac-f-1",
+        "emissions_kg": "20605.000000",
+        "formula": "32500.0000 kWh × 0.634000 kgCO2e/kWh × 1 share = 20605.000000 kgCO2e"
+      },
+      {
+        "scope": "2",
+        "method": "market",
+        "factor_id": "fac-f-1",
+        "emissions_kg": "20605.000000",
+        "formula": "32500.0000 kWh × 0.634000 kgCO2e/kWh × 1 share = 20605.000000 kgCO2e",
+        "market_level": "grid_average"
+      }
+    ],
+    "scope2_location_tonnes": "20.605",
+    "scope2_market_tonnes": "20.605",
+    "disclosed_exceptions": [
+      {
+        "code": "MARKET_FALLBACK_GRID_AVERAGE",
+        "blocking": false
+      }
+    ]
+  }
+}
