@@ -89,6 +89,12 @@ export const footerConfig = {
       defaultTitle: 'Resources',
       links: [
         {
+          id: 'solutions',
+          labelKey: 'footer.links.solutions',
+          defaultLabel: 'Solutions',
+          to: '/solutions',
+        },
+        {
           id: 'how-it-works',
           labelKey: 'footer.links.howItWorks',
           defaultLabel: 'How It Works',
@@ -131,6 +137,12 @@ export const footerConfig = {
       titleKey: 'footer.columns.company',
       defaultTitle: 'Company',
       links: [
+        {
+          id: 'pilot',
+          labelKey: 'footer.links.pilot',
+          defaultLabel: 'Request a Pilot',
+          to: '/pilot',
+        },
         {
           id: 'about',
           labelKey: 'footer.links.about',

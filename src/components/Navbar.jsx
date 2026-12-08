@@ -6,21 +6,22 @@ import { useRouter, usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { LogIn, Sun, Moon, ArrowUpRight, Menu, X } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import { getPrefersReducedMotion } from '../lib/motion';
 import BrandLogo from './BrandLogo';
-import RequestDemoModal from './RequestDemoModal';
 
+// Homepage sections are hash links (they resolve from any page via /#id); everything else is a real route.
 const PRIMARY_NAV_LINKS = [
-  { id: 'Platform', key: 'platform', path: '/platform/saas-dashboard' },
-  { id: 'MRV', key: 'carbonCredit', path: '/carbon-monitoring' },
-  { id: 'ESG', key: 'esgIntake', path: '/platform/esg' },
-  { id: 'Solutions', key: 'sectors', isHash: true, hash: 'sectors' },
+  { id: 'Platform', key: 'platform', isHash: true, hash: 'platform' },
+  { id: 'Demo', key: 'demo', isHash: true, hash: 'demo' },
+  { id: 'Solutions', key: 'solutions', path: '/solutions' },
+  { id: 'Methodology', key: 'methodology', isHash: true, hash: 'methodology' },
   { id: 'Trust', key: 'trust', path: '/company/trust' },
-  { id: 'Pricing', key: 'pricing', isHash: true, hash: 'pricing' },
 ];
 
 const DRAWER_SECONDARY_LINKS = [
+  { id: 'ESG Bill Intake', key: 'esgIntake', path: '/platform/esg' },
+  { id: 'Climate Atlas', key: 'biomassHeatmap', path: '/carbon-monitoring' },
   { id: 'Carbon Registry', key: 'carbonRegistry', path: '/platform/carbon-registry' },
-  { id: 'Marketplace', key: 'marketplace', path: '/platform/marketplace' },
   { id: 'Farmers AI', key: 'farmersAi', path: '/farmers-ai' },
   { id: 'How It Works', key: 'howItWorks', path: '/how-it-works' },
   { id: 'Technology', key: 'technology', path: '/technology' },
@@ -29,7 +30,6 @@ const DRAWER_SECONDARY_LINKS = [
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);
   const mobileDrawerRef = useRef(null);
   const mobileToggleRef = useRef(null);
   const { t, i18n } = useTranslation();
@@ -91,7 +91,7 @@ const Navbar = () => {
   const scrollToHash = useCallback((hash) => {
     const el = document.getElementById(hash);
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      el.scrollIntoView({ behavior: getPrefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
     }
   }, []);
 
@@ -219,19 +219,19 @@ const Navbar = () => {
               href="/platform/esg"
               className="hidden sm:inline-flex items-center gap-1.5 font-sans text-[13px] font-medium text-fg-secondary hover:text-fg-primary hover:bg-bg-elevated px-3 rounded-lg transition-colors min-h-[44px] whitespace-nowrap focus-ring-standard"
             >
-              <span>Sign In</span>
+              <span>{t('nav.signIn', 'Sign In')}</span>
               <LogIn size={15} aria-hidden="true" />
             </Link>
 
-            {/* Request Pilot Trigger (intentionally avoids data-variant="primary" to preserve single hero CTA) */}
-            <button
-              type="button"
-              onClick={() => setIsDemoModalOpen(true)}
-              className="hidden xl:inline-flex items-center gap-1.5 font-sans text-[13px] font-semibold text-fg-inverse bg-accent hover:bg-accent-hover px-4 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer min-h-[40px] focus-ring-standard"
+            {/* Request a Pilot: a real page (/pilot), styled as a link so the route keeps a single primary button */}
+            <Link
+              href="/pilot"
+              aria-current={pathname === '/pilot' ? 'page' : undefined}
+              className="hidden xl:inline-flex items-center gap-1.5 font-sans text-[13px] font-semibold text-fg-inverse bg-accent hover:bg-accent-hover px-4 rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[40px] focus-ring-standard"
             >
-              <span>{i18n.language === 'bn' ? t('nav.requestDemo', 'পাইলট অনুরোধ') : 'Request Pilot'}</span>
+              <span>{t('nav.requestPilot', 'Request a Pilot')}</span>
               <ArrowUpRight size={14} aria-hidden="true" />
-            </button>
+            </Link>
 
             {/* Mobile Menu Toggle */}
             <button
@@ -281,7 +281,7 @@ const Navbar = () => {
 
             <div className="py-4 space-y-1">
               <p className="px-2 pb-1 text-[11px] font-mono font-semibold uppercase tracking-wider text-fg-muted">
-                Primary
+                {t('nav.menuPrimary', 'Primary')}
               </p>
               {PRIMARY_NAV_LINKS.map((item) => {
                 const isActive = item.path && pathname === item.path;
@@ -318,7 +318,7 @@ const Navbar = () => {
 
             <div className="py-4 border-t border-border-subtle space-y-1">
               <p className="px-2 pb-1 text-[11px] font-mono font-semibold uppercase tracking-wider text-fg-muted">
-                Platform & Modules
+                {t('nav.menuModules', 'Platform & Modules')}
               </p>
               {DRAWER_SECONDARY_LINKS.map((item) => {
                 const isActive = pathname === item.path;
@@ -341,24 +341,21 @@ const Navbar = () => {
             </div>
 
             <div className="mt-auto pt-4 border-t border-border-subtle space-y-2.5">
-              <button
-                type="button"
-                onClick={() => {
-                  closeMenu();
-                  setIsDemoModalOpen(true);
-                }}
-                className="w-full bg-accent hover:bg-accent-hover text-fg-inverse font-sans font-semibold text-sm px-5 py-3 rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer min-h-[48px] focus-ring-standard"
+              <Link
+                href="/pilot"
+                onClick={closeMenu}
+                className="w-full bg-accent hover:bg-accent-hover text-fg-inverse font-sans font-semibold text-sm px-5 py-3 rounded-xl transition-colors flex items-center justify-center gap-2 min-h-[48px] focus-ring-standard"
               >
-                <span>{i18n.language === 'bn' ? t('nav.requestDemo', 'পাইলট অনুরোধ') : 'Request Pilot'}</span>
+                <span>{t('nav.requestPilot', 'Request a Pilot')}</span>
                 <ArrowUpRight size={16} aria-hidden="true" />
-              </button>
+              </Link>
 
               <Link
                 href="/platform/esg"
                 onClick={closeMenu}
                 className="w-full border border-border-strong bg-bg-muted hover:bg-bg-elevated text-fg-primary font-sans font-semibold text-sm px-5 py-3 rounded-xl flex items-center justify-center gap-2 transition-colors min-h-[48px] focus-ring-standard"
               >
-                <span>Sign In to Workspace</span>
+                <span>{t('nav.signInWorkspace', 'Sign In to Workspace')}</span>
                 <LogIn size={16} aria-hidden="true" />
               </Link>
             </div>
@@ -366,11 +363,6 @@ const Navbar = () => {
         </div>
       )}
 
-      {/* Enterprise Pilot / Demo Request Modal */}
-      <RequestDemoModal
-        isOpen={isDemoModalOpen}
-        onClose={() => setIsDemoModalOpen(false)}
-      />
     </>
   );
 };
