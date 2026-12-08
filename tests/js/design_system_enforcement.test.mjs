@@ -208,16 +208,21 @@ test('Phase 2 Tokens: tokens.css defines complete dual-theme palette, typography
   assert.ok(fs.existsSync(tokensPath), 'src/styles/tokens.css must exist');
   const tokensCode = fs.readFileSync(tokensPath, 'utf-8');
 
-  // Dark theme canvas and surfaces
-  assert.ok(tokensCode.includes('--color-bg-canvas: #080F0B'), 'Dark canvas must be #080F0B');
-  assert.ok(tokensCode.includes('--color-bg-surface: #0D1812'), 'Dark surface must be #0D1812');
-  assert.ok(tokensCode.includes('--color-fg-primary: #F0F4F1'), 'Dark primary fg must be #F0F4F1');
+  // Dark theme canvas and surfaces (Direction A: Obsidian Forest)
+  assert.ok(tokensCode.includes('--color-bg-canvas: #091612'), 'Dark canvas must be #091612 Obsidian Forest');
+  assert.ok(tokensCode.includes('--color-bg-surface: #11231D'), 'Dark surface must be #11231D Obsidian Forest');
+  assert.ok(tokensCode.includes('--color-fg-primary: #EAF3EC'), 'Dark primary fg must be #EAF3EC');
+  assert.ok(tokensCode.includes('--color-accent-default: #A4E66E'), 'Dark brand accent must be #A4E66E');
 
-  // Light theme canvas and surfaces
+  // Light theme canvas and surfaces (Direction B: Editorial Ivory)
   assert.ok(tokensCode.includes('[data-theme="light"]'), 'Light theme selector must be defined');
-  assert.ok(tokensCode.includes('--color-bg-canvas: #F2F3EE'), 'Light canvas must be #F2F3EE linen');
+  assert.ok(tokensCode.includes('--color-bg-canvas: #F4F5EF'), 'Light canvas must be #F4F5EF Editorial Ivory');
   assert.ok(tokensCode.includes('--color-bg-surface: #FFFFFF'), 'Light surface must be #FFFFFF crisp card');
-  assert.ok(tokensCode.includes('--color-fg-primary: #181414'), 'Light primary fg must be #181414');
+  assert.ok(tokensCode.includes('--color-fg-primary: #142C24'), 'Light primary fg must be #142C24');
+  assert.ok(tokensCode.includes('--color-accent-default: #2E6B3E'), 'Light primary accent must be WCAG-verified #2E6B3E');
+  assert.ok(tokensCode.includes('--color-secondary-accent: #256D67'), 'Light secondary accent must be #256D67');
+  assert.ok(tokensCode.includes('--motion-micro: 120ms'), 'Motion micro duration token must be defined');
+  assert.ok(tokensCode.includes('--color-prov-live:'), 'Scientific provenance color tokens must be defined');
 
   // Fluid typography scale and font families
   assert.ok(tokensCode.includes('--font-display:'), 'Display font token must be defined');

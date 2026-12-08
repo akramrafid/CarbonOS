@@ -50,6 +50,7 @@ export default {
           active: 'rgb(var(--color-accent-active-rgb) / <alpha-value>)',
           muted: 'rgb(var(--color-accent-default-rgb) / 0.12)',
         },
+        'secondary-accent': 'rgb(var(--color-secondary-accent-rgb) / <alpha-value>)',
         bkash: 'rgb(var(--color-brand-bkash-rgb) / <alpha-value>)',
         nagad: 'rgb(var(--color-brand-nagad-rgb) / <alpha-value>)',
         rocket: 'rgb(var(--color-brand-rocket-rgb) / <alpha-value>)',
@@ -90,10 +91,11 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['"Noto Sans"', '"Liberation Sans"', 'Arial', 'sans-serif'],
-        display: ['"Montserrat"', '"Noto Sans"', 'sans-serif'],
-        serif: ['"Montserrat"', '"Noto Sans"', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'monospace'],
+        sans: ['var(--font-inter)', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['var(--font-display-face)', 'var(--font-inter)', 'system-ui', 'sans-serif'],
+        serif: ['var(--font-display-face)', 'var(--font-inter)', 'sans-serif'],
+        mono: ['var(--font-mono-face)', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+        bengali: ['var(--font-bengali)', 'var(--font-inter)', 'sans-serif'],
       },
       minHeight: {
         screen: ['100vh', '100dvh'],

@@ -1,32 +1,66 @@
 import React from 'react';
 import Script from 'next/script';
+import { Inter, Plus_Jakarta_Sans, JetBrains_Mono, Noto_Sans_Bengali } from 'next/font/google';
 import Providers from '../components/Providers';
 import '../styles/tokens.css';
 import '../index.css';
 
+const inter = Inter({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-inter',
+  display: 'swap',
+});
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['600', '700', '800'],
+  variable: '--font-display-face',
+  display: 'swap',
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-mono-face',
+  display: 'swap',
+});
+
+const notoBengali = Noto_Sans_Bengali({
+  subsets: ['bengali'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-bengali',
+  display: 'swap',
+  preload: false,
+});
+
 export const metadata = {
-  title: 'CarbonZero | Digital MRV & Carbon Accounting Workspace',
+  title: {
+    default: 'CarbonOS | The Climate Intelligence Operating System',
+    template: '%s | CarbonOS',
+  },
   description:
-    "Independent digital MRV, corporate GHG accounting, and forestry monitoring software engineered for Bangladesh's climate and Article 6 workflows.",
+    'Evidence-driven carbon intelligence for industrial organizations, climate projects, and sustainable supply chains. Measure. Verify. Transform.',
   keywords:
-    'Carbon Credit, Bangladesh, CarbonZero, Article 6, MRV, Climate Finance, Carbon Registry, ESG, Sustainability',
-  authors: [{ name: 'CarbonZero' }],
+    'CarbonOS, Climate Intelligence, Carbon Accounting, GHG Protocol, ISO 14064, Digital MRV, Bangladesh, Supply Chain Sustainability',
+  authors: [{ name: 'CarbonOS' }],
   robots: 'index, follow',
   icons: {
-    icon: '/logo-mark-light.png',
+    icon: '/favicon.svg',
+    apple: '/brand/carbonos-app-icon.svg',
   },
   openGraph: {
     type: 'website',
-    url: 'https://carbonzerobd.com/',
-    title: 'CarbonZero | Digital MRV & Carbon Accounting Workspace',
+    url: 'https://carbon-os-beta.vercel.app/',
+    title: 'CarbonOS | The Climate Intelligence Operating System',
     description:
-      "Independent digital MRV, corporate GHG accounting, and forestry monitoring software engineered for Bangladesh's climate workflows.",
+      'Evidence-driven carbon intelligence for industrial organizations, climate projects, and sustainable supply chains.',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'CarbonZero | Digital MRV & Carbon Accounting Workspace',
+    title: 'CarbonOS | The Climate Intelligence Operating System',
     description:
-      "Independent digital MRV, corporate GHG accounting, and forestry monitoring software engineered for Bangladesh's climate workflows.",
+      'Evidence-driven carbon intelligence for industrial organizations, climate projects, and sustainable supply chains.',
   },
 };
 
@@ -36,19 +70,13 @@ export const viewport = {
 };
 
 export default function RootLayout({ children }) {
+  const fontVars = `${inter.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} ${notoBengali.variable}`;
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={fontVars} suppressHydrationWarning>
       <head>
         <meta name="referrer" content="strict-origin-when-cross-origin" />
         <link rel="preload" as="image" href="/hero_landscape.webp" type="image/webp" fetchPriority="high" />
         <Script src="/theme-init.js" strategy="beforeInteractive" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" crossOrigin="anonymous" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Montserrat:wght@600;700;800&family=Noto+Sans:wght@400;500;600;700&display=swap"
-          rel="stylesheet"
-        />
       </head>
       <body>
         <Providers>{children}</Providers>
