@@ -91,12 +91,12 @@ export const DashboardSidebar = memo(function DashboardSidebar({
       <div className={`h-16 flex items-center border-b border-border-subtle shrink-0 ${collapsed ? 'justify-center px-1.5 gap-1' : 'justify-between px-4'}`}>
         {!collapsed ? (
           <Link href="/" aria-label="CarbonOS Home" className="flex items-center min-w-0 focus-ring-standard rounded-lg">
-            <BrandLogo variant="auto" heightClass="h-8" alt="CarbonOS" />
+            <BrandLogo variant="auto" heightClass="h-8" alt="CarbonZero" />
           </Link>
         ) : (
           <Tooltip content="CarbonOS Home" position="right">
             <Link href="/" className="shrink-0 focus-ring-standard rounded-lg" aria-label="CarbonOS Home">
-              <BrandLogo variant="mark" heightClass="h-7" alt="CarbonOS" />
+              <BrandLogo variant="mark" heightClass="h-7" alt="CarbonZero" />
             </Link>
           </Tooltip>
         )}

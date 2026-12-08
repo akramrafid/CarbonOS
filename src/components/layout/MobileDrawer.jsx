@@ -88,7 +88,7 @@ export function MobileDrawer({ isOpen, onClose }) {
         {/* Header */}
         <div className="flex items-center justify-between pb-4 mb-3 border-b border-border-subtle shrink-0">
           <Link href="/" onClick={onClose} aria-label="CarbonOS Home" className="flex items-center min-w-0 focus-ring-standard rounded-lg">
-            <BrandLogo variant="auto" heightClass="h-8" alt="CarbonOS" />
+            <BrandLogo variant="auto" heightClass="h-8" alt="CarbonZero" />
           </Link>
           <button
             type="button"

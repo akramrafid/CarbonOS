@@ -144,7 +144,7 @@ const Navbar = () => {
               aria-label="CarbonOS Home"
               className="flex items-center min-h-[44px] rounded-lg px-1 focus-ring-standard"
             >
-              <BrandLogo variant="auto" heightClass="h-7 sm:h-8" alt="CarbonOS" />
+              <BrandLogo variant="auto" heightClass="h-8" alt="CarbonZero" />
             </Link>
           </div>
 
@@ -267,7 +267,7 @@ const Navbar = () => {
           >
             <div className="flex items-center justify-between pb-4 border-b border-border-subtle">
               <Link href="/" onClick={closeMenu} aria-label="CarbonOS Home" className="focus-ring-standard rounded-lg">
-                <BrandLogo variant="auto" heightClass="h-7" alt="CarbonOS" />
+                <BrandLogo variant="auto" heightClass="h-8" alt="CarbonZero" />
               </Link>
               <button
                 type="button"

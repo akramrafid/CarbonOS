@@ -3,138 +3,127 @@
 import React from 'react';
 import { useTheme } from '../context/ThemeContext';
 
+const LOGO_ASSETS = {
+  // Lockup B — Horizontal (headers, footers, navigation bars; screen min >= 140px wide)
+  light: { src: '/logo-light.png', width: 921, height: 203, minWidthClass: 'min-w-[140px]' },
+  dark: { src: '/logo-dark.png', width: 921, height: 203, minWidthClass: 'min-w-[140px]' },
+  mono: { src: '/logo-mono.png', width: 921, height: 203, minWidthClass: 'min-w-[140px]' },
+
+  // Lockup C — Icon only (avatars, collapsed sidebar, compact footer; screen min >= 24px wide)
+  'mark-light': { src: '/logo-mark-light.png', width: 256, height: 256, minWidthClass: 'min-w-[24px]' },
+  'mark-dark': { src: '/logo-mark-dark.png', width: 256, height: 256, minWidthClass: 'min-w-[24px]' },
+  'mark-mono': { src: '/logo-mark-mono.png', width: 256, height: 256, minWidthClass: 'min-w-[24px]' },
+
+  // Lockup A — Primary stacked (covers, signage; screen min >= 100px wide)
+  'stacked-light': { src: '/logo-stacked-light.png', width: 508, height: 680, minWidthClass: 'min-w-[100px]' },
+  'stacked-dark': { src: '/logo-stacked-dark.png', width: 508, height: 680, minWidthClass: 'min-w-[100px]' },
+  'stacked-mono': { src: '/logo-stacked-mono.png', width: 508, height: 680, minWidthClass: 'min-w-[100px]' },
+
+  // Lockup D — Wordmark only (running text, partner strips; screen min >= 80px wide)
+  'wordmark-light': { src: '/logo-wordmark-light.png', width: 720, height: 122, minWidthClass: 'min-w-[80px]' },
+  'wordmark-dark': { src: '/logo-wordmark-dark.png', width: 720, height: 122, minWidthClass: 'min-w-[80px]' },
+  'wordmark-mono': { src: '/logo-wordmark-mono.png', width: 720, height: 122, minWidthClass: 'min-w-[80px]' },
+};
+
 /**
- * Official CarbonOS Brand Mark & Wordmark (Phase 01C Brand System).
- * - Precision orbital aperture symbol + calibrated telemetry core node (< 1 KB inline SVG).
- * - Supports dark (Obsidian Forest), light (Editorial Ivory), monochrome, and icon-only mark variants.
- * - Enforces minimum clear space (py-1 px-0.5) and minimum rendering widths (>=120px lockup, >=24px mark).
- * - Zero hardcoded raw hex colors: derives colors from semantic design tokens.
+ * Official CarbonZero Icon Mark (Brand Guideline v1.0, Lockup C).
+ * Renders the untouched master artwork extracted from carbonzero-brand-guideline.pdf.
  */
 export function CarbonOSSymbol({ className = 'w-7 h-7', tone = 'auto' }) {
-  const outerClass =
+  const { theme } = useTheme();
+  const isLight = theme === 'light';
+
+  const src =
     tone === 'mono'
-      ? 'text-current'
+      ? isLight
+        ? '/logo-mark-mono.png'
+        : '/logo-mark-dark.png'
       : tone === 'dark'
-        ? 'text-fg-primary'
+        ? '/logo-mark-dark.png'
         : tone === 'light'
-          ? 'text-fg-primary'
-          : 'text-fg-primary';
-
-  const innerClass =
-    tone === 'mono'
-      ? 'text-current opacity-65'
-      : 'text-secondary-accent';
-
-  const coreClass =
-    tone === 'mono'
-      ? 'text-current'
-      : 'text-accent';
+          ? '/logo-mark-light.png'
+          : isLight
+            ? '/logo-mark-light.png'
+            : '/logo-mark-dark.png';
 
   return (
-    <svg
-      viewBox="0 0 32 32"
-      fill="none"
+    <img
+      src={src}
+      alt=""
+      width={256}
+      height={256}
       aria-hidden="true"
-      className={`shrink-0 ${className}`}
-    >
-      <path
-        d="M23.5 9.8A9.5 9.5 0 1 0 23.5 22.2"
-        stroke="currentColor"
-        strokeWidth="2.6"
-        strokeLinecap="round"
-        className={outerClass}
-      />
-      <path
-        d="M19.6 12.4A5.2 5.2 0 1 0 19.6 19.6"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        className={innerClass}
-      />
-      <circle cx="16" cy="16" r="2.3" fill="currentColor" className={coreClass} />
-      <path
-        d="M21.2 16h5.2"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        className={coreClass}
-      />
-    </svg>
+      decoding="async"
+      className={`shrink-0 object-contain select-none ${className}`}
+    />
   );
 }
 
-const HEIGHT_TO_ICON = {
-  'h-5': 'w-5 h-5',
-  'h-6': 'w-6 h-6',
-  'h-7': 'w-7 h-7',
-  'h-8': 'w-8 h-8',
-  'h-9': 'w-9 h-9',
-  'h-10': 'w-10 h-10',
-};
-
+/**
+ * Official CarbonZero Master Logo Artwork (Brand Guideline v1.0).
+ * - Full colour (#2A603C) horizontal/icon/stacked/wordmark lockups on White, Mist, or Cloud surfaces.
+ * - Reversed white (#FFFFFF) lockups on CarbonZero Green, Deep Forest, or dark-mode surfaces.
+ * - One-colour black (#181C18) mono edition on light surfaces (auto-reverses to white in dark mode).
+ * - Preserves clear space (py-1 px-0.5), minimum screen widths (>=140px horizontal, >=24px icon-only),
+ *   and exact aspect ratio with zero shadows, gradients, outlines, or distortion.
+ */
 const BrandLogo = ({
   variant = 'auto',
   heightClass = 'h-8',
   showBdBadge = false,
-  showTagline = false,
   badgeClassName = '',
-  alt = 'CarbonOS',
+  alt = 'CarbonZero',
   className = '',
 }) => {
   const { theme } = useTheme();
   const isLight = theme === 'light';
 
-  const isMark =
-    variant === 'mark' ||
-    variant === 'mark-dark' ||
-    variant === 'mark-light' ||
-    variant === 'mark-mono';
+  let resolvedKey = variant;
+  if (variant === 'auto') {
+    resolvedKey = isLight ? 'light' : 'dark';
+  } else if (variant === 'mono') {
+    resolvedKey = isLight ? 'mono' : 'dark';
+  } else if (variant === 'mark') {
+    resolvedKey = isLight ? 'mark-light' : 'mark-dark';
+  } else if (variant === 'mark-mono') {
+    resolvedKey = isLight ? 'mark-mono' : 'mark-dark';
+  } else if (variant === 'stacked') {
+    resolvedKey = isLight ? 'stacked-light' : 'stacked-dark';
+  } else if (variant === 'stacked-mono') {
+    resolvedKey = isLight ? 'stacked-mono' : 'stacked-dark';
+  } else if (variant === 'wordmark') {
+    resolvedKey = isLight ? 'wordmark-light' : 'wordmark-dark';
+  } else if (variant === 'wordmark-mono') {
+    resolvedKey = isLight ? 'wordmark-mono' : 'wordmark-dark';
+  }
 
-  const isMono = variant === 'mono' || variant === 'mark-mono';
-  const resolvedTone = isMono
-    ? 'mono'
-    : variant === 'light' || variant === 'mark-light'
-      ? 'light'
-      : variant === 'dark' || variant === 'mark-dark'
-        ? 'dark'
-        : isLight
-          ? 'light'
-          : 'dark';
-
-  const iconSizeClass = HEIGHT_TO_ICON[heightClass] || 'w-7 h-7';
+  const asset = LOGO_ASSETS[resolvedKey] || LOGO_ASSETS.dark;
+  const isLightEdition =
+    resolvedKey === 'light' ||
+    resolvedKey === 'mark-light' ||
+    resolvedKey === 'stacked-light' ||
+    resolvedKey === 'wordmark-light' ||
+    resolvedKey === 'mono' ||
+    resolvedKey === 'mark-mono' ||
+    resolvedKey === 'stacked-mono' ||
+    resolvedKey === 'wordmark-mono';
 
   return (
-    <span
-      role="img"
-      aria-label={alt}
-      className={`inline-flex items-center gap-2.5 min-w-0 shrink-0 py-1 select-none ${
-        isMark ? 'min-w-[24px]' : 'min-w-[120px]'
-      } ${className}`}
-    >
-      <CarbonOSSymbol className={iconSizeClass} tone={resolvedTone} />
-
-      {!isMark && (
-        <span className="flex flex-col leading-none">
-          <span
-            className={`font-display font-bold tracking-tight text-lg leading-none ${
-              isMono ? 'text-current' : 'text-fg-primary'
-            }`}
-          >
-            Carbon
-            <span className={isMono ? 'text-current opacity-80' : 'text-accent'}>OS</span>
-          </span>
-          {showTagline && (
-            <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-fg-muted mt-1 leading-none">
-              Measure. Verify. Transform.
-            </span>
-          )}
-        </span>
-      )}
+    <span className={`inline-flex items-center gap-3 min-w-0 shrink-0 py-1 px-0.5 ${className}`}>
+      <img
+        src={asset.src}
+        alt={alt}
+        width={asset.width}
+        height={asset.height}
+        aria-hidden={alt === '' ? 'true' : undefined}
+        decoding="async"
+        className={`${heightClass} w-auto ${asset.minWidthClass} object-contain select-none shrink-0`}
+      />
 
       {showBdBadge && (
         <span
           className={`font-mono text-[9px] font-bold px-1.5 py-0.5 rounded tracking-widest uppercase leading-none shrink-0 whitespace-nowrap border ${
-            resolvedTone === 'light'
+            isLightEdition
               ? 'bg-accent/10 border-accent/25 text-accent'
               : 'bg-accent/15 border-accent/30 text-accent'
           } ${badgeClassName}`}

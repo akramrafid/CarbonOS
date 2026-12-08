@@ -602,7 +602,7 @@ export function EditorialLanding() {
       {/* Calibration Loader (000 -> 100) */}
       <div ref={loaderRef} className="ed-loader" aria-hidden="true">
         <div className="ed-loader-top">
-          <BrandLogo variant="dark" heightClass="h-8" alt="CarbonOS" />
+          <BrandLogo variant="dark" heightClass="h-8" alt="CarbonZero" />
           <span ref={loaderLabelRef} className="ed-mono">
             CALIBRATING BASELINE
           </span>
@@ -626,7 +626,7 @@ export function EditorialLanding() {
         <div className="ed-container ed-nav-inner">
           <div className="ed-nav-brand-wrap">
             <Link href="/" className="ed-brand" aria-label="CarbonOS Home">
-              <BrandLogo variant="auto" heightClass="h-8" alt="CarbonOS" />
+              <BrandLogo variant="auto" heightClass="h-8" alt="CarbonZero" />
             </Link>
             <span className="ed-calibration-cell ed-mono" title="Hero Zero Line Delta">
               Δ <strong>{zeroReading}</strong> tCO₂e
@@ -681,7 +681,7 @@ export function EditorialLanding() {
           <div className="ed-drawer-head">
             <div className="ed-nav-brand-wrap">
               <span className="ed-brand">
-                <BrandLogo variant="auto" heightClass="h-8" alt="CarbonOS" />
+                <BrandLogo variant="auto" heightClass="h-8" alt="CarbonZero" />
               </span>
               <span className="ed-mono ed-muted-text">SYSTEM DIRECTORY &amp; CONTROLS</span>
             </div>
@@ -1325,7 +1325,7 @@ export function EditorialLanding() {
           <div className="ed-footer-top">
             <div className="ed-footer-brand">
               <Link href={footerConfig.brand.homeRoute} className="ed-brand" aria-label="CarbonOS Home">
-                <BrandLogo variant="auto" heightClass="h-8 sm:h-9" alt="CarbonOS" />
+                <BrandLogo variant="auto" heightClass="h-8 sm:h-9" alt="CarbonZero" />
               </Link>
               <p className="ed-footer-mission">
                 {t(footerConfig.brand.missionKey, footerConfig.brand.missionDefault)}

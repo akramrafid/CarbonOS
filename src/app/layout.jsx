@@ -47,7 +47,10 @@ export const metadata = {
   authors: [{ name: 'CarbonOS' }],
   robots: 'index, follow',
   icons: {
-    icon: '/favicon.svg',
+    icon: [
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+      { url: '/logo-mark-light.png', type: 'image/png' },
+    ],
     apple: '/brand/carbonos-app-icon.svg',
   },
   openGraph: {
