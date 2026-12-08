@@ -24,7 +24,8 @@ import { ThemeToggle } from '../ui/ThemeToggle';
 import { getBreadcrumbs } from '../../config/nav.config';
 import { Tooltip } from '../ui/Tooltip';
 import { clearAllUserStorage } from '../../lib/safeStorage';
-import { signOut } from '../../lib/esgAuth';
+import { getStoredDemoSession, signOut } from '../../lib/esgAuth';
+import { hasEsgToken } from '../../lib/esgApi';
 
 /**
  * TopBar Component
@@ -35,9 +36,42 @@ export function TopBar({ onOpenMobileDrawer, onOpenCommandPalette }) {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
+  const [sessionState, setSessionState] = useState({ mode: 'guest', initials: 'GS', label: 'Signed Out', role: 'Guest Session' });
   const notifRef = useRef(null);
   const userRef = useRef(null);
   const moreRef = useRef(null);
+
+  useEffect(() => {
+    const syncAuthLabel = () => {
+      const demo = getStoredDemoSession();
+      if (demo) {
+        const isReviewer = demo.active_persona === 'reviewer';
+        setSessionState({
+          mode: 'demo',
+          initials: isReviewer ? 'DR' : 'DM',
+          label: isReviewer ? 'Demo Reviewer' : 'Demo Sandbox',
+          role: demo.isOfflineDemo ? 'Offline Demo (Not Audited)' : 'Isolated Demo Session',
+        });
+      } else if (hasEsgToken()) {
+        setSessionState({
+          mode: 'authenticated',
+          initials: 'AU',
+          label: 'Authenticated Session',
+          role: 'Bearer Token Active',
+        });
+      } else {
+        setSessionState({
+          mode: 'guest',
+          initials: 'GS',
+          label: 'Signed Out',
+          role: 'Guest Session',
+        });
+      }
+    };
+    syncAuthLabel();
+    const interval = setInterval(syncAuthLabel, 2500);
+    return () => clearInterval(interval);
+  }, [pathname]);
 
   const { theme, toggleTheme } = useTheme();
   const { t, i18n } = useTranslation();
@@ -205,7 +239,7 @@ export function TopBar({ onOpenMobileDrawer, onOpenCommandPalette }) {
               <button
                 type="button"
                 onClick={toggleLanguage}
-                aria-label="Switch Language"
+                title="Switch language (English / বাংলা)"
                 className="px-2.5 py-1.5 rounded-lg border border-border-subtle text-xs font-mono font-medium hover:bg-bg-elevated min-w-[44px] min-h-[44px] flex items-center justify-center transition-colors"
               >
                 {i18n.language === 'en' ? 'বাংলা' : 'EN'}
@@ -229,23 +263,24 @@ export function TopBar({ onOpenMobileDrawer, onOpenCommandPalette }) {
               <button
                 type="button"
                 onClick={() => setUserMenuOpen((prev) => !prev)}
-                aria-label="Open user menu"
+                aria-label={`Session menu: ${sessionState.label}`}
+                data-auth-mode={sessionState.mode}
                 className="flex items-center gap-2 p-1 pl-1.5 pr-2 rounded-full border border-border-subtle bg-bg-surface hover:bg-bg-elevated transition-colors min-h-[44px]"
               >
                 <div className="w-7 h-7 rounded-full bg-accent/20 border border-accent/40 flex items-center justify-center text-accent font-mono font-bold text-xs">
-                  MR
+                  {sessionState.initials}
                 </div>
                 <div className="hidden lg:flex flex-col text-left">
-                  <span className="text-xs font-semibold text-fg-primary leading-tight">Workspace Session</span>
-                  <span className="text-[10px] font-mono text-fg-muted leading-tight">Tenant Operator</span>
+                  <span className="text-xs font-semibold text-fg-primary leading-tight">{sessionState.label}</span>
+                  <span className="text-[10px] font-mono text-fg-muted leading-tight">{sessionState.role}</span>
                 </div>
               </button>
 
               {userMenuOpen && (
                 <div className="absolute right-0 mt-2 w-64 bg-bg-surface border border-border-subtle rounded-2xl shadow-2xl p-2 z-50 animate-fade-in text-sm">
                   <div className="px-3 py-2 border-b border-border-subtle mb-1">
-                    <p className="font-semibold text-xs text-fg-primary">Active Workspace</p>
-                    <p className="text-[11px] text-fg-muted font-mono truncate">Session scoped via Bearer / Demo</p>
+                    <p className="font-semibold text-xs text-fg-primary">{sessionState.label}</p>
+                    <p className="text-[11px] text-fg-muted font-mono truncate">{sessionState.role}</p>
                   </div>
                   <div className="px-2 py-2 border-b border-border-subtle mb-1 flex justify-center">
                     <ThemeToggle variant="segmented" />

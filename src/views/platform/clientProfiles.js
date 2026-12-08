@@ -1,27 +1,28 @@
 /**
- * CarbonZero BD - Corporate Client Profiles Registry
- * Contains multi-tenant configuration, baseline operational data,
- * sector classifications, and sample utility invoices for all 7 active corporate clients.
+ * CarbonOS — Illustrative Sandbox Corporate Client Profiles (DEMO FIXTURES ONLY)
+ * All organizations below are fictional sandbox profiles used to demonstrate
+ * multi-tenant GHG accounting workflows. None represent live customers or audited data.
  */
 
 export const CLIENT_PROFILES = [
   {
     id: "revoo-ev",
-    name: "Revoo EV",
-    legalName: "Revoo Electric Vehicles Bangladesh Ltd.",
-    logo: "/Reevo.svg",
+    isDemoFixture: true,
+    name: "Dhaka EV Mobility (Demo)",
+    legalName: "Dhaka EV Mobility Sandbox Ltd. [FICTIONAL DEMO]",
+    logo: "/logo-mark-dark.png",
     logoTheme: "dark",
-    website: "https://www.revoo-ev.com.bd/",
+    website: null,
     sector: "Clean Electric Mobility",
     category: "mobility",
-    headquarters: "Gazipur Industrial Zone, Dhaka",
+    headquarters: "Gazipur Industrial Zone, Dhaka (Sample)",
     founded: "2021",
-    reportingStandard: "GHG Protocol & UNEP Electric Mobility",
-    assignedAuditor: "Md. Aminul Islam • Senior Fleet Decarbonization Lead",
+    reportingStandard: "GHG Protocol Corporate Standard (Template)",
+    assignedAuditor: "Unassigned (Demo Reviewer Persona)",
     facilities: [
-      { name: "Central EV Assembly Plant", location: "Gazipur", type: "Manufacturing & R&D" },
-      { name: "Lithium Battery Testing Lab", location: "Tejgaon, Dhaka", type: "Testing Hub" },
-      { name: "Fast-Charging Network Depot 01", location: "Uttara, Dhaka", type: "Charging Hub" }
+      { name: "Sample EV Assembly Plant", location: "Gazipur", type: "Manufacturing & R&D" },
+      { name: "Sample Battery Testing Lab", location: "Tejgaon, Dhaka", type: "Testing Hub" },
+      { name: "Sample Charging Depot 01", location: "Uttara, Dhaka", type: "Charging Hub" }
     ],
     baselineInputs: {
       diesel: "1200",         // Minimal captive generator backup
@@ -33,221 +34,223 @@ export const CLIENT_PROFILES = [
       truckTransport: "46000",// Battery pack & chassis freight from port
       rawMaterials: "420"     // Aluminum alloys, copper, motor coils
     },
-    sustainabilityHighlight: "100% Tailpipe Zero-Emission Electric 2-Wheeler & Fleet Telemetry Tracking",
+    sustainabilityHighlight: "Illustrative EV assembly Scope 1–3 modeling template (demo fixture)",
     activeInsets: 850,
     creditVintage: "2026",
-    sampleInvoiceName: "Revoo_EV_Assembly_DESCO_Substation_Bill.pdf",
-    sampleInvoiceType: "Industrial High-Tension (HT-3) Power & Battery Charging"
+    sampleInvoiceName: "DEMO_EV_Assembly_Substation_Sample_Bill.pdf",
+    sampleInvoiceType: "Sample Industrial High-Tension (HT-3) Power Statement"
   },
   {
     id: "govaly",
-    name: "Govaly",
-    legalName: "Govaly Technologies Bangladesh Ltd.",
-    logo: "/govaly.png",
+    isDemoFixture: true,
+    name: "Padma Apparel Circular (Demo)",
+    legalName: "Padma Apparel Circular Sandbox Ltd. [FICTIONAL DEMO]",
+    logo: "/logo-mark-dark.png",
     logoTheme: "dark",
-    website: "https://govaly.com.bd/",
+    website: null,
     sector: "Fashion Marketplace",
     category: "fashion",
-    headquarters: "Gulshan-2, Dhaka",
+    headquarters: "Gulshan-2, Dhaka (Sample)",
     founded: "2020",
-    reportingStandard: "Sustainable Apparel Coalition (Higg Index) & ISO 14064",
-    assignedAuditor: "Farhana Ahmed, MBA • Sustainable Fashion & Scope 3 Lead",
+    reportingStandard: "GHG Protocol & ISO 14064-1 (Template)",
+    assignedAuditor: "Unassigned (Demo Reviewer Persona)",
     facilities: [
-      { name: "Corporate HQ & Digital Studio", location: "Gulshan-2, Dhaka", type: "Commercial Office" },
-      { name: "Fulfilment & Garment Logistics Hub", location: "Tejgaon, Dhaka", type: "Distribution Center" }
+      { name: "Sample HQ & Studio", location: "Gulshan-2, Dhaka", type: "Commercial Office" },
+      { name: "Sample Garment Logistics Hub", location: "Tejgaon, Dhaka", type: "Distribution Center" }
     ],
     baselineInputs: {
-      diesel: "1800",         // Backup generator & fulfillment logistics
-      petrol: "2400",         // Dispatch parcel couriers
+      diesel: "1800",
+      petrol: "2400",
       lpg: "250",
-      electricity: "48000",   // Digital studio, warehouse operations, server compute
-      employees: "85",        // Merchandisers, stylists, engineers, customer support
-      airTravel: "25000",     // Sourcing & designer buyer trips
-      truckTransport: "65000", // Apparel supply chain & logistics freight
-      rawMaterials: "820"     // Eco-textiles, organic cotton apparel, recycled poly bags
+      electricity: "48000",
+      employees: "85",
+      airTravel: "25000",
+      truckTransport: "65000",
+      rawMaterials: "820"
     },
-    sustainabilityHighlight: "Circular Fashion Resale & Low-Impact Eco-Apparel Logistics",
+    sustainabilityHighlight: "Illustrative apparel supply chain Scope 3 modeling template (demo fixture)",
     activeInsets: 1200,
     creditVintage: "2026",
-    sampleInvoiceName: "Govaly_Fashion_Logistics_EcoPackaging_Invoice.pdf",
-    sampleInvoiceType: "Apparel Supply Chain Freight & Eco-Packaging Materials Statement"
+    sampleInvoiceName: "DEMO_Apparel_Logistics_Sample_Invoice.pdf",
+    sampleInvoiceType: "Sample Apparel Supply Chain Freight Statement"
   },
   {
     id: "motorent",
-    name: "MotoRent",
-    legalName: "MotoRent Fleet Leasing & Mobility Services Ltd.",
-    logo: "/Motorent.svg",
+    isDemoFixture: true,
+    name: "Karnaphuli Fleet Leasing (Demo)",
+    legalName: "Karnaphuli Fleet Leasing Sandbox Ltd. [FICTIONAL DEMO]",
+    logo: "/logo-mark-dark.png",
     logoTheme: "dark",
-    website: "https://www.motorent.com.bd/",
+    website: null,
     sector: "Two-Wheeler Rental & Fleet Leasing",
     category: "mobility",
-    headquarters: "Dhanmondi, Dhaka",
+    headquarters: "Dhanmondi, Dhaka (Sample)",
     founded: "2019",
-    reportingStandard: "ISO 14064-1 & Leased Asset GHG Protocol Scope 3 Cat 13",
-    assignedAuditor: "Tanvir Rahman, CISA • Leased Assets GHG Specialist",
+    reportingStandard: "GHG Protocol Scope 3 Cat 13 (Template)",
+    assignedAuditor: "Unassigned (Demo Reviewer Persona)",
     facilities: [
-      { name: "Central Maintenance & Fleet Hub", location: "Dhanmondi, Dhaka", type: "Depot & Workshop" },
-      { name: "Chittagong Tourism Hub", location: "GEC Circle, Chittagong", type: "Rental Outpost" },
-      { name: "Cox's Bazar Beach Coastal Hub", location: "Kolatoli, Cox's Bazar", type: "Rental Outpost" }
+      { name: "Sample Maintenance & Fleet Hub", location: "Dhanmondi, Dhaka", type: "Depot & Workshop" },
+      { name: "Sample Chittagong Hub", location: "Chittagong", type: "Rental Outpost" }
     ],
     baselineInputs: {
-      diesel: "3600",         // Recovery flatbed trucks
-      petrol: "18500",        // Test fuels, client delivery, rental fleet combustion
+      diesel: "3600",
+      petrol: "18500",
       lpg: "600",
-      electricity: "42000",   // Workshop power, tools, EV scooter battery bank
-      employees: "60",        // Fleet mechanics, logistics coordinators
+      electricity: "42000",
+      employees: "60",
       airTravel: "12000",
-      truckTransport: "22000",// Inter-city motorcycle relocation transport
-      rawMaterials: "80"      // Spare parts, tires, lubricants, helmets
+      truckTransport: "22000",
+      rawMaterials: "80"
     },
-    sustainabilityHighlight: "Electric Fleet Transition Tracker & Rental Emission Offset Passports",
+    sustainabilityHighlight: "Illustrative leased fleet combustion modeling template (demo fixture)",
     activeInsets: 420,
     creditVintage: "2026",
-    sampleInvoiceName: "MotoRent_Fleet_Fuel_Logistics_Padma_Oil_Invoice.pdf",
-    sampleInvoiceType: "Commercial Fleet Fuel Waybill & Workshop Power"
+    sampleInvoiceName: "DEMO_Fleet_Fuel_Waybill_Sample.pdf",
+    sampleInvoiceType: "Sample Commercial Fleet Fuel & Workshop Power Statement"
   },
   {
     id: "east-delta-university",
-    name: "East Delta University",
-    legalName: "East Delta University (EDU) Campus Operations",
-    logo: "/East_Delta_University_clean.png",
+    isDemoFixture: true,
+    name: "Delta Campus Model (Demo)",
+    legalName: "Delta Campus Energy Sandbox [FICTIONAL DEMO]",
+    logo: "/logo-mark-light.png",
     logoTheme: "light",
-    website: "https://www.eastdelta.edu.bd/",
-    sector: "Higher Education & Sustainable Campus",
+    website: null,
+    sector: "Higher Education & Campus Operations",
     category: "education",
-    headquarters: "East Delta University Campus, Khulshi, Chittagong",
+    headquarters: "Khulshi, Chittagong (Sample)",
     founded: "2008",
-    reportingStandard: "AASHE STARS & UN Race to Zero for Universities",
-    assignedAuditor: "Dr. Kazi Mostafa • Director of Campus Environmental Sustainability",
+    reportingStandard: "GHG Protocol Institutional Standard (Template)",
+    assignedAuditor: "Unassigned (Demo Reviewer Persona)",
     facilities: [
-      { name: "Main Academic Complex & Labs", location: "Khulshi, Chittagong", type: "Academic Campus" },
-      { name: "Student Innovation & Tech Hub", location: "Chittagong", type: "Research Lab" },
-      { name: "Central Library & Auditorium", location: "Chittagong", type: "Community Facility" }
+      { name: "Sample Academic Complex & Labs", location: "Chittagong", type: "Academic Campus" },
+      { name: "Sample Innovation Lab", location: "Chittagong", type: "Research Lab" }
     ],
     baselineInputs: {
-      diesel: "8400",         // Campus backup power & student bus diesel
-      petrol: "2900",         // Administrative transport
-      lpg: "1800",            // Campus cafeteria & faculty dining
-      electricity: "210000",  // AC lecture theaters, computer clusters, labs
-      employees: "320",       // Faculty, research assistants, administrative personnel
-      airTravel: "48000",     // Academic research conferences
-      truckTransport: "14000",// Lab equipment & campus supplies
-      rawMaterials: "120"     // Paper, library books, lab chemicals, stationery
+      diesel: "8400",
+      petrol: "2900",
+      lpg: "1800",
+      electricity: "210000",
+      employees: "320",
+      airTravel: "48000",
+      truckTransport: "14000",
+      rawMaterials: "120"
     },
-    sustainabilityHighlight: "Net-Zero Campus Road-Map, Solar Rooftop Micro-Grid & Green Education",
+    sustainabilityHighlight: "Illustrative institutional campus energy & solar net-metering template (demo fixture)",
     activeInsets: 1850,
     creditVintage: "2026",
-    sampleInvoiceName: "EDU_Campus_BPDB_Chittagong_Solar_NetMeter_Bill.pdf",
-    sampleInvoiceType: "High-Tension Institutional Utility Bill with Solar Net Metering"
+    sampleInvoiceName: "DEMO_Campus_Utility_Solar_NetMeter_Bill.pdf",
+    sampleInvoiceType: "Sample High-Tension Institutional Utility Bill"
   },
   {
     id: "schoolbus-bd",
-    name: "SchoolBus BD",
-    legalName: "SchoolBus Bangladesh Transit Technologies Ltd.",
-    logo: "/School_Bus_clean.png",
+    isDemoFixture: true,
+    name: "Meghna Student Transit (Demo)",
+    legalName: "Meghna Student Transit Sandbox Ltd. [FICTIONAL DEMO]",
+    logo: "/logo-mark-light.png",
     logoTheme: "light",
-    website: "https://schoolbus.com.bd/",
-    sector: "Smart Student Transit & Fleet Logistics",
+    website: null,
+    sector: "Student Transit & Fleet Logistics",
     category: "mobility",
-    headquarters: "Mirpur DOHS, Dhaka",
+    headquarters: "Mirpur, Dhaka (Sample)",
     founded: "2022",
-    reportingStandard: "GHG Protocol Scope 1 Fleet Standard & Clean Air Initiative",
-    assignedAuditor: "Rezaul Karim • Municipal Transport Sustainability Auditor",
+    reportingStandard: "GHG Protocol Scope 1 Fleet Standard (Template)",
+    assignedAuditor: "Unassigned (Demo Reviewer Persona)",
     facilities: [
-      { name: "Central Fleet Depot & Service Garage", location: "Mirpur, Dhaka", type: "Fleet Yard" },
-      { name: "Route Telemetry Dispatch Command", location: "DOHS, Dhaka", type: "Control Center" }
+      { name: "Sample Fleet Depot & Garage", location: "Mirpur, Dhaka", type: "Fleet Yard" }
     ],
     baselineInputs: {
-      diesel: "28500",        // 85 school buses operating daily double-shifts
+      diesel: "28500",
       petrol: "1400",
       lpg: "850",
-      electricity: "38000",   // Depot overnight security lights, battery maintenance
-      employees: "140",       // Certified drivers, bus attendants, route safety officers
+      electricity: "38000",
+      employees: "140",
       airTravel: "6000",
-      truckTransport: "9500", // Spare bus tires and engine components
+      truckTransport: "9500",
       rawMaterials: "95"
     },
-    sustainabilityHighlight: "Urban Route Optimization Displacing 2,400+ Daily Private Car School Trips",
+    sustainabilityHighlight: "Illustrative bulk diesel fleet activity template (demo fixture)",
     activeInsets: 620,
     creditVintage: "2026",
-    sampleInvoiceName: "SchoolBus_BD_Meghna_Petroleum_Bulk_Diesel_Receipt.pdf",
-    sampleInvoiceType: "Commercial Fleet Bulk Fuel Purchase & Dispatch Log"
+    sampleInvoiceName: "DEMO_Transit_Bulk_Diesel_Receipt.pdf",
+    sampleInvoiceType: "Sample Commercial Fleet Bulk Fuel Receipt"
   },
   {
     id: "ezygo-bd",
-    name: "EzyGo BD",
-    legalName: "EzyGo Urban Logistics & Mobility Ltd.",
-    logo: "/ezygo_clean.png",
+    isDemoFixture: true,
+    name: "Surma Urban Logistics (Demo)",
+    legalName: "Surma Urban Logistics Sandbox Ltd. [FICTIONAL DEMO]",
+    logo: "/logo-mark-light.png",
     logoTheme: "light",
-    website: "https://www.ezygobd.com/",
+    website: null,
     sector: "On-Demand Urban Logistics & Delivery",
     category: "mobility",
-    headquarters: "Tejgaon I/A, Dhaka",
+    headquarters: "Tejgaon I/A, Dhaka (Sample)",
     founded: "2021",
-    reportingStandard: "Smart Freight Centre GLEC Framework & Scope 3 Cat 4",
-    assignedAuditor: "Sabbir Hossain • Urban Logistics GHG Lead",
+    reportingStandard: "GLEC Framework & Scope 3 Cat 4 (Template)",
+    assignedAuditor: "Unassigned (Demo Reviewer Persona)",
     facilities: [
-      { name: "Tejgaon Central Sorting Facility", location: "Tejgaon, Dhaka", type: "Fulfillment Center" },
-      { name: "Chittagong Port Transit Hub", location: "Agrabad, Chittagong", type: "Logistics Hub" }
+      { name: "Sample Sorting Facility", location: "Tejgaon, Dhaka", type: "Fulfillment Center" },
+      { name: "Sample Port Transit Hub", location: "Chittagong", type: "Logistics Hub" }
     ],
     baselineInputs: {
-      diesel: "16400",        // Medium delivery vans & inter-district trucks
-      petrol: "9200",         // Urban delivery 2-wheelers
+      diesel: "16400",
+      petrol: "9200",
       lpg: "750",
-      electricity: "54000",   // Automated parcel sorting conveyors & dispatch
-      employees: "190",       // Sorting staff, logistics coordinators, riders
+      electricity: "54000",
+      employees: "190",
       airTravel: "18000",
-      truckTransport: "62000",// Inter-district hub-to-hub freight ton-km
-      rawMaterials: "180"     // Corrugated cardboard boxes, recyclable mailers
+      truckTransport: "62000",
+      rawMaterials: "180"
     },
-    sustainabilityHighlight: "Last-Mile Green Dispatch, Electric Cargo Trikes & Consolidated Delivery",
+    sustainabilityHighlight: "Illustrative urban freight ton-km modeling template (demo fixture)",
     activeInsets: 780,
     creditVintage: "2026",
-    sampleInvoiceName: "EzyGo_Logistics_InterDistrict_Freight_Waybill.pdf",
-    sampleInvoiceType: "Consolidated Freight Ton-Km & Logistics Hub Fuel Waybill"
+    sampleInvoiceName: "DEMO_Logistics_Freight_Waybill.pdf",
+    sampleInvoiceType: "Sample Consolidated Freight Waybill"
   },
   {
     id: "polyjute-asia",
-    name: "PolyJute Asia",
-    legalName: "PolyJute Asia Eco-Materials Industries Ltd.",
-    logo: "/polyjute_clean.png",
+    isDemoFixture: true,
+    name: "Jamuna Jute Biopolymer (Demo)",
+    legalName: "Jamuna Jute Biopolymer Sandbox Ltd. [FICTIONAL DEMO]",
+    logo: "/logo-mark-light.png",
     logoTheme: "light",
-    website: "https://polyjute.asia/",
+    website: null,
     sector: "Circular Bioplastics & Jute Packaging",
     category: "circular",
-    headquarters: "Narayanganj & Dhaka",
+    headquarters: "Narayanganj & Dhaka (Sample)",
     founded: "2020",
-    reportingStandard: "ISO 14040 Life Cycle Assessment (LCA) & Ellen MacArthur Circularity",
-    assignedAuditor: "Dr. Nabila Chowdhury • Circular Economy & Biopolymer LCA Specialist",
+    reportingStandard: "GHG Protocol Industrial Manufacturing (Template)",
+    assignedAuditor: "Unassigned (Demo Reviewer Persona)",
     facilities: [
-      { name: "Narayanganj Jute Biopolymer Mill", location: "Narayanganj", type: "Manufacturing Facility" },
-      { name: "Eco-Packaging Extrusion Works", location: "Narsingdi", type: "Processing Factory" },
-      { name: "Corporate Sales & Export Office", location: "Motijheel, Dhaka", type: "Headquarters" }
+      { name: "Sample Jute Biopolymer Mill", location: "Narayanganj", type: "Manufacturing Facility" },
+      { name: "Sample Packaging Works", location: "Narsingdi", type: "Processing Factory" }
     ],
     baselineInputs: {
-      diesel: "9800",         // Backup captive generation during peak hours
+      diesel: "9800",
       petrol: "1900",
-      lpg: "3100",            // Thermoforming auxiliary heating
-      electricity: "285000",  // High-capacity biopolymer extruders, loom weaving
-      employees: "280",       // Mill workers, textile engineers, quality auditors
-      airTravel: "42000",     // Export buyer meetings in Germany, UK, USA
-      truckTransport: "88000",// Raw jute transport from Faridpur to mill, export to port
-      rawMaterials: "950"     // Golden fiber raw jute, bio-starch, biodegradable additives
+      lpg: "3100",
+      electricity: "285000",
+      employees: "280",
+      airTravel: "42000",
+      truckTransport: "88000",
+      rawMaterials: "950"
     },
-    sustainabilityHighlight: "100% Biodegradable Jute Biopolymer Displacing Fossil-Fuel Plastics",
+    sustainabilityHighlight: "Illustrative industrial steam, natural gas & effluent template (demo fixture)",
     activeInsets: 2400,
     creditVintage: "2026",
-    sampleInvoiceName: "PolyJute_Mill_Karnaphuli_Gas_Boiler_Steam_Invoice.pdf",
-    sampleInvoiceType: "Industrial Gas, Saturated Steam & WASA Effluent Treatment Statement"
+    sampleInvoiceName: "DEMO_Jute_Mill_Gas_Boiler_Sample_Invoice.pdf",
+    sampleInvoiceType: "Sample Industrial Gas, Steam & Effluent Statement"
   }
 ];
 
 export const CLIENT_SECTORS = [
-  { id: "all", label: "All Enterprise Clients", count: 7 },
-  { id: "mobility", label: "Clean Mobility & Fleet", count: 4 },
-  { id: "circular", label: "Circular Economy & Packaging", count: 1 },
-  { id: "education", label: "Higher Education & Campus", count: 1 },
-  { id: "fashion", label: "Fashion Marketplace", count: 1 }
+  { id: "all", label: "All Demo Profiles", count: 7 },
+  { id: "mobility", label: "Clean Mobility & Fleet (Demo)", count: 4 },
+  { id: "circular", label: "Circular Economy & Packaging (Demo)", count: 1 },
+  { id: "education", label: "Campus Operations (Demo)", count: 1 },
+  { id: "fashion", label: "Apparel & Logistics (Demo)", count: 1 }
 ];
 
 export default CLIENT_PROFILES;

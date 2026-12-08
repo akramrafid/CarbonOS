@@ -63,14 +63,14 @@ const resources = {
             description: "These devices send the data securely to our central computer system using mobile networks, just like sending a secure SMS."
           },
           {
-            title: "Step 3: The Brain (AI)",
-            subtitle: "Calculating the carbon saved.",
-            description: "Our AI checks the data against satellite pictures to make sure it's 100% accurate, then calculates your total official Carbon Credits."
+            title: "Step 3: Deterministic Calculation",
+            subtitle: "Calculating auditable emissions & estimates.",
+            description: "Activity records and reviewed emission factors are calculated deterministically with clear provenance labels, separating verified data from research estimates."
           },
           {
-            title: "Step 4: The Reward",
-            subtitle: "Getting paid for saving the earth.",
-            description: "Your credits are placed on the National Registry. International buyers purchase them, and the money is sent directly to your account!"
+            title: "Step 4: Verification & Reporting",
+            subtitle: "Preparing evidence-linked dossiers.",
+            description: "Draft reports export formulas, factor citations, and audit trails for independent third-party VVB review before any external registry submission."
           }
         ]
       },
@@ -78,13 +78,13 @@ const resources = {
         title1: "Bangladesh's",
         title2: "Carbon Infrastructure",
         title3: "Operating System.",
-        description: "Digitizing, scaling, and securing the National Carbon Market from farmer to global registry.",
-        users: "90K+ Active Users",
-        cta: "Access Registry",
-        stat1Value: "10M+",
-        stat1Label: "tCO₂e Reduced",
-        stat2Value: "~0ms",
-        stat2Label: "Data Reconciliation",
+        description: "Deterministic GHG accounting, evidence-linked dMRV workflows, and climate risk modeling built for Bangladesh.",
+        users: "Enterprise ESG & dMRV Preview",
+        cta: "Access Registry Sandbox",
+        stat1Value: "Scope 1–3",
+        stat1Label: "Deterministic Accounting",
+        stat2Value: "Dual-Control",
+        stat2Label: "Approval Workflow",
         award1: "GHG Protocol method",
         award2: "Dual control",
         award3: "Not externally assured"
@@ -194,14 +194,14 @@ const resources = {
             description: "এই ডিভাইসগুলো মোবাইল নেটওয়ার্ক ব্যবহার করে আমাদের কেন্দ্রীয় কম্পিউটার সিস্টেমে নিরাপদে এই ডেটা পাঠায়, ঠিক একটি নিরাপদ এসএমএস পাঠানোর মতো।"
           },
           {
-            title: "ধাপ ৩: মস্তিষ্ক (AI)",
-            subtitle: "সংরক্ষিত কার্বনের হিসাব করা হচ্ছে।",
-            description: "আমাদের এআই স্যাটেলাইটের ছবির সাথে ডেটা মিলিয়ে দেখে তা শতভাগ সঠিক কিনা, তারপর আপনার মোট অফিসিয়াল কার্বন ক্রেডিটের হিসাব করে।"
+            title: "ধাপ ৩: নির্ধারিত হিসাবরক্ষণ",
+            subtitle: "প্রমাণভিত্তিক কার্বন হিসাব তৈরি।",
+            description: "পর্যালোচিত ডেটা ও নির্গমন গুণকের মাধ্যমে স্বচ্ছ হিসাব তৈরি হয় এবং খসড়া অনুমান ও যাচাইকৃত তথ্যের পার্থক্য স্পষ্টভাবে দেখানো হয়।"
           },
           {
-            title: "ধাপ ৪: পুরস্কার",
-            subtitle: "পৃথিবীকে বাঁচানোর জন্য অর্থ প্রদান করা হচ্ছে।",
-            description: "আপনার ক্রেডিটগুলো জাতীয় রেজিস্ট্রিতে রাখা হয়। আন্তর্জাতিক ক্রেতারা এগুলো কিনে নেয় এবং টাকা সরাসরি আপনার অ্যাকাউন্টে পাঠানো হয়!"
+            title: "ধাপ ৪: যাচাই ও প্রতিবেদন",
+            subtitle: "নিরীক্ষা-উপযোগী নথি প্রস্তুত।",
+            description: "স্বাধীন তৃতীয় পক্ষের নিরীক্ষার (VVB) জন্য সূত্র, উৎস নথি ও অডিট ট্রেইলসহ খসড়া প্রতিবেদন রপ্তানি করা যায়।"
           }
         ]
       },
@@ -209,13 +209,13 @@ const resources = {
         title1: "বাংলাদেশের",
         title2: "কার্বন অবকাঠামো",
         title3: "অপারেটিং সিস্টেম।",
-        description: "কৃষক থেকে শুরু করে বিশ্ব রেজিস্ট্রি পর্যন্ত জাতীয় কার্বন মার্কেটকে ডিজিটাইজ, স্কেল এবং সুরক্ষিত করা।",
-        users: "৯০ হাজার+ সক্রিয় ব্যবহারকারী",
-        cta: "রেজিস্ট্রি অ্যাক্সেস করুন",
-        stat1Value: "১০ মিলিয়ন+",
-        stat1Label: "tCO₂e হ্রাস করা হয়েছে",
-        stat2Value: "~০ মি.সে.",
-        stat2Label: "ডেটা সমন্বয় বিলম্ব",
+        description: "বাংলাদেশের শিল্প ও কৃষি খাতের জন্য প্রমাণভিত্তিক GHG হিসাবরক্ষণ ও ডিজিটাল MRV সফটওয়্যার।",
+        users: "এন্টারপ্রাইজ ESG ও dMRV প্রিভিউ",
+        cta: "রেজিস্ট্রি স্যান্ডবক্স দেখুন",
+        stat1Value: "স্কোপ ১–৩",
+        stat1Label: "নির্ধারিত হিসাবরক্ষণ",
+        stat2Value: "দ্বৈত নিয়ন্ত্রণ",
+        stat2Label: "অনুমোদন প্রক্রিয়া",
         award1: "GHG প্রোটোকল পদ্ধতি",
         award2: "দ্বৈত নিয়ন্ত্রণ",
         award3: "বাহ্যিকভাবে নিরীক্ষিত নয়"

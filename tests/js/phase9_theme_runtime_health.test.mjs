@@ -8,13 +8,18 @@ const ROOT = path.resolve('.');
 
 test('Phase 9.1 Theme System: supports light/dark/system, cross-tab storage sync, matchMedia listener, color-scheme, and 200ms temporary class', () => {
   const rootLayout = fs.readFileSync(path.join(ROOT, 'src/app/layout.jsx'), 'utf8');
+  const themeInitScript = fs.readFileSync(path.join(ROOT, 'public/theme-init.js'), 'utf8');
   assert.ok(
-    rootLayout.includes("saved === 'light' || saved === 'dark' || saved === 'system'"),
-    'src/app/layout.jsx inline script must support light, dark, and system modes before first paint'
+    rootLayout.includes('src="/theme-init.js"'),
+    'src/app/layout.jsx must load /theme-init.js before first paint without dangerouslySetInnerHTML'
   );
   assert.ok(
-    rootLayout.includes('root.style.colorScheme = resolved'),
-    'src/app/layout.jsx inline script must set color-scheme before first paint'
+    themeInitScript.includes("saved === 'light' || saved === 'dark' || saved === 'system'"),
+    'public/theme-init.js must support light, dark, and system modes before first paint'
+  );
+  assert.ok(
+    themeInitScript.includes('root.style.colorScheme = resolved'),
+    'public/theme-init.js must set color-scheme before first paint'
   );
 
   const themeCtx = fs.readFileSync(path.join(ROOT, 'src/context/ThemeContext.jsx'), 'utf8');

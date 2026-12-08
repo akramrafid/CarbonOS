@@ -1,116 +1,99 @@
 'use client';
 
 import React from 'react';
-import { Radio, Cpu, Cloud, Satellite, FileCheck } from 'lucide-react';
-import DeviceCard from '../components/technology/DeviceCard';
-import SatelliteLayer from '../components/technology/SatelliteLayer';
-import TechStackDiagram from '../components/technology/TechStackDiagram';
-import DeploymentTimeline from '../components/technology/DeploymentTimeline';
-import { Button } from '../components/ui/Button';
+import Link from 'next/link';
+import { FileCheck, ShieldCheck, Layers, Satellite } from 'lucide-react';
 import { PageHeader } from '../components/ui/PageHeader';
+import { DataProvenanceBadge } from '../components/ui/DataProvenanceBadge';
+import { DEMO_PROVENANCE_CONTRACT } from '../lib/provenance';
+
+const WORKFLOW_LAYERS = [
+  {
+    step: '01',
+    title: 'Source Evidence & Local OCR',
+    description:
+      'Upload readable PDFs or images and retain source document references. Local Tesseract OCR extracts text without sending customer bills to external APIs unless explicitly configured.',
+    Icon: FileCheck,
+  },
+  {
+    step: '02',
+    title: 'Human Review & Dual Control',
+    description:
+      'Contributors draft activity entries and factor selections. A separate authorized reviewer must approve entries and lock reporting periods.',
+    Icon: ShieldCheck,
+  },
+  {
+    step: '03',
+    title: 'Deterministic Decimal Accounting',
+    description:
+      'Scope 1, Scope 2 (location and market separated), and Scope 3 totals use deterministic Python Decimal arithmetic with versioned factors—never LLM-invented numbers.',
+    Icon: Layers,
+  },
+  {
+    step: '04',
+    title: 'Research Geospatial & dMRV Modules',
+    description:
+      'Satellite STAC ingestion, biomass estimation, and crop models are implemented as research prototypes and clearly labeled with provenance metadata. Calibrated field measurements and independent VVB audits remain required for credit issuance.',
+    Icon: Satellite,
+  },
+];
 
 const Technology = () => {
-  const devices = [
-    { name: "Soil Carbon Sensor", model: "METER Group TEROS 12", measures: "Soil moisture, EC, temp (inferred SOC proxy)", frequency: "Every 15 minutes", phase: "Phase 1", status: "Deployed" },
-    { name: "Agromet Weather Station", model: "Davis Instruments Vantage Pro 2", measures: "Temp, humidity, rainfall, wind, solar radiation", frequency: "Every 5 minutes", phase: "Phase 1", status: "Deployed" },
-    { name: "Biomass Load Cell", model: "HX711-based array", measures: "Crop weight at harvest for yield verification", frequency: "Per harvest event", phase: "Phase 1", status: "Pilot" },
-    { name: "Eddy Covariance Tower", model: "Campbell Scientific EC155", measures: "Net ecosystem CO₂ exchange (NEE)", frequency: "10 Hz raw, 30-min avg", phase: "Phase 2", status: "Planned" },
-    { name: "Drone-based NDVI Scanner", model: "DJI Matrice 300 RTK + RedEdge-MX", measures: "Canopy health and carbon proxy", frequency: "Monthly flights", phase: "Phase 2", status: "Pilot" },
-    { name: "LoRaWAN Edge Gateway", model: "RAK7268 WisGate Edge Lite 2", measures: "Aggregates data from up to 2000 nodes", frequency: "Continuous", phase: "Phase 1", status: "Deployed" },
-    { name: "Solar-Powered Data Logger", model: "Campbell Scientific CR300 Series", measures: "Off-grid field data logging", frequency: "Configurable", phase: "Phase 1", status: "Deployed" },
-    { name: "GHG Flux Analyzer", model: "Picarro G2508 CRDS Analyzer", measures: "CH₄, N₂O, CO₂, NH₃, H₂O (Paddy methane)", frequency: "1 Hz continuous", phase: "Phase 3", status: "Planned" }
-  ];
-
   return (
-    <div className="bg-bg-canvas font-sans pt-12 pb-8 sm:pt-16 sm:pb-12">
-
-      <section className="pb-16 px-4 sm:px-6 lg:px-8 bg-bg-surface border-b border-border-subtle">
-        <div className="max-w-7xl mx-auto text-center">
+    <div className="bg-bg-canvas font-sans pt-12 pb-16 sm:pt-16">
+      <section className="pb-12 px-4 sm:px-6 lg:px-8 bg-bg-surface border-b border-border-subtle">
+        <div className="max-w-5xl mx-auto">
           <PageHeader
-            badge="MRV HARDWARE & TELEMETRY ARCHITECTURE"
-            title="The Infrastructure Behind Every Verified Carbon Credit"
-            description="Carbon Zero BD combines ground-level LoRaWAN sensors with Sentinel-1/2 remote sensing and deterministic allometric pipelines across Bangladesh agro-ecological zones."
+            badge={<DataProvenanceBadge contract={DEMO_PROVENANCE_CONTRACT} label="ARCHITECTURE & EXPLICIT LIMITS" />}
+            title="Implemented Climate Software Architecture"
+            description="Follow how source documents, human approvals, deterministic GHG math, and research remote-sensing modules work—and where current deployment boundaries sit."
             align="center"
-            className="border-none mb-12 pb-0"
-            titleClassName="!text-3xl sm:!text-4xl lg:!text-[48px] !leading-tight !font-bold !text-fg-primary !tracking-[-0.02em] max-w-4xl mx-auto"
+            className="border-none mb-8 pb-0"
           />
 
-            <div className="w-full max-w-5xl mx-auto bg-slate-900 keep-white rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row flex-wrap items-center justify-between gap-4 md:gap-0 text-white font-mono text-sm shadow-xl">
-              <div className="flex flex-col items-center"><div className="w-12 h-12 bg-accent/20 rounded-lg border border-border-strong mb-2 flex items-center justify-center text-accent"><Radio className="w-5 h-5" /></div><span>Field Sensors</span></div>
-              <div className="text-accent">→</div>
-              <div className="flex flex-col items-center"><div className="w-12 h-12 bg-white/10 rounded-lg border border-white/20 mb-2 flex items-center justify-center text-white"><Cpu className="w-5 h-5" /></div><span>Edge Gateway</span></div>
-              <div className="text-accent">→</div>
-              <div className="flex flex-col items-center"><div className="w-12 h-12 bg-white/10 rounded-lg border border-white/20 mb-2 flex items-center justify-center text-white"><Cloud className="w-5 h-5" /></div><span>Cloud Backend</span></div>
-              <div className="text-accent">↔</div>
-              <div className="flex flex-col items-center"><div className="w-12 h-12 bg-blue-500/20 rounded-lg border border-blue-500/50 mb-2 flex items-center justify-center text-blue-400"><Satellite className="w-5 h-5" /></div><span>Satellites</span></div>
-              <div className="text-accent">→</div>
-              <div className="flex flex-col items-center"><div className="w-12 h-12 bg-amber-500/20 rounded-lg border border-amber-500/50 mb-2 flex items-center justify-center text-amber-400"><FileCheck className="w-5 h-5" /></div><span>Registry</span></div>
-            </div>
-          </div>
-      </section>
-
-      {/* SECTION 2: GROUND-LEVEL IoT DEVICES */}
-      <section className="py-10 md:py-16 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="mb-12 text-center">
-            <h2 className="text-[32px] font-bold text-fg-primary mb-4">Ground-Level IoT Sensors</h2>
-            <p className="text-fg-secondary max-w-2xl mx-auto">Continuous, tamper-proof environmental data collection across 5 agro-ecological zones.</p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {devices.map((device, i) => (
-              <DeviceCard key={i} {...device} />
-            ))}
-          </div>
+          <aside
+            aria-label="Current deployment status"
+            className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-5 text-sm text-fg-primary"
+          >
+            <p className="font-semibold">Prototype with Explicit Operational Boundaries</p>
+            <p className="mt-1.5 text-xs text-fg-secondary leading-relaxed">
+              This page describes implemented software architecture and integration requirements. It is not a live infrastructure telemetry status page. No nationwide deployed IoT hardware fleet, issued carbon credits, or third-party certification is claimed here.
+            </p>
+          </aside>
         </div>
       </section>
 
-      {/* SECTION 3: SATELLITE LAYER */}
-        <section className="py-10 md:py-16 px-4 sm:px-6 lg:px-8 bg-bg-surface border-y border-border-subtle overflow-hidden">
-          <div className="max-w-7xl mx-auto">
-            <div className="mb-12">
-              <h2 className="text-[32px] font-bold text-fg-primary mb-4">Satellite & Remote Sensing Layer</h2>
-              <p className="text-fg-secondary max-w-2xl">Cross-referencing ground truth data with orbital imagery for landscape-scale verification.</p>
-            </div>
-            <SatelliteLayer />
-          </div>
-        </section>
-
-        {/* SECTION 4: SOFTWARE STACK */}
-        <section className="py-10 md:py-16 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-7xl mx-auto">
-            <div className="mb-12 text-center">
-              <h2 className="text-[32px] font-bold text-fg-primary mb-4">Software & AI Stack</h2>
-              <p className="text-fg-secondary max-w-2xl mx-auto">An enterprise-grade, scalable architecture processing massive geospatial datasets.</p>
-            </div>
-            <TechStackDiagram />
-          </div>
-        </section>
-
-        {/* SECTION 5: ROADMAP */}
-          <section className="py-10 md:py-16 px-4 sm:px-6 lg:px-8 bg-bg-surface border-t border-border-subtle">
-            <div className="max-w-7xl mx-auto">
-              <div className="mb-16 text-center">
-                <h2 className="text-[32px] font-bold text-fg-primary mb-4">Deployment Roadmap</h2>
-                <p className="text-fg-secondary max-w-2xl mx-auto">Our path from regional pilot to national carbon registry.</p>
+      <section className="py-12 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
+          {WORKFLOW_LAYERS.map(({ step, title, description, Icon }) => (
+            <article
+              key={step}
+              className="rounded-2xl border border-border-subtle bg-bg-surface p-6 space-y-3"
+            >
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-xs font-bold text-emerald">LAYER {step}</span>
+                <Icon className="w-5 h-5 text-emerald" aria-hidden="true" />
               </div>
-              <DeploymentTimeline />
-            </div>
-          </section>
-
-          {/* SECTION 6: CTA */}
-          <section className="py-10 md:py-16 px-4 sm:px-6 lg:px-8 bg-accent text-center">
-            <div className="max-w-4xl mx-auto">
-              <h2 className="text-3xl sm:text-4xl font-bold text-fg-inverse mb-8">Ready to integrate your project into Carbon Zero BD?</h2>
-              <div className="flex flex-col sm:flex-row justify-center items-center space-y-4 sm:space-y-0 sm:space-x-6">
-                  <Button variant="secondary" size="lg" className="w-full sm:w-auto text-lg">
-                    Register a Carbon Project →
-                  </Button>
-              </div>
-            </div>
-          </section>
+              <h2 className="text-lg font-bold text-fg-primary">{title}</h2>
+              <p className="text-sm text-fg-secondary leading-relaxed">{description}</p>
+            </article>
+          ))}
         </div>
-        );
+
+        <div className="max-w-5xl mx-auto mt-10 flex flex-wrap gap-6 text-sm">
+          <Link href="/platform/esg" className="text-emerald font-semibold underline underline-offset-4">
+            Evaluate ESG Workspace →
+          </Link>
+          <Link href="/company/framework-docs" className="text-fg-secondary hover:text-fg-primary underline underline-offset-4">
+            Review Methodology Scope →
+          </Link>
+          <Link href="/company/api-docs" className="text-fg-secondary hover:text-fg-primary underline underline-offset-4">
+            Inspect ESG API Reference →
+          </Link>
+        </div>
+      </section>
+    </div>
+  );
 };
 
-        export default Technology;
+export default Technology;

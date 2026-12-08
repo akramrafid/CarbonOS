@@ -140,21 +140,17 @@ const Hero = () => {
           {/* Left Column: Brand Statement & Primary Actions */}
           <div className="lg:col-span-7 flex flex-col items-start text-left pt-6 lg:pt-0 min-w-0">
 
-            {/* Live Protocol Status Pill */}
+            {/* Product Method Status Pill */}
             <div className="hero-pill inline-flex flex-wrap items-center gap-2 sm:gap-2.5 bg-black/40 hover:bg-black/60 backdrop-blur-xl border border-emerald/30 hover:border-emerald/60 rounded-full py-1.5 px-3 sm:px-4 mb-6 max-w-full shadow-[0_0_20px_rgba(0,200,83,0.15)] transition-colors duration-300">
-              <span className="flex h-2 w-2 relative">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-accent"></span>
-              </span>
               <span className="font-mono text-[11px] font-semibold tracking-wider text-emerald uppercase">
-                CarbonOS Protocol v2.4
+                CarbonOS Preview
               </span>
               <span className="text-white/20">|</span>
               <span className="font-sans text-[11px] text-white/80 hidden sm:inline">
                 GHG Protocol Scope 1 &amp; 2 method
               </span>
               <span className="bg-emerald/15 text-emerald border border-emerald/30 font-mono text-[9px] px-1.5 py-0.5 rounded font-bold">
-                97% DIRECT PAYOUT
+                SANDBOX PROTOTYPE
               </span>
             </div>
 
@@ -173,7 +169,7 @@ const Hero = () => {
 
             {/* Precision Subtitle */}
             <p className="hero-body font-sans text-base sm:text-lg lg:text-xl text-white/80 max-w-[620px] leading-relaxed mb-8 font-normal min-w-0">
-              Digitizing, tracing and securing Bangladesh's carbon asset pipeline from 1M+ smallholder rural farmers directly to global ESG institutional registries.
+              Deterministic corporate GHG accounting, evidence-linked digital MRV workflows, and climate risk modeling built for Bangladesh&apos;s industrial and agricultural sectors.
             </p>
 
             {/* Action Buttons & Fast Proof */}

@@ -36,7 +36,7 @@ export function IotStationCard({
             Carbon Monitor IoT Station
           </h2>
           <p className="text-[11px] text-mist/60 font-mono mt-1">
-            Sensor: ESP8266 Live Feed • Blynk Cloud Sync
+            Sensor Interface: ESP8266 Prototype Adapter • {deviceConnected ? 'Local Feed Connected' : 'No Live Hardware Connected'}
           </p>
         </div>
         <div className="flex items-center space-x-3 self-start md:self-auto">
@@ -216,10 +216,11 @@ export function IotStationCard({
               </div>
             ) : (
               <div className="flex-1 overflow-y-auto space-y-3 font-mono text-[10px] text-mist/70 scrollbar-thin max-h-[320px]">
-                <div>[NODE-84A] Solar output matched expected baseline. (+2.1 tCO2e)</div>
-                <div>[NODE-92C] Cookstove usage confirmed via thermal sensor. (+0.4 tCO2e)</div>
-                <div>[SAT-GEO] Mangrove boundary scan complete. Zero deforestation detected.</div>
-                <div className="text-emerald">[FARMER-AI] Diagnosis logged. field_id: 1102 (healthy)</div>
+                <div className="text-amber">[DEMO SAMPLE LOG — ILLUSTRATIVE ONLY, NOT LIVE HARDWARE]</div>
+                <div>[SAMPLE-NODE-84A] Example solar telemetry schema payload.</div>
+                <div>[SAMPLE-NODE-92C] Example cookstove thermal event schema.</div>
+                <div>[SAMPLE-GEO] Example satellite boundary ingestion schema.</div>
+                <div className="text-emerald">[SAMPLE-FARMER-AI] Example crop diagnosis log entry.</div>
               </div>
             )}
           </div>

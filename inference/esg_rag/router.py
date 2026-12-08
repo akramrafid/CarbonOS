@@ -722,11 +722,21 @@ def duckdb_calculate(
     ledger_content = f"{act_res['totals']['location_based_tco2e']}:{spend_res['total_emissions_tco2e']}:{datetime.datetime.utcnow().isoformat()}"
     audit_hash = hashlib.sha256(ledger_content.encode('utf-8')).hexdigest()
 
+    from .provenance import build_provenance
+    now_iso = datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z")
     return {
-        "engine": "DuckDB-Vectorized-OLAP",
+        "engine": "Python-Deterministic-Accounting",
         "version": "2026.2.1",
-        "calculated_at": datetime.datetime.utcnow().isoformat(),
+        "calculated_at": now_iso,
         "audit_hash": f"SHA256-{audit_hash[:16].upper()}",
+        "provenance": build_provenance(
+            origin="modeled",
+            verification="draft_unverified",
+            connectivity="connected",
+            observed_at=now_iso,
+            source_system="esg-calculation-engine",
+            methodology="Deterministic Python accounting (not externally assured)",
+        ),
         "activity_accounting": act_res,
         "spend_eeio_accounting": spend_res,
         "consolidated_total_tco2e": (None if act_res["totals"]["location_based_tco2e"] is None else

@@ -12,24 +12,24 @@ const FarmerEarnings = () => {
   const { showToast } = useToast();
   const transactions = [
     {
-      id: 'BD-2026-CR-000142',
+      id: 'DEMO-BD-2026-000142',
       date: 'Jun 13, 2026',
-      projectName: 'Solar Irrigation',
-      creditId: 'BD-2026-CR-000142',
-      buyer: 'TechCorp Global',
+      projectName: 'Solar Irrigation (Sample)',
+      creditId: 'DEMO-BD-2026-000142',
+      buyer: '[DEMO] Sample Industrial Buyer A',
       gross: '৳ 15,876',
       netPayout: '৳ 15,400',
-      status: 'SETTLED'
+      status: 'SAMPLE'
     },
     {
-      id: 'BD-2026-CR-000089',
+      id: 'DEMO-BD-2026-000089',
       date: 'May 22, 2026',
-      projectName: 'Agroforestry',
-      creditId: 'BD-2026-CR-000089',
-      buyer: 'EcoBrands Ltd',
+      projectName: 'Agroforestry (Sample)',
+      creditId: 'DEMO-BD-2026-000089',
+      buyer: '[DEMO] Sample Apparel Buyer B',
       gross: '৳ 23,814',
       netPayout: '৳ 23,100',
-      status: 'SETTLED'
+      status: 'SAMPLE'
     }
   ];
 

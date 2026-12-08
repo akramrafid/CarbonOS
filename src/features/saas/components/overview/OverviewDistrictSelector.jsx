@@ -1,6 +1,7 @@
 import React from 'react';
 import { MapPin } from 'lucide-react';
-import { Badge } from '../../../../components/ui/Badge';
+import { DataProvenanceBadge } from '../../../../components/ui/DataProvenanceBadge';
+import { DEMO_PROVENANCE_CONTRACT } from '../../../../lib/provenance';
 import { BANGLADESH_DISTRICTS } from '../../constants';
 
 export const OverviewDistrictSelector = ({
@@ -18,7 +19,7 @@ export const OverviewDistrictSelector = ({
           }`}>
             ESG Progress
           </h2>
-          <Badge variant="emerald" dot>Live Active</Badge>
+          <DataProvenanceBadge contract={DEMO_PROVENANCE_CONTRACT} label="DEMO SANDBOX" />
         </div>
         <p className={`text-xs font-sans ${isLight ? 'text-fg-muted' : 'text-mist'}`}>
           Plan, prioritize, and verify your corporate emissions with ease.
