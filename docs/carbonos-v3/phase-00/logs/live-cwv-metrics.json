@@ -1,0 +1,74 @@
+[
+  {
+    "route": "/",
+    "ttfbMs": 147,
+    "fcpMs": 812,
+    "lcpMs": 812,
+    "cls": 0.0006,
+    "tbtProxyMs": 0,
+    "longTasks": 0,
+    "totalKB": 3637,
+    "jsKB": 511,
+    "imgKB": 3061,
+    "unlabeledBtns": [
+      "<button type=\"button\" class=\"ed-pill ed-pill--accent\">Close Menu ✕</button>",
+      "<button type=\"button\" class=\"ed-pill ed-pill--subtle\">বাংলায় পরিবর্তন করুন (বাংলা)</button>",
+      "<button type=\"button\" role=\"radio\" aria-checked=\"false\" class=\"ed-pill ed-pill--subtle ed-pill--compact \">Paper</button>",
+      "<button type=\"button\" role=\"radio\" aria-checked=\"false\" class=\"ed-pill ed-pill--subtle ed-pill--compact \">Dark</button>",
+      "<button type=\"button\" role=\"radio\" aria-checked=\"true\" class=\"ed-pill ed-pill--subtle ed-pill--compact is-filter-active\"",
+      "<button type=\"button\" class=\"ed-pill\">[Request Demo]</button>"
+    ]
+  },
+  {
+    "route": "/platform/esg",
+    "ttfbMs": 155,
+    "fcpMs": 432,
+    "lcpMs": 432,
+    "cls": 0.001,
+    "tbtProxyMs": 0,
+    "longTasks": 0,
+    "totalKB": 910,
+    "jsKB": 717,
+    "imgKB": 83,
+    "unlabeledBtns": []
+  },
+  {
+    "route": "/platform/saas-dashboard",
+    "ttfbMs": 144,
+    "fcpMs": 420,
+    "lcpMs": 500,
+    "cls": 0.0718,
+    "tbtProxyMs": 0,
+    "longTasks": 0,
+    "totalKB": 965,
+    "jsKB": 760,
+    "imgKB": 83,
+    "unlabeledBtns": []
+  },
+  {
+    "route": "/carbon-monitoring",
+    "ttfbMs": 129,
+    "fcpMs": 408,
+    "lcpMs": 492,
+    "cls": 0.0463,
+    "tbtProxyMs": 0,
+    "longTasks": 0,
+    "totalKB": 896,
+    "jsKB": 708,
+    "imgKB": 83,
+    "unlabeledBtns": []
+  },
+  {
+    "route": "/platform/marketplace",
+    "ttfbMs": 130,
+    "fcpMs": 424,
+    "lcpMs": 520,
+    "cls": 0.0724,
+    "tbtProxyMs": 0,
+    "longTasks": 0,
+    "totalKB": 926,
+    "jsKB": 740,
+    "imgKB": 83,
+    "unlabeledBtns": []
+  }
+]
