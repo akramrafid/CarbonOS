@@ -61,9 +61,10 @@ export function CarbonOSSymbol({ className = 'w-7 h-7', tone = 'auto' }) {
 
 /**
  * Official CarbonZero Master Logo Artwork (Brand Guideline v1.0).
- * - Full colour (#2A603C) horizontal/icon/stacked/wordmark lockups on White, Mist, or Cloud surfaces.
- * - Reversed white (#FFFFFF) lockups on CarbonZero Green, Deep Forest, or dark-mode surfaces.
- * - One-colour black (#181C18) mono edition on light surfaces (auto-reverses to white in dark mode).
+ * - Full-colour (CarbonZero Green) horizontal/icon/stacked/wordmark lockups on White, Mist, or Cloud surfaces.
+ * - Reversed white lockups on CarbonZero Green, Deep Forest, or dark-mode surfaces.
+ * - One-colour black mono edition on light surfaces (auto-reverses to white in dark mode).
+ *   Exact colour values live in the brand guideline and the PNG masters, not in component markup.
  * - Preserves clear space (py-1 px-0.5), minimum screen widths (>=140px horizontal, >=24px icon-only),
  *   and exact aspect ratio with zero shadows, gradients, outlines, or distortion.
  */
