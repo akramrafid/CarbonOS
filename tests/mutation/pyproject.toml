@@ -8,6 +8,7 @@ only_mutate = ["src/esg_rag/accounting.py"]
 # Library tests only; the ledger API tests also reach accounting.py but are too slow to rerun for every mutant.
 pytest_add_cli_args_test_selection = [
     "tests/test_esg_accounting.py",
+    "tests/test_esg_accounting_extended.py",
     "tests/test_esg_scope1.py",
     "tests/test_esg_market_based.py",
     "tests/test_esg_properties.py",

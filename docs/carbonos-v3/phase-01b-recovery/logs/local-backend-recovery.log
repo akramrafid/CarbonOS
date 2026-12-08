@@ -1,0 +1,48 @@
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/esg_rag/ledger_models.py:187: SAWarning: Attribute name 'registry' should be left reserved for the Declarative class registry when using a Declarative class.
+  class ContractualInstrument(EsgBase):
+INFO:     Started server process [34178]
+INFO:     Waiting for application startup.
+setup plugin alembic.autogenerate.schemas
+setup plugin alembic.autogenerate.tables
+setup plugin alembic.autogenerate.types
+setup plugin alembic.autogenerate.constraints
+setup plugin alembic.autogenerate.defaults
+setup plugin alembic.autogenerate.comments
+setup plugin alembic.ext.checkconstraint_byname
+Context impl PostgresqlImpl.
+Will assume transactional DDL.
+Running upgrade  -> 0001, esg tenancy and accounting ledger
+Running upgrade 0001 -> 0002, esg metrics and disclosure responses
+Running upgrade 0002 -> 0003, emission factor kind: grid average vs combined margin
+Running upgrade 0003 -> 0004, scope 1 completion: gas-level factors, data quality, uncertainty, gas heating values, refrigerants
+Running upgrade 0004 -> 0005, facility equipment register, facility-scoped generator_ref, legacy factor lifecycle columns
+Running upgrade 0005 -> 0006, dated equipment register events: install / retire / recharge, with the full charge per gas
+Running upgrade 0006 -> 0007, dynamic bill parameters: versioned parameter definitions and profiles, bills, long-form values
+Running upgrade 0007 -> 0008, facility gas-analysis certificates with validity periods
+Running upgrade 0008 -> 0009, contractual instruments for market-based Scope 2
+Running upgrade 0009 -> 0010, global reference factor registry provenance and partial uniqueness
+Running upgrade 0010 -> 0011, dual-control membership lineage, canonical verified email, and reviewer roles
+Running upgrade 0011 -> 0012, Scope 3 value-chain ledger, dated facility ownership, and Ch. 5 base-year policy
+Running upgrade 0012 -> 0013, Dual-control period restatement request workflow
+Running upgrade 0013 -> 0014, reconcile esg_bill_value entered-status constraints and esg_scope3_record enum checks
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8109 (Press CTRL+C to quit)
+{"service": "carbonos-esg", "request_id": "e967ad4729a042098ae8939b28a2fe67", "method": "GET", "path": "/readyz", "status": 200, "latency_ms": 1.3}
+INFO:     127.0.0.1:51120 - "GET /readyz HTTP/1.1" 200 OK
+{"service": "carbonos-esg", "request_id": "07bf717e44c7443f9b70f9de0825f25f", "method": "GET", "path": "/healthz", "status": 200, "latency_ms": 0.4}
+INFO:     127.0.0.1:51121 - "GET /healthz HTTP/1.1" 200 OK
+{"service": "carbonos-esg", "request_id": "34364802cb6446e78ceedc91576dbd29", "method": "GET", "path": "/readyz", "status": 200, "latency_ms": 0.7}
+INFO:     127.0.0.1:51122 - "GET /readyz HTTP/1.1" 200 OK
+{"service": "carbonos-esg", "request_id": "8be77a4820a547d8954f61a0c78e0fb3", "method": "GET", "path": "/api/esg/organizations", "status": 401, "latency_ms": 0.3}
+INFO:     127.0.0.1:51123 - "GET /api/esg/organizations HTTP/1.1" 401 Unauthorized
+Provisioned isolated demo tenant org_id=bcc4cd9c-31f2-45cf-96cf-cff95310f297 sub=demo-b69ff22d1bcd
+{"service": "carbonos-esg", "request_id": "730ba7abca7c4fc29a9df69d36c5997b", "method": "POST", "path": "/api/esg/demo/session", "status": 200, "latency_ms": 26.0}
+INFO:     127.0.0.1:51124 - "POST /api/esg/demo/session HTTP/1.1" 200 OK
+{"service": "carbonos-esg", "request_id": "1ae5ce67255040a0a102bf8fd6c26f97", "method": "GET", "path": "/api/esg/me", "status": 200, "latency_ms": 0.5}
+INFO:     127.0.0.1:51125 - "GET /api/esg/me HTTP/1.1" 200 OK
+{"service": "carbonos-esg", "request_id": "a6a72239f59d4f938c196f31a5b31dae", "method": "GET", "path": "/api/esg/organizations", "status": 200, "latency_ms": 3.1}
+INFO:     127.0.0.1:51126 - "GET /api/esg/organizations HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [34178]

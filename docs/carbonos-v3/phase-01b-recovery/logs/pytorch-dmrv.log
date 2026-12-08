@@ -1,0 +1,80 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.6, pytest-8.4.2, pluggy-1.7.0 -- /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/bin/python
+cachedir: .pytest_cache
+hypothesis profile 'default' -> database=DirectoryBasedExampleDatabase(PosixPath('/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.hypothesis/examples'))
+rootdir: /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS
+configfile: pyproject.toml
+plugins: platformdirs-4.14.9, hypothesis-6.122.3, anyio-4.16.0
+collecting ... collected 17 items
+
+tests/test_dmrv_v2.py::TestDMRVv2TestSuite::test_01_fusion_encoders_and_network_forward PASSED [  5%]
+tests/test_dmrv_v2.py::TestDMRVv2TestSuite::test_02_pinball_loss_quantile_properties PASSED [ 11%]
+tests/test_dmrv_v2.py::TestDMRVv2TestSuite::test_03_fusion_sample_size_gate_enforcement PASSED [ 17%]
+tests/test_dmrv_v2.py::TestDMRVv2TestSuite::test_04_fusion_honest_fallback_to_rf PASSED [ 23%]
+tests/test_dmrv_v2.py::TestDMRVv2TestSuite::test_05_relative_uncertainty_calculation PASSED [ 29%]
+tests/test_dmrv_v2.py::TestDMRVv2TestSuite::test_06_uncertainty_flagging_triggers_verification_task PASSED [ 35%]
+tests/test_dmrv_v2.py::TestDMRVv2TestSuite::test_07_complete_verification_task_and_register_survey PASSED [ 41%]
+tests/test_dmrv_v2.py::TestDMRVv2TestSuite::test_08_verification_tasks_api_endpoints PASSED [ 47%]
+tests/test_dmrv_v2.py::TestDMRVv2TestSuite::test_09_ed25519_keypair_and_signature_verification PASSED [ 52%]
+tests/test_dmrv_v2.py::TestDMRVv2TestSuite::test_10_multi_validator_co_signing_and_dual_trust_status PASSED [ 58%]
+tests/test_dmrv_v2.py::TestDMRVv2TestSuite::test_11_provenance_api_sign_endpoint PASSED [ 64%]
+tests/test_dmrv_v2.py::TestDMRVv2TestSuite::test_12_vm0047_stocking_index_export PASSED [ 70%]
+tests/test_p1_p2_institutional.py::PhaseP1ScientificTests::test_01_real_geotiff_cog_extraction_and_band_preservation SKIPPED [ 76%]
+tests/test_p1_p2_institutional.py::PhaseP1ScientificTests::test_02_monte_carlo_error_propagation_and_soil_core_override PASSED [ 82%]
+tests/test_p1_p2_institutional.py::PhaseP1ScientificTests::test_03_conformal_calibration_gating_and_eudr_tnfd PASSED [ 88%]
+tests/test_p1_p2_institutional.py::PhaseP1ScientificTests::test_04_carbon_alembic_upgrade_and_ipcc_draft_loader PASSED [ 94%]
+tests/test_p1_p2_institutional.py::PhaseP2EsgInstitutionalTests::test_01_scope3_gri302_energy_baseyear_ownership_cbam_and_csrd PASSED [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/starlette/testclient.py:41
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/starlette/testclient.py:41: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    [], typing.ContextManager[anyio.abc.BlockingPortal]
+
+inference/carbon_monitoring/database.py:43
+inference/carbon_monitoring/database.py:43
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/database.py:43: MovedIn20Warning: The ``declarative_base()`` function is now available as sqlalchemy.orm.declarative_base(). (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    Base = declarative_base()
+
+inference/esg_rag/ledger_models.py:187
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/esg_rag/ledger_models.py:187: SAWarning: Attribute name 'registry' should be left reserved for the Declarative class registry when using a Declarative class.
+    class ContractualInstrument(EsgBase):
+
+inference/main.py:70
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/main.py:70: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+.venv/lib/python3.12/site-packages/fastapi/applications.py:4495
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/fastapi/applications.py:4495: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)
+
+tests/test_dmrv_v2.py: 27 warnings
+tests/test_p1_p2_institutional.py: 27 warnings
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/sqlalchemy/sql/schema.py:4362: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore[call-arg, no-any-return, no-untyped-call]  # noqa: E501
+
+tests/test_dmrv_v2.py::TestDMRVv2TestSuite::test_01_fusion_encoders_and_network_forward
+tests/test_p1_p2_institutional.py::PhaseP2EsgInstitutionalTests::test_01_scope3_gri302_energy_baseyear_ownership_cbam_and_csrd
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/httpx/_client.py:690: DeprecationWarning: The 'app' shortcut is now deprecated. Use the explicit style 'transport=WSGITransport(app=...)' instead.
+    warnings.warn(message, DeprecationWarning)
+
+tests/test_dmrv_v2.py::TestDMRVv2TestSuite::test_07_complete_verification_task_and_register_survey
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/tiering.py:155: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    task.updated_at = datetime.datetime.utcnow()
+
+tests/test_dmrv_v2.py::TestDMRVv2TestSuite::test_12_vm0047_stocking_index_export
+tests/test_dmrv_v2.py::TestDMRVv2TestSuite::test_12_vm0047_stocking_index_export
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/registry_export.py:129: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "generated_at": datetime.datetime.utcnow().isoformat() + "Z",
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================== 16 passed, 1 skipped, 65 warnings in 5.00s ==================

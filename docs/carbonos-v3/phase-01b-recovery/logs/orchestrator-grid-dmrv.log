@@ -1,0 +1,267 @@
+test_cycle_detection (tests.test_orchestrator.TestDependencyGraph.test_cycle_detection) ... ok
+test_empty_files_not_parallel_safe (tests.test_orchestrator.TestDependencyGraph.test_empty_files_not_parallel_safe) ... ok
+test_parallel_waves_disjoint_files (tests.test_orchestrator.TestDependencyGraph.test_parallel_waves_disjoint_files) ... ok
+test_runnable_tasks (tests.test_orchestrator.TestDependencyGraph.test_runnable_tasks) ... ok
+test_to_mermaid (tests.test_orchestrator.TestDependencyGraph.test_to_mermaid) ... ok
+test_topological_order (tests.test_orchestrator.TestDependencyGraph.test_topological_order) ... ok
+test_clean_verify_and_change_ids (tests.test_orchestrator.TestMarkdownParser.test_clean_verify_and_change_ids) ... ok
+test_parse_plan_track (tests.test_orchestrator.TestMarkdownParser.test_parse_plan_track) ... ok
+test_parse_sample_todos (tests.test_orchestrator.TestMarkdownParser.test_parse_sample_todos) ... ok
+test_skip_verify (tests.test_orchestrator.TestMarkdownParser.test_skip_verify) ... ok
+test_track_parse (tests.test_orchestrator.TestMarkdownParser.test_track_parse) ... ok
+test_update_status (tests.test_orchestrator.TestMarkdownParser.test_update_status) ... ok
+test_agent_roster_count (tests.test_orchestrator.TestOrchestratorEngineIntegration.test_agent_roster_count) ... ok
+test_doctor (tests.test_orchestrator.TestOrchestratorEngineIntegration.test_doctor) ... ok
+test_frontend_contract (tests.test_orchestrator.TestOrchestratorEngineIntegration.test_frontend_contract) ... ok
+test_frontend_contract_blocks_component_drift (tests.test_orchestrator.TestOrchestratorEngineIntegration.test_frontend_contract_blocks_component_drift) ... ok
+test_frontend_contract_ignores_venv_and_qa_artifacts (tests.test_orchestrator.TestOrchestratorEngineIntegration.test_frontend_contract_ignores_venv_and_qa_artifacts) ... ok
+test_frontend_gate_sequence_requires_contracts (tests.test_orchestrator.TestOrchestratorEngineIntegration.test_frontend_gate_sequence_requires_contracts) ... ok
+test_g0_ml_skipped_on_web_track (tests.test_orchestrator.TestOrchestratorEngineIntegration.test_g0_ml_skipped_on_web_track) ... ok
+test_gate_blocks_on_findings_and_order (tests.test_orchestrator.TestOrchestratorEngineIntegration.test_gate_blocks_on_findings_and_order) ... ok
+test_gate_cannot_be_completed_with_complete_command (tests.test_orchestrator.TestOrchestratorEngineIntegration.test_gate_cannot_be_completed_with_complete_command) ... ok
+test_gate_evidence_rejects_placeholder_report (tests.test_orchestrator.TestOrchestratorEngineIntegration.test_gate_evidence_rejects_placeholder_report) ... ok
+test_gate_order_constant (tests.test_orchestrator.TestOrchestratorEngineIntegration.test_gate_order_constant) ... ok
+test_human_approval_requires_evidence (tests.test_orchestrator.TestOrchestratorEngineIntegration.test_human_approval_requires_evidence) ... ok
+test_init_and_workflow (tests.test_orchestrator.TestOrchestratorEngineIntegration.test_init_and_workflow) ... ok
+test_init_from_empty_workspace_copies_framework_assets (tests.test_orchestrator.TestOrchestratorEngineIntegration.test_init_from_empty_workspace_copies_framework_assets) ... ok
+test_init_refuses_overwrite (tests.test_orchestrator.TestOrchestratorEngineIntegration.test_init_refuses_overwrite) ... ok
+test_lint_system (tests.test_orchestrator.TestOrchestratorEngineIntegration.test_lint_system) ... ok
+test_packet_json (tests.test_orchestrator.TestOrchestratorEngineIntegration.test_packet_json) ... ok
+test_phase_skipping_is_rejected (tests.test_orchestrator.TestOrchestratorEngineIntegration.test_phase_skipping_is_rejected) ... ok
+test_resume_clears_stop_with_note (tests.test_orchestrator.TestOrchestratorEngineIntegration.test_resume_clears_stop_with_note) ... ok
+test_shell_operators_are_rejected (tests.test_orchestrator.TestOrchestratorEngineIntegration.test_shell_operators_are_rejected) ... ok
+test_start_rejects_unmet_deps_and_human (tests.test_orchestrator.TestOrchestratorEngineIntegration.test_start_rejects_unmet_deps_and_human) ... ok
+test_status_json_serializable (tests.test_orchestrator.TestOrchestratorEngineIntegration.test_status_json_serializable) ... ok
+test_stop_blocks_start (tests.test_orchestrator.TestOrchestratorEngineIntegration.test_stop_blocks_start) ... ok
+
+----------------------------------------------------------------------
+Ran 35 tests in 0.532s
+
+OK
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/tests/../inference/esg_rag/ledger_models.py:187: SAWarning: Attribute name 'registry' should be left reserved for the Declarative class registry when using a Declarative class.
+  class ContractualInstrument(EsgBase):
+test_declared_default_heating_value_is_flagged (test_bd_grid.MethodsTest.test_declared_default_heating_value_is_flagged) ... ok
+test_method_a_matches_a_hand_calculation (test_bd_grid.MethodsTest.test_method_a_matches_a_hand_calculation) ... ok
+test_method_b_and_a_gap_within_5_pct_is_reviewable (test_bd_grid.MethodsTest.test_method_b_and_a_gap_within_5_pct_is_reviewable) ... ok
+test_missing_inputs_block_and_are_never_guessed (test_bd_grid.MethodsTest.test_missing_inputs_block_and_are_never_guessed) ... ok
+test_only_reviewable_years_reach_the_ledger_and_ranges_need_a_width (test_bd_grid.MethodsTest.test_only_reviewable_years_reach_the_ledger_and_ranges_need_a_width) ... ok
+test_public_sector_totals_cannot_exceed_the_fuel_balance (test_bd_grid.MethodsTest.test_public_sector_totals_cannot_exceed_the_fuel_balance) ... ok
+test_reference_gap_over_5_pct_blocks_approval (test_bd_grid.MethodsTest.test_reference_gap_over_5_pct_blocks_approval) ... ok
+test_tool07_is_reconciliation_only_and_rows_are_grid_average (test_bd_grid.MethodsTest.test_tool07_is_reconciliation_only_and_rows_are_grid_average) ... ok
+test_unexplained_gap_over_5_pct_keeps_the_year_draft (test_bd_grid.MethodsTest.test_unexplained_gap_over_5_pct_keeps_the_year_draft) ... ok
+test_unsourced_heat_rates_block_method_b_only (test_bd_grid.MethodsTest.test_unsourced_heat_rates_block_method_b_only) ... ok
+test_sha256_is_recorded_once_and_never_overwritten (test_bd_grid.SourceRegisterTest.test_sha256_is_recorded_once_and_never_overwritten) ... ok
+test_monte_carlo_is_seeded_and_brackets_both_methods (test_bd_grid.UncertaintyAndRebuildTest.test_monte_carlo_is_seeded_and_brackets_both_methods) ... ok
+test_rebuild_is_byte_identical_and_blocked_without_inputs (test_bd_grid.UncertaintyAndRebuildTest.test_rebuild_is_byte_identical_and_blocked_without_inputs) ... BLOCKED: no extracted inputs under /var/folders/gb/jr8j60jj3wngw7vjh6g_kg_m0000gn/T/tmp5tezw7vk/empty (data/<FY>/method_a.json; see factors/bd_grid/README.md)
+ok
+test_blocked_method_gap_and_synthetic_outputs_rejected (test_bd_grid_promotion.BDGridPromotionTest.test_blocked_method_gap_and_synthetic_outputs_rejected) ... /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/httpx/_client.py:690: DeprecationWarning: The 'app' shortcut is now deprecated. Use the explicit style 'transport=WSGITransport(app=...)' instead.
+  warnings.warn(message, DeprecationWarning)
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/sqlalchemy/sql/schema.py:4362: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore[call-arg, no-any-return, no-untyped-call]  # noqa: E501
+ok
+test_draft_reviewable_output_promotes_and_requires_dual_operator_approval (test_bd_grid_promotion.BDGridPromotionTest.test_draft_reviewable_output_promotes_and_requires_dual_operator_approval) ... ok
+test_non_operator_cannot_promote_bd_grid_factor (test_bd_grid_promotion.BDGridPromotionTest.test_non_operator_cannot_promote_bd_grid_factor) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.270s
+
+OK
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/esg_rag/ledger_models.py:187: SAWarning: Attribute name 'registry' should be left reserved for the Declarative class registry when using a Declarative class.
+  class ContractualInstrument(EsgBase):
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/sqlalchemy/sql/schema.py:4362: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore[call-arg, no-any-return, no-untyped-call]  # noqa: E501
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/httpx/_client.py:690: DeprecationWarning: The 'app' shortcut is now deprecated. Use the explicit style 'transport=WSGITransport(app=...)' instead.
+  warnings.warn(message, DeprecationWarning)
+test_01_stratum_classification_boundaries (test_dmrv_allometry.TestDMRVAllometryMultiPool.test_01_stratum_classification_boundaries)
+Test geographic boundary classification across Bangladesh ecosystems. ... ok
+test_02_sundarbans_mangrove_allometry_and_soc (test_dmrv_allometry.TestDMRVAllometryMultiPool.test_02_sundarbans_mangrove_allometry_and_soc)
+Test IPCC Tier-3 / Verra VM0047 mangrove equations (R=0.49, deep mud SOC). ... ok
+test_03_tropical_moist_forest_and_agroforestry_pools (test_dmrv_allometry.TestDMRVAllometryMultiPool.test_03_tropical_moist_forest_and_agroforestry_pools)
+Test allometric pool ratios for Tropical Moist Forest and Agroforestry. ... ok
+test_04_estimator_multi_pool_integration_and_intervals (test_dmrv_allometry.TestDMRVAllometryMultiPool.test_04_estimator_multi_pool_integration_and_intervals)
+Verify CarbonEstimator outputs all multi-pool fields with consistent intervals. ... ok
+test_05_api_multi_pool_persistence_and_serialization (test_dmrv_allometry.TestDMRVAllometryMultiPool.test_05_api_multi_pool_persistence_and_serialization)
+Verify API persists multi-pool columns and returns them via /api/carbon/results/{id}. ... /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/sqlalchemy/sql/schema.py:4362: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore[call-arg, no-any-return, no-untyped-call]  # noqa: E501
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/sqlalchemy/sql/schema.py:4362: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore[call-arg, no-any-return, no-untyped-call]  # noqa: E501
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/sqlalchemy/sql/schema.py:4362: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore[call-arg, no-any-return, no-untyped-call]  # noqa: E501
+ok
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/httpx/_client.py:690: DeprecationWarning: The 'app' shortcut is now deprecated. Use the explicit style 'transport=WSGITransport(app=...)' instead.
+  warnings.warn(message, DeprecationWarning)
+test_01_synthetic_control_optimization_and_weights (test_dmrv_baseline.TestDMRVDynamicBaseline.test_01_synthetic_control_optimization_and_weights)
+Verify Abadie et al. convex optimization yields valid weights summing to 1.0. ... ok
+test_02_leakage_belt_buffer_and_loss_deduction (test_dmrv_baseline.TestDMRVDynamicBaseline.test_02_leakage_belt_buffer_and_loss_deduction)
+Verify 10km leakage belt buffer calculation and excess deforestation deduction. ... ok
+test_03_non_permanence_risk_buffer_withholding (test_dmrv_baseline.TestDMRVDynamicBaseline.test_03_non_permanence_risk_buffer_withholding)
+Verify Verra AFOLU non-permanence risk rating and pooled buffer withholding. ... ok
+test_04_full_dynamic_baseline_workflow_additionality (test_dmrv_baseline.TestDMRVDynamicBaseline.test_04_full_dynamic_baseline_workflow_additionality)
+Verify end-to-end dynamic baseline assessment and carbon credit balances. ... ok
+test_05_api_baseline_persistence_and_endpoints (test_dmrv_baseline.TestDMRVDynamicBaseline.test_05_api_baseline_persistence_and_endpoints)
+Test GET /api/carbon/baseline/{job_id} and POST /api/carbon/baseline/assess. ... /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/sqlalchemy/sql/schema.py:4362: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore[call-arg, no-any-return, no-untyped-call]  # noqa: E501
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/sqlalchemy/sql/schema.py:4362: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore[call-arg, no-any-return, no-untyped-call]  # noqa: E501
+ok
+test_01_category_c_auto_rejection_and_category_b_customary_safeguards (test_dmrv_biochar.TestBoichitraBiocharPilot.test_01_category_c_auto_rejection_and_category_b_customary_safeguards) ... /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/httpx/_client.py:690: DeprecationWarning: The 'app' shortcut is now deprecated. Use the explicit style 'transport=WSGITransport(app=...)' instead.
+  warnings.warn(message, DeprecationWarning)
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/biochar_onboarding.py:195: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  overlap_checked_at=datetime.datetime.utcnow(),
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/biochar_onboarding.py:203: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  farmer.file_checked_at = datetime.datetime.utcnow()
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/biochar_onboarding.py:236: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  farmer.file_checked_at = datetime.datetime.utcnow()
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/biochar_onboarding.py:293: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  farmer.file_checked_at = datetime.datetime.utcnow()
+ok
+test_02_full_biochar_lifecycle_mass_balance_gates_and_exact_decimal_math (test_dmrv_biochar.TestBoichitraBiocharPilot.test_02_full_biochar_lifecycle_mass_balance_gates_and_exact_decimal_math) ... ok
+test_01_build_vvb_audit_dossier_structure (test_dmrv_dossier.TestDMRVAuditDossier.test_01_build_vvb_audit_dossier_structure)
+Verify build_vvb_audit_dossier compiles all 7 institutional Verra VM0047 sections. ... ok
+test_02_generate_vvb_dossier_markdown (test_dmrv_dossier.TestDMRVAuditDossier.test_02_generate_vvb_dossier_markdown)
+Verify Markdown dossier renders all tables, math equations, and digital attestation. ... ok
+test_03_generate_vvb_dossier_pdf (test_dmrv_dossier.TestDMRVAuditDossier.test_03_generate_vvb_dossier_pdf)
+Verify valid PDF generation containing VVB dossier certificate. ... /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/report_generator.py:1153: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  date_str = dossier.get("reported_at", datetime.datetime.utcnow().strftime("%Y-%m-%d"))
+ok
+test_04_fastapi_audit_dossier_endpoints (test_dmrv_dossier.TestDMRVAuditDossier.test_04_fastapi_audit_dossier_endpoints)
+Verify GET /api/carbon/report/audit-dossier/{job_id} across JSON, Markdown, and PDF. ... ok
+test_01_chave_2014_and_komiyama_allometry_formulas (test_dmrv_forestry_epochs.TestForestryArrAndMangrove.test_01_chave_2014_and_komiyama_allometry_formulas) ... ok
+test_02_mangrove_multi_epoch_delta_salinity_ch4_gate_and_qa_blockers (test_dmrv_forestry_epochs.TestForestryArrAndMangrove.test_02_mangrove_multi_epoch_delta_salinity_ch4_gate_and_qa_blockers) ... ok
+test_03_spatial_block_cv_prevents_spatial_leakage (test_dmrv_forestry_epochs.TestForestryArrAndMangrove.test_03_spatial_block_cv_prevents_spatial_leakage) ... ok
+test_01_tool07_cm_enforcement_inclusion_qa_merkle_and_exact_decimal_math (test_dmrv_grouped_solar.TestGroupedFactorySolar.test_01_tool07_cm_enforcement_inclusion_qa_merkle_and_exact_decimal_math) ... /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/solar_engine.py:218: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  now_utc = datetime.datetime.utcnow() + datetime.timedelta(minutes=5)
+ok
+test_local_and_s3_worm_evidence_vault_integrity_and_tamper_detection (test_dmrv_ops_readiness.TestDmrvOpsReadiness.test_local_and_s3_worm_evidence_vault_integrity_and_tamper_detection) ... ok
+test_postgres_skip_locked_backend_guard_and_sql (test_dmrv_ops_readiness.TestDmrvOpsReadiness.test_postgres_skip_locked_backend_guard_and_sql) ... ok
+test_sqlite_wal_queue_atomic_claim_retry_and_dead_letter (test_dmrv_ops_readiness.TestDmrvOpsReadiness.test_sqlite_wal_queue_atomic_claim_retry_and_dead_letter) ... ok
+test_system_readiness_endpoint (test_dmrv_ops_readiness.TestDmrvOpsReadiness.test_system_readiness_endpoint) ... ok
+test_01_aoi_parsing_and_10km_belt_geojson (test_dmrv_osm_quackosm.TestDMRVOsmQuackOSM.test_01_aoi_parsing_and_10km_belt_geojson) ... ok
+test_02_osm_tag_classification (test_dmrv_osm_quackosm.TestDMRVOsmQuackOSM.test_02_osm_tag_classification) ... ok
+test_03_quackosm_local_pbf_pipeline_and_belt_density (test_dmrv_osm_quackosm.TestDMRVOsmQuackOSM.test_03_quackosm_local_pbf_pipeline_and_belt_density) ... skipped 'geopandas not installed in local environment'
+test_04_overpass_fallback_and_cache (test_dmrv_osm_quackosm.TestDMRVOsmQuackOSM.test_04_overpass_fallback_and_cache) ... ok
+test_05_honest_offline_fallback_and_api_endpoint (test_dmrv_osm_quackosm.TestDMRVOsmQuackOSM.test_05_honest_offline_fallback_and_api_endpoint) ... ok
+test_06_pixel_inspect_endpoint_honest_provenance (test_dmrv_osm_quackosm.TestDMRVOsmQuackOSM.test_06_pixel_inspect_endpoint_honest_provenance) ... ok
+test_07_baseline_donor_geo_and_placebo_test (test_dmrv_osm_quackosm.TestDMRVOsmQuackOSM.test_07_baseline_donor_geo_and_placebo_test) ... ok
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/sqlalchemy/sql/schema.py:4362: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore[call-arg, no-any-return, no-untyped-call]  # noqa: E501
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/httpx/_client.py:690: DeprecationWarning: The 'app' shortcut is now deprecated. Use the explicit style 'transport=WSGITransport(app=...)' instead.
+  warnings.warn(message, DeprecationWarning)
+test_01_honest_model_metadata (test_dmrv_provenance.TestDMRVProvenanceExtension.test_01_honest_model_metadata)
+Phase 3.3: Confirm active model settings surface honest synthetic metadata. ... ok
+test_02_ground_truth_submission_and_listing (test_dmrv_provenance.TestDMRVProvenanceExtension.test_02_ground_truth_submission_and_listing)
+Phase 3 Part (b): Submit and list ground-truth field measurements. ... ok
+test_03_recalibration_pipeline_guard (test_dmrv_provenance.TestDMRVProvenanceExtension.test_03_recalibration_pipeline_guard)
+Phase 3 Part (b): Confirm recalibration refuses to promote when below sample threshold or on simulated data. ... ok
+test_04_analysis_prediction_interval_and_provenance (test_dmrv_provenance.TestDMRVProvenanceExtension.test_04_analysis_prediction_interval_and_provenance)
+Phase 3.1: Run carbon analysis and verify 90% prediction intervals + provenance record. ... /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/sqlalchemy/sql/schema.py:4362: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore[call-arg, no-any-return, no-untyped-call]  # noqa: E501
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/sqlalchemy/sql/schema.py:4362: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore[call-arg, no-any-return, no-untyped-call]  # noqa: E501
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/sqlalchemy/sql/schema.py:4362: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore[call-arg, no-any-return, no-untyped-call]  # noqa: E501
+ok
+test_05_verify_provenance_chain_endpoint (test_dmrv_provenance.TestDMRVProvenanceExtension.test_05_verify_provenance_chain_endpoint)
+Phase 3.2: Verify full provenance chain validity via API. ... ok
+test_06_chain_tamper_detection (test_dmrv_provenance.TestDMRVProvenanceExtension.test_06_chain_tamper_detection)
+Phase 3 / Arch (c): Verify that altering any historical record breaks the chain. ... ok
+test_07_quantification_tamper_detected_by_provenance_hash (test_dmrv_provenance.TestDMRVProvenanceExtension.test_07_quantification_tamper_detected_by_provenance_hash)
+P0: Mutating CarbonResult credit/biomass numbers in SQL must break provenance verification. ... ok
+test_08_auth_rbac_and_tenant_isolation_on_dmrv_endpoints (test_dmrv_provenance.TestDMRVProvenanceExtension.test_08_auth_rbac_and_tenant_isolation_on_dmrv_endpoints)
+P0: Unauthenticated callers get 401, RBAC blocks unauthorized mutations, and cross-tenant reads get 404. ... ok
+test_01_stac_sentinel2_optical_query (test_dmrv_satellite.TestDMRVSatelliteLiveSTAC.test_01_stac_sentinel2_optical_query) ... skipped 'Opt-in live external STAC test; set LIVE_STAC_INTEGRATION=1 to run against live Planetary Computer / Earth Search.'
+test_02_stac_sentinel1_radar_dual_pol (test_dmrv_satellite.TestDMRVSatelliteLiveSTAC.test_02_stac_sentinel1_radar_dual_pol) ... skipped 'Opt-in live external STAC test; set LIVE_STAC_INTEGRATION=1 to run against live Planetary Computer / Earth Search.'
+test_03_satellite_engine_stac_live_run (test_dmrv_satellite.TestDMRVSatelliteLiveSTAC.test_03_satellite_engine_stac_live_run) ... skipped 'Opt-in live external STAC test; set LIVE_STAC_INTEGRATION=1 to run against live Planetary Computer / Earth Search.'
+test_01_force_simulation_env_flag (test_dmrv_satellite.TestDMRVSatelliteOfflineAndMockContract.test_01_force_simulation_env_flag)
+Verify DMRV_FORCE_SIMULATION=1 immediately triggers deterministic simulation mode. ... ok
+test_02_fallback_to_simulation_on_stac_failure (test_dmrv_satellite.TestDMRVSatelliteOfflineAndMockContract.test_02_fallback_to_simulation_on_stac_failure)
+Verify STAC timeout/connection errors fall back cleanly without raising unhandled exceptions. ... ok
+test_03_mocked_stac_contract_execution_and_biophysical_bounds (test_dmrv_satellite.TestDMRVSatelliteOfflineAndMockContract.test_03_mocked_stac_contract_execution_and_biophysical_bounds)
+Verify STAC pipeline contract deterministically using mocked Sentinel-2 and Sentinel-1 features. ... ok
+test_01_methodology_profiles_compatibility_and_tenant_isolation (test_dmrv_spine.TestUniversalDmrvSpine.test_01_methodology_profiles_compatibility_and_tenant_isolation) ... /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/httpx/_client.py:690: DeprecationWarning: The 'app' shortcut is now deprecated. Use the explicit style 'transport=WSGITransport(app=...)' instead.
+  warnings.warn(message, DeprecationWarning)
+ok
+test_02_dual_control_qa_blockers_evidence_tamper_and_restatement (test_dmrv_spine.TestUniversalDmrvSpine.test_02_dual_control_qa_blockers_evidence_tamper_and_restatement) ... /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/spine_service.py:448: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  period.submitted_at = datetime.datetime.utcnow()
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/spine_service.py:429: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  finding.resolved_at = datetime.datetime.utcnow()
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/spine_service.py:527: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  period.approved_at = datetime.datetime.utcnow()
+ok
+test_03_vvb_read_only_grant_comments_and_revocation (test_dmrv_spine.TestUniversalDmrvSpine.test_03_vvb_read_only_grant_comments_and_revocation) ... /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/spine_service.py:614: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  expires_at=datetime.datetime.utcnow() + datetime.timedelta(hours=expires_hours),
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/spine_service.py:647: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  if grant.expires_at <= datetime.datetime.utcnow():
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/spine_service.py:651: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  grant.last_accessed_at = datetime.datetime.utcnow()
+/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/spine_service.py:631: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  grant.revoked_at = datetime.datetime.utcnow()
+ok
+test_01_conformal_quantile_finite_sample_correction (test_dmrv_uncertainty.TestDMRVUncertaintyEngine.test_01_conformal_quantile_finite_sample_correction)
+Verify split conformal prediction computes finite-sample corrected quantile. ... ok
+test_02_conformal_interval_coverage_properties (test_dmrv_uncertainty.TestDMRVUncertaintyEngine.test_02_conformal_interval_coverage_properties)
+Verify conformal interval [y_hat - q, y_hat + q] satisfies non-negative lower bound. ... ok
+test_03_verra_precision_deduction_thresholds (test_dmrv_uncertainty.TestDMRVUncertaintyEngine.test_03_verra_precision_deduction_thresholds)
+Verify Verra VM0047 precision discount rules (RME <= 15% vs RME > 15%). ... ok
+test_04_compute_conformal_verra_assessment_integration (test_dmrv_uncertainty.TestDMRVUncertaintyEngine.test_04_compute_conformal_verra_assessment_integration)
+Verify full end-to-end conformal uncertainty + Verra precision evaluation. ... ok
+test_05_fastapi_uncertainty_endpoints (test_dmrv_uncertainty.TestDMRVUncertaintyEngine.test_05_fastapi_uncertainty_endpoints)
+Verify GET /api/carbon/uncertainty/{result_id} and POST /api/carbon/uncertainty/assess. ... ok
+test_01_fusion_encoders_and_network_forward (test_dmrv_v2.TestDMRVv2TestSuite.test_01_fusion_encoders_and_network_forward)
+Test that Optical, SAR, and LiDAR encoders output exact tensor shapes. ... ok
+test_02_pinball_loss_quantile_properties (test_dmrv_v2.TestDMRVv2TestSuite.test_02_pinball_loss_quantile_properties)
+Test pinball quantile loss computes asymmetric penalties for quantiles. ... ok
+test_03_fusion_sample_size_gate_enforcement (test_dmrv_v2.TestDMRVv2TestSuite.test_03_fusion_sample_size_gate_enforcement)
+Test fusion estimator strictly rejects training if sample count < 150 or if synthetic. ... ok
+test_04_fusion_honest_fallback_to_rf (test_dmrv_v2.TestDMRVv2TestSuite.test_04_fusion_honest_fallback_to_rf)
+Test CarbonEstimator falls back to RF with honest model_used label when fusion is selected but gated. ... ok
+test_05_relative_uncertainty_calculation (test_dmrv_v2.TestDMRVv2TestSuite.test_05_relative_uncertainty_calculation)
+Test relative uncertainty width calculation W = (upper - lower) / estimate. ... ok
+test_06_uncertainty_flagging_triggers_verification_task (test_dmrv_v2.TestDMRVv2TestSuite.test_06_uncertainty_flagging_triggers_verification_task)
+Test that relative uncertainty width > 0.35 creates a pending VerificationTask. ... /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/sqlalchemy/sql/schema.py:4362: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore[call-arg, no-any-return, no-untyped-call]  # noqa: E501
+ok
+test_07_complete_verification_task_and_register_survey (test_dmrv_v2.TestDMRVv2TestSuite.test_07_complete_verification_task_and_register_survey)
+Test completing a verification task stores DroneSurveyResult for recalibration. ... /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/tiering.py:155: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  task.updated_at = datetime.datetime.utcnow()
+ok
+test_08_verification_tasks_api_endpoints (test_dmrv_v2.TestDMRVv2TestSuite.test_08_verification_tasks_api_endpoints)
+Test GET and POST verification tasks via FastAPI test client. ... ok
+test_09_ed25519_keypair_and_signature_verification (test_dmrv_v2.TestDMRVv2TestSuite.test_09_ed25519_keypair_and_signature_verification)
+Test Ed25519 key generation, signing, and verification over a record_hash. ... ok
+test_10_multi_validator_co_signing_and_dual_trust_status (test_dmrv_v2.TestDMRVv2TestSuite.test_10_multi_validator_co_signing_and_dual_trust_status)
+Test attaching multiple independent validator signatures and dual trust status reporting. ... ok
+test_11_provenance_api_sign_endpoint (test_dmrv_v2.TestDMRVv2TestSuite.test_11_provenance_api_sign_endpoint)
+Test POST /api/carbon/provenance/{result_id}/sign via HTTP client (accredited key vs rogue key). ... ok
+test_12_vm0047_stocking_index_export (test_dmrv_v2.TestDMRVv2TestSuite.test_12_vm0047_stocking_index_export)
+Test exporting a Verra VM0047 compliant submission bundle with all required sections. ... /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/registry_export.py:129: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  "generated_at": datetime.datetime.utcnow().isoformat() + "Z",
+ok
+
+----------------------------------------------------------------------
+Ran 65 tests in 11.797s
+
+OK (skipped=4)
+[Satellite Engine] Google Earth Engine python library not installed.
+[Satellite Engine] Operating in STAC Live / Simulation Mode.
+[AI Module] Loaded Random Forest model from /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/models/carbon_rf_model.joblib
+[AI Module] Loaded XGBoost UBJSON models from /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/models
+[AI Module] Loaded Random Forest model from /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/models/carbon_rf_model.joblib
+[AI Module] Loaded XGBoost UBJSON models from /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/models
+[Satellite Engine] Google Earth Engine python library not installed.
+[Satellite Engine] Operating in STAC Live / Simulation Mode.
+[AI Module] Loaded Random Forest model from /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/models/carbon_rf_model.joblib
+[AI Module] Loaded XGBoost UBJSON models from /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/models
+[Calibration] Skipping: only 1 new ground-truth/drone records available (1 field plots, 0 drone surveys), need >= 30.
+[Satellite Engine] Google Earth Engine python library not installed.
+[Satellite Engine] Operating in STAC Live / Simulation Mode.
+[Satellite Engine] Google Earth Engine python library not installed.
+[Satellite Engine] Operating in STAC Live / Simulation Mode.
+[Satellite Engine] Google Earth Engine python library not installed.
+[Satellite Engine] Operating in STAC Live / Simulation Mode.
+[Satellite Engine] STAC live ingestion failed: STAC unreachable
+[Satellite Engine] Google Earth Engine python library not installed.
+[Satellite Engine] Operating in STAC Live / Simulation Mode.
+[AI Module] Loaded Random Forest model from /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/models/carbon_rf_model.joblib
+[AI Module] Loaded XGBoost UBJSON models from /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/models
+[AI Module] Fusion model status: gated_insufficient_real_data. Will operate with baseline fallback until gate is cleared.

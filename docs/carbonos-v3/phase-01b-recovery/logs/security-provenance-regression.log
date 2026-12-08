@@ -1,0 +1,104 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.6, pytest-8.4.2, pluggy-1.7.0 -- /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/bin/python
+cachedir: .pytest_cache
+hypothesis profile 'default' -> database=DirectoryBasedExampleDatabase(PosixPath('/Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.hypothesis/examples'))
+rootdir: /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS
+configfile: pyproject.toml
+plugins: platformdirs-4.14.9, hypothesis-6.122.3, anyio-4.16.0
+collecting ... collected 44 items
+
+tests/test_phase01b_security_rbac.py::Phase01BSecurityAndRbacTests::test_bill_definition_mutation_and_approval_routes_enforce_admin_or_operator_at_router PASSED [  2%]
+tests/test_phase01b_security_rbac.py::Phase01BSecurityAndRbacTests::test_delete_bill_document_blocked_for_locked_period_and_cross_tenant_blocked PASSED [  4%]
+tests/test_phase01b_security_rbac.py::Phase01BSecurityAndRbacTests::test_production_vercel_csp_contains_no_localhost_connect_src PASSED [  6%]
+tests/test_phase01b_security_rbac.py::Phase01BSecurityAndRbacTests::test_unauthenticated_and_expired_jwt_rejected_with_401 PASSED [  9%]
+tests/test_phase01b_security_rbac.py::Phase01BSecurityAndRbacTests::test_upload_rejects_disguised_non_document_magic_bytes_with_415 PASSED [ 11%]
+tests/test_db_ownership_enforcement.py::DatabaseOwnershipEnforcementTests::test_alembic_carbon_migrations_satisfy_fastapi_owned_table_contract PASSED [ 13%]
+tests/test_db_ownership_enforcement.py::DatabaseOwnershipEnforcementTests::test_all_carbon_monitoring_farmers_ai_tables_are_registered_as_fastapi_owned PASSED [ 15%]
+tests/test_db_ownership_enforcement.py::DatabaseOwnershipEnforcementTests::test_django_migration_guard_detects_simulated_unauthorized_migration PASSED [ 18%]
+tests/test_db_ownership_enforcement.py::DatabaseOwnershipEnforcementTests::test_no_django_migrations_after_0007_modify_fastapi_owned_tables PASSED [ 20%]
+tests/test_scientific_integrity.py::ScientificIntegrityTests::test_random_fire_alert_generator_removed_from_production_router PASSED [ 22%]
+tests/test_scientific_integrity.py::ScientificIntegrityTests::test_synthetic_baseline_carries_non_assurance_provenance_and_blocks_vvb PASSED [ 25%]
+tests/test_scientific_integrity.py::ScientificIntegrityTests::test_synthetic_biomass_model_metadata_declares_vvb_ineligible PASSED [ 27%]
+tests/test_provenance_contract.py::ProvenanceContractTests::test_live_observed_connected_fresh_allows_live_badge PASSED [ 29%]
+tests/test_provenance_contract.py::ProvenanceContractTests::test_stale_live_record_disables_live_badge PASSED [ 31%]
+tests/test_provenance_contract.py::ProvenanceContractTests::test_strict_mode_rejects_contradictory_provenance PASSED [ 34%]
+tests/test_provenance_contract.py::ProvenanceContractTests::test_synthetic_or_demo_never_displays_live_or_vvb_eligible PASSED [ 36%]
+tests/test_esg_prompt_injection.py::EsgPromptInjectionTests::test_benign_esg_questions_are_not_false_positive_blocked PASSED [ 38%]
+tests/test_esg_prompt_injection.py::EsgPromptInjectionTests::test_direct_prompt_injection_queries_are_refused_before_llm PASSED [ 40%]
+tests/test_esg_prompt_injection.py::EsgPromptInjectionTests::test_generate_answer_blocks_compromised_llm_output PASSED [ 43%]
+tests/test_esg_prompt_injection.py::EsgPromptInjectionTests::test_local_fallback_quarantines_injected_directives_in_excerpt PASSED [ 45%]
+tests/test_esg_prompt_injection.py::EsgPromptInjectionTests::test_output_guardrail_blocks_secret_leaks_and_false_assurance_claims PASSED [ 47%]
+tests/test_esg_prompt_injection.py::EsgPromptInjectionTests::test_xml_delimiter_breakout_inside_retrieved_chunk_is_escaped PASSED [ 50%]
+tests/test_esg_hardening.py::RagInjectionTest::test_injected_document_cannot_reach_other_tenants_or_change_instructions PASSED [ 52%]
+tests/test_esg_hardening.py::RateLimitTest::test_ai_and_upload_limits PASSED [ 54%]
+tests/test_esg_hardening.py::RateLimitTest::test_window_expires PASSED   [ 56%]
+tests/test_esg_hardening.py::CsvInjectionTest::test_exported_report_with_malicious_names PASSED [ 59%]
+tests/test_esg_hardening.py::CsvInjectionTest::test_writer_neutralises_formulas PASSED [ 61%]
+tests/test_esg_security.py::ESGSecurityTest::test_cannot_select_foreign_organization PASSED [ 63%]
+tests/test_esg_security.py::ESGSecurityTest::test_client_supplied_tenant_id_is_ignored PASSED [ 65%]
+tests/test_esg_security.py::ESGSecurityTest::test_disallowed_type_and_oversize_rejected PASSED [ 68%]
+tests/test_esg_security.py::ESGSecurityTest::test_duplicate_upload_is_idempotent PASSED [ 70%]
+tests/test_esg_security.py::ESGSecurityTest::test_every_esg_route_except_health_requires_auth PASSED [ 72%]
+tests/test_esg_security.py::ESGSecurityTest::test_fails_closed_when_auth_not_configured PASSED [ 75%]
+tests/test_esg_security.py::ESGSecurityTest::test_invalid_tokens_rejected PASSED [ 77%]
+tests/test_esg_security.py::ESGSecurityTest::test_multiple_memberships_require_explicit_org PASSED [ 79%]
+tests/test_esg_security.py::ESGSecurityTest::test_only_platform_operator_writes_global_corpus PASSED [ 81%]
+tests/test_esg_security.py::ESGSecurityTest::test_path_traversal_filename_is_contained PASSED [ 84%]
+tests/test_esg_security.py::ESGSecurityTest::test_supplier_collaborator_has_no_workspace_access PASSED [ 86%]
+tests/test_esg_security.py::ESGSecurityTest::test_tenant_cannot_read_other_tenant_documents_rag_or_audit PASSED [ 88%]
+tests/test_esg_security.py::ESGSecurityTest::test_tenant_upload_is_never_labelled_as_carbonos_summary PASSED [ 90%]
+tests/test_esg_security.py::ESGSecurityTest::test_viewer_cannot_write_and_contributor_cannot_read_audit_trail PASSED [ 93%]
+tests/test_esg_health_readiness.py::EsgHealthReadinessTests::test_healthz_returns_ok_with_request_id_and_security_headers PASSED [ 95%]
+tests/test_esg_health_readiness.py::EsgHealthReadinessTests::test_readyz_checks_real_database_and_storage PASSED [ 97%]
+tests/test_esg_health_readiness.py::EsgHealthReadinessTests::test_readyz_returns_503_when_database_fails_without_leaking_internals PASSED [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/starlette/testclient.py:41
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/starlette/testclient.py:41: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    [], typing.ContextManager[anyio.abc.BlockingPortal]
+
+inference/carbon_monitoring/database.py:43
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/tests/../inference/carbon_monitoring/database.py:43: MovedIn20Warning: The ``declarative_base()`` function is now available as sqlalchemy.orm.declarative_base(). (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    Base = declarative_base()
+
+inference/esg_rag/ledger_models.py:187
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/tests/../inference/esg_rag/ledger_models.py:187: SAWarning: Attribute name 'registry' should be left reserved for the Declarative class registry when using a Declarative class.
+    class ContractualInstrument(EsgBase):
+
+inference/esg_app.py:98
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/tests/../inference/esg_app.py:98: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+.venv/lib/python3.12/site-packages/fastapi/applications.py:4495
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/fastapi/applications.py:4495: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)
+
+tests/test_phase01b_security_rbac.py: 5 warnings
+tests/test_esg_hardening.py: 5 warnings
+tests/test_esg_security.py: 14 warnings
+tests/test_esg_health_readiness.py: 3 warnings
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/httpx/_client.py:690: DeprecationWarning: The 'app' shortcut is now deprecated. Use the explicit style 'transport=WSGITransport(app=...)' instead.
+    warnings.warn(message, DeprecationWarning)
+
+tests/test_phase01b_security_rbac.py: 30 warnings
+tests/test_esg_hardening.py: 46 warnings
+tests/test_esg_security.py: 82 warnings
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/sqlalchemy/sql/schema.py:4362: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore[call-arg, no-any-return, no-untyped-call]  # noqa: E501
+
+tests/test_esg_security.py::ESGSecurityTest::test_every_esg_route_except_health_requires_auth
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/tests/../inference/esg_rag/router.py:169: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": datetime.datetime.utcnow().isoformat()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+====================== 44 passed, 191 warnings in 52.16s =======================
