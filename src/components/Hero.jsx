@@ -1,20 +1,14 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import {
-  Zap,
   ShieldCheck,
   CheckCircle2,
   ArrowRight,
-  Activity,
-  TrendingUp,
-  Radio,
   Terminal,
   Lock,
-  Globe,
-  Layers
-  /* [COMMENTED OUT FOR PERSONAL REFERENCE — unused Sparkles import removed] */
+  Globe
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Link from 'next/link';
@@ -24,13 +18,13 @@ import { HeroPipelineCard } from './hero/HeroPipelineCard';
 
 const Hero = () => {
   const containerRef = useRef(null);
+  const telemetryTickRef = useRef(0);
   const { t } = useTranslation();
-  const [, setTelemetryTick] = useState(0);
 
   useEffect(() => {
     const timer = setInterval(() => {
       if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
-      setTelemetryTick(prev => (prev + 1) % 100);
+      telemetryTickRef.current = (telemetryTickRef.current + 1) % 100;
     }, 4500);
     return () => clearInterval(timer);
   }, []);
@@ -52,55 +46,38 @@ const Hero = () => {
 
       const tl = gsap.timeline();
 
-      // Background fade & subtle zoom
+      // Keep LCP elements (.hero-bg and .hero-h1) immediately visible (opacity: 1) on first paint
       tl.fromTo('.hero-bg',
-        { scale: 1.06, opacity: 0 },
-        { scale: 1, opacity: 1, duration: 1.6, ease: 'power2.out' },
+        { scale: 1.03 },
+        { scale: 1, duration: 0.72, ease: 'power2.out' },
         0
       );
 
-      // Watermark
-      tl.fromTo('.hero-watermark',
-        { y: 30, opacity: 0 },
-        { y: 0, opacity: 1, duration: 1.4, ease: 'power3.out' },
-        0.2
-      );
-
-      // Pill
-      tl.fromTo('.hero-pill',
-        { y: 20, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.8, ease: 'power3.out' },
-        0.4
-      );
-
-      // Headline
       tl.fromTo('.hero-h1',
-        { y: 35, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.9, ease: 'power3.out', stagger: 0.12 },
-        0.5
+        { y: 12 },
+        { y: 0, duration: 0.36, ease: 'power3.out', stagger: 0.04 },
+        0
       );
 
-      // Body & CTA
-      tl.fromTo(['.hero-body', '.hero-cta'],
-        { y: 20, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.8, ease: 'power3.out', stagger: 0.1 },
-        0.75
+      // Supporting chrome animates subtly without blocking LCP
+      tl.fromTo(['.hero-pill', '.hero-body', '.hero-cta'],
+        { y: 10, opacity: 0.85 },
+        { y: 0, opacity: 1, duration: 0.36, ease: 'power3.out', stagger: 0.04 },
+        0.06
       );
 
       const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
 
-      // Terminal Card (pure vertical entrance on mobile to prevent clipping)
       tl.fromTo('.hero-terminal-card',
-        { x: isMobile ? 0 : 30, y: isMobile ? 25 : 0, opacity: 0, scale: 0.98 },
-        { x: 0, y: 0, opacity: 1, scale: 1, duration: 0.8, ease: 'power3.out' },
-        0.6
+        { x: isMobile ? 0 : 14, y: isMobile ? 12 : 0, opacity: 0.9 },
+        { x: 0, y: 0, opacity: 1, duration: 0.36, ease: 'power3.out' },
+        0.08
       );
 
-      // Trust Badges
       tl.fromTo('.hero-trust-badge',
-        { y: 15, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out', stagger: 0.08 },
-        1.0
+        { y: 8, opacity: 0.85 },
+        { y: 0, opacity: 1, duration: 0.24, ease: 'power3.out', stagger: 0.04 },
+        0.16
       );
 
     }, containerRef);
@@ -125,56 +102,52 @@ const Hero = () => {
         className="hero-bg absolute inset-0 z-0 w-full h-full object-cover"
       />
 
-      {/* High-End Dark Gradient & Contrast Overlays */}
-      <div className="absolute inset-0 z-0 bg-gradient-to-t from-bg-canvas via-bg-canvas/75 to-bg-canvas/60"></div>
-      <div className="absolute inset-0 z-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(0,200,83,0.15),rgba(255,255,255,0))]"></div>
+      {/* High-Contrast Theme-Aware Atmospheric Overlay */}
+      <div className="absolute inset-0 z-0 bg-gradient-to-t from-bg-canvas via-bg-canvas/85 to-bg-canvas/75"></div>
 
-      {/* Subtle Precision Grid Lines */}
-      <div className="absolute inset-0 z-0 bg-[linear-gradient(to_right,#00c85308_1px,transparent_1px),linear-gradient(to_bottom,#00c85308_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_40%,#000_70%,transparent_100%)]"></div>
-
-      {/* Elegant Atmospheric Watermark: "CARBON ZERO BD" */}
+      {/* Atmospheric Watermark */}
       <div className="hero-watermark absolute top-[12%] left-0 w-full text-center z-0 pointer-events-none select-none overflow-hidden">
-        <span className="font-sans font-extrabold text-[12vw] leading-none text-white/[0.04] tracking-[-0.05em] uppercase whitespace-nowrap">
-          CARBON ZERO BD
+        <span className="font-display font-extrabold text-[12vw] leading-none text-fg-primary/[0.04] tracking-[-0.05em] uppercase whitespace-nowrap">
+          CARBONOS
         </span>
       </div>
 
-      <div className="relative z-10 container mx-auto px-3 sm:px-6 lg:px-12 pt-12 sm:pt-16 pb-16 w-full flex flex-col justify-between min-h-[100dvh] min-w-0">
+      <div className="relative z-10 container mx-auto px-3 sm:px-6 lg:px-12 pt-10 sm:pt-14 pb-16 w-full flex flex-col justify-between min-h-[100dvh] min-w-0">
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 items-center my-auto min-w-0">
 
           {/* Left Column: Brand Statement & Primary Actions */}
-          <div className="lg:col-span-7 flex flex-col items-start text-left pt-6 lg:pt-0 min-w-0">
+          <div className="lg:col-span-7 flex flex-col items-start text-left pt-4 lg:pt-0 min-w-0">
 
             {/* Product Method Status Pill */}
-            <div className="hero-pill inline-flex flex-wrap items-center gap-2 sm:gap-2.5 bg-black/40 hover:bg-black/60 backdrop-blur-xl border border-emerald/30 hover:border-emerald/60 rounded-full py-1.5 px-3 sm:px-4 mb-6 max-w-full shadow-[0_0_20px_rgba(0,200,83,0.15)] transition-colors duration-300">
-              <span className="font-mono text-[11px] font-semibold tracking-wider text-emerald uppercase">
-                CarbonOS Preview
+            <div className="hero-pill inline-flex flex-wrap items-center gap-2 sm:gap-2.5 bg-bg-surface/90 backdrop-blur-md border border-border-strong rounded-full py-1.5 px-3 sm:px-4 mb-6 max-w-full shadow-sm transition-colors duration-200">
+              <span className="font-mono text-[11px] font-semibold tracking-wider text-accent uppercase">
+                CarbonOS 3.0
               </span>
-              <span className="text-white/20">|</span>
-              <span className="font-sans text-[11px] text-white/80 hidden sm:inline">
+              <span className="text-border-strong" aria-hidden="true">|</span>
+              <span className="font-sans text-[11px] text-fg-secondary hidden sm:inline">
                 GHG Protocol Scope 1 &amp; 2 method
               </span>
-              <span className="bg-emerald/15 text-emerald border border-emerald/30 font-mono text-[9px] px-1.5 py-0.5 rounded font-bold">
+              <span className="bg-bg-muted text-accent border border-accent/30 font-mono text-[10px] px-1.5 py-0.5 rounded font-bold">
                 SANDBOX PROTOTYPE
               </span>
             </div>
 
             {/* Headline with High-Impact Contrast & Fluid Responsiveness */}
             <h1 className="flex flex-col mb-6 w-full tracking-tight min-w-0">
-              <span className="hero-h1 font-sans font-extrabold text-3xl sm:text-5xl lg:text-[68px] leading-[1.08] text-white">
-                Bangladesh's
+              <span className="hero-h1 font-display font-extrabold text-3xl sm:text-5xl lg:text-[64px] leading-[1.08] text-fg-primary">
+                Bangladesh&apos;s
               </span>
-              <span className="hero-h1 font-sans font-extrabold text-3xl sm:text-5xl lg:text-[68px] leading-[1.08] text-white">
+              <span className="hero-h1 font-display font-extrabold text-3xl sm:text-5xl lg:text-[64px] leading-[1.08] text-fg-primary">
                 Carbon Infrastructure
               </span>
-              <span className="hero-h1 serif-drama italic text-4xl sm:text-6xl lg:text-[80px] leading-[1.05] bg-gradient-to-r from-accent via-emerald-300 to-emerald-200 bg-clip-text text-transparent mt-1 drop-shadow-sm">
-                & Credit Exchange.
+              <span className="hero-h1 font-display font-extrabold text-3xl sm:text-5xl lg:text-[68px] leading-[1.08] text-accent mt-1">
+                &amp; Climate Intelligence.
               </span>
             </h1>
 
             {/* Precision Subtitle */}
-            <p className="hero-body font-sans text-base sm:text-lg lg:text-xl text-white/80 max-w-[620px] leading-relaxed mb-8 font-normal min-w-0">
+            <p className="hero-body font-sans text-base sm:text-lg lg:text-xl text-fg-secondary max-w-[620px] leading-relaxed mb-8 font-normal min-w-0">
               Deterministic corporate GHG accounting, evidence-linked digital MRV workflows, and climate risk modeling built for Bangladesh&apos;s industrial and agricultural sectors.
             </p>
 
@@ -182,41 +155,41 @@ const Hero = () => {
             <div className="hero-cta flex flex-wrap gap-4 items-center mb-10 w-full min-w-0">
               <Link
                 href="/platform/marketplace"
-                className="group relative inline-flex items-center justify-center bg-accent hover:bg-accent-hover text-fg-inverse font-sans font-bold text-sm sm:text-base px-7 py-4 rounded-full transition-[background-color,border-color,box-shadow,transform] duration-300 shadow-[0_0_30px_rgba(0,200,83,0.35)] hover:shadow-[0_0_45px_rgba(0,200,83,0.55)] hover:scale-[1.02] active:scale-[0.98]"
+                className="group relative inline-flex items-center justify-center bg-accent hover:bg-accent-hover text-fg-inverse font-sans font-bold text-sm sm:text-base px-7 py-4 rounded-full transition-colors duration-200 shadow-sm min-h-[48px] focus-ring-standard"
               >
                 <span>Explore Credit Listings</span>
-                <ArrowRight size={18} className="ml-2 group-hover:translate-x-1 transition-transform" />
+                <ArrowRight size={18} className="ml-2 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
               </Link>
 
               <Link
                 href="/platform/carbon-registry"
-                className="inline-flex items-center justify-center bg-white/[0.06] hover:bg-white/[0.12] text-white border border-white/15 hover:border-emerald/40 font-sans font-medium text-sm sm:text-base px-6 py-4 rounded-full backdrop-blur-md transition-[background-color,border-color,transform] duration-300 hover:scale-[1.02] active:scale-[0.98]"
+                className="inline-flex items-center justify-center bg-bg-surface/90 hover:bg-bg-elevated text-fg-primary border border-border-strong font-sans font-medium text-sm sm:text-base px-6 py-4 rounded-full backdrop-blur-md transition-colors duration-200 min-h-[48px] focus-ring-standard"
               >
-                <Terminal size={16} className="mr-2 text-emerald" />
+                <Terminal size={16} className="mr-2 text-accent" aria-hidden="true" />
                 <span>Registry Terminal</span>
               </Link>
 
               <Link
                 href="/platform/saas-dashboard"
-                className="inline-flex items-center text-xs font-mono text-white/60 hover:text-emerald px-2 py-1 transition-colors"
+                className="inline-flex items-center text-xs font-mono text-fg-secondary hover:text-accent px-2 py-2 min-h-[44px] transition-colors focus-ring-standard rounded-lg"
               >
-                <Lock size={12} className="mr-1.5 text-emerald" />
+                <Lock size={12} className="mr-1.5 text-accent" aria-hidden="true" />
                 <span>Enterprise ESG Portal →</span>
               </Link>
             </div>
 
             {/* Regulatory Alignment Micro-Badges */}
-            <div className="flex flex-wrap gap-6 pt-6 border-t border-white/10 w-full min-w-0">
-              <div className="hero-trust-badge flex items-center space-x-2 text-xs text-white/70">
-                <CheckCircle2 size={16} className="text-emerald" />
+            <div className="flex flex-wrap gap-6 pt-6 border-t border-border-subtle w-full min-w-0">
+              <div className="hero-trust-badge flex items-center space-x-2 text-xs text-fg-secondary">
+                <CheckCircle2 size={16} className="text-accent shrink-0" aria-hidden="true" />
                 <span>Cited, second-person-approved factors only</span>
               </div>
-              <div className="hero-trust-badge flex items-center space-x-2 text-xs text-white/70">
-                <ShieldCheck size={16} className="text-emerald" />
+              <div className="hero-trust-badge flex items-center space-x-2 text-xs text-fg-secondary">
+                <ShieldCheck size={16} className="text-accent shrink-0" aria-hidden="true" />
                 <span>Every ledger line traceable to its evidence</span>
               </div>
-              <div className="hero-trust-badge flex items-center space-x-2 text-xs text-white/70">
-                <Globe size={16} className="text-emerald" />
+              <div className="hero-trust-badge flex items-center space-x-2 text-xs text-fg-secondary">
+                <Globe size={16} className="text-accent shrink-0" aria-hidden="true" />
                 <span>Labelled NOT ASSURED until a verifier signs</span>
               </div>
             </div>
