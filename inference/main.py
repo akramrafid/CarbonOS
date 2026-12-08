@@ -3,8 +3,11 @@ import os
 import io
 import base64
 import json
+import json
 import logging
 import threading
+import time
+import uuid
 import requests
 import torch
 import torch.nn.functional as F
@@ -13,8 +16,10 @@ import cv2
 from PIL import Image
 Image.MAX_IMAGE_PIXELS = 10_000_000
 import torchvision.transforms as transforms
-from fastapi import FastAPI, File, UploadFile, Form, HTTPException, Depends
+from fastapi import FastAPI, File, UploadFile, Form, HTTPException, Depends, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from sqlalchemy import text
 from dotenv import load_dotenv
 
 # Add inference directory and backend directory to sys.path BEFORE local package imports
@@ -87,11 +92,26 @@ allowed_origins = [orig.strip() for orig in allowed_origins_str.split(",") if or
 
 
 @app.middleware("http")
-async def add_security_headers(request, call_next):
-    response = await call_next(request)
+async def add_security_headers(request: Request, call_next):
+    request_id = request.headers.get("x-request-id", "")[:64] or uuid.uuid4().hex
+    started = time.perf_counter()
+    try:
+        response = await call_next(request)
+    except Exception:
+        log.exception("unhandled error request_id=%s path=%s", request_id, request.url.path)
+        response = JSONResponse({"detail": "Internal error", "request_id": request_id}, status_code=500)
+    response.headers["X-Request-Id"] = request_id
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+    log.info(json.dumps({
+        "service": "carbonos-inference",
+        "request_id": request_id,
+        "method": request.method,
+        "path": request.url.path,
+        "status": response.status_code,
+        "latency_ms": round((time.perf_counter() - started) * 1000, 1),
+    }))
     return response
 
 app.add_middleware(
@@ -422,5 +442,29 @@ async def predict(
     }
 
 @app.get("/health")
+@app.get("/healthz")
 def health_check():
-    return {"status": "ok"}
+    return {"status": "ok", "service": "carbonos-inference"}
+
+
+@app.get("/readyz")
+def readiness_check():
+    from carbon_monitoring.database import SessionLocal as CarbonSessionLocal
+    from esg_rag.database import SessionLocal as EsgSessionLocal
+    checks = {"carbon_db": "ok", "esg_db": "ok"}
+    ready = True
+    try:
+        with CarbonSessionLocal() as db:
+            db.execute(text("SELECT 1"))
+    except Exception:
+        checks["carbon_db"] = "unavailable"
+        ready = False
+    try:
+        with EsgSessionLocal() as db:
+            db.execute(text("SELECT 1"))
+    except Exception:
+        checks["esg_db"] = "unavailable"
+        ready = False
+    if not ready:
+        return JSONResponse({"status": "unavailable", "checks": checks}, status_code=503)
+    return {"status": "ready", "service": "carbonos-inference", "checks": checks}

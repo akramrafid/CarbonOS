@@ -27,7 +27,7 @@ export function DisconnectedWorkspacePanel({
         </p>
       )}
       <p className="mt-2 text-xs text-fg-secondary">
-        No customer or fabricated data is shown while disconnected. Start a new isolated demo session or sign in with SSO.
+        No customer or fabricated data is shown while disconnected. Retry the live backend, launch an isolated client-side demo workspace (sample data only; authoritative exports watermarked/disabled), or sign in with SSO.
       </p>
       <div className="mt-4 flex flex-wrap gap-3">
         <Button onClick={onStartFreshDemo}>
@@ -35,7 +35,7 @@ export function DisconnectedWorkspacePanel({
         </Button>
         {isOfflineDemoAllowed && (
           <Button variant="secondary" onClick={onLaunchOfflineDemo}>
-            Launch Demo Workspace
+            Launch Isolated Demo Workspace
           </Button>
         )}
         {authConfigured && (
@@ -127,7 +127,7 @@ export function DemoSessionBanner({
             )}
           </div>
           <p className="text-fg-secondary">
-            Synthetic Bangladesh spinning & manufacturing benchmarks. Backend tenant isolation and segregation of duties are strictly enforced.
+            Synthetic Bangladesh spinning &amp; manufacturing benchmarks. Tenant isolation and dual-control gates are enforced; demo exports are watermarked as non-assurance sample outputs.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

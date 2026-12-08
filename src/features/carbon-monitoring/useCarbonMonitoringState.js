@@ -4,6 +4,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useCarbonMapState } from './hooks/useCarbonMapState';
 import { useCarbonTelemetryData } from './hooks/useCarbonTelemetryData';
 import { useCarbonVerraProvenance } from './hooks/useCarbonVerraProvenance';
+import { API_CONNECTION_STATES, probeBackendHealth, resolveFastApiBaseUrl } from '../../lib/apiClient';
 
 export function useCarbonMonitoringState() {
   const { t, i18n } = useTranslation();
@@ -42,20 +43,40 @@ export function useCarbonMonitoringState() {
     showToast
   });
 
-  // Non-blocking background revalidation of stats
+  const [backendConnectionState, setBackendConnectionState] = useState(
+    resolveFastApiBaseUrl() ? API_CONNECTION_STATES.CONNECTING : API_CONNECTION_STATES.OFFLINE_DEMO_AVAILABLE
+  );
+
+  // Single bounded health probe before fanning out background revalidation requests
   useEffect(() => {
-    telemetryState.fetchDashboardStats();
-    telemetryState.fetchHistory();
-    telemetryState.fetchAlerts();
-    verraState.fetchVerificationTasks();
-    verraState.fetchModelSettings();
-    verraState.fetchProvenanceTrust();
+    let cancelled = false;
+    const baseUrl = resolveFastApiBaseUrl();
+    if (!baseUrl) {
+      setBackendConnectionState(API_CONNECTION_STATES.OFFLINE_DEMO_AVAILABLE);
+      return undefined;
+    }
+    (async () => {
+      const probe = await probeBackendHealth(baseUrl, 1500);
+      if (cancelled) return;
+      setBackendConnectionState(probe.state);
+      if (!probe.ok) return;
+      telemetryState.fetchDashboardStats();
+      telemetryState.fetchHistory();
+      telemetryState.fetchAlerts();
+      verraState.fetchVerificationTasks();
+      verraState.fetchModelSettings();
+      verraState.fetchProvenanceTrust();
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   return {
     isBn,
     theme,
     isLight,
+    backendConnectionState,
     projectType,
     setProjectType,
     toast,

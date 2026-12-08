@@ -181,10 +181,13 @@ export const useCarbonTelemetryData = ({ mapState, showToast }) => {
         net_creditable_tco2e: netCreditable
       },
       provenance: {
-        genesis_hash: "a4f89d34e2c14092b7c62b48ec42f3609341ef99b2184adbb08764ef1a0c8672",
-        previous_hash: "a4f89d34e2c14092b7c62b48ec42f3609341ef99b2184adbb08764ef1a0c8672",
-        sha256_hash: Array.from(crypto.getRandomValues(new Uint8Array(32))).map(b => b.toString(16).padStart(2, '0')).join(''),
-        signature_scheme: "SHA256_ECDSA_SECP256K1"
+        origin: "synthetic",
+        verification: "not_verifiable",
+        vvb_eligible: false,
+        genesis_hash: null,
+        previous_hash: null,
+        sha256_hash: null,
+        signature_scheme: "UNVERIFIED_CLIENT_ESTIMATE"
       }
     };
 
