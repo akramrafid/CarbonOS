@@ -129,7 +129,7 @@ jobs:
         run: python backend/manage.py test farmers_ai national_registry_bridge --verbosity=2
 
   frontend:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

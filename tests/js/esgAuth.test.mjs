@@ -59,21 +59,34 @@ afterEach(() => {
   else process.env.NEXT_PUBLIC_FASTAPI_API_URL = originalApiUrl;
 });
 
-test('requestDemoSession fetches remote demo session and persists it to sessionStorage', async () => {
+test('concurrent requestDemoSession calls deduplicate into a single in-flight fetch', async () => {
   let calls = 0;
   globalThis.fetch = async () => {
     calls++;
+    await new Promise((resolve) => setTimeout(resolve, 15));
     return Response.json(remoteSession);
   };
-  const first = await requestDemoSession();
+  const [first, second] = await Promise.all([requestDemoSession(), requestDemoSession()]);
   assert.equal(calls, 1);
   assert.equal(first.tenant_id, remoteSession.tenant_id);
+  assert.equal(second.access_token, remoteSession.access_token);
   assert.equal(getStoredDemoSession().access_token, remoteSession.access_token);
 });
 
-test('protected deployment 403 propagates explicit error rather than silently mocking', async () => {
-  globalThis.fetch = async () => new Response(JSON.stringify({ detail: 'Demo disabled' }), { status: 403 });
-  await assert.rejects(loadSession(), (e) => e.status === 403);
+test('malformed demo session response missing token or tenant rejects fail-closed with 502', async () => {
+  globalThis.fetch = async () => Response.json({ is_demo: true });
+  await assert.rejects(requestDemoSession(), (e) => e.status === 502);
+  assert.equal(getStoredDemoSession(), null);
+  assert.equal(hasEsgToken(), false);
+});
+
+test('auth failure 401/403/503 never silently falls back to an offline demo session', async () => {
+  for (const status of [401, 403, 429, 503]) {
+    globalThis.fetch = async () => new Response(JSON.stringify({ detail: `Error ${status}` }), { status });
+    await assert.rejects(loadSession(), (e) => e.status === status);
+    assert.equal(getStoredDemoSession(), null);
+    assert.equal(hasEsgToken(), false);
+  }
 });
 
 test('signing out clears demo credentials and keeps demo signed out until resumeDemo is called', async () => {

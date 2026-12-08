@@ -64,7 +64,7 @@ class UnitTests(unittest.TestCase):
     def test_all_parameters_yaml_units_have_conversion_paths(self):
         import yaml
         from esg_rag import bill_profiles as bp
-        params_path = os.path.join(os.path.dirname(__file__), "..", "inference", "esg_rag", "bill_profiles", "parameters.yaml")
+        params_path = bp.PROFILE_DIR / "parameters.yaml"
         with open(params_path, encoding="utf-8") as fh:
             data = yaml.safe_load(fh)
         parameters = data.get("parameters", [])

@@ -46,6 +46,9 @@ export function clearStoredDemoSession() {
   safeRemoveItem(DEMO_SESSION_KEY, 'session');
 }
 
+/** @type {Promise<any> | null} */
+let pendingDemoSession = null;
+
 export function createLocalOfflineDemoSession() {
   if (!OFFLINE_DEMO_ALLOWED) {
     return null;
@@ -96,59 +99,72 @@ export async function requestDemoSession() {
   if (!hasExplicitBackend) {
     return createLocalOfflineDemoSession();
   }
-  let res;
-  try {
-    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timeout = controller ? setTimeout(() => controller.abort(), 4000) : null;
-    res = await fetch(`${API_BASE}/api/esg/demo/session`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      signal: controller?.signal,
-    }).finally(() => {
-      if (timeout) clearTimeout(timeout);
-    });
-  } catch {
-    // [COMMENTED OUT FOR PERSONAL REFERENCE — surface unreachable backend instead of silently launching offline mock]
-    // return createLocalOfflineDemoSession();
-    /** @type {Error & { status?: number, retryAfter?: string | null }} */
-    const netErr = new Error('Unable to reach the ESG backend service.');
-    netErr.status = 0;
-    throw netErr;
+  if (pendingDemoSession) {
+    return pendingDemoSession;
   }
 
-  if (!res.ok) {
-    // [COMMENTED OUT FOR PERSONAL REFERENCE — propagate 403/429/503 bootstrap failures to the UI]
-    // return createLocalOfflineDemoSession();
-    const retryAfter = res.headers?.get ? res.headers.get('Retry-After') : null;
-    let detail = '';
+  pendingDemoSession = (async () => {
+    let res;
     try {
-      const body = await res.json();
-      detail = typeof body.detail === 'string' ? body.detail : '';
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timeout = controller ? setTimeout(() => controller.abort(), 4000) : null;
+      res = await fetch(`${API_BASE}/api/esg/demo/session`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller?.signal,
+      }).finally(() => {
+        if (timeout) clearTimeout(timeout);
+      });
     } catch {
-      /* non-JSON response */
+      /** @type {Error & { status?: number, retryAfter?: string | null }} */
+      const netErr = new Error('Unable to reach the ESG backend service.');
+      netErr.status = 0;
+      throw netErr;
     }
-    const fallbackMsg = res.status === 403
-      ? 'Demo sessions are disabled on this deployment.'
-      : res.status === 429
-        ? (retryAfter ? `Too many demo sessions requested. Retry in ${retryAfter}s.` : 'Too many demo sessions requested. Please wait and retry.')
-        : res.status === 503
-          ? 'Demo workspace service is temporarily unavailable. Please retry shortly.'
-          : `Unable to start demo session (HTTP ${res.status}).`;
-    /** @type {Error & { status?: number, retryAfter?: string | null }} */
-    const err = new Error(detail || fallbackMsg);
-    err.status = res.status;
-    err.retryAfter = retryAfter;
-    throw err;
-  }
 
-  const data = await res.json();
-  const sessionData = {
-    ...data,
-    active_persona: 'owner',
-    expires_at: Math.floor(Date.now() / 1000) + (data.expires_in || 3600),
-  };
-  saveDemoSession(sessionData);
-  return sessionData;
+    if (!res.ok) {
+      const retryAfter = res.headers?.get ? res.headers.get('Retry-After') : null;
+      let detail = '';
+      try {
+        const body = await res.json();
+        detail = typeof body.detail === 'string' ? body.detail : '';
+      } catch {
+        /* non-JSON response */
+      }
+      const fallbackMsg = res.status === 403
+        ? 'Demo sessions are disabled on this deployment.'
+        : res.status === 429
+          ? (retryAfter ? `Too many demo sessions requested. Retry in ${retryAfter}s.` : 'Too many demo sessions requested. Please wait and retry.')
+          : res.status === 503
+            ? 'Demo workspace service is temporarily unavailable. Please retry shortly.'
+            : `Unable to start demo session (HTTP ${res.status}).`;
+      /** @type {Error & { status?: number, retryAfter?: string | null }} */
+      const err = new Error(detail || fallbackMsg);
+      err.status = res.status;
+      err.retryAfter = retryAfter;
+      throw err;
+    }
+
+    const data = await res.json();
+    if (!data || typeof data.access_token !== 'string' || !data.access_token.trim() || typeof data.tenant_id !== 'string' || !data.tenant_id.trim()) {
+      /** @type {Error & { status?: number }} */
+      const malformedErr = new Error('Malformed demo session payload received from ESG backend.');
+      malformedErr.status = 502;
+      throw malformedErr;
+    }
+
+    const sessionData = {
+      ...data,
+      active_persona: 'owner',
+      expires_at: Math.floor(Date.now() / 1000) + (data.expires_in || 3600),
+    };
+    saveDemoSession(sessionData);
+    return sessionData;
+  })().finally(() => {
+    pendingDemoSession = null;
+  });
+
+  return pendingDemoSession;
 }
 
 export async function resetDemoSession() {

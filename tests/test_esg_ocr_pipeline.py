@@ -114,6 +114,23 @@ class TestOcrImagePreprocessing(unittest.TestCase):
             self.assertIsInstance(img, Image.Image)
             self.assertGreater(img.width, 300)
 
+    def test_extract_scaled_words_maps_upscaled_boxes_into_original_bounds(self):
+        from esg_rag.ocr import _extract_scaled_words
+        data = {
+            "text": ["Units", "consumed", ""],
+            "left": [120, 685, 0],
+            "top": [90, 121, 0],
+            "width": [300, 968, 10],
+            "height": [120, 150, 10],
+            "conf": [96, 95, -1],
+        }
+        words = _extract_scaled_words(data, processed_size=(3600, 960), target_size=(1200, 320))
+        self.assertEqual(len(words), 2)
+        for w in words:
+            x0, y0, x1, y1 = w.bbox
+            self.assertTrue(0 <= x0 < x1 <= 1200 and 0 <= y0 < y1 <= 320, w)
+        self.assertAlmostEqual(words[1].bbox[2], 1653.0 / 3.0, places=3)
+
 
 class TestTesseractEnvironmentAndFailFast(ESGApiTestCase):
     def test_check_tesseract_environment_returns_diagnostic_when_missing(self):

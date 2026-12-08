@@ -12,8 +12,8 @@ const LOGO_ASSETS = {
 
 /**
  * Official CarbonZero master logo artwork (Brand Guideline v1.0).
- * - Full colour (#2A603C) horizontal/icon lockup on White, Mist, or Cloud surfaces.
- * - Reversed white (#FFFFFF) lockup on CarbonZero Green, Deep Forest, or dark surfaces.
+ * - Full colour (accent token) horizontal/icon lockup on White, Mist, or Cloud surfaces.
+ * - Reversed light (text-inverse token) lockup on CarbonZero Green, Deep Forest, or dark surfaces.
  * - Enforces clear space and minimum screen widths (>=140px horizontal, >=24px icon-only).
  * - Never applies frames, badges inside clear space, shadows, gradients, or distortion.
  */
