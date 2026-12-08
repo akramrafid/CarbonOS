@@ -11,16 +11,15 @@ import {
   Sun,
   Moon,
   ChevronRight,
-  User,
   LogOut,
   ShieldCheck,
   Sliders,
   CheckCircle2,
-  AlertTriangle,
-  MoreVertical
+  AlertTriangle
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeToggle } from '../ui/ThemeToggle';
+import { ConnectivityStatus } from '../ui/ClimatePrimitives';
 import { getBreadcrumbs } from '../../config/nav.config';
 import { Tooltip } from '../ui/Tooltip';
 import { clearAllUserStorage } from '../../lib/safeStorage';
@@ -35,11 +34,9 @@ import { hasEsgToken } from '../../lib/esgApi';
 export function TopBar({ onOpenMobileDrawer, onOpenCommandPalette }) {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
-  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
-  const [sessionState, setSessionState] = useState({ mode: 'guest', initials: 'GS', label: 'Signed Out', role: 'Guest Session' });
+  const [sessionState, setSessionState] = useState({ mode: 'guest', initials: 'GS', label: 'Signed Out', role: 'Guest Session', connectivity: 'demo' });
   const notifRef = useRef(null);
   const userRef = useRef(null);
-  const moreRef = useRef(null);
 
   const { theme, toggleTheme } = useTheme();
   const { t, i18n } = useTranslation();
@@ -56,6 +53,7 @@ export function TopBar({ onOpenMobileDrawer, onOpenCommandPalette }) {
           initials: isReviewer ? 'DR' : 'DM',
           label: isReviewer ? 'Demo Reviewer' : 'Demo Sandbox',
           role: demo.isOfflineDemo ? 'Offline Demo (Not Audited)' : 'Isolated Demo Session',
+          connectivity: demo.isOfflineDemo ? 'offline' : 'demo',
         });
       } else if (hasEsgToken()) {
         setSessionState({
@@ -63,6 +61,7 @@ export function TopBar({ onOpenMobileDrawer, onOpenCommandPalette }) {
           initials: 'AU',
           label: 'Authenticated Session',
           role: 'Bearer Token Active',
+          connectivity: 'connected',
         });
       } else {
         setSessionState({
@@ -70,6 +69,7 @@ export function TopBar({ onOpenMobileDrawer, onOpenCommandPalette }) {
           initials: 'GS',
           label: 'Signed Out',
           role: 'Guest Session',
+          connectivity: 'demo',
         });
       }
     };
@@ -102,9 +102,6 @@ export function TopBar({ onOpenMobileDrawer, onOpenCommandPalette }) {
       }
       if (userRef.current && !userRef.current.contains(e.target)) {
         setUserMenuOpen(false);
-      }
-      if (moreRef.current && !moreRef.current.contains(e.target)) {
-        setMoreMenuOpen(false);
       }
     };
     document.addEventListener('mousedown', handleOutsideClick);
@@ -175,8 +172,15 @@ export function TopBar({ onOpenMobileDrawer, onOpenCommandPalette }) {
           </nav>
         </div>
 
-        {/* Right: Search, Notifications, Language, Theme & User */}
+        {/* Right: Connectivity, Search, Notifications, Language, Theme & User */}
         <div className="flex items-center gap-2 shrink-0">
+          <div className="hidden xl:flex items-center">
+            <ConnectivityStatus
+              state={sessionState.connectivity}
+              label={sessionState.mode === 'authenticated' ? 'Authenticated' : sessionState.mode === 'demo' ? 'Sandbox Mode' : 'Preview Mode'}
+            />
+          </div>
+
           {/* Quick Search Button (⌘K) */}
           <button
             type="button"
@@ -202,7 +206,7 @@ export function TopBar({ onOpenMobileDrawer, onOpenCommandPalette }) {
                 className="relative p-2 rounded-lg border border-border-subtle text-fg-secondary hover:text-fg-primary hover:bg-bg-elevated min-w-[44px] min-h-[44px] flex items-center justify-center transition-colors"
               >
                 <Bell className="w-4 h-4" />
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-accent" />
               </button>
             </Tooltip>
 
@@ -212,14 +216,14 @@ export function TopBar({ onOpenMobileDrawer, onOpenCommandPalette }) {
                     <span className="font-semibold text-fg-primary font-mono text-xs uppercase tracking-wider">
                       Telemetry Alerts
                     </span>
-                    <span className="text-[11px] font-mono text-accent">3 unread</span>
+                    <span className="text-[11px] font-mono text-accent">3 sample</span>
                   </div>
                   <div className="divide-y divide-border-subtle/50 max-h-72 overflow-y-auto mt-2 space-y-1">
                     {notifications.map((n) => (
                       <div key={n.id} className="py-2.5 flex items-start gap-3 hover:bg-bg-elevated/40 px-2 rounded-lg transition-colors">
-                        {n.type === 'success' && <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />}
-                        {n.type === 'warning' && <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />}
-                        {n.type === 'info' && <ShieldCheck className="w-4 h-4 text-sky-500 shrink-0 mt-0.5" />}
+                        {n.type === 'success' && <CheckCircle2 className="w-4 h-4 text-accent shrink-0 mt-0.5" />}
+                        {n.type === 'warning' && <AlertTriangle className="w-4 h-4 text-status-warning shrink-0 mt-0.5" />}
+                        {n.type === 'info' && <ShieldCheck className="w-4 h-4 text-secondary-accent shrink-0 mt-0.5" />}
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between gap-1">
                             {/* <h5 className="font-medium text-xs text-fg-primary truncate">{n.title}</h5> [COMMENTED OUT FOR PERSONAL REFERENCE — avoided h1->h5 heading skip] */}
@@ -308,7 +312,7 @@ export function TopBar({ onOpenMobileDrawer, onOpenCommandPalette }) {
                   <button
                     type="button"
                     onClick={handleSignOut}
-                    className="w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-rose-500 hover:bg-rose-500/10 transition-colors min-h-[44px]"
+                    className="w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-status-danger hover:bg-bg-elevated transition-colors min-h-[44px]"
                   >
                     <LogOut className="w-4 h-4" />
                     <span>Sign Out</span>

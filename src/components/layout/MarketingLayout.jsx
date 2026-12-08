@@ -15,6 +15,12 @@ import RouteTransitionOutlet from './RouteTransitionOutlet';
 export function MarketingLayout({ children }) {
   return (
     <div className="bg-bg-canvas min-h-screen text-fg-primary font-sans selection:bg-accent selection:text-bg-canvas flex flex-col justify-between min-w-0 overflow-x-clip">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-4 z-[9999] px-4 py-2 bg-accent text-fg-inverse font-semibold rounded-lg shadow-xl focus-ring-standard"
+      >
+        Skip to main content
+      </a>
       <Navbar />
       <main className="flex-1 w-full flex flex-col min-w-0" id="main-content">
         <ErrorBoundary>

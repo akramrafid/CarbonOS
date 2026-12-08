@@ -4,10 +4,27 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-import { LogIn, Sun, Moon } from 'lucide-react';
+import { LogIn, Sun, Moon, ArrowUpRight, Menu, X } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import BrandLogo from './BrandLogo';
 import RequestDemoModal from './RequestDemoModal';
+
+const PRIMARY_NAV_LINKS = [
+  { id: 'Platform', key: 'platform', path: '/platform/saas-dashboard' },
+  { id: 'MRV', key: 'carbonCredit', path: '/carbon-monitoring' },
+  { id: 'ESG', key: 'esgIntake', path: '/platform/esg' },
+  { id: 'Solutions', key: 'sectors', isHash: true, hash: 'sectors' },
+  { id: 'Trust', key: 'trust', path: '/company/trust' },
+  { id: 'Pricing', key: 'pricing', isHash: true, hash: 'pricing' },
+];
+
+const DRAWER_SECONDARY_LINKS = [
+  { id: 'Carbon Registry', key: 'carbonRegistry', path: '/platform/carbon-registry' },
+  { id: 'Marketplace', key: 'marketplace', path: '/platform/marketplace' },
+  { id: 'Farmers AI', key: 'farmersAi', path: '/farmers-ai' },
+  { id: 'How It Works', key: 'howItWorks', path: '/how-it-works' },
+  { id: 'Technology', key: 'technology', path: '/technology' },
+];
 
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
@@ -24,7 +41,7 @@ const Navbar = () => {
     i18n.changeLanguage(i18n.language === 'en' ? 'bn' : 'en');
   };
 
-  const closeMenu = () => setIsMobileMenuOpen(false);
+  const closeMenu = useCallback(() => setIsMobileMenuOpen(false), []);
 
   // Lock body scroll + Escape & Tab focus trap when mobile drawer is open
   useEffect(() => {
@@ -59,7 +76,7 @@ const Navbar = () => {
     };
 
     const focusTimer = setTimeout(() => {
-      const firstLink = mobileDrawerRef.current?.querySelector('a[href], button:not([disabled])');
+      const firstLink = mobileDrawerRef.current?.querySelector('button:not([disabled]), a[href]');
       firstLink?.focus();
     }, 50);
 
@@ -71,7 +88,6 @@ const Navbar = () => {
     };
   }, [isMobileMenuOpen]);
 
-  // Helper: scroll to a hash target on the home page
   const scrollToHash = useCallback((hash) => {
     const el = document.getElementById(hash);
     if (el) {
@@ -79,7 +95,6 @@ const Navbar = () => {
     }
   }, []);
 
-  // Handle hash-based nav clicks (Platform, Sectors, Pricing)
   const handleHashClick = useCallback((e, hash) => {
     e.preventDefault();
     closeMenu();
@@ -89,24 +104,17 @@ const Navbar = () => {
     } else {
       router.push(`/#${hash}`);
     }
-  }, [pathname, router, scrollToHash]);
+  }, [pathname, router, scrollToHash, closeMenu]);
 
   useEffect(() => {
-    const sentinel = document.getElementById('hero-sentinel');
-    if (!sentinel) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setScrolled(!entry.isIntersecting);
-      },
-      { threshold: 0 }
-    );
-
-    observer.observe(sentinel);
-    return () => observer.disconnect();
+    const onScroll = () => {
+      setScrolled(window.scrollY > 12);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Handle initial hash on page load
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if (pathname === '/' && window.location.hash) {
@@ -115,228 +123,255 @@ const Navbar = () => {
     }
   }, [pathname, scrollToHash]);
 
-  const navLinks = [
-    { id: 'Platform', key: 'platform', path: '/platform/saas-dashboard' },
-    { id: 'Farmers AI', key: 'farmersAi', path: '/farmers-ai' },
-    { id: 'Carbon Credit', key: 'carbonCredit', path: '/carbon-monitoring' },
-    { id: 'Marketplace', key: 'marketplace', path: '/platform/marketplace' },
-    { id: 'Carbon Registry', key: 'carbonRegistry', path: '/platform/carbon-registry' },
-    { id: 'Sectors', key: 'sectors', isHash: true },
-    { id: 'Pricing', key: 'pricing', isHash: true },
-  ];
-
   return (
-    <nav data-floating-nav="true" className="fixed bottom-3 sm:bottom-6 left-0 w-full z-50 flex justify-center px-2 sm:px-6 pointer-events-none">
-      <div
-        className={`w-full max-w-[1780px] rounded-full border transition-all duration-300 ease-out flex items-center justify-between px-3 sm:px-6 py-2 sm:py-2.5 pointer-events-auto gap-1.5 sm:gap-4 ${scrolled
-          ? 'bg-bg-surface dark:bg-bg-elevated border-emerald/30 shadow-[0_12px_40px_rgba(0,0,0,0.6)]'
-          : 'bg-bg-surface/95 dark:bg-bg-elevated/95 border-border-strong/60 shadow-[0_12px_40px_rgba(0,0,0,0.45)]'
-          }`}
+    <>
+      <header
+        data-component="public-header"
+        className={`sticky top-0 left-0 right-0 z-50 w-full border-b transition-colors duration-200 ${
+          scrolled
+            ? 'bg-bg-surface/95 border-border-strong backdrop-blur-md shadow-sm'
+            : 'bg-bg-canvas/90 border-border-subtle backdrop-blur-md'
+        }`}
       >
-        {/* Left Side: Brand Logo (Official CarbonZero horizontal lockup) */}
-        <div className="flex items-center space-x-3 shrink-0">
-          <Link href="/" aria-label="CarbonZero Home" className="flex items-center px-1 min-h-[44px] focus-ring-standard rounded-lg">
-            <BrandLogo variant="auto" heightClass="h-8" showBdBadge={false} alt="CarbonZero" />
-          </Link>
-        </div>
-
-            {/* Center: Desktop Navigation Links (xl+ only to prevent 1024px overflow) */}
-            <div className="hidden xl:flex items-center space-x-1 bg-bg-canvas/80 border border-border-subtle rounded-full p-1.5 shrink-0">
-              {navLinks.map((item) => {
-                const isActive = item.path && pathname === item.path;
-                const hash = item.id.toLowerCase();
-
-                if (item.path) {
-                  return (
-                    <Link
-                      key={item.id}
-                      href={item.path}
-                      className={`font-sans text-[13px] font-medium px-3.5 py-1.5 rounded-full transition-all duration-200 whitespace-nowrap ${isActive
-                          ? 'bg-accent/15 text-accent border border-accent/30 shadow-[0_0_10px_rgba(0,200,83,0.15)] font-semibold'
-                          : 'text-fg-secondary hover:text-fg-primary hover:bg-bg-elevated'
-                        }`}
-                    >
-                      {t(`nav.${item.key}`, item.id)}
-                    </Link>
-                  );
-                } else if (item.isHash) {
-                  return (
-                    <a
-                      key={item.id}
-                      href={`/#${hash}`}
-                      onClick={(e) => handleHashClick(e, hash)}
-                      className="font-sans text-[13px] font-medium text-fg-secondary hover:text-fg-primary px-3.5 py-1.5 rounded-full transition-all duration-200 hover:bg-bg-elevated cursor-pointer whitespace-nowrap"
-                    >
-                      {t(`nav.${item.key}`, item.id)}
-                    </a>
-                  );
-                } else {
-                  return (
-                    <button
-                      key={item.id}
-                      className="font-sans text-[13px] font-medium text-fg-secondary hover:text-fg-primary px-3.5 py-1.5 rounded-full transition-all duration-200 hover:bg-bg-elevated cursor-pointer whitespace-nowrap"
-                    >
-                      {t(`nav.${item.key}`, item.id)}
-                    </button>
-                  );
-                }
-              })}
-
-              {/* Request Demo Pill Button */}
-              <button
-                type="button"
-                onClick={() => setIsDemoModalOpen(true)}
-                className="font-mono text-[11px] font-bold text-fg-inverse bg-accent hover:bg-accent-hover border border-accent/40 px-3.5 py-1.5 rounded-full transition-all duration-300 shadow-[0_0_12px_rgba(0,200,83,0.15)] ml-2 whitespace-nowrap shrink-0 cursor-pointer min-h-[44px] inline-flex items-center"
-              >
-                {t('nav.requestDemo', '[Request Demo]')}
-              </button>
-            </div>
-
-            {/* Right Side: Language Switcher, Theme Toggle, Login, Mobile Menu Toggle */}
-            <div className="flex items-center justify-end space-x-0.5 sm:space-x-3 shrink-0 z-50">
-
-              {/* Language Toggle */}
-              <button
-                type="button"
-                onClick={toggleLanguage}
-                title={`Current language is ${i18n.language === 'en' ? 'English' : 'Bengali'}. Click to switch language`}
-                className="ghost-btn font-sans font-bold text-xs px-1.5 sm:px-2.5 py-1.5 min-h-[44px] min-w-[44px] rounded-lg flex items-center justify-center space-x-1 sm:space-x-2 focus-visible:ring-2 focus-visible:ring-accent/60 focus:outline-none cursor-pointer"
-              >
-                <span className={i18n.language === 'en' ? 'text-fg-primary font-bold' : 'text-fg-muted'}>EN</span>
-                <span aria-hidden="true" className="text-border-subtle">|</span>
-                <span className={i18n.language === 'bn' ? 'text-fg-primary font-bold' : 'text-fg-muted'}>বাংলা</span>
-              </button>
-
-              {/* Theme Toggle */}
-              <button
-                id="theme-toggle-btn"
-                onClick={toggleTheme}
-                className="theme-toggle min-w-[44px] min-h-[44px] focus-visible:ring-2 focus-visible:ring-emerald/60 focus:outline-none cursor-pointer"
-                aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-                title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              >
-                <Sun size={16} className="icon icon-sun text-amber" />
-                <Moon size={16} className="icon icon-moon text-emerald" />
-              </button>
-
-              {/* Desktop Login */}
-              {/* [COMMENTED OUT FOR PERSONAL REFERENCE — Login routed to farmer earnings page instead of ESG Auth Workspace] */}
-              {/* <Link to="/dashboard/farmer/earnings" ...> */}
-              <Link href="/platform/esg" className="hidden sm:flex items-center space-x-2 cursor-pointer hover:opacity-80 transition-opacity group min-h-[44px] px-2">
-                <span className="font-sans text-[13px] font-medium text-fg-secondary group-hover:text-fg-primary transition-colors">Login</span>
-                <LogIn size={16} className="text-fg-secondary group-hover:text-fg-primary transition-colors" />
-              </Link>
-
-              {/* Mobile Menu Toggle - Accessible Animated Morphing Hamburger */}
-              <button
-                ref={mobileToggleRef}
-                className="xl:hidden min-w-[44px] min-h-[44px] p-2 flex flex-col items-center justify-center text-fg-primary transition-colors focus-visible:ring-2 focus-visible:ring-emerald/60 focus:outline-none rounded-lg cursor-pointer space-y-1.5"
-                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-                aria-expanded={isMobileMenuOpen}
-                aria-controls="mobile-menu-drawer"
-              >
-                <span
-                  className={`w-6 h-0.5 bg-fg-primary rounded-full transition-transform duration-300 transform origin-center ${isMobileMenuOpen ? 'rotate-45 translate-y-2' : ''
-                    }`}
-                />
-                <span
-                  className={`w-6 h-0.5 bg-fg-primary rounded-full transition-opacity duration-200 ${isMobileMenuOpen ? 'opacity-0' : 'opacity-100'
-                    }`}
-                />
-                <span
-                  className={`w-6 h-0.5 bg-fg-primary rounded-full transition-transform duration-300 transform origin-center ${isMobileMenuOpen ? '-rotate-45 -translate-y-2' : ''
-                    }`}
-                />
-              </button>
-
-            </div>
-        </div>
-
-        {/* Mobile Menu Drawer - Responsive with Vertical Scrolling & Scroll-Lock */}
-        <div
-          ref={mobileDrawerRef}
-          id="mobile-menu-drawer"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Mobile navigation menu"
-          className={`fixed inset-0 top-0 pt-16 bg-bg-canvas transition-[transform,opacity] duration-300 z-40 flex flex-col items-center xl:hidden overflow-y-auto max-h-[100dvh] pb-[max(5rem,env(safe-area-inset-bottom,5rem))] ${isMobileMenuOpen
-            ? 'translate-x-0 opacity-100 visible pointer-events-auto'
-            : 'translate-x-full opacity-0 invisible pointer-events-none'
-            }`}
-          aria-hidden={!isMobileMenuOpen}
+        <nav
+          aria-label="Primary navigation"
+          className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 lg:px-8"
         >
-          <div className="flex flex-col items-center space-y-5 w-full px-6 py-4">
-            {navLinks.map((item) => {
+          {/* Left: CarbonOS Brand Lockup */}
+          <div className="flex items-center shrink-0">
+            <Link
+              href="/"
+              aria-label="CarbonOS Home"
+              className="flex items-center min-h-[44px] rounded-lg px-1 focus-ring-standard"
+            >
+              <BrandLogo variant="auto" heightClass="h-7 sm:h-8" alt="CarbonOS" />
+            </Link>
+          </div>
+
+          {/* Center: Clean Top-Level Enterprise Destinations */}
+          <div className="hidden lg:flex items-center gap-1 min-w-0">
+            {PRIMARY_NAV_LINKS.map((item) => {
               const isActive = item.path && pathname === item.path;
-              const hash = item.id.toLowerCase();
+              const label = t(`nav.${item.key}`, item.id);
 
               if (item.path) {
                 return (
                   <Link
                     key={item.id}
                     href={item.path}
-                    onClick={closeMenu}
-                    className={`font-sans font-bold text-xl transition-colors tracking-wide text-center w-full border-b border-white/10 pb-3 min-h-[44px] flex items-center justify-center ${isActive ? 'text-emerald' : 'text-white/90 hover:text-white'
-                      }`}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`font-sans text-[13px] font-medium px-3 py-2 rounded-lg transition-colors whitespace-nowrap min-h-[40px] inline-flex items-center focus-ring-standard ${
+                      isActive
+                        ? 'bg-accent/15 text-accent font-semibold'
+                        : 'text-fg-secondary hover:text-fg-primary hover:bg-bg-elevated'
+                    }`}
                   >
-                    {t(`nav.${item.key}`, item.id)}
-                  </Link>
-                );
-              } else if (item.isHash) {
-                return (
-                  <a
-                    key={item.id}
-                    href={`/#${hash}`}
-                    onClick={(e) => handleHashClick(e, hash)}
-                    className="font-sans font-bold text-xl text-white/90 hover:text-white transition-colors tracking-wide text-center w-full border-b border-white/10 pb-3 cursor-pointer min-h-[44px] flex items-center justify-center"
-                  >
-                    {t(`nav.${item.key}`, item.id)}
-                  </a>
-                );
-              } else {
-                return (
-                  <Link
-                    key={item.id}
-                    href="/how-it-works"
-                    onClick={closeMenu}
-                    className="font-sans font-bold text-xl text-white/90 hover:text-white transition-colors tracking-wide text-center w-full border-b border-white/10 pb-3 min-h-[44px] flex items-center justify-center"
-                  >
-                    {t(`nav.${item.key}`, item.id)}
+                    {label}
                   </Link>
                 );
               }
-            })}
 
+              return (
+                <a
+                  key={item.id}
+                  href={`/#${item.hash}`}
+                  onClick={(e) => handleHashClick(e, item.hash)}
+                  className="font-sans text-[13px] font-medium text-fg-secondary hover:text-fg-primary hover:bg-bg-elevated px-3 py-2 rounded-lg transition-colors cursor-pointer whitespace-nowrap min-h-[40px] inline-flex items-center focus-ring-standard"
+                >
+                  {label}
+                </a>
+              );
+            })}
+          </div>
+
+          {/* Right: Language, Theme, Sign In, Request Pilot & Mobile Trigger */}
+          <div className="flex items-center justify-end gap-1 sm:gap-2 shrink-0">
+            {/* Language Toggle */}
             <button
               type="button"
-              onClick={() => {
-                closeMenu();
-                setIsDemoModalOpen(true);
-              }}
-              className="w-full max-w-sm mt-4 bg-accent hover:bg-accent-hover text-fg-inverse font-sans font-bold text-base px-6 py-3.5 rounded-full transition-colors shadow-lg flex items-center justify-center cursor-pointer min-h-[48px]"
+              onClick={toggleLanguage}
+              title={`Current language is ${i18n.language === 'en' ? 'English' : 'Bengali'}. Click to switch language`}
+              className="font-sans font-semibold text-xs px-2 sm:px-2.5 min-h-[44px] min-w-[44px] rounded-lg border border-border-subtle bg-bg-surface/60 hover:bg-bg-elevated text-fg-secondary hover:text-fg-primary flex items-center justify-center gap-1 transition-colors focus-ring-standard cursor-pointer"
             >
-              {t('nav.requestDemo', '[Request Demo]')}
+              <span className={i18n.language === 'en' ? 'text-fg-primary font-bold' : 'text-fg-muted'}>EN</span>
+              <span aria-hidden="true" className="text-border-strong">/</span>
+              <span className={i18n.language === 'bn' ? 'text-fg-primary font-bold' : 'text-fg-muted'}>বাংলা</span>
             </button>
 
+            {/* Theme Toggle */}
+            <button
+              id="theme-toggle-btn"
+              type="button"
+              onClick={toggleTheme}
+              className="min-w-[44px] min-h-[44px] rounded-lg border border-border-subtle bg-bg-surface/60 hover:bg-bg-elevated text-fg-secondary hover:text-fg-primary flex items-center justify-center transition-colors focus-ring-standard cursor-pointer"
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            >
+              {theme === 'dark' ? (
+                <Sun size={16} className="text-accent" aria-hidden="true" />
+              ) : (
+                <Moon size={16} className="text-fg-primary" aria-hidden="true" />
+              )}
+            </button>
+
+            {/* Sign In Link */}
             <Link
               href="/platform/esg"
-              onClick={closeMenu}
-              className="w-full max-w-sm mt-2 ghost-btn border border-white/20 text-white font-sans font-bold text-base px-6 py-3.5 rounded-full flex items-center justify-center space-x-2 transition-colors min-h-[48px]"
+              className="hidden sm:inline-flex items-center gap-1.5 font-sans text-[13px] font-medium text-fg-secondary hover:text-fg-primary hover:bg-bg-elevated px-3 rounded-lg transition-colors min-h-[44px] whitespace-nowrap focus-ring-standard"
             >
-              <span>Login to Registry</span>
-              <LogIn size={18} />
+              <span>Sign In</span>
+              <LogIn size={15} aria-hidden="true" />
             </Link>
+
+            {/* Request Pilot Trigger (intentionally avoids data-variant="primary" to preserve single hero CTA) */}
+            <button
+              type="button"
+              onClick={() => setIsDemoModalOpen(true)}
+              className="hidden xl:inline-flex items-center gap-1.5 font-sans text-[13px] font-semibold text-fg-inverse bg-accent hover:bg-accent-hover px-4 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer min-h-[40px] focus-ring-standard"
+            >
+              <span>{t('nav.requestDemo', 'Request Pilot')}</span>
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </button>
+
+            {/* Mobile Menu Toggle */}
+            <button
+              ref={mobileToggleRef}
+              type="button"
+              className="lg:hidden min-w-[44px] min-h-[44px] p-2 inline-flex items-center justify-center rounded-lg border border-border-subtle bg-bg-surface/60 text-fg-primary hover:bg-bg-elevated transition-colors focus-ring-standard cursor-pointer"
+              onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+              aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="mobile-menu-drawer"
+            >
+              {isMobileMenuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
+            </button>
+          </div>
+        </nav>
+      </header>
+
+      {/* Mobile Navigation Drawer — Dual-Theme Semantic Tokens & Focus Trap */}
+      {isMobileMenuOpen && (
+        <div
+          className="fixed inset-0 z-[60] lg:hidden bg-bg-canvas/75 backdrop-blur-sm"
+          onClick={closeMenu}
+          aria-hidden="false"
+        >
+          <div
+            ref={mobileDrawerRef}
+            id="mobile-menu-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation menu"
+            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-y-0 right-0 w-full max-w-sm bg-bg-surface border-l border-border-subtle shadow-2xl flex flex-col overflow-y-auto pt-[max(1rem,env(safe-area-inset-top,1rem))] pb-[max(1.5rem,env(safe-area-inset-bottom,1.5rem))] px-5"
+          >
+            <div className="flex items-center justify-between pb-4 border-b border-border-subtle">
+              <Link href="/" onClick={closeMenu} aria-label="CarbonOS Home" className="focus-ring-standard rounded-lg">
+                <BrandLogo variant="auto" heightClass="h-7" alt="CarbonOS" />
+              </Link>
+              <button
+                type="button"
+                onClick={closeMenu}
+                aria-label="Close navigation menu"
+                className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg text-fg-secondary hover:text-fg-primary hover:bg-bg-elevated focus-ring-standard"
+              >
+                <X size={20} aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="py-4 space-y-1">
+              <p className="px-2 pb-1 text-[11px] font-mono font-semibold uppercase tracking-wider text-fg-muted">
+                Primary
+              </p>
+              {PRIMARY_NAV_LINKS.map((item) => {
+                const isActive = item.path && pathname === item.path;
+                const label = t(`nav.${item.key}`, item.id);
+                if (item.path) {
+                  return (
+                    <Link
+                      key={item.id}
+                      href={item.path}
+                      onClick={closeMenu}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium min-h-[44px] transition-colors focus-ring-standard ${
+                        isActive
+                          ? 'bg-accent/15 text-accent font-semibold'
+                          : 'text-fg-primary hover:bg-bg-elevated'
+                      }`}
+                    >
+                      <span>{label}</span>
+                    </Link>
+                  );
+                }
+                return (
+                  <a
+                    key={item.id}
+                    href={`/#${item.hash}`}
+                    onClick={(e) => handleHashClick(e, item.hash)}
+                    className="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-fg-primary hover:bg-bg-elevated min-h-[44px] transition-colors focus-ring-standard"
+                  >
+                    <span>{label}</span>
+                  </a>
+                );
+              })}
+            </div>
+
+            <div className="py-4 border-t border-border-subtle space-y-1">
+              <p className="px-2 pb-1 text-[11px] font-mono font-semibold uppercase tracking-wider text-fg-muted">
+                Platform & Modules
+              </p>
+              {DRAWER_SECONDARY_LINKS.map((item) => {
+                const isActive = pathname === item.path;
+                return (
+                  <Link
+                    key={item.id}
+                    href={item.path}
+                    onClick={closeMenu}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`flex items-center justify-between px-3 py-2 rounded-xl text-sm min-h-[44px] transition-colors focus-ring-standard ${
+                      isActive
+                        ? 'bg-accent/15 text-accent font-semibold'
+                        : 'text-fg-secondary hover:text-fg-primary hover:bg-bg-elevated'
+                    }`}
+                  >
+                    <span>{t(`nav.${item.key}`, item.id)}</span>
+                  </Link>
+                );
+              })}
+            </div>
+
+            <div className="mt-auto pt-4 border-t border-border-subtle space-y-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  closeMenu();
+                  setIsDemoModalOpen(true);
+                }}
+                className="w-full bg-accent hover:bg-accent-hover text-fg-inverse font-sans font-semibold text-sm px-5 py-3 rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer min-h-[48px] focus-ring-standard"
+              >
+                <span>{t('nav.requestDemo', 'Request Pilot')}</span>
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </button>
+
+              <Link
+                href="/platform/esg"
+                onClick={closeMenu}
+                className="w-full border border-border-strong bg-bg-muted hover:bg-bg-elevated text-fg-primary font-sans font-semibold text-sm px-5 py-3 rounded-xl flex items-center justify-center gap-2 transition-colors min-h-[48px] focus-ring-standard"
+              >
+                <span>Sign In to Workspace</span>
+                <LogIn size={16} aria-hidden="true" />
+              </Link>
+            </div>
           </div>
         </div>
+      )}
 
-        {/* Enterprise Demo Request Modal - Preserved from main */}
-        <RequestDemoModal
-          isOpen={isDemoModalOpen}
-          onClose={() => setIsDemoModalOpen(false)}
-        />
-
-    </nav>
+      {/* Enterprise Pilot / Demo Request Modal */}
+      <RequestDemoModal
+        isOpen={isDemoModalOpen}
+        onClose={() => setIsDemoModalOpen(false)}
+      />
+    </>
   );
 };
 
