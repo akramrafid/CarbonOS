@@ -11,10 +11,20 @@ import lighthouse from 'lighthouse';
 
 const BASE_URL = process.env.QA_BASE_URL || 'http://127.0.0.1:3105';
 const OUT_BASE = process.env.QA_OUT_DIR || 'docs/carbonos-v3/phase-01a';
-const OUT_FILE = path.resolve(OUT_BASE, 'logs/lighthouse-baseline.json');
+const OUT_FILE = path.resolve(OUT_BASE, process.env.QA_OUT_FILE || 'logs/lighthouse-baseline.json');
 fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true });
 
-const ROUTES = ['/', '/platform/esg', '/carbon-monitoring', '/platform/marketplace'];
+const ROUTES = process.env.QA_ROUTES
+  ? process.env.QA_ROUTES.split(',').map((r) => r.trim()).filter(Boolean)
+  : ['/', '/platform/esg', '/carbon-monitoring', '/platform/marketplace'];
+// Repeat each profile/route pair to report a median and range (Phase 02 asks for >= 3 runs).
+const RUNS = Math.max(1, Number.parseInt(process.env.QA_RUNS || '1', 10) || 1);
+
+function median(values) {
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
 
 const PROFILES = [
   {
@@ -57,44 +67,80 @@ async function run() {
   try {
     for (const profile of PROFILES) {
       for (const route of ROUTES) {
-        const url = `${BASE_URL}${route}`;
-        const runnerResult = await lighthouse(url, {
-          port,
-          output: 'json',
-          logLevel: 'error',
-          ...profile.settings,
-        });
-        const lhr = runnerResult.lhr;
-        const a = lhr.audits;
-        results.runs.push({
-          profile: profile.name,
-          route,
-          scores: {
-            performance: Math.round((lhr.categories.performance?.score ?? 0) * 100),
-            accessibility: Math.round((lhr.categories.accessibility?.score ?? 0) * 100),
-            bestPractices: Math.round((lhr.categories['best-practices']?.score ?? 0) * 100),
-            seo: Math.round((lhr.categories.seo?.score ?? 0) * 100),
-          },
-          metrics: {
-            fcpMs: Math.round(a['first-contentful-paint']?.numericValue ?? 0),
-            lcpMs: Math.round(a['largest-contentful-paint']?.numericValue ?? 0),
-            tbtMs: Math.round(a['total-blocking-time']?.numericValue ?? 0),
-            cls: Number((a['cumulative-layout-shift']?.numericValue ?? 0).toFixed(4)),
-            speedIndexMs: Math.round(a['speed-index']?.numericValue ?? 0),
-            totalByteWeightKB: Math.round((a['total-byte-weight']?.numericValue ?? 0) / 1024),
-          },
-        });
+        for (let runIndex = 1; runIndex <= RUNS; runIndex += 1) {
+          const url = `${BASE_URL}${route}`;
+          const runnerResult = await lighthouse(url, {
+            port,
+            output: 'json',
+            logLevel: 'error',
+            ...profile.settings,
+          });
+          const lhr = runnerResult.lhr;
+          const a = lhr.audits;
+          const resourceSummary = a['resource-summary']?.details?.items ?? [];
+          const scriptItem = resourceSummary.find((item) => item.resourceType === 'script');
+          results.runs.push({
+            profile: profile.name,
+            route,
+            run: runIndex,
+            runtimeError: lhr.runtimeError?.code ?? null,
+            scores: {
+              performance: Math.round((lhr.categories.performance?.score ?? 0) * 100),
+              accessibility: Math.round((lhr.categories.accessibility?.score ?? 0) * 100),
+              bestPractices: Math.round((lhr.categories['best-practices']?.score ?? 0) * 100),
+              seo: Math.round((lhr.categories.seo?.score ?? 0) * 100),
+            },
+            metrics: {
+              fcpMs: Math.round(a['first-contentful-paint']?.numericValue ?? 0),
+              lcpMs: Math.round(a['largest-contentful-paint']?.numericValue ?? 0),
+              tbtMs: Math.round(a['total-blocking-time']?.numericValue ?? 0),
+              cls: Number((a['cumulative-layout-shift']?.numericValue ?? 0).toFixed(4)),
+              speedIndexMs: Math.round(a['speed-index']?.numericValue ?? 0),
+              totalByteWeightKB: Math.round((a['total-byte-weight']?.numericValue ?? 0) / 1024),
+              scriptTransferKB: Math.round((scriptItem?.transferSize ?? 0) / 1024),
+            },
+          });
+        }
       }
     }
   } finally {
     await browser.close();
   }
 
+  const groups = new Map();
+  // Runs Lighthouse aborted (runtimeError, e.g. NO_LCP) score 0 and are counted, not averaged in.
+  for (const r of results.runs.filter((run) => !run.runtimeError)) {
+    const key = `${r.profile} ${r.route}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(r);
+  }
+  results.summary = [...groups.entries()].map(([key, runs]) => {
+    const [profile, route] = key.split(' ');
+    const stat = (pick) => {
+      const values = runs.map(pick);
+      return { median: median(values), min: Math.min(...values), max: Math.max(...values) };
+    };
+    return {
+      profile,
+      route,
+      runs: runs.length,
+      erroredRuns: results.runs.filter((r) => r.profile === profile && r.route === route && r.runtimeError).length,
+      performance: stat((r) => r.scores.performance),
+      accessibility: stat((r) => r.scores.accessibility),
+      lcpMs: stat((r) => r.metrics.lcpMs),
+      fcpMs: stat((r) => r.metrics.fcpMs),
+      tbtMs: stat((r) => r.metrics.tbtMs),
+      cls: stat((r) => r.metrics.cls),
+      totalByteWeightKB: stat((r) => r.metrics.totalByteWeightKB),
+      scriptTransferKB: stat((r) => r.metrics.scriptTransferKB),
+    };
+  });
+
   fs.writeFileSync(OUT_FILE, JSON.stringify(results, null, 2));
   console.log(`Saved Lighthouse baseline to ${OUT_FILE}`);
   for (const r of results.runs) {
     console.log(
-      `${r.profile.padEnd(10)} ${r.route.padEnd(22)} | Perf:${r.scores.performance} A11y:${r.scores.accessibility} BP:${r.scores.bestPractices} SEO:${r.scores.seo} | LCP:${r.metrics.lcpMs}ms TBT:${r.metrics.tbtMs}ms CLS:${r.metrics.cls} Size:${r.metrics.totalByteWeightKB}KB`
+      `${r.profile.padEnd(10)} ${r.route.padEnd(22)} ${r.runtimeError ? `[${r.runtimeError}] ` : ''}| Perf:${r.scores.performance} A11y:${r.scores.accessibility} BP:${r.scores.bestPractices} SEO:${r.scores.seo} | LCP:${r.metrics.lcpMs}ms TBT:${r.metrics.tbtMs}ms CLS:${r.metrics.cls} Size:${r.metrics.totalByteWeightKB}KB`
     );
   }
 }
