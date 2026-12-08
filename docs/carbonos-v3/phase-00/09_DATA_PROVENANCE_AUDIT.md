@@ -1,0 +1,46 @@
+# 09 — Data Provenance Audit
+
+- **Audit Date:** 2026-12-08
+- **Classification Taxonomy (Mandatory 6 Tiers):**
+  1. **Real measured data** (direct primary meter/sensor/field measurements)
+  2. **Real externally sourced data** (authoritative published standards, satellite APIs, official government tables)
+  3. **Estimated data** (modeled/calculated outputs derived from documented assumptions)
+  4. **Simulated data** (synthetically generated distributions or mock API outputs)
+  5. **Hardcoded demonstration data** (static fixture arrays/constants baked into code)
+  6. **Unknown provenance** (unverified values or model weights lacking source documentation)
+
+---
+
+## 1. Master Exposed Dataset & UI Metric Provenance Register
+
+| Dataset / Metric Exposed | File / Route Evidence | Current UI Labeling | Audit Classification | Honesty / Risk Assessment |
+|---|---|---|---|---|
+| **IPCC 2006 Vol. 2 Ch. 1 & Ch. 2 PDFs** | `factors/bd_grid/sources/V2_1_Ch1_Introduction.pdf` (`sha256: e391cd...`), `V2_2_Ch2_Stationary_Combustion.pdf` (`sha256: a25d9f...`) | Pinned in `sources.json` | **2. Real externally sourced data** | Verbatim official PDFs present, though `sources.json` notes `"status": "RECORDED: not yet extracted"`. |
+| **IPCC AR5 / AR6 GWP-100 Constants** | `inference/esg_rag/gwp.py` | Cited in engine | **2. Real externally sourced data** | Verified standard GWP factors. |
+| **AWS Element84 STAC Sentinel-2 / Copernicus / NASA GEDI Clients** | `inference/carbon_monitoring/satellite.py`, `external_apis.py` | UI badge says `• Live STAC / GEE` | **2. Real externally sourced data** *(when live backend & credentials active)* / **5. Hardcoded demo** *(when offline)* | **CRITICAL RISK:** Live UI displays `• Live STAC / GEE` even when backend is offline and displaying static numbers (`450,000 tCO2e`, `3,800.5 ha`). |
+| **Bangladesh Grid Emission Factors (`factors/bd_grid/`)** | `factors/bd_grid/sources.json`, `references.json` | Engine refuses unapproved defaults | **6. Unknown provenance / Missing** (`UNVERIFIED_FROM_SPEC` for IFI `0.502`/`0.565`; `NOT_LOCATED` for BPDB/Petrobangla/CEA) | Strong engineering honesty in `accounting.py` (blocks without approved factor), but primary BD grid factor files are not yet sourced. |
+| **Legacy Demo Activity & EEIO Factors (`calculation_engine.py`, `factor_registry.py`)** | `inference/esg_rag/calculation_engine.py:21-47`, `/api/esg/emission-factors/registry` | API marks `UNVERIFIED_LEGACY_DEMO_CATALOG` | **6. Unknown provenance** (explicitly documented as *"no primary source located"*) | Should be retired or quarantined strictly to dev tests; `/duckdb-calculate` still exposes them with a fake `"DuckDB-Vectorized-OLAP"` label. |
+| **Homepage Hero Metrics (`1M+ smallholder rural farmers`, `97% DIRECT PAYOUT`, `SCOPE 1-3`)** | `src/components/editorial/EditorialLanding.jsx` (live `/`) | Presented as factual platform claims | **5. Hardcoded demonstration data / Unverified claim** | **CRITICAL RISK:** No 1M+ farmers or 97% payout settlement rail exists; Scope 3 is `NOT_INCLUDED` on `main`. |
+| **Homepage Telemetry Preview (`14,820 frames`) & `99.98% SLA`** | `src/components/editorial/EditorialSections.jsx:162, 352, 671` | `14,820` labeled `Demo frames sampled`; **`99.98% SLA` presented as live commercial guarantee** | **5. Hardcoded demonstration data** | Remove unbacked `99.98% financial SLA` immediately. |
+| **Legacy `i18n.js` Hero Stats (`90K+ Active Users`, `10M+ tCO2e Reduced`, `~0ms`)** | `src/i18n.js:95-103` | Inactive on `/` but bundled in JS | **5. Hardcoded demonstration data** | Purge dead fabricated claims from `src/i18n.js`. |
+| **SaaS Dashboard (`East Delta University`, `1,850 tCO2e`, `86 AI Score`, `AUDITED`, `Scope 1–3 Assured`)** | `src/views/platform/SaaSDashboard.jsx`, `activitySeedData.js`, `esgMetricsCalculator.js` (live `/platform/saas-dashboard`) | Yellow `DEMO DASHBOARD` banner contradicted by `AUDITED`, `Live Active`, `Scope 1–3 Assured` | **5. Hardcoded demonstration data** | **CRITICAL RISK:** Pairs a real Bangladesh university's name with fabricated metrics and `AUDITED` badges. |
+| **ESG Workspace Offline Store (`Dhaka Apparel Mills Ltd`, `Savar Spinning Unit 1`)** | `src/lib/esgDemoFixtures.js` | Clearly suffixed `[SAMPLE DATA]` | **5. Hardcoded demonstration data** | Good labeling hygiene in fixture names, though currently inaccessible on live `/platform/esg` offline screen. |
+| **MRV Dashboard System Card (`12,408 ACTIVE IOT NODES`, `14 mins ago`, `450.2000 tCO2e MITIGATED TODAY`, `SYSTEM: NOMINAL`)** | `src/views/platform/mrv/SystemTelemetryCard.jsx` (live `/platform/mrv-dashboard`) | Presented as live operational telemetry | **5. Hardcoded demonstration data** | **CRITICAL RISK:** Directly contradicted by `DISCONNECTED / OFFLINE` ESP8266 station right underneath it. |
+| **Carbon Monitoring Overview (`112.5 tC/ha`, `450,000 tCO2e`, `3,800.5 ha`, `91% Model Confidence`)** | `src/views/platform/CarbonMonitoring.jsx`, `src/lib/carbonFallbackEstimator.js` (live `/carbon-monitoring`) | Small `(model, unverified)` subtext, but top badge claims `• Live STAC / GEE` | **3. Estimated data** (offline fallback) / **5. Hardcoded demonstration data** | Missing prominent Sandbox/Offline banner; `450,000 tCO2e` looks like real live portfolio storage. |
+| **dMRV Biomass ML Models (`carbon_rf_model.joblib`, `carbon_xgb_model.joblib`)** | `inference/models/carbon_model_meta.json` | Tagged `0.2.0-synthetic`, `vvb_eligible: false` | **4. Simulated data** (trained on `synthetic-v1`) | Correctly flagged in JSON metadata, but UI still showcases Verra VM0047 audit dossiers without blocking synthetic models visually. |
+| **dMRV Counterfactual Donor Baselines (`SyntheticControlEngine`)** | `inference/carbon_monitoring/baseline.py:21-90` | Presented as `Abadie et al. Synthetic Control` | **4. Simulated data** (`np.random.normal` trajectories) | **CRITICAL SCIENTIFIC RISK:** Synthetic random-walk baselines cannot be presented as real VM0047 counterfactual additionality. |
+| **dMRV Fire Alerts (`random_trigger_fire_alert`)** | `inference/carbon_monitoring/router.py:285-290` | Displayed in Carbon Alerts list | **4. Simulated data** (`random.random() < 0.20`) | Fake probabilistic fire alerts must be removed from production endpoints. |
+| **Carbon Registry Projects (`BD-DOE-8FB55D`, `10,000 tCO2e`, `5,000 ITMO Japan JCM`, `SHA-256 Root Hash Verified`)** | `src/views/platform/registry/registryData.js` (live `/platform/carbon-registry`) | Header says `Sandbox`, but badge says `PEOPLE'S REPUBLIC OF BANGLADESH · DOE Article 6 DNA · 100% Measured via dMRV` | **5. Hardcoded demonstration data** | **CRITICAL RISK:** Impersonates sovereign Bangladesh/Japan bilateral ITMO transfer records. |
+| **Carbon Marketplace (`84,250 tCO2e`, `৳112.4M Direct Farmer Disbursal`, `< 6.8s Smart Escrow`, 18 lots)** | `src/components/marketplace/marketplaceSeedData1.js`, `marketplaceSeedData2.js` | Small `(demo)` tags next to `LIVE SPOT TICKER` & `Instant Retirement Available` | **5. Hardcoded demonstration data** | Remove `LIVE SPOT TICKER` and `৳112.4M` disbursal claims; label clearly as Conceptual Prototype. |
+| **SDG Impact Payouts (`Kamal Uddin`, `Selina Akhtar`, etc.) & Farmer Earnings (`TechCorp Global`, `৳15,400 SETTLED`)** | `src/views/platform/impact/impactData.js`, `src/views/platform/FarmerEarnings.jsx` | Presented as live/settled payout ledger | **5. Hardcoded demonstration data** | Fictional payout history must be clearly tagged Sandbox or removed until real MFS rails exist. |
+| **HarvestGuard Weather & Crop Spoilage Risk** | `src/lib/mockWeatherAPI.js`, `src/lib/etclPredictor.js` | Presented as local weather risk | **4. Simulated data** (hardcoded district base + random noise + 800ms fake `setTimeout`) | Replace with real OpenWeather/BMD backend API or clearly label Simulated. |
+| **8 Bundled Crop Disease ONNX Models (`public/models/*_head_int8.onnx`)** | `public/models/` (9.0 MB) + `backend/ml_pipeline/dummy_datasets/` | Presented as AI Crop Scanner | **6. Unknown provenance** | No training dataset citation, version manifest, or test-set accuracy report accompanies the `.onnx` binaries. |
+| **Real Measured Data Currently in Live Platform** | Entire live deployment (`https://carbon-os-beta.vercel.app/`) | — | **1. Real measured data: ZERO (0) confirmed live records** | No live customer utility bills, IoT sensor feeds, or verified ground-truth plots are actively serving on the audited production deployment. |
+
+---
+
+## 2. Provenance Governance Policy for CarbonOS 3.0
+
+1. **Zero Unmarked Mock Data in Production:** Every API payload and UI widget must carry a mandatory `provenance_tier` enum (`MEASURED_PRIMARY`, `EXTERNAL_AUTHORITATIVE`, `MODELED_ESTIMATE`, `SANDBOX_DEMO`) — never hardcoded green `Live` or `AUDITED` pills.
+2. **Real Organization Names Prohibited in Demo Fixtures:** Replace `East Delta University`, `TechCorp Global`, `BD-DOE-8FB55D`, and real government crests with explicitly fictional sandbox entities (`Sample Textile Mill A [SANDBOX]`).
+3. **Hard Production Guardrails:** Remove `random_trigger_fire_alert`, `np.random.normal` baseline fabrication, and `"DuckDB-Vectorized-OLAP"` fake telemetry from all production execution paths.
