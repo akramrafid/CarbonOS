@@ -65,7 +65,7 @@ export default function LedgerPanel({ me, can, types, periods, facilities }) {
     setExtraction(res || null);
   };
 
-  const useExtracted = (d) => {
+  const applyExtracted = (d) => {
     const [activity_type, unit] = EXTRACTED[d.param_name];
     setDraft({
       activity_type, unit, quantity: String(d.value), source_type: 'document', source_document_id: extraction.document_id || '',
@@ -162,7 +162,7 @@ export default function LedgerPanel({ me, can, types, periods, facilities }) {
                   { key: 'confidence', label: 'Confidence', render: (d) => (d.confidence == null ? 'rule match' : `${Math.round(d.confidence * 100)}% (model)`) },
                   {
                     key: 'use', label: '', render: (d) => (EXTRACTED[d.param_name]
-                      ? <Button variant="secondary" onClick={() => useExtracted(d)}>Use</Button>
+                      ? <Button variant="secondary" onClick={() => applyExtracted(d)}>Use</Button>
                       : <span className="text-xs text-mist">Scope 3 — not in ledger yet</span>)
                   },
                 ]} />

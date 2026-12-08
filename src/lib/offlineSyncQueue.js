@@ -29,7 +29,7 @@ export async function sha256Hex(input) {
   if (!subtle) {
     throw new Error('WebCrypto SubtleCrypto is unavailable in this environment.');
   }
-  const hashBuf = await subtle.digest('SHA-256', bytes);
+  const hashBuf = await subtle.digest('SHA-256', /** @type {BufferSource} */ (bytes));
   return Array.from(new Uint8Array(hashBuf))
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('');

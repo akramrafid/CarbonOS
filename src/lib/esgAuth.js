@@ -110,6 +110,7 @@ export async function requestDemoSession() {
   } catch {
     // [COMMENTED OUT FOR PERSONAL REFERENCE — surface unreachable backend instead of silently launching offline mock]
     // return createLocalOfflineDemoSession();
+    /** @type {Error & { status?: number, retryAfter?: string | null }} */
     const netErr = new Error('Unable to reach the ESG backend service.');
     netErr.status = 0;
     throw netErr;
@@ -133,6 +134,7 @@ export async function requestDemoSession() {
         : res.status === 503
           ? 'Demo workspace service is temporarily unavailable. Please retry shortly.'
           : `Unable to start demo session (HTTP ${res.status}).`;
+    /** @type {Error & { status?: number, retryAfter?: string | null }} */
     const err = new Error(detail || fallbackMsg);
     err.status = res.status;
     err.retryAfter = retryAfter;
@@ -233,8 +235,9 @@ function getManager() {
 // Returns {name, email, isDemo, activePersona, demoSession} of the signed-in user, or null.
 export async function loadSession() {
   // Test-only hook, compiled out of production builds
-  if (typeof window !== 'undefined' && process.env.NEXT_PUBLIC_E2E_TEST_HOOK === 'true' && window.__ESG_E2E_TOKEN__) {
-    setEsgSession({ token: window.__ESG_E2E_TOKEN__ });
+  const e2eToken = typeof window !== 'undefined' ? /** @type {any} */ (window).__ESG_E2E_TOKEN__ : null;
+  if (typeof window !== 'undefined' && process.env.NEXT_PUBLIC_E2E_TEST_HOOK === 'true' && e2eToken) {
+    setEsgSession({ token: e2eToken });
     return { name: 'E2E test user', email: null, isDemo: false };
   }
 

@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import PageHeader from '@/components/ui/PageHeader';
 import Badge from '@/components/ui/Badge';
+import { DataProvenanceBadge } from '@/components/ui/DataProvenanceBadge';
 import SystemTelemetryCard from './mrv/SystemTelemetryCard';
 import IotStationCard from './mrv/IotStationCard';
 import AssetHealthAlertsCard from './mrv/AssetHealthAlertsCard';

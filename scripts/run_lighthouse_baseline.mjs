@@ -1,0 +1,104 @@
+#!/usr/bin/env node
+/**
+ * Reproducible Lighthouse baseline runner for CarbonOS 3.0 (Phase 01A).
+ * Runs headless Chromium via Playwright's cached binary and captures
+ * Desktop and Mobile (simulated Moto G Power / 4G throttling) profiles.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { chromium } from '@playwright/test';
+import lighthouse from 'lighthouse';
+
+const BASE_URL = process.env.QA_BASE_URL || 'http://127.0.0.1:3105';
+const OUT_FILE = path.resolve('docs/carbonos-v3/phase-01a/logs/lighthouse-baseline.json');
+fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true });
+
+const ROUTES = ['/', '/platform/esg', '/carbon-monitoring', '/platform/marketplace'];
+
+const PROFILES = [
+  {
+    name: 'desktop',
+    settings: {
+      formFactor: 'desktop',
+      screenEmulation: { mobile: false, width: 1440, height: 900, deviceScaleFactor: 1, disabled: false },
+      throttling: { rttMs: 40, throughputKbps: 10240, cpuSlowdownMultiplier: 1, requestLatencyMs: 0, downloadThroughputKbps: 0, uploadThroughputKbps: 0 },
+      onlyCategories: ['performance', 'accessibility', 'best-practices', 'seo'],
+    },
+  },
+  {
+    name: 'mobile-4g',
+    settings: {
+      formFactor: 'mobile',
+      screenEmulation: { mobile: true, width: 390, height: 844, deviceScaleFactor: 2, disabled: false },
+      throttlingMethod: 'simulate',
+      throttling: { rttMs: 150, throughputKbps: 1638.4, cpuSlowdownMultiplier: 4 },
+      onlyCategories: ['performance', 'accessibility', 'best-practices', 'seo'],
+    },
+  },
+];
+
+async function run() {
+  const execPath = process.env.CHROMIUM_EXEC_PATH || undefined;
+  const port = 9229;
+  const browser = await chromium.launch({
+    headless: true,
+    executablePath: execPath,
+    args: [`--remote-debugging-port=${port}`, '--no-sandbox', '--disable-dev-shm-usage'],
+  });
+
+  const results = {
+    baseUrl: BASE_URL,
+    executedAt: new Date().toISOString(),
+    deviceProfiles: PROFILES.map((p) => ({ name: p.name, formFactor: p.settings.formFactor, throttling: p.settings.throttling })),
+    runs: [],
+  };
+
+  try {
+    for (const profile of PROFILES) {
+      for (const route of ROUTES) {
+        const url = `${BASE_URL}${route}`;
+        const runnerResult = await lighthouse(url, {
+          port,
+          output: 'json',
+          logLevel: 'error',
+          ...profile.settings,
+        });
+        const lhr = runnerResult.lhr;
+        const a = lhr.audits;
+        results.runs.push({
+          profile: profile.name,
+          route,
+          scores: {
+            performance: Math.round((lhr.categories.performance?.score ?? 0) * 100),
+            accessibility: Math.round((lhr.categories.accessibility?.score ?? 0) * 100),
+            bestPractices: Math.round((lhr.categories['best-practices']?.score ?? 0) * 100),
+            seo: Math.round((lhr.categories.seo?.score ?? 0) * 100),
+          },
+          metrics: {
+            fcpMs: Math.round(a['first-contentful-paint']?.numericValue ?? 0),
+            lcpMs: Math.round(a['largest-contentful-paint']?.numericValue ?? 0),
+            tbtMs: Math.round(a['total-blocking-time']?.numericValue ?? 0),
+            cls: Number((a['cumulative-layout-shift']?.numericValue ?? 0).toFixed(4)),
+            speedIndexMs: Math.round(a['speed-index']?.numericValue ?? 0),
+            totalByteWeightKB: Math.round((a['total-byte-weight']?.numericValue ?? 0) / 1024),
+          },
+        });
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+
+  fs.writeFileSync(OUT_FILE, JSON.stringify(results, null, 2));
+  console.log(`Saved Lighthouse baseline to ${OUT_FILE}`);
+  for (const r of results.runs) {
+    console.log(
+      `${r.profile.padEnd(10)} ${r.route.padEnd(22)} | Perf:${r.scores.performance} A11y:${r.scores.accessibility} BP:${r.scores.bestPractices} SEO:${r.scores.seo} | LCP:${r.metrics.lcpMs}ms TBT:${r.metrics.tbtMs}ms CLS:${r.metrics.cls} Size:${r.metrics.totalByteWeightKB}KB`
+    );
+  }
+}
+
+run().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

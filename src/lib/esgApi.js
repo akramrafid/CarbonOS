@@ -87,6 +87,7 @@ function mockResponse(data, status = 200, headers = {}) {
     },
     json: async () => (isString ? (data ? JSON.parse(data) : null) : data),
     text: async () => textBody,
+    blob: async () => new Blob([textBody], { type: isString ? 'text/csv' : 'application/json' }),
   };
 }
 
@@ -206,7 +207,12 @@ function handleOfflineRequest(path, options = {}) {
       id: `snap-${Date.now()}`,
       period_id: prdId,
       created_at: new Date().toISOString(),
-      summary: offlineStore.calculations[0]?.summary || {},
+      summary: offlineStore.calculations[0]?.summary || {
+        scope1_tco2e: '0',
+        scope2_tco2e: '0',
+        scope3_tco2e: '0',
+        total_tco2e: '0',
+      },
       sha256: '9f83a45c61234bde77890a1bcdef9823456789abcdef0123456789abcdef0123',
     };
     offlineStore.snapshots.unshift(snap);
@@ -299,6 +305,7 @@ function handleOfflineRequest(path, options = {}) {
         status: 'DRAFT',
         created_by: 'demo-user',
         first_approved_by: 'demo-user',
+        second_approved_by: '',
       };
       offlineStore.factors.unshift(factor);
       return mockResponse(factor, 201);
@@ -832,6 +839,10 @@ function handleOfflineRequest(path, options = {}) {
   return mockResponse({ items: [], total: 0 });
 }
 
+/**
+ * @param {string} path
+ * @param {RequestInit & { headers?: Record<string, string> }} [init]
+ */
 async function request(path, { headers = {}, ...options } = {}) {
   if (!session.token) {
     throw new EsgApiError(401, 'Sign in to an organization to use the ESG workspace.');

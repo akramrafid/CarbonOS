@@ -8,11 +8,11 @@ export const RefineCategoryModal = ({
   onClose,
   onSave
 }) => {
-  if (!category) return null;
+  const [spend, setSpend] = useState(category?.spendBdt || 0);
+  const [kg, setKg] = useState(category?.carbonKg || 0);
+  const [qty, setQty] = useState(category?.quantity || 0);
 
-  const [spend, setSpend] = useState(category.spendBdt || 0);
-  const [kg, setKg] = useState(category.carbonKg || 0);
-  const [qty, setQty] = useState(category.quantity || 0);
+  if (!category) return null;
 
   const handleSubmit = (e) => {
     e.preventDefault();
