@@ -1,0 +1,75 @@
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+Found 28 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: channels, corsheaders, daphne, messages, rest_framework, staticfiles
+  Apply all migrations: admin, auth, contenttypes, farmers_ai, national_registry_bridge, sessions
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying auth.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying farmers_ai.0001_initial... OK
+  Applying farmers_ai.0002_weatherrisksnapshot_diagnosis_carbon_asset_risk... OK
+  Applying farmers_ai.0003_diagnosis_model_version_diagnosis_treatment_shown_and_more... OK
+  Applying farmers_ai.0004_diagnosis_region... OK
+  Applying farmers_ai.0005_agronomistreview_cropimage_treatmentrecommendation... OK
+  Applying farmers_ai.0006_carbontelemetry... OK
+  Applying farmers_ai.0007_analysisjob_carbonalert_uploadedboundary_and_more... OK
+  Applying national_registry_bridge.0001_initial... OK
+  Applying national_registry_bridge.0002_registryproject_organization_scoping... OK
+  Applying national_registry_bridge.0003_article62_loa_aef_cad_overlap... OK
+  Applying sessions.0001_initial...test_diagnose_missing_parameters_returns_400 (farmers_ai.tests.FarmersAITests.test_diagnose_missing_parameters_returns_400) ... ok
+test_diagnose_success_contract (farmers_ai.tests.FarmersAITests.test_diagnose_success_contract)
+Verify successful diagnosis contract payload. ... ok
+test_get_journal_filtering (farmers_ai.tests.FarmersAITests.test_get_journal_filtering)
+Verify journal endpoint returns history filtered by field_id. ... ok
+test_scenario_e_model_unavailable_safeguard (farmers_ai.tests.FarmersAITests.test_scenario_e_model_unavailable_safeguard)
+Master Prompt Phase 11.2 & Regression Scenario E: ... ok
+test_unauthenticated_diagnose_rejected (farmers_ai.tests.FarmersAITests.test_unauthenticated_diagnose_rejected) ... ok
+test_btr_csv_export (national_registry_bridge.tests.BTRExportTests.test_btr_csv_export) ... ok
+test_btr_structured_summary_generation (national_registry_bridge.tests.BTRExportTests.test_btr_structured_summary_generation) ... ok
+test_constraint_1_rejects_missing_provenance_hash (national_registry_bridge.tests.NonNegotiableConstraintsTests.test_constraint_1_rejects_missing_provenance_hash) ... ok
+test_constraint_1_rejects_short_invalid_provenance_hash (national_registry_bridge.tests.NonNegotiableConstraintsTests.test_constraint_1_rejects_short_invalid_provenance_hash) ... ok
+test_constraint_2_corresponding_adjustment_explicit_tracking (national_registry_bridge.tests.NonNegotiableConstraintsTests.test_constraint_2_corresponding_adjustment_explicit_tracking) ... ok
+test_constraint_3_ineligible_project_blocked_from_submission (national_registry_bridge.tests.NonNegotiableConstraintsTests.test_constraint_3_ineligible_project_blocked_from_submission) ... ok
+test_constraint_3_pending_review_project_blocked_from_submission (national_registry_bridge.tests.NonNegotiableConstraintsTests.test_constraint_3_pending_review_project_blocked_from_submission) ... ok
+test_constraint_4_jcm_format_mapping (national_registry_bridge.tests.NonNegotiableConstraintsTests.test_constraint_4_jcm_format_mapping) ... ok
+test_eligible_project_submits_and_logs_outbound_audit_trail (national_registry_bridge.tests.NonNegotiableConstraintsTests.test_eligible_project_submits_and_logs_outbound_audit_trail) ... ok
+test_admin_rule_update_changes_eligibility_without_code_deploy (national_registry_bridge.tests.PositiveNegativeListTests.test_admin_rule_update_changes_eligibility_without_code_deploy) ... ok
+test_awd_rice_methane_is_positive_list (national_registry_bridge.tests.PositiveNegativeListTests.test_awd_rice_methane_is_positive_list) ... ok
+test_bootstrap_default_rules_created (national_registry_bridge.tests.PositiveNegativeListTests.test_bootstrap_default_rules_created) ... ok
+test_fossil_efficiency_is_negative_list (national_registry_bridge.tests.PositiveNegativeListTests.test_fossil_efficiency_is_negative_list) ... ok
+test_sundarbans_mangrove_is_positive_list (national_registry_bridge.tests.PositiveNegativeListTests.test_sundarbans_mangrove_is_positive_list) ... ok
+test_unlisted_sector_defaults_to_pending_review (national_registry_bridge.tests.PositiveNegativeListTests.test_unlisted_sector_defaults_to_pending_review) ... ok
+test_aoi_overlap_loa_lifecycle_aef_and_cad_trust (national_registry_bridge.tests.RESTApiTests.test_aoi_overlap_loa_lifecycle_aef_and_cad_trust) ... ok
+test_btr_summary_csv_endpoint_and_verification_gate (national_registry_bridge.tests.RESTApiTests.test_btr_summary_csv_endpoint_and_verification_gate) ... ok
+test_check_eligibility_endpoint (national_registry_bridge.tests.RESTApiTests.test_check_eligibility_endpoint) ... ok
+test_doe_url_does_not_force_sandbox_and_requires_api_key (national_registry_bridge.tests.RESTApiTests.test_doe_url_does_not_force_sandbox_and_requires_api_key) ... ok
+test_jcm_export_requires_real_submission_and_exports_from_submission (national_registry_bridge.tests.RESTApiTests.test_jcm_export_requires_real_submission_and_exports_from_submission) ... ok
+test_jcm_requires_epoch_delta_and_deducts_project_emissions (national_registry_bridge.tests.RESTApiTests.test_jcm_requires_epoch_delta_and_deducts_project_emissions) ... ok
+test_submit_monitoring_report_rejects_missing_results_and_accepts_real_result (national_registry_bridge.tests.RESTApiTests.test_submit_monitoring_report_rejects_missing_results_and_accepts_real_result) ... ok
+test_unauthenticated_and_cross_tenant_blocked (national_registry_bridge.tests.RESTApiTests.test_unauthenticated_and_cross_tenant_blocked) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 4.678s
+
+OK
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+ OK
+System check identified no issues (0 silenced).

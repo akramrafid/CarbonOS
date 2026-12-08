@@ -1,0 +1,370 @@
+>>> tests/test_bd_grid.py <<<
+.............                                                            [100%]
+13 passed in 0.28s
+>>> tests/test_bd_grid_promotion.py <<<
+...                                                                      [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/starlette/testclient.py:41
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/starlette/testclient.py:41: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    [], typing.ContextManager[anyio.abc.BlockingPortal]
+
+inference/carbon_monitoring/database.py:43
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/tests/../inference/carbon_monitoring/database.py:43: MovedIn20Warning: The ``declarative_base()`` function is now available as sqlalchemy.orm.declarative_base(). (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    Base = declarative_base()
+
+inference/esg_rag/ledger_models.py:187
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/tests/../inference/esg_rag/ledger_models.py:187: SAWarning: Attribute name 'registry' should be left reserved for the Declarative class registry when using a Declarative class.
+    class ContractualInstrument(EsgBase):
+
+tests/test_bd_grid_promotion.py::BDGridPromotionTest::test_blocked_method_gap_and_synthetic_outputs_rejected
+tests/test_bd_grid_promotion.py::BDGridPromotionTest::test_draft_reviewable_output_promotes_and_requires_dual_operator_approval
+tests/test_bd_grid_promotion.py::BDGridPromotionTest::test_non_operator_cannot_promote_bd_grid_factor
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/httpx/_client.py:690: DeprecationWarning: The 'app' shortcut is now deprecated. Use the explicit style 'transport=WSGITransport(app=...)' instead.
+    warnings.warn(message, DeprecationWarning)
+
+tests/test_bd_grid_promotion.py: 12 warnings
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/sqlalchemy/sql/schema.py:4362: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore[call-arg, no-any-return, no-untyped-call]  # noqa: E501
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+3 passed, 18 warnings in 0.98s
+>>> tests/test_dmrv_allometry.py <<<
+.....                                                                    [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/starlette/testclient.py:41
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/starlette/testclient.py:41: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    [], typing.ContextManager[anyio.abc.BlockingPortal]
+
+inference/carbon_monitoring/database.py:43
+inference/carbon_monitoring/database.py:43
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/database.py:43: MovedIn20Warning: The ``declarative_base()`` function is now available as sqlalchemy.orm.declarative_base(). (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    Base = declarative_base()
+
+inference/esg_rag/ledger_models.py:187
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/esg_rag/ledger_models.py:187: SAWarning: Attribute name 'registry' should be left reserved for the Declarative class registry when using a Declarative class.
+    class ContractualInstrument(EsgBase):
+
+tests/test_dmrv_allometry.py: 16 warnings
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/sqlalchemy/sql/schema.py:4362: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore[call-arg, no-any-return, no-untyped-call]  # noqa: E501
+
+tests/test_dmrv_allometry.py::TestDMRVAllometryMultiPool::test_01_stratum_classification_boundaries
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/httpx/_client.py:690: DeprecationWarning: The 'app' shortcut is now deprecated. Use the explicit style 'transport=WSGITransport(app=...)' instead.
+    warnings.warn(message, DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+5 passed, 21 warnings in 4.02s
+>>> tests/test_dmrv_baseline.py <<<
+.....                                                                    [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/starlette/testclient.py:41
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/starlette/testclient.py:41: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    [], typing.ContextManager[anyio.abc.BlockingPortal]
+
+inference/carbon_monitoring/database.py:43
+inference/carbon_monitoring/database.py:43
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/database.py:43: MovedIn20Warning: The ``declarative_base()`` function is now available as sqlalchemy.orm.declarative_base(). (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    Base = declarative_base()
+
+inference/esg_rag/ledger_models.py:187
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/esg_rag/ledger_models.py:187: SAWarning: Attribute name 'registry' should be left reserved for the Declarative class registry when using a Declarative class.
+    class ContractualInstrument(EsgBase):
+
+tests/test_dmrv_baseline.py: 16 warnings
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/sqlalchemy/sql/schema.py:4362: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore[call-arg, no-any-return, no-untyped-call]  # noqa: E501
+
+tests/test_dmrv_baseline.py::TestDMRVDynamicBaseline::test_01_synthetic_control_optimization_and_weights
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/httpx/_client.py:690: DeprecationWarning: The 'app' shortcut is now deprecated. Use the explicit style 'transport=WSGITransport(app=...)' instead.
+    warnings.warn(message, DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+5 passed, 21 warnings in 3.32s
+>>> tests/test_dmrv_dossier.py <<<
+....                                                                     [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/starlette/testclient.py:41
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/starlette/testclient.py:41: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    [], typing.ContextManager[anyio.abc.BlockingPortal]
+
+inference/carbon_monitoring/database.py:43
+inference/carbon_monitoring/database.py:43
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/database.py:43: MovedIn20Warning: The ``declarative_base()`` function is now available as sqlalchemy.orm.declarative_base(). (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    Base = declarative_base()
+
+inference/esg_rag/ledger_models.py:187
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/esg_rag/ledger_models.py:187: SAWarning: Attribute name 'registry' should be left reserved for the Declarative class registry when using a Declarative class.
+    class ContractualInstrument(EsgBase):
+
+tests/test_dmrv_dossier.py: 27 warnings
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/sqlalchemy/sql/schema.py:4362: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore[call-arg, no-any-return, no-untyped-call]  # noqa: E501
+
+tests/test_dmrv_dossier.py::TestDMRVAuditDossier::test_01_build_vvb_audit_dossier_structure
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/httpx/_client.py:690: DeprecationWarning: The 'app' shortcut is now deprecated. Use the explicit style 'transport=WSGITransport(app=...)' instead.
+    warnings.warn(message, DeprecationWarning)
+
+tests/test_dmrv_dossier.py::TestDMRVAuditDossier::test_03_generate_vvb_dossier_pdf
+tests/test_dmrv_dossier.py::TestDMRVAuditDossier::test_04_fastapi_audit_dossier_endpoints
+tests/test_dmrv_dossier.py::TestDMRVAuditDossier::test_04_fastapi_audit_dossier_endpoints
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/report_generator.py:1153: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    date_str = dossier.get("reported_at", datetime.datetime.utcnow().strftime("%Y-%m-%d"))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+4 passed, 35 warnings in 3.02s
+>>> tests/test_dmrv_provenance.py <<<
+........                                                                 [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/starlette/testclient.py:41
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/starlette/testclient.py:41: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    [], typing.ContextManager[anyio.abc.BlockingPortal]
+
+inference/carbon_monitoring/database.py:43
+inference/carbon_monitoring/database.py:43
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/database.py:43: MovedIn20Warning: The ``declarative_base()`` function is now available as sqlalchemy.orm.declarative_base(). (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    Base = declarative_base()
+
+inference/esg_rag/ledger_models.py:187
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/esg_rag/ledger_models.py:187: SAWarning: Attribute name 'registry' should be left reserved for the Declarative class registry when using a Declarative class.
+    class ContractualInstrument(EsgBase):
+
+tests/test_dmrv_provenance.py: 17 warnings
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/sqlalchemy/sql/schema.py:4362: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore[call-arg, no-any-return, no-untyped-call]  # noqa: E501
+
+tests/test_dmrv_provenance.py::TestDMRVProvenanceExtension::test_01_honest_model_metadata
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/httpx/_client.py:690: DeprecationWarning: The 'app' shortcut is now deprecated. Use the explicit style 'transport=WSGITransport(app=...)' instead.
+    warnings.warn(message, DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+8 passed, 22 warnings in 3.19s
+>>> tests/test_dmrv_satellite.py <<<
+FFF..                                                                    [100%]
+=================================== FAILURES ===================================
+_______ TestDMRVSatelliteIngestion.test_01_stac_sentinel2_optical_query ________
+tests/test_dmrv_satellite.py:53: in test_01_stac_sentinel2_optical_query
+    self.assertGreater(len(features), 0, "STAC should return at least one Sentinel-2 scene.")
+E   AssertionError: 0 not greater than 0 : STAC should return at least one Sentinel-2 scene.
+---------------------------- Captured stdout setup -----------------------------
+[Satellite Engine] Google Earth Engine python library not installed.
+[Satellite Engine] Operating in STAC Live / Simulation Mode.
+----------------------------- Captured stdout call -----------------------------
+[STAC Engine] S2 query with cloud filter failed/empty: HTTP Error 403: Forbidden
+[STAC Engine] S2 search fallback failed: HTTP Error 403: Forbidden
+_______ TestDMRVSatelliteIngestion.test_02_stac_sentinel1_radar_dual_pol _______
+tests/test_dmrv_satellite.py:75: in test_02_stac_sentinel1_radar_dual_pol
+    self.assertGreater(len(features), 0, "STAC should return at least one Sentinel-1 scene.")
+E   AssertionError: 0 not greater than 0 : STAC should return at least one Sentinel-1 scene.
+----------------------------- Captured stdout call -----------------------------
+[STAC Engine] S1 search failed: HTTP Error 403: Forbidden
+______ TestDMRVSatelliteIngestion.test_03_satellite_engine_stac_live_run _______
+tests/test_dmrv_satellite.py:96: in test_03_satellite_engine_stac_live_run
+    self.assertEqual(result["data_source"], "stac_live")
+E   AssertionError: 'simulated' != 'stac_live'
+E   - simulated
+E   + stac_live
+----------------------------- Captured stdout call -----------------------------
+[STAC Engine] S2 query with cloud filter failed/empty: HTTP Error 403: Forbidden
+[STAC Engine] S2 search fallback failed: HTTP Error 403: Forbidden
+[STAC Engine] S1 search failed: HTTP Error 403: Forbidden
+[Satellite Engine] STAC live ingestion failed: No STAC scenes found for bbox [89.5, 22.25, 89.6, 22.35] in date range 2023-01-01 to 2023-12-31
+=========================== short test summary info ============================
+FAILED tests/test_dmrv_satellite.py::TestDMRVSatelliteIngestion::test_01_stac_sentinel2_optical_query
+FAILED tests/test_dmrv_satellite.py::TestDMRVSatelliteIngestion::test_02_stac_sentinel1_radar_dual_pol
+FAILED tests/test_dmrv_satellite.py::TestDMRVSatelliteIngestion::test_03_satellite_engine_stac_live_run
+3 failed, 2 passed in 0.27s
+>>> tests/test_dmrv_uncertainty.py <<<
+.....                                                                    [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/starlette/testclient.py:41
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/starlette/testclient.py:41: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    [], typing.ContextManager[anyio.abc.BlockingPortal]
+
+inference/carbon_monitoring/database.py:43
+inference/carbon_monitoring/database.py:43
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/database.py:43: MovedIn20Warning: The ``declarative_base()`` function is now available as sqlalchemy.orm.declarative_base(). (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    Base = declarative_base()
+
+inference/esg_rag/ledger_models.py:187
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/esg_rag/ledger_models.py:187: SAWarning: Attribute name 'registry' should be left reserved for the Declarative class registry when using a Declarative class.
+    class ContractualInstrument(EsgBase):
+
+tests/test_dmrv_uncertainty.py: 10 warnings
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/sqlalchemy/sql/schema.py:4362: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore[call-arg, no-any-return, no-untyped-call]  # noqa: E501
+
+tests/test_dmrv_uncertainty.py::TestDMRVUncertaintyEngine::test_01_conformal_quantile_finite_sample_correction
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/httpx/_client.py:690: DeprecationWarning: The 'app' shortcut is now deprecated. Use the explicit style 'transport=WSGITransport(app=...)' instead.
+    warnings.warn(message, DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+5 passed, 15 warnings in 2.99s
+>>> tests/test_dmrv_v2.py <<<
+Fatal Python error: >>> tests/test_dmrv_biochar.py <<<
+..                                                                       [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/starlette/testclient.py:41
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/starlette/testclient.py:41: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    [], typing.ContextManager[anyio.abc.BlockingPortal]
+
+inference/carbon_monitoring/database.py:43
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/database.py:43: MovedIn20Warning: The ``declarative_base()`` function is now available as sqlalchemy.orm.declarative_base(). (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    Base = declarative_base()
+
+tests/test_dmrv_biochar.py::TestBoichitraBiocharPilot::test_01_category_c_auto_rejection_and_category_b_customary_safeguards
+tests/test_dmrv_biochar.py::TestBoichitraBiocharPilot::test_02_full_biochar_lifecycle_mass_balance_gates_and_exact_decimal_math
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/httpx/_client.py:690: DeprecationWarning: The 'app' shortcut is now deprecated. Use the explicit style 'transport=WSGITransport(app=...)' instead.
+    warnings.warn(message, DeprecationWarning)
+
+tests/test_dmrv_biochar.py: 37 warnings
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/sqlalchemy/sql/schema.py:4362: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore[call-arg, no-any-return, no-untyped-call]  # noqa: E501
+
+tests/test_dmrv_biochar.py::TestBoichitraBiocharPilot::test_01_category_c_auto_rejection_and_category_b_customary_safeguards
+tests/test_dmrv_biochar.py::TestBoichitraBiocharPilot::test_01_category_c_auto_rejection_and_category_b_customary_safeguards
+tests/test_dmrv_biochar.py::TestBoichitraBiocharPilot::test_02_full_biochar_lifecycle_mass_balance_gates_and_exact_decimal_math
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/biochar_onboarding.py:195: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    overlap_checked_at=datetime.datetime.utcnow(),
+
+tests/test_dmrv_biochar.py::TestBoichitraBiocharPilot::test_01_category_c_auto_rejection_and_category_b_customary_safeguards
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/biochar_onboarding.py:203: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    farmer.file_checked_at = datetime.datetime.utcnow()
+
+tests/test_dmrv_biochar.py::TestBoichitraBiocharPilot::test_01_category_c_auto_rejection_and_category_b_customary_safeguards
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/biochar_onboarding.py:236: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    farmer.file_checked_at = datetime.datetime.utcnow()
+
+tests/test_dmrv_biochar.py::TestBoichitraBiocharPilot::test_01_category_c_auto_rejection_and_category_b_customary_safeguards
+tests/test_dmrv_biochar.py::TestBoichitraBiocharPilot::test_02_full_biochar_lifecycle_mass_balance_gates_and_exact_decimal_math
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/biochar_onboarding.py:293: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    farmer.file_checked_at = datetime.datetime.utcnow()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+2 passed, 48 warnings in 0.90s
+>>> tests/test_dmrv_forestry_epochs.py <<<
+...                                                                      [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/starlette/testclient.py:41
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/starlette/testclient.py:41: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    [], typing.ContextManager[anyio.abc.BlockingPortal]
+
+inference/carbon_monitoring/database.py:43
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/database.py:43: MovedIn20Warning: The ``declarative_base()`` function is now available as sqlalchemy.orm.declarative_base(). (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    Base = declarative_base()
+
+tests/test_dmrv_forestry_epochs.py::TestForestryArrAndMangrove::test_01_chave_2014_and_komiyama_allometry_formulas
+tests/test_dmrv_forestry_epochs.py::TestForestryArrAndMangrove::test_02_mangrove_multi_epoch_delta_salinity_ch4_gate_and_qa_blockers
+tests/test_dmrv_forestry_epochs.py::TestForestryArrAndMangrove::test_03_spatial_block_cv_prevents_spatial_leakage
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/httpx/_client.py:690: DeprecationWarning: The 'app' shortcut is now deprecated. Use the explicit style 'transport=WSGITransport(app=...)' instead.
+    warnings.warn(message, DeprecationWarning)
+
+tests/test_dmrv_forestry_epochs.py: 281 warnings
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/sqlalchemy/sql/schema.py:4362: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore[call-arg, no-any-return, no-untyped-call]  # noqa: E501
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+3 passed, 286 warnings in 0.78s
+>>> tests/test_dmrv_grouped_solar.py <<<
+.                                                                        [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/starlette/testclient.py:41
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/starlette/testclient.py:41: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    [], typing.ContextManager[anyio.abc.BlockingPortal]
+
+inference/carbon_monitoring/database.py:43
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/database.py:43: MovedIn20Warning: The ``declarative_base()`` function is now available as sqlalchemy.orm.declarative_base(). (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    Base = declarative_base()
+
+tests/test_dmrv_grouped_solar.py::TestGroupedFactorySolar::test_01_tool07_cm_enforcement_inclusion_qa_merkle_and_exact_decimal_math
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/httpx/_client.py:690: DeprecationWarning: The 'app' shortcut is now deprecated. Use the explicit style 'transport=WSGITransport(app=...)' instead.
+    warnings.warn(message, DeprecationWarning)
+
+tests/test_dmrv_grouped_solar.py: 22 warnings
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/sqlalchemy/sql/schema.py:4362: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore[call-arg, no-any-return, no-untyped-call]  # noqa: E501
+
+tests/test_dmrv_grouped_solar.py::TestGroupedFactorySolar::test_01_tool07_cm_enforcement_inclusion_qa_merkle_and_exact_decimal_math
+tests/test_dmrv_grouped_solar.py::TestGroupedFactorySolar::test_01_tool07_cm_enforcement_inclusion_qa_merkle_and_exact_decimal_math
+tests/test_dmrv_grouped_solar.py::TestGroupedFactorySolar::test_01_tool07_cm_enforcement_inclusion_qa_merkle_and_exact_decimal_math
+tests/test_dmrv_grouped_solar.py::TestGroupedFactorySolar::test_01_tool07_cm_enforcement_inclusion_qa_merkle_and_exact_decimal_math
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/solar_engine.py:218: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    now_utc = datetime.datetime.utcnow() + datetime.timedelta(minutes=5)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1 passed, 29 warnings in 0.64s
+>>> tests/test_dmrv_ops_readiness.py <<<
+....                                                                     [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/starlette/testclient.py:41
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/starlette/testclient.py:41: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    [], typing.ContextManager[anyio.abc.BlockingPortal]
+
+inference/carbon_monitoring/database.py:43
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/tests/../inference/carbon_monitoring/database.py:43: MovedIn20Warning: The ``declarative_base()`` function is now available as sqlalchemy.orm.declarative_base(). (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    Base = declarative_base()
+
+tests/test_dmrv_ops_readiness.py::TestDmrvOpsReadiness::test_system_readiness_endpoint
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/httpx/_client.py:690: DeprecationWarning: The 'app' shortcut is now deprecated. Use the explicit style 'transport=WSGITransport(app=...)' instead.
+    warnings.warn(message, DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+4 passed, 3 warnings in 0.42s
+>>> tests/test_dmrv_spine.py <<<
+...                                                                      [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/starlette/testclient.py:41
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/starlette/testclient.py:41: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    [], typing.ContextManager[anyio.abc.BlockingPortal]
+
+inference/carbon_monitoring/database.py:43
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/database.py:43: MovedIn20Warning: The ``declarative_base()`` function is now available as sqlalchemy.orm.declarative_base(). (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    Base = declarative_base()
+
+tests/test_dmrv_spine.py::TestUniversalDmrvSpine::test_01_methodology_profiles_compatibility_and_tenant_isolation
+tests/test_dmrv_spine.py::TestUniversalDmrvSpine::test_02_dual_control_qa_blockers_evidence_tamper_and_restatement
+tests/test_dmrv_spine.py::TestUniversalDmrvSpine::test_03_vvb_read_only_grant_comments_and_revocation
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/httpx/_client.py:690: DeprecationWarning: The 'app' shortcut is now deprecated. Use the explicit style 'transport=WSGITransport(app=...)' instead.
+    warnings.warn(message, DeprecationWarning)
+
+tests/test_dmrv_spine.py: 41 warnings
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/sqlalchemy/sql/schema.py:4362: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore[call-arg, no-any-return, no-untyped-call]  # noqa: E501
+
+tests/test_dmrv_spine.py::TestUniversalDmrvSpine::test_02_dual_control_qa_blockers_evidence_tamper_and_restatement
+tests/test_dmrv_spine.py::TestUniversalDmrvSpine::test_03_vvb_read_only_grant_comments_and_revocation
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/spine_service.py:448: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    period.submitted_at = datetime.datetime.utcnow()
+
+tests/test_dmrv_spine.py::TestUniversalDmrvSpine::test_02_dual_control_qa_blockers_evidence_tamper_and_restatement
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/spine_service.py:429: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    finding.resolved_at = datetime.datetime.utcnow()
+
+tests/test_dmrv_spine.py::TestUniversalDmrvSpine::test_02_dual_control_qa_blockers_evidence_tamper_and_restatement
+tests/test_dmrv_spine.py::TestUniversalDmrvSpine::test_03_vvb_read_only_grant_comments_and_revocation
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/spine_service.py:527: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    period.approved_at = datetime.datetime.utcnow()
+
+tests/test_dmrv_spine.py::TestUniversalDmrvSpine::test_03_vvb_read_only_grant_comments_and_revocation
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/spine_service.py:614: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    expires_at=datetime.datetime.utcnow() + datetime.timedelta(hours=expires_hours),
+
+tests/test_dmrv_spine.py::TestUniversalDmrvSpine::test_03_vvb_read_only_grant_comments_and_revocation
+tests/test_dmrv_spine.py::TestUniversalDmrvSpine::test_03_vvb_read_only_grant_comments_and_revocation
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/spine_service.py:647: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    if grant.expires_at <= datetime.datetime.utcnow():
+
+tests/test_dmrv_spine.py::TestUniversalDmrvSpine::test_03_vvb_read_only_grant_comments_and_revocation
+tests/test_dmrv_spine.py::TestUniversalDmrvSpine::test_03_vvb_read_only_grant_comments_and_revocation
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/spine_service.py:651: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    grant.last_accessed_at = datetime.datetime.utcnow()
+
+tests/test_dmrv_spine.py::TestUniversalDmrvSpine::test_03_vvb_read_only_grant_comments_and_revocation
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/spine_service.py:631: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    grant.revoked_at = datetime.datetime.utcnow()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+3 passed, 57 warnings in 0.76s
+>>> tests/test_p1_p2_institutional.py <<<
+Fatal Python error: Fatal Python error: >>> tests/test_orchestrator.py <<<
+...................................                                      [100%]
+35 passed in 0.68s

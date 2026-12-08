@@ -1,0 +1,147 @@
+{
+  "baseUrl": "http://127.0.0.1:3105",
+  "executedAt": "2026-12-08T04:42:53.523Z",
+  "homepageViewports": [
+    {
+      "viewport": "1920x1080",
+      "status": 200,
+      "overflowPx": 0,
+      "h1Count": 1,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "docs/carbonos-v3/phase-01a/screenshots/local-home-1920x1080.png"
+    },
+    {
+      "viewport": "1440x900",
+      "status": 200,
+      "overflowPx": 0,
+      "h1Count": 1,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "docs/carbonos-v3/phase-01a/screenshots/local-home-1440x900.png"
+    },
+    {
+      "viewport": "768x1024",
+      "status": 200,
+      "overflowPx": 0,
+      "h1Count": 1,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "docs/carbonos-v3/phase-01a/screenshots/local-home-768x1024.png"
+    },
+    {
+      "viewport": "390x844",
+      "status": 200,
+      "overflowPx": 0,
+      "h1Count": 1,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "docs/carbonos-v3/phase-01a/screenshots/local-home-390x844.png"
+    },
+    {
+      "viewport": "360x800",
+      "status": 200,
+      "overflowPx": 0,
+      "h1Count": 1,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "docs/carbonos-v3/phase-01a/screenshots/local-home-360x800.png"
+    }
+  ],
+  "essentialRoutes": [
+    {
+      "route": "/",
+      "status": 200,
+      "title": "CarbonZero | Digital MRV & Carbon Accounting Workspace",
+      "h1Count": 1,
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "docs/carbonos-v3/phase-01a/screenshots/local-home-1440x900.png"
+    },
+    {
+      "route": "/platform/esg",
+      "status": 200,
+      "title": "CarbonZero | Digital MRV & Carbon Accounting Workspace",
+      "h1Count": 1,
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "docs/carbonos-v3/phase-01a/screenshots/local-platform-esg-1440x900.png"
+    },
+    {
+      "route": "/carbon-monitoring",
+      "status": 200,
+      "title": "CarbonZero | Digital MRV & Carbon Accounting Workspace",
+      "h1Count": 1,
+      "overflowPx": 0,
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+      ],
+      "pageErrors": [],
+      "screenshot": "docs/carbonos-v3/phase-01a/screenshots/local-carbon-monitoring-1440x900.png"
+    },
+    {
+      "route": "/platform/carbon-registry",
+      "status": 200,
+      "title": "CarbonZero | Digital MRV & Carbon Accounting Workspace",
+      "h1Count": 1,
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "docs/carbonos-v3/phase-01a/screenshots/local-carbon-registry-1440x900.png"
+    },
+    {
+      "route": "/platform/mrv-dashboard",
+      "status": 200,
+      "title": "CarbonZero | Digital MRV & Carbon Accounting Workspace",
+      "h1Count": 1,
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "docs/carbonos-v3/phase-01a/screenshots/local-mrv-dashboard-1440x900.png"
+    },
+    {
+      "route": "/platform/marketplace",
+      "status": 200,
+      "title": "CarbonZero | Digital MRV & Carbon Accounting Workspace",
+      "h1Count": 1,
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "docs/carbonos-v3/phase-01a/screenshots/local-marketplace-1440x900.png"
+    },
+    {
+      "route": "/forbidden",
+      "status": 200,
+      "title": "CarbonZero | Digital MRV & Carbon Accounting Workspace",
+      "h1Count": 1,
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "docs/carbonos-v3/phase-01a/screenshots/local-auth-forbidden-1440x900.png"
+    },
+    {
+      "route": "/nonexistent-phase01a-404",
+      "status": 404,
+      "title": "CarbonZero | Digital MRV & Carbon Accounting Workspace",
+      "h1Count": 1,
+      "overflowPx": 0,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "pageErrors": [],
+      "screenshot": "docs/carbonos-v3/phase-01a/screenshots/local-not-found-404-1440x900.png"
+    }
+  ],
+  "signedOutEsgCheck": {
+    "status": 200,
+    "bodyPreview": "Skip to main content NATIONAL MRV & SATELLITE MRV Telemetry GIS Biomass Heatmap Live Carbon Ledger Core Audit & Verification AI Change Detection Project Onboarding ENTERPRISE & ESG SaaS Accounting Core ESG Bill Intake Core SDG Impact Offtake Marketplace FARMER'S AI & FIELD Crop Health AI Field Camera HarvestGuard Coop Batch Registration Risk Map MFS Payouts Protocol Node Mainnet v2.4 Landing Dashboard Enterprise & ESG ESG Bill Intake Search... ⌘K বাংলা MR Workspace Session Tenant Operator GHG ac",
+    "screenshot": "docs/carbonos-v3/phase-01a/screenshots/local-esg-signed-out-1440x900.png"
+  }
+}
