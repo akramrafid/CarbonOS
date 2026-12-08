@@ -1,0 +1,389 @@
+{
+  "baseUrl": "http://127.0.0.1:3106",
+  "executedAt": "2026-12-08T16:31:39.884Z",
+  "repeatsPerHomeProfile": 3,
+  "runs": [
+    {
+      "profile": "desktop",
+      "route": "/",
+      "runIndex": 1,
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcpMs": 325,
+        "lcpMs": 325,
+        "tbtMs": 0,
+        "cls": 0,
+        "speedIndexMs": 617,
+        "totalByteWeightKB": 1239
+      }
+    },
+    {
+      "profile": "desktop",
+      "route": "/",
+      "runIndex": 2,
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcpMs": 325,
+        "lcpMs": 325,
+        "tbtMs": 0,
+        "cls": 0,
+        "speedIndexMs": 665,
+        "totalByteWeightKB": 1239
+      }
+    },
+    {
+      "profile": "desktop",
+      "route": "/",
+      "runIndex": 3,
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcpMs": 325,
+        "lcpMs": 325,
+        "tbtMs": 0,
+        "cls": 0,
+        "speedIndexMs": 656,
+        "totalByteWeightKB": 1239
+      }
+    },
+    {
+      "profile": "desktop",
+      "route": "/platform/esg",
+      "runIndex": 1,
+      "scores": {
+        "performance": 99,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 63
+      },
+      "metrics": {
+        "fcpMs": 284,
+        "lcpMs": 933,
+        "tbtMs": 0,
+        "cls": 0.0032,
+        "speedIndexMs": 328,
+        "totalByteWeightKB": 940
+      }
+    },
+    {
+      "profile": "desktop",
+      "route": "/carbon-monitoring",
+      "runIndex": 1,
+      "scores": {
+        "performance": 94,
+        "accessibility": 98,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcpMs": 284,
+        "lcpMs": 1563,
+        "tbtMs": 0,
+        "cls": 0.0563,
+        "speedIndexMs": 501,
+        "totalByteWeightKB": 961
+      }
+    },
+    {
+      "profile": "desktop",
+      "route": "/platform/marketplace",
+      "runIndex": 1,
+      "scores": {
+        "performance": 100,
+        "accessibility": 98,
+        "bestPractices": 100,
+        "seo": 63
+      },
+      "metrics": {
+        "fcpMs": 325,
+        "lcpMs": 325,
+        "tbtMs": 0,
+        "cls": 0.0302,
+        "speedIndexMs": 459,
+        "totalByteWeightKB": 905
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/",
+      "runIndex": 1,
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcpMs": 1355,
+        "lcpMs": 1355,
+        "tbtMs": 2,
+        "cls": 0,
+        "speedIndexMs": 2500,
+        "totalByteWeightKB": 1108
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/",
+      "runIndex": 2,
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcpMs": 1355,
+        "lcpMs": 1355,
+        "tbtMs": 3,
+        "cls": 0,
+        "speedIndexMs": 2500,
+        "totalByteWeightKB": 1108
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/",
+      "runIndex": 3,
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcpMs": 1358,
+        "lcpMs": 1358,
+        "tbtMs": 5,
+        "cls": 0,
+        "speedIndexMs": 2558,
+        "totalByteWeightKB": 1108
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg",
+      "runIndex": 1,
+      "scores": {
+        "performance": 83,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 63
+      },
+      "metrics": {
+        "fcpMs": 1056,
+        "lcpMs": 4825,
+        "tbtMs": 1,
+        "cls": 0,
+        "speedIndexMs": 1056,
+        "totalByteWeightKB": 629
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/carbon-monitoring",
+      "runIndex": 1,
+      "scores": {
+        "performance": 81,
+        "accessibility": 98,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcpMs": 1055,
+        "lcpMs": 5121,
+        "tbtMs": 1,
+        "cls": 0,
+        "speedIndexMs": 1055,
+        "totalByteWeightKB": 601
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/marketplace",
+      "runIndex": 1,
+      "scores": {
+        "performance": 89,
+        "accessibility": 98,
+        "bestPractices": 100,
+        "seo": 63
+      },
+      "metrics": {
+        "fcpMs": 1207,
+        "lcpMs": 1207,
+        "tbtMs": 457,
+        "cls": 0.012,
+        "speedIndexMs": 1607,
+        "totalByteWeightKB": 610
+      }
+    }
+  ],
+  "medians": [
+    {
+      "profile": "desktop",
+      "route": "/",
+      "sampleCount": 3,
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcpMs": 325,
+        "lcpMs": 325,
+        "tbtMs": 0,
+        "cls": 0,
+        "speedIndexMs": 656,
+        "totalByteWeightKB": 1239
+      }
+    },
+    {
+      "profile": "desktop",
+      "route": "/platform/esg",
+      "sampleCount": 1,
+      "scores": {
+        "performance": 99,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 63
+      },
+      "metrics": {
+        "fcpMs": 284,
+        "lcpMs": 933,
+        "tbtMs": 0,
+        "cls": 0.0032,
+        "speedIndexMs": 328,
+        "totalByteWeightKB": 940
+      }
+    },
+    {
+      "profile": "desktop",
+      "route": "/carbon-monitoring",
+      "sampleCount": 1,
+      "scores": {
+        "performance": 94,
+        "accessibility": 98,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcpMs": 284,
+        "lcpMs": 1563,
+        "tbtMs": 0,
+        "cls": 0.0563,
+        "speedIndexMs": 501,
+        "totalByteWeightKB": 961
+      }
+    },
+    {
+      "profile": "desktop",
+      "route": "/platform/marketplace",
+      "sampleCount": 1,
+      "scores": {
+        "performance": 100,
+        "accessibility": 98,
+        "bestPractices": 100,
+        "seo": 63
+      },
+      "metrics": {
+        "fcpMs": 325,
+        "lcpMs": 325,
+        "tbtMs": 0,
+        "cls": 0.0302,
+        "speedIndexMs": 459,
+        "totalByteWeightKB": 905
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/",
+      "sampleCount": 3,
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcpMs": 1355,
+        "lcpMs": 1355,
+        "tbtMs": 3,
+        "cls": 0,
+        "speedIndexMs": 2500,
+        "totalByteWeightKB": 1108
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg",
+      "sampleCount": 1,
+      "scores": {
+        "performance": 83,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 63
+      },
+      "metrics": {
+        "fcpMs": 1056,
+        "lcpMs": 4825,
+        "tbtMs": 1,
+        "cls": 0,
+        "speedIndexMs": 1056,
+        "totalByteWeightKB": 629
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/carbon-monitoring",
+      "sampleCount": 1,
+      "scores": {
+        "performance": 81,
+        "accessibility": 98,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcpMs": 1055,
+        "lcpMs": 5121,
+        "tbtMs": 1,
+        "cls": 0,
+        "speedIndexMs": 1055,
+        "totalByteWeightKB": 601
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/marketplace",
+      "sampleCount": 1,
+      "scores": {
+        "performance": 89,
+        "accessibility": 98,
+        "bestPractices": 100,
+        "seo": 63
+      },
+      "metrics": {
+        "fcpMs": 1207,
+        "lcpMs": 1207,
+        "tbtMs": 457,
+        "cls": 0.012,
+        "speedIndexMs": 1607,
+        "totalByteWeightKB": 610
+      }
+    }
+  ]
+}
