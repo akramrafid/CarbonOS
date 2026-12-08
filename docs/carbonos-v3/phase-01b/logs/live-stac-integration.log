@@ -1,0 +1,25 @@
+test_01_stac_sentinel2_optical_query (tests.test_dmrv_satellite.TestDMRVSatelliteLiveSTAC.test_01_stac_sentinel2_optical_query) ... ok
+test_02_stac_sentinel1_radar_dual_pol (tests.test_dmrv_satellite.TestDMRVSatelliteLiveSTAC.test_02_stac_sentinel1_radar_dual_pol) ... ok
+test_03_satellite_engine_stac_live_run (tests.test_dmrv_satellite.TestDMRVSatelliteLiveSTAC.test_03_satellite_engine_stac_live_run) ... ok
+test_01_force_simulation_env_flag (tests.test_dmrv_satellite.TestDMRVSatelliteOfflineAndMockContract.test_01_force_simulation_env_flag)
+Verify DMRV_FORCE_SIMULATION=1 immediately triggers deterministic simulation mode. ... ok
+test_02_fallback_to_simulation_on_stac_failure (tests.test_dmrv_satellite.TestDMRVSatelliteOfflineAndMockContract.test_02_fallback_to_simulation_on_stac_failure)
+Verify STAC timeout/connection errors fall back cleanly without raising unhandled exceptions. ... ok
+test_03_mocked_stac_contract_execution_and_biophysical_bounds (tests.test_dmrv_satellite.TestDMRVSatelliteOfflineAndMockContract.test_03_mocked_stac_contract_execution_and_biophysical_bounds)
+Verify STAC pipeline contract deterministically using mocked Sentinel-2 and Sentinel-1 features. ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 4.968s
+
+OK
+[Satellite Engine] Google Earth Engine python library not installed.
+[Satellite Engine] Operating in STAC Live / Simulation Mode.
+[Satellite Engine] Google Earth Engine python library not installed.
+[Satellite Engine] Operating in STAC Live / Simulation Mode.
+[Satellite Engine] Google Earth Engine python library not installed.
+[Satellite Engine] Operating in STAC Live / Simulation Mode.
+[Satellite Engine] Google Earth Engine python library not installed.
+[Satellite Engine] Operating in STAC Live / Simulation Mode.
+[Satellite Engine] STAC live ingestion failed: STAC unreachable
+[Satellite Engine] Google Earth Engine python library not installed.
+[Satellite Engine] Operating in STAC Live / Simulation Mode.

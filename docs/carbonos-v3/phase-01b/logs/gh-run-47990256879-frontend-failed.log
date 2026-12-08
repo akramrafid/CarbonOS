@@ -1,0 +1,16 @@
+frontend	Run npx playwright install --with-deps chromium	﻿2026-12-08T04:56:50.2383354Z ##[group]Run npx playwright install --with-deps chromium
+frontend	Run npx playwright install --with-deps chromium	2026-12-08T04:56:50.2383623Z ^[[36;1mnpx playwright install --with-deps chromium^[[0m
+frontend	Run npx playwright install --with-deps chromium	2026-12-08T04:56:50.2410878Z shell: /usr/bin/bash -e {0}
+frontend	Run npx playwright install --with-deps chromium	2026-12-08T04:56:50.2411032Z env:
+frontend	Run npx playwright install --with-deps chromium	2026-12-08T04:56:50.2411193Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+frontend	Run npx playwright install --with-deps chromium	2026-12-08T04:56:50.2411438Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+frontend	Run npx playwright install --with-deps chromium	2026-12-08T04:56:50.2411682Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+frontend	Run npx playwright install --with-deps chromium	2026-12-08T04:56:50.2411899Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+frontend	Run npx playwright install --with-deps chromium	2026-12-08T04:56:50.2412119Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+frontend	Run npx playwright install --with-deps chromium	2026-12-08T04:56:50.2412344Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+frontend	Run npx playwright install --with-deps chromium	2026-12-08T04:56:50.2412530Z ##[endgroup]
+frontend	Run npx playwright install --with-deps chromium	2026-12-08T04:56:50.7034641Z BEWARE: your OS is not officially supported by Playwright; installing dependencies for ubuntu26.04-x64 as a fallback.
+frontend	Run npx playwright install --with-deps chromium	2026-12-08T04:56:50.7035702Z Cannot install dependencies for ubuntu26.04-x64 with Playwright 1.56.1!
+frontend	Run npx playwright install --with-deps chromium	2026-12-08T04:56:50.7098668Z Failed to install browsers
+frontend	Run npx playwright install --with-deps chromium	2026-12-08T04:56:50.7099183Z Error: ERROR: Playwright does not support chromium on ubuntu26.04-x64
+frontend	Run npx playwright install --with-deps chromium	2026-12-08T04:56:50.7284893Z ##[error]Process completed with exit code 1.

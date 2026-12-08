@@ -1,0 +1,31 @@
+# 02 — Global Product Claims Registry & Truthfulness Remediation
+
+**Remediation Commits:** `726ba50` (`fix(provenance): enforce truthful product and scientific states`) and `9c24ef2` (`perf(accessibility): remediate critical accessibility and mobile LCP issues`)
+
+---
+
+## Summary of Audited & Remediated Misleading Claims
+
+Every user-facing surface across `src/`, `src/i18n.js`, and `inference/` was scanned for unverified assurance, sovereign affiliation, live telemetry, scale, SLA, and real-organization claims.
+
+| Category | Original Misleading Claim | Location(s) | Remediation Applied | Status |
+|---|---|---|---|---|
+| **Assurance / Audit** | `<Badge>AUDITED</Badge>`, `<Badge>Scope 1-3 Assured</Badge>`, `Audited Workforce` | `src/features/saas/components/overview/ExecutiveShowcaseRow.jsx` | Replaced with `DataProvenanceBadge` (`DEMO_PROVENANCE_CONTRACT`: `DRAFT — NOT AUDITED`, `Scope 1-3 Draft (Unassured)`), `Reported Workforce (Sample)` | **Remediated** |
+| **Assurance / Audit** | `"Scope 1 Stationary Combustion Audited"`, `"audited against GPS route telemetry"`, `"100% of employees receiving audited statutory living wages"`, `"Valid DoE Environmental Clearance Certificate (ECC) logged"`, `"Double-Materiality CSRD Matrix Assured"` | `src/views/platform/esgMetricsCalculator.js` | Rewritten as self-reported draft checklist items requiring supporting evidence and independent verification | **Remediated** |
+| **Assurance / Audit** | Mock notification `"Sundarbans VM0047 Batch Verified — 14,200 tCO₂e Tier-3 multi-pool verified by SGS auditor"` | `src/components/layout/TopBar.jsx` | Replaced with clearly labeled `[Sample]` sandbox preview notices | **Remediated** |
+| **Sovereign / Institutional Affiliation** | `"People's Republic of Bangladesh"`, `"DOE Article 6 DNA"`, `"World Bank PMI Workstream B"`, `"LIVE: national-api.doe.gov.bd"`, `"ACTIVE: Sovereign Ledger (Sandbox)"`, `"100% Measured via dMRV"`, `"Article 6.2 authorization confirmed by DOE DNA."` | `src/views/platform/registry/RegistryHeader.jsx`, `RegistryJcmTab.jsx`, `src/views/company/About.jsx` | Replaced with `UNOFFICIAL REGISTRY BRIDGE SANDBOX`, explicit non-affiliation disclaimer (not affiliated with Government of Bangladesh, DoE, UNDP, or World Bank), and `IllustrativeDataWatermark` | **Remediated** |
+| **Live Telemetry / IoT Scale** | `12,408` / `12,409` `ACTIVE IOT NODES`, `LAST SATELLITE PASS 14 mins ago`, `tCO2e MITIGATED TODAY 450.2000`, `SYSTEM: NOMINAL`, `ESP8266 Live Feed • Blynk Cloud Sync` | `src/views/platform/mrv/SystemTelemetryCard.jsx`, `IotStationCard.jsx` | Replaced with honest connection state (`0 Connected` / `Unavailable (Offline)` when disconnected) backed by `DataProvenanceBadge` | **Remediated** |
+| **Live Telemetry / IoT Scale** | `Nodes: 4 Active`, `Latency: ~18ms`, `Real-Time Ecological Ground Truth`, `Secured via SHA-256 local ledger` (while rendering hardcoded sample values) | `src/components/LiveMetrics.jsx` | Replaced with `DEMO SAMPLE — REFERENCE TELEMETRY PREVIEW`, `Feed Mode: Demo Fixture`, `Live Gateway: Unconfigured` | **Remediated** |
+| **Live Badges on Static/Demo UI** | `<Badge variant="emerald" dot>Live Active</Badge>`, `LIVE SPOT TICKER:` with pulsing dot, `Protocol Node Mainnet v2.4` | `OverviewDistrictSelector.jsx`, `MarketplaceHero.jsx`, `DashboardSidebar.jsx` | Replaced with `DEMO SANDBOX`, `DEMO REFERENCE TICKER:`, `Workspace Mode: CarbonOS Preview` | **Remediated** |
+| **Scale / Commercial / SLA** | `97% DIRECT PAYOUT`, `1M+ smallholder rural farmers`, `90K+ Active Users`, `10M+ tCO₂e Reduced`, `৳412.8M`, `~0ms Data Reconciliation`, `99.98% High Availability Uptime Guarantee with financial SLA` | `Hero.jsx`, `EditorialLanding.jsx`, `HeroPipelineCard.jsx`, `MarketplaceGrid.jsx`, `Pricing.jsx`, `src/i18n.js` (EN & BN) | Replaced with factual scope (`GHG Protocol Scope 1 & 2`, `Dual-Control Ledger`, `Custom enterprise availability terms (subject to signed agreement)`) | **Remediated** |
+| **Fake Engine Label** | `"engine": "DuckDB-Vectorized-OLAP"` | `inference/esg_rag/router.py:726` | Changed to `"engine": "Python-Deterministic-Accounting"` with structured 5-dimension `provenance` | **Remediated** |
+| **Fake Auth Session Display** | Hardcoded `MR` / `Workspace Session` / `Tenant Operator` when signed out | `src/components/layout/TopBar.jsx` | Dynamically bound to real session state (`GS / Signed Out / Guest Session` when unauthenticated; `Demo Sandbox` / `Authenticated Session` when active) | **Remediated** |
+| **Real Organizations Presented as Active Tenants** | `East Delta University`, `Revoo EV`, `Govaly`, `MotoRent`, `SchoolBus BD`, `EzyGo BD`, `PolyJute Asia`, `TechCorp Global`, `EcoBrands Ltd`, `Grameen Shakti Island Unit #21` | `clientProfiles.js`, `invoiceTemplates.js`, `FarmerEarnings.jsx`, `marketplaceSeedData2.js` | Replaced with clearly fictional `[FICTIONAL DEMO]` / `(Demo)` sandbox profiles with `isDemoFixture: true` and `website: null` | **Remediated** |
+| **Fabricated Hardware, Dead Official PDFs, Nonexistent API Endpoint** | 8 `"Deployed"` IoT hardware sensors (`Technology.jsx`), 3 dead `href="#"` official Bangladesh PDFs (`FrameworkDocs.jsx`), nonexistent `POST /api/v1/mrv/telemetry` (`APIDocs.jsx`) | `src/views/Technology.jsx`, `src/views/company/FrameworkDocs.jsx`, `src/views/company/APIDocs.jsx` | Rewritten with factual implemented ESG endpoints, explicit prototype/research limits, and transparent methodology scope (adapted from `origin/Asif` commits `bd3699b`, `023da8f`, `f895cdd` for Next.js) | **Remediated** |
+
+---
+
+## Residual Scope Boundaries (Explicitly Preserved as Reference/Prototype)
+
+- `backend/national_registry_bridge/` models and BTR CSV export helpers retain UNFCCC Article 6.2 / JCM domain field names (`People's Republic of Bangladesh` as `submitting_party` in CSV templates) accompanied by explicit non-issuance disclaimers; these are backend template tests and not claims of live sovereign integration.
+- `inference/carbon_monitoring/` docstrings reference Verra VM0047 / VM0033 / VM0044 methodologies as research specifications; runtime outputs explicitly carry `vvb_eligible: false` unless calibrated field observations and accredited VVB attestation exist.

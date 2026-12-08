@@ -1,0 +1,173 @@
+{
+  "baseUrl": "http://127.0.0.1:3106",
+  "executedAt": "2026-12-08T05:36:48.754Z",
+  "deviceProfiles": [
+    {
+      "name": "desktop",
+      "formFactor": "desktop",
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "cpuSlowdownMultiplier": 1,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0
+      }
+    },
+    {
+      "name": "mobile-4g",
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "cpuSlowdownMultiplier": 4
+      }
+    }
+  ],
+  "runs": [
+    {
+      "profile": "desktop",
+      "route": "/",
+      "scores": {
+        "performance": 97,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcpMs": 326,
+        "lcpMs": 955,
+        "tbtMs": 0,
+        "cls": 0.0006,
+        "speedIndexMs": 1452,
+        "totalByteWeightKB": 1346
+      }
+    },
+    {
+      "profile": "desktop",
+      "route": "/platform/esg",
+      "scores": {
+        "performance": 98,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 287,
+        "lcpMs": 1087,
+        "tbtMs": 0,
+        "cls": 0.0002,
+        "speedIndexMs": 497,
+        "totalByteWeightKB": 1226
+      }
+    },
+    {
+      "profile": "desktop",
+      "route": "/carbon-monitoring",
+      "scores": {
+        "performance": 93,
+        "accessibility": 98,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcpMs": 287,
+        "lcpMs": 1675,
+        "tbtMs": 0,
+        "cls": 0.0522,
+        "speedIndexMs": 614,
+        "totalByteWeightKB": 1244
+      }
+    },
+    {
+      "profile": "desktop",
+      "route": "/platform/marketplace",
+      "scores": {
+        "performance": 98,
+        "accessibility": 98,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 330,
+        "lcpMs": 991,
+        "tbtMs": 0,
+        "cls": 0.0719,
+        "speedIndexMs": 516,
+        "totalByteWeightKB": 1231
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/",
+      "scores": {
+        "performance": 74,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcpMs": 1356,
+        "lcpMs": 6887,
+        "tbtMs": 3,
+        "cls": 0.0002,
+        "speedIndexMs": 4406,
+        "totalByteWeightKB": 1213
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg",
+      "scores": {
+        "performance": 80,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 63
+      },
+      "metrics": {
+        "fcpMs": 1055,
+        "lcpMs": 5556,
+        "tbtMs": 0,
+        "cls": 0,
+        "speedIndexMs": 1288,
+        "totalByteWeightKB": 858
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/carbon-monitoring",
+      "scores": {
+        "performance": 79,
+        "accessibility": 98,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcpMs": 1056,
+        "lcpMs": 5931,
+        "tbtMs": 7,
+        "cls": 0,
+        "speedIndexMs": 1056,
+        "totalByteWeightKB": 833
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/marketplace",
+      "scores": {
+        "performance": 82,
+        "accessibility": 98,
+        "bestPractices": 100,
+        "seo": 63
+      },
+      "metrics": {
+        "fcpMs": 1205,
+        "lcpMs": 4880,
+        "tbtMs": 25,
+        "cls": 0.0203,
+        "speedIndexMs": 1497,
+        "totalByteWeightKB": 876
+      }
+    }
+  ]
+}
