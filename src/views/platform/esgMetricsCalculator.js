@@ -98,8 +98,8 @@ export function calculateESGMetrics(results, inputs, ef, activeClient, marketFac
   const commuteScore = commuteFactor <= 0.35 ? 10 : (commuteFactor <= 0.45 ? 9 : 7);
 
   // B. Occupational Health, Safety & Fair Wages (max 15 pts)
-  // Aligned with Bangladesh Labour Act 2006 statutory requirements
-  const socialHealthScore = 14; // Audited baseline for accredited corporate workspaces
+  // Self-reported illustrative baseline (requires supporting HR/OHS audit evidence)
+  const socialHealthScore = 14; // Illustrative sandbox baseline — not externally audited
 
   const socScore = Math.min(25, commuteScore + socialHealthScore);
 
@@ -149,19 +149,19 @@ export function calculateESGMetrics(results, inputs, ef, activeClient, marketFac
       id: 1,
       pillar: 'E',
       code: 'ENV-01',
-      title: 'Scope 1 Stationary Combustion Audited',
-      standard: 'GHG Protocol Scope 1 / ISO 14064-1',
+      title: 'Scope 1 Stationary Combustion (Self-Reported Draft)',
+      standard: 'GHG Protocol Scope 1 / ISO 14064-1 (Template)',
       active: parseFloat(inputs?.diesel) > 0 || parseFloat(inputs?.lpg) > 0,
-      justification: `Stationary diesel (${Number(inputs?.diesel || 0).toLocaleString()} L) and LPG (${Number(inputs?.lpg || 0).toLocaleString()} kg) activity logged via primary meters.`
+      justification: `Stationary diesel (${Number(inputs?.diesel || 0).toLocaleString()} L) and LPG (${Number(inputs?.lpg || 0).toLocaleString()} kg) self-reported in sandbox draft; pending evidence review.`
     },
     {
       id: 2,
       pillar: 'E',
       code: 'ENV-02',
-      title: 'Scope 1 Mobile Fleet Combustion Audited',
-      standard: 'GHG Protocol Scope 1 Cat 1',
+      title: 'Scope 1 Mobile Fleet Combustion (Self-Reported Draft)',
+      standard: 'GHG Protocol Scope 1 Cat 1 (Template)',
       active: parseFloat(inputs?.petrol) > 0,
-      justification: `Fleet octane/petrol fuel (${Number(inputs?.petrol || 0).toLocaleString()} L) audited against GPS route telemetry.`
+      justification: `Fleet octane/petrol fuel (${Number(inputs?.petrol || 0).toLocaleString()} L) logged as draft estimate; requires fuel receipts and independent verification.`
     },
     {
       id: 3,
@@ -261,10 +261,10 @@ export function calculateESGMetrics(results, inputs, ef, activeClient, marketFac
       id: 13,
       pillar: 'S',
       code: 'SOC-01',
-      title: 'Occupational Health & Safety (OHS)',
-      standard: 'ISO 45001 & GRI 403',
+      title: 'Occupational Health & Safety (OHS) — Self-Reported',
+      standard: 'ISO 45001 & GRI 403 (Checklist)',
       active: true,
-      justification: `Zero workplace fatalities and audited hazard mitigation protocols active across all tenant facilities.`
+      justification: `Draft checklist item for OHS incident logs and hazard mitigation records; not externally audited.`
     },
     {
       id: 14,
@@ -279,10 +279,10 @@ export function calculateESGMetrics(results, inputs, ef, activeClient, marketFac
       id: 15,
       pillar: 'S',
       code: 'SOC-03',
-      title: 'Fair Living Wage Statutory Compliance',
-      standard: 'Bangladesh Labour Act 2006 & ILO C100',
+      title: 'Fair Living Wage Disclosure — Self-Reported',
+      standard: 'Bangladesh Labour Act 2006 & ILO C100 (Checklist)',
       active: true,
-      justification: `100% of employees receiving audited statutory living wages, medical coverage, and provident contributions.`
+      justification: `Self-reported wage and benefit disclosure template; requires verified payroll documentation.`
     },
     {
       id: 16,
@@ -330,10 +330,10 @@ export function calculateESGMetrics(results, inputs, ef, activeClient, marketFac
       id: 20,
       pillar: 'G',
       code: 'GOV-02',
-      title: 'Bangladesh ECR 2023 Regulatory Clearance',
-      standard: 'DoE Environment Conservation Rules 2023',
+      title: 'Bangladesh ECR 2023 Regulatory Checklist',
+      standard: 'DoE Environment Conservation Rules 2023 (Reference)',
       active: true,
-      justification: `Valid DoE Environmental Clearance Certificate (ECC) logged in compliance archive.`
+      justification: `Checklist placeholder for Environmental Clearance Certificate (ECC) upload; no DoE approval verified here.`
     },
     {
       id: 21,
@@ -368,11 +368,11 @@ export function calculateESGMetrics(results, inputs, ef, activeClient, marketFac
       id: 24,
       pillar: 'G',
       code: 'GOV-06',
-      title: 'Double-Materiality CSRD Matrix Assured',
-      standard: 'EFRAG ESRS 1 General Requirements',
+      title: 'Double-Materiality CSRD Matrix (Draft)',
+      standard: 'EFRAG ESRS 1 General Requirements (Template)',
       active: activeCapsulesCount >= 24,
       justification: activeCapsulesCount >= 24
-        ? `Both financial and environmental impact materiality thresholds audited.`
+        ? `Draft double-materiality template populated; requires independent assurance.`
         : `Annual double-materiality stakeholder review pending next board cycle.`
     }
   ];

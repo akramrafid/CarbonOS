@@ -96,6 +96,36 @@ def verify_tesseract_installed(required_langs: Tuple[str, ...] = ("ben", "eng"))
         raise OCRUnavailable(message)
 
 
+def _extract_scaled_words(data: dict, processed_size: Tuple[int, int], target_size: Tuple[int, int]) -> List[Word]:
+    """Extract Word objects from Tesseract output, rescaling boxes back to target_size."""
+    proc_w, proc_h = processed_size
+    orig_w, orig_h = target_size
+    scale_x = (orig_w / float(proc_w)) if proc_w > 0 else 1.0
+    scale_y = (orig_h / float(proc_h)) if proc_h > 0 else 1.0
+
+    words: List[Word] = []
+    for i, text in enumerate(data.get("text", [])):
+        cleaned = text.strip()
+        if not cleaned:
+            continue
+        x = data["left"][i]
+        y = data["top"][i]
+        w = data["width"][i]
+        h = data["height"][i]
+        if w <= 0 or h <= 0:
+            continue
+        x0 = max(0.0, min(float(orig_w), float(x) * scale_x))
+        y0 = max(0.0, min(float(orig_h), float(y) * scale_y))
+        x1 = max(0.0, min(float(orig_w), float(x + w) * scale_x))
+        y1 = max(0.0, min(float(orig_h), float(y + h) * scale_y))
+        if x1 <= x0 or y1 <= y0:
+            continue
+        conf = float(data["conf"][i])
+        conf_val = (conf / 100.0) if conf >= 0 else None
+        words.append(Word(cleaned, (x0, y0, x1, y1), conf_val))
+    return words
+
+
 def ocr_image_to_document(source, lang: str = "ben+eng", preprocess: bool = True) -> Document:
     """
     Run local Tesseract OCR on an image (path or bytes) with pre-processing.
@@ -112,10 +142,12 @@ def ocr_image_to_document(source, lang: str = "ben+eng", preprocess: bool = True
         if cmd:
             pytesseract.pytesseract.tesseract_cmd = cmd
 
+        orig_size = image.size
         if preprocess:
             processed_img, _ = preprocess_image_for_ocr(image)
         else:
             processed_img = image
+        proc_size = processed_img.size
 
         data = pytesseract.image_to_data(
             processed_img,
@@ -124,20 +156,7 @@ def ocr_image_to_document(source, lang: str = "ben+eng", preprocess: bool = True
             timeout=OCR_TIMEOUT_S
         )
 
-    words = []
-    # If image was scaled during preprocessing, we keep the boxes relative to processed dimensions
-    # or scaled back. processed_img coordinates match what Tesseract analyzed.
-    for i, text in enumerate(data.get("text", [])):
-        cleaned = text.strip()
-        if cleaned:
-            x = data["left"][i]
-            y = data["top"][i]
-            w = data["width"][i]
-            h = data["height"][i]
-            conf = float(data["conf"][i])
-            conf_val = (conf / 100.0) if conf >= 0 else None
-            words.append(Word(cleaned, (float(x), float(y), float(x + w), float(y + h)), conf_val))
-
+    words = _extract_scaled_words(data, proc_size, orig_size)
     return Document((Page(1, tuple(words)),), "ocr")
 
 
@@ -182,18 +201,7 @@ def ocr_pdf_to_document(source, lang: str = "ben+eng", max_pages: Optional[int] 
                 timeout=OCR_TIMEOUT_S
             )
 
-            words = []
-            for i, text in enumerate(data.get("text", [])):
-                cleaned = text.strip()
-                if cleaned:
-                    x = data["left"][i]
-                    y = data["top"][i]
-                    w = data["width"][i]
-                    h = data["height"][i]
-                    conf = float(data["conf"][i])
-                    conf_val = (conf / 100.0) if conf >= 0 else None
-                    words.append(Word(cleaned, (float(x), float(y), float(x + w), float(y + h)), conf_val))
-
+            words = _extract_scaled_words(data, processed_pil.size, rendered_pil.size)
             pages.append(Page(n, tuple(words)))
 
     return Document(tuple(pages), "ocr")

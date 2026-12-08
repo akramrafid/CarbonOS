@@ -1,0 +1,9 @@
+Saved Lighthouse baseline to /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/docs/carbonos-v3/phase-01a/logs/lighthouse-baseline.json
+desktop    /                      | Perf:87 A11y:97 BP:100 SEO:100 | LCP:2248ms TBT:0ms CLS:0.0009 Size:3932KB
+desktop    /platform/esg          | Perf:99 A11y:96 BP:100 SEO:66 | LCP:834ms TBT:0ms CLS:0.0002 Size:1050KB
+desktop    /carbon-monitoring     | Perf:93 A11y:95 BP:96 SEO:100 | LCP:1667ms TBT:0ms CLS:0.0522 Size:1040KB
+desktop    /platform/marketplace  | Perf:98 A11y:89 BP:100 SEO:66 | LCP:874ms TBT:0ms CLS:0.0717 Size:1054KB
+mobile-4g  /                      | Perf:72 A11y:97 BP:100 SEO:100 | LCP:14781ms TBT:0ms CLS:0.0002 Size:3799KB
+mobile-4g  /platform/esg          | Perf:89 A11y:100 BP:100 SEO:63 | LCP:3848ms TBT:4ms CLS:0.0034 Size:686KB
+mobile-4g  /carbon-monitoring     | Perf:81 A11y:98 BP:96 SEO:100 | LCP:5080ms TBT:6ms CLS:0 Size:658KB
+mobile-4g  /platform/marketplace  | Perf:88 A11y:88 BP:100 SEO:63 | LCP:3916ms TBT:38ms CLS:0.0203 Size:702KB

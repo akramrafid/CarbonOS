@@ -121,24 +121,25 @@ class RegistryProjectViewSet(viewsets.ModelViewSet):
         force_success = serializer.validated_data.get("force_sandbox_success", True)
         additional_telemetry = serializer.validated_data.get("additional_telemetry", {})
 
-        # Query CarbonResult records from database
-        carbon_results = []
-        try:
-            from farmers_ai.models import CarbonResult
-            c_objs = CarbonResult.objects.filter(id__in=carbon_result_ids)
-            carbon_results = list(c_objs)
-        except Exception:
-            pass
-
-        # [COMMENTED OUT FOR PERSONAL REFERENCE — fabricated fallback carbon_results removed; require real ORM CarbonResult records]
-        # if not carbon_results:
-        #     for cid in carbon_result_ids:
-        #         carbon_results.append({...})
-        if not carbon_results:
+        # Strictly require real CarbonResult rows in DB; never fabricate mock telemetry fallback
+        from farmers_ai.models import CarbonResult
+        unique_ids = list(dict.fromkeys(str(cid) for cid in carbon_result_ids))
+        c_objs = list(CarbonResult.objects.filter(id__in=unique_ids))
+        found_ids = {str(obj.id) for obj in c_objs}
+        missing_ids = [cid for cid in unique_ids if cid not in found_ids]
+        if not c_objs or missing_ids:
             return Response(
-                {"error": "No matching verified CarbonResult records found for supplied carbon_result_ids."},
+                {
+                    "error": "MissingCarbonResults",
+                    "detail": (
+                        "All substantiating carbon_result_ids must exist in the database. "
+                        "Silent mock telemetry fallback is prohibited."
+                    ),
+                    "missing_ids": missing_ids,
+                },
                 status=status.HTTP_400_BAD_REQUEST,
             )
+        carbon_results = c_objs
 
         client = NationalRegistryClient()
         try:
@@ -169,34 +170,65 @@ class RegistryProjectViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=["get"], url_path="jcm-export")
     def jcm_export(self, request, pk=None):
         project = self.get_object()
-        
-        # Build mock or real monitoring bundle
+        latest_sub = (
+            MonitoringReportSubmission.objects.filter(registry_project=project)
+            .order_by("-submitted_at")
+            .first()
+        )
+        if not latest_sub:
+            return Response(
+                {
+                    "error": "NoMonitoringSubmission",
+                    "detail": (
+                        "Cannot generate JCM monitoring report without a recorded "
+                        "MonitoringReportSubmission substantiated by real CarbonResult data."
+                    ),
+                },
+                status=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            )
+
+        sent = latest_sub.payload_sent or {}
+        cq = sent.get("carbonQuantification", {})
+        mp = cq.get("multiPoolVector", {})
+        unc = sent.get("conformalUncertaintyAnalysis", {})
+        prov = sent.get("provenanceAuditTrail", {})
+        add_tel = sent.get("additionalTelemetry", {})
+
         monitoring_bundle = {
             "metadata": {
                 "project_id": str(project.id),
-                "analysis_date": timezone.now().date().isoformat()
+                "analysis_date": latest_sub.submitted_at.date().isoformat(),
+                "submission_id": str(latest_sub.id),
             },
             "carbon_pools": {
-                "gross_tco2e_ha": 246.4,
-                "total_carbon_tc_ha": 67.2,
-                "carbon_agb_tc_ha": 35.0,
-                "carbon_soc_tc_ha": 20.0,
-                "stratum": "SUNDARBANS_MANGROVE"
+                "gross_tco2e_ha": cq.get("grossTonnesCo2e", 0.0),
+                "total_carbon_tc_ha": cq.get("grossEstimatedCarbonTcHa", 0.0),
+                "carbon_agb_tc_ha": mp.get("abovegroundBiomassCarbonTcHa", 0.0),
+                "carbon_bgb_tc_ha": mp.get("belowgroundBiomassCarbonTcHa", 0.0),
+                "carbon_soc_tc_ha": mp.get("soilOrganicCarbonTcHa", 0.0),
             },
             "remote_sensing_telemetry": {
-                "indices": {"ndvi": 0.74, "s1_ratio": 0.38, "tree_height_m": 15.2}
+                "indices": {
+                    "ndvi": cq.get("averageNdvi"),
+                    "s1_ratio": add_tel.get("s1_ratio"),
+                    "tree_height_m": add_tel.get("tree_height_m"),
+                }
             },
             "uncertainty_and_crediting": {
-                "uncertainty_deduction_tco2e_ha": 12.3,
-                "buffer_pool_withholding_tco2e_ha": 44.3,
+                "uncertainty_deduction_tco2e_ha": max(
+                    0.0,
+                    float(cq.get("grossTonnesCo2e", 0.0) or 0.0)
+                    - float(unc.get("conservativeCreditableTco2e", 0.0) or 0.0),
+                ),
+                "buffer_pool_withholding_tco2e_ha": float(add_tel.get("buffer_pool_withholding_tco2e_ha", 0.0) or 0.0),
             },
             "cryptographic_provenance_and_trust": {
-                "record_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-                "previous_hash": "GENESIS",
-                "hash_chain_intact": True
-            }
+                "record_hash": latest_sub.provenance_chain_hash_at_submission,
+                "previous_hash": prov.get("previousHash", "RECORDED"),
+                "hash_chain_intact": prov.get("hashVerificationState") == "INTACT",
+                "quorum_reached": bool(prov.get("quorumReached", False)),
+            },
         }
-        
         jcm_doc = map_to_jcm_format(project, monitoring_bundle)
         return Response(jcm_doc)
 

@@ -1,0 +1,49 @@
+static-and-build	Frontend design contract	﻿2026-12-08T04:55:49.8389688Z ##[group]Run python -m orchestrator.cli frontend-check --area all
+static-and-build	Frontend design contract	2026-12-08T04:55:49.8390190Z ^[[36;1mpython -m orchestrator.cli frontend-check --area all^[[0m
+static-and-build	Frontend design contract	2026-12-08T04:55:49.8432530Z shell: /usr/bin/bash -e {0}
+static-and-build	Frontend design contract	2026-12-08T04:55:49.8432767Z env:
+static-and-build	Frontend design contract	2026-12-08T04:55:49.8433016Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+static-and-build	Frontend design contract	2026-12-08T04:55:49.8433385Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+static-and-build	Frontend design contract	2026-12-08T04:55:49.8433743Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+static-and-build	Frontend design contract	2026-12-08T04:55:49.8434064Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+static-and-build	Frontend design contract	2026-12-08T04:55:49.8434374Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+static-and-build	Frontend design contract	2026-12-08T04:55:49.8434671Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+static-and-build	Frontend design contract	2026-12-08T04:55:49.8434935Z ##[endgroup]
+static-and-build	Frontend design contract	2026-12-08T04:55:50.0185760Z Frontend contract: all
+static-and-build	Frontend design contract	2026-12-08T04:55:50.0186254Z   [OK] design-system/MASTER.md: design-system/MASTER.md
+static-and-build	Frontend design contract	2026-12-08T04:55:50.0186748Z   [OK] design-system:Color: missing Color section
+static-and-build	Frontend design contract	2026-12-08T04:55:50.0187304Z   [OK] design-system:Typography: missing Typography section
+static-and-build	Frontend design contract	2026-12-08T04:55:50.0187789Z   [OK] design-system:Spacing: missing Spacing section
+static-and-build	Frontend design contract	2026-12-08T04:55:50.0188236Z   [OK] design-system:Motion: missing Motion section
+static-and-build	Frontend design contract	2026-12-08T04:55:50.0188698Z   [OK] design-system:component: missing component section
+static-and-build	Frontend design contract	2026-12-08T04:55:50.0189178Z   [OK] design-system:Breakpoint: missing Breakpoint section
+static-and-build	Frontend design contract	2026-12-08T04:55:50.0189714Z   [OK] design-system:resolved: contains unresolved {{placeholders}}
+static-and-build	Frontend design contract	2026-12-08T04:55:50.0190377Z   [OK] screen-specs: add at least one screen spec under docs/design/ or design-system/pages/
+static-and-build	Frontend design contract	2026-12-08T04:55:50.0191053Z   [OK] component-traceability: docs/design/component-traceability.md
+static-and-build	Frontend design contract	2026-12-08T04:55:50.0191683Z   [OK] component-traceability:resolved: contains unresolved {{placeholders}}
+static-and-build	Frontend design contract	2026-12-08T04:55:50.0192236Z   [OK] funnel-contract: docs/discovery/funnel.md
+static-and-build	Frontend design contract	2026-12-08T04:55:50.0192706Z   [OK] measurement-plan: docs/analytics/measurement-plan.md
+static-and-build	Frontend design contract	2026-12-08T04:55:50.0193198Z   [OK] technical-seo: docs/seo/technical-seo.md
+static-and-build	Frontend design contract	2026-12-08T04:55:50.0193714Z   [OK] measurement-plan:resolved: contains unresolved {{placeholders}}
+static-and-build	Frontend design contract	2026-12-08T04:55:50.0194304Z   [OK] technical-seo:resolved: contains unresolved {{placeholders}}
+static-and-build	Frontend design contract	2026-12-08T04:55:50.0194910Z   [OK] funnel-contract:resolved: contains unresolved {{placeholders}}
+static-and-build	Frontend design contract	2026-12-08T04:55:50.0195651Z   [OK] measurement-plan:north-star: missing north-star section
+static-and-build	Frontend design contract	2026-12-08T04:55:50.0196208Z   [OK] measurement-plan:funnel: missing funnel section
+static-and-build	Frontend design contract	2026-12-08T04:55:50.0196760Z   [OK] measurement-plan:event contract: missing event contract section
+static-and-build	Frontend design contract	2026-12-08T04:55:50.0197311Z   [OK] measurement-plan:experiment: missing experiment section
+static-and-build	Frontend design contract	2026-12-08T04:55:50.0197838Z   [OK] technical-seo:public route: missing public route section
+static-and-build	Frontend design contract	2026-12-08T04:55:50.0198340Z   [OK] technical-seo:metadata: missing metadata section
+static-and-build	Frontend design contract	2026-12-08T04:55:50.0198813Z   [OK] technical-seo:sitemap: missing sitemap section
+static-and-build	Frontend design contract	2026-12-08T04:55:50.0199268Z   [OK] technical-seo:json-ld: missing json-ld section
+static-and-build	Frontend design contract	2026-12-08T04:55:50.0199769Z   [OK] accessibility-evidence: docs/design/accessibility-spec.md
+static-and-build	Frontend design contract	2026-12-08T04:55:50.0200384Z   [OK] accessibility-evidence:resolved: contains unresolved {{placeholders}}
+static-and-build	Frontend design contract	2026-12-08T04:55:50.0201364Z   [OK] accessibility-evidence:automated: missing automated section
+static-and-build	Frontend design contract	2026-12-08T04:55:50.0201903Z   [OK] accessibility-evidence:manual: missing manual section
+static-and-build	Frontend design contract	2026-12-08T04:55:50.0202435Z   [OK] accessibility-evidence:decision: missing decision section
+static-and-build	Frontend design contract	2026-12-08T04:55:50.0202946Z   [OK] performance-evidence: docs/performance/report.md
+static-and-build	Frontend design contract	2026-12-08T04:55:50.0203505Z   [OK] performance-evidence:resolved: contains unresolved {{placeholders}}
+static-and-build	Frontend design contract	2026-12-08T04:55:50.0204102Z   [OK] performance-evidence:metrics: missing metrics section
+static-and-build	Frontend design contract	2026-12-08T04:55:50.0204595Z   [OK] performance-evidence:review: missing review section
+static-and-build	Frontend design contract	2026-12-08T04:55:50.0205098Z   [OK] performance-evidence:decision: missing decision section
+static-and-build	Frontend design contract	2026-12-08T04:55:50.0206127Z   [FAIL] source-heuristics: 2 blocking finding(s)
+static-and-build	Frontend design contract	2026-12-08T04:55:50.0282576Z ##[error]Process completed with exit code 1.

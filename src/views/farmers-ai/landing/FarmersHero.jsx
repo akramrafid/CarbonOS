@@ -6,7 +6,7 @@ export function FarmersHero({ lang, text }) {
   return (
     <div
       className="keep-white relative rounded-[32px] overflow-hidden mb-12 bg-cover bg-center min-h-[520px] md:min-h-[600px] flex items-center border border-white/10 shadow-3xl"
-      style={{ backgroundImage: 'url(/farmers_hero_banner.png)' }}
+      style={{ backgroundImage: 'url(/farmers_hero_banner.webp)' }}
     >
       <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(to right, rgba(8,15,11,0.92), rgba(8,15,11,0.75), rgba(8,15,11,0.35))' }} />
 

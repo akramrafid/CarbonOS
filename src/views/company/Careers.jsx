@@ -1,9 +1,9 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { Badge } from '../../components/ui/Badge';
-import { Button } from '../../components/ui/Button';
 
 const Careers = () => {
   return (
@@ -11,34 +11,39 @@ const Careers = () => {
       <div className="max-w-4xl w-full mx-auto px-6 lg:px-12">
         <PageHeader
           title="Careers"
-          description="Build the future of climate tech and national infrastructure with us."
+          description="Explore the engineering, climate-accounting, and research work behind CarbonOS."
           badge={<Badge variant="emerald">COMPANY</Badge>}
           align="center"
         />
 
-        <div className="bg-bg-canvas registry-border p-8 md:p-12 rounded-[2rem] shadow-[0_0_30px_rgba(0,200,83,0.05)] mt-12">
-          <h2 className="font-sans font-bold text-2xl text-registry mb-6 flex items-center">
-            <span className="w-2 h-2 rounded-full bg-emerald mr-3"></span>
-            Open Positions
-          </h2>
-          <div className="space-y-6 font-sans text-mist text-base leading-relaxed">
-            <p>We're actively looking for engineers, policy experts, and data scientists passionate about scaling transparent carbon markets.</p>
-            
-            <div className="mt-6 flex flex-col space-y-4">
-              <div className="p-5 bg-bg-canvas border border-emerald/10 rounded-xl flex justify-between items-center">
-                <div>
-                  <div className="font-sans font-bold text-registry text-lg">Senior Data Engineer</div>
-                  <div className="font-mono text-[10px] text-mist mt-1">Remote / Dhaka • Full-time</div>
-                </div>
-                <Button variant="secondary" size="sm">Apply</Button>
-              </div>
-              <div className="p-5 bg-bg-canvas border border-emerald/10 rounded-xl flex justify-between items-center">
-                <div>
-                  <div className="font-sans font-bold text-registry text-lg">Carbon Policy Analyst</div>
-                  <div className="font-mono text-[10px] text-mist mt-1">Dhaka HQ • Full-time</div>
-                </div>
-                <Button variant="secondary" size="sm">Apply</Button>
-              </div>
+        <div className="bg-bg-canvas registry-border p-8 md:p-12 rounded-[2rem] shadow-[0_0_30px_rgba(0,200,83,0.05)] mt-12 space-y-8">
+          <div>
+            <h2 className="font-sans font-bold text-2xl text-registry mb-4 flex items-center">
+              <span className="w-2 h-2 rounded-full bg-emerald mr-3"></span>
+              No Confirmed Vacancies Published
+            </h2>
+            <p className="font-sans text-mist text-base leading-relaxed">
+              There are currently no verified open job listings or application channels published on this site.
+              Roles are listed only after responsibilities, terms, and an active hiring channel are confirmed.
+              This page does not collect CVs or personal data.
+            </p>
+          </div>
+
+          <div className="pt-4 border-t border-emerald/10 space-y-4">
+            <h3 className="font-sans font-bold text-lg text-registry">Explore What We Build</h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <Link href="/technology" className="p-5 bg-bg-canvas border border-emerald/10 hover:border-emerald/40 rounded-xl transition-colors block">
+                <div className="font-sans font-bold text-registry text-base">Architecture</div>
+                <div className="font-sans text-xs text-mist mt-1">Inspect the dMRV &amp; ESG system boundaries.</div>
+              </Link>
+              <Link href="/company/framework-docs" className="p-5 bg-bg-canvas border border-emerald/10 hover:border-emerald/40 rounded-xl transition-colors block">
+                <div className="font-sans font-bold text-registry text-base">Standards &amp; Scope</div>
+                <div className="font-sans text-xs text-mist mt-1">Review GHG Protocol, Verra &amp; Article 6 scope.</div>
+              </Link>
+              <Link href="/company/api-docs" className="p-5 bg-bg-canvas border border-emerald/10 hover:border-emerald/40 rounded-xl transition-colors block">
+                <div className="font-sans font-bold text-registry text-base">API Guide</div>
+                <div className="font-sans text-xs text-mist mt-1">Inspect authenticated ESG &amp; dMRV endpoints.</div>
+              </Link>
             </div>
           </div>
         </div>

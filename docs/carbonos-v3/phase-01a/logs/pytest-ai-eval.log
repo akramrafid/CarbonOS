@@ -1,0 +1,61 @@
+FF.........                                                              [100%]
+=================================== FAILURES ===================================
+____ TestEsgEvalHarness.test_full_evaluation_suite_passes_all_quality_gates ____
+tests/test_esg_eval_harness.py:37: in test_full_evaluation_suite_passes_all_quality_gates
+    summary = run_evaluation_suite(output_file=output_path)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+inference/esg_rag/eval.py:551: in run_evaluation_suite
+    sys.exit(1)
+E   SystemExit: 1
+----------------------------- Captured stdout call -----------------------------
+[ESG RAG] SentenceTransformer not loaded (No module named 'sentence_transformers'), using fast hash-vector fallback
+==============================================================================
+CarbonOS ESG Evaluation & Quality Gate Harness (ATLAS v2)
+Embedding Mode: FALLBACK EMBEDDING - NOT PRODUCTION
+Model Name:     deterministic-hash-vector-384
+Dimension:      384
+Corpus Mode:    DEMO CORPUS
+==============================================================================
+
+[ERROR] Fallback embedding is active. Production model failed to load.
+Run with --allow-fallback to proceed with fallback embeddings.
+________ TestEsgEvalHarness.test_rag_retrieval_benchmark_meets_targets _________
+tests/test_esg_eval_harness.py:28: in test_rag_retrieval_benchmark_meets_targets
+    self.assertEqual(retrieval_res["status"], "PASS")
+E   AssertionError: 'FAIL' != 'PASS'
+E   - FAIL
+E   + PASS
+----------------------------- Captured stdout call -----------------------------
+[ESG RAG] ChromaDB init error (No module named 'chromadb'), using in-memory/file fallback
+=============================== warnings summary ===============================
+inference/carbon_monitoring/database.py:43
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/inference/carbon_monitoring/database.py:43: MovedIn20Warning: The ``declarative_base()`` function is now available as sqlalchemy.orm.declarative_base(). (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    Base = declarative_base()
+
+inference/esg_rag/ledger_models.py:187
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/tests/../inference/esg_rag/ledger_models.py:187: SAWarning: Attribute name 'registry' should be left reserved for the Declarative class registry when using a Declarative class.
+    class ContractualInstrument(EsgBase):
+
+.venv/lib/python3.12/site-packages/starlette/testclient.py:41
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/starlette/testclient.py:41: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    [], typing.ContextManager[anyio.abc.BlockingPortal]
+
+tests/test_esg_rag_phase5.py::TestEsgRagPhase5::test_bm25_multilingual_search_and_metadata_filter
+tests/test_esg_rag_phase5.py::TestEsgRagPhase5::test_dexterity_textiles_quarantine_to_demo_tenant
+tests/test_esg_rag_phase5.py::TestEsgRagPhase5::test_factor_intent_detection
+tests/test_esg_rag_phase5.py::TestEsgRagPhase5::test_factor_query_returns_approved_factor_when_certified
+tests/test_esg_rag_phase5.py::TestEsgRagPhase5::test_factor_query_returns_provisional_proposal_when_pending
+tests/test_esg_rag_phase5.py::TestEsgRagPhase5::test_honest_fallback_when_guidance_missing
+tests/test_esg_rag_phase5.py::TestEsgRagPhase5::test_structure_aware_chunking_keeps_tables_intact
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/httpx/_client.py:690: DeprecationWarning: The 'app' shortcut is now deprecated. Use the explicit style 'transport=WSGITransport(app=...)' instead.
+    warnings.warn(message, DeprecationWarning)
+
+tests/test_esg_rag_phase5.py: 49 warnings
+  /Users/asifzaman/Desktop/CarbonOS 3.0/CarbonOS/.venv/lib/python3.12/site-packages/sqlalchemy/sql/schema.py:4362: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore[call-arg, no-any-return, no-untyped-call]  # noqa: E501
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_esg_eval_harness.py::TestEsgEvalHarness::test_full_evaluation_suite_passes_all_quality_gates
+FAILED tests/test_esg_eval_harness.py::TestEsgEvalHarness::test_rag_retrieval_benchmark_meets_targets
+2 failed, 9 passed, 59 warnings in 3.84s

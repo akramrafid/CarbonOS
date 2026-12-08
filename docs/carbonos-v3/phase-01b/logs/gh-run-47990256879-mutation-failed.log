@@ -1,0 +1,346 @@
+mutation	mutmut run	﻿2026-12-08T04:56:18.5656037Z ##[group]Run mutmut run
+mutation	mutmut run	2026-12-08T04:56:18.5656329Z ^[[36;1mmutmut run^[[0m
+mutation	mutmut run	2026-12-08T04:56:18.5656540Z ^[[36;1mmutmut export-cicd-stats^[[0m
+mutation	mutmut run	2026-12-08T04:56:18.5685691Z shell: /usr/bin/bash -e {0}
+mutation	mutmut run	2026-12-08T04:56:18.5685928Z env:
+mutation	mutmut run	2026-12-08T04:56:18.5686169Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+mutation	mutmut run	2026-12-08T04:56:18.5686550Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+mutation	mutmut run	2026-12-08T04:56:18.5686906Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+mutation	mutmut run	2026-12-08T04:56:18.5687229Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+mutation	mutmut run	2026-12-08T04:56:18.5687550Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+mutation	mutmut run	2026-12-08T04:56:18.5688079Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+mutation	mutmut run	2026-12-08T04:56:18.5688379Z   HYPOTHESIS_PROFILE: mutation
+mutation	mutmut run	2026-12-08T04:56:18.5688614Z ##[endgroup]
+mutation	mutmut run	2026-12-08T04:56:19.1134646Z 
+mutation	mutmut run	2026-12-08T04:56:19.1339821Z ⠋ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1340215Z ⠙ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1340525Z ⠹ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1340731Z ⠸ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1417041Z ⠼ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1417397Z ⠴ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1417758Z ⠦ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1418020Z ⠧ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1418233Z ⠇ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1418450Z ⠏ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1418667Z ⠋ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1418891Z ⠙ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1419118Z ⠹ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1419460Z ⠸ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1419675Z ⠼ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1419870Z ⠴ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1420163Z ⠦ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1420554Z ⠧ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1420842Z ⠇ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1421114Z ⠏ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1421313Z ⠋ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1421516Z ⠙ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1421716Z ⠹ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1421927Z ⠸ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1422121Z ⠼ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1422327Z ⠴ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1422521Z ⠦ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1422715Z ⠧ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1422911Z ⠇ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1423107Z ⠏ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1423308Z ⠋ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1423504Z ⠙ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1903133Z ⠹ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1913187Z ⠸ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1913565Z ⠼ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1913896Z ⠸ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1914180Z ⠼ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1914477Z ⠸ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1915251Z ⠼ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1915592Z ⠴ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1915897Z ⠦ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1916194Z ⠸ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1916460Z ⠼ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1916790Z ⠴ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1917095Z ⠦ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1917389Z ⠧ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1917808Z ⠇ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1918126Z ⠏ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1918422Z ⠋ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1918714Z ⠧ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1918998Z ⠇ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1919201Z ⠙ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1919417Z ⠹ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1919619Z ⠸ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1919813Z ⠼ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1920009Z ⠏ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1920200Z ⠋ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1920393Z ⠴ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1920604Z ⠦ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1920807Z ⠙ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1921013Z ⠹ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1921213Z ⠴ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1921414Z ⠦ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1921612Z ⠧ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1922049Z ⠇ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1922318Z ⠸ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1922566Z ⠼ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1922777Z ⠴ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1922980Z ⠦ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1923174Z ⠴ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1923367Z ⠦ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1923564Z ⠏ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1928894Z ⠋ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1930229Z ⠧ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1983468Z ⠧ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1998379Z ⠇ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1998977Z ⠇ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1999385Z ⠙ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.1999740Z ⠧ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2000082Z ⠹ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2000461Z ⠇ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2000794Z ⠏ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2001131Z ⠋ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2001476Z ⠏ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2001786Z ⠋ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2002109Z ⠸ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2002426Z ⠼ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2002695Z ⠏ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2002891Z ⠋ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2003112Z ⠴ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2003391Z ⠙ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2003707Z ⠹ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2004022Z ⠦ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2004358Z ⠙ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2004667Z ⠙ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2004945Z ⠹ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2005166Z ⠹ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2005446Z ⠧ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2005766Z ⠇ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2006405Z ⠸ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2006669Z ⠼ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2006932Z ⠸ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2007253Z ⠼ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2007569Z ⠏ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2007997Z ⠋ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2008365Z ⠴ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2008645Z ⠦ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2008925Z ⠙ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2009240Z ⠹ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2009559Z ⠧ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2009881Z ⠇ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2010199Z ⠴ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2010536Z ⠦ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2010854Z ⠸ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2011112Z ⠼ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2011417Z ⠏ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2011732Z ⠸ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2011958Z ⠼ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2012297Z ⠋ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2012533Z ⠧ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2012850Z ⠴ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2013199Z ⠦ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2013494Z ⠇ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2013689Z ⠴ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2013881Z ⠙ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2014083Z ⠦ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2014275Z ⠹ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2014476Z ⠏ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2014670Z ⠋ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2014864Z ⠸ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2015059Z ⠧ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2015253Z ⠼ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2015443Z ⠇ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2015633Z ⠙ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2015826Z ⠹ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2016018Z ⠏ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2016224Z ⠋ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2016420Z ⠴ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2016612Z ⠦ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2016802Z ⠸ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2017006Z ⠼ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2017197Z ⠧ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2017392Z ⠇ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2017581Z ⠙ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2017950Z ⠹ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2018143Z ⠴ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2018552Z ⠦ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2018742Z ⠸ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2018933Z ⠏ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2019131Z ⠼ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2019322Z ⠋ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2019519Z ⠧ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2019718Z ⠇ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2019921Z ⠴ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2020111Z ⠦ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2020306Z ⠙ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2020500Z ⠹ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2020698Z ⠏ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2020903Z ⠋ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2021102Z ⠸ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2021294Z ⠧ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2021499Z ⠼ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2021696Z ⠇ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2021890Z ⠙ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2022085Z ⠹ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2022277Z ⠴ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2022482Z ⠦ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2022675Z ⠏ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2022867Z ⠋ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2023056Z ⠸ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2023246Z ⠼ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2023444Z ⠧ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2023647Z ⠇ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2023841Z ⠙ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2024049Z ⠹ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2024251Z ⠴ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2024446Z ⠦ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2024644Z ⠏ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2024841Z ⠋ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2025033Z ⠸ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2025235Z ⠼ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2025554Z ⠧ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2025746Z ⠇ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2025938Z ⠙ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2026135Z ⠴ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2026332Z ⠹ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2026524Z ⠦ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2026722Z ⠧ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2026921Z ⠇ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2027114Z ⠏ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2027308Z ⠋ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2027499Z ⠧ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2027883Z ⠸ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2028107Z ⠇ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2028299Z ⠼ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2028503Z ⠏ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2028699Z ⠙ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2028893Z ⠹ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2029086Z ⠋ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2029287Z ⠏ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2029477Z ⠴ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2029671Z ⠋ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2029871Z ⠦ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2030065Z ⠙ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2030265Z ⠹ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2030459Z ⠸ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2030650Z ⠼ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2030850Z ⠙ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2031047Z ⠧ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2031235Z ⠹ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2031427Z ⠇ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2031619Z ⠸ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2031809Z ⠼ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2032013Z ⠴ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2032211Z ⠦ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2032403Z ⠸ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2032592Z ⠏ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2032792Z ⠼ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2032988Z ⠋ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2033180Z ⠧ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2033377Z ⠴ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2033581Z ⠇ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2033783Z ⠦ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2033976Z ⠙ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2034171Z ⠴ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2034364Z ⠦ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2034563Z ⠹ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2034884Z ⠧ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2035076Z ⠇ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2035268Z ⠧ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2035489Z ⠇ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2035682Z ⠸ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2035873Z ⠼ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2036060Z ⠏ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2036259Z ⠋ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2036452Z ⠴ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2036643Z ⠦ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2036837Z ⠧ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2037031Z ⠇ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2037232Z ⠙ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2037422Z ⠹ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2037739Z ⠏ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2037964Z ⠋ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2038172Z ⠏ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2038366Z ⠋ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2038560Z ⠸ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2062565Z ⠼ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2063421Z ⠙ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2063706Z ⠹ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2064069Z ⠙ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2064589Z ⠹ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2064960Z ⠸ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2065351Z ⠼ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2065656Z ⠸ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2065965Z ⠼ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2066479Z ⠴ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2066876Z ⠦ Generating mutants
+mutation	mutmut run	2026-12-08T04:56:19.2067219Z ⠴ Generating mutants
+mutation	mutmut run	2026-12-08T04:57:44.3334836Z ⠦ Generating mutants
+mutation	mutmut run	2026-12-08T04:57:44.3335422Z     done in 85216ms (1 files mutated, 112 ignored, 0 unmodified)
+mutation	mutmut run	2026-12-08T04:57:44.3335768Z 
+mutation	mutmut run	2026-12-08T04:58:40.2365448Z ⠸ Running stats     
+mutation	mutmut run	2026-12-08T04:58:40.2377449Z ⠼ Running stats
+mutation	mutmut run	2026-12-08T04:58:40.2378354Z ⠴ Running stats
+mutation	mutmut run	2026-12-08T04:58:40.2378682Z ⠦ Running stats
+mutation	mutmut run	2026-12-08T04:58:40.2378986Z ⠧ Running stats
+mutation	mutmut run	2026-12-08T04:58:40.2408363Z ⠇ Running stats
+mutation	mutmut run	2026-12-08T04:58:40.2408701Z ⠏ Running stats
+mutation	mutmut run	2026-12-08T04:58:40.2409002Z ⠋ Running stats
+mutation	mutmut run	2026-12-08T04:58:40.2409321Z ⠙ Running stats
+mutation	mutmut run	2026-12-08T04:58:40.2409615Z ⠹ Running stats
+mutation	mutmut run	2026-12-08T04:58:40.2409893Z ⠸ Running stats
+mutation	mutmut run	2026-12-08T04:58:40.2410193Z ⠼ Running stats
+mutation	mutmut run	2026-12-08T04:58:40.2410500Z ⠴ Running stats
+mutation	mutmut run	2026-12-08T04:58:40.2410805Z ⠦ Running stats
+mutation	mutmut run	2026-12-08T04:58:40.2411093Z ⠧ Running stats
+mutation	mutmut run	2026-12-08T04:58:40.2411376Z ⠇ Running stats
+mutation	mutmut run	2026-12-08T04:58:40.2411663Z ⠏ Running stats
+mutation	mutmut run	2026-12-08T04:58:40.2411877Z ⠋ Running stats
+mutation	mutmut run	2026-12-08T04:58:40.2412075Z ⠙ Running stats
+mutation	mutmut run	2026-12-08T04:58:40.2412269Z ⠹ Running stats
+mutation	mutmut run	2026-12-08T04:58:40.2412482Z ⠸ Running stats
+mutation	mutmut run	2026-12-08T04:58:40.2412690Z ⠼ Running stats
+mutation	mutmut run	2026-12-08T04:58:40.2412895Z ⠴ Running stats
+mutation	mutmut run	2026-12-08T04:58:40.2413092Z ⠦ Running stats
+mutation	mutmut run	2026-12-08T04:58:40.2413288Z ⠧ Running stats
+mutation	mutmut run	2026-12-08T04:58:40.2413490Z ⠇ Running stats
+mutation	mutmut run	2026-12-08T04:58:40.2413685Z ⠏ Running stats
+mutation	mutmut run	2026-12-08T04:58:40.2413883Z ⠋ Running stats
+mutation	mutmut run	2026-12-08T04:58:40.2414085Z ⠙ Running stats
+mutation	mutmut run	2026-12-08T04:58:40.2414274Z ⠹ Running stats
+mutation	mutmut run	2026-12-08T04:58:40.2414473Z ⠸ Running stats
+mutation	mutmut run	2026-12-08T04:58:40.2414665Z ⠼ Running stats
+mutation	mutmut run	2026-12-08T04:58:40.2414857Z ⠴ Running stats
+mutation	mutmut run	2026-12-08T04:58:40.2415049Z ⠦ Running stats
+mutation	mutmut run	2026-12-08T04:58:40.4453435Z ⠧ Running stats
+mutation	mutmut run	2026-12-08T04:58:40.4453861Z F
+mutation	mutmut run	2026-12-08T04:58:40.4454242Z =================================== FAILURES ===================================
+mutation	mutmut run	2026-12-08T04:58:40.4454866Z ________ UnitTests.test_all_parameters_yaml_units_have_conversion_paths ________
+mutation	mutmut run	2026-12-08T04:58:40.4455419Z Traceback (most recent call last):
+mutation	mutmut run	2026-12-08T04:58:40.4461192Z   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/unittest/case.py", line 58, in testPartExecutor
+mutation	mutmut run	2026-12-08T04:58:40.4461691Z     yield
+mutation	mutmut run	2026-12-08T04:58:40.4462088Z   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/unittest/case.py", line 634, in run
+mutation	mutmut run	2026-12-08T04:58:40.4462538Z     self._callTestMethod(testMethod)
+mutation	mutmut run	2026-12-08T04:58:40.4462989Z   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/unittest/case.py", line 589, in _callTestMethod
+mutation	mutmut run	2026-12-08T04:58:40.4463865Z     if method() is not None:
+mutation	mutmut run	2026-12-08T04:58:40.4464076Z        ^^^^^^^^
+mutation	mutmut run	2026-12-08T04:58:40.4464570Z   File "/home/runner/work/_temp/mutation/mutants/tests/test_esg_accounting.py", line 68, in test_all_parameters_yaml_units_have_conversion_paths
+mutation	mutmut run	2026-12-08T04:58:40.4465094Z     with open(params_path, encoding="utf-8") as fh:
+mutation	mutmut run	2026-12-08T04:58:40.4465368Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+mutation	mutmut run	2026-12-08T04:58:40.4465914Z FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/_temp/mutation/mutants/tests/../inference/esg_rag/bill_profiles/parameters.yaml'
+mutation	mutmut run	2026-12-08T04:58:40.4466489Z =============================== warnings summary ===============================
+mutation	mutmut run	2026-12-08T04:58:40.4466959Z ../../../../../../opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/starlette/testclient.py:41
+mutation	mutmut run	2026-12-08T04:58:40.4468066Z   /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/starlette/testclient.py:41: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+mutation	mutmut run	2026-12-08T04:58:40.4468800Z     [], typing.ContextManager[anyio.abc.BlockingPortal]
+mutation	mutmut run	2026-12-08T04:58:40.4468998Z 
+mutation	mutmut run	2026-12-08T04:58:40.4469107Z src/carbon_monitoring/database.py:43
+mutation	mutmut run	2026-12-08T04:58:40.4469952Z   /home/runner/work/_temp/mutation/mutants/src/carbon_monitoring/database.py:43: MovedIn20Warning: The ``declarative_base()`` function is now available as sqlalchemy.orm.declarative_base(). (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+mutation	mutmut run	2026-12-08T04:58:40.4470857Z     Base = declarative_base()
+mutation	mutmut run	2026-12-08T04:58:40.4471007Z 
+mutation	mutmut run	2026-12-08T04:58:40.4471109Z src/esg_rag/ledger_models.py:187
+mutation	mutmut run	2026-12-08T04:58:40.4471901Z   /home/runner/work/_temp/mutation/mutants/src/esg_rag/ledger_models.py:187: SAWarning: Attribute name 'registry' should be left reserved for the Declarative class registry when using a Declarative class.
+mutation	mutmut run	2026-12-08T04:58:40.4472547Z     class ContractualInstrument(EsgBase):
+mutation	mutmut run	2026-12-08T04:58:40.4472723Z 
+mutation	mutmut run	2026-12-08T04:58:40.4472902Z -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+mutation	mutmut run	2026-12-08T04:58:40.4473307Z =========================== short test summary info ============================
+mutation	mutmut run	2026-12-08T04:58:40.4474193Z FAILED tests/test_esg_accounting.py::UnitTests::test_all_parameters_yaml_units_have_conversion_paths - FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/_temp/mutation/mutants/tests/../inference/esg_rag/bill_profiles/parameters.yaml'
+mutation	mutmut run	2026-12-08T04:58:40.4475020Z !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+mutation	mutmut run	2026-12-08T04:58:40.4475337Z 1 failed, 3 deselected, 3 warnings in 55.40s
+mutation	mutmut run	2026-12-08T04:58:40.4475611Z failed to collect stats. runner returned 1
+mutation	mutmut run	2026-12-08T04:58:40.4475780Z 
+mutation	mutmut run	2026-12-08T04:58:41.0591818Z ##[error]Process completed with exit code 1.

@@ -1,0 +1,241 @@
+{
+  "baseUrl": "http://127.0.0.1:3105",
+  "executedAt": "2026-12-08T04:42:53.523Z",
+  "standard": "wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa",
+  "routes": [
+    {
+      "route": "/",
+      "violationCount": 1,
+      "passesCount": 29,
+      "incompleteCount": 3,
+      "violations": [
+        {
+          "id": "aria-command-name",
+          "impact": "serious",
+          "description": "Ensure every ARIA button, link and menuitem has an accessible name",
+          "help": "ARIA commands must have an accessible name",
+          "nodeCount": 4,
+          "sampleTargets": [
+            ".leaflet-marker-icon.ed-station-pin-wrap.leaflet-zoom-animated:nth-child(1)",
+            ".leaflet-marker-icon.ed-station-pin-wrap.leaflet-zoom-animated:nth-child(2)",
+            ".leaflet-marker-icon.ed-station-pin-wrap.leaflet-zoom-animated:nth-child(3)"
+          ]
+        }
+      ]
+    },
+    {
+      "route": "/platform/esg",
+      "violationCount": 2,
+      "passesCount": 24,
+      "incompleteCount": 1,
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodeCount": 1,
+          "sampleTargets": [
+            ".bg-fg-inverse\\/20"
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodeCount": 3,
+          "sampleTargets": [
+            ".bg-bg-canvas\\/60",
+            ".px-2\\.5",
+            ".pl-1\\.5"
+          ]
+        }
+      ]
+    },
+    {
+      "route": "/carbon-monitoring",
+      "violationCount": 2,
+      "passesCount": 26,
+      "incompleteCount": 1,
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodeCount": 1,
+          "sampleTargets": [
+            ".bg-fg-inverse\\/20"
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodeCount": 3,
+          "sampleTargets": [
+            ".bg-bg-canvas\\/60",
+            "button[aria-label=\"Switch Language\"]",
+            ".pl-1\\.5"
+          ]
+        }
+      ]
+    },
+    {
+      "route": "/platform/carbon-registry",
+      "violationCount": 2,
+      "passesCount": 27,
+      "incompleteCount": 1,
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodeCount": 1,
+          "sampleTargets": [
+            ".bg-fg-inverse\\/20"
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodeCount": 3,
+          "sampleTargets": [
+            ".bg-bg-canvas\\/60",
+            "button[aria-label=\"Switch Language\"]",
+            ".pl-1\\.5"
+          ]
+        }
+      ]
+    },
+    {
+      "route": "/platform/mrv-dashboard",
+      "violationCount": 2,
+      "passesCount": 26,
+      "incompleteCount": 1,
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodeCount": 12,
+          "sampleTargets": [
+            ".mt-1",
+            ".duration-300.hover\\:border-cyan-500\\/30.p-5:nth-child(1) > .mb-2.justify-between.flex > .text-mist\\/50.text-\\[9px\\].uppercase",
+            ".duration-300.hover\\:border-cyan-500\\/30.p-5:nth-child(1) > .items-baseline.mb-1.flex > .text-mist\\/60.ml-0\\.5.text-xs"
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodeCount": 3,
+          "sampleTargets": [
+            ".bg-bg-canvas\\/60",
+            "button[aria-label=\"Switch Language\"]",
+            ".pl-1\\.5"
+          ]
+        }
+      ]
+    },
+    {
+      "route": "/platform/marketplace",
+      "violationCount": 4,
+      "passesCount": 26,
+      "incompleteCount": 1,
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodeCount": 72,
+          "sampleTargets": [
+            ".p-6.hover\\:-translate-y-1.shadow-\\[0_4px_20px_rgba\\(0\\,0\\,0\\,0\\.03\\)\\]:nth-child(1) > .bg-bg-canvas\\/80.mt-auto.p-4 > .mb-2\\.5.grid-cols-2.grid > div:nth-child(1) > .block.mb-0\\.5.text-slate-400",
+            ".p-6.hover\\:-translate-y-1.shadow-\\[0_4px_20px_rgba\\(0\\,0\\,0\\,0\\.03\\)\\]:nth-child(1) > .bg-bg-canvas\\/80.mt-auto.p-4 > .mb-2\\.5.grid-cols-2.grid > div:nth-child(1) > .text-xl.text-fg-primary.font-bold > .text-slate-400.font-sans.text-xs",
+            ".p-6.hover\\:-translate-y-1.shadow-\\[0_4px_20px_rgba\\(0\\,0\\,0\\,0\\.03\\)\\]:nth-child(1) > .bg-bg-canvas\\/80.mt-auto.p-4 > .mb-2\\.5.grid-cols-2.grid > .text-right > .block.mb-0\\.5.text-slate-400"
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodeCount": 3,
+          "sampleTargets": [
+            ".bg-bg-canvas\\/60",
+            "button[aria-label=\"Switch Language\"]",
+            ".pl-1\\.5"
+          ]
+        },
+        {
+          "id": "scrollable-region-focusable",
+          "impact": "serious",
+          "description": "Ensure elements that have scrollable content are accessible by keyboard in Safari",
+          "help": "Scrollable region must have keyboard access",
+          "nodeCount": 1,
+          "sampleTargets": [
+            ".space-x-6.overflow-x-auto.no-scrollbar"
+          ]
+        },
+        {
+          "id": "select-name",
+          "impact": "critical",
+          "description": "Ensure select element has an accessible name",
+          "help": "Select element must have an accessible name",
+          "nodeCount": 3,
+          "sampleTargets": [
+            "select:nth-child(1)",
+            "select:nth-child(2)",
+            ".focus\\:border-emerald"
+          ]
+        }
+      ]
+    },
+    {
+      "route": "/forbidden",
+      "violationCount": 1,
+      "passesCount": 26,
+      "incompleteCount": 1,
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodeCount": 2,
+          "sampleTargets": [
+            ".px-1\\.5",
+            "button[aria-label=\"Switch language\"]"
+          ]
+        }
+      ]
+    },
+    {
+      "route": "/nonexistent-phase01a-404",
+      "violationCount": 1,
+      "passesCount": 26,
+      "incompleteCount": 1,
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodeCount": 2,
+          "sampleTargets": [
+            ".px-1\\.5",
+            "button[aria-label=\"Switch language\"]"
+          ]
+        }
+      ]
+    }
+  ]
+}

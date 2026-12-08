@@ -1,0 +1,22 @@
+# CarbonOS 3.0 Reproducible Local & CI Python Test Environment
+# Installs ESG accounting/RAG, dMRV scientific, and Django backend test dependencies.
+# Usage:
+#   python3 -m venv .venv
+#   .venv/bin/pip install -r requirements-test.txt
+
+-r inference/requirements-esg-dev.txt
+-r backend/requirements.txt
+pytest>=8.3,<9.0
+scipy>=1.13
+shapely>=2.0
+scikit-learn>=1.5
+xgboost>=2.0
+joblib>=1.4
+Pillow>=10.0
+pypdf>=4.0
+cryptography>=42.0
+opencv-python-headless>=4.9
+networkx>=3.2
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch>=2.2
+torchvision>=0.17

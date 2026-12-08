@@ -85,8 +85,8 @@ export function RegistryJcmTab({ handleOpenJcmExport }) {
                 <span className="text-white font-bold">4,637.4 tCO2e</span>
               </div>
             </div>
-            <span className="font-sans text-[11px] text-white/40 block pt-1">
-              Article 6.2 authorization confirmed by DOE DNA.
+            <span className="font-sans text-[11px] text-white/60 block pt-1">
+              Illustrative sandbox split only — requires formal host-country DNA authorization and VVB verification.
             </span>
           </div>
         </div>

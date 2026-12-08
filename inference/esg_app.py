@@ -5,6 +5,7 @@ Standalone ESG service: the /api/esg routes without the farmers-AI / satellite s
 
 Production settings are validated at startup (ESG_ENV=production refuses to start insecurely).
 """
+import json
 import logging
 import os
 import time
@@ -16,10 +17,11 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
 from esg_rag.database import SessionLocal, init_db
+from esg_rag.document_store import UPLOADS_DIR
 from esg_rag.router import router as esg_router
 
 log = logging.getLogger("esg.http")
-logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"), format="%(asctime)s %(levelname)s %(name)s %(message)s")
+logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"), format="%(message)s")
 
 ENV = os.getenv("ESG_ENV", "development")
 
@@ -81,9 +83,15 @@ async def request_context(request: Request, call_next):
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
     response.headers["Cache-Control"] = "no-store"
-    # Logs carry method, path, status and timing only — never bodies, tokens or document text.
-    log.info("request_id=%s %s %s %s %.1fms", request_id, request.method, request.url.path,
-             response.status_code, (time.perf_counter() - started) * 1000)
+    # Logs carry structured metadata only — never bodies, tokens, secrets or document text.
+    log.info(json.dumps({
+        "service": "carbonos-esg",
+        "request_id": request_id,
+        "method": request.method,
+        "path": request.url.path,
+        "status": response.status_code,
+        "latency_ms": round((time.perf_counter() - started) * 1000, 1),
+    }))
     return response
 
 
@@ -94,17 +102,32 @@ def startup():
 
 @app.get("/healthz")
 def healthz():
-    return {"status": "ok"}
+    return {"status": "ok", "service": "carbonos-esg"}
 
 
 @app.get("/readyz")
 def readyz():
+    checks = {"database": "ok", "storage": "ok"}
+    ready = True
     try:
         with SessionLocal() as db:
             db.execute(text("SELECT 1"))
     except Exception:
-        return JSONResponse({"status": "unavailable"}, status_code=503)
-    return {"status": "ready"}
+        checks["database"] = "unavailable"
+        ready = False
+
+    try:
+        UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
+        if not os.access(UPLOADS_DIR, os.W_OK):
+            checks["storage"] = "not_writable"
+            ready = False
+    except Exception:
+        checks["storage"] = "unavailable"
+        ready = False
+
+    if not ready:
+        return JSONResponse({"status": "unavailable", "checks": checks}, status_code=503)
+    return {"status": "ready", "service": "carbonos-esg", "checks": checks}
 
 
 app.include_router(esg_router)

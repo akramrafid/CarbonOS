@@ -3,8 +3,11 @@ import os
 import io
 import base64
 import json
+import json
 import logging
 import threading
+import time
+import uuid
 import requests
 import torch
 import torch.nn.functional as F
@@ -13,8 +16,10 @@ import cv2
 from PIL import Image
 Image.MAX_IMAGE_PIXELS = 10_000_000
 import torchvision.transforms as transforms
-from fastapi import FastAPI, File, UploadFile, Form, HTTPException, Depends
+from fastapi import FastAPI, File, UploadFile, Form, HTTPException, Depends, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from sqlalchemy import text
 from dotenv import load_dotenv
 
 # Add inference directory and backend directory to sys.path BEFORE local package imports
@@ -34,6 +39,10 @@ from carbon_monitoring.auth import CarbonUser, get_current_user
 from carbon_monitoring.rate_limiter import rate_limit_predict
 from ml_pipeline.model import MultiHeadFarmerAIModel
 from carbon_monitoring.router import router as carbon_router
+from carbon_monitoring.spine_router import router as dmrv_spine_router
+from carbon_monitoring.biochar_router import router as dmrv_biochar_router
+from carbon_monitoring.forestry_router import router as dmrv_forestry_router
+from carbon_monitoring.solar_router import router as dmrv_solar_router
 from carbon_monitoring.database import init_db
 import carbon_monitoring.models  # ensure models are registered on Base.metadata
 from esg_rag.router import router as esg_router
@@ -83,11 +92,26 @@ allowed_origins = [orig.strip() for orig in allowed_origins_str.split(",") if or
 
 
 @app.middleware("http")
-async def add_security_headers(request, call_next):
-    response = await call_next(request)
+async def add_security_headers(request: Request, call_next):
+    request_id = request.headers.get("x-request-id", "")[:64] or uuid.uuid4().hex
+    started = time.perf_counter()
+    try:
+        response = await call_next(request)
+    except Exception:
+        log.exception("unhandled error request_id=%s path=%s", request_id, request.url.path)
+        response = JSONResponse({"detail": "Internal error", "request_id": request_id}, status_code=500)
+    response.headers["X-Request-Id"] = request_id
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+    log.info(json.dumps({
+        "service": "carbonos-inference",
+        "request_id": request_id,
+        "method": request.method,
+        "path": request.url.path,
+        "status": response.status_code,
+        "latency_ms": round((time.perf_counter() - started) * 1000, 1),
+    }))
     return response
 
 app.add_middleware(
@@ -96,11 +120,15 @@ app.add_middleware(
     # allow_credentials=True,  # [COMMENTED OUT FOR PERSONAL REFERENCE — unnecessary with Authorization Bearer headers]
     allow_credentials=False,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allow_headers=["Authorization", "Content-Type", "X-Organization-Id", "X-Request-Id"],
+    allow_headers=["Authorization", "Content-Type", "X-Organization-Id", "X-Request-Id", "X-VVB-Token"],
     expose_headers=["X-Request-Id", "X-Content-SHA256", "Content-Disposition"],
 )
 
 app.include_router(carbon_router)
+app.include_router(dmrv_spine_router)
+app.include_router(dmrv_biochar_router)
+app.include_router(dmrv_forestry_router)
+app.include_router(dmrv_solar_router)
 app.include_router(esg_router)
 
 # Load Model
@@ -414,5 +442,29 @@ async def predict(
     }
 
 @app.get("/health")
+@app.get("/healthz")
 def health_check():
-    return {"status": "ok"}
+    return {"status": "ok", "service": "carbonos-inference"}
+
+
+@app.get("/readyz")
+def readiness_check():
+    from carbon_monitoring.database import SessionLocal as CarbonSessionLocal
+    from esg_rag.database import SessionLocal as EsgSessionLocal
+    checks = {"carbon_db": "ok", "esg_db": "ok"}
+    ready = True
+    try:
+        with CarbonSessionLocal() as db:
+            db.execute(text("SELECT 1"))
+    except Exception:
+        checks["carbon_db"] = "unavailable"
+        ready = False
+    try:
+        with EsgSessionLocal() as db:
+            db.execute(text("SELECT 1"))
+    except Exception:
+        checks["esg_db"] = "unavailable"
+        ready = False
+    if not ready:
+        return JSONResponse({"status": "unavailable", "checks": checks}, status_code=503)
+    return {"status": "ready", "service": "carbonos-inference", "checks": checks}

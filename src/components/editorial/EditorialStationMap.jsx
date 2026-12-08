@@ -14,13 +14,15 @@ export const STATION_COORDS = {
   dhaka: { lat: 23.76, lng: 90.39, zoom: 12, ndvi: '0.31 NDVI · CEMS' },
 };
 
-const createPulseIcon = (isActive) =>
-  L.divIcon({
+const createPulseIcon = (isActive, label = 'Monitoring station') => {
+  const safeLabel = String(label).replace(/[<>&"]/g, '');
+  return L.divIcon({
     className: 'ed-station-pin-wrap',
-    html: `<span class="ed-station-pin ${isActive ? 'is-active' : ''}"></span>`,
+    html: `<span class="ed-station-pin ${isActive ? 'is-active' : ''}" aria-hidden="true"></span><span class="sr-only">${safeLabel}</span>`,
     iconSize: [22, 22],
     iconAnchor: [11, 11],
   });
+};
 
 function StationFlyController({ activeStationId }) {
   const map = useMap();
@@ -118,7 +120,9 @@ export function EditorialStationMap({ stations, activeStation, onSelectStation }
                 />
                 <Marker
                   position={[c.lat, c.lng]}
-                  icon={createPulseIcon(isSelected)}
+                  icon={createPulseIcon(isSelected, `Select station ${st.name}`)}
+                  alt={`Monitoring station: ${st.name}`}
+                  title={st.name}
                   eventHandlers={{
                     click: () => onSelectStation?.(st),
                   }}

@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import PageHeader from '@/components/ui/PageHeader';
 import Badge from '@/components/ui/Badge';
+import { DataProvenanceBadge } from '@/components/ui/DataProvenanceBadge';
 import SystemTelemetryCard from './mrv/SystemTelemetryCard';
 import IotStationCard from './mrv/IotStationCard';
 import AssetHealthAlertsCard from './mrv/AssetHealthAlertsCard';
@@ -343,7 +344,7 @@ const MRVDashboard = () => {
           <PageHeader
             title="MRV Dashboard"
             description="Real-time Measurement, Reporting, and Verification data feeds from IoT sensor stations and satellite telemetry."
-            badge={<Badge variant="emerald">Live STAC & IoT</Badge>}
+            badge={<DataProvenanceBadge status={deviceConnected ? "LIVE" : "SIMULATED"} label={deviceConnected ? "LIVE IoT Feed (Draft)" : "IoT Offline · Pending Sync"} />}
             breadcrumbs={[
               { label: 'Platform', path: '/platform/mrv-dashboard' },
               { label: 'MRV Telemetry', path: '/platform/mrv-dashboard' }

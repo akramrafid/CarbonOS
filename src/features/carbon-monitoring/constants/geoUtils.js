@@ -1,6 +1,7 @@
 import { safeGetItem } from '../../../lib/safeStorage';
+import { resolveFastApiBaseUrl } from '../../../lib/apiClient';
 
-export const FASTAPI_API_URL = process.env.NEXT_PUBLIC_FASTAPI_API_URL || 'http://localhost:8000';
+export const FASTAPI_API_URL = resolveFastApiBaseUrl() || 'http://localhost:8000';
 
 export const getAuthHeaders = () => {
   let token = null;
@@ -12,7 +13,6 @@ export const getAuthHeaders = () => {
     }
   } catch {}
   if (!token) {
-    // [COMMENTED OUT FOR PERSONAL REFERENCE — never synthesize hardcoded 'demo-token-operator' fallback in client bundles]
     token = safeGetItem('carbonos_jwt') || safeGetItem('token', null, 'session') || safeGetItem('token');
   }
   return token ? { Authorization: `Bearer ${token}` } : {};
@@ -32,16 +32,8 @@ function isTrustedAuthTarget(url) {
 }
 
 export const authFetch = (url, options = {}) => {
-  const configuredUrl = process.env.NEXT_PUBLIC_FASTAPI_API_URL || '';
-  const hostname = typeof window !== 'undefined' ? window.location.hostname : '';
-  const isLocalHostOrigin = !hostname || hostname === 'localhost' || hostname === '127.0.0.1';
-  const hasExplicitBackend = Boolean(
-    isLocalHostOrigin ||
-    (typeof window !== 'undefined' && window.__CARBONOS_LIVE_BACKEND__) ||
-    process.env.NEXT_PUBLIC_ENABLE_LIVE_BACKEND === 'true' ||
-    (configuredUrl && !configuredUrl.includes('localhost:8000'))
-  );
-  if (!hasExplicitBackend && typeof url === 'string' && url.startsWith('http://localhost:8000')) {
+  const explicitBase = resolveFastApiBaseUrl();
+  if (!explicitBase && typeof url === 'string' && url.startsWith('http://localhost:8000')) {
     return Promise.resolve({
       ok: false,
       status: 503,

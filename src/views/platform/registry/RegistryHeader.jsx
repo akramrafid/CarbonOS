@@ -3,6 +3,8 @@ import { Landmark, RefreshCw, Download, ShieldCheck, Fingerprint } from 'lucide-
 import PageHeader from '@/components/ui/PageHeader';
 import Button from '@/components/ui/Button';
 import Badge from '@/components/ui/Badge';
+import { DataProvenanceBadge, IllustrativeDataWatermark } from '@/components/ui/DataProvenanceBadge';
+import { DEMO_PROVENANCE_CONTRACT } from '@/lib/provenance';
 import { StatCard } from '@/components/ui/StatCard';
 
 export function RegistryHeader({
@@ -13,21 +15,29 @@ export function RegistryHeader({
 }) {
   return (
     <div className="mb-8">
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-2">
-          <span className="inline-flex items-center space-x-1.5 font-mono text-[11px] font-bold text-accent bg-accent/10 border border-border-strong/30 px-3 py-1 rounded-full uppercase tracking-widest">
-            <Landmark size={13} className="text-accent" />
-            <span>People's Republic of Bangladesh</span>
-          </span>
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-3">
+          <DataProvenanceBadge
+            contract={DEMO_PROVENANCE_CONTRACT}
+            label="UNOFFICIAL REGISTRY BRIDGE SANDBOX"
+          />
           <span className="text-fg-muted text-xs">•</span>
-          <span className="font-mono text-[11px] text-fg-secondary">DOE Article 6 DNA</span>
+          <span className="font-mono text-[11px] text-fg-secondary">Independent Software Prototype</span>
           <span className="text-fg-muted text-xs">•</span>
-          <span className="font-mono text-[11px] text-fg-muted">World Bank PMI Workstream B</span>
+          <span className="font-mono text-[11px] text-fg-muted">Not Affiliated with Government of Bangladesh, DoE, UNDP, or World Bank</span>
         </div>
 
+        <IllustrativeDataWatermark
+          contract={DEMO_PROVENANCE_CONTRACT}
+          title="REGISTRY SANDBOX PROTOTYPE — ILLUSTRATIVE DATA ONLY"
+          description="Demonstrates Article 6.2 / JCM data structures and BTR export formatting using sample figures. No official sovereign registry connection, Letter of Authorization, or issued ITMO credits exist in this deployment."
+          sourceNote="Local sandbox fixtures (no external government registry integration active)"
+          className="mb-6"
+        />
+
         <PageHeader
-          title="Carbon Registry"
-          description="National sovereign client bridge linking CarbonOS continuous dMRV telemetry with Bangladesh's National Carbon Registry, UNDP Digital for Climate (D4C) ledger, and official UNFCCC Article 6.2 / JCM Bilateral accounts."
-          badge={<Badge variant="emerald">v2.4.1 (D4C API)</Badge>}
+          title="Carbon Registry Bridge (Sandbox)"
+          description="Independent software prototype modeling carbon registry reconciliation, Article 6.2 corresponding adjustment schemas, and BTR CSV export templates."
+          badge={<Badge variant="neutral">Prototype Schema</Badge>}
           breadcrumbs={[
             { label: 'Platform', path: '/platform/mrv-dashboard' },
             { label: 'Carbon Registry', path: '/platform/carbon-registry' }
@@ -37,12 +47,12 @@ export function RegistryHeader({
                 <div className="flex items-center space-x-2 px-3 py-1.5 rounded-xl bg-bg-surface border border-border-subtle">
                   <div
                     className={`w-2.5 h-2.5 rounded-full ${isLiveConnected
-                        ? 'bg-accent animate-pulse shadow-[0_0_8px_var(--color-accent-default)]'
-                    : 'bg-emerald-500'
+                        ? 'bg-emerald-500'
+                    : 'bg-amber-500'
                 }`}
               ></div>
                   <span className="font-mono text-xs font-bold text-fg-primary">
-                    {isLiveConnected ? 'LIVE: national-api.doe.gov.bd' : 'ACTIVE: Sovereign Ledger (Sandbox)'}
+                    {isLiveConnected ? 'CONNECTED: Local Bridge API (Sandbox)' : 'SANDBOX: Illustrative Local Fixtures'}
                   </span>
               </div>
 
@@ -53,7 +63,7 @@ export function RegistryHeader({
                 disabled={isLoading}
               >
                 <RefreshCw size={13} className={`mr-1.5 ${isLoading ? 'animate-spin' : ''}`} />
-                <span>{isLoading ? 'Syncing...' : 'Sync Bridge'}</span>
+                <span>{isLoading ? 'Syncing...' : 'Sync Sandbox'}</span>
               </Button>
 
               <Button
@@ -62,47 +72,47 @@ export function RegistryHeader({
                 onClick={handleDownloadBtrCsv}
               >
                 <Download size={13} className="mr-1.5" />
-                <span>BTR Summary</span>
+                <span>Sample BTR CSV</span>
               </Button>
             </div>
           }
         />
 
-        {/* Quick Metrics Strip */}
+        {/* Quick Metrics Strip (Illustrative Sandbox) */}
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4 pt-2">
           <StatCard
-            title="Total Serialized Volume"
+            title="Sample Serialized Volume"
             value="10,000.0"
             unit="tCO2e"
-            trend="up"
-            subtitle="100% Measured via dMRV"
+            trend="neutral"
+            subtitle="Illustrative sandbox fixture (not issued)"
           />
           <StatCard
-            title="Article 6.2 ITMO Transfer"
-            value="5,000.0"
-            unit="tCO2e"
-            trend="up"
-            subtitle="Government of Japan (JCM)"
-          />
-          <StatCard
-            title="Bangladesh NDC Retention"
+            title="Modeled ITMO Split"
             value="5,000.0"
             unit="tCO2e"
             trend="neutral"
-            subtitle="Sovereign Unadjusted Reserve"
+            subtitle="Example 50% bilateral template"
           />
           <StatCard
-            title="DOE Positive List Status"
-            value="100% Eligible"
-            trend="up"
-            subtitle="0 Negative List Infractions"
+            title="Modeled Host Retention"
+            value="5,000.0"
+            unit="tCO2e"
+            trend="neutral"
+            subtitle="Example 50% retention template"
+          />
+          <StatCard
+            title="Rule-Engine Screening"
+            value="Sample Pass"
+            trend="neutral"
+            subtitle="Illustrative policy-check template"
             icon={<ShieldCheck size={16} className="text-accent" />}
           />
           <StatCard
-            title="Cryptographic Provenance"
-            value="Merkle Chain"
+            title="Hash-Chain Integrity"
+            value="Local SHA-256"
             trend="neutral"
-            subtitle="SHA-256 Root Hash Verified"
+            subtitle="Tamper-evident hash chain (not external audit)"
             icon={<Fingerprint size={16} className="text-accent" />}
             className="col-span-2 sm:col-span-1"
           />

@@ -46,7 +46,7 @@ async function decompressStreamBytes(bytes) {
   // 1. Node.js runtime fallback (using process.getBuiltinModule so client bundlers never trace node:zlib)
   if (typeof process !== 'undefined' && process?.versions?.node) {
     try {
-      const zlib = typeof process.getBuiltinModule === 'function' ? process.getBuiltinModule('zlib') : null;
+      const zlib = typeof process.getBuiltinModule === 'function' ? /** @type {any} */ (process.getBuiltinModule('zlib')) : null;
       if (zlib && (zlib.inflateSync || zlib.default?.inflateSync)) {
         const inflateSync = zlib.inflateSync || zlib.default.inflateSync;
         const inflateRawSync = zlib.inflateRawSync || zlib.default.inflateRawSync;

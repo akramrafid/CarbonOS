@@ -15,17 +15,34 @@ from . import bill_extract as bx
 from . import bill_service
 from . import document_store
 from .bills import OCRUnavailable
-from .auth import Principal, require
+from .auth import Principal, require, require_admin_or_platform_operator, require_platform_operator
 from .ratelimit import limited
 from .database import get_db
 from .demo import enforce_demo_upload_limits
-from .ledger_models import Bill, BillParameter, BillProfile
+from .ledger_models import ActivityRecord, Bill, BillParameter, BillProfile, ReportingPeriod
 from .ledger_router import Limit, Offset, _list, out, run
 
 router = APIRouter(tags=["ESG Bills"])
 MAX_UPLOAD_BYTES = 15 * 1024 * 1024
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 _SAFE_FILENAME_RE = re.compile(r"[^A-Za-z0-9._-]+")
+
+
+def _validate_upload_signature(data: bytes) -> bool:
+    """Validate uploaded bytes against strict PDF/image magic-byte signatures."""
+    if not data or len(data) < 5:
+        return False
+    if data[:5] == b"%PDF-":
+        return True
+    if data[:8] == b"\x89PNG\r\n\x1a\n":
+        return True
+    if data[:3] == b"\xff\xd8\xff":
+        return True
+    if data[:4] == b"RIFF" and len(data) >= 12 and data[8:12] == b"WEBP":
+        return True
+    if data[:4] in (b"II*\x00", b"MM\x00*"):
+        return True
+    return False
 
 
 def _safe_download_name(filename: Optional[str], fallback: str = "bill.pdf") -> str:
@@ -99,12 +116,12 @@ def _bill_out(detail) -> dict:
 
 
 @router.post("/bill-parameters", status_code=201)
-def load_parameters(body: YamlIn, p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+def load_parameters(body: YamlIn, p: Principal = Depends(require_admin_or_platform_operator()), db: Session = Depends(get_db)):
     return [out(r) for r in run(bill_service.load_parameters, db, p, body.yaml, body.platform_wide)]
 
 
 @router.post("/bill-parameters/{row_id}/approve")
-def approve_parameter(row_id: str, p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+def approve_parameter(row_id: str, p: Principal = Depends(require_admin_or_platform_operator()), db: Session = Depends(get_db)):
     return out(run(bill_service.approve_definition, db, p, BillParameter, row_id))
 
 
@@ -121,18 +138,18 @@ def list_parameters(key: Optional[str] = None, status: Optional[str] = None, lim
 
 
 @router.post("/bill-profiles", status_code=201)
-def load_profiles(body: YamlIn, p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+def load_profiles(body: YamlIn, p: Principal = Depends(require_admin_or_platform_operator()), db: Session = Depends(get_db)):
     return [{**out(r), "definition": None} for r in run(bill_service.load_profiles, db, p, body.yaml, body.platform_wide)]
 
 
 @router.post("/bill-profiles/load-repository", status_code=201)
-def load_repository(p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+def load_repository(p: Principal = Depends(require_platform_operator()), db: Session = Depends(get_db)):
     """Platform operators: load the repository's parameters and seed profiles as platform-wide DRAFT versions."""
     return run(bill_service.load_repository_definitions, db, p)
 
 
 @router.post("/bill-profiles/{row_id}/approve")
-def approve_profile(row_id: str, p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+def approve_profile(row_id: str, p: Principal = Depends(require_admin_or_platform_operator()), db: Session = Depends(get_db)):
     return {**out(run(bill_service.approve_definition, db, p, BillProfile, row_id)), "definition": None}
 
 
@@ -166,6 +183,8 @@ def upload_bill(facility_id: str = Form(...), file: UploadFile = File(...), ocr:
     data = file.file.read(MAX_UPLOAD_BYTES + 1)
     if len(data) > MAX_UPLOAD_BYTES:
         raise HTTPException(413, "Bill files are limited to 15 MB")
+    if not _validate_upload_signature(data):
+        raise HTTPException(415, "Unsupported file format: only PDF, PNG, JPEG, TIFF, or WEBP utility bills are accepted")
     enforce_demo_upload_limits(db, p, len(data))
     is_pdf = data[:5] == b"%PDF-"
     try:
@@ -283,9 +302,27 @@ def get_bill_document(bill_id: str, p: Principal = Depends(require("read")), db:
 
 @router.delete("/bills/{bill_id}/document", status_code=200)
 def delete_bill_document(bill_id: str, p: Principal = Depends(require("write")), db: Session = Depends(get_db)):
-    """Hard-delete retained source document upon request."""
+    """Hard-delete retained source document unless linked to a LOCKED or RESTATED reporting period."""
     bill = run(bill_service._get, db, Bill, p, bill_id)
-    # file_sha256 = bill.filename.split("_")[0] if bill.filename and "_" in bill.filename else bill.document_sha256  # [COMMENTED OUT FOR PERSONAL REFERENCE]
+    locked_link = (
+        db.query(ActivityRecord.id)
+        .join(ReportingPeriod, ReportingPeriod.id == ActivityRecord.period_id)
+        .filter(
+            ActivityRecord.organization_id == p.organization_id,
+            ReportingPeriod.status.in_(("LOCKED", "RESTATED")),
+            (
+                (ActivityRecord.source_document_id == bill.id)
+                | (ActivityRecord.idempotency_key.like(f"bill:{bill.id}:%"))
+                | (ActivityRecord.source_ref.like(f"bill {bill.id} %"))
+            ),
+        )
+        .first()
+    )
+    if locked_link:
+        raise HTTPException(
+            409,
+            "Cannot delete source document linked to a LOCKED or RESTATED reporting period",
+        )
     file_sha256 = _extract_validated_sha256(bill)
     deleted = document_store.delete_document(p.organization_id, file_sha256)
     if not deleted:

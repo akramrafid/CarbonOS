@@ -24,7 +24,8 @@ import { ThemeToggle } from '../ui/ThemeToggle';
 import { getBreadcrumbs } from '../../config/nav.config';
 import { Tooltip } from '../ui/Tooltip';
 import { clearAllUserStorage } from '../../lib/safeStorage';
-import { signOut } from '../../lib/esgAuth';
+import { getStoredDemoSession, signOut } from '../../lib/esgAuth';
+import { hasEsgToken } from '../../lib/esgApi';
 
 /**
  * TopBar Component
@@ -35,6 +36,7 @@ export function TopBar({ onOpenMobileDrawer, onOpenCommandPalette }) {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
+  const [sessionState, setSessionState] = useState({ mode: 'guest', initials: 'GS', label: 'Signed Out', role: 'Guest Session' });
   const notifRef = useRef(null);
   const userRef = useRef(null);
   const moreRef = useRef(null);
@@ -43,6 +45,38 @@ export function TopBar({ onOpenMobileDrawer, onOpenCommandPalette }) {
   const { t, i18n } = useTranslation();
   const pathname = usePathname() || '/';
   const router = useRouter();
+
+  useEffect(() => {
+    const syncAuthLabel = () => {
+      const demo = getStoredDemoSession();
+      if (demo) {
+        const isReviewer = demo.active_persona === 'reviewer';
+        setSessionState({
+          mode: 'demo',
+          initials: isReviewer ? 'DR' : 'DM',
+          label: isReviewer ? 'Demo Reviewer' : 'Demo Sandbox',
+          role: demo.isOfflineDemo ? 'Offline Demo (Not Audited)' : 'Isolated Demo Session',
+        });
+      } else if (hasEsgToken()) {
+        setSessionState({
+          mode: 'authenticated',
+          initials: 'AU',
+          label: 'Authenticated Session',
+          role: 'Bearer Token Active',
+        });
+      } else {
+        setSessionState({
+          mode: 'guest',
+          initials: 'GS',
+          label: 'Signed Out',
+          role: 'Guest Session',
+        });
+      }
+    };
+    syncAuthLabel();
+    const interval = setInterval(syncAuthLabel, 2500);
+    return () => clearInterval(interval);
+  }, [pathname]);
 
   const handleSignOut = async () => {
     setUserMenuOpen(false);
@@ -77,28 +111,28 @@ export function TopBar({ onOpenMobileDrawer, onOpenCommandPalette }) {
     return () => document.removeEventListener('mousedown', handleOutsideClick);
   }, []);
 
-  // Notifications mock data
+  // Sample sandbox notification previews (not live production alerts or third-party audit approvals)
   const notifications = [
     {
       id: 1,
-      type: 'success',
-      title: 'Sundarbans VM0047 Batch Verified',
-      time: '12m ago',
-      desc: '14,200 tCO₂e Tier-3 multi-pool verified by SGS auditor.'
+      type: 'info',
+      title: '[Sample] Dual-Control Review Queue Ready',
+      time: 'Demo',
+      desc: 'Reviewers can inspect draft Scope 1–3 records and verify source citations in the ESG workspace.'
     },
     {
       id: 2,
       type: 'warning',
-      title: 'Sentinel-2 Cloud Cover Warning',
-      time: '1h ago',
-      desc: 'Chittagong quadrant exceeds 35% cloud mask; fallback to Sentinel-1 SAR.'
+      title: '[Sample] Satellite Cloud Mask Notice',
+      time: 'Demo',
+      desc: 'Optical scenes with elevated cloud cover fall back to Sentinel-1 SAR or labeled simulation mode.'
     },
     {
       id: 3,
       type: 'info',
-      title: 'Titas Gas Bill Processed',
-      time: '3h ago',
-      desc: '5,000 m³ natural gas extracted and dual-approved for Scope 1 ledger.'
+      title: '[Sample] Local OCR Extraction Ready',
+      time: 'Demo',
+      desc: 'Uploaded utility bills are parsed locally and remain draft until human-reviewed.'
     }
   ];
 
@@ -147,12 +181,13 @@ export function TopBar({ onOpenMobileDrawer, onOpenCommandPalette }) {
           <button
             type="button"
             onClick={onOpenCommandPalette}
-            aria-label={t('nav.searchPlaceholder', 'Search (Ctrl+K)')}
+            title={t('nav.searchPlaceholder', 'Search (Ctrl+K)')}
             className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border-subtle bg-bg-canvas/60 text-fg-muted hover:text-fg-primary hover:border-border-strong text-xs font-mono transition-all min-h-[44px]"
           >
-            <Search className="w-4 h-4 text-fg-muted" />
+            <Search className="w-4 h-4 text-fg-muted" aria-hidden="true" />
             <span className="hidden md:inline-block">Search...</span>
-            <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono text-fg-muted bg-bg-surface border border-border-subtle rounded">
+            <span className="sr-only md:hidden">Search workspace</span>
+            <kbd aria-hidden="true" className="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono text-fg-muted bg-bg-surface border border-border-subtle rounded">
               ⌘K
             </kbd>
           </button>
@@ -205,7 +240,7 @@ export function TopBar({ onOpenMobileDrawer, onOpenCommandPalette }) {
               <button
                 type="button"
                 onClick={toggleLanguage}
-                aria-label="Switch Language"
+                title="Switch language (English / বাংলা)"
                 className="px-2.5 py-1.5 rounded-lg border border-border-subtle text-xs font-mono font-medium hover:bg-bg-elevated min-w-[44px] min-h-[44px] flex items-center justify-center transition-colors"
               >
                 {i18n.language === 'en' ? 'বাংলা' : 'EN'}
@@ -229,23 +264,25 @@ export function TopBar({ onOpenMobileDrawer, onOpenCommandPalette }) {
               <button
                 type="button"
                 onClick={() => setUserMenuOpen((prev) => !prev)}
-                aria-label="Open user menu"
+                title={`Session menu: ${sessionState.label}`}
+                data-auth-mode={sessionState.mode}
                 className="flex items-center gap-2 p-1 pl-1.5 pr-2 rounded-full border border-border-subtle bg-bg-surface hover:bg-bg-elevated transition-colors min-h-[44px]"
               >
-                <div className="w-7 h-7 rounded-full bg-accent/20 border border-accent/40 flex items-center justify-center text-accent font-mono font-bold text-xs">
-                  MR
+                <div aria-hidden="true" className="w-7 h-7 rounded-full bg-accent/20 border border-accent/40 flex items-center justify-center text-accent font-mono font-bold text-xs">
+                  {sessionState.initials}
                 </div>
+                <span className="sr-only lg:hidden">{sessionState.label}</span>
                 <div className="hidden lg:flex flex-col text-left">
-                  <span className="text-xs font-semibold text-fg-primary leading-tight">Workspace Session</span>
-                  <span className="text-[10px] font-mono text-fg-muted leading-tight">Tenant Operator</span>
+                  <span className="text-xs font-semibold text-fg-primary leading-tight">{sessionState.label}</span>
+                  <span className="text-[10px] font-mono text-fg-muted leading-tight">{sessionState.role}</span>
                 </div>
               </button>
 
               {userMenuOpen && (
                 <div className="absolute right-0 mt-2 w-64 bg-bg-surface border border-border-subtle rounded-2xl shadow-2xl p-2 z-50 animate-fade-in text-sm">
                   <div className="px-3 py-2 border-b border-border-subtle mb-1">
-                    <p className="font-semibold text-xs text-fg-primary">Active Workspace</p>
-                    <p className="text-[11px] text-fg-muted font-mono truncate">Session scoped via Bearer / Demo</p>
+                    <p className="font-semibold text-xs text-fg-primary">{sessionState.label}</p>
+                    <p className="text-[11px] text-fg-muted font-mono truncate">{sessionState.role}</p>
                   </div>
                   <div className="px-2 py-2 border-b border-border-subtle mb-1 flex justify-center">
                     <ThemeToggle variant="segmented" />

@@ -39,8 +39,8 @@
 
 | Feature / Requirement | Persona & Value | Current State | Frontend Route / Component | Backend API Route | Data Model / Entities | Provenance / Fixture Type | Security & Tenant Scoping | Acceptance Test & Evidence |
 |---|---|---|---|---|---|---|---|---|
-| **Scope 3 15-Category Framework** | ESG Analyst evaluates upstream/downstream value chain | **VERIFIED** | `/platform/esg` Scope 3 Module | `GET /api/esg/scope3/categories`, `POST /api/esg/scope3/evaluate` | `ActivityRecord` (`scope=SCOPE_3`, `category=1..15`) | GLEC heavy-duty freight, WASA water extraction, textile waste | Missing data explicitly flagged as `DATA_GAP / NOT REPORTED`; no fake actuals | `tests/test_esg_accounting.py` (PASS) |
-| **Internal Supplier Questionnaire & Ledger** | Procurement Officer manages supplier ESG questionnaires | **VERIFIED** | `/platform/esg` Suppliers Tab | `GET/POST /api/esg/suppliers`, `POST /api/esg/suppliers/{id}/responses` | `SupplierAssessment`, `SupplierLedgerEntry` | RMG spinning mill & packaging supplier benchmark templates | Internal manual/file intake only; remote unauthenticated submission disabled | `tests/test_esg_accounting.py` (PASS) |
+| **Scope 3 15-Category Framework** | ESG Analyst evaluates upstream/downstream value chain | **VERIFIED (BACKEND)** | API ready (UI integration pending) | `GET /api/esg/scope3/categories`, `POST/GET /api/esg/scope3-records`, `submit`/`approve`/`reject` | `Scope3Record` (`category=cat_1..cat_15`, dual-control approval) | Cited factor & source mandatory per record; no synthetic defaults | Independent dual-control reviewer enforced (`0011`/`0012`) | `tests/test_p1_p2_institutional.py` (PASS) |
+| **Internal Supplier Questionnaire & Ledger** | Procurement Officer manages supplier ESG questionnaires | **ROADMAP (NOT IMPLEMENTED)** | Not yet built (`supplier_collaborator` role has `[]` permissions) | None yet | Planned (`SupplierAssessment`) | N/A | N/A | Tracked for P3 |
 
 ---
 

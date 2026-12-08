@@ -17,7 +17,8 @@ import { STATIONS } from './live-metrics/liveMetricsData';
 import { StationSelector } from './live-metrics/StationSelector';
 import { TelemetryCardsGrid } from './live-metrics/TelemetryCardsGrid';
 import { SectionHeader } from './ui/Section';
-import { Badge } from './ui/Badge';
+import { DataProvenanceBadge } from './ui/DataProvenanceBadge';
+import { DEMO_PROVENANCE_CONTRACT } from '../lib/provenance';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -118,37 +119,35 @@ const LiveMetrics = () => {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-12">
           <SectionHeader
             badge={
-              <Badge variant="emerald" className="inline-flex items-center gap-2">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                </span>
-                <span>National MRV Ground Station Telemetry Network</span>
-              </Badge>
+              <DataProvenanceBadge
+                contract={DEMO_PROVENANCE_CONTRACT}
+                label="DEMO SAMPLE — REFERENCE TELEMETRY PREVIEW"
+              />
             }
-            title="Real-Time Ecological Ground Truth"
-            subtitle="Every carbon credit issued on Carbon Zero BD is anchored to physical IoT micro-stations, continuous optical analyzers, and automated cryptographic proof."
+            title="Environmental Telemetry Interface Preview"
+            subtitle="Illustrative station schema showing how CarbonOS ingests environmental sensor readings when a server-side telemetry gateway is configured. Values below are sample fixtures, not live field readings."
             className="mb-0 max-w-2xl"
           />
 
-          {/* Network Live Telemetry Status Capsule */}
+          {/* Reference Preview Status Capsule */}
           <div className="flex flex-wrap items-center gap-3 bg-white/[0.03] border border-white/10 p-3 rounded-2xl backdrop-blur-xl shrink-0">
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/40 border border-white/5 font-mono text-xs text-white/80">
-              <Radio size={13} className="text-emerald-400 animate-pulse" />
-              <span>Nodes: <strong className="text-white">4 Active</strong></span>
+              <Radio size={13} className="text-amber-400" />
+              <span>Feed Mode: <strong className="text-white">Demo Fixture</strong></span>
             </div>
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/40 border border-white/5 font-mono text-xs text-white/80">
-              <Wifi size={13} className="text-cyan-400" />
-              <span>Latency: <strong className="text-white">~18ms</strong></span>
+              <Wifi size={13} className="text-white/60" />
+              <span>Live Gateway: <strong className="text-white">Unconfigured</strong></span>
             </div>
             <button 
+              type="button"
               onClick={activeStation.isLiveFeed ? fetchLiveBlynkData : () => handleStationChange(activeStation)}
               disabled={isRefreshing}
               className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 font-mono text-xs font-semibold transition-all"
-              title="Ping current station telemetry"
+              title="Reload sample station telemetry"
             >
               <RefreshCw size={12} className={isRefreshing ? "animate-spin" : ""} />
-              <span>{isRefreshing ? 'Syncing...' : 'Sync Feed'}</span>
+              <span>{isRefreshing ? 'Reloading...' : 'Reload Sample'}</span>
             </button>
           </div>
         </div>
@@ -166,7 +165,7 @@ const LiveMetrics = () => {
               <AlertCircle size={16} className="shrink-0 text-amber-400" />
               <span>{error}</span>
             </div>
-            <span className="text-white/40 text-[11px] shrink-0">Secured via SHA-256 local ledger</span>
+            <span className="text-white/40 text-[11px] shrink-0">Sample fixture — not live or audited</span>
           </div>
         )}
 

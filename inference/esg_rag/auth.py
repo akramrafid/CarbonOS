@@ -219,3 +219,19 @@ def require(permission: str):
             raise HTTPException(403, f"Role '{principal.role}' lacks '{permission}' permission")
         return principal
     return dependency
+
+
+def require_platform_operator():
+    def dependency(principal: Principal = Depends(get_principal)) -> Principal:
+        if not principal.is_platform_operator:
+            raise HTTPException(403, "Only platform operators may perform this action")
+        return principal
+    return dependency
+
+
+def require_admin_or_platform_operator():
+    def dependency(principal: Principal = Depends(get_principal)) -> Principal:
+        if not (principal.can("admin") or principal.is_platform_operator):
+            raise HTTPException(403, f"Role '{principal.role}' lacks 'admin' permission")
+        return principal
+    return dependency

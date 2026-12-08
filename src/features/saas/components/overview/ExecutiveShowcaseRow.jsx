@@ -3,6 +3,8 @@ import { Leaf, Info, Users, Sparkles, ShieldCheck, TrendingDown } from 'lucide-r
 import { Card } from '../../../../components/ui/Card';
 import { IconButton } from '../../../../components/ui/IconButton';
 import { Badge } from '../../../../components/ui/Badge';
+import { DataProvenanceBadge } from '../../../../components/ui/DataProvenanceBadge';
+import { DEMO_PROVENANCE_CONTRACT } from '../../../../lib/provenance';
 import { SemiCircularGauge, EmissionsTrendChart } from '../../constants';
 
 export const ExecutiveShowcaseRow = ({
@@ -89,7 +91,7 @@ export const ExecutiveShowcaseRow = ({
             }`}>
               <div className="flex items-center justify-between">
                 <span className={`text-[10px] font-sans font-medium ${isLight ? 'text-fg-muted' : 'text-mist'}`}>
-                  Audited Workforce
+                  Reported Workforce (Sample)
                 </span>
                 <Users className={`w-3.5 h-3.5 ${isLight ? 'text-fg-secondary' : 'text-fg-muted'}`} />
               </div>
@@ -128,9 +130,9 @@ export const ExecutiveShowcaseRow = ({
         }`}>
           <span className="flex items-center space-x-1.5">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald" />
-            <span>GHG Protocol Corporate Standard • ISO 14064-1</span>
+            <span>GHG Protocol Corporate Standard • ISO 14064-1 (Template)</span>
           </span>
-          <Badge variant="emerald" size="sm">AUDITED</Badge>
+          <DataProvenanceBadge contract={DEMO_PROVENANCE_CONTRACT} label="DRAFT — NOT AUDITED" size="sm" />
         </div>
       </Card>
 
@@ -147,10 +149,10 @@ export const ExecutiveShowcaseRow = ({
             </p>
           </div>
           <div className="flex items-center space-x-2">
-            <Badge variant="neutral" size="sm">Scope 1-3 Assured</Badge>
+            <DataProvenanceBadge contract={DEMO_PROVENANCE_CONTRACT} label="Scope 1-3 Draft (Unassured)" size="sm" />
             <Badge variant="emerald" size="sm">
               <TrendingDown className="w-3 h-3 mr-1 inline text-emerald" />
-              (-15%) targeted reduction glidepath
+              (-15%) illustrative target glidepath
             </Badge>
           </div>
         </div>

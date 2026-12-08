@@ -235,7 +235,7 @@ const Pricing = () => {
                 </li>
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 size={15} className="text-cyan-400 shrink-0 mt-0.5" />
-                  <span>99.98% High Availability Uptime Guarantee with financial SLA</span>
+                  <span>Custom enterprise availability terms (subject to signed agreement)</span>
                 </li>
               </ul>
             </div>
@@ -266,8 +266,7 @@ const Pricing = () => {
 
           <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-white/70">
             <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/40 border border-white/5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span>99.98% SLA</span>
+              <span>Custom Enterprise SLA</span>
             </span>
           </div>
         </div>

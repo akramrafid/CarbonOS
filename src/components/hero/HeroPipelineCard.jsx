@@ -3,7 +3,8 @@ import { Play, Pause, ChevronLeft, ChevronRight, Layers, Satellite, ShieldCheck,
 import { PIPELINE_STEPS } from '../saas-pipeline/pipelineStepsData';
 import { PipelineStagesCanvas } from '../saas-pipeline/PipelineStagesCanvas';
 import { BangladeshSatelliteScanSvg } from './BangladeshSatelliteScanSvg';
-import { KpiTicker } from '../ui/KpiTicker';
+import { DataProvenanceBadge } from '../ui/DataProvenanceBadge';
+import { DEMO_PROVENANCE_CONTRACT } from '../../lib/provenance';
 
 export function HeroPipelineCard() {
   const [activeStep, setActiveStep] = useState(0);
@@ -204,23 +205,27 @@ export function HeroPipelineCard() {
           </div>
         </div>
       ) : (
-        /* Alternate View: Satellite dMRV Scan & Live Telemetry */
+        /* Alternate View: Satellite dMRV Scan Preview (Illustrative Sample) */
         <div className="flex flex-col space-y-4">
           <BangladeshSatelliteScanSvg />
 
-          {/* 2 Core Metrics Grid */}
+          {/* 2 Core Scope Notes */}
           <div className="grid grid-cols-2 gap-2.5">
             <div className="bg-bg-elevated/80 border border-border-subtle rounded-xl p-3 flex flex-col justify-between">
-              <span className="text-white/50 text-[10px] font-mono uppercase">Total Reduction</span>
+              <div className="flex items-center justify-between gap-1">
+                <span className="text-white/50 text-[10px] font-mono uppercase">Pipeline Scope</span>
+                <DataProvenanceBadge contract={DEMO_PROVENANCE_CONTRACT} size="sm" />
+              </div>
               <div className="mt-1">
-                <KpiTicker value="10.42M" className="font-mono font-bold text-lg text-white" />
-                <span className="font-mono text-xs text-emerald ml-1">tCO₂e</span>
+                <span className="font-mono font-bold text-sm text-white">Sentinel-1/2 dMRV</span>
+                <span className="block font-mono text-[10px] text-white/60">Research prototype (unverified)</span>
               </div>
             </div>
             <div className="bg-bg-elevated/80 border border-border-subtle rounded-xl p-3 flex flex-col justify-between">
-              <span className="text-white/50 text-[10px] font-mono uppercase">Farmer Payout</span>
+              <span className="text-white/50 text-[10px] font-mono uppercase">Ledger Controls</span>
               <div className="mt-1">
-                <KpiTicker value="৳412.8M" className="font-mono font-bold text-lg text-emerald" />
+                <span className="font-mono font-bold text-sm text-emerald">Dual-Control</span>
+                <span className="block font-mono text-[10px] text-white/60">Decimal arithmetic · No live issuance</span>
               </div>
             </div>
           </div>
@@ -233,7 +238,7 @@ export function HeroPipelineCard() {
           <ShieldCheck size={12} className="text-emerald shrink-0" />
           <span>Every ledger entry traceable to primary source document</span>
         </span>
-        <span className="font-mono text-[9px] text-white/40">v2.4 MRV</span>
+        <span className="font-mono text-[9px] text-white/40">dMRV Prototype</span>
       </div>
 
     </div>

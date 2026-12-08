@@ -4,12 +4,12 @@
 
 export const PRELOADED_INVOICE_TEMPLATES = {
   "east-delta-university": {
-    filename: "EDU_Campus_BPDB_Solar_NetMeter_Bill.pdf",
-    authority: "Bangladesh Power Development Board (BPDB) & WASA",
-    period: "May 2026",
-    meter: "BPDB-CTG-HT-44910",
-    tariff: "E-1 Institutional Educational Tariff",
-    raw_text: "EAST DELTA UNIVERSITY CAMPUS OPERATIONS. BPDB Chittagong High Tension Meter: BPDB-CTG-HT-44910. Flat Off-Peak Energy: 142,000 kWh @ 7.80 BDT. Peak Hour Energy: 48,000 kWh @ 11.20 BDT. Rooftop Solar Net-Metering Export Credit: 18,500 kWh @ 7.50 BDT. Maximum Sanctioned Demand: 350 kVA. Campus Bus Backup Diesel Fuel: 2,800 Liters. WASA Deep Tubewell Water Withdrawal: 9,200 m3.",
+    filename: "DEMO_Campus_Utility_Solar_NetMeter_Bill.pdf",
+    authority: "Sample Grid Utility & Water Authority (Demo Fixture)",
+    period: "May 2026 (Sample)",
+    meter: "DEMO-CTG-HT-44910",
+    tariff: "Sample Institutional Educational Tariff",
+    raw_text: "FICTIONAL DEMO BILL — DELTA CAMPUS ENERGY SANDBOX. Sample Meter: DEMO-CTG-HT-44910. Flat Off-Peak Energy: 142,000 kWh @ 7.80 BDT. Peak Hour Energy: 48,000 kWh @ 11.20 BDT. Rooftop Solar Net-Metering Export Credit: 18,500 kWh @ 7.50 BDT. Maximum Sanctioned Demand: 350 kVA. Campus Bus Backup Diesel Fuel: 2,800 Liters. Deep Tubewell Water Withdrawal: 9,200 m3.",
     segments: [
       { id: "elec_offpeak", name: "Off-Peak Academic Power", type: "Electricity", scope: "Scope 2", qty: 142000, unit: "kWh", factor: null, citation: "Grid-average factor required (none approved)", emissions_t: null, cost_bdt: 1107600, confidence: 0.99, snippet: "Flat Off-Peak Energy: 142,000 kWh @ 7.80 BDT", status: "PENDING_AUDIT" },
       { id: "elec_peak", name: "Peak Hour AC & Labs (17:00-23:00)", type: "Electricity", scope: "Scope 2", qty: 48000, unit: "kWh", factor: null, citation: "Grid-average factor required (none approved)", emissions_t: null, cost_bdt: 537600, confidence: 0.98, snippet: "Peak Hour Energy: 48,000 kWh @ 11.20 BDT", status: "PENDING_AUDIT" },
@@ -20,12 +20,12 @@ export const PRELOADED_INVOICE_TEMPLATES = {
     ]
   },
   "revoo-ev": {
-    filename: "Revoo_EV_Assembly_DESCO_Substation_Bill.pdf",
-    authority: "Dhaka Electric Supply Company (DESCO)",
-    period: "May 2026",
-    meter: "DESCO-GZ-HT-8821",
-    tariff: "HT-3 Industrial Heavy Manufacturing",
-    raw_text: "REVOO ELECTRIC VEHICLES ASSEMBLY PLANT. DESCO Gazipur Substation HT-3 Meter: DESCO-GZ-HT-8821. Off-Peak Assembly Energy: 108,000 kWh @ 9.20 BDT. Battery Formation & High-Rate Pack Charging: 34,000 kWh @ 12.80 BDT. Sanctioned Demand: 500 kVA. Power Factor Reactive Surcharge: 2,800 kVARh. Captive Genset HSD Diesel: 1,200 Liters. Chittagong Port Battery Cell Drayage: 46,000 Ton-km.",
+    filename: "DEMO_EV_Assembly_Substation_Sample_Bill.pdf",
+    authority: "Sample Distribution Utility (Demo Fixture)",
+    period: "May 2026 (Sample)",
+    meter: "DEMO-GZ-HT-8821",
+    tariff: "Sample HT-3 Industrial Manufacturing",
+    raw_text: "FICTIONAL DEMO BILL — DHAKA EV MOBILITY SANDBOX. Sample Meter: DEMO-GZ-HT-8821. Off-Peak Assembly Energy: 108,000 kWh @ 9.20 BDT. Battery Formation & High-Rate Pack Charging: 34,000 kWh @ 12.80 BDT. Sanctioned Demand: 500 kVA. Power Factor Reactive Surcharge: 2,800 kVARh. Captive Genset HSD Diesel: 1,200 Liters. Port Battery Cell Drayage: 46,000 Ton-km.",
     segments: [
       { id: "elec_offpeak", name: "Off-Peak Assembly Robotics", type: "Electricity", scope: "Scope 2", qty: 108000, unit: "kWh", factor: null, citation: "Grid-average factor required (none approved)", emissions_t: null, cost_bdt: 993600, confidence: 0.99, snippet: "Off-Peak Assembly Energy: 108,000 kWh @ 9.20 BDT", status: "PENDING_AUDIT" },
       { id: "elec_peak", name: "Battery Pack Formation Charging", type: "Electricity", scope: "Scope 2", qty: 34000, unit: "kWh", factor: null, citation: "Grid-average factor required (none approved)", emissions_t: null, cost_bdt: 435200, confidence: 0.98, snippet: "Battery Formation & High-Rate Pack Charging: 34,000 kWh", status: "PENDING_AUDIT" },
@@ -35,12 +35,12 @@ export const PRELOADED_INVOICE_TEMPLATES = {
     ]
   },
   "polyjute-asia": {
-    filename: "PolyJute_Mill_Karnaphuli_Gas_Boiler_Steam_Invoice.pdf",
-    authority: "Karnaphuli Gas Distribution Co. & WASA",
-    period: "May 2026",
-    meter: "KGDC-IND-9092",
-    tariff: "Captive Industrial Cogeneration & Thermal",
-    raw_text: "POLYJUTE ASIA ECO-PACKAGING MILL. KGDC Gas Meter: KGDC-IND-9092. Captive Natural Gas Boiler: 24,500 m3 @ 30.00 BDT. Industrial High-Pressure Saturated Steam: 140 Metric Tons @ 2400 BDT. WASA Industrial Water Supply: 8,500 m3 @ 42.00 BDT. Effluent Treatment Plant (ETP) Discharged Volume: 6,200 m3 @ 25.00 BDT. Backup Generator HSD: 4,200 Liters. Process Solid Waste Landfill Divert: 28 Tons.",
+    filename: "DEMO_Jute_Mill_Gas_Boiler_Sample_Invoice.pdf",
+    authority: "Sample Industrial Gas & Water Utility (Demo Fixture)",
+    period: "May 2026 (Sample)",
+    meter: "DEMO-IND-9092",
+    tariff: "Sample Industrial Cogeneration & Thermal",
+    raw_text: "FICTIONAL DEMO BILL — JAMUNA JUTE BIOPOLYMER SANDBOX. Sample Gas Meter: DEMO-IND-9092. Captive Natural Gas Boiler: 24,500 m3 @ 30.00 BDT. Industrial High-Pressure Saturated Steam: 140 Metric Tons @ 2400 BDT. Industrial Water Supply: 8,500 m3 @ 42.00 BDT. Effluent Treatment Plant (ETP) Discharged Volume: 6,200 m3 @ 25.00 BDT. Backup Generator HSD: 4,200 Liters. Process Solid Waste Landfill Divert: 28 Tons.",
     segments: [
       { id: "natural_gas", name: "Captive Natural Gas for Boiler", type: "Fossil Fuel", scope: "Scope 1", qty: 24500, unit: "m³", factor: 2.020, citation: "UNVERIFIED legacy constant", emissions_t: 49.49, cost_bdt: 735000, confidence: 0.99, snippet: "Captive Natural Gas Boiler: 24,500 m3 @ 30.00 BDT", status: "PENDING_AUDIT" },
       { id: "saturated_steam", name: "Purchased High-Pressure Steam", type: "Thermal Energy", scope: "Scope 2", qty: 140, unit: "Metric Tons", factor: 180.0, citation: "GHG Protocol Scope 2 Purchased Steam Guidance", emissions_t: 25.20, cost_bdt: 336000, confidence: 0.98, snippet: "Industrial High-Pressure Saturated Steam: 140 Metric Tons", status: "PENDING_AUDIT" },

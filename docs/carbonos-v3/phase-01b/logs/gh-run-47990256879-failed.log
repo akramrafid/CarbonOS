@@ -1,0 +1,80 @@
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.4189954Z 2026-12-08 04:58:37,418 INFO httpx HTTP Request: GET http://testserver/api/esg/audit-trail "HTTP/1.1 200 OK"
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.4221989Z 2026-12-08 04:58:37,422 INFO httpx HTTP Request: GET http://testserver/api/esg/audit-trail "HTTP/1.1 200 OK"
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.4222600Z ok
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.4803828Z test_tenant_upload_is_never_labelled_as_carbonos_summary (test_esg_security.ESGSecurityTest.test_tenant_upload_is_never_labelled_as_carbonos_summary) ... 2026-12-08 04:58:37,480 INFO httpx HTTP Request: POST http://testserver/api/esg/organizations "HTTP/1.1 201 Created"
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.4830167Z 2026-12-08 04:58:37,482 INFO httpx HTTP Request: POST http://testserver/api/esg/organizations "HTTP/1.1 201 Created"
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.4898106Z [ESG RAG Generator] Gemini call failed (GEMINI_API_KEY is not configured.), falling back to local synthesis
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.4898492Z 
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.5013783Z Batches:   0%|          | 0/1 [00:00<?, ?it/s]
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.5015620Z Batches: 100%|██████████| 1/1 [00:00<00:00, 88.52it/s]
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.5120707Z 2026-12-08 04:58:37,511 INFO httpx HTTP Request: POST http://testserver/api/esg/ingest "HTTP/1.1 200 OK"
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.5172053Z 
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.5276958Z Batches:   0%|          | 0/1 [00:00<?, ?it/s]
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.5277683Z Batches: 100%|██████████| 1/1 [00:00<00:00, 97.56it/s]
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.5339298Z 2026-12-08 04:58:37,533 INFO httpx HTTP Request: POST http://testserver/api/esg/query "HTTP/1.1 200 OK"
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.5339790Z ok
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.5947596Z test_viewer_cannot_write_and_contributor_cannot_read_audit_trail (test_esg_security.ESGSecurityTest.test_viewer_cannot_write_and_contributor_cannot_read_audit_trail) ... 2026-12-08 04:58:37,594 INFO httpx HTTP Request: POST http://testserver/api/esg/organizations "HTTP/1.1 201 Created"
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.5972396Z 2026-12-08 04:58:37,597 INFO httpx HTTP Request: POST http://testserver/api/esg/organizations "HTTP/1.1 201 Created"
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.6049660Z 2026-12-08 04:58:37,604 INFO httpx HTTP Request: POST http://testserver/api/esg/ingest "HTTP/1.1 403 Forbidden"
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.6107350Z [ESG RAG Generator] Gemini call failed (GEMINI_API_KEY is not configured.), falling back to local synthesis
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.6107736Z 
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.6237723Z Batches:   0%|          | 0/1 [00:00<?, ?it/s]
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.6238432Z Batches: 100%|██████████| 1/1 [00:00<00:00, 78.30it/s]
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.6401179Z 2026-12-08 04:58:37,639 INFO httpx HTTP Request: POST http://testserver/api/esg/ingest "HTTP/1.1 200 OK"
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.6519566Z 2026-12-08 04:58:37,651 INFO httpx HTTP Request: GET http://testserver/api/esg/audit-trail "HTTP/1.1 403 Forbidden"
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.6651086Z 2026-12-08 04:58:37,664 INFO httpx HTTP Request: GET http://testserver/api/esg/audit-trail "HTTP/1.1 200 OK"
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.6653408Z ok
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.7676294Z test_full_passage_hash_and_metadata_require_read_permission (test_esg_source_passages.SourcePassageTest.test_full_passage_hash_and_metadata_require_read_permission) ... 2026-12-08 04:58:37,767 INFO httpx HTTP Request: POST http://testserver/api/esg/organizations "HTTP/1.1 201 Created"
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.7705471Z 2026-12-08 04:58:37,770 INFO httpx HTTP Request: POST http://testserver/api/esg/organizations "HTTP/1.1 201 Created"
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.7786052Z 2026-12-08 04:58:37,778 INFO httpx HTTP Request: GET http://testserver/api/esg/documents/e9eaf71e-403a-4ed7-9a5b-63e9029c019b/chunks/781ff26e-b546-46bc-816b-87494a891f50 "HTTP/1.1 200 OK"
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.7803921Z 2026-12-08 04:58:37,780 INFO httpx HTTP Request: GET http://testserver/api/esg/documents/e9eaf71e-403a-4ed7-9a5b-63e9029c019b/chunks/781ff26e-b546-46bc-816b-87494a891f50 "HTTP/1.1 401 Unauthorized"
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.7836358Z 2026-12-08 04:58:37,783 INFO httpx HTTP Request: GET http://testserver/api/esg/documents/e9eaf71e-403a-4ed7-9a5b-63e9029c019b/chunks/781ff26e-b546-46bc-816b-87494a891f50 "HTTP/1.1 403 Forbidden"
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.7837100Z ok
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.8449776Z test_shared_visibility_requires_both_operator_owner_and_matching_corpus (test_esg_source_passages.SourcePassageTest.test_shared_visibility_requires_both_operator_owner_and_matching_corpus) ... 2026-12-08 04:58:37,844 INFO httpx HTTP Request: POST http://testserver/api/esg/organizations "HTTP/1.1 201 Created"
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.8474417Z 2026-12-08 04:58:37,847 INFO httpx HTTP Request: POST http://testserver/api/esg/organizations "HTTP/1.1 201 Created"
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.8578709Z 2026-12-08 04:58:37,857 INFO httpx HTTP Request: GET http://testserver/api/esg/documents/6a3a4b91-877a-4e58-8f19-8813a6c2fd23/chunks/997a8e1b-cefc-465a-bf36-dea5ad77475a "HTTP/1.1 200 OK"
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.8617498Z 2026-12-08 04:58:37,861 INFO httpx HTTP Request: GET http://testserver/api/esg/documents/da9e31a9-c540-4d4c-83c1-8f7cdf87a219/chunks/455fd6b6-65fc-404b-a1b6-3a4934cacc4c "HTTP/1.1 200 OK"
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.8645751Z 2026-12-08 04:58:37,864 INFO httpx HTTP Request: GET http://testserver/api/esg/documents/e52358a2-f362-4613-9e91-65933e2ca400/chunks/855df6c4-2e50-45f8-ba95-d2f61f06844b "HTTP/1.1 404 Not Found"
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.8675507Z 2026-12-08 04:58:37,867 INFO httpx HTTP Request: GET http://testserver/api/esg/documents/571442fb-a891-45fb-846f-0775d1c2eb5f/chunks/5cc292e7-f927-4e91-a928-616f3aff7884 "HTTP/1.1 404 Not Found"
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.8703259Z 2026-12-08 04:58:37,870 INFO httpx HTTP Request: GET http://testserver/api/esg/documents/224f1520-95db-45b1-9dd9-edb53a7e4be1/chunks/9acce448-d488-4bde-a95c-682ddb4f92fd "HTTP/1.1 404 Not Found"
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.8732689Z 2026-12-08 04:58:37,873 INFO httpx HTTP Request: GET http://testserver/api/esg/documents/1d9688ee-8a5f-49a1-a146-4f21efaea4a6/chunks/56cdb7bb-c616-499e-a048-0a4c071eee0c "HTTP/1.1 404 Not Found"
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.8765439Z 2026-12-08 04:58:37,876 INFO httpx HTTP Request: GET http://testserver/api/esg/documents "HTTP/1.1 200 OK"
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.8765879Z ok
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.9328099Z test_tenant_ids_and_passage_document_pairs_cannot_be_swapped (test_esg_source_passages.SourcePassageTest.test_tenant_ids_and_passage_document_pairs_cannot_be_swapped) ... 2026-12-08 04:58:37,932 INFO httpx HTTP Request: POST http://testserver/api/esg/organizations "HTTP/1.1 201 Created"
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.9351555Z 2026-12-08 04:58:37,935 INFO httpx HTTP Request: POST http://testserver/api/esg/organizations "HTTP/1.1 201 Created"
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.9425601Z 2026-12-08 04:58:37,942 INFO httpx HTTP Request: GET http://testserver/api/esg/documents/7015e436-c825-4f09-a837-0e52c8ec5d54/chunks/8b27a327-5123-4c76-92f6-34faf070d39e "HTTP/1.1 404 Not Found"
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.9455974Z 2026-12-08 04:58:37,945 INFO httpx HTTP Request: GET http://testserver/api/esg/documents/d5d95639-d67e-49fc-8882-c6dd079deae1/chunks/8b27a327-5123-4c76-92f6-34faf070d39e "HTTP/1.1 404 Not Found"
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.9483870Z 2026-12-08 04:58:37,948 INFO httpx HTTP Request: GET http://testserver/api/esg/documents/missing/chunks/b98b3999-725d-4bf5-8187-3983dd77da04 "HTTP/1.1 404 Not Found"
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.9513442Z 2026-12-08 04:58:37,951 INFO httpx HTTP Request: GET http://testserver/api/esg/documents/d5d95639-d67e-49fc-8882-c6dd079deae1/chunks/missing "HTTP/1.1 404 Not Found"
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.9540981Z 2026-12-08 04:58:37,954 INFO httpx HTTP Request: GET http://testserver/api/esg/documents/d5d95639-d67e-49fc-8882-c6dd079deae1/chunks/b98b3999-725d-4bf5-8187-3983dd77da04 "HTTP/1.1 404 Not Found"
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.9570100Z 2026-12-08 04:58:37,956 INFO httpx HTTP Request: GET http://testserver/api/esg/documents/d5d95639-d67e-49fc-8882-c6dd079deae1/chunks/b98b3999-725d-4bf5-8187-3983dd77da04 "HTTP/1.1 403 Forbidden"
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.9570713Z ok
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.9570805Z 
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.9570927Z ======================================================================
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.9571299Z ERROR: test_esg_ocr_pipeline (unittest.loader._FailedTest.test_esg_ocr_pipeline)
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.9571574Z ----------------------------------------------------------------------
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.9571827Z ImportError: Failed to import test module: test_esg_ocr_pipeline
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.9572034Z Traceback (most recent call last):
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.9574055Z   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/unittest/loader.py", line 396, in _find_test_path
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.9574603Z     module = self._get_module_from_name(name)
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.9574883Z              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.9575380Z   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/unittest/loader.py", line 339, in _get_module_from_name
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.9575857Z     __import__(name)
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.9576281Z   File "/home/runner/work/CarbonOS/CarbonOS/tests/test_esg_ocr_pipeline.py", line 22, in <module>
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.9576724Z     from pypdf import PdfWriter
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.9577000Z ModuleNotFoundError: No module named 'pypdf'
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.9577190Z 
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.9577424Z 
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.9577539Z ======================================================================
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.9578237Z FAIL: test_bengali_digits_and_english_words_are_read_locally_with_boxes (test_esg_ocr_smoke.LocalOcrSmokeTest.test_bengali_digits_and_english_words_are_read_locally_with_boxes)
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.9579050Z ----------------------------------------------------------------------
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.9579356Z Traceback (most recent call last):
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.9579905Z   File "/home/runner/work/CarbonOS/CarbonOS/tests/test_esg_ocr_smoke.py", line 72, in test_bengali_digits_and_english_words_are_read_locally_with_boxes
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.9580495Z     self.assertTrue(0 <= x0 < x1 <= image.width and 0 <= y0 < y1 <= image.height, w)
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.9580988Z AssertionError: False is not true : Word(text='consumed', bbox=(685.0, 121.0, 1653.0, 271.0), confidence=0.95)
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.9581524Z 
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.9581656Z ----------------------------------------------------------------------
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.9581946Z Ran 327 tests in 74.349s
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.9582078Z 
+backend	ESG tests (SQLite)	2026-12-08T04:58:37.9582177Z FAILED (failures=1, errors=1, skipped=2)
+backend	ESG tests (SQLite)	2026-12-08T04:58:40.0258093Z ##[error]Process completed with exit code 1.

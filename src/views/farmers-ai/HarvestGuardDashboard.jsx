@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useHarvestStore } from '../../lib/useHarvestStore';
+import { fetchCityWeather } from '../../lib/cityWeather';
 import { User, LogIn, Award, List, Download, Plus, ArrowLeft, Sprout } from 'lucide-react';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { Badge } from '../../components/ui/Badge';
@@ -51,25 +52,25 @@ const HarvestGuardDashboard = ({ isInline = false, onBack = null, onAddBatchClic
           // Fall through to calibrated regional weather baseline
         }
       }
-      const mockBases = {
-        "Dhaka": { temp: 32, humidity: 75, desc: "Scattered Clouds", wind: 3.5 },
-        "Rajshahi": { temp: 36, humidity: 60, desc: "Sunny and Clear", wind: 2.1 },
-        "Sylhet": { temp: 28, humidity: 90, desc: "Moderate Rain", wind: 4.2 },
-        "Chittagong": { temp: 31, humidity: 85, desc: "Light Drizzle", wind: 5.0 },
-        "Khulna": { temp: 34, humidity: 80, desc: "Humid and Clear", wind: 3.1 },
-        "Barisal": { temp: 30, humidity: 88, desc: "Overcast Clouds", wind: 4.8 },
-        "Rangpur": { temp: 29, humidity: 70, desc: "Partly Cloudy", wind: 2.6 },
-      };
-      const mock = mockBases[userLocation] || mockBases["Dhaka"];
+      try {
+        const live = await fetchCityWeather(userLocation);
+        if (isMounted) {
+          setWeatherData({
+            temp: live.temp,
+            humidity: live.humidity,
+            description: 'City-level Open-Meteo model output (not farm sensor)',
+            icon: null,
+            wind: live.wind,
+            source: 'Open-Meteo City Model'
+          });
+          setWeatherLoading(false);
+          return;
+        }
+      } catch {
+        // Honest unavailable state: never fabricate demo weather numbers
+      }
       if (isMounted) {
-        setWeatherData({
-          temp: mock.temp,
-          humidity: mock.humidity,
-          description: mock.desc,
-          icon: "02d",
-          wind: mock.wind,
-          source: 'Regional Baseline (Demo data)'
-        });
+        setWeatherData(null);
         setWeatherLoading(false);
       }
     };
