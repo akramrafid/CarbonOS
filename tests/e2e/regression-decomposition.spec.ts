@@ -25,8 +25,30 @@ function isIgnorableConsoleError(text: string): boolean {
   );
 }
 
+// These click-throughs visit 7-9 tabs and open modals on a `next dev` server that compiles routes on demand.
+// Under parallel load a cold route took 25 s to reach domcontentloaded, which exhausted the default 30 s
+// test budget mid-flow (Phase 02 flakiness investigation). Give the flow its own budget and wait on UI state.
+const CLICK_THROUGH_BUDGET_MS = 120_000;
+const COLD_ROUTE_TIMEOUT_MS = 60_000;
+
+async function openRoute(page: import('@playwright/test').Page, routePath: string) {
+  await page.goto(routePath, { waitUntil: 'domcontentloaded', timeout: COLD_ROUTE_TIMEOUT_MS });
+  await expect(page.locator('button[role="tab"]').first()).toBeVisible({ timeout: COLD_ROUTE_TIMEOUT_MS });
+}
+
+async function openAndCloseDialog(page: import('@playwright/test').Page) {
+  const dialog = page.locator('[role="dialog"]').first();
+  await expect(dialog).toBeVisible();
+  const cancel = dialog.locator('button:has-text("Cancel")').first();
+  if (await cancel.count() > 0) {
+    await cancel.click();
+    await expect(cancel).toBeHidden();
+  }
+}
+
 test.describe('Regression Proof: Decomposition Click-Through', () => {
   test('CarbonMonitoring: visit every tab, toggle panels, check modals, verify no errors', async ({ page }) => {
+    test.setTimeout(CLICK_THROUGH_BUDGET_MS);
     const consoleErrors: string[] = [];
     const pageErrors: Error[] = [];
     const failedRequests: string[] = [];
@@ -54,8 +76,7 @@ test.describe('Regression Proof: Decomposition Click-Through', () => {
       }
     });
 
-    await page.goto('/carbon-monitoring', { waitUntil: 'domcontentloaded', timeout: 30000 });
-    await page.waitForTimeout(1000);
+    await openRoute(page, '/carbon-monitoring');
 
     // Verify error boundary did not trigger
     expect(await page.locator('text="Something went wrong"').count()).toBe(0);
@@ -79,16 +100,7 @@ test.describe('Regression Proof: Decomposition Click-Through', () => {
       const signBtn = page.locator('button:has-text("Sign with Ed25519")').first();
       if (await signBtn.count() > 0 && await signBtn.isVisible()) {
         await signBtn.click();
-        await page.waitForTimeout(300);
-        // Modal is open
-        const modal = page.locator('[role="dialog"]');
-        expect(await modal.isVisible()).toBe(true);
-        // Close modal
-        const closeBtn = page.locator('[role="dialog"] button:has-text("Cancel")').first();
-        if (await closeBtn.count() > 0) {
-          await closeBtn.click();
-          await page.waitForTimeout(200);
-        }
+        await openAndCloseDialog(page);
       }
     }
 
@@ -100,14 +112,7 @@ test.describe('Regression Proof: Decomposition Click-Through', () => {
       const dispatchBtn = page.locator('button:has-text("Dispatch UAV")').first();
       if (await dispatchBtn.count() > 0 && await dispatchBtn.isVisible()) {
         await dispatchBtn.click();
-        await page.waitForTimeout(300);
-        const modal = page.locator('[role="dialog"]');
-        expect(await modal.isVisible()).toBe(true);
-        const closeBtn = page.locator('[role="dialog"] button:has-text("Cancel")').first();
-        if (await closeBtn.count() > 0) {
-          await closeBtn.click();
-          await page.waitForTimeout(200);
-        }
+        await openAndCloseDialog(page);
       }
     }
 
@@ -117,6 +122,7 @@ test.describe('Regression Proof: Decomposition Click-Through', () => {
   });
 
   test('SaaSDashboard: visit every tab, toggle panels, check modals, verify no errors', async ({ page }) => {
+    test.setTimeout(CLICK_THROUGH_BUDGET_MS);
     const consoleErrors: string[] = [];
     const pageErrors: Error[] = [];
     const failedRequests: string[] = [];
@@ -143,8 +149,7 @@ test.describe('Regression Proof: Decomposition Click-Through', () => {
       }
     });
 
-    await page.goto('/platform/saas-dashboard', { waitUntil: 'domcontentloaded', timeout: 30000 });
-    await page.waitForTimeout(1000);
+    await openRoute(page, '/platform/saas-dashboard');
 
     expect(await page.locator('text="Something went wrong"').count()).toBe(0);
 
@@ -167,14 +172,7 @@ test.describe('Regression Proof: Decomposition Click-Through', () => {
       const addMemberBtn = page.locator('button:has-text("Add Member")').first();
       if (await addMemberBtn.count() > 0 && await addMemberBtn.isVisible()) {
         await addMemberBtn.click();
-        await page.waitForTimeout(300);
-        const modal = page.locator('[role="dialog"]');
-        expect(await modal.isVisible()).toBe(true);
-        const cancelBtn = page.locator('[role="dialog"] button:has-text("Cancel")').first();
-        if (await cancelBtn.count() > 0) {
-          await cancelBtn.click();
-          await page.waitForTimeout(200);
-        }
+        await openAndCloseDialog(page);
       }
     }
 
