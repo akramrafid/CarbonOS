@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, ArrowUp, ChevronDown, Globe, Sun, Moon } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
@@ -15,6 +16,8 @@ export const Footer = ({ variant = 'full' }) => {
   const { theme, toggleTheme } = useTheme();
   const currentYear = new Date().getFullYear();
   const [openSection, setOpenSection] = useState(null);
+  // The flagship homepage ends with its own conversion band, so the footer CTA would repeat it there.
+  const showCtaBlock = usePathname() !== '/';
 
   const toggleSection = (sectionId) => {
     setOpenSection((prev) => (prev === sectionId ? null : sectionId));
@@ -109,6 +112,7 @@ export const Footer = ({ variant = 'full' }) => {
       />
 
       {/* Hero CTA Block */}
+        {showCtaBlock && (
         <div
           className="relative z-10 w-full flex flex-col items-center justify-center text-center px-6 py-12 md:py-16 max-w-4xl mx-auto keep-white rounded-3xl my-4"
           style={{ backgroundColor: 'rgba(8, 15, 11, 0.72)' }}
@@ -133,6 +137,7 @@ export const Footer = ({ variant = 'full' }) => {
             <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>
+        )}
 
         {/* Main Glassmorphic Footer Body */}
         <footer

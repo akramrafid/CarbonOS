@@ -14,7 +14,9 @@ import { useEffect } from 'react';
 
 export const ROUTE_CHUNK_LOADERS = {
   // Marketing & Brand Pages
-  '/': () => import('../views/Home'),
+  '/': () => import('../components/marketing/home/BillToCarbonDemo'),
+  '/solutions': () => import('../components/marketing/solutions/SolutionsView'),
+  '/pilot': () => import('../components/marketing/pilot/PilotRequest'),
   '/how-it-works': () => import('../views/HowItWorks'),
   '/technology': () => import('../views/Technology'),
 
