@@ -6,6 +6,17 @@ const resources = {
     translation: {
       nav: {
         platform: "Platform",
+        demo: "Demo",
+        solutions: "Solutions",
+        methodology: "Methodology",
+        trust: "Trust",
+        howItWorks: "How It Works",
+        technology: "Technology",
+        signIn: "Sign In",
+        signInWorkspace: "Sign In to Workspace",
+        requestPilot: "Request a Pilot",
+        menuPrimary: "Primary",
+        menuModules: "Platform & Modules",
         farmersAi: "Farmers AI",
         marketplace: "Marketplace",
         carbonCredit: "Carbon Credit",
@@ -110,6 +121,8 @@ const resources = {
           legal: "Legal"
         },
         links: {
+          solutions: "Solutions",
+          pilot: "Request a Pilot",
           mrvDashboard: "MRV Dashboard",
           carbonMonitoring: "GIS Biomass Heatmap",
           carbonRegistry: "Carbon Registry",
@@ -137,6 +150,17 @@ const resources = {
     translation: {
       nav: {
         platform: "প্ল্যাটফর্ম",
+        demo: "ডেমো",
+        solutions: "সমাধান",
+        methodology: "পদ্ধতি",
+        trust: "আস্থা",
+        howItWorks: "কীভাবে কাজ করে",
+        technology: "প্রযুক্তি",
+        signIn: "সাইন ইন",
+        signInWorkspace: "ওয়ার্কস্পেসে সাইন ইন",
+        requestPilot: "পাইলটের অনুরোধ",
+        menuPrimary: "প্রধান",
+        menuModules: "প্ল্যাটফর্ম ও মডিউল",
         farmersAi: "ফার্মার্স এআই",
         marketplace: "মার্কেটপ্লেস",
         carbonCredit: "কার্বন ক্রেডিট",
@@ -241,6 +265,8 @@ const resources = {
           legal: "আইনি ও নীতিমালা"
         },
         links: {
+          solutions: "সমাধান",
+          pilot: "পাইলটের অনুরোধ",
           mrvDashboard: "এমআরভি ড্যাশবোর্ড",
           carbonMonitoring: "জিআইএস বায়োমাস হিটম্যাপ",
           carbonRegistry: "কার্বন রেজিস্ট্রি",
@@ -277,6 +303,10 @@ if (!i18n.isInitialized) {
         escapeValue: false // react already safes from xss
       }
     });
+  // Keep <html lang> in step with the UI language so screen readers and :lang() font rules follow a switch to Bangla.
+  i18n.on("languageChanged", (lng) => {
+    if (typeof document !== "undefined") document.documentElement.lang = lng;
+  });
 }
 
 export default i18n;

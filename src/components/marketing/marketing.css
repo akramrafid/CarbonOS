@@ -1,0 +1,109 @@
+/* ==========================================================================
+   CarbonOS Phase 02 — flagship marketing surfaces
+   Token-only colours (src/styles/tokens.css). Motion is CSS: compositor-friendly
+   properties, finite iterations, and nothing that hides content or the LCP heading.
+   Everything animated is switched off under prefers-reduced-motion.
+   ========================================================================== */
+
+/* ---- Cinematic band (Obsidian Forest pinned) ---------------------------- */
+.cos-cinematic {
+  background-image:
+    radial-gradient(1200px 600px at 78% 18%, rgb(var(--color-secondary-accent-rgb) / 0.10), transparent 60%),
+    radial-gradient(900px 500px at 12% 90%, rgb(var(--color-accent-default-rgb) / 0.06), transparent 65%);
+}
+
+.cos-hairline {
+  background-image: linear-gradient(to right, transparent, rgb(var(--color-border-strong-rgb) / 0.7), transparent);
+}
+
+/* ---- Globe -------------------------------------------------------------- */
+.cos-globe .cos-globe-ocean { fill: rgb(var(--color-bg-muted-rgb)); }
+.cos-globe .cos-globe-graticule { fill: none; stroke: rgb(var(--color-border-strong-rgb) / 0.35); stroke-width: 1; }
+.cos-globe .cos-globe-land { fill: rgb(var(--color-bg-elevated-rgb)); stroke: rgb(var(--color-border-strong-rgb) / 0.9); stroke-width: 1.1; }
+.cos-globe .cos-globe-focus { fill: var(--color-accent-default); stroke: var(--color-accent-hover); stroke-width: 1.5; }
+.cos-globe .cos-globe-rim { fill: none; stroke: rgb(var(--color-secondary-accent-rgb) / 0.55); stroke-width: 1.5; }
+.cos-globe .cos-stop-day { stop-color: rgb(var(--color-fg-primary-rgb)); stop-opacity: 0.10; }
+.cos-globe .cos-stop-mid { stop-color: rgb(var(--color-bg-canvas-rgb)); stop-opacity: 0; }
+.cos-globe .cos-stop-night { stop-color: rgb(var(--color-bg-canvas-rgb)); stop-opacity: 0.72; }
+.cos-globe .cos-stop-halo-in { stop-color: rgb(var(--color-secondary-accent-rgb)); stop-opacity: 0.16; }
+.cos-globe .cos-stop-halo-out { stop-color: rgb(var(--color-secondary-accent-rgb)); stop-opacity: 0; }
+.cos-globe .cos-orbit { fill: none; stroke-width: 1.4; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.cos-globe .cos-orbit-a { stroke: rgb(var(--color-secondary-accent-rgb) / 0.32); }
+.cos-globe .cos-orbit-b { stroke: rgb(var(--color-accent-default-rgb) / 0.45); }
+.cos-globe .cos-pin-core { fill: var(--color-accent-hover); stroke: rgb(var(--color-bg-canvas-rgb)); stroke-width: 3; }
+.cos-globe .cos-pin-ring { fill: none; stroke: var(--color-accent-default); stroke-width: 2; opacity: 0.55; transform-box: fill-box; transform-origin: center; }
+.cos-globe .cos-satellite { fill: var(--color-accent-hover); offset-distance: 31%; offset-rotate: 0deg; }
+
+/* ---- Atlas -------------------------------------------------------------- */
+.cos-atlas .cos-atlas-sea { fill: rgb(var(--color-bg-muted-rgb)); }
+.cos-atlas .cos-atlas-graticule line { stroke: rgb(var(--color-border-strong-rgb) / 0.28); stroke-width: 0.8; stroke-dasharray: 2 4; }
+.cos-atlas .cos-atlas-graticule text { fill: rgb(var(--color-fg-muted-rgb)); font: 500 10px var(--font-data); }
+.cos-atlas .cos-atlas-neighbour { fill: rgb(var(--color-bg-surface-rgb)); stroke: rgb(var(--color-border-strong-rgb) / 0.5); stroke-width: 0.8; }
+.cos-atlas .cos-atlas-country { fill: rgb(var(--color-bg-elevated-rgb)); stroke: var(--color-accent-default); stroke-width: 1.6; stroke-linejoin: round; }
+.cos-atlas .cos-atlas-river { fill: none; stroke: var(--color-secondary-accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.cos-atlas-layer { transition: opacity var(--motion-standard) var(--ease-standard); }
+[data-rivers-hidden='true'] [data-layer='rivers'],
+[data-places-hidden='true'] [data-layer='places'],
+[data-focus-hidden='true'] [data-layer='focus'] { opacity: 0; visibility: hidden; }
+[data-layer='places'], [data-layer='focus'] { transition: opacity var(--motion-standard) var(--ease-standard), visibility var(--motion-standard); }
+
+/* ---- Bill-to-carbon demo ------------------------------------------------ */
+.cos-evidence-box {
+  border: 2px solid var(--color-accent-default);
+  background: rgb(var(--color-accent-default-rgb) / 0.12);
+  border-radius: 4px;
+}
+.cos-stage-track { scrollbar-width: thin; }
+.cos-scanline { opacity: 0; background: linear-gradient(to bottom, rgb(var(--color-accent-default-rgb) / 0.9) 0, rgb(var(--color-accent-default-rgb) / 0.9) 2px, rgb(var(--color-accent-default-rgb) / 0.12) 2px, transparent 28px); }
+
+/* ---- CTAs and links ----------------------------------------------------- */
+.cos-cta .cos-cta-arrow { transition: transform var(--motion-fast) var(--ease-standard); }
+.cos-cta:hover .cos-cta-arrow,
+.cos-cta:focus-visible .cos-cta-arrow { transform: translateX(3px); }
+
+/* ---- Methodology pipeline connector ------------------------------------- */
+.cos-pipeline-line { stroke: rgb(var(--color-border-strong-rgb)); stroke-width: 2; fill: none; stroke-dasharray: 1; stroke-dashoffset: 0; }
+
+/* ---- Motion (only when the user has not asked for less) ----------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .cos-globe .cos-orbit { stroke-dashoffset: 1; animation: cos-draw 2.4s var(--ease-emphasis) 0.35s forwards; }
+  .cos-globe .cos-orbit-b { animation-delay: 0.6s; }
+  .cos-globe .cos-satellite { offset-distance: 0%; animation: cos-orbit-run 9s linear 1.2s 1 forwards; }
+  .cos-globe .cos-pin-ring { animation: cos-ping 2.4s var(--ease-standard) 0.8s 3; }
+
+  .cos-rise { animation: cos-rise var(--motion-cinematic) var(--ease-emphasis) both; }
+  .cos-rise-2 { animation-delay: 90ms; }
+  .cos-rise-3 { animation-delay: 180ms; }
+
+  .cos-enter { animation: cos-enter var(--motion-deliberate) var(--ease-standard) both; }
+  .cos-evidence-box { animation: cos-box-in var(--motion-deliberate) var(--ease-emphasis) both; }
+  .cos-scanline { animation: cos-scan 1.8s var(--ease-standard) 0.1s 1 both; }
+
+  @supports (animation-timeline: view()) {
+    .cos-reveal {
+      animation: cos-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+    .cos-pipeline-line {
+      stroke-dashoffset: 1;
+      animation: cos-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 40%;
+    }
+  }
+}
+
+@keyframes cos-draw { to { stroke-dashoffset: 0; } }
+@keyframes cos-orbit-run { from { offset-distance: 0%; } to { offset-distance: 31%; } }
+@keyframes cos-ping {
+  0% { transform: scale(0.4); opacity: 0.8; }
+  80%, 100% { transform: scale(1.6); opacity: 0; }
+}
+/* Secondary hero copy only: the H1 is never animated, so the LCP paints at first render. */
+@keyframes cos-rise { from { transform: translateY(14px); opacity: 0.001; } to { transform: none; opacity: 1; } }
+@keyframes cos-enter { from { transform: translateY(8px); opacity: 0.4; } to { transform: none; opacity: 1; } }
+@keyframes cos-scan { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(100%); opacity: 0; } }
+@keyframes cos-box-in { from { transform: scale(0.96); opacity: 0; } to { transform: none; opacity: 1; } }
+/* Reveal moves, never fades: content is fully opaque whatever the scroll position (readable, and contrast-safe). */
+@keyframes cos-reveal { from { transform: translateY(28px); } to { transform: none; } }

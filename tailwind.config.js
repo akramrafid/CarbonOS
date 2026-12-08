@@ -91,10 +91,12 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['var(--font-inter)', 'system-ui', '-apple-system', 'sans-serif'],
-        display: ['var(--font-display-face)', 'var(--font-inter)', 'system-ui', 'sans-serif'],
-        serif: ['var(--font-display-face)', 'var(--font-inter)', 'sans-serif'],
-        mono: ['var(--font-mono-face)', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+        // var(--font-bengali) follows each Latin face so Bangla glyphs use the self-hosted Noto Sans Bengali
+        // (per-glyph fallback; the Bengali subset is only downloaded when Bangla text is on the page).
+        sans: ['var(--font-inter)', 'var(--font-bengali)', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['var(--font-display-face)', 'var(--font-inter)', 'var(--font-bengali)', 'system-ui', 'sans-serif'],
+        serif: ['var(--font-display-face)', 'var(--font-inter)', 'var(--font-bengali)', 'sans-serif'],
+        mono: ['var(--font-mono-face)', 'var(--font-bengali)', 'ui-monospace', 'SFMono-Regular', 'monospace'],
         bengali: ['var(--font-bengali)', 'var(--font-inter)', 'sans-serif'],
       },
       minHeight: {
