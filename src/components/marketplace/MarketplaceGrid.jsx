@@ -100,7 +100,7 @@ export function MarketplaceGrid({
                             SDG {sdg}
                           </span>
                         ))}
-                        <span className="text-[10px] font-mono text-slate-500 ml-auto">
+                        <span className="text-[10px] font-mono text-fg-muted ml-auto">
                           {credit.additionality}
                         </span>
                       </div>

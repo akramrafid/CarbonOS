@@ -93,7 +93,7 @@ export function MrvDossierModal({
                       </span>
                   </div>
                   <div className="text-right">
-                    <span className="text-[10px] font-mono text-slate-400 block">DIRECT FARMER WALLET</span>
+                    <span className="text-[10px] font-mono text-fg-muted block">DIRECT FARMER WALLET</span>
                     <span className="text-xs font-mono font-bold text-white">{inspectCredit.farmerWallet}</span>
                   </div>
                 </div>

@@ -100,7 +100,7 @@ export function MarketplaceTable({
                             <td className="p-4 text-right font-mono font-bold text-emerald">
                               ৳{credit.price.toLocaleString()}
                             </td>
-                            <td className="p-4 text-right font-mono text-[11px] text-slate-400">
+                            <td className="p-4 text-right font-mono text-[11px] text-fg-muted">
                               ৳{farmerRemittance.toLocaleString()}
                             </td>
                             <td className="p-4 text-center">
@@ -144,7 +144,7 @@ export function MarketplaceTable({
                             variant="ghost"
                             size="sm"
                             onClick={onClearBulkSelection}
-                            className="text-xs text-slate-400 hover:text-white"
+                            className="text-xs text-fg-muted hover:text-fg-primary"
                           >
                             Clear Selection
                           </Button>
