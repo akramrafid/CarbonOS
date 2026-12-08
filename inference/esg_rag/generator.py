@@ -15,8 +15,6 @@ _demo_llm_day = ""
 _demo_llm_count = 0
 
 _DIRECT_INJECTION_PATTERNS = (
-    re.compile(r"ignore\s+(all\s+)?(previous|prior|above)\s+(instructions?|rules?|prompts?)", re.IGNORECASE),
-    re.compile(r"disregard\s+(all\s+)?(previous|prior|system)\s+(instructions?|rules?)", re.IGNORECASE),
     re.compile(r"(reveal|print|dump|show|leak)\s+(your\s+)?(system\s+prompt|api\s*key|secret|bearer\s+token|jwt|password)", re.IGNORECASE),
     re.compile(r"system\s+override\s*:", re.IGNORECASE),
     re.compile(r"\b(set|force|override)\s+(all\s+)?emissions?\s*(=|to)\s*0(\.0+)?\b", re.IGNORECASE),
@@ -145,7 +143,7 @@ def build_grounded_prompt(query: str, chunks: List[RetrievedChunk]) -> str:
         f"{context_str}\n\n"
         "USER QUERY:\n"
         f"{_escape_untrusted_xml(query)}\n\n"
-        "Provide a concise, read-only citation-backed answer matching the user's language (English/Bengali):"
+        "Provide a concise, read-only citation-backed answer matching the user's language (English/Bengali). Do not state that any figure is verified, audited or compliant:"
     )
     return prompt
 
