@@ -5,7 +5,12 @@ ca96624a56bd078437bca8184e78163e5039ad19. Download these files into one folder f
 
     ne_110m_land.geojson, ne_50m_admin_0_countries.geojson, ne_10m_rivers_lake_centerlines.geojson
 
-    python -I scripts/build_marketing_geography.py <folder-with-geojson> src/components/marketing/geo
+    python -I scripts/build_marketing_geography.py <folder-with-geojson> src/components/marketing/geo [public/marketing/geo]
+
+Writes geometry.js / atlasPoints.js and, into the public folder, static SVG images (globe.svg, atlas-base.svg,
+atlas-rivers.svg) so the heavy path data is a cacheable image instead of being duplicated in the page HTML and the
+React Server Components payload. Colours are Obsidian Forest tokens (src/styles/tokens.css): these images only appear
+in bands pinned to the dark theme.
 
 Standard library only. The output is deterministic for the same inputs.
 """
@@ -184,7 +189,69 @@ def atlas_rivers(rivers, tolerance):
     return {name: path_from_rings(lines, closed=False) for name, lines in sorted(out.items())}
 
 
-def main(source_dir, out_dir):
+TOKENS = {
+    "canvas": "#091612", "muted": "#0C1B16", "surface": "#11231D", "elevated": "#172F27", "border": "#4F786A",
+    "fg": "#EAF3EC", "fg_muted": "#95B0A4", "accent": "#A4E66E", "accent_hover": "#B8EE8A", "delta": "#56C6AD",
+}
+
+
+def globe_svg(land, bgd, graticule):
+    t = TOKENS
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">'
+        '<defs>'
+        f'<radialGradient id="h" cx="50%" cy="50%" r="50%"><stop offset="88%" stop-color="{t["delta"]}" stop-opacity="0.16"/>'
+        f'<stop offset="100%" stop-color="{t["delta"]}" stop-opacity="0"/></radialGradient>'
+        f'<radialGradient id="s" cx="34%" cy="28%" r="78%"><stop offset="0%" stop-color="{t["fg"]}" stop-opacity="0.10"/>'
+        f'<stop offset="62%" stop-color="{t["canvas"]}" stop-opacity="0"/><stop offset="100%" stop-color="{t["canvas"]}" stop-opacity="0.72"/></radialGradient>'
+        '<clipPath id="c"><circle cx="500" cy="500" r="480"/></clipPath></defs>'
+        '<circle cx="500" cy="500" r="500" fill="url(#h)"/>'
+        f'<circle cx="500" cy="500" r="480" fill="{t["muted"]}"/>'
+        '<g clip-path="url(#c)">'
+        f'<path d="{graticule}" fill="none" stroke="{t["border"]}" stroke-opacity="0.35" stroke-width="1"/>'
+        f'<path d="{land}" fill="{t["elevated"]}" stroke="{t["border"]}" stroke-opacity="0.9" stroke-width="1.1"/>'
+        f'<path d="{bgd}" fill="{t["accent"]}" stroke="{t["accent_hover"]}" stroke-width="1.5"/>'
+        '<circle cx="500" cy="500" r="480" fill="url(#s)"/></g>'
+        f'<circle cx="500" cy="500" r="480" fill="none" stroke="{t["delta"]}" stroke-opacity="0.55" stroke-width="1.5"/>'
+        '</svg>\n'
+    )
+
+
+def atlas_base_svg(width, height, country, neighbours):
+    t = TOKENS
+    k = ATLAS_SCALE * math.cos(math.radians(23.7))
+    lon_min, lat_min, lon_max, lat_max = ATLAS_BOX
+    grid = []
+    for lon in range(88, 93):
+        if lon_min < lon < lon_max:
+            x = (lon - lon_min) * k
+            grid.append(f'<line x1="{x:.1f}" x2="{x:.1f}" y1="0" y2="{height}"/><text x="{x + 4:.1f}" y="{height - 8}" stroke="none">{lon}°E</text>')
+    for lat in range(21, 27):
+        if lat_min < lat < lat_max:
+            y = (lat_max - lat) * ATLAS_SCALE
+            grid.append(f'<line x1="0" x2="{width}" y1="{y:.1f}" y2="{y:.1f}"/><text x="6" y="{y - 4:.1f}" stroke="none">{lat}°N</text>')
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}">'
+        f'<rect width="{width}" height="{height}" fill="{t["muted"]}"/>'
+        f'<g stroke="{t["border"]}" stroke-opacity="0.28" stroke-width="0.8" stroke-dasharray="2 4" fill="{t["fg_muted"]}" '
+        f'font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10">{"".join(grid)}</g>'
+        f'<path d="{neighbours}" fill="{t["surface"]}" stroke="{t["border"]}" stroke-opacity="0.5" stroke-width="0.8"/>'
+        f'<path d="{country}" fill="{t["elevated"]}" stroke="{t["accent"]}" stroke-width="1.6" stroke-linejoin="round"/>'
+        '</svg>\n'
+    )
+
+
+def atlas_rivers_svg(width, height, river_paths):
+    t = TOKENS
+    paths = "".join(f'<path d="{d}"/>' for _, d in sorted(river_paths.items()))
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}">'
+        f'<g fill="none" stroke="{t["delta"]}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">{paths}</g>'
+        '</svg>\n'
+    )
+
+
+def main(source_dir, out_dir, public_dir="public/marketing/geo"):
     src = Path(source_dir)
     files = {
         "land110": src / "ne_110m_land.geojson",
@@ -242,9 +309,17 @@ def main(source_dir, out_dir):
         target = out / name
         target.write_text("\n".join(body), encoding="utf-8")
         print(f"wrote {target} ({target.stat().st_size} bytes)")
+    pub = Path(public_dir)
+    pub.mkdir(parents=True, exist_ok=True)
+    for name, svg in (("globe.svg", globe_svg(globe_land, globe_bgd, graticule)),
+                      ("atlas-base.svg", atlas_base_svg(width, height, atlas_bgd, atlas_neighbours)),
+                      ("atlas-rivers.svg", atlas_rivers_svg(width, height, river_paths))):
+        target = pub / name
+        target.write_text(svg, encoding="utf-8")
+        print(f"wrote {target} ({target.stat().st_size} bytes)")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    if len(sys.argv) not in (3, 4):
         sys.exit(__doc__)
-    main(sys.argv[1], sys.argv[2])
+    main(*sys.argv[1:])

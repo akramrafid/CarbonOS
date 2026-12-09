@@ -16,17 +16,7 @@
   background-image: linear-gradient(to right, transparent, rgb(var(--color-border-strong-rgb) / 0.7), transparent);
 }
 
-/* ---- Globe -------------------------------------------------------------- */
-.cos-globe .cos-globe-ocean { fill: rgb(var(--color-bg-muted-rgb)); }
-.cos-globe .cos-globe-graticule { fill: none; stroke: rgb(var(--color-border-strong-rgb) / 0.35); stroke-width: 1; }
-.cos-globe .cos-globe-land { fill: rgb(var(--color-bg-elevated-rgb)); stroke: rgb(var(--color-border-strong-rgb) / 0.9); stroke-width: 1.1; }
-.cos-globe .cos-globe-focus { fill: var(--color-accent-default); stroke: var(--color-accent-hover); stroke-width: 1.5; }
-.cos-globe .cos-globe-rim { fill: none; stroke: rgb(var(--color-secondary-accent-rgb) / 0.55); stroke-width: 1.5; }
-.cos-globe .cos-stop-day { stop-color: rgb(var(--color-fg-primary-rgb)); stop-opacity: 0.10; }
-.cos-globe .cos-stop-mid { stop-color: rgb(var(--color-bg-canvas-rgb)); stop-opacity: 0; }
-.cos-globe .cos-stop-night { stop-color: rgb(var(--color-bg-canvas-rgb)); stop-opacity: 0.72; }
-.cos-globe .cos-stop-halo-in { stop-color: rgb(var(--color-secondary-accent-rgb)); stop-opacity: 0.16; }
-.cos-globe .cos-stop-halo-out { stop-color: rgb(var(--color-secondary-accent-rgb)); stop-opacity: 0; }
+/* ---- Globe (static Earth is public/marketing/geo/globe.svg; these style the inline animated layers) */
 .cos-globe .cos-orbit { fill: none; stroke-width: 1.4; stroke-dasharray: 1; stroke-dashoffset: 0; }
 .cos-globe .cos-orbit-a { stroke: rgb(var(--color-secondary-accent-rgb) / 0.32); }
 .cos-globe .cos-orbit-b { stroke: rgb(var(--color-accent-default-rgb) / 0.45); }
@@ -35,12 +25,6 @@
 .cos-globe .cos-satellite { fill: var(--color-accent-hover); offset-distance: 31%; offset-rotate: 0deg; }
 
 /* ---- Atlas -------------------------------------------------------------- */
-.cos-atlas .cos-atlas-sea { fill: rgb(var(--color-bg-muted-rgb)); }
-.cos-atlas .cos-atlas-graticule line { stroke: rgb(var(--color-border-strong-rgb) / 0.28); stroke-width: 0.8; stroke-dasharray: 2 4; }
-.cos-atlas .cos-atlas-graticule text { fill: rgb(var(--color-fg-muted-rgb)); font: 500 10px var(--font-data); }
-.cos-atlas .cos-atlas-neighbour { fill: rgb(var(--color-bg-surface-rgb)); stroke: rgb(var(--color-border-strong-rgb) / 0.5); stroke-width: 0.8; }
-.cos-atlas .cos-atlas-country { fill: rgb(var(--color-bg-elevated-rgb)); stroke: var(--color-accent-default); stroke-width: 1.6; stroke-linejoin: round; }
-.cos-atlas .cos-atlas-river { fill: none; stroke: var(--color-secondary-accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .cos-atlas-layer { transition: opacity var(--motion-standard) var(--ease-standard); }
 [data-rivers-hidden='true'] [data-layer='rivers'],
 [data-places-hidden='true'] [data-layer='places'],
