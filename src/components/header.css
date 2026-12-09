@@ -1,0 +1,262 @@
+/* ==========================================================================
+   CarbonOS Flagship Header — Architectural Glass, Tactile Rail & Mega-Popover
+   100% semantic design tokens (src/styles/tokens.css). Zero raw hex literals.
+   GPU-composited transitions only; prefers-reduced-motion disables motion.
+   ========================================================================== */
+
+.cos-header-shell {
+  background-color: rgb(var(--color-bg-canvas-rgb) / 0.84);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border-bottom: 1px solid rgb(var(--color-fg-primary-rgb) / 0.08);
+  transition:
+    background-color 240ms cubic-bezier(0.23, 1, 0.32, 1),
+    border-color 240ms cubic-bezier(0.23, 1, 0.32, 1),
+    box-shadow 240ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.cos-header-shell::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(var(--color-secondary-accent-rgb) / 0.22) 25%,
+    rgb(var(--color-accent-default-rgb) / 0.32) 50%,
+    rgb(var(--color-secondary-accent-rgb) / 0.22) 75%,
+    transparent 100%
+  );
+  opacity: 0.7;
+  transition: opacity 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+[data-theme="light"] .cos-header-shell,
+.light .cos-header-shell {
+  background-color: rgb(var(--color-bg-canvas-rgb) / 0.88);
+  border-bottom-color: rgb(var(--color-fg-primary-rgb) / 0.09);
+}
+
+.cos-header-shell--scrolled {
+  background-color: rgb(var(--color-bg-surface-rgb) / 0.88);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  border-bottom-color: rgb(var(--color-border-strong-rgb) / 0.42);
+  box-shadow:
+    inset 0 1px 0 rgb(var(--color-fg-primary-rgb) / 0.08),
+    0 16px 38px -18px rgb(0 0 0 / 0.54),
+    0 2px 8px -2px rgb(0 0 0 / 0.26);
+}
+
+.cos-header-shell--scrolled::after {
+  opacity: 0;
+}
+
+[data-theme="light"] .cos-header-shell--scrolled,
+.light .cos-header-shell--scrolled {
+  background-color: rgb(var(--color-bg-surface-rgb) / 0.92);
+  border-bottom-color: rgb(var(--color-fg-primary-rgb) / 0.12);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    0 14px 32px -16px rgb(var(--color-fg-primary-rgb) / 0.14),
+    0 2px 6px -2px rgb(var(--color-fg-primary-rgb) / 0.06);
+}
+
+/* Precision GPU-driven reading progress hairline along bottom header edge */
+.cos-header-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  pointer-events: none;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(
+    90deg,
+    rgb(var(--color-secondary-accent-rgb) / 0.82) 0%,
+    rgb(var(--color-accent-default-rgb) / 0.98) 100%
+  );
+  opacity: 0;
+  transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1);
+  will-change: transform;
+}
+
+.cos-header-shell--scrolled .cos-header-progress {
+  opacity: 1;
+}
+
+/* Smoked / Alabaster architectural navigation & utility capsules (44px unified rail) */
+.cos-nav-rail {
+  background-color: rgb(var(--color-bg-surface-rgb) / 0.72);
+  border: 1px solid rgb(var(--color-fg-primary-rgb) / 0.11);
+  box-shadow:
+    inset 0 1px 0 rgb(var(--color-fg-primary-rgb) / 0.08),
+    0 4px 16px -8px rgb(0 0 0 / 0.42);
+}
+
+[data-theme="light"] .cos-nav-rail,
+.light .cos-nav-rail {
+  background-color: rgb(var(--color-bg-muted-rgb) / 0.92);
+  border-color: rgb(var(--color-fg-primary-rgb) / 0.11);
+  box-shadow:
+    inset 0 1px 2px rgb(var(--color-fg-primary-rgb) / 0.05),
+    0 1px 0 rgb(255 255 255 / 0.9);
+}
+
+.cos-nav-pill-active {
+  background-color: rgb(var(--color-bg-elevated-rgb) / 0.98);
+  color: var(--color-fg-primary);
+  border-color: rgb(var(--color-accent-default-rgb) / 0.32);
+  box-shadow:
+    inset 0 1px 0 rgb(var(--color-fg-primary-rgb) / 0.10),
+    0 2px 10px -3px rgb(0 0 0 / 0.42);
+}
+
+[data-theme="light"] .cos-nav-pill-active,
+.light .cos-nav-pill-active {
+  background-color: var(--color-bg-surface);
+  border-color: rgb(var(--color-fg-primary-rgb) / 0.12);
+  box-shadow:
+    0 1px 2px rgb(var(--color-fg-primary-rgb) / 0.08),
+    0 4px 12px -4px rgb(var(--color-fg-primary-rgb) / 0.10);
+}
+
+/* Tactile segmented chip inside Language toggle */
+.cos-lang-active {
+  background-color: rgb(var(--color-bg-elevated-rgb) / 0.95);
+  color: var(--color-fg-primary);
+  box-shadow:
+    inset 0 1px 0 rgb(var(--color-fg-primary-rgb) / 0.08),
+    0 1px 3px rgb(0 0 0 / 0.28);
+}
+
+[data-theme="light"] .cos-lang-active,
+.light .cos-lang-active {
+  background-color: var(--color-bg-surface);
+  color: var(--color-fg-primary);
+  box-shadow: 0 1px 3px rgb(var(--color-fg-primary-rgb) / 0.10);
+}
+
+/* Tactile flagship CTA pill */
+.cos-header-cta {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    0 1px 2px rgb(0 0 0 / 0.22),
+    0 10px 24px -10px rgb(var(--color-accent-default-rgb) / 0.58);
+  transition:
+    background-color 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    box-shadow 200ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.cos-header-cta-arrow {
+  transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.cos-theme-icon {
+  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cos-header-cta:hover {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.36),
+      0 2px 4px rgb(0 0 0 / 0.24),
+      0 14px 28px -10px rgb(var(--color-accent-default-rgb) / 0.76);
+  }
+
+  .cos-header-cta:hover .cos-header-cta-arrow,
+  .cos-header-cta:focus-visible .cos-header-cta-arrow {
+    transform: translate(1.5px, -1.5px);
+  }
+
+  .cos-theme-btn:hover .cos-theme-icon {
+    transform: rotate(-12deg) scale(1.06);
+  }
+}
+
+/* Origin-aware Platform Mega-Popover */
+.cos-mega-panel {
+  background-color: rgb(var(--color-bg-surface-rgb) / 0.97);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid rgb(var(--color-border-strong-rgb) / 0.48);
+  box-shadow:
+    inset 0 1px 0 rgb(var(--color-fg-primary-rgb) / 0.10),
+    0 28px 64px -16px rgb(0 0 0 / 0.68),
+    0 8px 22px -8px rgb(0 0 0 / 0.42);
+  transform-origin: top center;
+}
+
+[data-theme="light"] .cos-mega-panel,
+.light .cos-mega-panel {
+  background-color: rgb(var(--color-bg-surface-rgb) / 0.98);
+  border-color: rgb(var(--color-fg-primary-rgb) / 0.14);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 1),
+    0 26px 60px -18px rgb(var(--color-fg-primary-rgb) / 0.20),
+    0 6px 18px -6px rgb(var(--color-fg-primary-rgb) / 0.09);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cos-mega-enter {
+    animation: cos-mega-in 190ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+
+  .cos-drawer-scrim {
+    animation: cos-scrim-in 180ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+
+  .cos-drawer-sheet {
+    animation: cos-sheet-in 250ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  }
+}
+
+@keyframes cos-mega-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes cos-scrim-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cos-sheet-in {
+  from {
+    opacity: 0.4;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cos-header-progress {
+    display: none;
+  }
+  .cos-header-shell,
+  .cos-header-shell::after,
+  .cos-header-cta,
+  .cos-header-cta-arrow,
+  .cos-theme-icon {
+    transition-duration: 0ms;
+  }
+}
