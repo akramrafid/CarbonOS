@@ -64,7 +64,7 @@ export default function WorkspaceSection({ section, org, me, perms, refData, isD
     case 'metrics':
       return <MetricsPanel me={me?.sub} can={can} periods={periods} facilities={facilities} />;
     case 'bills':
-      return <BillAnalysisPanel facilities={facilities} periods={periods} isDemoWorkspace={isDemoWorkspace} />;
+      return <BillAnalysisPanel facilities={facilities} periods={periods} isDemoWorkspace={isDemoWorkspace} canWrite={can.write} canReview={can.review} />;
     case 'copilot':
       return <EvidenceAssistantPanel canWrite={can.write} isDemoWorkspace={isDemoWorkspace} />;
     case 'members':

@@ -1,0 +1,78 @@
+'use client';
+
+// Evidence Vault register: every source document uploaded to this organisation, with its review and posting state.
+// Opening one shows the split-pane review. Uploading happens in the guided intake, which keeps its safeguards.
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button, Loading, Panel, Select, Table, useEsgData } from '../ui';
+import DocumentReview from './DocumentReview';
+
+const PAGE = 25;
+
+export default function EvidenceVault({ facilities = [], canWrite, canReview, onUpload }) {
+  const { t } = useTranslation();
+  const [filters, setFilters] = useState({ facility: '', status: '' });
+  const [offset, setOffset] = useState(0);
+  const [openId, setOpenId] = useState(null);
+  const facilityName = Object.fromEntries(facilities.map((f) => [f.id, f.name]));
+  const params = new URLSearchParams({ limit: String(PAGE), offset: String(offset) });
+  if (filters.facility) params.set('facility_id', filters.facility);
+  if (filters.status) params.set('status', filters.status);
+  const bills = useEsgData(`/api/esg/bills?${params}`);
+  const rows = bills.data?.items || [];
+  const total = bills.data?.total ?? rows.length;
+  const statuses = [...new Set(rows.map((b) => b.status).filter(Boolean))];
+
+  if (openId) {
+    const bill = rows.find((b) => b.id === openId);
+    return (
+      <DocumentReview
+        billId={openId}
+        facilityName={facilityName[bill?.facility_id]}
+        canWrite={canWrite}
+        canReview={canReview}
+        onBack={() => { setOpenId(null); bills.reload(); }}
+      />
+    );
+  }
+
+  const filter = (key) => (e) => { setFilters((f) => ({ ...f, [key]: e.target.value })); setOffset(0); };
+
+  return (
+    <Panel
+      title={t('workspace.evidence.registerTitle', 'Source documents')}
+      description={t('workspace.evidence.registerDescription', 'Bills and source documents uploaded to this organisation. Each keeps its file hash; open one to review its extracted values against the original.')}
+      actions={canWrite ? <Button variant="secondary" onClick={onUpload}>{t('workspace.evidence.upload', 'Upload a document')}</Button> : null}
+    >
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" role="group" aria-label={t('workspace.evidence.filters', 'Document filters')}>
+        <Select label={t('workspace.evidence.facility', 'Facility')} value={filters.facility} onChange={filter('facility')}
+          options={[['', t('workspace.evidence.allFacilities', 'All facilities')], ...facilities.map((f) => [f.id, f.name])]} />
+        <Select label={t('workspace.evidence.status', 'Status')} value={filters.status} onChange={filter('status')}
+          options={[['', t('workspace.evidence.allStatuses', 'All statuses')], ...statuses.map((s) => [s, s])]} />
+      </div>
+      <Loading state={bills} empty={t('workspace.evidence.empty', 'No documents yet. Upload a utility bill or source document to start.')}>
+        <Table caption={t('workspace.evidence.registerTitle', 'Source documents')} rows={rows} columns={[
+          { key: 'filename', label: t('workspace.evidence.document', 'Document'), render: (b) => <span className="break-all">{b.filename || b.id}</span> },
+          { key: 'facility_id', label: t('workspace.evidence.facility', 'Facility'), render: (b) => facilityName[b.facility_id] || b.facility_id },
+          { key: 'status', label: t('workspace.evidence.status', 'Status'), render: (b) => <span className="font-mono text-xs">{b.status}</span> },
+          { key: 'created_at', label: t('workspace.evidence.uploaded', 'Uploaded'), render: (b) => <span className="text-xs">{String(b.created_at).slice(0, 10)} · {b.created_by}</span> },
+          { key: 'posted_at', label: t('workspace.evidence.posted', 'Posted to ledger'), render: (b) => (b.posted_at ? <span className="text-xs">{String(b.posted_at).slice(0, 10)}</span> : <span className="text-xs text-fg-muted">{t('workspace.evidence.notYet', 'Not yet')}</span>) },
+          { key: 'open', label: '', render: (b) => (
+            <Button variant="link" size="sm" onClick={() => setOpenId(b.id)} aria-label={t('workspace.evidence.openFor', { name: b.filename || b.id, defaultValue: `Review ${b.filename || b.id}` })}>
+              {t('workspace.evidence.open', 'Review')}
+            </Button>
+          ) },
+        ]} />
+        {total > PAGE && (
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-3 text-xs text-fg-secondary">
+            <span>{t('workspace.evidence.showing', { from: offset + 1, to: Math.min(offset + rows.length, total), total, defaultValue: `Showing ${offset + 1}–${Math.min(offset + rows.length, total)} of ${total}` })}</span>
+            <div className="flex gap-2">
+              <Button variant="secondary" size="sm" disabled={offset === 0} onClick={() => setOffset((o) => Math.max(0, o - PAGE))}>{t('workspace.evidence.previous', 'Previous page')}</Button>
+              <Button variant="secondary" size="sm" disabled={offset + rows.length >= total} onClick={() => setOffset((o) => o + PAGE)}>{t('workspace.evidence.next', 'Next page')}</Button>
+            </div>
+          </div>
+        )}
+      </Loading>
+    </Panel>
+  );
+}
