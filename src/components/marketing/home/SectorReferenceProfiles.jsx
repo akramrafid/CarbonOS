@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, Minus, Plus } from 'lucide-react';
+import { ArrowRight, Minus, Plus, Truck, Recycle, GraduationCap, Shirt } from 'lucide-react';
 import { CtaLink } from '../MarketingPrimitives';
 import {
   SECTOR_REFERENCE_PROFILES,
@@ -10,9 +10,11 @@ import {
   computeProfileScopeShares,
 } from './sectorProfilesData';
 
+const CATEGORY_ICONS = { mobility: Truck, circular: Recycle, education: GraduationCap, fashion: Shirt };
+
 /**
- * Sector Reference Profiles (Demo Data) — illustrative Scope 1, 2, and 3 operational
- * baselines modeled across Bangladesh enterprise sectors with expandable impact dossiers.
+ * Sector Reference Profiles (Demo Data) — illustrative Scope 1, 2, and 3 operational baselines for generic
+ * Bangladesh sector archetypes (not real organisations), with expandable impact dossiers.
  */
 export default function SectorReferenceProfiles() {
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -57,7 +59,7 @@ export default function SectorReferenceProfiles() {
         <div
           className="mt-8 flex flex-wrap items-center gap-2.5"
           role="group"
-          aria-label="Filter reference client sectors"
+          aria-label="Filter illustrative sector profiles"
         >
           {SECTOR_REFERENCE_CATEGORIES.map((cat) => {
             const isActive = selectedCategory === cat.id;
@@ -86,10 +88,7 @@ export default function SectorReferenceProfiles() {
         {/* Hairline 3-Column Editorial Profile Grid */}
         <div className="mt-8 grid grid-cols-1 border-t border-l border-border-subtle md:grid-cols-2 lg:grid-cols-3">
           {filtered.map((client) => {
-            const cleanUrl = client.website
-              .replace(/^https?:\/\/(www\.)?/, '')
-              .replace(/\/$/, '')
-              .toUpperCase();
+            const Icon = CATEGORY_ICONS[client.category] ?? Truck;
             const isExpanded = expandedId === client.id;
             const scopes = computeProfileScopeShares(client);
 
@@ -103,32 +102,14 @@ export default function SectorReferenceProfiles() {
                 }`}
               >
                 <div>
-                  {/* Card Top: Logo + Domain Link + Impact Toggle */}
+                  {/* Card Top: Sector Icon + Illustrative Tag + Impact Toggle */}
                   <div className="flex items-start justify-between gap-3">
-                    <div
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border-subtle p-1.5 ${
-                        client.logoTheme === 'dark' ? 'bg-black' : 'bg-white'
-                      }`}
-                    >
-                      <img
-                        src={client.logo}
-                        alt={`${client.name} logo`}
-                        loading="lazy"
-                        className="max-h-full max-w-full object-contain"
-                      />
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border-subtle bg-bg-surface text-secondary-accent">
+                      <Icon size={18} aria-hidden="true" />
                     </div>
 
                     <div className="flex flex-wrap items-center justify-end gap-2">
-                      <a
-                        href={client.website}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-mono text-[11px] tracking-wide text-fg-muted hover:text-fg-accent transition-colors focus-ring-standard rounded px-1 py-0.5"
-                        title={`Visit ${client.name} official website`}
-                      >
-                        <span>{cleanUrl}</span>
-                        <ArrowUpRight size={12} aria-hidden="true" />
-                      </a>
+                      <span className="font-mono text-[11px] uppercase tracking-wide text-fg-muted">Illustrative</span>
                       <button
                         type="button"
                         aria-expanded={isExpanded}
@@ -171,7 +152,7 @@ export default function SectorReferenceProfiles() {
                     <div className="mt-6 grid grid-cols-1 gap-6 border-t border-border-subtle pt-6 lg:grid-cols-2">
                       <div className="space-y-3">
                         <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-fg-accent">
-                          HOW CARBONOS CREATES IMPACT
+                          HOW CARBONOS HANDLES THIS PROFILE
                         </p>
                         <p className="text-sm leading-relaxed text-fg-secondary">
                           Digitizes {client.sampleInvoiceType.toLowerCase()} across{' '}
@@ -180,8 +161,9 @@ export default function SectorReferenceProfiles() {
                           </strong>{' '}
                           using{' '}
                           <strong className="text-fg-primary">{client.reportingStandard}</strong>.
-                          Every activity intake ({client.sampleInvoiceName}) is SHA-256 digested and
-                          reviewed by {client.assignedAuditor}.
+                          Every document (for example {client.sampleInvoiceName}) is SHA-256 digested, and each
+                          extracted value is confirmed by a second person (illustrative role: {client.reviewerRole}) before
+                          it reaches the ledger.
                         </p>
                         <ul className="space-y-1.5 font-mono text-xs text-fg-primary">
                           {client.facilities.map((fac) => (
@@ -228,7 +210,7 @@ export default function SectorReferenceProfiles() {
                             href="/platform/saas-dashboard"
                             className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-accent bg-accent px-5 py-2 text-xs font-semibold text-fg-inverse hover:bg-accent-hover transition-colors focus-ring-standard"
                           >
-                            <span>Inspect Baseline in SaaS</span>
+                            <span>Open the demo workspace</span>
                             <ArrowRight size={14} aria-hidden="true" />
                           </Link>
                         </div>
@@ -244,9 +226,9 @@ export default function SectorReferenceProfiles() {
                   </p>
                   <p className="tabular-nums text-fg-secondary">
                     <span className="font-semibold text-fg-accent">
-                      {client.activeInsets.toLocaleString()} tCO₂e
+                      {scopes.total.toLocaleString()} tCO₂e
                     </span>{' '}
-                    DEMO BASELINE
+                    MODELLED FROM ILLUSTRATIVE INPUTS
                   </p>
                 </div>
               </article>
@@ -258,14 +240,14 @@ export default function SectorReferenceProfiles() {
         <div className="mt-8 flex flex-col gap-4 border-t border-border-subtle pt-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="font-display text-sm font-bold text-fg-primary sm:text-base">
-              Onboard Your Enterprise ESG Inventory in 24 Hours
+              See how a baseline is built in the demo workspace
             </p>
             <p className="mt-0.5 font-mono text-[11px] uppercase tracking-wider text-fg-muted">
-              AUTOMATED PDF UTILITY INVOICE EXTRACTION AND DOE GAZETTE ALIGNMENT
+              BILL INTAKE · HUMAN REVIEW · DETERMINISTIC CALCULATION
             </p>
           </div>
           <CtaLink href="/platform/saas-dashboard" variant="primary" className="shrink-0">
-            Explore Client Dashboard
+            Open the demo dashboard
           </CtaLink>
         </div>
       </div>
