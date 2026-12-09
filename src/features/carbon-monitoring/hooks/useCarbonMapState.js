@@ -13,7 +13,7 @@ const DEMO_SESSION_KEY = 'carbonos.esg.demo_session';
 
 async function ensureCarbonReadHeaders(apiBase) {
   const existing = getAuthHeaders();
-  if (existing.Authorization) return existing;
+  if (existing.Authorization || !apiBase) return existing;
   try {
     const res = await fetch(`${apiBase}/api/esg/demo/session`, {
       method: 'POST',
@@ -27,7 +27,7 @@ async function ensureCarbonReadHeaders(apiBase) {
       }
     }
   } catch {
-    // Backend unavailable; caller handles fallback transparently
+    // External backend unavailable; Next.js server route will query Copernicus CDSE directly
   }
   return {};
 }
@@ -206,34 +206,47 @@ export const useCarbonMapState = ({ selectedJob, showToast }) => {
     const apiBase = resolveFastApiBaseUrl() || '';
 
     const fetchCopernicusPixel = async () => {
-      try {
-        let authHdrs = await ensureCarbonReadHeaders(apiBase);
-        const bodyPayload = JSON.stringify({
-          lat: parsedLat,
-          lng: parsedLng,
-          job_id: activeJob?.id || null,
-        });
-        let res = await fetch(`${apiBase}/api/carbon/pixel-inspect`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', ...authHdrs },
-          body: bodyPayload,
-        });
-        if (res.status === 401) {
-          try {
-            window.sessionStorage?.removeItem(DEMO_SESSION_KEY);
-          } catch {
-            // ignore
-          }
-          authHdrs = await ensureCarbonReadHeaders(apiBase);
-          res = await fetch(`${apiBase}/api/carbon/pixel-inspect`, {
+      const bodyPayload = JSON.stringify({
+        lat: parsedLat,
+        lng: parsedLng,
+        job_id: activeJob?.id || null,
+      });
+
+      // 1. If an explicit external FastAPI URL is configured, try it first
+      if (apiBase) {
+        try {
+          let authHdrs = await ensureCarbonReadHeaders(apiBase);
+          let res = await fetch(`${apiBase}/api/carbon/pixel-inspect`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', ...authHdrs },
             body: bodyPayload,
           });
+          if (res.status === 401) {
+            try { window.sessionStorage?.removeItem(DEMO_SESSION_KEY); } catch { /* ignore */ }
+            authHdrs = await ensureCarbonReadHeaders(apiBase);
+            res = await fetch(`${apiBase}/api/carbon/pixel-inspect`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', ...authHdrs },
+              body: bodyPayload,
+            });
+          }
+          if (res.ok) {
+            const data = await res.json();
+            if (data?.data_source === 'copernicus_cdse_live' && data?.eo_pixel_verified) return data;
+          }
+        } catch {
+          // Fall through to same-origin Next.js Copernicus CDSE server route
         }
-        if (res.ok) {
-          return await res.json();
-        }
+      }
+
+      // 2. Same-origin Next.js server route (queries FastAPI if up, else Copernicus CDSE directly)
+      try {
+        const res = await fetch('/api/carbon/pixel-inspect', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+          body: bodyPayload,
+        });
+        if (res.ok) return await res.json();
       } catch {
         // Fall through to honest offline fallback
       }
