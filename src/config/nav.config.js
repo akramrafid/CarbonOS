@@ -188,7 +188,7 @@ export function isNavItemActive(item, pathname, sectionId) {
 }
 
 /**
- * @typedef {{ id: string, label: string, labelKey?: string, route: string | null, groupTitle?: string, groupTitleKey?: string }} NavMatch
+ * @typedef {{ id: string, label: string, labelKey?: string, route: string | null, status?: string, groupTitle?: string, groupTitleKey?: string }} NavMatch
  * @typedef {{ label: string, labelKey?: string, route: string | null, isCurrent?: boolean }} Crumb
  */
 

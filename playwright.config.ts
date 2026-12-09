@@ -3,6 +3,9 @@ import { defineConfig, devices } from "@playwright/test";
 // Test-only signing secret for the local e2e API; never used outside this config.
 export const E2E_JWT_SECRET = "e2e-only-secret-not-for-production-0123456789";
 const EXECUTABLE_PATH = process.env.CHROMIUM_EXEC_PATH || undefined;
+// Phase 03 QA workflow: Firefox and WebKit run a representative subset (WebKit is not Safari).
+const CROSS_BROWSER = process.env.QA_CROSS_BROWSER === "1";
+const CROSS_BROWSER_SPECS = /(phase03-workspace|phase01a-smoke|esg-demo-session)\.spec\.ts$/;
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -51,5 +54,12 @@ export default defineConfig({
     { name: "desktop-chromium", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
     { name: "tablet-chromium", use: { ...devices["Desktop Chrome"], viewport: { width: 1024, height: 900 } } },
     { name: "mobile-chromium", use: { ...devices["Pixel 5"] } },
+    ...(CROSS_BROWSER
+      ? [
+          { name: "desktop-firefox", testMatch: CROSS_BROWSER_SPECS, use: { ...devices["Desktop Firefox"], viewport: { width: 1440, height: 900 } } },
+          { name: "desktop-webkit", testMatch: CROSS_BROWSER_SPECS, use: { ...devices["Desktop Safari"], viewport: { width: 1440, height: 900 } } },
+          { name: "mobile-webkit", testMatch: CROSS_BROWSER_SPECS, use: { ...devices["iPhone 13"] } },
+        ]
+      : []),
   ],
 });
