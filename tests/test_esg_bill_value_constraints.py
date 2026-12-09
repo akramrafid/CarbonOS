@@ -74,47 +74,51 @@ class Migration0014UpgradeTest(unittest.TestCase):
 
             engine = sa.create_engine(url)
             self.addCleanup(engine.dispose)
-            Session = sessionmaker(bind=engine)
+            # Dispose before the temporary folder is removed: Windows cannot delete an open SQLite file.
+            try:
+                Session = sessionmaker(bind=engine)
 
-            with Session() as db:
-                _seed_bill_graph(db)
-                db.add(BillValue(
-                    organization_id="org-m14", bill_id="bill-m14",
-                    parameter_key="electricity_kwh", group_index="",
-                    raw_text="1000", value_text="1000", unit="kWh",
-                    source="pdf_text", status="extracted",
-                ))
-                db.commit()
+                with Session() as db:
+                    _seed_bill_graph(db)
+                    db.add(BillValue(
+                        organization_id="org-m14", bill_id="bill-m14",
+                        parameter_key="electricity_kwh", group_index="",
+                        raw_text="1000", value_text="1000", unit="kWh",
+                        source="pdf_text", status="extracted",
+                    ))
+                    db.commit()
 
-                # Under 0013, 'entered' is rejected by ck_esg_bill_value_status.
-                db.add(BillValue(
-                    organization_id="org-m14", bill_id="bill-m14",
-                    parameter_key="demand_kw", group_index="",
-                    raw_text="50", value_text="50", unit="kW",
-                    source="manual", status="entered", confirmed_by="user-a",
-                ))
-                with self.assertRaises(IntegrityError):
-                    db.flush()
-                db.rollback()
+                    # Under 0013, 'entered' is rejected by ck_esg_bill_value_status.
+                    db.add(BillValue(
+                        organization_id="org-m14", bill_id="bill-m14",
+                        parameter_key="demand_kw", group_index="",
+                        raw_text="50", value_text="50", unit="kW",
+                        source="manual", status="entered", confirmed_by="user-a",
+                    ))
+                    with self.assertRaises(IntegrityError):
+                        db.flush()
+                    db.rollback()
 
-            # Upgrade 0013 -> 0014 preserves the pre-existing row and enables 'entered'.
-            command.upgrade(cfg, "head")
+                # Upgrade 0013 -> 0014 preserves the pre-existing row and enables 'entered'.
+                command.upgrade(cfg, "head")
 
-            with Session() as db:
-                existing = db.query(BillValue).filter_by(parameter_key="electricity_kwh").one()
-                self.assertEqual(existing.status, "extracted")
-                self.assertEqual(existing.value_text, "1000")
+                with Session() as db:
+                    existing = db.query(BillValue).filter_by(parameter_key="electricity_kwh").one()
+                    self.assertEqual(existing.status, "extracted")
+                    self.assertEqual(existing.value_text, "1000")
 
-                db.add(BillValue(
-                    organization_id="org-m14", bill_id="bill-m14",
-                    parameter_key="demand_kw", group_index="",
-                    raw_text="50", value_text="50", unit="kW",
-                    source="manual", status="entered", confirmed_by="user-a",
-                ))
-                db.commit()
-                entered = db.query(BillValue).filter_by(parameter_key="demand_kw").one()
-                self.assertEqual(entered.status, "entered")
-                self.assertEqual(entered.confirmed_by, "user-a")
+                    db.add(BillValue(
+                        organization_id="org-m14", bill_id="bill-m14",
+                        parameter_key="demand_kw", group_index="",
+                        raw_text="50", value_text="50", unit="kW",
+                        source="manual", status="entered", confirmed_by="user-a",
+                    ))
+                    db.commit()
+                    entered = db.query(BillValue).filter_by(parameter_key="demand_kw").one()
+                    self.assertEqual(entered.status, "entered")
+                    self.assertEqual(entered.confirmed_by, "user-a")
+            finally:
+                engine.dispose()
 
 
 class BillValueAndScope3ConstraintsTest(ESGApiTestCase):

@@ -25,7 +25,8 @@ import _isolated_db  # noqa: F401,E402  (temporary database, never backend/db.sq
 from dmrv_harness import setup_dmrv_test_tenants  # noqa: E402
 from inference.carbon_monitoring.database import init_db, SessionLocal
 from inference.carbon_monitoring.models import CarbonResult, GroundTruthPlot, EstimateProvenance
-from inference.carbon_monitoring.router import router as carbon_router
+from inference.carbon_monitoring.router import router as carbon_router, satellite_engine
+from _offline_eo import offline_eo  # noqa: E402
 from inference.carbon_monitoring import provenance as provenance_utils
 from inference.carbon_monitoring.calibration import run_recalibration
 from inference.carbon_monitoring.estimator import CarbonEstimator
@@ -42,6 +43,7 @@ class TestDMRVProvenanceExtension(unittest.TestCase):
         cls.client = TestClient(cls.app)
 
     def setUp(self):
+        offline_eo(self, satellite_engine)
         self.db: Session = SessionLocal()
 
     def tearDown(self):

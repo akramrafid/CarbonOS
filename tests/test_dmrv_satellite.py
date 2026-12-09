@@ -16,6 +16,7 @@ sys.path.append(BASE_DIR)
 sys.path.append(os.path.join(BASE_DIR, "inference"))
 
 from inference.carbon_monitoring.satellite import SatelliteEngine, STACEngine
+from _offline_eo import offline_eo  # noqa: E402
 
 
 SUNDARBANS_BBOX = [89.50, 22.25, 89.60, 22.35]
@@ -34,6 +35,7 @@ class TestDMRVSatelliteOfflineAndMockContract(unittest.TestCase):
     def setUp(self):
         self.engine = SatelliteEngine()
         self.engine.ee_initialized = False
+        offline_eo(self, self.engine)
 
     def tearDown(self):
         os.environ.pop("DMRV_FORCE_SIMULATION", None)
