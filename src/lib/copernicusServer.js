@@ -222,17 +222,18 @@ function parseS2Stats(rawJson) {
     return null;
   }
 
-  const getMean = (bands, key, fallback = 0) => {
+  // A missing index stays null: it is not observed, so it must not read as zero.
+  const getMean = (bands, key) => {
     const val = bands?.[key]?.stats?.mean;
-    return val === null || val === undefined || Number.isNaN(Number(val)) ? fallback : Number(val);
+    return val === null || val === undefined || Number.isNaN(Number(val)) ? null : Number(val);
   };
 
   return {
-    ndvi: getMean(idxBands, 'B0', 0),
-    evi: getMean(idxBands, 'B1', 0),
-    ndwi: getMean(idxBands, 'B2', 0),
-    savi: getMean(idxBands, 'B3', 0),
-    ndbi: getMean(idxBands, 'B4', 0),
+    ndvi: Number(rawNdvi),
+    evi: getMean(idxBands, 'B1'),
+    ndwi: getMean(idxBands, 'B2'),
+    savi: getMean(idxBands, 'B3'),
+    ndbi: getMean(idxBands, 'B4'),
     sampleCount,
     validPixelCount: validCount,
     validPixelRatio: Number((validCount / Math.max(1, sampleCount)).toFixed(3)),
@@ -265,9 +266,9 @@ function determineStratum(lat, lng) {
 }
 
 function classifyNonForest(ndvi, ndwi) {
-  if (ndwi > 0.15 && ndvi < 0.1) return 'OPEN_WATER';
-  if (ndvi < 0.12) return ndwi > 0.05 ? 'OPEN_WATER' : 'BARREN_OR_URBAN';
-  return null;
+  if (ndvi >= 0.12) return null;
+  if (ndwi === null) return 'NON_VEGETATED';
+  return ndwi > 0.05 ? 'OPEN_WATER' : 'BARREN_OR_URBAN';
 }
 
 const STRATUM_PARAMS = {
@@ -295,13 +296,14 @@ function estimatePoolsFromCopernicus({ lat, lng, ndvi, evi, ndwi, vh }) {
 
   const p = STRATUM_PARAMS[baseStratum] || STRATUM_PARAMS.COASTAL_AGROFORESTRY;
   const vegSignal = Math.max(0, Math.min(1, (ndvi - 0.12) / 0.78));
-  const eviBoost = Math.max(0, Math.min(1, evi / 0.65));
+  const eviBoost = typeof evi === 'number' ? Math.max(0, Math.min(1, evi / 0.65)) : vegSignal;
   const sarBoost =
     typeof vh === 'number' && !Number.isNaN(vh)
       ? Math.max(0, Math.min(1, (vh + 22) / 12))
       : vegSignal;
 
-  // Optical + SAR allometric AGB fusion calibrated to Bangladesh IPCC Tier-3 bounds
+  // Heuristic optical + SAR index scaled to a per-stratum AGB ceiling; root:shoot and carbon fraction are IPCC
+  // default (Tier 1) values. Not calibrated against field plots, so outputs are uncalibrated estimates.
   const composite = 0.55 * vegSignal + 0.25 * eviBoost + 0.20 * sarBoost;
   const biomassAgb = Math.max(0, p.maxAgb * Math.pow(composite, 1.15));
   const biomassBgb = biomassAgb * p.rootShoot;
@@ -425,8 +427,8 @@ export async function inspectPixelWithCopernicus(lat, lng, options = {}) {
   const s2SceneIds = s2Products.map((p) => p?.Name).filter(Boolean);
   const s1SceneIds = s1Products.map((p) => p?.Name).filter(Boolean);
   const latestAcq = s2Products[0]?.ContentDate?.Start || null;
-  const confidence = Number(Math.min(0.95, Math.max(0.75, 0.84 + s2Parsed.validPixelRatio * 0.08)).toFixed(2));
-  const pct = Math.round(confidence * 100);
+  const coveragePct = Math.round(s2Parsed.validPixelRatio * 100);
+  const round = (value, digits) => (typeof value === 'number' ? Number(value.toFixed(digits)) : null);
 
   return {
     ok: true,
@@ -435,8 +437,8 @@ export async function inspectPixelWithCopernicus(lat, lng, options = {}) {
       lat: Number(lat.toFixed(5)),
       lng: Number(lng.toFixed(5)),
       ndvi: Number(s2Parsed.ndvi.toFixed(3)),
-      evi: Number(s2Parsed.evi.toFixed(3)),
-      ndwi: Number(s2Parsed.ndwi.toFixed(3)),
+      evi: round(s2Parsed.evi, 3),
+      ndwi: round(s2Parsed.ndwi, 3),
       estimated_biomass_mg_ha: Number(pools.biomassAgb.toFixed(2)),
       estimated_biomass_total_mg_ha: Number(pools.biomassTotal.toFixed(2)),
       estimated_carbon_tc_ha: Number(pools.carbonAgb.toFixed(2)),
@@ -446,15 +448,16 @@ export async function inspectPixelWithCopernicus(lat, lng, options = {}) {
       carbon_soc_tc_ha: Number(pools.carbonSoc.toFixed(2)),
       tonnes_co2e_ha: Number((pools.carbonTotal * 3.667).toFixed(2)),
       forest_stratum: pools.forestStratum,
-      confidence,
-      confidence_label: `${pct}% (Copernicus CDSE 10m EO + IPCC Tier-3 allometry, unverified)`,
+      // No statistical confidence exists for this heuristic; report observed cloud-free coverage instead.
+      confidence: null,
+      confidence_label: `Uncalibrated estimate · ${coveragePct}% cloud-free coverage`,
       data_source: 'copernicus_cdse_live',
       pixel_extraction_mode: 'copernicus_cdse_sentinel_hub_statistics',
       eo_pixel_verified: true,
       gedi_tree_height_source: 'formula_estimate_not_gedi_l2b',
       average_tree_height_m: Number(pools.treeHeight.toFixed(2)),
       elevation_m: null,
-      satellite_sources: `Copernicus CDSE Sentinel-2 L2A (${s2SceneIds.length || 1} scenes) & Sentinel-1 GRD (${s1SceneIds.length} scenes)`,
+      satellite_sources: `Copernicus CDSE Sentinel-2 L2A statistics (${s2SceneIds.length} catalogue scenes) & Sentinel-1 GRD (${s1SceneIds.length} catalogue scenes)`,
       s2_scene_ids: s2SceneIds,
       s1_scene_ids: s1SceneIds,
       latest_acquisition_date: latestAcq,
@@ -465,7 +468,7 @@ export async function inspectPixelWithCopernicus(lat, lng, options = {}) {
       date_range: { start_date: startDate, end_date: endDate },
       model_used: 'copernicus_eo_allometry',
       model_version: 'cdse-live-1.0',
-      model_trained_on: 'ipcc-tier3-allometry',
+      model_trained_on: 'uncalibrated-heuristic-ipcc-tier1-defaults',
       is_verified: false,
       interval: null,
       matched_job_id: null,

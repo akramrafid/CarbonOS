@@ -164,15 +164,23 @@ export function GisLeafletViewer(props) {
                   <div className="text-fg-muted font-mono text-[10px] mt-0.5">
                     {inspectedPixel.lat}, {inspectedPixel.lng}
                   </div>
-                  <div className="mt-1.5 font-medium text-fg-secondary">
-                    Biomass: <span className="font-bold text-fg-primary">{inspectedPixel.biomass} Mg/ha</span>
-                  </div>
-                  <div className="mt-1.5 font-medium text-fg-secondary">
-                    Carbon: <span className="font-bold text-fg-primary">{inspectedPixel.carbon} tC/ha</span>
-                  </div>
-                  <div className="text-[10px] text-fg-muted mt-1">
-                    NDVI: {inspectedPixel.ndvi} • {inspectedPixel.confidence}
-                  </div>
+                  {inspectedPixel.biomass != null ? (
+                    <>
+                      <div className="mt-1.5 font-medium text-fg-secondary">
+                        Biomass: <span className="font-bold text-fg-primary">{inspectedPixel.biomass} Mg/ha</span>
+                      </div>
+                      <div className="mt-1.5 font-medium text-fg-secondary">
+                        Carbon: <span className="font-bold text-fg-primary">{inspectedPixel.carbon ?? 'Not available'}{inspectedPixel.carbon != null ? ' tC/ha' : ''}</span>
+                      </div>
+                      <div className="text-[10px] text-fg-muted mt-1">
+                        NDVI: {inspectedPixel.ndvi ?? 'Not available'} • {inspectedPixel.confidence ?? 'Estimate basis not reported'}
+                      </div>
+                    </>
+                  ) : (
+                    <div className="mt-1.5 font-medium text-fg-secondary">
+                      {inspectedPixel.dataSource === 'loading' ? 'Querying Copernicus…' : 'No live observation for this point.'}
+                    </div>
+                  )}
                 </div>
               </Popup>
             </Marker>

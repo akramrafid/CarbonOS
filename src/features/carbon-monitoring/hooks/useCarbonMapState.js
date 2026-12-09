@@ -8,6 +8,7 @@ import {
 } from '../constants';
 import { resolveFastApiBaseUrl } from '../../../lib/apiClient';
 import { safeGetItem, safeSetItem } from '../../../lib/safeStorage';
+import { describePixelUnavailable } from '../constants/pixelAvailability';
 
 const DEMO_SESSION_KEY = 'carbonos.esg.demo_session';
 
@@ -42,7 +43,9 @@ export const useCarbonMapState = ({ selectedJob, showToast }) => {
   const [storedLocations, setStoredLocations] = useState(() => {
     try {
       const saved = safeGetItem('carbonzero_stored_locations') || safeGetItem('carbonos_stored_locations');
-      return saved ? JSON.parse(saved) : [];
+      const parsed = saved ? JSON.parse(saved) : [];
+      // Older builds stored synthetic "offline fallback" pixels; they are not observations, so drop them.
+      return Array.isArray(parsed) ? parsed.filter((loc) => loc?.eoPixelVerified === true) : [];
     } catch {
       return [];
     }
@@ -247,10 +250,11 @@ export const useCarbonMapState = ({ selectedJob, showToast }) => {
           body: bodyPayload,
         });
         if (res.ok) return await res.json();
+        const body = await res.json().catch(() => null);
+        return { unavailable: true, status: res.status, detail: typeof body?.detail === 'string' ? body.detail : null };
       } catch {
-        // Fall through to honest offline fallback
+        return { unavailable: true, status: 0, detail: null };
       }
-      return null;
     };
 
     const fetchNominatim = async () => {
@@ -282,7 +286,8 @@ export const useCarbonMapState = ({ selectedJob, showToast }) => {
     if (reqSeq !== pixelReqSeqRef.current) return;
 
     let newPixel;
-    if (eoData && typeof eoData.ndvi === 'number') {
+    const optionalFixed = (value, digits) => (typeof value === 'number' && Number.isFinite(value) ? value.toFixed(digits) : null);
+    if (eoData && !eoData.unavailable && typeof eoData.ndvi === 'number') {
       const stratumLabel = (eoData.forest_stratum || ecoZone.forestType)
         .replace(/_/g, ' ')
         .toLowerCase()
@@ -295,9 +300,9 @@ export const useCarbonMapState = ({ selectedJob, showToast }) => {
         ndvi: Number(eoData.ndvi).toFixed(3),
         evi: typeof eoData.evi === 'number' ? Number(eoData.evi).toFixed(3) : null,
         ndwi: typeof eoData.ndwi === 'number' ? Number(eoData.ndwi).toFixed(3) : null,
-        biomass: Number(eoData.estimated_biomass_mg_ha ?? 0).toFixed(2),
-        carbon: Number(eoData.estimated_carbon_tc_ha ?? 0).toFixed(2),
-        confidence: eoData.confidence_label || `${Math.round((eoData.confidence || 0.85) * 100)}% (Copernicus EO model)`,
+        biomass: optionalFixed(eoData.estimated_biomass_mg_ha, 2),
+        carbon: optionalFixed(eoData.estimated_carbon_tc_ha, 2),
+        confidence: eoData.confidence_label || null,
         timestamp: new Date().toLocaleTimeString(),
         forestType: stratumLabel,
         dataSource: eoData.data_source || 'copernicus_cdse_live',
@@ -310,28 +315,24 @@ export const useCarbonMapState = ({ selectedJob, showToast }) => {
         vhDb: typeof eoData.vh_db === 'number' ? Number(eoData.vh_db).toFixed(2) : null,
       };
     } else {
-      // Honest offline fallback only when backend is unreachable
-      const variation = Math.sin(parsedLat * 100) * Math.cos(parsedLng * 100);
-      const ndvi = Math.min(0.92, Math.max(0.12, ecoZone.baseNdvi + variation * 0.08));
-      const biomassSpan = ecoZone.biomassMax - ecoZone.biomassMin;
-      const estimatedBiomass = ecoZone.biomassMin + (ndvi / 0.8) * biomassSpan;
-      const estimatedCarbon = estimatedBiomass * 0.475;
+      // No live observation: report why, and show no values. Nothing is estimated or synthesised here.
       newPixel = {
         lat: latStr,
         lng: lngStr,
         name: geoData.locationName,
         region: geoData.districtInfo,
-        ndvi: ndvi.toFixed(3),
+        ndvi: null,
         evi: null,
         ndwi: null,
-        biomass: estimatedBiomass.toFixed(2),
-        carbon: estimatedCarbon.toFixed(2),
-        confidence: "Offline estimate (backend unreachable — not Copernicus)",
+        biomass: null,
+        carbon: null,
+        confidence: null,
         timestamp: new Date().toLocaleTimeString(),
         forestType: ecoZone.forestType,
-        dataSource: "offline_fallback",
+        dataSource: 'unavailable',
         eoPixelVerified: false,
-        satelliteSources: "Offline baseline (Copernicus API unreachable)",
+        unavailableReason: describePixelUnavailable(eoData),
+        satelliteSources: null,
         s2SceneIds: [],
         acquisitionDate: null,
         validPixelCount: null,
@@ -342,7 +343,7 @@ export const useCarbonMapState = ({ selectedJob, showToast }) => {
 
     setInspectedPixel(newPixel);
 
-    if (storeInRegistry) {
+    if (storeInRegistry && newPixel.eoPixelVerified) {
       setStoredLocations(prev => {
         const exists = prev.find(p => p.lat === newPixel.lat && p.lng === newPixel.lng);
         if (exists) return prev;

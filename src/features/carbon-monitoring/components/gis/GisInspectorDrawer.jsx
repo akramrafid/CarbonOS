@@ -49,7 +49,7 @@ export function GisInspectorDrawer(props) {
             </span>
           ) : inspectedPixel ? (
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-amber/15 text-amber border border-amber/30">
-              <span>OFFLINE FALLBACK · NOT COPERNICUS</span>
+              <span>UNAVAILABLE · NO LIVE OBSERVATION</span>
             </span>
           ) : null}
         </div>
@@ -98,6 +98,12 @@ export function GisInspectorDrawer(props) {
               )}
             </div>
 
+            {inspectedPixel.dataSource === 'unavailable' && (
+              <p role="status" className="rounded-xl border border-amber/30 bg-amber/10 p-3 text-xs text-fg-primary">
+                {inspectedPixel.unavailableReason} No values are shown because nothing was observed.
+              </p>
+            )}
+
             <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
               <div className={`p-4 rounded-xl border ${isLight ? 'bg-bg-canvas border-border-subtle' : 'bg-white/5 border-white/5'}`}>
                 <span className={`text-[10px] block ${isLight ? 'text-fg-secondary' : 'text-mist'}`}>Target Coordinates</span>
@@ -108,25 +114,25 @@ export function GisInspectorDrawer(props) {
               <div className={`p-4 rounded-xl border ${isLight ? 'bg-bg-canvas border-border-subtle' : 'bg-white/5 border-white/5'}`}>
                 <span className={`text-[10px] block ${isLight ? 'text-fg-secondary' : 'text-mist'}`}>NDVI Value</span>
                 <span className="text-sm font-bold text-emerald mt-1 block">
-                  {inspectedPixel.ndvi}
+                  {inspectedPixel.ndvi ?? 'Not available'}
                 </span>
               </div>
               <div className={`p-4 rounded-xl border ${isLight ? 'bg-bg-canvas border-border-subtle' : 'bg-white/5 border-white/5'}`}>
                 <span className={`text-[10px] block ${isLight ? 'text-fg-secondary' : 'text-mist'}`}>Estimated Biomass</span>
                 <span className={`text-sm font-bold mt-1 block ${isLight ? 'text-fg-primary' : 'text-white'}`}>
-                  {inspectedPixel.biomass} Mg/ha
+                  {inspectedPixel.biomass != null ? `${inspectedPixel.biomass} Mg/ha` : 'Not available'}
                 </span>
               </div>
               <div className={`p-4 rounded-xl border ${isLight ? 'bg-bg-canvas border-border-subtle' : 'bg-white/5 border-white/5'}`}>
                 <span className={`text-[10px] block ${isLight ? 'text-fg-secondary' : 'text-mist'}`}>Estimated Carbon</span>
                 <span className={`text-sm font-bold mt-1 block ${isLight ? 'text-fg-primary' : 'text-white'}`}>
-                  {inspectedPixel.carbon} tC/ha
+                  {inspectedPixel.carbon != null ? `${inspectedPixel.carbon} tC/ha` : 'Not available'}
                 </span>
               </div>
               <div className={`p-4 rounded-xl border ${isLight ? 'bg-bg-canvas border-border-subtle' : 'bg-white/5 border-white/5'}`}>
-                <span className={`text-[10px] block ${isLight ? 'text-fg-secondary' : 'text-mist'}`}>Model Confidence</span>
+                <span className={`text-[10px] block ${isLight ? 'text-fg-secondary' : 'text-mist'}`}>Estimate basis</span>
                 <span className="text-sm font-bold text-emerald mt-1 block">
-                  {inspectedPixel.confidence}
+                  {inspectedPixel.confidence ?? 'Not available'}
                 </span>
               </div>
             </div>
