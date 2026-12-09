@@ -6,7 +6,7 @@ import {
   ShieldAlert,
   Thermometer,
   Truck
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { Card } from '../../../../components/ui/Card';
 import {
   DataProvenanceBadge,

@@ -1,5 +1,5 @@
 import React from 'react';
-import { TrendingUp } from 'lucide-react';
+import { TrendingUp } from '@/components/ui/icons';
 import { TELEMETRY_QUARTERS } from '../../constants';
 import BiomassChartSvg from './BiomassChartSvg';
 import { Tabs } from '../../../../components/ui/Tabs';

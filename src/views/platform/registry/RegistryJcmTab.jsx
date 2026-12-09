@@ -1,5 +1,5 @@
 import React from 'react';
-import { Globe, FileSpreadsheet } from 'lucide-react';
+import { Globe, FileSpreadsheet } from '@/components/ui/icons';
 import Button from '@/components/ui/Button';
 
 export function RegistryJcmTab({ handleOpenJcmExport }) {

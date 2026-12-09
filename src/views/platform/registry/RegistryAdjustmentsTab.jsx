@@ -1,5 +1,5 @@
 import React from 'react';
-import { FileSpreadsheet, CheckCircle2, Clock } from 'lucide-react';
+import { FileSpreadsheet, CheckCircle2, Clock } from '@/components/ui/icons';
 import Button from '@/components/ui/Button';
 
 export function RegistryAdjustmentsTab({ adjustments, handleConfirmAdjustment }) {

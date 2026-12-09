@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, CheckCircle2, Printer, Copy, Check } from 'lucide-react';
+import { ShieldCheck, CheckCircle2, Printer, Copy, Check } from '@/components/ui/icons';
 import Button from '@/components/ui/Button';
 
 export function CertificateStep({

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Edit3 } from 'lucide-react';
+import { Edit3 } from '@/components/ui/icons';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 

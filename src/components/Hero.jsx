@@ -9,7 +9,7 @@ import {
   Terminal,
   Lock,
   Globe
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { useTranslation } from 'react-i18next';
 import Link from 'next/link';
 import { BangladeshSatelliteScanSvg } from './hero/BangladeshSatelliteScanSvg';

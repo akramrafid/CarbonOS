@@ -1,5 +1,5 @@
 import React from 'react';
-import { Upload, Plus, Loader2 } from 'lucide-react';
+import { Upload, Plus, Loader2 } from '@/components/ui/icons';
 import { Button } from '@/components/ui/Button';
 import { CLIENT_PROFILES } from '../../clientProfiles';
 import { PRELOADED_INVOICE_TEMPLATES } from './invoiceTemplates';

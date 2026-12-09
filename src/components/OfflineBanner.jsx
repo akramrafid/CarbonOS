@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { WifiOff, Wifi, RefreshCw, AlertTriangle } from 'lucide-react';
+import { WifiOff, Wifi, RefreshCw, AlertTriangle } from '@/components/ui/icons';
 import { useTheme } from '../context/ThemeContext';
 import { subscribeDemoDataActive } from '../lib/esgApi';
 

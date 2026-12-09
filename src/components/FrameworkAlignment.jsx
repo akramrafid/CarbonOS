@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { m } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { FileText } from 'lucide-react';
+import { FileText } from '@/components/ui/icons';
 import { getPrefersReducedMotion } from '../lib/motion';
 
 gsap.registerPlugin(ScrollTrigger);

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, Check, CheckCircle2 } from 'lucide-react';
+import { ShieldCheck, Check, CheckCircle2 } from '@/components/ui/icons';
 import { Button } from '@/components/ui/Button';
 import { useUtilityExtractorState } from './utility-extractor/useUtilityExtractorState';
 import { ExtractorHeader } from './utility-extractor/ExtractorHeader';

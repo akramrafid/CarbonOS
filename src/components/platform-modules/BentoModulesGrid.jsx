@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, Satellite, FileSpreadsheet, ShieldCheck, Wallet, Sprout } from 'lucide-react';
+import { ArrowUpRight, Satellite, FileSpreadsheet, ShieldCheck, Wallet, Sprout } from '@/components/ui/icons';
 import { useRevealOnScroll } from '../../lib/useRevealOnScroll';
 import { getBoundedStaggerDelay } from '../../lib/motion';
 

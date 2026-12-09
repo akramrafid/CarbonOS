@@ -1,5 +1,5 @@
 import React from 'react';
-import { Award, Check, Copy, Printer, Download } from 'lucide-react';
+import { Award, Check, Copy, Printer, Download } from '@/components/ui/icons';
 import { Button } from '@/components/ui/Button';
 
 export function ReportHeaderToolbar({

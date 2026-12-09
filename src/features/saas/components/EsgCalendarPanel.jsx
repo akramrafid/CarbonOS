@@ -1,5 +1,5 @@
 import React from 'react';
-import { Calendar as CalendarIcon, CheckCircle2 } from 'lucide-react';
+import { Calendar as CalendarIcon, CheckCircle2 } from '@/components/ui/icons';
 import { Button } from '../../../components/ui/Button';
 
 export const EsgCalendarPanel = (props) => {

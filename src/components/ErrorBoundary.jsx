@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { AlertOctagon, RotateCcw, Home, Copy, Check, Terminal } from 'lucide-react';
+import { AlertOctagon, RotateCcw, Home, Copy, Check, Terminal } from '@/components/ui/icons';
 
 export class ErrorBoundary extends React.Component {
   constructor(props) {

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Layers } from 'lucide-react';
+import { Layers } from '@/components/ui/icons';
 import { Card } from '@/components/ui/Card';
 import { DataProvenanceBadge } from '@/components/ui/DataProvenanceBadge';
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Send, Globe, FileText } from 'lucide-react';
+import { Send, Globe, FileText } from '@/components/ui/icons';
 import Modal from '@/components/ui/Modal';
 import Button from '@/components/ui/Button';
 

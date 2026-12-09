@@ -14,7 +14,7 @@ import {
   Recycle,
   GraduationCap,
   ShoppingBag
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { CLIENT_PROFILES, CLIENT_SECTORS } from '../views/platform/clientProfiles';
 import { useTheme } from '../context/ThemeContext';
 import { SectionHeader } from './ui/Section';

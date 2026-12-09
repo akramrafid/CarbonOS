@@ -1,5 +1,5 @@
 import React from 'react';
-import { Award, Check } from 'lucide-react';
+import { Award, Check } from '@/components/ui/icons';
 import { Card } from '@/components/ui/Card';
 
 export function VvbAttestationCard({ isLight }) {

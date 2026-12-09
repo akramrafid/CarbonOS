@@ -1,5 +1,5 @@
 import React from 'react';
-import { FileText, Sparkles } from 'lucide-react';
+import { FileText, Sparkles } from '@/components/ui/icons';
 import { Card } from '../../../../components/ui/Card';
 import { Badge } from '../../../../components/ui/Badge';
 import { Tabs } from '../../../../components/ui/Tabs';

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Camera, Upload } from 'lucide-react';
+import { Camera, Upload } from '@/components/ui/icons';
 import { Button } from '../../../components/ui/Button';
 
 export function CameraControls({

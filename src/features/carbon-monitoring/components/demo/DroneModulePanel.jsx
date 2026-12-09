@@ -6,7 +6,7 @@ import {
   Mountain,
   Plane,
   ShieldAlert
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { Card } from '../../../../components/ui/Card';
 import {
   DataProvenanceBadge,

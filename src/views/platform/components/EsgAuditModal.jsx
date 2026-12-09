@@ -9,7 +9,7 @@ import {
   Download, 
   Sparkles, 
   Info 
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { Modal } from '../../../components/ui/Modal';
 import { Button } from '../../../components/ui/Button';
 import { Tabs } from '../../../components/ui/Tabs';

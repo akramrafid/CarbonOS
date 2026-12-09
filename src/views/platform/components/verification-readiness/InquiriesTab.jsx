@@ -1,5 +1,5 @@
 import React from 'react';
-import { Download, HelpCircle } from 'lucide-react';
+import { Download, HelpCircle } from '@/components/ui/icons';
 import { Button } from '@/components/ui/Button';
 
 export function InquiriesTab({

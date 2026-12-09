@@ -14,7 +14,7 @@ import {
   PenTool,
   Zap,
   Cpu
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import {
   FASTAPI_API_URL,
   LAYER_CONFIG,

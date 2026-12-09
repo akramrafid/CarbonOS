@@ -1,5 +1,5 @@
 import React from 'react';
-import { MapPin } from 'lucide-react';
+import { MapPin } from '@/components/ui/icons';
 import { DataProvenanceBadge } from '../../../../components/ui/DataProvenanceBadge';
 import { DEMO_PROVENANCE_CONTRACT } from '../../../../lib/provenance';
 import { BANGLADESH_DISTRICTS } from '../../constants';

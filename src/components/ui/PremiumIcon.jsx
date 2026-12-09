@@ -8,7 +8,14 @@ import { SOLAR_ICONS } from './solarIcons.generated';
  * PremiumIcon — renders official Solar Bold Duotone icons (480 Design) offline
  * via @iconify/react with zero external CDN requests and zero hand-drawn SVG paths.
  */
-export function PremiumIcon({ name, size, className = '', ...rest }) {
+export function PremiumIcon({
+  name,
+  size,
+  strokeWidth: _strokeWidth,
+  absoluteStrokeWidth: _absoluteStrokeWidth,
+  className = '',
+  ...rest
+}) {
   const iconData = SOLAR_ICONS[name];
   if (!iconData) return null;
   const dim = size != null ? size : '1em';
@@ -25,11 +32,17 @@ export function PremiumIcon({ name, size, className = '', ...rest }) {
 }
 
 /**
- * Factory returning a drop-in React icon component compatible with Lucide-style
- * props (`size`, `className`, `aria-hidden`, etc.).
+ * Factory returning a drop-in React icon component compatible with standard
+ * icon props (`size`, `className`, `aria-hidden`, etc.).
  */
 export function createPremiumIcon(solarName, displayName) {
-  function BoundSolarIcon({ size, className = '', ...rest }) {
+  function BoundSolarIcon({
+    size,
+    strokeWidth: _strokeWidth,
+    absoluteStrokeWidth: _absoluteStrokeWidth,
+    className = '',
+    ...rest
+  }) {
     return <PremiumIcon name={solarName} size={size} className={className} {...rest} />;
   }
   BoundSolarIcon.displayName = displayName || `Solar(${solarName})`;

@@ -6,7 +6,7 @@ import {
   Layers,
   Trees,
   Waves
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { DataProvenanceBadge } from '../../../components/ui/DataProvenanceBadge';
 import {
   DEMO_10_SCREENS,

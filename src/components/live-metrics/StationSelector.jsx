@@ -1,5 +1,5 @@
 import React from 'react';
-import { MapPin, Cpu } from 'lucide-react';
+import { MapPin, Cpu } from '@/components/ui/icons';
 import { STATIONS } from './liveMetricsData';
 
 export const StationSelector = ({ activeStation, onStationChange, lastUpdated }) => {

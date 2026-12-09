@@ -17,7 +17,7 @@ import {
   Sliders,
   Layers,
   Building
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { Tabs } from '../../components/ui/Tabs';
 import { Badge } from '../../components/ui/Badge';

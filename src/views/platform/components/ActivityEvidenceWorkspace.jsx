@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, X, Layers, FileCheck } from 'lucide-react';
+import { Search, X, Layers, FileCheck } from '@/components/ui/icons';
 import { generateClientActivityData } from './activity-workspace/activityData';
 import { useActivityWorkspaceState } from './activity-workspace/useActivityWorkspaceState';
 import { WorkspaceHeader } from './activity-workspace/WorkspaceHeader';

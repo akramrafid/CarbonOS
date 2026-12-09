@@ -1,5 +1,5 @@
 import React from 'react';
-import { Plane, AlertTriangle, RefreshCw } from 'lucide-react';
+import { Plane, AlertTriangle, RefreshCw } from '@/components/ui/icons';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';

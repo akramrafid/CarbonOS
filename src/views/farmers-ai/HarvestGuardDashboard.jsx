@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useHarvestStore } from '../../lib/useHarvestStore';
 import { fetchCityWeather } from '../../lib/cityWeather';
-import { User, LogIn, Award, List, Download, Plus, ArrowLeft, Sprout } from 'lucide-react';
+import { User, LogIn, Award, List, Download, Plus, ArrowLeft, Sprout } from '@/components/ui/icons';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';

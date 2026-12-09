@@ -1,5 +1,5 @@
 import React from 'react';
-import { Activity, Globe, Users, Coins, ArrowRight } from 'lucide-react';
+import { Activity, Globe, Users, Coins, ArrowRight } from '@/components/ui/icons';
 import { Button } from '../../../components/ui/Button';
 
 export function ImpactStatCards({ onScrollToRerf }) {

@@ -5,7 +5,7 @@ import {
   ChevronUp,
   HelpCircle,
   ListChecks
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { Card } from '../../../../components/ui/Card';
 import { DataProvenanceBadge } from '../../../../components/ui/DataProvenanceBadge';
 

@@ -7,7 +7,7 @@ import {
   ThermometerSun, WifiOff, Volume2, VolumeX,
   Leaf, FlaskConical, ShieldCheck, ClipboardList,
   Zap, TriangleAlert
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';

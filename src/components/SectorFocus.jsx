@@ -13,7 +13,7 @@ import {
   CheckCircle2,
   TrendingUp,
   ShieldAlert
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { SectionHeader } from './ui/Section';
 import { Badge } from './ui/Badge';
 

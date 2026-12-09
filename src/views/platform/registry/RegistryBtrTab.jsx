@@ -1,5 +1,5 @@
 import React from 'react';
-import { FileText, Download } from 'lucide-react';
+import { FileText, Download } from '@/components/ui/icons';
 import Button from '@/components/ui/Button';
 
 export function RegistryBtrTab({ setShowBtrJsonModal, handleDownloadBtrCsv }) {

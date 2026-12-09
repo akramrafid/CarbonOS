@@ -1,5 +1,5 @@
 import React from 'react';
-import { Satellite, FileText } from 'lucide-react';
+import { Satellite, FileText } from '@/components/ui/icons';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { DataProvenanceBadge } from '@/components/ui/DataProvenanceBadge';

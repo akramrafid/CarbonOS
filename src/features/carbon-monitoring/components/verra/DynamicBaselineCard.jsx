@@ -1,5 +1,5 @@
 import React from 'react';
-import { Activity } from 'lucide-react';
+import { Activity } from '@/components/ui/icons';
 import { Card } from '@/components/ui/Card';
 
 export function DynamicBaselineCard({

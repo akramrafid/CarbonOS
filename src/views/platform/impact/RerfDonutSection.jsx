@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sprout, Wind, Building, RefreshCw } from 'lucide-react';
+import { Sprout, Wind, Building, RefreshCw } from '@/components/ui/icons';
 
 export function RerfDonutSection({
   rerfSectionRef,

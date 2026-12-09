@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, CheckCircle2, ShieldAlert, Filter, AlertTriangle } from 'lucide-react';
+import { ShieldCheck, CheckCircle2, ShieldAlert, Filter, AlertTriangle } from '@/components/ui/icons';
 import Button from '@/components/ui/Button';
 
 export function RegistryRulesTab({

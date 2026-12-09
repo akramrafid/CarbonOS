@@ -13,7 +13,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   WifiOff,
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import {
   formatEmissions,
   formatUncertaintyRange,

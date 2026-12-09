@@ -1,5 +1,5 @@
 import React from 'react';
-import { Key, Sparkles, Eye, EyeOff, Copy, RefreshCw } from 'lucide-react';
+import { Key, Sparkles, Eye, EyeOff, Copy, RefreshCw } from '@/components/ui/icons';
 import { Modal } from '@/components/ui/Modal';
 import { Button, IconButton } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';

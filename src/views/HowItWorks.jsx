@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Radio, Building2, Coins } from 'lucide-react';
+import { Radio, Building2, Coins } from '@/components/ui/icons';
 import { PageHeader } from '../components/ui/PageHeader';
 
 const StepCard = ({ step, index, inView }) => {

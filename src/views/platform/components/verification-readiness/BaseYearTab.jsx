@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { AlertTriangle, CheckCircle2 } from '@/components/ui/icons';
 import { Button } from '@/components/ui/Button';
 
 export function BaseYearTab({

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, Lock, Unlock, FileCheck } from 'lucide-react';
+import { ShieldCheck, Lock, LockOpen, FileCheck } from '@/components/ui/icons';
 import { StatCard } from '@/components/ui/StatCard';
 import { Button } from '@/components/ui/Button';
 
@@ -65,7 +65,7 @@ export function ReadinessHeader({
                   'info'
                 );
               }}
-              leftIcon={isAuditorLocked ? <Lock className="w-3.5 h-3.5" /> : <Unlock className="w-3.5 h-3.5" />}
+              leftIcon={isAuditorLocked ? <Lock className="w-3.5 h-3.5" /> : <LockOpen className="w-3.5 h-3.5" />}
               className="text-xs h-auto min-h-0 py-1 px-2.5"
             >
               {isAuditorLocked ? 'Locked' : 'Unlocked'}

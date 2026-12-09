@@ -1,5 +1,5 @@
 import React from 'react';
-import { TrendingDown, TrendingUp, BarChart2 } from 'lucide-react';
+import { TrendingDown, TrendingUp, BarChart2 } from '@/components/ui/icons';
 
 export const EsgAnalyticsPanel = (props) => {
   const {

@@ -8,7 +8,7 @@ import {
   Film, 
   HeartPulse, 
   Package 
-} from 'lucide-react';
+} from '@/components/ui/icons';
 
 export const NINE_CATEGORIES_CONFIG = [
   { id: 'food_groceries', name: 'Food & Groceries', icon: Utensils, color: '#F59E0B', defaultScope: 'Scope 3', defaultUnit: 'Staff Meals', defaultFactor: 2.40 },

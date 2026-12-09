@@ -1,5 +1,5 @@
 import React from 'react';
-import { Scale, ShieldCheck, ChevronRight } from 'lucide-react';
+import { Scale, ShieldCheck, ChevronRight } from '@/components/ui/icons';
 import Button from '@/components/ui/Button';
 
 export function BiomassVerraStrip({ isLight, dashboardData, setActiveTab }) {

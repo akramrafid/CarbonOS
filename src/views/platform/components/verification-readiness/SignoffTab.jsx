@@ -1,5 +1,5 @@
 import React from 'react';
-import { Award, Copy, Check, Download, ShieldCheck } from 'lucide-react';
+import { Award, Copy, Check, Download, ShieldCheck } from '@/components/ui/icons';
 import { Button } from '@/components/ui/Button';
 
 export function SignoffTab({

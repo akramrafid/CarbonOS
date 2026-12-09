@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sparkles, Search, Send, Loader2, Quote, BookOpen, ExternalLink, HelpCircle } from 'lucide-react';
+import { Sparkles, Search, Send, Loader2, Quote, BookOpen, ExternalLink, HelpCircle } from '@/components/ui/icons';
 import { Button } from '../../../../components/ui/Button';
 import { Input } from '../../../../components/ui/Input';
 import { Badge } from '../../../../components/ui/Badge';

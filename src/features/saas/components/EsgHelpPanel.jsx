@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp } from '@/components/ui/icons';
 import { Button } from '../../../components/ui/Button';
 
 export const EsgHelpPanel = (props) => {

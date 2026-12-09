@@ -1,6 +1,6 @@
 /* [COMMENTED OUT FOR PERSONAL REFERENCE — unused CheckoutModal component; replaced by PurchaseConfirmModal in payments/]
 import React, { useState } from 'react';
-import { Loader2, ShieldCheck } from 'lucide-react';
+import { Loader2, ShieldCheck } from '@/components/ui/icons';
 import { Modal } from '../Modal';
 
 export const CheckoutModal = ({ credit, onClose, onSuccess }) => {

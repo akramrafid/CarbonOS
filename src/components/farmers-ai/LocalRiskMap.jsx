@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { ArrowLeft, Layers, ShieldAlert } from 'lucide-react';
+import { ArrowLeft, Layers, ShieldAlert } from '@/components/ui/icons';
 import { useHarvestStore } from '../../lib/useHarvestStore';
 import { Button } from '../ui/Button';
 

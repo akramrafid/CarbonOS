@@ -1,5 +1,5 @@
 import React from 'react';
-import { Upload, FileText, Cpu, ShieldCheck, Download } from 'lucide-react';
+import { Upload, FileText, Cpu, ShieldCheck, Download } from '@/components/ui/icons';
 
 export function PipelineStagesCanvas({ activeStep, transitionState }) {
   return (

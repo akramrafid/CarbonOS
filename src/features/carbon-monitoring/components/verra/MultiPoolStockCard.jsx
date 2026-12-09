@@ -1,5 +1,5 @@
 import React from 'react';
-import { Trees } from 'lucide-react';
+import { Trees } from '@/components/ui/icons';
 import { Card } from '@/components/ui/Card';
 
 export function MultiPoolStockCard({

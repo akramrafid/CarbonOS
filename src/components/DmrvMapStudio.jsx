@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Map as MapLibreMap, NavigationControl, ScaleControl, Popup, setWorkerUrl } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { Layers, Mountain, SplitSquareHorizontal, Compass, Maximize2, Crosshair } from 'lucide-react';
+import { Layers, Mountain, SplitSquareHorizontal, Compass, Maximize2, Crosshair } from '@/components/ui/icons';
 import { pointInRing } from '../lib/carbonFallbackEstimator';
 import { getCssToken, getVizPalette } from '../lib/themeColors';
 

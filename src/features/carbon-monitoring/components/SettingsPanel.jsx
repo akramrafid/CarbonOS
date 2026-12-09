@@ -8,7 +8,7 @@ import {
   Check,
   RefreshCw,
   Info
-} from 'lucide-react';
+} from '@/components/ui/icons';
 
 export function SettingsPanel(props) {
   const {

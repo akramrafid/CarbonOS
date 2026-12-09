@@ -1,5 +1,5 @@
 import React from 'react';
-import { Smartphone, CreditCard, Building2, ShieldCheck, ArrowRight } from 'lucide-react';
+import { Smartphone, CreditCard, Building2, ShieldCheck, ArrowRight } from '@/components/ui/icons';
 import Button from '@/components/ui/Button';
 
 export function PaymentStep({

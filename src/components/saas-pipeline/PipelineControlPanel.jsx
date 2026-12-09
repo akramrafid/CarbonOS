@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft, ArrowRight, Play, Pause, RefreshCw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Play, Pause, RefreshCw } from '@/components/ui/icons';
 
 export function PipelineControlPanel({
   steps,

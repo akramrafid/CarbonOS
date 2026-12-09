@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useId } from 'react';
-import { Search, X } from 'lucide-react';
+import { Search, X } from '@/components/ui/icons';
 
 const CONTROL_BASE =
   'w-full rounded-lg border border-border-strong bg-bg-surface text-fg-primary placeholder:text-fg-muted text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-canvas disabled:opacity-50 disabled:cursor-not-allowed';

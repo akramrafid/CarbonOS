@@ -14,7 +14,7 @@ import {
   Eye,
   Check,
   RefreshCw
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { Button } from '../../../components/ui/Button';
 
 const SATELLITE_PROJECTS = [

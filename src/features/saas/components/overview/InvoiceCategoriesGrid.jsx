@@ -1,5 +1,5 @@
 import React from 'react';
-import { Package, Sliders, Trash2, Plus } from 'lucide-react';
+import { Package, Sliders, Trash2, Plus } from '@/components/ui/icons';
 import { Card } from '../../../../components/ui/Card';
 import { Button } from '../../../../components/ui/Button';
 import { IconButton } from '../../../../components/ui/IconButton';

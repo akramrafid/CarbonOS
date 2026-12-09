@@ -1,5 +1,5 @@
 import React from 'react';
-import { Scale, CheckCircle } from 'lucide-react';
+import { Scale, CheckCircle } from '@/components/ui/icons';
 import { Card } from '@/components/ui/Card';
 
 export function ConformalUncertaintyCard({
