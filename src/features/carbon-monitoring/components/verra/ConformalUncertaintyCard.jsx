@@ -1,6 +1,7 @@
 import React from 'react';
 import { Scale, CheckCircle } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
+import { showNumber, showValue } from '../../constants/displayValue';
 
 export function ConformalUncertaintyCard({
   isLight,
@@ -37,7 +38,7 @@ export function ConformalUncertaintyCard({
         <div className="flex items-center justify-between pb-1.5 border-b border-inherit">
           <span className={isLight ? 'text-fg-secondary' : 'text-mist'}>Conformal 90% Prediction Interval</span>
           <span className={`font-mono font-bold tabular-nums ${isLight ? 'text-fg-primary' : 'text-white'}`}>
-            [{lower90}, {upper90}] tC/ha
+            [{showValue(lower90)}, {showValue(upper90)}] tC/ha
           </span>
         </div>
 
@@ -54,10 +55,10 @@ export function ConformalUncertaintyCard({
             </div>
             <div className="text-right">
               <span className="font-mono font-extrabold text-sm text-emerald tabular-nums block">
-                {rme}%
+                {showValue(rme, (v) => `${v}%`)}
               </span>
               <span className="text-[10px] font-mono text-emerald font-semibold">
-                ≤ 15% cap (within threshold)
+                {rme == null ? 'No uncertainty estimate' : rme <= 15 ? '≤ 15% cap (within threshold)' : 'Above the 15% cap'}
               </span>
             </div>
           </div>
@@ -65,8 +66,8 @@ export function ConformalUncertaintyCard({
           <div className="w-full bg-black/10 dark:bg-white/10 h-1.5 rounded-full overflow-hidden">
             <div
               className="bg-emerald h-full rounded-full transition-all duration-700"
-              style={{ width: `${Math.min((rme / 15.0) * 100, 100)}%` }}
-              title={`RME: ${rme}% (Cap: 15.0%)`}
+              style={{ width: `${rme == null ? 0 : Math.min((rme / 15.0) * 100, 100)}%` }}
+              title={rme == null ? 'RME not estimated' : `RME: ${rme}% (Cap: 15.0%)`}
             />
           </div>
         </div>
@@ -76,7 +77,7 @@ export function ConformalUncertaintyCard({
           <div className="flex items-center space-x-1.5">
             <CheckCircle size={13} className="text-emerald" />
             <span className="font-mono font-bold text-emerald tabular-nums">
-              {precisionDiscount.toFixed(1)}% (Zero penalty applied)
+              {showValue(precisionDiscount, (v) => `${v.toFixed(1)}%${v === 0 ? ' (no deduction)' : ''}`)}
             </span>
           </div>
         </div>
@@ -89,7 +90,7 @@ export function ConformalUncertaintyCard({
               Conservative Creditable Volume
             </span>
             <span className="font-mono font-black text-lg text-emerald tabular-nums">
-              {conservativeVolume.toLocaleString()} <span className="text-xs font-normal">tCO₂e</span>
+              {showNumber(conservativeVolume)} <span className="text-xs font-normal">tCO₂e</span>
             </span>
           </div>
           <p className={`text-[11px] mt-1 leading-relaxed ${isLight ? 'text-accent' : 'text-emerald-300/90'}`}>

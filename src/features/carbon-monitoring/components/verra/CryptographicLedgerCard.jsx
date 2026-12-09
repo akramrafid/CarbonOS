@@ -25,7 +25,7 @@ export function CryptographicLedgerCard({
   handleExportVM0047Bundle,
   setShowSignModal
 }) {
-  const shaHash = prov?.sha256_hash || dashboardData?.sha256_ledger_hash || '0x4f89d34e2c14092b8d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c';
+  const shaHash = prov?.sha256_hash || dashboardData?.sha256_ledger_hash || null;
   const signatures = provenanceSignatures || [];
 
   return (
@@ -104,7 +104,7 @@ export function CryptographicLedgerCard({
             <Button
               variant="link"
               size="sm"
-              onClick={() => copyToClipboard(shaHash, 'SHA-256 Digest')}
+              onClick={() => shaHash && copyToClipboard(shaHash, 'SHA-256 Digest')}
               className="text-[10px] font-mono text-emerald flex items-center space-x-1 hover:underline !p-0 !min-h-0 !h-auto"
               title="Copy SHA-256 hash"
               aria-label="Copy SHA-256 hash"
@@ -114,7 +114,7 @@ export function CryptographicLedgerCard({
             </Button>
           </div>
           <span className="font-mono text-[11px] block p-2 rounded bg-black/10 dark:bg-white/5 break-all text-emerald font-semibold select-all border border-inherit">
-            {shaHash}
+            {shaHash || 'No digest recorded for this estimate'}
           </span>
         </div>
 

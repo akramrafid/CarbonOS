@@ -59,7 +59,7 @@ export function SatelliteScenePanel(props) {
               isLight ? 'text-fg-primary' : 'text-white'
             }`}>
               <Sliders className="text-emerald" size={24} />
-              <span>Configure AI Estimation Job</span>
+              <span>Configure a default-factor estimate</span>
             </h2>
             <p className={`text-xs ${isLight ? 'text-fg-secondary' : 'text-mist'}`}>
               Submit boundary polygons to run cloud-masked composite calculations. The engine processes Sentinel-2 optical bands and runs a Random Forest regression model to predict organic carbon stock.
@@ -251,11 +251,11 @@ export function SatelliteScenePanel(props) {
             }`}>
               <div className="space-y-1">
                 <span className={`text-xs block ${isLight ? 'text-fg-primary font-semibold' : 'text-white font-medium'}`}>
-                  Instant AI Estimation Engine
+                  Default-factor estimate
                 </span>
                 <span className={`text-[11px] flex items-center gap-1.5 ${isLight ? 'text-fg-secondary' : 'text-mist'}`}>
                   <Zap size={12} className={isLight ? 'text-accent' : 'text-emerald'} />
-                  <span>Sub-120ms deterministic inference calibrated to IPCC Tier-3 and GEDI LiDAR.</span>
+                  <span>Applies IPCC Tier 1 default biomass ranges for the boundary’s eco-zone in your browser. No satellite data or AI model is used; the result is not a measurement.</span>
                 </span>
               </div>
               <Button 
@@ -266,7 +266,7 @@ export function SatelliteScenePanel(props) {
                 leftIcon={analyzing ? <RefreshCw size={18} className="animate-spin" /> : <Cpu size={18} />}
                 className="font-extrabold shrink-0"
               >
-                <span>{analyzing ? 'Processing AI Model...' : 'Trigger AI Estimation'}</span>
+                <span>{analyzing ? 'Estimating…' : 'Run default estimate'}</span>
               </Button>
             </div>
 

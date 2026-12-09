@@ -1079,6 +1079,11 @@ async def upload_boundary(
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"Failed to parse spatial file: {str(e)}")
 
+
+def _round_or_none(value, digits):
+    """Round a figure, keeping an unknown figure unknown."""
+    return None if value is None else round(value, digits)
+
 @router.get("/dashboard")
 def get_dashboard_summary(
     principal: Principal = Depends(require("read")),
@@ -1100,8 +1105,9 @@ def get_dashboard_summary(
         .count()
     )
 
-    total_co2e = sum([r.tonnes_co2e for r in results])
-    total_area = sum([r.forest_area_ha for r in results])
+    # With no analyses every figure is unknown (None), never zero.
+    total_co2e = sum([r.tonnes_co2e for r in results]) if results else None
+    total_area = sum([r.forest_area_ha for r in results]) if results else None
 
     if len(results) > 0:
         avg_ndvi = sum([r.avg_ndvi for r in results]) / len(results)
@@ -1111,10 +1117,10 @@ def get_dashboard_summary(
         latest_res = results[-1]
         latest_base = latest_res.job.baseline if getattr(latest_res, "job", None) else None
     else:
-        avg_ndvi = 0.0
-        avg_confidence = 0.0
-        avg_biomass = 0.0
-        avg_carbon = 0.0
+        avg_ndvi = None
+        avg_confidence = None
+        avg_biomass = None
+        avg_carbon = None
         latest_res = None
         latest_base = None
 
@@ -1124,35 +1130,36 @@ def get_dashboard_summary(
 
     payload = {
         "jobs_count": len(results),
-        "current_carbon_estimate_tC_ha": round(avg_carbon, 2),
-        "estimated_co2_storage_tCO2e": round(total_co2e, 2),
-        "forest_health_score": round(avg_ndvi * 100, 1),
-        "vegetation_index_ndvi": round(avg_ndvi, 3),
+        "current_carbon_estimate_tC_ha": _round_or_none(avg_carbon, 2),
+        "estimated_co2_storage_tCO2e": _round_or_none(total_co2e, 2),
+        "forest_health_score": _round_or_none(avg_ndvi * 100 if avg_ndvi is not None else None, 1),
+        "vegetation_index_ndvi": _round_or_none(avg_ndvi, 3),
         "forest_change_percent": forest_change_pct,
-        "estimated_biomass_Mg_ha": round(avg_biomass, 2),
-        "confidence_score": round(avg_confidence, 2),
-        "latest_satellite_date": datetime.date.today().strftime("%Y-%m-%d"),
+        "estimated_biomass_Mg_ha": _round_or_none(avg_biomass, 2),
+        # A cloud-cover heuristic, not a calibrated confidence; the scene acquisition date is not stored.
+        "confidence_score": _round_or_none(avg_confidence, 2),
+        "latest_satellite_date": None,
         "last_analysis_date": latest_res.created_at.date().strftime("%Y-%m-%d") if latest_res else None,
-        "total_area_size_ha": round(total_area, 2),
+        "total_area_size_ha": _round_or_none(total_area, 2),
         "active_alerts_count": alerts_count,
         "forest_stratum": latest_res.forest_stratum if latest_res else "UNANALYZED_AOI",
-        "carbon_agb_tc_ha": latest_res.carbon_agb_tc_ha if (latest_res and latest_res.carbon_agb_tc_ha is not None) else 0.0,
-        "carbon_bgb_tc_ha": latest_res.carbon_bgb_tc_ha if (latest_res and latest_res.carbon_bgb_tc_ha is not None) else 0.0,
-        "carbon_soc_tc_ha": latest_res.carbon_soc_tc_ha if (latest_res and latest_res.carbon_soc_tc_ha is not None) else 0.0,
-        "carbon_total_tc_ha": round(latest_res.estimated_carbon, 2) if latest_res else 0.0,
-        "carbon_lower_90": latest_res.carbon_lower_90 if (latest_res and latest_res.carbon_lower_90 is not None) else 0.0,
-        "carbon_upper_90": latest_res.carbon_upper_90 if (latest_res and latest_res.carbon_upper_90 is not None) else 0.0,
-        "relative_margin_of_error": latest_res.relative_margin_of_error if (latest_res and latest_res.relative_margin_of_error is not None) else 0.0,
-        "verra_precision_discount_pct": latest_res.verra_precision_discount_pct if (latest_res and latest_res.verra_precision_discount_pct is not None) else 0.0,
-        "conservative_creditable_tco2e": latest_res.conservative_creditable_tco2e if (latest_res and latest_res.conservative_creditable_tco2e is not None) else 0.0,
-        "counterfactual_carbon_tc_ha": latest_base.counterfactual_carbon_tc_ha if latest_base else 0.0,
-        "gross_additionality_tco2e": latest_base.gross_additionality_tco2e if latest_base else 0.0,
-        "leakage_belt_area_ha": latest_base.leakage_belt_area_ha if latest_base else 0.0,
-        "leakage_risk_rating": latest_base.leakage_risk_rating if latest_base else "NONE",
-        "leakage_deduction_tco2e": latest_base.leakage_deduction_tco2e if latest_base else 0.0,
-        "buffer_deduction_pct": latest_base.buffer_deduction_pct if latest_base else 0.0,
-        "buffer_withheld_tco2e": latest_base.buffer_withheld_tco2e if latest_base else 0.0,
-        "net_creditable_tco2e": latest_base.net_creditable_tco2e if latest_base else 0.0,
+        "carbon_agb_tc_ha": latest_res.carbon_agb_tc_ha if (latest_res and latest_res.carbon_agb_tc_ha is not None) else None,
+        "carbon_bgb_tc_ha": latest_res.carbon_bgb_tc_ha if (latest_res and latest_res.carbon_bgb_tc_ha is not None) else None,
+        "carbon_soc_tc_ha": latest_res.carbon_soc_tc_ha if (latest_res and latest_res.carbon_soc_tc_ha is not None) else None,
+        "carbon_total_tc_ha": round(latest_res.estimated_carbon, 2) if latest_res else None,
+        "carbon_lower_90": latest_res.carbon_lower_90 if (latest_res and latest_res.carbon_lower_90 is not None) else None,
+        "carbon_upper_90": latest_res.carbon_upper_90 if (latest_res and latest_res.carbon_upper_90 is not None) else None,
+        "relative_margin_of_error": latest_res.relative_margin_of_error if (latest_res and latest_res.relative_margin_of_error is not None) else None,
+        "verra_precision_discount_pct": latest_res.verra_precision_discount_pct if (latest_res and latest_res.verra_precision_discount_pct is not None) else None,
+        "conservative_creditable_tco2e": latest_res.conservative_creditable_tco2e if (latest_res and latest_res.conservative_creditable_tco2e is not None) else None,
+        "counterfactual_carbon_tc_ha": latest_base.counterfactual_carbon_tc_ha if latest_base else None,
+        "gross_additionality_tco2e": latest_base.gross_additionality_tco2e if latest_base else None,
+        "leakage_belt_area_ha": latest_base.leakage_belt_area_ha if latest_base else None,
+        "leakage_risk_rating": latest_base.leakage_risk_rating if latest_base else None,
+        "leakage_deduction_tco2e": latest_base.leakage_deduction_tco2e if latest_base else None,
+        "buffer_deduction_pct": latest_base.buffer_deduction_pct if latest_base else None,
+        "buffer_withheld_tco2e": latest_base.buffer_withheld_tco2e if latest_base else None,
+        "net_creditable_tco2e": latest_base.net_creditable_tco2e if latest_base else None,
     }
     return payload
 

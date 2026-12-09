@@ -72,11 +72,12 @@ export function VerraAuditPanel(props) {
   const bufferWithheld = base.buffer_withheld_tco2e || Number((grossAdditionality * (bufferPct / 100)).toFixed(2));
   const netCreditable = base.net_creditable_tco2e || Number((grossAdditionality - bufferWithheld - leakageDeduction).toFixed(2));
 
-  const lower90 = res.carbon_lower_90 || Number((agb * 0.949).toFixed(2));
-  const upper90 = res.carbon_upper_90 || Number((agb * 1.051).toFixed(2));
-  const rme = res.relative_margin_of_error || 5.1;
-  const precisionDiscount = res.verra_precision_discount_pct || 0.0;
-  const conservativeVolume = res.conservative_creditable_tco2e || netCreditable;
+  // No uncertainty band is invented: a run without one shows it as not estimated.
+  const lower90 = res.carbon_lower_90 ?? null;
+  const upper90 = res.carbon_upper_90 ?? null;
+  const rme = res.relative_margin_of_error ?? null;
+  const precisionDiscount = res.verra_precision_discount_pct ?? null;
+  const conservativeVolume = res.conservative_creditable_tco2e ?? null;
 
   return (
     <>

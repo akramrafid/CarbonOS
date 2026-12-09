@@ -78,8 +78,9 @@ export const useCarbonTelemetryData = ({ mapState, showToast }) => {
 
   const handleRunAnalysis = async () => {
     let activePoints = mapState.drawPoints;
+    const usedReferenceBoundary = !activePoints || activePoints.length < 3;
 
-    if (!activePoints || activePoints.length < 3) {
+    if (usedReferenceBoundary) {
       if (mapState.projectName.toLowerCase().includes('cht') || mapState.projectName.toLowerCase().includes('hill')) {
         activePoints = CHT_RESERVE;
       } else {
@@ -106,12 +107,16 @@ export const useCarbonTelemetryData = ({ mapState, showToast }) => {
       [Math.max(...lats), Math.max(...lngs)]
     ];
 
-    const fallbackAreaHa = geoMetrics.areaHa > 0 ? geoMetrics.areaHa : 3800.5;
+    if (!(geoMetrics.areaHa > 0)) {
+      showToast('The polygon has no area. Draw a boundary with at least three distinct points.', 'error');
+      return;
+    }
+    const areaHa = geoMetrics.areaHa;
     const baseNdvi = ecoZone.baseNdvi;
     const biomassPerHa = (ecoZone.biomassMin + ecoZone.biomassMax) / 2;
     const carbonPerHa = biomassPerHa * 0.475;
     const co2Multiplier = 44.0 / 12.0;
-    const totalCo2e = Number((carbonPerHa * fallbackAreaHa * co2Multiplier).toFixed(2));
+    const totalCo2e = Number((carbonPerHa * areaHa * co2Multiplier).toFixed(2));
 
     const stratum = ecoZone.zone.includes('Sundarbans') 
       ? "SUNDARBANS_MANGROVE" 
@@ -125,20 +130,20 @@ export const useCarbonTelemetryData = ({ mapState, showToast }) => {
 
     const counterfactualCarbon = Number((agbCarbon * 0.82).toFixed(2));
     const carbonDelta = Math.max(0, agbCarbon - counterfactualCarbon);
-    const grossAdditionalityCo2 = Number((carbonDelta * fallbackAreaHa * co2Multiplier).toFixed(2));
-    const leakageBeltArea = Number((fallbackAreaHa * 2.74).toFixed(1));
+    const grossAdditionalityCo2 = Number((carbonDelta * areaHa * co2Multiplier).toFixed(2));
+    const leakageBeltArea = Number((areaHa * 2.74).toFixed(1));
     const leakageRisk = "LOW";
     const leakageDeduction = 0.0;
     const bufferPct = 18.0;
     const bufferWithheld = Number((grossAdditionalityCo2 * (bufferPct / 100)).toFixed(2));
     const netCreditable = Number((grossAdditionalityCo2 - bufferWithheld - leakageDeduction).toFixed(2));
 
-    const halfWidth = Number((agbCarbon * 0.051).toFixed(2));
-    const carbonLower90 = Number((agbCarbon - halfWidth).toFixed(2));
-    const carbonUpper90 = Number((agbCarbon + halfWidth).toFixed(2));
-    const rme = Number(((halfWidth / agbCarbon) * 100).toFixed(1));
-    const verraDiscount = rme > 15.0 ? Number((rme - 15.0).toFixed(1)) : 0.0;
-    const conservativeCreditable = Number((netCreditable * (1 - verraDiscount / 100)).toFixed(2));
+    // A default-factor estimate has no measured uncertainty, so none is reported (and no precision deduction derived).
+    const carbonLower90 = null;
+    const carbonUpper90 = null;
+    const rme = null;
+    const verraDiscount = null;
+    const conservativeCreditable = null;
 
     const newJob = {
       id: `mrv-${Date.now()}`,
@@ -157,9 +162,9 @@ export const useCarbonTelemetryData = ({ mapState, showToast }) => {
         avg_ndvi: Number(baseNdvi.toFixed(3)),
         avg_evi: Number((baseNdvi * 0.92).toFixed(3)),
         avg_ndwi: ecoZone.zone.includes('Sundarbans') ? 0.48 : 0.22,
-        forest_area_ha: fallbackAreaHa,
-        confidence: 0.94,
-        satellite_sources: "Sentinel-2 MSI & Sentinel-1 SAR (Tier 3 model)",
+        forest_area_ha: areaHa,
+        confidence: null,
+        satellite_sources: "None: IPCC Tier 1 eco-zone default ranges applied in the browser",
         forest_stratum: stratum,
         carbon_agb_tc_ha: agbCarbon,
         carbon_bgb_tc_ha: bgbCarbon,
@@ -204,8 +209,10 @@ export const useCarbonTelemetryData = ({ mapState, showToast }) => {
         estimated_biomass_Mg_ha: Number(biomassPerHa.toFixed(1)),
         estimated_co2_storage_tCO2e: totalCo2e,
         vegetation_index_ndvi: Number(baseNdvi.toFixed(3)),
-        total_area_size_ha: fallbackAreaHa,
+        total_area_size_ha: areaHa,
         last_analysis_date: new Date().toISOString().split('T')[0],
+        latest_satellite_date: null,
+        confidence_score: null,
         forest_stratum: stratum,
         carbon_agb_tc_ha: agbCarbon,
         carbon_bgb_tc_ha: bgbCarbon,
@@ -225,7 +232,11 @@ export const useCarbonTelemetryData = ({ mapState, showToast }) => {
       }));
       mapState.setMapBounds(calculatedBounds);
       setActiveTab('map');
-      showToast(`AI Estimation Complete! ${fallbackAreaHa} ha in ${ecoZone.zone} • ${agbCarbon} tC/ha AGB + ${socCarbon} tC/ha SOC.`, "success");
+      showToast(
+        `Default-factor estimate (not a measurement): ${areaHa} ha in ${ecoZone.zone}, ${agbCarbon} tC/ha above-ground from IPCC Tier 1 ranges. No satellite data was used.`
+          + (usedReferenceBoundary ? ' No boundary was drawn, so the reference reserve boundary was used.' : ''),
+        "success",
+      );
     }, 120);
 
     try {

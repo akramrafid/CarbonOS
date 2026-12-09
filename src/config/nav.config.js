@@ -20,7 +20,7 @@ import {
 export const NAV_STATUS = Object.freeze({
   'needs-setup': {
     label: 'Needs setup', labelKey: 'nav.status.needsSetup', noticeKey: 'nav.statusNotice.needsSetup',
-    notice: 'Needs setup: this module depends on external services that must be configured for this deployment. Where they are not configured, it says so instead of showing estimates.',
+    notice: 'Needs setup: this module depends on external services that must be configured for this deployment. Until they are, what it shows is sample or estimated and is labelled as such.',
   },
   experimental: {
     label: 'Experimental', labelKey: 'nav.status.experimental', noticeKey: 'nav.statusNotice.experimental',
