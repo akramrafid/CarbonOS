@@ -12,6 +12,7 @@ import { DataProvenanceBadge } from '../../../../components/ui/DataProvenanceBad
 import { CONNECTIVITY_STATES, PROVENANCE_ORIGINS, VERIFICATION_STATES, createProvenanceContract } from '../../../../lib/provenance';
 import { extractRunScopeTotals, summarizeDisclosureCoverage } from '../overviewHelpers';
 import { sectionHref } from '../../../../config/workspaceSections';
+import { latestRun } from '../calculationRuns';
 import {
   TREND_PERIOD_LIMIT, evidenceCoverage, facilityContribution, readinessChecklist, trendSeries, workQueue,
 } from './commandCenterModel';
@@ -21,12 +22,6 @@ import {
 
 const ACTIVITY_PAGE = 200;
 const STATUSES = ['SUBMITTED', 'DRAFT', 'REJECTED', 'APPROVED'];
-
-async function latestRun(periodId) {
-  const list = await esgGet(`/api/esg/periods/${periodId}/calculations?limit=1`);
-  const id = list?.items?.[0]?.id;
-  return id ? esgGet(`/api/esg/calculations/${id}`) : null;
-}
 
 /** Latest calculation run for each of the given periods; one failed request marks only that period unknown. */
 function useRunsByPeriod(periodIds, refreshKey) {
