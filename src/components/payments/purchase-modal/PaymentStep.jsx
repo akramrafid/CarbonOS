@@ -30,6 +30,9 @@ export function PaymentStep({
 }) {
   return (
     <div className="space-y-4">
+      <p role="note" className="rounded-lg border border-status-warning/40 bg-status-warning/10 px-3 py-2 text-[11px] text-fg-primary">
+        Sandbox: no payment is taken and nothing is sent. Do not enter real card, mobile-wallet or OTP details; any digits work.
+      </p>
       {/* Payment Method Selector */}
       <div className="grid grid-cols-3 gap-2">
         <button
