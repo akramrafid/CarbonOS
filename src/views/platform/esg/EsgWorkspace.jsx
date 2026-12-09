@@ -214,6 +214,7 @@ export default function EsgWorkspace() {
     safeStorage(() => localStorage.setItem(ORG_KEY, id));
     setOrgId(id);
     setReviewQueue(null);
+    setRef({ types: null, periods: null, facilities: null });
   };
 
   const createOrg = async (e) => {
@@ -361,6 +362,11 @@ export default function EsgWorkspace() {
       </div>
 
       <div key={orgId + section.id + sectionQuery} className="min-w-0" data-workspace-section={section.id}>
+        {/* Panels pick their default period when they mount, so mount them only once periods and facilities have
+            loaded (a deep link can arrive before they have). */}
+        {ref.periods === null || ref.facilities === null ? (
+          <p role="status" className="text-sm text-fg-secondary">{t('workspace.loadingData', 'Loading workspace data…')}</p>
+        ) : (
         <WorkspaceSection
           section={section}
           org={org}
@@ -372,6 +378,7 @@ export default function EsgWorkspace() {
           onPeriodsChanged={loadRef}
           onSignOut={signOut}
         />
+        )}
       </div>
     </>,
   );

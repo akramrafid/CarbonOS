@@ -446,6 +446,7 @@ export const WORKSPACE_I18N = {
     },
     workspace: {
       role: 'Role',
+      loadingData: 'Loading workspace data…',
       sections: SECTION_EN,
       cc: CC_EN,
       ledger: LEDGER_EN,
@@ -559,6 +560,7 @@ export const WORKSPACE_I18N = {
     },
     workspace: {
       role: 'ভূমিকা',
+      loadingData: 'ওয়ার্কস্পেসের ডেটা লোড হচ্ছে…',
       sections: SECTION_BN,
       cc: CC_BN,
       ledger: LEDGER_BN,

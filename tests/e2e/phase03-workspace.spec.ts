@@ -26,7 +26,11 @@ test.describe("Phase 03 enterprise workspace", () => {
   test("each section has its own URL and the sidebar marks the current one", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name === "mobile-chromium", "the sidebar is a drawer on phones; the drawer test covers it");
     await openWorkspace(page);
-    const nav = page.locator('aside[aria-label="Dashboard navigation"]').getByRole("navigation", { name: "Workspace sections" });
+    const sidebar = page.locator('aside[aria-label="Dashboard navigation"]');
+    // Below 1280 px the sidebar starts as an icon rail; expand it to see group headings and planned items.
+    const expand = sidebar.getByRole("button", { name: /Expand sidebar/ });
+    if (await expand.isVisible()) await expand.click();
+    const nav = sidebar.getByRole("navigation", { name: "Workspace sections" });
     await nav.getByRole("link", { name: "Carbon Ledger", exact: true }).click();
     await expect(page).toHaveURL(/\/platform\/esg\?section=ledger/);
     await expect(nav.getByRole("link", { name: "Carbon Ledger", exact: true })).toHaveAttribute("aria-current", "page");
