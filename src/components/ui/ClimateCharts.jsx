@@ -31,7 +31,7 @@ export function ScopeBreakdownBar({
             Total recorded: <span className="font-mono tabular-nums font-semibold text-fg-primary">{formatEmissions(total > 0 ? total : null, { unit }).text}</span>
           </p>
         </div>
-        {provenance && <DataProvenanceBadge provenance={provenance} compact />}
+        {provenance && <DataProvenanceBadge contract={provenance} />}
       </div>
 
       {/* Stacked bar */}
@@ -154,7 +154,7 @@ export function EmissionsTrendChart({
               : 'Focus or hover any observation point to inspect value and uncertainty.'}
           </p>
         </div>
-        {provenance && <DataProvenanceBadge provenance={provenance} compact />}
+        {provenance && <DataProvenanceBadge contract={provenance} />}
       </div>
 
       <div className="w-full overflow-x-auto touch-pan-x">
