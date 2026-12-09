@@ -1,27 +1,4 @@
-import {
-  Activity,
-  Layers,
-  Database,
-  FileCheck,
-  Cpu,
-  BarChart3,
-  FileText,
-  TrendingUp,
-  ShoppingCart,
-  Sprout,
-  Camera,
-  MapPin,
-  CreditCard,
-  ShieldAlert,
-  FolderPlus,
-  ClipboardList,
-  Home,
-  BookOpen,
-  Code2,
-  Users,
-  Shield,
-  FileCode
-} from 'lucide-react';
+// Icons are Solar icon names (rendered by components/ui/PremiumIcon), so this config stays plain data.
 
 export const navConfig = {
   groups: [
@@ -35,7 +12,7 @@ export const navConfig = {
           label: 'MRV Telemetry',
           labelKey: 'nav.mrvTelemetry',
           route: '/platform/mrv-dashboard',
-          icon: Activity,
+          icon: 'pulse-2-bold-duotone',
           keywords: ['mrv', 'telemetry', 'satellite', 'emissions', 'biomass', 'sensor']
         },
         {
@@ -43,7 +20,7 @@ export const navConfig = {
           label: 'GIS Biomass Heatmap',
           labelKey: 'nav.biomassHeatmap',
           route: '/carbon-monitoring',
-          icon: Layers,
+          icon: 'layers-bold-duotone',
           badge: 'Live',
           keywords: ['gis', 'map', 'biomass', 'heatmap', 'sundarbans', 'sentinel', 'landsat']
         },
@@ -52,7 +29,7 @@ export const navConfig = {
           label: 'Carbon Ledger',
           labelKey: 'nav.carbonLedger',
           route: '/platform/carbon-registry',
-          icon: Database,
+          icon: 'database-bold-duotone',
           badge: 'Core',
           keywords: ['registry', 'ledger', 'blockchain', 'credits', 'issuance', 'retirement']
         },
@@ -61,7 +38,7 @@ export const navConfig = {
           label: 'Audit & Verification',
           labelKey: 'nav.verification',
           route: '/platform/verification-workflow',
-          icon: FileCheck,
+          icon: 'file-check-bold-duotone',
           keywords: ['audit', 'verification', 'vvb', 'verra', 'gold standard', 'compliance']
         },
         {
@@ -69,7 +46,7 @@ export const navConfig = {
           label: 'AI Change Detection',
           labelKey: 'nav.aiDetection',
           route: '/platform/ai-detection',
-          icon: Cpu,
+          icon: 'cpu-bolt-bold-duotone',
           keywords: ['ai', 'detection', 'deforestation', 'canopy', 'computer vision']
         },
         {
@@ -77,7 +54,7 @@ export const navConfig = {
           label: 'Project Onboarding',
           labelKey: 'nav.onboarding',
           route: '/platform/project-onboarding',
-          icon: FolderPlus,
+          icon: 'add-folder-bold-duotone',
           keywords: ['onboarding', 'new project', 'register project', 'baseline']
         }
       ]
@@ -92,7 +69,7 @@ export const navConfig = {
           label: 'SaaS Accounting',
           labelKey: 'nav.saasAccounting',
           route: '/platform/saas-dashboard',
-          icon: BarChart3,
+          icon: 'chart-2-bold-duotone',
           badge: 'Core',
           keywords: ['saas', 'accounting', 'scope 1', 'scope 2', 'scope 3', 'ghg']
         },
@@ -101,7 +78,7 @@ export const navConfig = {
           label: 'ESG Bill Intake',
           labelKey: 'nav.esgIntake',
           route: '/platform/esg',
-          icon: FileText,
+          icon: 'bill-list-bold-duotone',
           badge: 'Core',
           keywords: ['esg', 'utility', 'bills', 'titas', 'reb', 'desco', 'extraction', 'rag']
         },
@@ -110,7 +87,7 @@ export const navConfig = {
           label: 'SDG Impact',
           labelKey: 'nav.sdgImpact',
           route: '/platform/impact',
-          icon: TrendingUp,
+          icon: 'graph-new-up-bold-duotone',
           keywords: ['impact', 'sdg', 'payouts', 'farmers', 'community', 'benefits']
         },
         {
@@ -118,7 +95,7 @@ export const navConfig = {
           label: 'Offtake Marketplace',
           labelKey: 'nav.offtakeMarketplace',
           route: '/platform/marketplace',
-          icon: ShoppingCart,
+          icon: 'cart-large-2-bold-duotone',
           keywords: ['marketplace', 'buy', 'sell', 'offtake', 'forward contracts', 'trade']
         }
       ]
@@ -133,7 +110,7 @@ export const navConfig = {
           label: 'Crop Health AI',
           labelKey: 'nav.cropHealth',
           route: '/farmers-ai',
-          icon: Sprout,
+          icon: 'leaf-bold-duotone',
           keywords: ['crop', 'farmer', 'disease', 'diagnosis', 'rice', 'paddy']
         },
         {
@@ -141,7 +118,7 @@ export const navConfig = {
           label: 'Field Camera',
           labelKey: 'nav.fieldCamera',
           route: '/farmers-ai/camera',
-          icon: Camera,
+          icon: 'camera-bold-duotone',
           keywords: ['camera', 'photo', 'scanner', 'leaf', 'blight', 'lesion']
         },
         {
@@ -149,7 +126,7 @@ export const navConfig = {
           label: 'HarvestGuard Coop',
           labelKey: 'nav.harvestguard',
           route: '/harvestguard/dashboard',
-          icon: ShieldAlert,
+          icon: 'shield-warning-bold-duotone',
           keywords: ['harvestguard', 'insurance', 'parametric', 'weather', 'risk', 'coop']
         },
         {
@@ -157,7 +134,7 @@ export const navConfig = {
           label: 'Batch Registration',
           labelKey: 'nav.batchRegistration',
           route: '/harvestguard/register-batch',
-          icon: ClipboardList,
+          icon: 'clipboard-list-bold-duotone',
           keywords: ['batch', 'enroll', 'farmers', 'hectares', 'nid', 'mfs']
         },
         {
@@ -165,7 +142,7 @@ export const navConfig = {
           label: 'Risk Map',
           labelKey: 'nav.riskMap',
           route: '/harvestguard/risk-map',
-          icon: MapPin,
+          icon: 'map-point-bold-duotone',
           keywords: ['risk map', 'flood', 'cyclone', 'drought', 'weather forecast']
         },
         {
@@ -173,7 +150,7 @@ export const navConfig = {
           label: 'MFS Payouts',
           labelKey: 'nav.mfsPayouts',
           route: '/dashboard/farmer/earnings',
-          icon: CreditCard,
+          icon: 'card-2-bold-duotone',
           keywords: ['payouts', 'bkash', 'nagad', 'earnings', 'disbursement', 'mfs']
         }
       ]
@@ -182,15 +159,15 @@ export const navConfig = {
 
   // Marketing and system links searchable via Command Palette
   marketingRoutes: [
-    { id: 'home', label: 'Home Landing', route: '/', icon: Home, category: 'Marketing' },
-    { id: 'how-it-works', label: 'How It Works', route: '/how-it-works', icon: BookOpen, category: 'Education' },
-    { id: 'technology', label: 'Technology Architecture', route: '/technology', icon: Cpu, category: 'Architecture' },
-    { id: 'about', label: 'About Carbon Zero BD', route: '/company/about', icon: Users, category: 'Company' },
-    { id: 'framework-docs', label: 'Article 6 Framework Docs', route: '/company/framework-docs', icon: FileCode, category: 'Documentation' },
-    { id: 'api-docs', label: 'Developer API Reference', route: '/company/api-docs', icon: Code2, category: 'Documentation' },
-    { id: 'trust', label: 'Trust & Data Architecture', route: '/company/trust', icon: Shield, category: 'Documentation' },
-    { id: 'privacy', label: 'Privacy Policy', route: '/company/privacy', icon: Shield, category: 'Legal' },
-    { id: 'terms', label: 'Terms of Service', route: '/company/terms', icon: Shield, category: 'Legal' }
+    { id: 'home', label: 'Home Landing', route: '/', icon: 'home-2-bold-duotone', category: 'Marketing' },
+    { id: 'how-it-works', label: 'How It Works', route: '/how-it-works', icon: 'book-2-bold-duotone', category: 'Education' },
+    { id: 'technology', label: 'Technology Architecture', route: '/technology', icon: 'cpu-bolt-bold-duotone', category: 'Architecture' },
+    { id: 'about', label: 'About Carbon Zero BD', route: '/company/about', icon: 'users-group-rounded-bold-duotone', category: 'Company' },
+    { id: 'framework-docs', label: 'Article 6 Framework Docs', route: '/company/framework-docs', icon: 'file-code-bold-duotone', category: 'Documentation' },
+    { id: 'api-docs', label: 'Developer API Reference', route: '/company/api-docs', icon: 'code-2-bold-duotone', category: 'Documentation' },
+    { id: 'trust', label: 'Trust & Data Architecture', route: '/company/trust', icon: 'shield-check-bold-duotone', category: 'Documentation' },
+    { id: 'privacy', label: 'Privacy Policy', route: '/company/privacy', icon: 'shield-check-bold-duotone', category: 'Legal' },
+    { id: 'terms', label: 'Terms of Service', route: '/company/terms', icon: 'shield-check-bold-duotone', category: 'Legal' }
   ]
 };
 

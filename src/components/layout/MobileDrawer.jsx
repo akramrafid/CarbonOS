@@ -5,9 +5,10 @@ import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-import { X, ExternalLink } from 'lucide-react';
+import { SolarCloseCircle as X, SolarExternalLink as ExternalLink } from '../ui/PremiumIcon';
 import { navConfig } from '../../config/nav.config';
 import BrandLogo from '../BrandLogo';
+import { PremiumIcon } from '../ui/PremiumIcon';
 
 /**
  * Mobile Navigation Drawer
@@ -108,7 +109,6 @@ export function MobileDrawer({ isOpen, onClose }) {
                 {group.titleKey ? t(group.titleKey, group.title) : group.title}
               </h2>
               {group.items.map((item) => {
-                const Icon = item.icon;
                 const label = item.labelKey ? t(item.labelKey, item.label) : item.label;
                 const isActive = pathname === item.route;
 
@@ -123,7 +123,7 @@ export function MobileDrawer({ isOpen, onClose }) {
                       ${isActive ? 'bg-accent text-fg-inverse font-semibold shadow-sm' : 'text-fg-secondary hover:text-fg-primary hover:bg-bg-elevated'}
                     `.trim()}
                   >
-                    <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <PremiumIcon name={item.icon} className="w-4 h-4 shrink-0" />
                     <span className="truncate flex-1">{label}</span>
                     {item.badge && (
                         <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-bg-elevated text-fg-secondary border border-border-subtle shrink-0">

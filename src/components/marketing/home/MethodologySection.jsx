@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ArrowRight, Bot, Sigma } from 'lucide-react';
+import { SolarArrowRight, SolarCpu, SolarCalculator } from '../../ui/PremiumIcon';
 import { useMarketingCopy } from '../useMarketingCopy';
 import { SectionIntro } from '../MarketingPrimitives';
 
@@ -68,14 +68,14 @@ export default function MethodologySection() {
           <div className="flex flex-col gap-8 lg:col-span-5">
             <div className="rounded-lg border border-border-subtle bg-bg-surface p-6">
               <h3 className="flex items-center gap-2 font-display text-lg font-bold text-fg-primary">
-                <Bot size={18} aria-hidden="true" className="text-secondary-accent" />
+                <SolarCpu size={22} aria-hidden="true" className="text-secondary-accent" />
                 {methodology.aiTitle}
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-fg-secondary">{methodology.aiBody}</p>
             </div>
             <div className="rounded-lg border border-border-subtle bg-bg-surface p-6">
               <h3 className="flex items-center gap-2 font-display text-lg font-bold text-fg-primary">
-                <Sigma size={18} aria-hidden="true" className="text-secondary-accent" />
+                <SolarCalculator size={22} aria-hidden="true" className="text-secondary-accent" />
                 {methodology.uncertaintyTitle}
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-fg-secondary">{methodology.uncertaintyBody}</p>
@@ -88,7 +88,7 @@ export default function MethodologySection() {
                     className="group flex min-h-[44px] items-center justify-between gap-3 border-b border-border-subtle text-sm font-semibold text-fg-primary hover:text-fg-accent focus-ring-standard"
                   >
                     {link.label}
-                    <ArrowRight size={15} aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-0.5" />
+                    <SolarArrowRight size={16} aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-0.5" />
                   </Link>
                 </li>
               ))}

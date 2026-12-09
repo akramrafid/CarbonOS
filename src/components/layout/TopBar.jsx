@@ -5,18 +5,18 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import {
-  Menu,
-  Search,
-  Bell,
-  Sun,
-  Moon,
-  ChevronRight,
-  LogOut,
-  ShieldCheck,
-  Sliders,
-  CheckCircle2,
-  AlertTriangle
-} from 'lucide-react';
+  SolarMenu as Menu,
+  SolarSearch as Search,
+  SolarBell as Bell,
+  SolarSun as Sun,
+  SolarMoon as Moon,
+  SolarChevronRight as ChevronRight,
+  SolarLogout as LogOut,
+  SolarShieldCheck as ShieldCheck,
+  SolarTuning as Sliders,
+  SolarCheckCircle as CheckCircle2,
+  SolarDanger as AlertTriangle,
+} from '../ui/PremiumIcon';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeToggle } from '../ui/ThemeToggle';
 import { ConnectivityStatus } from '../ui/ClimatePrimitives';

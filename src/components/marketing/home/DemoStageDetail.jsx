@@ -1,7 +1,13 @@
 'use client';
 
 import React from 'react';
-import { Check, X, ArrowRight, TriangleAlert, Fingerprint } from 'lucide-react';
+import {
+  SolarCheckCircle,
+  SolarCloseCircle,
+  SolarArrowRight,
+  SolarDanger,
+  SolarFingerprint,
+} from '../../ui/PremiumIcon';
 
 const kwh = (value) => Number(value).toLocaleString('en-US');
 const mono = 'font-mono tabular-nums';
@@ -11,7 +17,7 @@ function Ingest({ copy, data, digest }) {
     <div className="space-y-3">
       <div className="rounded-md border border-border-subtle bg-bg-surface p-4">
         <p className="flex items-center gap-2 text-xs font-semibold text-fg-secondary">
-          <Fingerprint size={14} aria-hidden="true" className="text-fg-accent" />
+          <SolarFingerprint size={16} aria-hidden="true" className="text-fg-accent" />
           {copy.digestLabel}
         </p>
         <p data-demo-digest={digest.state} className={`${mono} mt-2 break-all text-[13px] leading-relaxed text-fg-primary`}>
@@ -33,7 +39,7 @@ function Preprocess({ copy }) {
         {copy.steps.map((step, index) => (
           <li key={step} className="flex items-center gap-2">
             <span className="rounded-full border border-border-strong bg-bg-surface px-3 py-1.5 text-xs font-medium text-fg-primary">{step}</span>
-            {index < copy.steps.length - 1 && <ArrowRight size={14} aria-hidden="true" className="text-fg-muted" />}
+            {index < copy.steps.length - 1 && <SolarArrowRight size={15} aria-hidden="true" className="text-fg-muted" />}
           </li>
         ))}
       </ol>
@@ -103,7 +109,7 @@ function Review({ copy, data }) {
     <div className="space-y-3">
       <ul className="space-y-2">
         {copy.checklist.map((item, index) => {
-          const Icon = checks[index] ? Check : X;
+          const Icon = checks[index] ? SolarCheckCircle : SolarCloseCircle;
           return (
             <li key={item} className="flex items-start gap-2.5 text-sm text-fg-primary">
               <Icon size={16} aria-hidden="true" className={`mt-0.5 shrink-0 ${checks[index] ? 'text-fg-accent' : 'text-[color:var(--color-status-error)]'}`} />
@@ -113,7 +119,7 @@ function Review({ copy, data }) {
         })}
       </ul>
       <p className="inline-flex items-center gap-2 rounded-full border border-accent/40 bg-accent/10 px-3 py-1 text-xs font-semibold text-fg-accent">
-        <Check size={13} aria-hidden="true" />
+        <SolarCheckCircle size={15} aria-hidden="true" />
         {copy.statusLabel}
       </p>
       <p className="text-xs text-fg-muted">{copy.separation}</p>
@@ -142,7 +148,7 @@ function FactorStage({ copy, data }) {
         ))}
       </dl>
       <p role="note" className="flex items-start gap-2.5 rounded-md border border-amber/60 bg-amber/10 p-3 text-xs leading-relaxed text-fg-primary">
-        <TriangleAlert size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-[color:var(--color-status-warning)]" />
+        <SolarDanger size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-[color:var(--color-status-warning)]" />
         <span>{copy.placeholderWarning}</span>
       </p>
     </div>

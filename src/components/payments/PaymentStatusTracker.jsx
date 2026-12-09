@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import FarmerPaidCard from './FarmerPaidCard';
+import { SolarCheckCircle, SolarClock } from '../ui/PremiumIcon';
 
 const PaymentStatusTracker = ({ transactionId, onComplete }) => {
   const [currentStep, setCurrentStep] = useState(0);
@@ -57,13 +58,9 @@ const PaymentStatusTracker = ({ transactionId, onComplete }) => {
               step.active ? 'bg-accent text-white' : 'bg-bg-canvas border-2 border-border-subtle text-fg-secondary'
             }`}>
               {step.active ? (
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                </svg>
+                <SolarCheckCircle size={16} />
               ) : (
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
+                <SolarClock size={16} />
               )}
             </div>
             <span className={`text-[10px] sm:text-xs mt-2 font-medium text-center ${step.active ? 'text-fg-primary' : 'text-fg-secondary'}`}>
@@ -78,9 +75,7 @@ const PaymentStatusTracker = ({ transactionId, onComplete }) => {
         
         {currentStep === 0 && (
           <div className="text-center">
-            <svg className="w-8 h-8 text-amber-500 mx-auto mb-3 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
+            <SolarClock size={32} className="text-amber-500 mx-auto mb-3 animate-pulse" />
             <p className="text-fg-primary font-semibold">Reserving Credit...</p>
             <p className="text-sm text-fg-secondary">Locking this credit exclusively for you.</p>
           </div>
@@ -88,9 +83,7 @@ const PaymentStatusTracker = ({ transactionId, onComplete }) => {
 
         {currentStep === 1 && (
           <div className="text-center">
-            <svg className="w-8 h-8 text-accent mx-auto mb-3 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
+            <SolarCheckCircle size={32} className="text-accent mx-auto mb-3 animate-pulse" />
             <p className="text-fg-primary font-semibold">Processing Escrow</p>
             <p className="text-sm text-fg-secondary">Funds received. Awaiting network confirmation.</p>
           </div>

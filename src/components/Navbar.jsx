@@ -4,7 +4,14 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-import { LogIn, Sun, Moon, ArrowUpRight, Menu, X } from 'lucide-react';
+import {
+  SolarLogin as LogIn,
+  SolarSun as Sun,
+  SolarMoon as Moon,
+  SolarArrowUpRight as ArrowUpRight,
+  SolarMenu as Menu,
+  SolarCloseCircle as X,
+} from './ui/PremiumIcon';
 import { useTheme } from '../context/ThemeContext';
 import { getPrefersReducedMotion } from '../lib/motion';
 import BrandLogo from './BrandLogo';

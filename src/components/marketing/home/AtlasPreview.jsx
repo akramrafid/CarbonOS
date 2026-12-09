@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { MapPin } from 'lucide-react';
+import { SolarMapPoint } from '../../ui/PremiumIcon';
 import { useMarketingCopy } from '../useMarketingCopy';
 import { SectionIntro, CtaLink, PinnedDark } from '../MarketingPrimitives';
 import { ATLAS_PLACES, ATLAS_SIZE } from '../geo/atlasPoints';
@@ -117,7 +117,7 @@ export default function AtlasPreview({ map }) {
 
             <div key={region.id} className="cos-enter border-l-2 border-accent pl-5" aria-live="polite">
               <h3 className="flex items-center gap-2 font-display text-xl font-bold text-fg-primary">
-                <MapPin size={18} aria-hidden="true" className="text-fg-accent" />
+                <SolarMapPoint size={22} aria-hidden="true" className="text-fg-accent" />
                 {region.name}
               </h3>
               <dl className="mt-3 grid gap-2 text-sm">

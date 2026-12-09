@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, ShieldAlert } from 'lucide-react';
+import { SolarArrowLeft, SolarArrowRight, SolarShieldWarning } from '../../ui/PremiumIcon';
 import { useMarketingCopy, fillTemplate } from '../useMarketingCopy';
 import { useRovingTabs } from '../useRovingTabs';
 import { SectionIntro, CtaLink } from '../MarketingPrimitives';
@@ -130,7 +130,7 @@ export default function BillToCarbonDemo() {
                 disabled={index === 0}
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-border-strong px-4 text-sm font-semibold text-fg-primary transition-colors hover:bg-fg-primary/5 disabled:cursor-not-allowed disabled:opacity-40 focus-ring-standard"
               >
-                <ArrowLeft size={16} aria-hidden="true" />
+                <SolarArrowLeft size={18} aria-hidden="true" />
                 {demo.prev}
               </button>
               <p aria-live="polite" className="font-mono text-xs text-fg-muted tabular-nums">
@@ -144,7 +144,7 @@ export default function BillToCarbonDemo() {
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-border-strong px-4 text-sm font-semibold text-fg-primary transition-colors hover:bg-fg-primary/5 disabled:cursor-not-allowed disabled:opacity-40 focus-ring-standard"
               >
                 {demo.next}
-                <ArrowRight size={16} aria-hidden="true" />
+                <SolarArrowRight size={18} aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -152,7 +152,7 @@ export default function BillToCarbonDemo() {
 
         <div className="mt-12 grid grid-cols-1 gap-6 border-t border-border-strong/60 pt-8 lg:grid-cols-12">
           <div className="flex items-start gap-3 lg:col-span-8">
-            <ShieldAlert size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-secondary-accent" />
+            <SolarShieldWarning size={22} aria-hidden="true" className="mt-0.5 shrink-0 text-secondary-accent" />
             <div>
               <h3 className="text-sm font-bold text-fg-primary">{demo.boundaryTitle}</h3>
               <p className="mt-1 text-sm leading-relaxed text-fg-secondary">{demo.boundaryBody}</p>

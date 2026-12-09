@@ -2,11 +2,17 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ArrowRight, Shirt, Factory, Trees, Sprout } from 'lucide-react';
+import {
+  SolarArrowRight,
+  SolarShirt,
+  SolarFactory,
+  SolarTree,
+  SolarLeaf,
+} from '../../ui/PremiumIcon';
 import { useMarketingCopy } from '../useMarketingCopy';
 import { SectionIntro } from '../MarketingPrimitives';
 
-const ICONS = { rmg: Shirt, manufacturing: Factory, developers: Trees, agriculture: Sprout };
+const ICONS = { rmg: SolarShirt, manufacturing: SolarFactory, developers: SolarTree, agriculture: SolarLeaf };
 
 /** Section 06: four audiences, each linking to its workflow on /solutions. */
 export default function IndustryStrip() {
@@ -25,12 +31,12 @@ export default function IndustryStrip() {
                   href={`/solutions#${card.id}`}
                   className="group flex h-full flex-col gap-4 p-6 transition-colors hover:bg-fg-primary/[0.03] focus-ring-standard lg:p-7"
                 >
-                  <Icon size={22} aria-hidden="true" className="text-secondary-accent" />
+                  <Icon size={26} aria-hidden="true" className="text-secondary-accent" />
                   <h3 className="font-display text-lg font-bold leading-snug text-fg-primary">{card.name}</h3>
                   <p className="flex-1 text-sm leading-relaxed text-fg-secondary">{card.line}</p>
                   <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-fg-accent">
                     {industries.more}
-                    <ArrowRight size={15} aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-0.5" />
+                    <SolarArrowRight size={16} aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-0.5" />
                   </span>
                 </Link>
               </li>

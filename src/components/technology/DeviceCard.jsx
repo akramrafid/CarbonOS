@@ -1,4 +1,5 @@
 import React from 'react';
+import { SolarCpu } from '../ui/PremiumIcon';
 
 const DeviceCard = ({ name, model, measures, frequency, phase, status }) => {
   const phaseColor = 
@@ -15,9 +16,7 @@ const DeviceCard = ({ name, model, measures, frequency, phase, status }) => {
     <div className="bg-bg-surface border border-border-subtle rounded-xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_8px_24px_rgba(0,0,0,0.08)] flex flex-col h-full">
       <div className="flex justify-between items-start mb-6">
         <div className="w-16 h-16 bg-bg-canvas rounded-lg border border-border-subtle flex items-center justify-center shrink-0">
-          <svg className="w-8 h-8 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
-          </svg>
+          <SolarCpu size={32} className="text-accent" />
         </div>
         <div className="flex flex-col items-end space-y-2">
           <span className={`text-[10px] uppercase font-bold tracking-wider px-2 py-1 rounded-full ${phaseColor}`}>

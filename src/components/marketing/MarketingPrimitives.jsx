@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { SolarArrowRight, SolarArrowUpRight } from '../ui/PremiumIcon';
 
 /**
  * Shared building blocks for the public marketing pages (homepage, /solutions, /pilot).
@@ -55,7 +55,7 @@ const CTA_STYLES = {
 
 /** Link-styled call to action. Uses <a> semantics: every CTA here navigates somewhere real. */
 export function CtaLink({ href, children, variant = 'primary', external = false, className = '', ...rest }) {
-  const Icon = external ? ArrowUpRight : ArrowRight;
+  const Icon = external ? SolarArrowUpRight : SolarArrowRight;
   const base =
     'cos-cta group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold transition-[background-color,border-color,box-shadow,color] duration-200 focus-ring-standard';
   const classes = `${base} ${CTA_STYLES[variant]} ${className}`;

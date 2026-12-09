@@ -4,13 +4,13 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-import { 
-  BarChart3, 
-  Activity, 
-  Layers, 
-  Sprout, 
-  Menu 
-} from 'lucide-react';
+import {
+  SolarChart,
+  SolarPulse,
+  SolarLayers,
+  SolarLeaf,
+  SolarMenu,
+} from '../ui/PremiumIcon';
 
 /**
  * Mobile Bottom Tab Bar (<768px)
@@ -21,10 +21,10 @@ export function MobileTabBar({ onOpenDrawer }) {
   const pathname = usePathname() || '/';
 
   const primaryTabs = [
-    { id: 'esg', label: 'ESG', route: '/platform/saas-dashboard', icon: BarChart3 },
-    { id: 'mrv', label: 'MRV', route: '/platform/mrv-dashboard', icon: Activity },
-    { id: 'biomass', label: 'GIS Map', route: '/carbon-monitoring', icon: Layers },
-    { id: 'crops', label: 'Crops', route: '/farmers-ai', icon: Sprout }
+    { id: 'esg', label: 'ESG', route: '/platform/saas-dashboard', icon: SolarChart },
+    { id: 'mrv', label: 'MRV', route: '/platform/mrv-dashboard', icon: SolarPulse },
+    { id: 'biomass', label: 'GIS Map', route: '/carbon-monitoring', icon: SolarLayers },
+    { id: 'crops', label: 'Crops', route: '/farmers-ai', icon: SolarLeaf }
   ];
 
   return (
@@ -62,7 +62,7 @@ export function MobileTabBar({ onOpenDrawer }) {
         className="flex flex-col items-center justify-center flex-1 py-1 px-1 rounded-xl min-h-[48px] text-[10px] font-medium text-fg-muted hover:text-fg-primary transition-colors"
       >
         <div className="p-1 rounded-lg">
-          <Menu className="w-5 h-5" aria-hidden="true" />
+          <SolarMenu className="w-5 h-5" aria-hidden="true" />
         </div>
         <span className="truncate mt-0.5">More</span>
       </button>

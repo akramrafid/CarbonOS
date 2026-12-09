@@ -4,8 +4,15 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-import { Search, X, ArrowRight, CornerDownLeft, Sparkles } from 'lucide-react';
+import {
+  SolarSearch as Search,
+  SolarCloseCircle as X,
+  SolarArrowRight as ArrowRight,
+  SolarArrowLeft as CornerDownLeft,
+  SolarSparkles as Sparkles,
+} from '../ui/PremiumIcon';
 import { getAllSearchableItems } from '../../config/nav.config';
+import { PremiumIcon } from '../ui/PremiumIcon';
 
 /**
  * Universal Command Palette (Ctrl+K / Cmd+K)
@@ -146,7 +153,6 @@ export function CommandPalette({ isOpen, onClose }) {
             </div>
           ) : (
             filteredItems.map((item, index) => {
-              const Icon = item.icon || ArrowRight;
               const isSelected = index === selectedIndex;
 
               return (
@@ -168,7 +174,7 @@ export function CommandPalette({ isOpen, onClose }) {
                 >
                   <div className="flex items-center gap-3 min-w-0">
                       <div className={`p-1.5 rounded-lg shrink-0 ${isSelected ? 'bg-black/20 text-fg-inverse' : 'bg-bg-canvas text-accent'}`}>
-                        <Icon className="w-4 h-4" />
+                        {item.icon ? <PremiumIcon name={item.icon} className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
                       </div>
                       <div className="flex flex-col min-w-0">
                         <span className="truncate text-sm">

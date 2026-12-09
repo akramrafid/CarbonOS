@@ -4,7 +4,14 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, ArrowUp, ChevronDown, Globe, Sun, Moon } from 'lucide-react';
+import {
+  SolarArrowRight as ArrowRight,
+  SolarArrowUp as ArrowUp,
+  SolarChevronDown as ChevronDown,
+  SolarGlobe as Globe,
+  SolarSun as Sun,
+  SolarMoon as Moon,
+} from './ui/PremiumIcon';
 import { useTheme } from '../context/ThemeContext';
 import BrandLogo from './BrandLogo';
 import { ThemeToggle } from './ui/ThemeToggle';

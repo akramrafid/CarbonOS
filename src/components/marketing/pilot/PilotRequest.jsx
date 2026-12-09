@@ -2,7 +2,14 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Check, Copy, Download, Mail, PencilLine, ArrowRight } from 'lucide-react';
+import {
+  SolarCheckCircle,
+  SolarCopy,
+  SolarDownload,
+  SolarMail,
+  SolarPen,
+  SolarArrowRight,
+} from '../../ui/PremiumIcon';
 import { useMarketingCopy } from '../useMarketingCopy';
 import { Button } from '../../ui/Button';
 import {
@@ -111,10 +118,10 @@ function BriefResult({ copy, brief, contactEmail, onEdit }) {
         className={`${CONTROL} border-border-strong/70 font-mono text-xs leading-relaxed`}
       />
       <div className="flex flex-wrap gap-2">
-        <Button variant="secondary" leftIcon={<Copy size={15} aria-hidden="true" />} onClick={handleCopy}>
+        <Button variant="secondary" leftIcon={<SolarCopy size={16} aria-hidden="true" />} onClick={handleCopy}>
           {copy.copy}
         </Button>
-        <Button variant="secondary" leftIcon={<Download size={15} aria-hidden="true" />} onClick={handleDownload}>
+        <Button variant="secondary" leftIcon={<SolarDownload size={16} aria-hidden="true" />} onClick={handleDownload}>
           {copy.download}
         </Button>
         {contactEmail && (
@@ -122,11 +129,11 @@ function BriefResult({ copy, brief, contactEmail, onEdit }) {
             href={buildMailtoHref(contactEmail, 'CarbonOS pilot brief', brief)}
             className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-border-strong px-4 text-sm font-semibold text-fg-primary hover:bg-fg-primary/5 focus-ring-standard"
           >
-            <Mail size={15} aria-hidden="true" />
+            <SolarMail size={16} aria-hidden="true" />
             {copy.email}
           </a>
         )}
-        <Button variant="ghost" leftIcon={<PencilLine size={15} aria-hidden="true" />} onClick={onEdit}>
+        <Button variant="ghost" leftIcon={<SolarPen size={16} aria-hidden="true" />} onClick={onEdit}>
           {copy.edit}
         </Button>
       </div>
@@ -188,7 +195,7 @@ export default function PilotRequest() {
           <ul className="mt-3 grid gap-2">
             {copy.scope.map((item) => (
               <li key={item} className="flex items-start gap-2.5 text-sm text-fg-secondary">
-                <Check size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-fg-accent" />
+                <SolarCheckCircle size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-fg-accent" />
                 {item}
               </li>
             ))}
@@ -218,7 +225,7 @@ export default function PilotRequest() {
               <li key={link.href}>
                 <Link href={link.href} className="group inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-fg-accent focus-ring-standard">
                   {link.label}
-                  <ArrowRight size={14} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5" />
+                  <SolarArrowRight size={16} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5" />
                 </Link>
               </li>
             ))}

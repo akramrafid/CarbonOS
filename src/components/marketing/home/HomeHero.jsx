@@ -1,11 +1,24 @@
 'use client';
 
 import React from 'react';
-import { Check, Earth, Waves, Factory, FileText, Table2 } from 'lucide-react';
+import {
+  SolarCheckCircle,
+  SolarEarth,
+  SolarWater,
+  SolarFactory,
+  SolarBillList,
+  SolarTable,
+} from '../../ui/PremiumIcon';
 import { useMarketingCopy } from '../useMarketingCopy';
 import { CtaLink, PinnedDark } from '../MarketingPrimitives';
 
-const RAIL_ICONS = { planet: Earth, delta: Waves, facility: Factory, document: FileText, ledger: Table2 };
+const RAIL_ICONS = {
+  planet: SolarEarth,
+  delta: SolarWater,
+  facility: SolarFactory,
+  document: SolarBillList,
+  ledger: SolarTable,
+};
 
 /**
  * Flagship opening. The H1 and lead are static text in the server-rendered HTML (the LCP element is never animated
@@ -45,7 +58,7 @@ export default function HomeHero({ globe }) {
           <ul className="cos-rise cos-rise-2 grid gap-2 pt-2 text-sm text-fg-secondary">
             {hero.proofPoints.map((point) => (
               <li key={point} className="flex items-start gap-2.5">
-                <Check size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-fg-accent" />
+                <SolarCheckCircle size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-fg-accent" />
                 <span>{point}</span>
               </li>
             ))}
@@ -81,7 +94,7 @@ export default function HomeHero({ globe }) {
                 className={`relative flex items-start gap-3 py-5 pr-3 ${index === hero.rail.length - 1 ? 'col-span-2 sm:col-span-1' : ''}`}
               >
                 <span className="font-mono text-[11px] font-semibold text-fg-muted tabular-nums">{`0${index + 1}`}</span>
-                <Icon size={18} aria-hidden="true" className={index === hero.rail.length - 1 ? 'text-fg-accent' : 'text-secondary-accent'} />
+                <Icon size={20} aria-hidden="true" className={index === hero.rail.length - 1 ? 'text-fg-accent' : 'text-secondary-accent'} />
                 <span className="flex min-w-0 flex-col">
                   <span className="text-sm font-semibold text-fg-primary">{step.label}</span>
                   <span className="font-mono text-[11px] text-fg-muted">{step.meta}</span>

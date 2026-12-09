@@ -2,7 +2,15 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Minus, Plus, Truck, Recycle, GraduationCap, Shirt } from 'lucide-react';
+import {
+  SolarArrowRight,
+  SolarMinusCircle,
+  SolarAddCircle,
+  SolarTruck,
+  SolarRecycle,
+  SolarAcademic,
+  SolarShirt,
+} from '../../ui/PremiumIcon';
 import { CtaLink } from '../MarketingPrimitives';
 import {
   SECTOR_REFERENCE_PROFILES,
@@ -10,7 +18,12 @@ import {
   computeProfileScopeShares,
 } from './sectorProfilesData';
 
-const CATEGORY_ICONS = { mobility: Truck, circular: Recycle, education: GraduationCap, fashion: Shirt };
+const CATEGORY_ICONS = {
+  mobility: SolarTruck,
+  circular: SolarRecycle,
+  education: SolarAcademic,
+  fashion: SolarShirt,
+};
 
 /**
  * Sector Reference Profiles (Demo Data) — illustrative Scope 1, 2, and 3 operational baselines for generic
@@ -88,7 +101,7 @@ export default function SectorReferenceProfiles() {
         {/* Hairline 3-Column Editorial Profile Grid */}
         <div className="mt-8 grid grid-cols-1 border-t border-l border-border-subtle md:grid-cols-2 lg:grid-cols-3">
           {filtered.map((client) => {
-            const Icon = CATEGORY_ICONS[client.category] ?? Truck;
+            const Icon = CATEGORY_ICONS[client.category] ?? SolarTruck;
             const isExpanded = expandedId === client.id;
             const scopes = computeProfileScopeShares(client);
 
@@ -104,8 +117,8 @@ export default function SectorReferenceProfiles() {
                 <div>
                   {/* Card Top: Sector Icon + Illustrative Tag + Impact Toggle */}
                   <div className="flex items-start justify-between gap-3">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border-subtle bg-bg-surface text-secondary-accent">
-                      <Icon size={18} aria-hidden="true" />
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-bg-surface text-secondary-accent">
+                      <Icon size={22} aria-hidden="true" />
                     </div>
 
                     <div className="flex flex-wrap items-center justify-end gap-2">
@@ -122,9 +135,9 @@ export default function SectorReferenceProfiles() {
                       >
                         <span>{isExpanded ? 'Collapse' : 'Impact'}</span>
                         {isExpanded ? (
-                          <Minus size={12} aria-hidden="true" />
+                          <SolarMinusCircle size={15} aria-hidden="true" />
                         ) : (
-                          <Plus size={12} aria-hidden="true" />
+                          <SolarAddCircle size={15} aria-hidden="true" />
                         )}
                       </button>
                     </div>
@@ -211,7 +224,7 @@ export default function SectorReferenceProfiles() {
                             className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-accent bg-accent px-5 py-2 text-xs font-semibold text-fg-inverse hover:bg-accent-hover transition-colors focus-ring-standard"
                           >
                             <span>Open the demo workspace</span>
-                            <ArrowRight size={14} aria-hidden="true" />
+                            <SolarArrowRight size={16} aria-hidden="true" />
                           </Link>
                         </div>
                       </div>

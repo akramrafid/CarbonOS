@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sun, Moon, Monitor } from 'lucide-react';
+import { SolarSun, SolarMoon, SolarMonitor } from './PremiumIcon';
 import { useTheme } from '../../context/ThemeContext';
 
 /**
@@ -13,9 +13,9 @@ export function ThemeToggle({ variant = 'icon', className = '', id }) {
 
   if (variant === 'segmented') {
     const options = [
-      { id: 'light', label: 'Light', icon: Sun },
-      { id: 'dark', label: 'Dark', icon: Moon },
-      { id: 'system', label: 'System', icon: Monitor },
+      { id: 'light', label: 'Light', icon: SolarSun },
+      { id: 'dark', label: 'Dark', icon: SolarMoon },
+      { id: 'system', label: 'System', icon: SolarMonitor },
     ];
 
     return (
@@ -42,7 +42,7 @@ export function ThemeToggle({ variant = 'icon', className = '', id }) {
                   : 'text-fg-secondary hover:text-fg-primary'
               }`}
             >
-              <Icon size={13} aria-hidden="true" />
+              <Icon size={15} aria-hidden="true" />
               <span>{opt.label}</span>
             </button>
           );
@@ -62,8 +62,8 @@ export function ThemeToggle({ variant = 'icon', className = '', id }) {
       title={`${nextLabel} (current: ${mode === 'system' ? `system / ${theme}` : theme})`}
       className={`theme-toggle min-w-[44px] min-h-[44px] focus-ring-standard cursor-pointer ${className}`}
     >
-      <Sun size={16} className="icon icon-sun text-amber" aria-hidden="true" />
-      <Moon size={16} className="icon icon-moon text-emerald" aria-hidden="true" />
+      <SolarSun size={18} className="icon icon-sun text-amber" aria-hidden="true" />
+      <SolarMoon size={18} className="icon icon-moon text-emerald" aria-hidden="true" />
     </button>
   );
 }

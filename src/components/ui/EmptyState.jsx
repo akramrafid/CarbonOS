@@ -1,5 +1,6 @@
 import React from 'react';
 import { Button } from './Button';
+import { SolarInbox } from './PremiumIcon';
 
 /**
  * EmptyState (Phase 7.2)
@@ -22,31 +23,7 @@ export function EmptyState({
         className="w-16 h-16 rounded-2xl bg-bg-elevated border border-border-subtle flex items-center justify-center text-accent"
         aria-hidden="true"
       >
-        {icon || (
-          <svg
-            viewBox="0 0 48 48"
-            fill="none"
-            className="w-9 h-9 text-accent"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <rect
-              x="6"
-              y="10"
-              width="36"
-              height="28"
-              rx="5"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeDasharray="4 3"
-            />
-            <path
-              d="M16 24H32M24 16V32"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-            />
-          </svg>
-        )}
+        {icon || <SolarInbox size={36} className="text-accent" />}
       </div>
 
       <div className="space-y-1.5 max-w-md">

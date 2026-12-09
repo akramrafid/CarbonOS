@@ -3,60 +3,24 @@
 import React from 'react';
 import { useMarketingCopy } from '../useMarketingCopy';
 import { SectionIntro, StatusChip, CtaLink } from '../MarketingPrimitives';
+import { SolarTable, SolarBillCheck, SolarMapWave, SolarVerified } from '../../ui/PremiumIcon';
 
-// Small explanatory diagrams (decorative). Strokes use currentColor; accents use token classes.
-function PillarGlyph({ id }) {
-  const common = { viewBox: '0 0 120 80', className: 'h-20 w-28 text-border-strong', 'aria-hidden': true, focusable: 'false' };
-  if (id === 'ledger') {
-    return (
-      <svg {...common}>
-        {[14, 30, 46, 62].map((y) => (
-          <line key={y} x1="8" x2="112" y1={y} y2={y} stroke="currentColor" strokeWidth="1.5" />
-        ))}
-        <rect x="8" y="35" width="104" height="14" rx="2" className="fill-accent/15 stroke-accent" strokeWidth="1.5" />
-        <line x1="40" x2="40" y1="8" y2="70" stroke="currentColor" strokeWidth="1" strokeDasharray="2 3" />
-        <line x1="84" x2="84" y1="8" y2="70" stroke="currentColor" strokeWidth="1" strokeDasharray="2 3" />
-      </svg>
-    );
-  }
-  if (id === 'vault') {
-    return (
-      <svg {...common}>
-        <path d="M22 6h44l14 14v54H22z" fill="none" stroke="currentColor" strokeWidth="1.5" />
-        {[28, 38, 48].map((y) => (
-          <line key={y} x1="30" x2="70" y1={y} y2={y} stroke="currentColor" strokeWidth="1.5" />
-        ))}
-        <rect x="27" y="43" width="48" height="10" rx="1.5" className="fill-none stroke-accent" strokeWidth="2" />
-        <path d="M75 48 H104" className="stroke-accent" strokeWidth="1.5" strokeDasharray="3 3" />
-        <circle cx="106" cy="48" r="5" className="fill-accent" />
-      </svg>
-    );
-  }
-  if (id === 'atlas') {
-    return (
-      <svg {...common}>
-        {[30, 22, 14].map((r) => (
-          <ellipse key={r} cx="56" cy="42" rx={r * 1.5} ry={r} fill="none" stroke="currentColor" strokeWidth="1.2" />
-        ))}
-        <path d="M14 66 C 40 50, 60 58, 108 30" className="fill-none stroke-secondary-accent" strokeWidth="2" />
-        <circle cx="62" cy="40" r="5" className="fill-accent" />
-      </svg>
-    );
-  }
+const PILLAR_ICONS = {
+  ledger: SolarTable,
+  vault: SolarBillCheck,
+  atlas: SolarMapWave,
+  reporting: SolarVerified,
+};
+
+function PillarBadge({ id }) {
+  const Icon = PILLAR_ICONS[id] || SolarVerified;
   return (
-    <svg {...common}>
-      {[16, 34, 52].map((y, i) => (
-        <g key={y}>
-          <rect x="14" y={y - 6} width="12" height="12" rx="2" fill="none" stroke="currentColor" strokeWidth="1.5" />
-          {i < 2 ? (
-            <path d={`M17 ${y} l3 3 l6 -7`} className="fill-none stroke-accent" strokeWidth="2" />
-          ) : (
-            <line x1="17" x2="23" y1={y} y2={y} className="stroke-secondary-accent" strokeWidth="2" />
-          )}
-          <line x1="34" x2={i < 2 ? 100 : 76} y1={y} y2={y} stroke="currentColor" strokeWidth="1.5" strokeDasharray={i < 2 ? undefined : '3 3'} />
-        </g>
-      ))}
-    </svg>
+    <div
+      aria-hidden="true"
+      className="flex h-16 w-16 items-center justify-center rounded-2xl border border-border-subtle bg-bg-surface text-fg-accent shadow-xs"
+    >
+      <Icon size={32} />
+    </div>
   );
 }
 
@@ -87,7 +51,7 @@ export default function PlatformPillars() {
                 </div>
               </div>
               <div className="hidden items-start lg:col-span-2 lg:flex">
-                <PillarGlyph id={pillar.id} />
+                <PillarBadge id={pillar.id} />
               </div>
               <ul className="flex flex-col divide-y divide-border-subtle lg:col-span-6">
                 {pillar.capabilities.map((capability) => (

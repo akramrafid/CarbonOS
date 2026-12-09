@@ -3,6 +3,14 @@
 import React from 'react';
 import { useMarketingCopy } from '../useMarketingCopy';
 import { CtaLink, StatusChip } from '../MarketingPrimitives';
+import { SolarShirt, SolarFactory, SolarTree, SolarLeaf } from '../../ui/PremiumIcon';
+
+const SOLUTION_ICONS = {
+  rmg: SolarShirt,
+  manufacturing: SolarFactory,
+  developers: SolarTree,
+  agriculture: SolarLeaf,
+};
 
 /** /solutions: concrete workflows per audience, with what is available, needs configuration, or is planned. */
 export default function SolutionsView() {
@@ -34,7 +42,9 @@ export default function SolutionsView() {
         </div>
       </header>
 
-      {solutions.sections.map((section, index) => (
+      {solutions.sections.map((section, index) => {
+        const SectionIcon = SOLUTION_ICONS[section.id] || SolarLeaf;
+        return (
         <section
           key={section.id}
           id={section.id}
@@ -43,7 +53,12 @@ export default function SolutionsView() {
         >
           <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-5 sm:px-8 lg:grid-cols-12">
             <div className="flex flex-col gap-4 lg:col-span-5">
-              <p className="font-mono text-xs font-semibold text-fg-muted tabular-nums">{String(index + 1).padStart(2, '0')}</p>
+              <div className="flex items-center gap-3">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-bg-surface text-secondary-accent">
+                  <SectionIcon size={24} aria-hidden="true" />
+                </span>
+                <p className="font-mono text-xs font-semibold text-fg-muted tabular-nums">{String(index + 1).padStart(2, '0')}</p>
+              </div>
               <h2 id={`solution-${section.id}`} className="font-display text-[length:var(--type-h2)] font-bold leading-tight text-fg-primary">
                 {section.name}
               </h2>
@@ -82,7 +97,8 @@ export default function SolutionsView() {
             </div>
           </div>
         </section>
-      ))}
+        );
+      })}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { SolarVerified } from '../ui/PremiumIcon';
 
 const FarmerPaidCard = ({ amount, txHash }) => {
   const [showConfetti, setShowConfetti] = useState(false);
@@ -35,9 +36,7 @@ const FarmerPaidCard = ({ amount, txHash }) => {
         <div className="flex-1">
           <div className="flex items-center space-x-2 mb-1">
             <h4 className="text-[18px] font-semibold text-fg-primary">Rahim Uddin</h4>
-            <svg className="w-4 h-4 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
+            <SolarVerified size={18} className="text-accent" />
           </div>
           <p className="text-sm text-fg-secondary mb-3">Khulna District, Bangladesh</p>
           

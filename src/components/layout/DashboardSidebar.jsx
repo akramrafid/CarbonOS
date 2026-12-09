@@ -5,16 +5,17 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import {
-  ChevronLeft,
-  ChevronRight,
-  ChevronDown,
-  ExternalLink
-} from 'lucide-react';
+  SolarChevronLeft as ChevronLeft,
+  SolarChevronRight as ChevronRight,
+  SolarChevronDown as ChevronDown,
+  SolarExternalLink as ExternalLink,
+} from '../ui/PremiumIcon';
 import { navConfig } from '../../config/nav.config';
 import BrandLogo from '../BrandLogo';
 import { Tooltip } from '../ui/Tooltip';
 import { LayoutGroup, m } from 'framer-motion';
 import { getSharedElementLayoutId, EASINGS, getPrefersReducedMotion } from '../../lib/motion';
+import { PremiumIcon } from '../ui/PremiumIcon';
 
 /**
  * DashboardSidebar Component
@@ -177,7 +178,6 @@ export const DashboardSidebar = memo(function DashboardSidebar({
                 {(isOpen || collapsed) && (
                   <div className="space-y-0.5">
                     {group.items.map((item) => {
-                      const Icon = item.icon;
                       const isItemActive = pathname === item.route;
                       const itemLabel = item.labelKey ? t(item.labelKey, item.label) : item.label;
 
@@ -205,7 +205,7 @@ export const DashboardSidebar = memo(function DashboardSidebar({
                               aria-hidden="true"
                             />
                           )}
-                          <Icon className="relative z-10 w-4 h-4 shrink-0 transition-transform group-hover:scale-105" aria-hidden="true" />
+                          <PremiumIcon name={item.icon} className="relative z-10 w-4 h-4 shrink-0 transition-transform group-hover:scale-105" />
 
                           {!collapsed && (
                             <span className="relative z-10 truncate flex-1 text-left">
