@@ -8,6 +8,7 @@ import PlatformPillars from './PlatformPillars';
 import AtlasPreview from './AtlasPreview';
 import ProductTour from './ProductTour';
 import IndustryStrip from './IndustryStrip';
+import SectorReferenceProfiles from './SectorReferenceProfiles';
 import MethodologySection from './MethodologySection';
 import ConversionBand from './ConversionBand';
 import '../marketing.css';
@@ -26,6 +27,7 @@ export default function FlagshipHome() {
       <AtlasPreview map={<AtlasMap />} />
       <ProductTour />
       <IndustryStrip />
+      <SectorReferenceProfiles />
       <MethodologySection />
       <ConversionBand />
     </div>
