@@ -3,66 +3,88 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { 
-  navConfig, 
-  findNavItemByRoute, 
-  getBreadcrumbs, 
-  getAllSearchableItems 
+  navConfig,
+  NAV_STATUS,
+  findNavItemByRoute,
+  getAppForPath,
+  getBreadcrumbs,
+  getAllSearchableItems,
 } from '../../src/config/nav.config.js';
 
-test('Phase 4 Nav Config: structure, routes, icons, and keyword index', () => {
-  assert.ok(Array.isArray(navConfig.groups), 'navConfig must define groups array');
-  assert.ok(navConfig.groups.length >= 3, 'navConfig must contain at least 3 major groups');
+import { WORKSPACE_SECTIONS, sectionHref, resolveSection, canOpenSection } from '../../src/config/workspaceSections.js';
+import { SOLAR_ICONS } from '../../src/components/ui/solarIcons.generated.js';
 
-  let totalItems = 0;
-  navConfig.groups.forEach((group) => {
-    assert.ok(group.id, `Group must have an id: ${JSON.stringify(group)}`);
-    assert.ok(group.title, `Group must have a title: ${group.id}`);
-    assert.ok(Array.isArray(group.items), `Group ${group.id} must have items array`);
+const ALL_ITEMS = navConfig.groups.flatMap((group) => group.items.map((item) => ({ ...item, group })));
 
-    group.items.forEach((item) => {
-      totalItems++;
-      assert.ok(item.id, `Item must have id in ${group.id}`);
-      assert.ok(item.label, `Item ${item.id} must have label`);
-      assert.ok(item.labelKey, `Item ${item.id} must have i18n labelKey`);
-      assert.ok(item.route.startsWith('/'), `Item ${item.id} route must start with slash`);
-      assert.ok(item.icon, `Item ${item.id} must define an icon`);
-      assert.ok(Array.isArray(item.keywords), `Item ${item.id} must define search keywords`);
-    });
-  });
-
-  assert.ok(totalItems >= 14, `Expected at least 14 dashboard items, found ${totalItems}`);
+test('Phase 03 IA: groups follow the enterprise structure and every item is fully described', () => {
+  assert.deepEqual(
+    navConfig.groups.map((g) => g.id),
+    ['accounting', 'intelligence', 'geospatial', 'administration', 'demonstrations', 'field'],
+  );
+  for (const item of ALL_ITEMS) {
+    assert.ok(item.id && item.label && item.labelKey, `${item.id} needs id, label and i18n key`);
+    assert.ok(Array.isArray(item.keywords) && item.keywords.length, `${item.id} needs search keywords`);
+    assert.ok(SOLAR_ICONS[item.icon], `${item.id} icon ${item.icon} must exist in the Solar set`);
+    assert.ok(item.status === 'available' || NAV_STATUS[item.status], `${item.id} has an unknown status`);
+    if (item.status === 'planned') assert.equal(item.route, null, `${item.id} is planned, so it must not link anywhere`);
+    else assert.ok(item.route.startsWith('/'), `${item.id} route must start with a slash`);
+  }
+  assert.ok(navConfig.groups.every((g) => navConfig.apps.some((a) => a.id === g.app)), 'every group belongs to an app');
 });
 
-test('Phase 4 Nav Helpers: findNavItemByRoute and getBreadcrumbs hierarchy', () => {
-  const saasItem = findNavItemByRoute('/platform/saas-dashboard');
-  assert.ok(saasItem, 'Must find SaaS dashboard item');
-  assert.equal(saasItem.id, 'saas-dashboard');
-  assert.equal(saasItem.groupTitle, 'Enterprise & ESG');
-
-  const mrvItem = findNavItemByRoute('/platform/mrv-dashboard');
-  assert.ok(mrvItem, 'Must find MRV dashboard item');
-  assert.equal(mrvItem.id, 'mrv-dashboard');
-  assert.equal(mrvItem.groupTitle, 'National MRV & Satellite');
-
-  // Breadcrumbs calculation
-  const crumbs = getBreadcrumbs('/platform/saas-dashboard');
-  assert.ok(Array.isArray(crumbs), 'getBreadcrumbs must return array');
-  assert.ok(crumbs.length >= 2, 'Breadcrumbs must contain root and active page');
-  assert.equal(crumbs[0].label, 'Dashboard');
-  assert.equal(crumbs[crumbs.length - 1].isCurrent, true);
-  assert.equal(crumbs[crumbs.length - 1].label, 'SaaS Accounting');
+test('Phase 03 IA: availability is honest for demonstrations, sandboxes and setup-dependent modules', () => {
+  const byId = Object.fromEntries(ALL_ITEMS.map((i) => [i.id, i]));
+  assert.equal(byId['saas-dashboard'].status, 'demo');
+  assert.equal(byId['marketplace'].status, 'sandbox');
+  assert.equal(byId['carbon-registry'].status, 'sandbox');
+  assert.equal(byId['climate-atlas'].status, 'needs-setup');
+  assert.equal(byId['decarbonization-studio'].status, 'planned');
+  // No demonstration route may sit in the accounting group.
+  assert.ok(navConfig.groups.find((g) => g.id === 'accounting').items.every((i) => i.status === 'available'));
 });
 
-test('Phase 4 Nav Helpers: getAllSearchableItems index coverage', () => {
+test('Phase 03 IA: every workspace section is reachable and role requirements are carried', () => {
+  for (const section of WORKSPACE_SECTIONS) {
+    const item = ALL_ITEMS.find((i) => i.section === section.id);
+    assert.ok(item, `section ${section.id} must appear in navigation`);
+    assert.equal(item.route, sectionHref(section.id));
+    assert.equal(item.requires, section.requires);
+  }
+  const team = WORKSPACE_SECTIONS.find((s) => s.id === 'team');
+  assert.equal(canOpenSection(team, ['read', 'write']), false);
+  assert.equal(canOpenSection(team, ['read', 'admin']), true);
+  assert.equal(resolveSection('no-such-section').id, 'overview', 'unknown sections fall back to the Command Center');
+  assert.equal(sectionHref('overview'), '/platform/esg');
+  assert.equal(sectionHref('ledger', { status: 'SUBMITTED' }), '/platform/esg?section=ledger&status=SUBMITTED');
+});
+
+test('Phase 03 nav helpers: section-aware lookup, breadcrumbs and app switching', () => {
+  const ledger = findNavItemByRoute('/platform/esg', 'ledger');
+  assert.equal(ledger.id, 'workspace-ledger');
+  assert.equal(ledger.groupTitle, 'Accounting & governance');
+  assert.equal(findNavItemByRoute('/platform/esg').id, 'workspace-overview', 'no section means the Command Center');
+  assert.equal(findNavItemByRoute('/esg', 'audit').id, 'workspace-audit', 'legacy /esg route keeps working');
+
+  const crumbs = getBreadcrumbs('/platform/esg', 'factors');
+  assert.deepEqual(crumbs.map((c) => c.label), ['Workspace', 'Accounting & governance', 'Emission Factors']);
+  assert.equal(crumbs[1].route, null, 'group headings are not links');
+  assert.equal(crumbs.at(-1).isCurrent, true);
+
+  const mrv = findNavItemByRoute('/platform/mrv-dashboard');
+  assert.equal(mrv.groupTitle, 'Geospatial & monitoring');
+
+  assert.equal(getAppForPath('/harvestguard/risk-map'), 'field');
+  assert.equal(getAppForPath('/platform/esg'), 'climate');
+});
+
+test('Phase 03 nav helpers: search index covers sections, modules and public pages', () => {
   const searchable = getAllSearchableItems();
-  assert.ok(searchable.length >= 20, 'Search index must cover dashboard and marketing routes');
-
-  const home = searchable.find((i) => i.route === '/');
-  assert.ok(home, 'Search index must include Home landing');
-
-  const mrv = searchable.find((i) => i.route === '/platform/mrv-dashboard');
-  assert.ok(mrv, 'Search index must include MRV Telemetry');
-  assert.ok(mrv.keywords.includes('satellite'), 'Keywords must include satellite');
+  assert.ok(searchable.length >= 30, 'Search index must cover workspace, modules and public pages');
+  assert.ok(searchable.find((i) => i.route === '/'), 'Search index must include the home page');
+  const copilot = searchable.find((i) => i.id === 'workspace-copilot');
+  assert.ok(copilot.keywords.includes('citations'));
+  const planned = searchable.find((i) => i.status === 'planned');
+  assert.equal(planned.route, null, 'planned modules are searchable but not navigable');
 });
 
 test('Phase 4 Component Architecture: DashboardLayout integrates all sub-systems', () => {

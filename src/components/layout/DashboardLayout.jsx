@@ -12,6 +12,7 @@ import CommandPalette from './CommandPalette';
 import Footer from '../Footer';
 import RouteTransitionOutlet from './RouteTransitionOutlet';
 import { safeGetItem, safeSetItem } from '../../lib/safeStorage';
+import { WorkspaceProvider } from '../../context/WorkspaceContext';
 
 export const DashboardLayoutContext = createContext(false);
 
@@ -67,6 +68,7 @@ export function DashboardLayout({ children }) {
   }, [toggleCollapsed]);
 
   return (
+    <WorkspaceProvider>
     <div className="min-h-screen bg-bg-canvas text-fg-primary font-sans flex flex-col antialiased selection:bg-accent selection:text-bg-canvas min-w-0 overflow-x-clip">
       {/* Accessibility: Skip to Content */}
       <a
@@ -130,6 +132,7 @@ export function DashboardLayout({ children }) {
       {/* Dev Grid & Spacing Overlay (Toggled with 'G' key) */}
       <DevGridOverlay />
     </div>
+    </WorkspaceProvider>
   );
 }
 
