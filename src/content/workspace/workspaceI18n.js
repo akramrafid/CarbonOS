@@ -548,6 +548,48 @@ const COPILOT_BN = {
   },
 };
 
+const COMPLIANCE_EN = {
+  ladderTitle: 'From data to compliance',
+  ladderNote: 'Five separate steps. Completing the first three neither verifies the inventory nor establishes compliance.',
+  prepared: 'Report prepared',
+  preparedHow: 'A locked, reproducible snapshot exists to export from.',
+  evidence: 'Evidence available',
+  evidenceHow: 'Each requirement has supporting data or an approved response.',
+  evidenceCount: '{{n}} of {{total}} requirements',
+  internalReview: 'Internal review completed',
+  internalReviewHow: 'Every requirement is addressed and a second person has locked the period.',
+  independent: 'Independent verification',
+  independentHow: 'Not recorded in CarbonOS. An assurance provider gives its opinion outside the platform.',
+  regulatory: 'Formal regulatory compliance',
+  regulatoryHow: 'Not determined by CarbonOS. It prepares information; the regulator or your auditor decides.',
+  stateDone: 'Done',
+  stateTodo: 'Not yet',
+  stateUnknown: 'Not known yet',
+  stateOutside: 'Outside CarbonOS',
+  open: 'Open Reporting Periods',
+};
+
+const COMPLIANCE_BN = {
+  ladderTitle: 'ডেটা থেকে কমপ্লায়েন্স পর্যন্ত',
+  ladderNote: 'পাঁচটি আলাদা ধাপ। প্রথম তিনটি সম্পন্ন হলেও হিসাব যাচাই হয় না এবং কমপ্লায়েন্স প্রতিষ্ঠিত হয় না।',
+  prepared: 'রিপোর্ট প্রস্তুত',
+  preparedHow: 'রপ্তানির জন্য একটি লক করা, পুনরুৎপাদনযোগ্য স্ন্যাপশট আছে।',
+  evidence: 'প্রমাণ আছে',
+  evidenceHow: 'প্রতিটি শর্তের সমর্থনকারী ডেটা বা অনুমোদিত উত্তর আছে।',
+  evidenceCount: '{{total}}টির মধ্যে {{n}}টি শর্ত',
+  internalReview: 'অভ্যন্তরীণ পর্যালোচনা সম্পন্ন',
+  internalReviewHow: 'প্রতিটি শর্ত পূরণ হয়েছে এবং দ্বিতীয় একজন ব্যক্তি সময়কালটি লক করেছেন।',
+  independent: 'স্বাধীন যাচাইকরণ',
+  independentHow: 'CarbonOS-এ লিপিবদ্ধ হয় না। একজন নিশ্চয়তা প্রদানকারী প্ল্যাটফর্মের বাইরে তাঁর মতামত দেন।',
+  regulatory: 'আনুষ্ঠানিক নিয়ন্ত্রক কমপ্লায়েন্স',
+  regulatoryHow: 'CarbonOS নির্ধারণ করে না। এটি তথ্য প্রস্তুত করে; নিয়ন্ত্রক বা আপনার নিরীক্ষক সিদ্ধান্ত নেন।',
+  stateDone: 'সম্পন্ন',
+  stateTodo: 'এখনো নয়',
+  stateUnknown: 'এখনো জানা নেই',
+  stateOutside: 'CarbonOS-এর বাইরে',
+  open: 'রিপোর্টিং সময়কাল খুলুন',
+};
+
 export const WORKSPACE_I18N = {
   en: {
     nav: {
@@ -629,6 +671,7 @@ export const WORKSPACE_I18N = {
       factors: FACTORS_EN,
       evidence: EVIDENCE_EN,
       copilot: COPILOT_EN,
+      compliance: COMPLIANCE_EN,
       denied: {
         title: 'Not available for your role',
         body: 'This section needs the “{{permission}}” permission, which your role does not have. Ask an administrator of this organisation if you need access.',
@@ -745,6 +788,7 @@ export const WORKSPACE_I18N = {
       factors: FACTORS_BN,
       evidence: EVIDENCE_BN,
       copilot: COPILOT_BN,
+      compliance: COMPLIANCE_BN,
       denied: {
         title: 'আপনার ভূমিকার জন্য উপলব্ধ নয়',
         body: 'এই অংশের জন্য “{{permission}}” অনুমতি প্রয়োজন, যা আপনার ভূমিকায় নেই। প্রবেশাধিকার প্রয়োজন হলে এই প্রতিষ্ঠানের একজন অ্যাডমিনিস্ট্রেটরকে জিজ্ঞাসা করুন।',
