@@ -1,0 +1,56 @@
+{
+  "baseUrl": "http://127.0.0.1:3105",
+  "label": "after-fullpage",
+  "executedAt": "2026-12-09T05:09:19.329Z",
+  "fullPage": true,
+  "captures": [
+    {
+      "route": "/",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "status": 200,
+      "overflowPx": 0,
+      "h1Count": 1,
+      "h1Text": "Measure.Verify.Transform.",
+      "documentHeight": 11818,
+      "consoleErrors": [],
+      "screenshot": "docs/carbonos-v3/phase-02/screenshots/after-fullpage/home-1440x900-dark.png"
+    },
+    {
+      "route": "/",
+      "viewport": "390x844",
+      "theme": "dark",
+      "status": 200,
+      "overflowPx": 0,
+      "h1Count": 1,
+      "h1Text": "Measure.Verify.Transform.",
+      "documentHeight": 20302,
+      "consoleErrors": [],
+      "screenshot": "docs/carbonos-v3/phase-02/screenshots/after-fullpage/home-390x844-dark.png"
+    },
+    {
+      "route": "/",
+      "viewport": "1440x900",
+      "theme": "light",
+      "status": 200,
+      "overflowPx": 0,
+      "h1Count": 1,
+      "h1Text": "Measure.Verify.Transform.",
+      "documentHeight": 11818,
+      "consoleErrors": [],
+      "screenshot": "docs/carbonos-v3/phase-02/screenshots/after-fullpage/home-1440x900-light.png"
+    },
+    {
+      "route": "/",
+      "viewport": "390x844",
+      "theme": "light",
+      "status": 200,
+      "overflowPx": 0,
+      "h1Count": 1,
+      "h1Text": "Measure.Verify.Transform.",
+      "documentHeight": 20302,
+      "consoleErrors": [],
+      "screenshot": "docs/carbonos-v3/phase-02/screenshots/after-fullpage/home-390x844-light.png"
+    }
+  ]
+}
