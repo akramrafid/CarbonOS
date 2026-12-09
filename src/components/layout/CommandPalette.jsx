@@ -11,8 +11,22 @@ import {
   SolarArrowLeft as CornerDownLeft,
   SolarSparkles as Sparkles,
 } from '../ui/PremiumIcon';
-import { getAllSearchableItems } from '../../config/nav.config';
+import { getAllSearchableItems, NAV_STATUS } from '../../config/nav.config';
+import { sectionHref } from '../../config/workspaceSections';
+import { useWorkspace } from '../../context/WorkspaceContext';
 import { PremiumIcon } from '../ui/PremiumIcon';
+
+// Actions that jump straight to a filtered or focused place. They only navigate; every change still happens in
+// the workspace, through the API, under the user's role.
+const ACTIONS = [
+  { id: 'action-review-queue', label: 'Open review queue', labelKey: 'nav.actions.reviewQueue', route: sectionHref('ledger', { status: 'SUBMITTED' }), icon: 'checklist-minimalistic-bold-duotone', requires: 'review', keywords: ['review', 'approve', 'pending', 'queue', 'submitted'] },
+  { id: 'action-factor-approvals', label: 'Review emission factors awaiting approval', labelKey: 'nav.actions.factorApprovals', route: sectionHref('factors'), icon: 'calculator-bold-duotone', requires: 'review', keywords: ['factor', 'approval', 'pending', 'grid'] },
+  { id: 'action-upload-evidence', label: 'Upload evidence', labelKey: 'nav.actions.uploadEvidence', route: sectionHref('evidence'), icon: 'upload-minimalistic-bold-duotone', requires: 'write', keywords: ['upload', 'bill', 'document', 'evidence', 'invoice'] },
+  { id: 'action-change-period', label: 'Change reporting period', labelKey: 'nav.actions.changePeriod', route: sectionHref('periods'), icon: 'clock-circle-bold-duotone', keywords: ['period', 'year', 'reporting period', 'switch'] },
+  { id: 'action-switch-facility', label: 'Filter the ledger by facility', labelKey: 'nav.actions.switchFacility', route: sectionHref('ledger'), icon: 'buildings-2-bold-duotone', keywords: ['facility', 'site', 'plant', 'switch'] },
+  { id: 'action-ask-copilot', label: 'Ask the Climate Copilot', labelKey: 'nav.actions.askCopilot', route: sectionHref('copilot'), icon: 'stars-bold-duotone', keywords: ['ask', 'question', 'copilot', 'explain'] },
+  { id: 'action-methodology', label: 'View methodology', labelKey: 'nav.actions.methodology', route: '/company/framework-docs', icon: 'book-2-bold-duotone', keywords: ['methodology', 'ghg protocol', 'iso 14064', 'framework'] },
+].map((action) => ({ ...action, category: 'Actions', categoryKey: 'nav.actions.category', status: 'available' }));
 
 /**
  * Universal Command Palette (Ctrl+K / Cmd+K)
@@ -27,23 +41,32 @@ export function CommandPalette({ isOpen, onClose }) {
   const router = useRouter();
   const { t } = useTranslation();
 
-  const allItems = useMemo(() => getAllSearchableItems(), []);
+  const workspace = useWorkspace();
+  const permissions = workspace?.permissions;
 
-  // Filter items based on query (show all searchable items without silent truncation)
+  // Only destinations and actions the current role can use; with no workspace open the role is unknown.
+  const allItems = useMemo(() => (
+    [...ACTIONS, ...getAllSearchableItems()].filter(
+      (item) => !item.requires || !permissions || permissions.includes(item.requires),
+    )
+  ), [permissions]);
+
   const filteredItems = useMemo(() => {
     const q = query.trim().toLowerCase();
-    // [COMMENTED OUT FOR PERSONAL REFERENCE — truncated list at 12 items when query was empty]
-    // if (!q) return allItems.slice(0, 12);
     if (!q) return allItems;
-
-    return allItems.filter((item) => {
-      const matchLabel = item.label.toLowerCase().includes(q);
-      const matchCategory = item.category.toLowerCase().includes(q);
-      const matchRoute = item.route.toLowerCase().includes(q);
-      const matchKeywords = item.keywords.some((kw) => kw.toLowerCase().includes(q));
-      return matchLabel || matchCategory || matchRoute || matchKeywords;
-    });
+    return allItems.filter((item) => (
+      item.label.toLowerCase().includes(q)
+      || item.category.toLowerCase().includes(q)
+      || (item.route || '').toLowerCase().includes(q)
+      || item.keywords.some((kw) => kw.toLowerCase().includes(q))
+    ));
   }, [query, allItems]);
+
+  const openItem = (item) => {
+    if (!item?.route) return; // planned modules are listed, not navigable
+    router.push(item.route);
+    onClose();
+  };
 
   // Reset selected index when filtered list changes
   useEffect(() => {
@@ -71,11 +94,7 @@ export function CommandPalette({ isOpen, onClose }) {
       setSelectedIndex((prev) => (prev - 1 + filteredItems.length) % Math.max(1, filteredItems.length));
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      const selected = filteredItems[selectedIndex];
-      if (selected) {
-        router.push(selected.route);
-        onClose();
-      }
+      openItem(filteredItems[selectedIndex]);
     } else if (e.key === 'Escape') {
       e.preventDefault();
       onClose();
@@ -154,18 +173,17 @@ export function CommandPalette({ isOpen, onClose }) {
           ) : (
             filteredItems.map((item, index) => {
               const isSelected = index === selectedIndex;
+              const statusMeta = NAV_STATUS[item.status];
 
               return (
                 <div
-                  key={item.id + item.route}
+                  key={item.id}
                   id={`cmd-option-${index}`}
                   role="option"
                   aria-selected={isSelected}
+                  aria-disabled={item.route ? undefined : true}
                   data-index={index}
-                  onClick={() => {
-                    router.push(item.route);
-                    onClose();
-                  }}
+                  onClick={() => openItem(item)}
                   onMouseEnter={() => setSelectedIndex(index)}
                   className={`
                     flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl cursor-pointer text-sm transition-colors min-h-[44px]
@@ -181,7 +199,7 @@ export function CommandPalette({ isOpen, onClose }) {
                           {item.labelKey ? t(item.labelKey, item.label) : item.label}
                         </span>
                         <span className={`text-[11px] font-mono truncate ${isSelected ? 'text-fg-inverse/80' : 'text-fg-muted'}`}>
-                          {item.route}
+                          {statusMeta ? t(statusMeta.labelKey, statusMeta.label) : item.route}
                         </span>
                       </div>
                     </div>
@@ -190,7 +208,7 @@ export function CommandPalette({ isOpen, onClose }) {
                       <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded border ${
                         isSelected ? 'border-fg-inverse/35 text-fg-inverse' : 'border-border-subtle text-fg-muted bg-bg-canvas'
                       }`}>
-                        {item.category}
+                        {item.categoryKey ? t(item.categoryKey, item.category) : item.category}
                       </span>
                       {isSelected && <CornerDownLeft className="w-3.5 h-3.5 text-fg-inverse shrink-0" />}
                     </div>
@@ -211,7 +229,7 @@ export function CommandPalette({ isOpen, onClose }) {
               <kbd className="px-1.5 py-0.5 font-mono text-[10px] bg-bg-surface border border-border-subtle rounded">↵</kbd> Select
             </span>
           </div>
-          <span className="font-mono text-[11px]">CarbonOS v2.4</span>
+          <span className="text-[11px]">{t('nav.paletteScope', 'Searches pages and actions. To find a record, use the Carbon Ledger filters.')}</span>
         </div>
       </div>
     </div>,

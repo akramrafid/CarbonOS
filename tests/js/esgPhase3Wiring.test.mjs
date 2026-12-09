@@ -6,16 +6,20 @@ import path from 'node:path';
 const ROOT = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
-test('Phase P3 ESG tabs (Scope 3 Value Chain & Boundaries, CBAM & EUDR) are registered and mounted', () => {
-  const controls = read('src/views/platform/esg/DemoSessionControls.jsx');
+// Phase 03 replaced the in-page tabs with URL-addressable sections: registration moved to
+// config/workspaceSections.js and mounting to WorkspaceSection.jsx. The intent is unchanged.
+test('Phase P3 ESG sections (Scope 3 Value Chain & Boundaries, CBAM & EUDR) are registered and mounted', () => {
+  const sections = read('src/config/workspaceSections.js');
+  const mount = read('src/views/platform/esg/WorkspaceSection.jsx');
   const workspace = read('src/views/platform/esg/EsgWorkspace.jsx');
 
-  assert.match(controls, /id:\s*'scope3'/);
-  assert.match(controls, /id:\s*'compliance'/);
-  assert.match(workspace, /import Scope3Panel from '\.\/Scope3Panel'/);
-  assert.match(workspace, /import ComplianceAndBoundariesPanel from '\.\/ComplianceAndBoundariesPanel'/);
-  assert.match(workspace, /tab === 'scope3'/);
-  assert.match(workspace, /tab === 'compliance'/);
+  assert.match(sections, /panel:\s*'scope3'/);
+  assert.match(sections, /panel:\s*'compliance'/);
+  assert.match(mount, /import Scope3Panel from '\.\/Scope3Panel'/);
+  assert.match(mount, /import ComplianceAndBoundariesPanel from '\.\/ComplianceAndBoundariesPanel'/);
+  assert.match(mount, /case 'scope3':/);
+  assert.match(mount, /case 'compliance':/);
+  assert.match(workspace, /<WorkspaceSection/);
 });
 
 test('Phase P3 Scope3Panel wires all 5 Scope 3 endpoints and dual-control reviewer guard', () => {

@@ -1,12 +1,13 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { SolarCloseCircle as X, SolarExternalLink as ExternalLink } from '../ui/PremiumIcon';
-import { navConfig } from '../../config/nav.config';
+import { getAppForPath, isNavItemActive } from '../../config/nav.config';
+import { AppSwitcher, NavStatusChip, WithActiveSection, WorkspaceStatusCard, useNavGroups } from './navParts';
 import BrandLogo from '../BrandLogo';
 import { PremiumIcon } from '../ui/PremiumIcon';
 import { BRAND } from '../../config/brand';
@@ -20,6 +21,7 @@ export function MobileDrawer({ isOpen, onClose }) {
   const pathname = usePathname() || '/';
   const drawerRef = useRef(null);
   const previousFocusRef = useRef(null);
+  const [app, setApp] = useState(() => getAppForPath(pathname));
 
   // Close on Escape key and trap Tab focus inside open drawer
   useEffect(() => {
@@ -102,56 +104,74 @@ export function MobileDrawer({ isOpen, onClose }) {
           </button>
         </div>
 
-        {/* Scrollable Nav Items */}
-        <div className="flex-1 overflow-y-auto space-y-4 pr-1 scrollbar-thin">
-          {navConfig.groups.map((group) => (
-            <div key={group.id} className="space-y-1">
-              <h2 className="text-[11px] font-mono font-semibold uppercase text-fg-muted px-2 mb-1 tracking-wider">
-                {group.titleKey ? t(group.titleKey, group.title) : group.title}
-              </h2>
-              {group.items.map((item) => {
-                const label = item.labelKey ? t(item.labelKey, item.label) : item.label;
-                const isActive = pathname === item.route;
+        <div className="pb-3 shrink-0">
+          <AppSwitcher app={app} onChange={setApp} />
+        </div>
 
-                return (
-                  <Link
-                    key={item.id}
-                    href={item.route}
-                    onClick={onClose}
-                    aria-current={isActive ? 'page' : undefined}
-                    className={`
-                      flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium min-h-[44px] transition-colors
-                      ${isActive ? 'bg-accent text-fg-inverse font-semibold shadow-sm' : 'text-fg-secondary hover:text-fg-primary hover:bg-bg-elevated'}
-                    `.trim()}
-                  >
-                    <PremiumIcon name={item.icon} className="w-4 h-4 shrink-0" />
-                    <span className="truncate flex-1">{label}</span>
-                    {item.badge && (
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-bg-elevated text-fg-secondary border border-border-subtle shrink-0">
-                          {item.badge}
-                        </span>
-                    )}
-                  </Link>
-                );
-              })}
-                  </div>
-                ))}
-            </div>
+        <Suspense fallback={<DrawerGroups app={app} pathname={pathname} sectionId={null} onClose={onClose} />}>
+          <WithActiveSection>
+            {(sectionId) => <DrawerGroups app={app} pathname={pathname} sectionId={sectionId} onClose={onClose} />}
+          </WithActiveSection>
+        </Suspense>
 
         {/* Drawer Footer */}
-        <div className="pt-3 border-t border-border-subtle mt-2 flex items-center justify-between text-xs text-fg-muted shrink-0">
-          <span className="font-mono text-[11px]">CarbonOS 3.0 • Dhaka MRV</span>
+        <div className="pt-3 border-t border-border-subtle mt-2 flex items-end justify-between gap-3 text-xs text-fg-muted shrink-0">
+          <WorkspaceStatusCard />
           <Link
             href="/"
             onClick={onClose}
-            className="hover:text-accent flex items-center gap-1 font-mono transition-colors"
+            className="hover:text-accent flex items-center gap-1 font-mono transition-colors min-h-[44px] shrink-0"
           >
-            Landing <ExternalLink className="w-3.5 h-3.5" />
+            {t('nav.exitToSite', 'Public site')} <ExternalLink className="w-3.5 h-3.5" />
           </Link>
         </div>
       </div>
     </div>,
     document.body
+  );
+}
+
+function DrawerGroups({ app, pathname, sectionId, onClose }) {
+  const { t } = useTranslation();
+  const groups = useNavGroups(app);
+  return (
+    <nav aria-label={t('nav.primary', 'Workspace sections')} className="flex-1 overflow-y-auto space-y-4 pr-1 scrollbar-thin">
+      {groups.map((group) => (
+        <div key={group.id} className="space-y-1">
+          <h2 className="text-[11px] font-mono font-semibold uppercase text-fg-muted px-2 mb-1 tracking-wider">
+            {t(group.titleKey, group.title)}
+          </h2>
+          {group.items.map((item) => {
+            const label = t(item.labelKey, item.label);
+            if (!item.route) {
+              return (
+                <div key={item.id} aria-disabled="true" className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-fg-muted min-h-[44px]">
+                  <PremiumIcon name={item.icon} className="w-4 h-4 shrink-0 opacity-60" />
+                  <span className="truncate flex-1">{label}</span>
+                  <NavStatusChip status={item.status} />
+                </div>
+              );
+            }
+            const isActive = isNavItemActive(item, pathname, sectionId);
+            return (
+              <Link
+                key={item.id}
+                href={item.route}
+                onClick={onClose}
+                aria-current={isActive ? 'page' : undefined}
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium min-h-[44px] transition-colors focus-ring-standard ${
+                  isActive ? 'bg-accent text-fg-inverse font-semibold shadow-sm' : 'text-fg-secondary hover:text-fg-primary hover:bg-bg-elevated'
+                }`}
+              >
+                <PremiumIcon name={item.icon} className="w-4 h-4 shrink-0" />
+                <span className="truncate flex-1">{label}</span>
+                <NavStatusChip status={item.status} isActive={isActive} />
+              </Link>
+            );
+          })}
+        </div>
+      ))}
+    </nav>
   );
 }
 

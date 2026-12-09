@@ -8,13 +8,15 @@ import { Button, Input, Loading, Notice, Panel, Select, StatusBadge, Table, form
 // freight) are Scope 3 inputs, which this ledger does not account for yet.
 const EXTRACTED = { electricity: ['electricity', 'kWh'], diesel: ['diesel', 'L'], petrol: ['petrol', 'L'], lpg: ['lpg', 'kg'] };
 
-export default function LedgerPanel({ me, can, types, periods, facilities }) {
+export default function LedgerPanel({ me, can, types, periods, facilities, initialFilters }) {
   const openPeriods = (periods || []).filter((p) => p.status === 'OPEN');
   const [periodId, setPeriodId] = useState(openPeriods[0]?.id || periods?.[0]?.id || '');
   const [draft, setDraft] = useState({});
   const [extraction, setExtraction] = useState(null);
   const [rejecting, setRejecting] = useState(null);
-  const [filters, setFilters] = useState({ facility: '', activity: '', status: '' });
+  const [filters, setFilters] = useState({
+    facility: initialFilters?.facility || '', activity: '', status: initialFilters?.status || '',
+  });
   const [offset, setOffset] = useState(0);
   const params = new URLSearchParams({ period_id: periodId, limit: '25', offset: String(offset) });
   if (filters.facility) params.set('facility_id', filters.facility);

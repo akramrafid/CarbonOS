@@ -1,188 +1,195 @@
-// Icons are Solar icon names (rendered by components/ui/PremiumIcon), so this config stays plain data.
+// Application navigation. Plain data: icons are Solar icon names rendered by components/ui/PremiumIcon.
+// Every item states its availability so the shell never presents a demonstration as a working product.
+import {
+  WORKSPACE_SECTIONS,
+  WORKSPACE_PATH,
+  DEFAULT_SECTION_ID,
+  getSection,
+  isWorkspacePath,
+  sectionHref,
+} from './workspaceSections.js';
+
+/**
+ * available    — implemented against the real API (no chip)
+ * needs-setup  — works only when an external service is configured (e.g. Copernicus credentials)
+ * experimental — scientific or ML capability that is not validated for production use
+ * sandbox      — isolated environment; no real transactions or external registry connection
+ * demo         — illustrative data only
+ * planned      — not built; listed so users can see it exists on the roadmap (not a link)
+ */
+export const NAV_STATUS = Object.freeze({
+  'needs-setup': { label: 'Needs setup', labelKey: 'nav.status.needsSetup' },
+  experimental: { label: 'Experimental', labelKey: 'nav.status.experimental' },
+  sandbox: { label: 'Sandbox', labelKey: 'nav.status.sandbox' },
+  demo: { label: 'Demo', labelKey: 'nav.status.demo' },
+  planned: { label: 'Planned', labelKey: 'nav.status.planned' },
+});
+
+const sectionItem = (id) => {
+  const section = getSection(id);
+  return {
+    id: `workspace-${id}`,
+    section: id,
+    label: section.label,
+    labelKey: section.labelKey,
+    route: sectionHref(id),
+    icon: section.icon,
+    requires: section.requires,
+    keywords: section.keywords,
+    status: 'available',
+  };
+};
 
 export const navConfig = {
+  apps: [
+    { id: 'climate', label: 'CarbonOS', labelKey: 'nav.apps.climate', description: 'Carbon accounting and climate intelligence' },
+    { id: 'field', label: 'Field & Agriculture', labelKey: 'nav.apps.field', description: 'Farmer tools, HarvestGuard and payouts' },
+  ],
   groups: [
     {
-      id: 'mrv-core',
-      title: 'National MRV & Satellite',
-      titleKey: 'nav.nationalMrv',
+      id: 'accounting',
+      app: 'climate',
+      title: 'Accounting & governance',
+      titleKey: 'nav.groups.accounting',
+      items: ['overview', 'ledger', 'evidence', 'factors', 'periods', 'compliance', 'metrics'].map(sectionItem),
+    },
+    {
+      id: 'intelligence',
+      app: 'climate',
+      title: 'Intelligence & planning',
+      titleKey: 'nav.groups.intelligence',
+      items: [
+        sectionItem('copilot'),
+        {
+          id: 'decarbonization-studio',
+          label: 'Decarbonization Studio',
+          labelKey: 'nav.decarbonizationStudio',
+          route: null,
+          icon: 'graph-new-up-bold-duotone',
+          status: 'planned',
+          keywords: ['decarbonization', 'reduction', 'scenario', 'abatement', 'targets'],
+        },
+        sectionItem('supply-chain'),
+      ],
+    },
+    {
+      id: 'geospatial',
+      app: 'climate',
+      title: 'Geospatial & monitoring',
+      titleKey: 'nav.groups.geospatial',
       items: [
         {
-          id: 'mrv-dashboard',
-          label: 'MRV Telemetry',
-          labelKey: 'nav.mrvTelemetry',
-          route: '/platform/mrv-dashboard',
-          icon: 'pulse-2-bold-duotone',
-          keywords: ['mrv', 'telemetry', 'satellite', 'emissions', 'biomass', 'sensor']
+          id: 'climate-atlas',
+          label: 'Climate Atlas',
+          labelKey: 'nav.climateAtlas',
+          route: '/carbon-monitoring',
+          icon: 'map-bold-duotone',
+          status: 'needs-setup',
+          keywords: ['atlas', 'map', 'gis', 'biomass', 'satellite', 'sentinel', 'copernicus', 'pixel'],
         },
         {
-          id: 'carbon-monitoring',
-          label: 'GIS Biomass Heatmap',
-          labelKey: 'nav.biomassHeatmap',
-          route: '/carbon-monitoring',
-          icon: 'layers-bold-duotone',
-          badge: 'Live',
-          keywords: ['gis', 'map', 'biomass', 'heatmap', 'sundarbans', 'sentinel', 'landsat']
+          id: 'digital-mrv',
+          label: 'Digital MRV',
+          labelKey: 'nav.digitalMrv',
+          route: '/platform/mrv-dashboard',
+          icon: 'pulse-2-bold-duotone',
+          status: 'experimental',
+          keywords: ['mrv', 'telemetry', 'monitoring', 'verification', 'sensor', 'dmrv'],
         },
         {
           id: 'carbon-registry',
-          label: 'Carbon Ledger',
-          labelKey: 'nav.carbonLedger',
+          label: 'Carbon Registry',
+          labelKey: 'nav.carbonRegistry',
           route: '/platform/carbon-registry',
-          icon: 'database-bold-duotone',
-          badge: 'Core',
-          keywords: ['registry', 'ledger', 'blockchain', 'credits', 'issuance', 'retirement']
+          icon: 'verified-check-bold-duotone',
+          status: 'sandbox',
+          keywords: ['registry', 'credits', 'projects', 'issuance', 'retirement', 'serial'],
         },
-        {
-          id: 'verification-workflow',
-          label: 'Audit & Verification',
-          labelKey: 'nav.verification',
-          route: '/platform/verification-workflow',
-          icon: 'file-check-bold-duotone',
-          keywords: ['audit', 'verification', 'vvb', 'verra', 'gold standard', 'compliance']
-        },
-        {
-          id: 'ai-detection',
-          label: 'AI Change Detection',
-          labelKey: 'nav.aiDetection',
-          route: '/platform/ai-detection',
-          icon: 'cpu-bolt-bold-duotone',
-          keywords: ['ai', 'detection', 'deforestation', 'canopy', 'computer vision']
-        },
-        {
-          id: 'project-onboarding',
-          label: 'Project Onboarding',
-          labelKey: 'nav.onboarding',
-          route: '/platform/project-onboarding',
-          icon: 'add-folder-bold-duotone',
-          keywords: ['onboarding', 'new project', 'register project', 'baseline']
-        }
-      ]
+      ],
     },
     {
-      id: 'enterprise-esg',
-      title: 'Enterprise & ESG',
-      titleKey: 'nav.enterpriseEsg',
-      items: [
-        {
-          id: 'saas-dashboard',
-          label: 'SaaS Accounting',
-          labelKey: 'nav.saasAccounting',
-          route: '/platform/saas-dashboard',
-          icon: 'chart-2-bold-duotone',
-          badge: 'Core',
-          keywords: ['saas', 'accounting', 'scope 1', 'scope 2', 'scope 3', 'ghg']
-        },
-        {
-          id: 'esg-workspace',
-          label: 'ESG Bill Intake',
-          labelKey: 'nav.esgIntake',
-          route: '/platform/esg',
-          icon: 'bill-list-bold-duotone',
-          badge: 'Core',
-          keywords: ['esg', 'utility', 'bills', 'titas', 'reb', 'desco', 'extraction', 'rag']
-        },
-        {
-          id: 'impact-metrics',
-          label: 'SDG Impact',
-          labelKey: 'nav.sdgImpact',
-          route: '/platform/impact',
-          icon: 'graph-new-up-bold-duotone',
-          keywords: ['impact', 'sdg', 'payouts', 'farmers', 'community', 'benefits']
-        },
-        {
-          id: 'marketplace',
-          label: 'Offtake Marketplace',
-          labelKey: 'nav.offtakeMarketplace',
-          route: '/platform/marketplace',
-          icon: 'cart-large-2-bold-duotone',
-          keywords: ['marketplace', 'buy', 'sell', 'offtake', 'forward contracts', 'trade']
-        }
-      ]
+      id: 'administration',
+      app: 'climate',
+      title: 'Administration',
+      titleKey: 'nav.groups.administration',
+      items: ['organization', 'team', 'audit', 'settings'].map(sectionItem),
     },
     {
-      id: 'agriculture',
-      title: "Farmer's AI & Field",
-      titleKey: 'nav.farmersAiTitle',
+      id: 'demonstrations',
+      app: 'climate',
+      title: 'Demonstrations',
+      titleKey: 'nav.groups.demonstrations',
+      collapsedByDefault: true,
       items: [
-        {
-          id: 'farmers-ai-landing',
-          label: 'Crop Health AI',
-          labelKey: 'nav.cropHealth',
-          route: '/farmers-ai',
-          icon: 'leaf-bold-duotone',
-          keywords: ['crop', 'farmer', 'disease', 'diagnosis', 'rice', 'paddy']
-        },
-        {
-          id: 'field-camera',
-          label: 'Field Camera',
-          labelKey: 'nav.fieldCamera',
-          route: '/farmers-ai/camera',
-          icon: 'camera-bold-duotone',
-          keywords: ['camera', 'photo', 'scanner', 'leaf', 'blight', 'lesion']
-        },
-        {
-          id: 'harvestguard-dashboard',
-          label: 'HarvestGuard Coop',
-          labelKey: 'nav.harvestguard',
-          route: '/harvestguard/dashboard',
-          icon: 'shield-warning-bold-duotone',
-          keywords: ['harvestguard', 'insurance', 'parametric', 'weather', 'risk', 'coop']
-        },
-        {
-          id: 'register-batch',
-          label: 'Batch Registration',
-          labelKey: 'nav.batchRegistration',
-          route: '/harvestguard/register-batch',
-          icon: 'clipboard-list-bold-duotone',
-          keywords: ['batch', 'enroll', 'farmers', 'hectares', 'nid', 'mfs']
-        },
-        {
-          id: 'risk-map',
-          label: 'Risk Map',
-          labelKey: 'nav.riskMap',
-          route: '/harvestguard/risk-map',
-          icon: 'map-point-bold-duotone',
-          keywords: ['risk map', 'flood', 'cyclone', 'drought', 'weather forecast']
-        },
-        {
-          id: 'farmer-earnings',
-          label: 'MFS Payouts',
-          labelKey: 'nav.mfsPayouts',
-          route: '/dashboard/farmer/earnings',
-          icon: 'card-2-bold-duotone',
-          keywords: ['payouts', 'bkash', 'nagad', 'earnings', 'disbursement', 'mfs']
-        }
-      ]
-    }
+        { id: 'saas-dashboard', label: 'Demo dashboard', labelKey: 'nav.demoDashboard', route: '/platform/saas-dashboard', icon: 'chart-2-bold-duotone', status: 'demo', keywords: ['demo', 'saas', 'sample', 'showcase'] },
+        { id: 'marketplace', label: 'Offtake marketplace', labelKey: 'nav.offtakeMarketplace', route: '/platform/marketplace', icon: 'cart-large-2-bold-duotone', status: 'sandbox', keywords: ['marketplace', 'offtake', 'buy', 'credits'] },
+        { id: 'verification-workflow', label: 'Verification workflow', labelKey: 'nav.verification', route: '/platform/verification-workflow', icon: 'file-check-bold-duotone', status: 'demo', keywords: ['verification', 'vvb', 'audit workflow'] },
+        { id: 'ai-detection', label: 'AI change detection', labelKey: 'nav.aiDetection', route: '/platform/ai-detection', icon: 'cpu-bolt-bold-duotone', status: 'demo', keywords: ['ai', 'detection', 'deforestation', 'canopy'] },
+        { id: 'project-onboarding', label: 'Project onboarding', labelKey: 'nav.onboarding', route: '/platform/project-onboarding', icon: 'add-folder-bold-duotone', status: 'demo', keywords: ['onboarding', 'project', 'baseline'] },
+        { id: 'impact-metrics', label: 'SDG impact', labelKey: 'nav.sdgImpact', route: '/platform/impact', icon: 'graph-new-up-bold-duotone', status: 'demo', keywords: ['impact', 'sdg', 'community'] },
+      ],
+    },
+    {
+      id: 'field',
+      app: 'field',
+      title: 'Field & agriculture',
+      titleKey: 'nav.groups.field',
+      items: [
+        { id: 'farmers-ai-landing', label: 'Crop Health AI', labelKey: 'nav.cropHealth', route: '/farmers-ai', icon: 'leaf-bold-duotone', status: 'experimental', keywords: ['crop', 'farmer', 'disease', 'diagnosis', 'rice', 'paddy'] },
+        { id: 'field-camera', label: 'Field Camera', labelKey: 'nav.fieldCamera', route: '/farmers-ai/camera', icon: 'camera-bold-duotone', status: 'experimental', keywords: ['camera', 'photo', 'leaf', 'blight'] },
+        { id: 'harvestguard-dashboard', label: 'HarvestGuard', labelKey: 'nav.harvestguard', route: '/harvestguard/dashboard', icon: 'shield-warning-bold-duotone', status: 'demo', keywords: ['harvestguard', 'insurance', 'weather', 'risk', 'coop'] },
+        { id: 'register-batch', label: 'Batch Registration', labelKey: 'nav.batchRegistration', route: '/harvestguard/register-batch', icon: 'clipboard-list-bold-duotone', status: 'experimental', keywords: ['batch', 'enroll', 'farmers', 'hectares'] },
+        { id: 'risk-map', label: 'Risk Map', labelKey: 'nav.riskMap', route: '/harvestguard/risk-map', icon: 'map-point-bold-duotone', status: 'demo', keywords: ['risk map', 'flood', 'cyclone', 'drought'] },
+        { id: 'farmer-earnings', label: 'MFS Payouts', labelKey: 'nav.mfsPayouts', route: '/dashboard/farmer/earnings', icon: 'card-2-bold-duotone', status: 'demo', keywords: ['payouts', 'bkash', 'nagad', 'earnings'] },
+      ],
+    },
   ],
 
-  // Marketing and system links searchable via Command Palette
+  // Public pages, searchable from the command palette.
   marketingRoutes: [
-    { id: 'home', label: 'Home Landing', route: '/', icon: 'home-2-bold-duotone', category: 'Marketing' },
-    { id: 'how-it-works', label: 'How It Works', route: '/how-it-works', icon: 'book-2-bold-duotone', category: 'Education' },
-    { id: 'technology', label: 'Technology Architecture', route: '/technology', icon: 'cpu-bolt-bold-duotone', category: 'Architecture' },
-    { id: 'about', label: 'About Carbon Zero BD', route: '/company/about', icon: 'users-group-rounded-bold-duotone', category: 'Company' },
-    { id: 'framework-docs', label: 'Article 6 Framework Docs', route: '/company/framework-docs', icon: 'file-code-bold-duotone', category: 'Documentation' },
-    { id: 'api-docs', label: 'Developer API Reference', route: '/company/api-docs', icon: 'code-2-bold-duotone', category: 'Documentation' },
-    { id: 'trust', label: 'Trust & Data Architecture', route: '/company/trust', icon: 'shield-check-bold-duotone', category: 'Documentation' },
-    { id: 'privacy', label: 'Privacy Policy', route: '/company/privacy', icon: 'shield-check-bold-duotone', category: 'Legal' },
-    { id: 'terms', label: 'Terms of Service', route: '/company/terms', icon: 'shield-check-bold-duotone', category: 'Legal' }
-  ]
+    { id: 'home', label: 'Home', route: '/', icon: 'home-2-bold-duotone', category: 'Public site' },
+    { id: 'solutions', label: 'Solutions', route: '/solutions', icon: 'widget-bold-duotone', category: 'Public site' },
+    { id: 'pilot', label: 'Request a pilot', route: '/pilot', icon: 'document-add-bold-duotone', category: 'Public site' },
+    { id: 'how-it-works', label: 'How it works', route: '/how-it-works', icon: 'book-2-bold-duotone', category: 'Methodology' },
+    { id: 'technology', label: 'Technology architecture', route: '/technology', icon: 'cpu-bolt-bold-duotone', category: 'Methodology' },
+    { id: 'framework-docs', label: 'Methodology and framework references', route: '/company/framework-docs', icon: 'file-code-bold-duotone', category: 'Methodology' },
+    { id: 'trust', label: 'Trust and data architecture', route: '/company/trust', icon: 'shield-check-bold-duotone', category: 'Methodology' },
+    { id: 'api-docs', label: 'Developer API reference', route: '/company/api-docs', icon: 'code-2-bold-duotone', category: 'Documentation' },
+    { id: 'about', label: 'About', route: '/company/about', icon: 'users-group-rounded-bold-duotone', category: 'Company' },
+    { id: 'privacy', label: 'Privacy policy', route: '/company/privacy', icon: 'shield-check-bold-duotone', category: 'Legal' },
+    { id: 'terms', label: 'Terms of service', route: '/company/terms', icon: 'shield-check-bold-duotone', category: 'Legal' },
+  ],
 };
 
+const FIELD_PREFIXES = ['/farmers-ai', '/harvestguard', '/dashboard/farmer'];
+
+/** Which application a route belongs to (drives the sidebar's app switcher). */
+export function getAppForPath(pathname = '/') {
+  return FIELD_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)) ? 'field' : 'climate';
+}
+
+/** True when a nav item is the page the user is on. Workspace sections also compare `?section=`. */
+export function isNavItemActive(item, pathname, sectionId) {
+  if (!item.route) return false;
+  if (item.section) return isWorkspacePath(pathname) && (sectionId || DEFAULT_SECTION_ID) === item.section;
+  return pathname === item.route;
+}
+
 /**
- * Find nav item by current pathname
+ * @typedef {{ id: string, label: string, labelKey?: string, route: string | null, groupTitle?: string, groupTitleKey?: string }} NavMatch
+ * @typedef {{ label: string, labelKey?: string, route: string | null, isCurrent?: boolean }} Crumb
  */
-export function findNavItemByRoute(pathname) {
+
+/**
+ * Find the nav item for a route (and, on the workspace route, for its section).
+ * @param {string} pathname
+ * @param {string | null} [sectionId]
+ * @returns {NavMatch | null}
+ */
+export function findNavItemByRoute(pathname, sectionId) {
   for (const group of navConfig.groups) {
     for (const item of group.items) {
-      if (item.route === pathname) return { ...item, groupTitle: group.title };
-      if (item.children) {
-        for (const child of item.children) {
-          if (child.route === pathname) return { ...child, parentLabel: item.label, groupTitle: group.title };
-        }
-      }
+      if (isNavItemActive(item, pathname, sectionId)) return { ...item, groupTitle: group.title, groupTitleKey: group.titleKey };
     }
   }
   for (const mItem of navConfig.marketingRoutes) {
@@ -192,45 +199,39 @@ export function findNavItemByRoute(pathname) {
 }
 
 /**
- * Auto-generate breadcrumb hierarchy from route pathname
+ * Breadcrumbs for the top bar: Workspace › group › page. Group headings are not links.
+ * @param {string} pathname
+ * @param {string | null} [sectionId]
+ * @returns {Crumb[]}
  */
-export function getBreadcrumbs(pathname) {
+export function getBreadcrumbs(pathname, sectionId) {
   if (pathname === '/') return [{ label: 'Home', route: '/' }];
-  
-  const crumbs = [{ label: 'Dashboard', route: '/platform/saas-dashboard' }];
-  const match = findNavItemByRoute(pathname);
+
+  /** @type {Crumb[]} */
+  const crumbs = [{ label: 'Workspace', labelKey: 'nav.workspace', route: WORKSPACE_PATH }];
+  const match = findNavItemByRoute(pathname, sectionId);
 
   if (match) {
-    if (match.groupTitle && match.groupTitle !== 'Dashboard') {
-      // Non-routable group headers must not link directly to the child page URL
-      crumbs.push({ label: match.groupTitle, route: null });
-    }
-    if (match.parentLabel) {
-      crumbs.push({ label: match.parentLabel, route: null });
-    }
-    crumbs.push({ label: match.label, route: match.route, isCurrent: true });
-  } else {
-    // Fallback: humanize path segments, linking only resolved routes
-    const segments = pathname.split('/').filter(Boolean);
-    let accumulated = '';
-    segments.forEach((seg, idx) => {
-      accumulated += `/${seg}`;
-      const isLast = idx === segments.length - 1;
-      const formatted = seg.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-      const resolved = isLast || findNavItemByRoute(accumulated) ? accumulated : null;
-      crumbs.push({ label: formatted, route: resolved, isCurrent: isLast });
-    });
+    if (match.groupTitle) crumbs.push({ label: match.groupTitle, labelKey: match.groupTitleKey, route: null });
+    crumbs.push({ label: match.label, labelKey: match.labelKey, route: match.route, isCurrent: true });
+    return crumbs;
   }
 
+  const segments = pathname.split('/').filter(Boolean);
+  let accumulated = '';
+  segments.forEach((seg, idx) => {
+    accumulated += `/${seg}`;
+    const isLast = idx === segments.length - 1;
+    const formatted = seg.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+    const resolved = isLast || findNavItemByRoute(accumulated) ? accumulated : null;
+    crumbs.push({ label: formatted, route: resolved, isCurrent: isLast });
+  });
   return crumbs;
 }
 
-/**
- * Returns a flattened search index of all platform routes for the Command Palette
- */
+/** Flat search index for the command palette. Planned items are listed but not navigable. */
 export function getAllSearchableItems() {
   const items = [];
-
   navConfig.groups.forEach((group) => {
     group.items.forEach((item) => {
       items.push({
@@ -239,13 +240,14 @@ export function getAllSearchableItems() {
         labelKey: item.labelKey,
         route: item.route,
         category: group.title,
+        categoryKey: group.titleKey,
         icon: item.icon,
-        badge: item.badge,
-        keywords: item.keywords || []
+        status: item.status,
+        requires: item.requires,
+        keywords: item.keywords || [],
       });
     });
   });
-
   navConfig.marketingRoutes.forEach((item) => {
     items.push({
       id: item.id,
@@ -253,11 +255,14 @@ export function getAllSearchableItems() {
       route: item.route,
       category: item.category,
       icon: item.icon,
-      keywords: [item.id, item.label.toLowerCase()]
+      status: 'available',
+      keywords: [item.id, item.label.toLowerCase()],
     });
   });
-
   return items;
 }
+
+/** Every workspace section, for consumers that need the full list (e.g. tests, the palette). */
+export const workspaceSections = WORKSPACE_SECTIONS;
 
 export default navConfig;
