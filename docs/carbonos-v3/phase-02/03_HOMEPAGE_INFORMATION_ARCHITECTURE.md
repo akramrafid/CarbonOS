@@ -19,6 +19,7 @@
 | 4 | `#atlas` | `AtlasPreview` + server `AtlasMap` | Obsidian Forest (pinned) | Static Bangladesh geography preview with focus areas, layers and honest status | Open the live Climate Atlas → `/carbon-monitoring` |
 | 5 | `#product` | `ProductTour` | Follows theme | Six real screenshots in demo mode | Open in the workspace → the captured route |
 | 6 | `#industries` | `IndustryStrip` | Follows theme | RMG and textiles, manufacturing, project developers, agriculture | `/solutions#rmg` … `#agriculture` |
+| 6b | `#sector-profiles` | `SectorReferenceProfiles` (restored by the owner in `e38eda7`, neutralised in `56732c9`) | Follows theme | Seven illustrative sector archetypes with modelled scope splits; no real organisations, people, logos or links; English-only | Open the demo dashboard → `/platform/saas-dashboard` |
 | 7 | `#methodology` | `MethodologySection` | Follows theme | Data classes, scientific pipeline, role of AI, uncertainty and verification boundary | `/company/framework-docs`, `/company/trust`, `/how-it-works`, `/technology` |
 | 8 | `#pilot-cta` | `ConversionBand` | Obsidian Forest (pinned) | Pilot offer | **Request a Pilot** → `/pilot`; **Explore the Platform** → `/platform/esg`; methodology, demo, contact (`/pilot#contact`), sign in |
 

@@ -15,15 +15,22 @@
 | 11 | Mobile LCP within target | 12; 2,262 ms median (≤ 2,500) | PASS |
 | 12 | Lighthouse budgets | 12; mobile 96 (≥ 90), desktop 100 (≥ 95) medians | PASS |
 | 13 | Scientific and security functionality intact | No backend/accounting/migration changes; Python 506 pass, 6 pre-existing or order-dependent (15); Django 28/28; security review: no critical/high/medium | PASS |
-| 14 | Full browser E2E suite passes | Local full matrix not completed (memory); verified only through remote CI | **Pending remote CI** |
-| 15 | All required remote CI jobs pass | Recorded below after the push | **Pending** |
-| 16 | Implementation and evidence committed and pushed | Branch `upgrade/carbonos-v3-phase-02` | PASS after push |
+| 14 | Full browser E2E suite passes | Remote CI on `12a7837`: 374 passed, 10 skipped, 0 failed (local full matrix not run: memory) | PASS |
+| 15 | All required remote CI jobs pass | frontend-quality and esg-ci (4 jobs) green on `12a7837` | PASS |
+| 16 | Implementation and evidence committed and pushed | `origin/upgrade/carbonos-v3-phase-02`; `main` untouched by this work | PASS |
 
 ## Classification
 
-**CONDITIONAL PASS** until criteria 14 and 15 are confirmed by remote CI on the final SHA of this branch. Production
-deployment readiness is separate and not assessed. Phase 03 has not started.
+**PASS** for Phase 02 acceptance. All sixteen criteria have evidence; every mandatory performance budget is met on the
+3-run medians. Not covered and stated as limits: screen-reader walkthroughs, Firefox/Safari, field (real-user) performance.
+Production deployment readiness is separate and not assessed. Phase 03 has not started.
 
 ## Remote CI on the final SHA
 
-To be recorded after the push (see the delivery report).
+| Workflow | SHA | Result |
+| :--- | :--- | :--- |
+| frontend-quality | `12a7837` | success — https://github.com/akramrafid/CarbonOS/actions/runs/48234313978 |
+| esg-ci (backend, django-backend, mutation, frontend) | `12a7837` | success — https://github.com/akramrafid/CarbonOS/actions/runs/48234314012 |
+
+`12a7837` is the last commit with code or evidence. The commit that adds this table changes only documents 03, 15 and 16;
+its own CI result is reported in the delivery report, since a document cannot record the run of the commit that contains it.

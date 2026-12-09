@@ -37,11 +37,12 @@ Accounting mutation testing (≥ 80 %) runs only in CI (mutmut needs `fork()`).
 ### Full Playwright matrix
 
 Not completed locally: the dev stack plus parallel browsers exhausted memory on this machine (background servers were
-reaped by the OS-pressure guard). The full matrix is verified by CI's `esg-ci › frontend` job on the pushed SHA.
+reaped by the OS-pressure guard). Verified remotely instead: CI's `esg-ci › frontend` job ran the whole suite
+(SPA + standalone ESG API, 4 viewports) on `12a7837`: **374 passed, 10 skipped, 0 failed** in 10.8 min.
 
 ## Remote CI
 
 | SHA | frontend-quality | esg-ci |
 | :--- | :--- | :--- |
 | `e38eda7` (owner push) | success | **failure** — `frontend` job: CarbonMonitoring click-through saw the pixel-inspect 503 (from `3545b3b`); backend, django-backend, mutation all success |
-| final SHA of this branch | see 16_PHASE_02_ACCEPTANCE_REPORT | see 16 |
+| `12a7837` (last code and evidence commit) | **success** ([run](https://github.com/akramrafid/CarbonOS/actions/runs/48234313978)) | **success** — backend, django-backend, mutation, frontend; full Playwright suite **374 passed, 10 skipped, 0 failed** ([run](https://github.com/akramrafid/CarbonOS/actions/runs/48234314012)) |
