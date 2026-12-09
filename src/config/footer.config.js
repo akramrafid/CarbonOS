@@ -21,7 +21,7 @@ export const footerConfig = {
     missionKey: 'footer.mission',
     missionDefault:
       'The Climate Intelligence Operating System — Digital Measurement, Reporting, and Verification (dMRV), corporate ESG accounting, and supply-chain carbon intelligence.',
-    wordmark: 'CARBONOS',
+    wordmark: 'CARBONZERO',
     copyrightEntityKey: 'footer.copyrightEntity',
     copyrightEntityDefault: 'CarbonOS',
   },
