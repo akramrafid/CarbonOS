@@ -4,12 +4,14 @@ import { Button, Input, Loading, Notice, Panel, Select, useAction, useEsgData } 
 import BenchmarkPanel from './BenchmarkPanel';
 import EvidenceAnswer from './EvidenceAnswer';
 import DocumentComparisonPanel from './DocumentComparisonPanel';
+import CopilotGuide from './copilot/CopilotGuide';
 
 export default function EvidenceAssistantPanel({ canWrite, isDemoWorkspace = false }) {
   const documents = useEsgData('/api/esg/documents');
   const corpusStatus = useEsgData('/api/esg/corpus/status');
   const [answers, setAnswers] = useState([]);
   const [selectedId, setSelectedId] = useState(null);
+  const [question, setQuestion] = useState('');
   const nextId = useRef(0);
   const query = useAction();
   const upload = useAction();
@@ -35,7 +37,8 @@ export default function EvidenceAssistantPanel({ canWrite, isDemoWorkspace = fal
     if (result) { form.reset(); await documents.reload(); }
   };
   return <div className="space-y-6">
-    <Panel title="Evidence assistant" description="Search your organization's documents and shared references. Answers support review; they cannot change activities, approve factors, or calculate an inventory.">
+    <Panel title="Climate Copilot" description="Search your organization's documents and shared references, with citations. Answers support review; they cannot change activities, approve factors, or calculate an inventory.">
+      <CopilotGuide onAsk={setQuestion} />
       <p className="text-sm text-mist">Use synthetic material for the showcase. When model answering is enabled, relevant passages are sent to the configured external AI provider. Otherwise, you receive a labeled source excerpt.</p>
       {corpusStatus.data && (
         <aside
@@ -56,7 +59,8 @@ export default function EvidenceAssistantPanel({ canWrite, isDemoWorkspace = fal
         </aside>
       )}
       <form onSubmit={ask} className="space-y-4" aria-label="Ask about evidence">
-        <Input label="Question" name="question" required minLength={1} maxLength={2000} placeholder="What does our boiler inspection policy require?" />
+        <Input label="Question" name="question" required minLength={1} maxLength={2000} placeholder="What does our boiler inspection policy require?"
+          value={question} onChange={(e) => setQuestion(e.target.value)} />
         <div className="grid items-end gap-3 sm:grid-cols-2">
           <Select label="Sources to search" name="corpus" options={[
             ['tenant_docs', 'My organization documents'], ['all', 'My documents and shared references'],

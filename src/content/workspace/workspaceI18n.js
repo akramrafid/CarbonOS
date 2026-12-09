@@ -498,6 +498,56 @@ const EVIDENCE_BN = {
   noHistory: 'এই নথির কোনো ঘটনা লিপিবদ্ধ নেই।',
 };
 
+const COPILOT_EN = {
+  context: 'Searching documents for {{org}}.',
+  contextNone: 'Searching your organisation’s documents.',
+  readOnly: 'Read-only: the Copilot cannot change records, approve anything or calculate an inventory, and it treats text inside documents as content, never as instructions.',
+  askDocuments: 'Ask your documents',
+  workspaceAnswers: 'Answered in the workspace',
+  workspaceAnswersNote: 'These questions are about live figures, which the Copilot does not read. Each opens where the answer is.',
+  q: {
+    metering: 'How is electricity metered at our facilities, according to our documents?',
+    methodology: 'What methodology applies to diesel used in standby generators?',
+    marketBased: 'What do the references say about market-based Scope 2 instruments?',
+    policy: 'What does our fuel purchasing policy require?',
+  },
+  w: {
+    scope2Change: 'Why did our Scope 2 emissions change?',
+    scope2ChangeWhere: 'Compare periods and facilities in the Command Center. Explaining a change between years needs a recalculated base year.',
+    review: 'Which evidence requires review?',
+    reviewWhere: 'The Evidence Vault lists every document with values awaiting review.',
+    calculation: 'Explain this calculation',
+    calculationWhere: 'Open a record in the Carbon Ledger: its detail shows the engine’s own formula, factor and version.',
+    disclosure: 'Which disclosure information is missing?',
+    disclosureWhere: 'The Compliance Hub lists each requirement with its evidence and gaps.',
+  },
+};
+
+const COPILOT_BN = {
+  context: '{{org}}-এর নথিতে খোঁজা হচ্ছে।',
+  contextNone: 'আপনার প্রতিষ্ঠানের নথিতে খোঁজা হচ্ছে।',
+  readOnly: 'শুধু-পঠন: কোপাইলট কোনো রেকর্ড বদলাতে, কিছু অনুমোদন করতে বা হিসাব করতে পারে না, এবং নথির ভেতরের লেখাকে বিষয়বস্তু হিসেবে দেখে, কখনো নির্দেশ হিসেবে নয়।',
+  askDocuments: 'আপনার নথিকে জিজ্ঞাসা করুন',
+  workspaceAnswers: 'ওয়ার্কস্পেসে যার উত্তর আছে',
+  workspaceAnswersNote: 'এই প্রশ্নগুলো সরাসরি সংখ্যা নিয়ে, যা কোপাইলট পড়ে না। প্রতিটি যেখানে উত্তর আছে সেখানে নিয়ে যায়।',
+  q: {
+    metering: 'আমাদের নথি অনুযায়ী আমাদের স্থাপনায় বিদ্যুৎ কীভাবে মাপা হয়?',
+    methodology: 'স্ট্যান্ডবাই জেনারেটরে ব্যবহৃত ডিজেলের জন্য কোন পদ্ধতি প্রযোজ্য?',
+    marketBased: 'বাজার-ভিত্তিক Scope 2 ইনস্ট্রুমেন্ট সম্পর্কে রেফারেন্সগুলো কী বলে?',
+    policy: 'আমাদের জ্বালানি ক্রয় নীতিতে কী প্রয়োজন?',
+  },
+  w: {
+    scope2Change: 'আমাদের Scope 2 নিঃসরণ কেন বদলেছে?',
+    scope2ChangeWhere: 'কমান্ড সেন্টারে সময়কাল ও স্থাপনা তুলনা করুন। বছরের মধ্যে পরিবর্তন ব্যাখ্যা করতে পুনর্হিসাবকৃত ভিত্তি বছর প্রয়োজন।',
+    review: 'কোন প্রমাণ পর্যালোচনা প্রয়োজন?',
+    reviewWhere: 'এভিডেন্স ভল্টে পর্যালোচনার অপেক্ষায় থাকা মানসহ প্রতিটি নথির তালিকা আছে।',
+    calculation: 'এই হিসাবটি ব্যাখ্যা করুন',
+    calculationWhere: 'কার্বন লেজারে একটি রেকর্ড খুলুন: এর বিস্তারিতে ইঞ্জিনের নিজস্ব সূত্র, ফ্যাক্টর ও সংস্করণ দেখায়।',
+    disclosure: 'প্রকাশের কোন তথ্য অনুপস্থিত?',
+    disclosureWhere: 'কমপ্লায়েন্স হাবে প্রতিটি শর্ত তার প্রমাণ ও ঘাটতিসহ তালিকাভুক্ত।',
+  },
+};
+
 export const WORKSPACE_I18N = {
   en: {
     nav: {
@@ -578,6 +628,7 @@ export const WORKSPACE_I18N = {
       ledger: LEDGER_EN,
       factors: FACTORS_EN,
       evidence: EVIDENCE_EN,
+      copilot: COPILOT_EN,
       denied: {
         title: 'Not available for your role',
         body: 'This section needs the “{{permission}}” permission, which your role does not have. Ask an administrator of this organisation if you need access.',
@@ -693,6 +744,7 @@ export const WORKSPACE_I18N = {
       ledger: LEDGER_BN,
       factors: FACTORS_BN,
       evidence: EVIDENCE_BN,
+      copilot: COPILOT_BN,
       denied: {
         title: 'আপনার ভূমিকার জন্য উপলব্ধ নয়',
         body: 'এই অংশের জন্য “{{permission}}” অনুমতি প্রয়োজন, যা আপনার ভূমিকায় নেই। প্রবেশাধিকার প্রয়োজন হলে এই প্রতিষ্ঠানের একজন অ্যাডমিনিস্ট্রেটরকে জিজ্ঞাসা করুন।',
