@@ -46,6 +46,13 @@ async function openAndCloseDialog(page: import('@playwright/test').Page) {
   }
 }
 
+// /api/carbon/pixel-inspect (added in 3545b3b) answers 503 when neither the FastAPI pipeline nor Copernicus credentials
+// are configured, as in CI. Chrome logs that as "Failed to load resource"; it is the route's honest "not configured"
+// response, not a page defect. Only that URL and status are excused; every other console error still fails.
+function isUnconfiguredPixelInspect(msg: import('@playwright/test').ConsoleMessage): boolean {
+  return msg.text().includes('status of 503') && (msg.location().url || '').includes('/api/carbon/pixel-inspect');
+}
+
 test.describe('Regression Proof: Decomposition Click-Through', () => {
   test('CarbonMonitoring: visit every tab, toggle panels, check modals, verify no errors', async ({ page }) => {
     test.setTimeout(CLICK_THROUGH_BUDGET_MS);
@@ -58,7 +65,7 @@ test.describe('Regression Proof: Decomposition Click-Through', () => {
     page.on('console', (msg) => {
       if (msg.type() === 'error') {
         const text = msg.text();
-        if (!isIgnorableConsoleError(text)) {
+        if (!isIgnorableConsoleError(text) && !isUnconfiguredPixelInspect(msg)) {
           consoleErrors.push(text);
         }
       }
@@ -132,7 +139,7 @@ test.describe('Regression Proof: Decomposition Click-Through', () => {
     page.on('console', (msg) => {
       if (msg.type() === 'error') {
         const text = msg.text();
-        if (!isIgnorableConsoleError(text)) {
+        if (!isIgnorableConsoleError(text) && !isUnconfiguredPixelInspect(msg)) {
           consoleErrors.push(text);
         }
       }
