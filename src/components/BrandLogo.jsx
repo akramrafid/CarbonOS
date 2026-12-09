@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { useTheme } from '../context/ThemeContext';
+import { BRAND } from '../config/brand';
 
 const LOGO_ASSETS = {
   // Lockup B — Horizontal (headers, footers, navigation bars; screen min >= 140px wide)
@@ -73,7 +74,7 @@ const BrandLogo = ({
   heightClass = 'h-8',
   showBdBadge = false,
   badgeClassName = '',
-  alt = 'CarbonZero',
+  alt = BRAND.logoText,
   className = '',
 }) => {
   const { theme } = useTheme();

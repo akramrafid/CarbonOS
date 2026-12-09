@@ -16,6 +16,7 @@ import { Tooltip } from '../ui/Tooltip';
 import { LayoutGroup, m } from 'framer-motion';
 import { getSharedElementLayoutId, EASINGS, getPrefersReducedMotion } from '../../lib/motion';
 import { PremiumIcon } from '../ui/PremiumIcon';
+import { BRAND } from '../../config/brand';
 
 /**
  * DashboardSidebar Component
@@ -91,13 +92,13 @@ export const DashboardSidebar = memo(function DashboardSidebar({
       {/* Brand & Collapse Header */}
       <div className={`h-16 flex items-center border-b border-border-subtle shrink-0 ${collapsed ? 'justify-center px-1.5 gap-1' : 'justify-between px-4'}`}>
         {!collapsed ? (
-          <Link href="/" aria-label="CarbonOS Home" className="flex items-center min-w-0 focus-ring-standard rounded-lg">
-            <BrandLogo variant="auto" heightClass="h-8" alt="CarbonZero" />
+          <Link href="/" aria-label={BRAND.homeLabel} className="flex items-center min-w-0 focus-ring-standard rounded-lg">
+            <BrandLogo variant="auto" heightClass="h-8" />
           </Link>
         ) : (
-          <Tooltip content="CarbonOS Home" position="right">
-            <Link href="/" className="shrink-0 focus-ring-standard rounded-lg" aria-label="CarbonOS Home">
-              <BrandLogo variant="mark" heightClass="h-7" alt="CarbonZero" />
+          <Tooltip content={BRAND.homeLabel} position="right">
+            <Link href="/" className="shrink-0 focus-ring-standard rounded-lg" aria-label={BRAND.homeLabel}>
+              <BrandLogo variant="mark" heightClass="h-7" />
             </Link>
           </Tooltip>
         )}

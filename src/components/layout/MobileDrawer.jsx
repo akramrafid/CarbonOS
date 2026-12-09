@@ -9,6 +9,7 @@ import { SolarCloseCircle as X, SolarExternalLink as ExternalLink } from '../ui/
 import { navConfig } from '../../config/nav.config';
 import BrandLogo from '../BrandLogo';
 import { PremiumIcon } from '../ui/PremiumIcon';
+import { BRAND } from '../../config/brand';
 
 /**
  * Mobile Navigation Drawer
@@ -88,8 +89,8 @@ export function MobileDrawer({ isOpen, onClose }) {
       >
         {/* Header */}
         <div className="flex items-center justify-between pb-4 mb-3 border-b border-border-subtle shrink-0">
-          <Link href="/" onClick={onClose} aria-label="CarbonOS Home" className="flex items-center min-w-0 focus-ring-standard rounded-lg">
-            <BrandLogo variant="auto" heightClass="h-8" alt="CarbonZero" />
+          <Link href="/" onClick={onClose} aria-label={BRAND.homeLabel} className="flex items-center min-w-0 focus-ring-standard rounded-lg">
+            <BrandLogo variant="auto" heightClass="h-8" />
           </Link>
           <button
             type="button"

@@ -31,6 +31,7 @@ import { useTheme } from '../context/ThemeContext';
 import { getPrefersReducedMotion } from '../lib/motion';
 import BrandLogo from './BrandLogo';
 import './header.css';
+import { BRAND } from '../config/brand';
 
 // Homepage sections resolve cleanly from any route via /#id; pages are real Next.js routes.
 const PRIMARY_NAV_LINKS = [
@@ -381,11 +382,11 @@ const Navbar = () => {
           <div className="flex items-center shrink-0">
             <Link
               href="/"
-              aria-label="CarbonOS Home"
+              aria-label={BRAND.homeLabel}
               onClick={closePlatform}
               className="flex items-center min-h-[44px] rounded-xl px-1 transition-opacity duration-150 hover:opacity-90 focus-ring-standard"
             >
-              <BrandLogo variant="auto" heightClass="h-8" alt="CarbonZero" />
+              <BrandLogo variant="auto" heightClass="h-8" />
             </Link>
           </div>
 
@@ -734,10 +735,10 @@ const Navbar = () => {
               <Link
                 href="/"
                 onClick={closeMenu}
-                aria-label="CarbonOS Home"
+                aria-label={BRAND.homeLabel}
                 className="focus-ring-standard rounded-xl"
               >
-                <BrandLogo variant="auto" heightClass="h-8" alt="CarbonZero" />
+                <BrandLogo variant="auto" heightClass="h-8" />
               </Link>
               <button
                 type="button"

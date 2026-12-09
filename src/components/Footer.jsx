@@ -17,6 +17,7 @@ import BrandLogo from './BrandLogo';
 import { ThemeToggle } from './ui/ThemeToggle';
 import { footerConfig } from '../config/footer.config';
 import { getPrefersReducedMotion } from '../lib/motion';
+import { BRAND } from '../config/brand';
 
 export const Footer = ({ variant = 'full' }) => {
   const { t, i18n } = useTranslation();
@@ -62,8 +63,8 @@ export const Footer = ({ variant = 'full' }) => {
         />
         <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <Link href={brand.homeRoute} aria-label="CarbonOS Home" className="inline-flex items-center focus-ring-standard rounded">
-              <BrandLogo variant="mark" heightClass="h-6" alt="CarbonZero" />
+            <Link href={brand.homeRoute} aria-label={BRAND.homeLabel} className="inline-flex items-center focus-ring-standard rounded">
+              <BrandLogo variant="mark" heightClass="h-6" />
             </Link>
             <span>&middot;</span>
             <span>
@@ -164,10 +165,10 @@ export const Footer = ({ variant = 'full' }) => {
               <div className="space-y-3 max-w-lg">
                 <Link
                   href={brand.homeRoute}
-                  aria-label="CarbonOS Home"
+                  aria-label={BRAND.homeLabel}
                   className="inline-flex items-center focus-ring-standard rounded-lg"
                 >
-                  <BrandLogo variant="auto" heightClass="h-8 sm:h-9" alt="CarbonZero" />
+                  <BrandLogo variant="auto" heightClass="h-8 sm:h-9" />
                 </Link>
                 <p className="text-xs sm:text-sm text-fg-secondary leading-relaxed font-sans">
                   {t(brand.missionKey, brand.missionDefault)}

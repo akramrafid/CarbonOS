@@ -3,6 +3,7 @@ import Script from 'next/script';
 import { Inter, Plus_Jakarta_Sans, JetBrains_Mono, Noto_Sans_Bengali } from 'next/font/google';
 import Providers from '../components/Providers';
 import { SITE_URL } from '../lib/site';
+import { BRAND, BRAND_TITLE, BRAND_TITLE_TEMPLATE } from '../config/brand';
 import '../styles/tokens.css';
 import '../index.css';
 
@@ -40,21 +41,21 @@ const SOCIAL_IMAGE = {
   url: '/og/carbonos-og.png',
   width: 1200,
   height: 630,
-  alt: 'CarbonOS — Measure. Verify. Transform. Illustrated Earth centred on Bangladesh.',
+  alt: `${BRAND.productName} — ${BRAND.promise} Illustrated Earth centred on Bangladesh.`,
 };
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
-  applicationName: 'CarbonOS',
+  applicationName: BRAND.productName,
   title: {
-    default: 'CarbonOS | The Climate Intelligence Operating System',
-    template: '%s | CarbonOS',
+    default: BRAND_TITLE,
+    template: BRAND_TITLE_TEMPLATE,
   },
   description:
     'Evidence-driven carbon intelligence for industrial organizations, climate projects, and sustainable supply chains. Measure. Verify. Transform.',
   keywords:
     'CarbonOS, Climate Intelligence, Carbon Accounting, GHG Protocol, ISO 14064, Digital MRV, Bangladesh, Supply Chain Sustainability',
-  authors: [{ name: 'CarbonOS' }],
+  authors: [{ name: BRAND.productName }],
   robots: 'index, follow',
   icons: {
     icon: [
@@ -65,18 +66,18 @@ export const metadata = {
   },
   openGraph: {
     type: 'website',
-    siteName: 'CarbonOS',
+    siteName: BRAND.productName,
     locale: 'en_US',
     url: '/',
     images: [SOCIAL_IMAGE],
-    title: 'CarbonOS | The Climate Intelligence Operating System',
+    title: BRAND_TITLE,
     description:
       'Evidence-driven carbon intelligence for industrial organizations, climate projects, and sustainable supply chains.',
   },
   twitter: {
     card: 'summary_large_image',
     images: [SOCIAL_IMAGE.url],
-    title: 'CarbonOS | The Climate Intelligence Operating System',
+    title: BRAND_TITLE,
     description:
       'Evidence-driven carbon intelligence for industrial organizations, climate projects, and sustainable supply chains.',
   },

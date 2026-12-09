@@ -1,6 +1,7 @@
 import FlagshipHome from '../../components/marketing/home/FlagshipHome';
+import { BRAND_TITLE } from '../../config/brand';
 
-const TITLE = 'CarbonOS | The Climate Intelligence Operating System';
+const TITLE = BRAND_TITLE;
 const DESCRIPTION =
   'Evidence-linked carbon accounting for Bangladesh industry and climate projects: documents reviewed by people, emissions calculated deterministically, every number traceable to its source.';
 
