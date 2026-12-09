@@ -26,13 +26,12 @@ const RAIL_ICONS = {
  * `globe` is the server-rendered <PlanetGlobe />, so its path data never enters the client bundle.
  */
 export default function HomeHero({ globe }) {
-  const { hero, common } = useMarketingCopy();
+  const { hero } = useMarketingCopy();
 
   return (
     <PinnedDark aria-labelledby="home-hero-title" className="relative isolate overflow-hidden">
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-y-10 px-5 pb-12 pt-10 sm:px-8 lg:min-h-[min(46rem,calc(100svh-9rem))] lg:grid-cols-12 lg:gap-x-10 lg:pb-16 lg:pt-16">
         <div className="relative z-10 flex flex-col justify-center gap-6 lg:col-span-7">
-          <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-fg-accent">{hero.eyebrow}</p>
           <h1
             id="home-hero-title"
             className="font-display text-[clamp(3.25rem,7.4vw,6.25rem)] font-extrabold leading-[0.95] tracking-[-0.035em] text-fg-primary"
@@ -69,15 +68,7 @@ export default function HomeHero({ globe }) {
           <div className="relative w-full max-w-[22rem] sm:max-w-[28rem] lg:absolute lg:left-0 lg:top-1/2 lg:w-[min(46rem,52vw)] lg:max-w-none lg:-translate-y-1/2">
             {globe}
           </div>
-          <figcaption className="relative z-10 flex max-w-xs items-start gap-2 text-xs leading-snug text-fg-muted lg:absolute lg:bottom-0 lg:right-0">
-            <span className="shrink-0 rounded border border-border-strong px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-fg-secondary">
-              {common.illustrationBadge}
-            </span>
-            <span>
-              <span className="sr-only">{hero.visualLabel}. </span>
-              {hero.visualCaption}
-            </span>
-          </figcaption>
+          <figcaption className="sr-only">{hero.visualLabel}</figcaption>
         </figure>
       </div>
 
