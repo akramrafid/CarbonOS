@@ -18,10 +18,22 @@ import {
  * planned      — not built; listed so users can see it exists on the roadmap (not a link)
  */
 export const NAV_STATUS = Object.freeze({
-  'needs-setup': { label: 'Needs setup', labelKey: 'nav.status.needsSetup' },
-  experimental: { label: 'Experimental', labelKey: 'nav.status.experimental' },
-  sandbox: { label: 'Sandbox', labelKey: 'nav.status.sandbox' },
-  demo: { label: 'Demo', labelKey: 'nav.status.demo' },
+  'needs-setup': {
+    label: 'Needs setup', labelKey: 'nav.status.needsSetup', noticeKey: 'nav.statusNotice.needsSetup',
+    notice: 'Needs setup: this module depends on external services that must be configured for this deployment. Where they are not configured, it says so instead of showing estimates.',
+  },
+  experimental: {
+    label: 'Experimental', labelKey: 'nav.status.experimental', noticeKey: 'nav.statusNotice.experimental',
+    notice: 'Experimental: a scientific or machine-learning capability that is not validated for production use. Its outputs are not measurements.',
+  },
+  sandbox: {
+    label: 'Sandbox', labelKey: 'nav.status.sandbox', noticeKey: 'nav.statusNotice.sandbox',
+    notice: 'Sandbox: an isolated environment. No real transaction takes place and nothing is connected to an external registry.',
+  },
+  demo: {
+    label: 'Demo', labelKey: 'nav.status.demo', noticeKey: 'nav.statusNotice.demo',
+    notice: 'Demo: illustrative data only. Nothing on this page describes a real customer, project or measurement.',
+  },
   planned: { label: 'Planned', labelKey: 'nav.status.planned' },
 });
 
@@ -196,6 +208,27 @@ export function findNavItemByRoute(pathname, sectionId) {
     if (mItem.route === pathname) return { ...mItem, groupTitle: mItem.category };
   }
   return null;
+}
+
+// Routes outside the nav that render a nav item's view (or a child page of one) take that item's status.
+// A key ending in "/" matches every path under it.
+const STATUS_ALIASES = Object.freeze([
+  ['/carbon-registry', '/platform/carbon-registry'],
+  ['/demo-showcase', '/platform/saas-dashboard'],
+  ['/platform/saas', '/platform/saas-dashboard'],
+  ['/dashboard/farmer', '/dashboard/farmer/earnings'],
+  ['/farmers-ai/result', '/farmers-ai'],
+  ['/harvestguard/risk-analysis/', '/harvestguard/risk-map'],
+]);
+
+/**
+ * The nav status that applies to a page (sandbox, demo, ...), or null.
+ * @param {string} pathname
+ * @returns {string | null}
+ */
+export function routeStatus(pathname) {
+  const alias = STATUS_ALIASES.find(([from]) => pathname === from || (from.endsWith('/') && pathname.startsWith(from)));
+  return findNavItemByRoute(alias ? alias[1] : pathname)?.status ?? null;
 }
 
 /**

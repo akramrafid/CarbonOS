@@ -625,6 +625,12 @@ export const WORKSPACE_I18N = {
         field: 'Field & agriculture',
       },
       status: { needsSetup: 'Needs setup', experimental: 'Experimental', sandbox: 'Sandbox', demo: 'Demo', planned: 'Planned' },
+      statusNotice: {
+        needsSetup: 'Needs setup: this module depends on external services that must be configured for this deployment. Where they are not configured, it says so instead of showing estimates.',
+        experimental: 'Experimental: a scientific or machine-learning capability that is not validated for production use. Its outputs are not measurements.',
+        sandbox: 'Sandbox: an isolated environment. No real transaction takes place and nothing is connected to an external registry.',
+        demo: 'Demo: illustrative data only. Nothing on this page describes a real customer, project or measurement.',
+      },
       roles: {
         org_owner: 'Owner',
         esg_admin: 'ESG admin',
@@ -742,6 +748,12 @@ export const WORKSPACE_I18N = {
         field: 'মাঠ ও কৃষি',
       },
       status: { needsSetup: 'সেটআপ প্রয়োজন', experimental: 'পরীক্ষামূলক', sandbox: 'স্যান্ডবক্স', demo: 'ডেমো', planned: 'পরিকল্পিত' },
+      statusNotice: {
+        needsSetup: 'সেটআপ প্রয়োজন: এই মডিউল বাইরের সেবার ওপর নির্ভর করে, যা এই ডিপ্লয়মেন্টের জন্য কনফিগার করতে হবে। কনফিগার না থাকলে এটি অনুমান না দেখিয়ে সেটাই জানায়।',
+        experimental: 'পরীক্ষামূলক: একটি বৈজ্ঞানিক বা মেশিন-লার্নিং সক্ষমতা, যা প্রোডাকশন ব্যবহারের জন্য যাচাই করা হয়নি। এর ফলাফল পরিমাপ নয়।',
+        sandbox: 'স্যান্ডবক্স: একটি বিচ্ছিন্ন পরিবেশ। কোনো প্রকৃত লেনদেন হয় না এবং কিছুই বাইরের কোনো রেজিস্ট্রির সাথে যুক্ত নয়।',
+        demo: 'ডেমো: শুধু দৃষ্টান্তমূলক ডেটা। এই পৃষ্ঠার কিছুই কোনো প্রকৃত গ্রাহক, প্রকল্প বা পরিমাপ বর্ণনা করে না।',
+      },
       roles: {
         org_owner: 'মালিক',
         esg_admin: 'ESG অ্যাডমিন',

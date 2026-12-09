@@ -4,7 +4,7 @@
 import React from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-import { navConfig, NAV_STATUS } from '../../config/nav.config';
+import { navConfig, NAV_STATUS, routeStatus } from '../../config/nav.config';
 import { useWorkspace } from '../../context/WorkspaceContext';
 
 /** Availability chip for a nav item; nothing for available items. */
@@ -41,6 +41,18 @@ export function useNavGroups(app) {
 }
 
 /** Renders children with the current `?section=` value. Must sit inside <Suspense>. */
+/** A page whose nav item carries a status says so on the page itself, not only in the sidebar. */
+export function RouteStatusBanner({ pathname }) {
+  const { t } = useTranslation();
+  const meta = NAV_STATUS[routeStatus(pathname || '')];
+  if (!meta?.notice) return null;
+  return (
+    <p role="note" data-route-status className="mb-3 rounded-lg border border-status-warning/40 bg-status-warning/10 px-3 py-2 text-xs text-fg-primary">
+      {t(meta.noticeKey, meta.notice)}
+    </p>
+  );
+}
+
 export function WithActiveSection({ children }) {
   const params = useSearchParams();
   return children(params?.get('section') || null);
