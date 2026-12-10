@@ -628,6 +628,10 @@ class TestOrchestratorEngineIntegration(unittest.TestCase):
         (self.test_dir / "qa" / "contact-sheet.html").write_text(
             "<body style='background:#080F0B'></body>", encoding="utf-8"
         )
+        (self.test_dir / "docs" / "design-history").mkdir(parents=True, exist_ok=True)
+        (self.test_dir / "docs" / "design-history" / "editorial.html").write_text(
+            "<style>:root { --ink: #181414; }</style>", encoding="utf-8"
+        )
         (self.test_dir / "src").mkdir(parents=True, exist_ok=True)
         (self.test_dir / "src" / "Sample.jsx").write_text(
             "export const S = () => <div className='text-fg-primary' />;", encoding="utf-8"
@@ -642,6 +646,12 @@ class TestOrchestratorEngineIntegration(unittest.TestCase):
         findings = checker._source_findings()
         self.assertEqual(len(findings), 1)
         self.assertIn("src/Bad.jsx", findings[0])
+
+        # Only the archive folder is exempt: the same markup in a shipped page is still a finding.
+        (self.test_dir / "docs" / "editorial.html").write_text(
+            "<style>:root { --ink: #181414; }</style>", encoding="utf-8"
+        )
+        self.assertEqual(len(checker._source_findings()), 2)
 
 
 if __name__ == "__main__":

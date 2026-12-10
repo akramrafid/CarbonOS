@@ -32,6 +32,8 @@ class FrontendContractChecker:
         "playwright-report",
         "test-results",
         "public",
+        # Retired pages kept unchanged as a record (docs/design-history/); never built or served.
+        "design-history",
     }
     HEX_IN_COMPONENT = re.compile(r"#[0-9a-fA-F]{3,8}\b")
     PLACEHOLDER = re.compile(r"\{\{.*?\}\}")
