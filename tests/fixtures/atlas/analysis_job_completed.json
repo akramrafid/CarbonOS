@@ -1,0 +1,63 @@
+{
+  "id": "job-fixture-0001",
+  "status": "completed",
+  "analysis_type": "ndvi",
+  "start_date": "2026-01-01",
+  "end_date": "2026-05-01",
+  "processing_time": 1.2,
+  "created_at": "2026-05-02T08:00:00",
+  "polygon_geojson": "{\"type\":\"Polygon\",\"coordinates\":[[[89.5,22.25],[89.6,22.25],[89.6,22.35],[89.5,22.35],[89.5,22.25]]]}",
+  "result": {
+    "id": "result-fixture-0001",
+    "estimated_biomass": 201.4,
+    "estimated_carbon": 94.66,
+    "tonnes_co2e": 41234.5,
+    "avg_ndvi": 0.71,
+    "forest_area_ha": 118.8,
+    "confidence": 0.87,
+    "satellite_sources": "Fixture source label",
+    "biomass_lower_90": 180.1,
+    "biomass_upper_90": 222.9,
+    "carbon_lower_90": 84.6,
+    "carbon_upper_90": 104.8,
+    "interval_method": "rf_tree_quantile",
+    "forest_stratum": "SUNDARBANS_MANGROVE",
+    "carbon_agb_tc_ha": 94.66,
+    "carbon_bgb_tc_ha": 46.38,
+    "carbon_soc_tc_ha": 120.0,
+    "relative_margin_of_error": 10.7,
+    "verra_precision_discount_pct": 0.0,
+    "conservative_creditable_tco2e": 0.0,
+    "eo_summary": {
+      "average_ndvi": 0.71,
+      "data_source": "simulated",
+      "eo_pixel_verified": false,
+      "gedi_tree_height_source": "formula_estimate_not_gedi_l2b"
+    }
+  },
+  "baseline": {
+    "baseline_method": "synthetic_control",
+    "donor_pool_count": 8,
+    "pre_treatment_rmse": 2.1,
+    "counterfactual_carbon_tc_ha": 94.66,
+    "gross_additionality_tco2e": 0.0,
+    "leakage_belt_area_ha": 3120.0,
+    "leakage_deduction_tco2e": 0.0,
+    "leakage_risk_rating": "LOW",
+    "buffer_deduction_pct": 18.0,
+    "buffer_withheld_tco2e": 0.0,
+    "net_creditable_tco2e": 0.0
+  },
+  "provenance": {
+    "data_source": "simulated",
+    "gedi_tree_height_source": "formula_estimate_not_gedi_l2b",
+    "model_type": "random_forest",
+    "model_version": "0.0.0-fixture",
+    "model_trained_on": "synthetic-v1",
+    "satellite_scene_ids": [],
+    "record_hash": "0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f",
+    "chain_index": 3
+  },
+  "layers": [],
+  "grid_cells": []
+}

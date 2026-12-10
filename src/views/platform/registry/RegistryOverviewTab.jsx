@@ -81,7 +81,7 @@ export function RegistryOverviewTab({
                     Inbound dMRV Sensor Telemetry
                   </h2>
                   <span className="font-mono text-xs text-fg-secondary">
-                    Multispectral Satellite + GEDI LiDAR Pipeline (inference/carbon_monitoring)
+                    Sample registry metrics · satellite pipeline in inference/carbon_monitoring
                   </span>
                 </div>
               </div>
@@ -110,11 +110,11 @@ export function RegistryOverviewTab({
               </div>
 
               <div className="bg-bg-canvas border border-border-subtle p-3 rounded-xl">
-                <span className="font-mono text-[10px] text-fg-secondary block">GEDI Canopy Height</span>
+                <span className="font-mono text-[10px] text-fg-secondary block">Canopy Height (sample)</span>
                 <span className="font-mono text-xl font-bold text-fg-primary mt-1 block">
                   {selectedProject.metrics.canopy_height_m}m
                 </span>
-                <span className="font-sans text-[10px] text-fg-muted">RH98 Waveform</span>
+                <span className="font-sans text-[10px] text-fg-muted">Sample value, not a LiDAR reading</span>
               </div>
 
               <div className="bg-bg-canvas border border-border-subtle p-3 rounded-xl">

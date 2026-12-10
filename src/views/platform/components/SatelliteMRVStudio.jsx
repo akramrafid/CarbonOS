@@ -30,7 +30,7 @@ const SATELLITE_PROJECTS = [
     permanence: 98.4,
     additionality: 99.1,
     vintage: "2026",
-    standard: "Verra VM0033 & GEDI LiDAR Waveform",
+    standard: "Verra VM0033",
     coordinates: "21.9497° N, 89.1833° E",
     img: "https://images.unsplash.com/photo-1544644181-1484b3fdfc62?auto=format&fit=crop&w=600&q=80"
   },
@@ -46,7 +46,7 @@ const SATELLITE_PROJECTS = [
     permanence: 94.2,
     additionality: 95.8,
     vintage: "2026",
-    standard: "Gold Standard & Sentinel-2 10m NDVI",
+    standard: "Gold Standard",
     coordinates: "24.3065° N, 91.7296° E",
     img: "https://images.unsplash.com/photo-1588880331179-bc9b93a8cb5e?auto=format&fit=crop&w=600&q=80"
   },
@@ -62,7 +62,7 @@ const SATELLITE_PROJECTS = [
     permanence: 100.0,
     additionality: 98.6,
     vintage: "2026",
-    standard: "UNFCCC AMS-I.D & IoT Inverter Telemetry",
+    standard: "UNFCCC AMS-I.D",
     coordinates: "25.6279° N, 88.6332° E",
     img: "https://images.unsplash.com/photo-1509391365360-2e959784a276?auto=format&fit=crop&w=600&q=80"
   },
@@ -78,7 +78,7 @@ const SATELLITE_PROJECTS = [
     permanence: 93.6,
     additionality: 97.2,
     vintage: "2026",
-    standard: "Plan Vivo & GEDI Waveform LiDAR",
+    standard: "Plan Vivo",
     coordinates: "22.1953° N, 92.2184° E",
     img: "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=600&q=80"
   }
@@ -179,7 +179,7 @@ export const SatelliteMRVStudio = ({
                       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                         <div className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full text-[10px] font-bold font-mono bg-accent text-fg-inverse shadow-sm flex items-center space-x-1">
                           <Award className="w-3 h-3" />
-                          <span>{proj.rating} Rating</span>
+                          <span>Sample grade {proj.rating}</span>
                         </div>
                         <div className="absolute bottom-2.5 left-2.5 text-white">
                           <span className="text-[10px] font-mono text-emerald-300 block">{proj.ecosystem}</span>
@@ -224,8 +224,8 @@ export const SatelliteMRVStudio = ({
                           {selectedProject.name}
                         </h3>
                           <p className="text-xs leading-relaxed text-fg-secondary">
-                            Verified through GEDI satellite LiDAR waveform returns and Sentinel-2 optical multi-spectral vegetation indices.
-                            Carbon insets from this ecosystem are certified under {selectedProject.standard} with an audit rating of {selectedProject.rating}.
+                            Illustrative demo profile: these figures are sample values, not measurements. Nothing here is verified,
+                            certified or rated by any standard body; {selectedProject.standard} is named only as the methodology a real project could follow.
                           </p>
 
                               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">

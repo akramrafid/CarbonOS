@@ -3,7 +3,25 @@ import { Layers } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { DataProvenanceBadge } from '@/components/ui/DataProvenanceBadge';
 
-export function RemoteSensingCard({ isLight }) {
+// Badges follow what the selected run reports; a sensor is LIVE only when the server extracted its pixels.
+export function RemoteSensingCard({ isLight, job = null }) {
+  const pixels = Boolean(job?.eo_pixel_verified);
+  const source = job?.data_source || null;
+  const sceneCount = (job?.provenance?.satellite_scene_ids || []).length;
+  const heightSource = job?.provenance?.gedi_tree_height_source || job?.result?.eo_summary?.gedi_tree_height_source || null;
+  const gediUsed = heightSource === 'gedi_l2a_rh100_gee';
+  const heightNote = !heightSource
+    ? 'No canopy height source recorded for this run'
+    : heightSource === 'formula_estimate_not_gedi_l2b'
+      ? 'Formula proxy from optical and radar indices (formula_estimate_not_gedi_l2b); not a LiDAR reading'
+      : gediUsed
+        ? 'GEDI L2A rh100 canopy height via Earth Engine, as recorded by the server'
+        : `Source recorded by the server: ${heightSource}`;
+  const opticalBadge = !job
+    ? <DataProvenanceBadge status="ROADMAP" label="NO RUN" />
+    : pixels
+      ? <DataProvenanceBadge status="LIVE" label={`PIXELS · ${source}`} />
+      : <DataProvenanceBadge status="SIMULATED" label="NOT USED" />;
   return (
     <Card className={`rounded-2xl p-5 border transition-all ${
       isLight ? 'bg-white border-border-subtle shadow-xs' : 'bg-bg-elevated border-border-subtle'
@@ -18,7 +36,7 @@ export function RemoteSensingCard({ isLight }) {
         <span className={`text-[10px] font-mono px-2 py-0.5 rounded font-semibold ${
           isLight ? 'bg-slate-100 text-slate-700' : 'bg-white/10 text-mist'
         }`}>
-          Copernicus STAC
+          {source || 'No data source'}
         </span>
       </div>
 
@@ -29,10 +47,10 @@ export function RemoteSensingCard({ isLight }) {
               Sentinel-2 MSI (Level-2A BOA)
             </span>
             <span className={`text-[11px] ${isLight ? 'text-fg-secondary' : 'text-mist'}`}>
-              10m optical bands (B02, B03, B04, B08, B11, B12), cloud filter &lt; 20%, NDVI/EVI/NDWI
+              10m optical bands for NDVI/EVI/NDWI{sceneCount ? ` · ${sceneCount} scene(s) recorded` : ' · no scene IDs recorded for this run'}
             </span>
           </div>
-          <DataProvenanceBadge status="LIVE" label="LIVE · 10m" />
+          {opticalBadge}
         </div>
         <div className="flex items-start justify-between gap-2 pb-1.5 border-b border-inherit">
           <div>
@@ -40,21 +58,21 @@ export function RemoteSensingCard({ isLight }) {
               Sentinel-1 C-Band GRD SAR (VV / VH)
             </span>
             <span className={`text-[11px] ${isLight ? 'text-fg-secondary' : 'text-mist'}`}>
-              Dual-polarization radar backscatter for monsoon cloud-penetrating canopy &amp; inundation monitoring
+              Dual-polarization radar backscatter, used by the server pipeline when its source provides it
             </span>
           </div>
-          <DataProvenanceBadge status="LIVE" label="LIVE · SAR" />
+          {opticalBadge}
         </div>
         <div className="flex items-start justify-between gap-2 pb-1.5 border-b border-inherit">
           <div>
             <span className={`font-bold block ${isLight ? 'text-fg-primary' : 'text-white'}`}>
-              Canopy Height Estimate (Proxy — Not GEDI L2B/L4A)
+              Canopy Height
             </span>
             <span className={`text-[11px] ${isLight ? 'text-fg-secondary' : 'text-mist'}`}>
-              Derived via optical+SAR allometry (formula_estimate_not_gedi_l2b); direct GEDI / UAV LiDAR on roadmap
+              {heightNote}
             </span>
           </div>
-          <DataProvenanceBadge status="SIMULATED" label="PROXY" />
+          <DataProvenanceBadge status={gediUsed ? 'LIVE' : 'SIMULATED'} label={gediUsed ? 'GEDI' : 'PROXY / NONE'} />
         </div>
         <div className="flex items-start justify-between gap-2">
           <div>

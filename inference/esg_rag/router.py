@@ -786,8 +786,8 @@ def get_satellite_insets(principal: Principal = Depends(require("read"))):
     _demo_only(principal)
     return {
         "data_classification": "DEMO_SAMPLE",
-        "mrv_network": "CarbonOS Sentinel-2 & GEDI Remote Sensing Grid",
-        "resolution": "10m Multispectral + GEDI 25m LiDAR Canopy Profiling",
+        "mrv_network": "Sample payload: no satellite network is queried",
+        "resolution": "Not applicable (static sample)",
         "last_orbit_pass": "2026-09-08T04:12:00Z (Sentinel-2B Tile 46RCH)",
         "projects": [
             {
@@ -803,7 +803,7 @@ def get_satellite_insets(principal: Principal = Depends(require("read"))):
                 "permanence_score": 98.4,
                 "additionality_score": 99.1,
                 "vintage": 2026,
-                "verification_standard": "Verra VM0033 & CarbonOS Satellite LiDAR"
+                "verification_standard": "Verra VM0033 (methodology reference only; not verified)"
             },
             {
                 "project_id": "MRV-BD-SYLHET-CANOPY-02",
@@ -818,7 +818,7 @@ def get_satellite_insets(principal: Principal = Depends(require("read"))):
                 "permanence_score": 94.2,
                 "additionality_score": 95.8,
                 "vintage": 2026,
-                "verification_standard": "Gold Standard & Sentinel-2 NDVI"
+                "verification_standard": "Gold Standard (methodology reference only; not verified)"
             },
             {
                 "project_id": "MRV-BD-SOLAR-IRRIGATION-03",
@@ -833,7 +833,7 @@ def get_satellite_insets(principal: Principal = Depends(require("read"))):
                 "permanence_score": 100.0,
                 "additionality_score": 98.6,
                 "vintage": 2026,
-                "verification_standard": "UNFCCC CDM AMS-I.D & IoT Inverter Telemetry"
+                "verification_standard": "UNFCCC CDM AMS-I.D (methodology reference only; not verified)"
             },
             {
                 "project_id": "MRV-BD-CHT-WATERSHED-04",
@@ -848,7 +848,7 @@ def get_satellite_insets(principal: Principal = Depends(require("read"))):
                 "permanence_score": 93.6,
                 "additionality_score": 97.2,
                 "vintage": 2026,
-                "verification_standard": "Plan Vivo & GEDI Waveform LiDAR"
+                "verification_standard": "Plan Vivo (methodology reference only; not verified)"
             }
         ]
     }
