@@ -20,6 +20,9 @@ const EMPTY_DASHBOARD = {
 };
 
 async function mockCarbonApi(page: Page, opts: { analyze?: JobHandler; job?: JobHandler } = {}) {
+  // No demo session: the Atlas would otherwise open one on load, and a result is shown only to the session that
+  // submitted it, so a session arriving mid-test would (correctly) discard the answer. Keep the session constant.
+  await page.route("**/api/esg/demo/session", (route) => route.fulfill({ status: 503, json: { detail: "not in this test" } }));
   await page.route("**/api/carbon/**", async (route) => {
     const path = new URL(route.request().url()).pathname;
     if (path === "/api/carbon/analyze") {

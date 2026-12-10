@@ -115,9 +115,7 @@ export const useCarbonVerraProvenance = ({ selectedJob, showToast }) => {
       const res = await authFetch(`${FASTAPI_API_URL}/api/carbon/provenance/${rId}`);
       if (res.ok) {
         const data = await res.json();
-        if (data.signatures && data.signatures.length > 0) {
-          setProvenanceSignatures(data.signatures);
-        }
+        setProvenanceSignatures(Array.isArray(data.signatures) ? data.signatures : []);
         if (data.hash_chain_intact !== undefined) {
           setLedgerStatus(prev => ({
             ...prev,
@@ -130,6 +128,16 @@ export const useCarbonVerraProvenance = ({ selectedJob, showToast }) => {
       // Retain default signatures
     }
   };
+
+  // Signatures and chain status belong to one record: clear them when the selection changes, then load the new one.
+  const selectedId = selectedJob?.id ?? null;
+  const selectedExportable = isExportable(selectedJob);
+  useEffect(() => {
+    setProvenanceSignatures([]);
+    setLedgerStatus({ verified: false, total_records: 0, chain_valid: false, last_verified: null });
+    if (selectedExportable) fetchProvenanceTrust(selectedId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reload only when the selected record changes
+  }, [selectedId, selectedExportable]);
 
   const handleGenerateKeypair = async () => {
     setGeneratingKeys(true);

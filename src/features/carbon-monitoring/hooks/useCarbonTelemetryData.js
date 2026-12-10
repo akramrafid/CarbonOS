@@ -4,7 +4,7 @@ import {
   SUNDARBANS_RESERVE,
   CHT_RESERVE,
   authFetch,
-  getAuthHeaders,
+  getSessionIdentity,
   calculateGeodesicMetrics,
   getBangladeshEcoZone
 } from '../constants';
@@ -78,6 +78,8 @@ export const useCarbonTelemetryData = ({ mapState, showToast }) => {
       setDashboardStatus({ state: 'malformed', detail: parsed.detail });
       return;
     }
+    // A result from this session's own analysis is newer than a summary that was requested before it.
+    if (requestRef.current.seq > 0) return;
     setDashboardData(parsed.dashboard);
     setDashboardStatus({ state: 'loaded', detail: null });
   };
@@ -86,8 +88,12 @@ export const useCarbonTelemetryData = ({ mapState, showToast }) => {
     const res = await readEndpoint('/api/carbon/history');
     if (!res.ok || !Array.isArray(res.body?.items)) return;
     const jobs = res.body.items.map((item) => parseAnalysisJob(item)).filter((p) => p.ok).map((p) => p.job);
-    setAnalysisHistory(jobs);
-    if (jobs.length > 0) {
+    // Merge, so a job this session just completed is not dropped by an older history response.
+    setAnalysisHistory((prev) => {
+      const fetched = new Set(jobs.map((j) => j.id));
+      return [...prev.filter((j) => !fetched.has(j.id)), ...jobs];
+    });
+    if (jobs.length > 0 && requestRef.current.seq === 0) {
       setSelectedJob((current) => current ?? jobs[0]);
       mapState.setMapBounds(mapState.getJobBounds(jobs[0]));
     }
@@ -141,7 +147,7 @@ export const useCarbonTelemetryData = ({ mapState, showToast }) => {
     const areaKey = JSON.stringify(boundary.points);
     requestRef.current = { seq, controller, areaKey };
     if (boundary.usedReferenceBoundary) mapState.setDrawPoints(boundary.points);
-    const sessionKey = JSON.stringify(getAuthHeaders());
+    const sessionKey = getSessionIdentity();
 
     const formData = new FormData();
     formData.append('polygon_geojson', JSON.stringify(boundary.polygon));
@@ -166,7 +172,7 @@ export const useCarbonTelemetryData = ({ mapState, showToast }) => {
     setAnalyzing(false);
     mapState.setIsDrawing(false);
 
-    if (outcome.state === 'completed' && JSON.stringify(getAuthHeaders()) !== sessionKey) {
+    if (outcome.state === 'completed' && getSessionIdentity() !== sessionKey) {
       setAnalysisStatus({ state: 'cancelled', detail: 'The session changed while the analysis ran; its result was not shown.', jobId: outcome.job.id });
       return;
     }
