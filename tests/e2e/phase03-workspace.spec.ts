@@ -24,7 +24,7 @@ test.describe("Phase 03 enterprise workspace", () => {
   });
 
   test("each section has its own URL and the sidebar marks the current one", async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name === "mobile-chromium", "the sidebar is a drawer on phones; the drawer test covers it");
+    test.skip(testInfo.project.name.startsWith("mobile-"), "the sidebar is a drawer on phones; the drawer test covers it");
     await openWorkspace(page);
     const sidebar = page.locator('aside[aria-label="Dashboard navigation"]');
     // Below 1280 px the sidebar starts as an icon rail; expand it to see group headings and planned items.
@@ -41,7 +41,7 @@ test.describe("Phase 03 enterprise workspace", () => {
   });
 
   test("the mobile drawer offers the same sections and the app switcher", async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== "mobile-chromium", "phone layout only");
+    test.skip(!testInfo.project.name.startsWith("mobile-"), "phone layout only");
     await openWorkspace(page);
     await page.getByRole("button", { name: "Open mobile menu" }).click();
     const drawer = page.getByRole("dialog", { name: "Mobile Navigation Menu" });
