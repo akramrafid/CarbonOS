@@ -60,7 +60,7 @@ app = FastAPI(title="CarbonOS ESG API", version="1.0.0",
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[o.strip() for o in os.getenv("ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:3000").split(",") if o.strip()],
+    allow_origins=[o.strip() for o in os.getenv("ALLOWED_ORIGINS", "http://localhost:5173,http://localhost:3000,http://127.0.0.1:3000").split(",") if o.strip()],
     allow_credentials=False,  # bearer tokens, no cookies
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["Authorization", "Content-Type", "X-Organization-Id", "X-Request-Id"],

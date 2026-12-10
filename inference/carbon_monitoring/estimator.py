@@ -3,25 +3,80 @@ import json
 import time
 import warnings
 import datetime
+import threading
+import importlib.util
 import numpy as np
 import pandas as pd
-import joblib
-import sklearn
-from sklearn.exceptions import InconsistentVersionWarning
 from PIL import Image, ImageDraw
 import io
 import base64
-from sklearn.ensemble import RandomForestRegressor
-from sklearn.model_selection import train_test_split
-from sklearn.metrics import mean_absolute_error, r2_score
 
-try:
-    import xgboost as xgb
-    XGB_AVAILABLE = True
-except ImportError:
-    XGB_AVAILABLE = False
+XGB_AVAILABLE = importlib.util.find_spec("xgboost") is not None
 
-from .fusion_model import CarbonFusionEstimator
+
+class _LazyFusionProxy:
+    """
+    Lightweight proxy for CarbonFusionEstimator so `import torch` (+350 MB RSS)
+    is deferred until a trained PyTorch fusion artifact exists on disk or fusion
+    training/inference is explicitly invoked.
+    """
+    def __init__(self, model_dir: str):
+        self.model_dir = model_dir
+        self.model_path = os.path.join(model_dir, "carbon_fusion_model.pt")
+        self.meta_path = os.path.join(model_dir, "carbon_fusion_meta.json")
+        self._real = None
+        self.is_loaded = False
+        self.meta = {
+            "status": "gated_insufficient_real_data",
+            "version": "0.0.0-uncalibrated",
+            "min_samples_required": 150,
+            "trained_on": None,
+            "trained_at": None,
+            "validation": None,
+        }
+        if os.path.exists(self.meta_path):
+            try:
+                with open(self.meta_path, "r") as f:
+                    self.meta = json.load(f)
+            except Exception as e:
+                print(f"[Fusion Model] Could not load meta: {e}")
+        if os.path.exists(self.model_path):
+            self._materialize()
+
+    @property
+    def model_meta(self):
+        return self._real.model_meta if self._real is not None else self.meta
+
+    @model_meta.setter
+    def model_meta(self, value):
+        if self._real is not None:
+            self._real.model_meta = value
+        else:
+            self.meta = value
+
+    def _materialize(self):
+        if self._real is None:
+            from .fusion_model import CarbonFusionEstimator
+            self._real = CarbonFusionEstimator(self.model_dir)
+            self.is_loaded = self._real.is_loaded
+            self.meta = self._real.meta
+        return self._real
+
+    def check_training_gate(self, db):
+        return self._materialize().check_training_gate(db)
+
+    def fit_on_real_data(self, *args, **kwargs):
+        real = self._materialize()
+        res = real.fit_on_real_data(*args, **kwargs)
+        self.is_loaded = real.is_loaded
+        self.meta = real.meta
+        return res
+
+    def predict(self, *args, **kwargs):
+        return self._materialize().predict(*args, **kwargs)
+
+    def __getattr__(self, name):
+        return getattr(self._materialize(), name)
 
 OPTICAL_BAND_NAMES = [
     "B2_blue", "B3_green", "B4_red", "B8_nir",
@@ -368,8 +423,26 @@ class CarbonEstimator:
         self.model_type = "random_forest" # Options: random_forest, xgboost, fusion
         self.rf_model = None
         self.xgb_model = None
-        self.fusion_estimator = CarbonFusionEstimator(self.model_dir)
-        self._load_or_train_models()
+        self._models_loaded = False
+        self._model_load_lock = threading.Lock()
+        self.fusion_estimator = _LazyFusionProxy(self.model_dir)
+        # Load lightweight JSON metadata immediately for /api/carbon/settings;
+        # defer loading RF/XGBoost model weights (+240 MB RSS) until first estimation.
+        if os.path.exists(self.meta_path):
+            try:
+                with open(self.meta_path, "r") as f:
+                    self.model_meta = json.load(f)
+            except Exception as e:
+                print(f"[AI Module] Could not read model metadata, using default: {e}")
+
+    def _ensure_models_loaded(self):
+        if self._models_loaded:
+            return
+        with self._model_load_lock:
+            if self._models_loaded:
+                return
+            self._load_or_train_models()
+            self._models_loaded = True
 
     def _load_or_train_models(self):
         """
@@ -378,6 +451,11 @@ class CarbonEstimator:
         re-synchronizes legacy synthetic pickles when scikit-learn runtime versions differ
         while never overwriting a real-ground-truth calibrated artifact.
         """
+        import joblib
+        from sklearn.exceptions import InconsistentVersionWarning
+        xgb = None
+        if XGB_AVAILABLE:
+            import xgboost as xgb
         if os.path.exists(self.meta_path):
             try:
                 with open(self.meta_path, "r") as f:
@@ -545,6 +623,14 @@ class CarbonEstimator:
             "carbon": carbon
         })
 
+        import joblib
+        import sklearn
+        from sklearn.ensemble import RandomForestRegressor
+        from sklearn.model_selection import train_test_split
+        xgb = None
+        if XGB_AVAILABLE:
+            import xgboost as xgb
+
         X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
 
         # 1. Train Random Forest
@@ -593,7 +679,7 @@ class CarbonEstimator:
                 return False
             if model_name == "fusion":
                 if not hasattr(self, "fusion_estimator") or self.fusion_estimator is None:
-                    self.fusion_estimator = CarbonFusionEstimator(self.model_dir)
+                    self.fusion_estimator = _LazyFusionProxy(self.model_dir)
                 if not self.fusion_estimator.is_loaded:
                     print(f"[AI Module] Fusion model status: {self.fusion_estimator.meta.get('status')}. Will operate with baseline fallback until gate is cleared.")
             self.model_type = model_name
@@ -601,6 +687,7 @@ class CarbonEstimator:
         return False
 
     def _rf_prediction_interval(self, X_df, lower_pct=5, upper_pct=95):
+        self._ensure_models_loaded()
         """
         Part (a): a 90% prediction interval built from the spread of individual
         tree predictions in the Random Forest ensemble. This is a real, if
@@ -637,6 +724,7 @@ class CarbonEstimator:
         return None
 
     def _predict_batch(self, X_df):
+        self._ensure_models_loaded()
         is_xgb = self.model_type == "xgboost" and self.xgb_model is not None
         is_fusion = (
             self.model_type == "fusion"
@@ -930,6 +1018,7 @@ class CarbonEstimator:
         """
         Extracts feature importances depending on selected model.
         """
+        self._ensure_models_loaded()
         importances = []
         if self.model_type == "xgboost" and self.xgb_model is not None:
             # Average feature importance across the two models
@@ -974,6 +1063,12 @@ class CarbonEstimator:
                           f"Model remains {self.model_meta.get('trained_on')} - this is expected "
                           f"and should be surfaced to users, not hidden.",
             }
+
+        import joblib
+        import sklearn
+        from sklearn.ensemble import RandomForestRegressor
+        from sklearn.model_selection import train_test_split
+        from sklearn.metrics import mean_absolute_error, r2_score
 
         X_train, X_holdout, y_train, y_holdout = train_test_split(
             X_real, y_real, test_size=0.25, random_state=42

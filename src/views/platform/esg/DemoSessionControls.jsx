@@ -21,13 +21,19 @@ export function DisconnectedWorkspacePanel({
     >
       {bootstrapError ? (
         <Notice error={bootstrapError} />
+      ) : process.env.NEXT_PUBLIC_FASTAPI_API_URL ? (
+        <p className="text-sm text-amber-800 dark:text-amber-300">
+          The remote API server ({process.env.NEXT_PUBLIC_FASTAPI_API_URL}) is signed out, cold-starting, or unreachable.
+        </p>
       ) : (
         <p className="text-sm text-amber-800 dark:text-amber-300">
-          The remote API server ({process.env.NEXT_PUBLIC_FASTAPI_API_URL || 'https://carbonos-inference.onrender.com'}) is signed out, cold-starting, or unreachable.
+          No ESG API backend URL is configured (NEXT_PUBLIC_FASTAPI_API_URL is unset) and no active session is loaded.
         </p>
       )}
       <p className="mt-2 text-xs text-fg-secondary">
-        No customer or fabricated data is shown while disconnected. Retry the live backend, launch an isolated client-side demo workspace (sample data only; authoritative exports watermarked/disabled), or sign in with SSO.
+        No customer or fabricated data is shown while disconnected. Retry the live backend
+        {isOfflineDemoAllowed ? ', launch an isolated client-side demo workspace (sample data only; authoritative exports watermarked/disabled)' : ''}
+        {authConfigured ? ', or sign in with SSO' : ''}.
       </p>
       <div className="mt-4 flex flex-wrap gap-3">
         <Button onClick={onStartFreshDemo}>
