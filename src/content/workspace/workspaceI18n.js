@@ -768,7 +768,7 @@ export const WORKSPACE_I18N = {
       reviewQueue: {
         title: 'পর্যালোচনার তালিকা',
         open: 'পর্যালোচনার তালিকা',
-        openWithCount: 'পর্যালোচনার তালিকা, {{count}}টি অপেক্ষমাণ',
+        openWithCount: 'পর্যালোচনার তালিকা, অপেক্ষমাণ: {{count}}',
         noWorkspace: 'পর্যালোচনার অপেক্ষমাণ রেকর্ড দেখতে হিসাব ওয়ার্কস্পেস খুলুন।',
         openWorkspace: 'ওয়ার্কস্পেস খুলুন',
         unavailable: 'পর্যালোচনার সংখ্যা লোড করা যায়নি।',
