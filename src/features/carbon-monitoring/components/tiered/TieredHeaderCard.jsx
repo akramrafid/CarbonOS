@@ -19,7 +19,7 @@ export function TieredHeaderCard({
               <Mountain size={20} />
             </div>
             <span className="text-xs font-mono font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald/15 text-emerald border border-emerald/25">
-              Treeconomy Adaptive Resolution Protocol
+              Adaptive Resolution Verification
             </span>
           </div>
           <h2 className={`text-2xl md:text-3xl font-bold font-sans tracking-tight mb-2 ${

@@ -208,23 +208,17 @@ export function SettingsPanel(props) {
             <h3 className={`font-bold text-sm border-b pb-2 ${isLight ? 'text-fg-primary border-border-subtle' : 'text-white border-white/5'
               }`}>Digital MRV Validation Levels</h3>
 
-            <div className="space-y-2">
-              <label className={`font-bold block ${isLight ? 'text-fg-primary' : 'text-white'}`}>IPCC Validation Tier</label>
-              <select className={`w-full border rounded-xl px-3 py-2 text-xs cursor-pointer ${isLight ? 'bg-white border-border-subtle text-fg-primary' : 'bg-white/5 border-white/10 text-white'
-                }`}>
-                <option>Tier 3 - Highly localized remote sensing + field models (Active)</option>
-                <option>Tier 2 - National emission and default biomass factors</option>
-                <option>Tier 1 - IPCC global default coefficients</option>
-              </select>
-            </div>
-
-            <div className="space-y-2">
-              <label className={`font-bold block ${isLight ? 'text-fg-primary' : 'text-white'}`}>Telemetry Sensor Audit Ingestion</label>
-              <div className={`flex items-center justify-between ${isLight ? 'text-fg-secondary' : 'text-mist'}`}>
-                <span>Cross-validate with local IoT soil sensor feeds</span>
-                <input type="checkbox" defaultChecked className="accent-emerald w-4 h-4 cursor-pointer" />
+            {/* Read-only: these were inert controls (a tier select claiming Tier 3 active, an IoT toggle wired to nothing). */}
+            <dl className={`space-y-2 text-xs ${isLight ? 'text-fg-secondary' : 'text-mist'}`}>
+              <div>
+                <dt className={`font-bold ${isLight ? 'text-fg-primary' : 'text-white'}`}>Method tier</dt>
+                <dd>Not set here. A server run reports its own model and data source; the browser estimate uses fixed default factors.</dd>
               </div>
-            </div>
+              <div>
+                <dt className={`font-bold ${isLight ? 'text-fg-primary' : 'text-white'}`}>IoT soil sensor cross-validation</dt>
+                <dd>Not available: no sensor feed is connected.</dd>
+              </div>
+            </dl>
           </div>
         </div>
       </div>

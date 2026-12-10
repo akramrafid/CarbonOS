@@ -35,8 +35,7 @@ export const useCarbonModelSettings = ({ showToast }) => {
           showToast(`Active estimation model switched to: ${newModelType.toUpperCase()}`, 'success');
         }
       } else {
-        setModelSettings(prev => ({ ...prev, active_model: newModelType }));
-        showToast(`Model set to: ${newModelType.toUpperCase()}`, 'success');
+        showToast(`The server did not change the model (HTTP ${res.status}); ${newModelType.toUpperCase()} is not active.`, 'error');
       }
     } catch {
       setModelSettings(prev => ({ ...prev, active_model: newModelType }));

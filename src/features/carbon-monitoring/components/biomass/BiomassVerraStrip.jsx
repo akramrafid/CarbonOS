@@ -46,7 +46,7 @@ export function BiomassVerraStrip({ isLight, dashboardData, setActiveTab }) {
             </span>
           </div>
           <p className={`text-xs ${isLight ? 'text-fg-secondary' : 'text-fg-secondary'}`}>
-            IPCC Tier-3 multi-pool living and sediment carbon stocks, dynamic counterfactual additionality, and conformal uncertainty guarantees.
+            Multi-pool carbon stocks, counterfactual additionality and uncertainty deductions as the latest server run reports them; a figure it did not report reads Not available.
           </p>
         </div>
 
@@ -76,7 +76,7 @@ export function BiomassVerraStrip({ isLight, dashboardData, setActiveTab }) {
                   isLight ? 'text-fg-secondary' : 'text-fg-secondary'
                 }`}
               >
-                IPCC Tier-3 Multi-Pool Stocks
+                Multi-Pool Stocks
               </span>
               <span className="text-[11px] font-mono font-bold text-emerald">tC/ha</span>
             </div>

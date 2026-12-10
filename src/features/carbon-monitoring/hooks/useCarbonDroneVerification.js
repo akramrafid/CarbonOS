@@ -1,17 +1,18 @@
 import { useState } from 'react';
-import { FASTAPI_API_URL, DEFAULT_VERIFICATION_TASKS, authFetch } from '../constants';
+import { FASTAPI_API_URL, authFetch } from '../constants';
 
 export const useCarbonDroneVerification = ({ showToast }) => {
-  const [verificationTasks, setVerificationTasks] = useState(DEFAULT_VERIFICATION_TASKS);
+  const [verificationTasks, setVerificationTasks] = useState([]);
   const [loadingTasks, setLoadingTasks] = useState(false);
   const [selectedTaskForDrone, setSelectedTaskForDrone] = useState(null);
+  // Blank until the surveyor enters the survey; an unchanged form must not submit invented values.
   const [droneFormData, setDroneFormData] = useState({
-    drone_chm_path: "/surveys/chm/sundarbans_uav_2026.tif",
-    surveyed_biomass: 245.5,
-    sensor_model: "DJI Zenmuse L1 LiDAR",
-    resolution_cm: 5.0,
-    operator_id: "UAV-TECH-BD-04",
-    survey_notes: "High-density canopy return; validated against ground plots"
+    drone_chm_path: "",
+    surveyed_biomass: "",
+    sensor_model: "",
+    resolution_cm: "",
+    operator_id: "",
+    survey_notes: ""
   });
   const [submittingDrone, setSubmittingDrone] = useState(false);
 
@@ -21,9 +22,7 @@ export const useCarbonDroneVerification = ({ showToast }) => {
       const res = await authFetch(`${FASTAPI_API_URL}/api/carbon/verification-tasks`);
       if (res.ok) {
         const data = await res.json();
-        if (Array.isArray(data) && data.length > 0) {
-          setVerificationTasks(data);
-        }
+        if (Array.isArray(data)) setVerificationTasks(data);
       }
     } catch {
       // Retain default tasks
@@ -35,9 +34,13 @@ export const useCarbonDroneVerification = ({ showToast }) => {
   const handleCompleteDroneSurvey = async (e) => {
     e.preventDefault();
     if (!selectedTaskForDrone) return;
-    setSubmittingDrone(true);
     const biomassMgHa = parseFloat(droneFormData.surveyed_biomass);
-    const carbonTcHa = Number.isFinite(biomassMgHa) ? Number((biomassMgHa * 0.475).toFixed(3)) : 0;
+    if (!Number.isFinite(biomassMgHa) || biomassMgHa <= 0 || !droneFormData.sensor_model.trim() || !droneFormData.operator_id.trim()) {
+      showToast('Enter the surveyed biomass, sensor and operator before submitting the survey.', 'error');
+      return;
+    }
+    setSubmittingDrone(true);
+    const carbonTcHa = Number((biomassMgHa * 0.475).toFixed(3));
     try {
       const res = await authFetch(`${FASTAPI_API_URL}/api/carbon/verification-tasks/${encodeURIComponent(selectedTaskForDrone.id)}/complete`, {
         method: 'POST',
