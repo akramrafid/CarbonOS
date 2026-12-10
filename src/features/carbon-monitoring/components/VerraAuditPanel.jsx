@@ -1,5 +1,5 @@
 import React from 'react';
-import { DEFAULT_ANALYSIS_HISTORY } from '../constants';
+import { ANALYSIS_ORIGIN, describeAnalysisMethod, isExportable } from '../constants/analysisContract';
 import { VerraControlBar } from './verra/VerraControlBar';
 import { SpatialBoundaryCard } from './verra/SpatialBoundaryCard';
 import { MultiPoolStockCard } from './verra/MultiPoolStockCard';
@@ -39,40 +39,26 @@ export function VerraAuditPanel(props) {
     setShowPrivateKey,
     generatedPublicKey,
     provenanceSignatures,
-    dashboardData,
     projectType = 'MANGROVE',
     isLiveEoVerified = false
   } = props;
 
-  const usingFallbackSample = !selectedJob && analysisHistory.length === 0;
-  const currentJob = selectedJob || analysisHistory[0] || DEFAULT_ANALYSIS_HISTORY[0];
+  // No sample job stands in: with nothing selected the dossier says so, and a missing figure stays missing.
+  const currentJob = selectedJob || analysisHistory[0] || null;
+  const method = describeAnalysisMethod(currentJob);
   const activeProfile = PROJECT_PROFILES[projectType] || PROJECT_PROFILES.MANGROVE;
-  const isLiveRecord = Boolean(isLiveEoVerified && !usingFallbackSample);
-  const res = currentJob?.result || DEFAULT_ANALYSIS_HISTORY[0].result;
-  const base = currentJob?.baseline || DEFAULT_ANALYSIS_HISTORY[0].baseline;
-  const prov = currentJob?.provenance || DEFAULT_ANALYSIS_HISTORY[0].provenance;
+  const isLiveRecord = Boolean(isLiveEoVerified && currentJob && currentJob.origin === ANALYSIS_ORIGIN.SERVER);
+  const res = currentJob?.result || {};
+  const base = currentJob?.baseline || {};
+  const prov = currentJob?.provenance || null;
 
-  const stratum = res.forest_stratum || 'SUNDARBANS_MANGROVE';
-  const agb = res.carbon_agb_tc_ha || res.estimated_carbon || 112.5;
-  const bgb = res.carbon_bgb_tc_ha || Number((agb * (stratum.includes('MANGROVE') ? 0.49 : 0.24)).toFixed(2));
-  const soc = res.carbon_soc_tc_ha || (stratum.includes('MANGROVE') ? 180.4 : 65.0);
-  const totalPools = Number((agb + bgb + soc).toFixed(2));
+  const stratum = res.forest_stratum ?? null;
+  const agb = res.carbon_agb_tc_ha ?? null;
+  const bgb = res.carbon_bgb_tc_ha ?? null;
+  const soc = res.carbon_soc_tc_ha ?? null;
+  const totalPools = agb !== null && bgb !== null && soc !== null ? Number((agb + bgb + soc).toFixed(2)) : null;
+  const share = (v) => (totalPools > 0 && v !== null ? Number(((v / totalPools) * 100).toFixed(1)) : null);
 
-  // Multi-pool proportional breakdown for visual bar
-  const agbPct = totalPools > 0 ? Number(((agb / totalPools) * 100).toFixed(1)) : 0;
-  const bgbPct = totalPools > 0 ? Number(((bgb / totalPools) * 100).toFixed(1)) : 0;
-  const socPct = totalPools > 0 ? Number((100 - agbPct - bgbPct).toFixed(1)) : 0;
-
-  const counterfactual = base.counterfactual_carbon_tc_ha || Number((agb * 0.82).toFixed(2));
-  const grossAdditionality = base.gross_additionality_tco2e || Number(((agb - counterfactual) * (res.forest_area_ha || 3800.5) * (44/12)).toFixed(2));
-  const leakageBelt = base.leakage_belt_area_ha || 10420.0;
-  const leakageRisk = base.leakage_risk_rating || 'LOW';
-  const leakageDeduction = base.leakage_deduction_tco2e || 0.0;
-  const bufferPct = base.buffer_deduction_pct || 18.0;
-  const bufferWithheld = base.buffer_withheld_tco2e || Number((grossAdditionality * (bufferPct / 100)).toFixed(2));
-  const netCreditable = base.net_creditable_tco2e || Number((grossAdditionality - bufferWithheld - leakageDeduction).toFixed(2));
-
-  // No uncertainty band is invented: a run without one shows it as not estimated.
   const lower90 = res.carbon_lower_90 ?? null;
   const upper90 = res.carbon_upper_90 ?? null;
   const rme = res.relative_margin_of_error ?? null;
@@ -85,14 +71,16 @@ export function VerraAuditPanel(props) {
         <IllustrativeDataWatermark
           status={isLiveRecord ? 'LIVE' : 'SIMULATED'}
           title={
-            isLiveRecord
-              ? `LIVE Satellite Run (${activeProfile.methodologyCode}) — Draft Pending VVB Verification`
-              : `Carbon Engine (${activeProfile.methodologyCode}) — ILLUSTRATIVE DATA (Not Verified Credits)`
+            !currentJob
+              ? `Carbon Engine (${activeProfile.methodologyCode}) — no analysis yet`
+              : isLiveRecord
+                ? `Server Satellite Run (${activeProfile.methodologyCode}) — Draft, not independently verified`
+                : `Carbon Engine (${activeProfile.methodologyCode}) — Estimate, not verified credits`
           }
           description={
-            isLiveRecord
-              ? 'Derived from ingested Earth Observation pixels and deterministic methodology equations. Ground-truth plot calibration and third-party VVB attestation are required before credit issuance.'
-              : 'Showing simulated/illustrative multi-pool carbon stock and counterfactual calculations until real EO pixels, field plots, and soil lab cores are ingested for this parcel.'
+            !currentJob
+              ? 'Run a server analysis or a labelled browser estimate to fill this dossier. Figures the server has not reported are shown as Not available.'
+              : `${method.label}. Ground-truth plot calibration and third-party VVB attestation are required before credit issuance.`
           }
           sourceNote={`${activeProfile.allometry} · Pools: ${activeProfile.pools.join(', ')}`}
         />
@@ -106,15 +94,16 @@ export function VerraAuditPanel(props) {
           ledgerStatus={ledgerStatus}
           triggerDossierDownload={triggerDossierDownload}
           activeProfile={activeProfile}
+          canExport={isExportable(currentJob)}
         />
 
         {/* 7-SECTION AUDIT DOSSIER GRID (High-Density Layout) */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <SpatialBoundaryCard
             isLight={isLight}
-            currentJob={currentJob}
+            currentJob={currentJob || {}}
             res={res}
-            stratum={stratum}
+            stratum={stratum ?? 'Not available'}
             copyToClipboard={copyToClipboard}
           />
 
@@ -124,21 +113,22 @@ export function VerraAuditPanel(props) {
             bgb={bgb}
             soc={soc}
             totalPools={totalPools}
-            agbPct={agbPct}
-            bgbPct={bgbPct}
-            socPct={socPct}
+            agbPct={share(agb)}
+            bgbPct={share(bgb)}
+            socPct={share(soc)}
+            method={method}
           />
 
           <DynamicBaselineCard
             isLight={isLight}
-            counterfactual={counterfactual}
-            grossAdditionality={grossAdditionality}
-            leakageBelt={leakageBelt}
-            leakageRisk={leakageRisk}
-            leakageDeduction={leakageDeduction}
-            bufferPct={bufferPct}
-            bufferWithheld={bufferWithheld}
-            netCreditable={netCreditable}
+            counterfactual={base.counterfactual_carbon_tc_ha ?? null}
+            grossAdditionality={base.gross_additionality_tco2e ?? null}
+            leakageBelt={base.leakage_belt_area_ha ?? null}
+            leakageRisk={base.leakage_risk_rating ?? null}
+            leakageDeduction={base.leakage_deduction_tco2e ?? null}
+            bufferPct={base.buffer_deduction_pct ?? null}
+            bufferWithheld={base.buffer_withheld_tco2e ?? null}
+            netCreditable={base.net_creditable_tco2e ?? null}
           />
 
           <ConformalUncertaintyCard
@@ -150,13 +140,13 @@ export function VerraAuditPanel(props) {
             conservativeVolume={conservativeVolume}
           />
 
-          <RemoteSensingCard isLight={isLight} />
+          <RemoteSensingCard isLight={isLight} job={currentJob} />
 
           <CryptographicLedgerCard
             isLight={isLight}
             prov={prov}
             ledgerStatus={ledgerStatus}
-            dashboardData={dashboardData}
+            canExport={isExportable(currentJob)}
             copyToClipboard={copyToClipboard}
             copiedHash={copiedHash}
             provenanceSignatures={provenanceSignatures || currentJob?.provenance_signatures || []}

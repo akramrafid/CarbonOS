@@ -176,7 +176,7 @@ export function ReportsPanel(props) {
                         null;
                       const hashDigest = job.provenance?.sha256_hash || job.provenance?.record_hash || job.provenance_hash || null;
                       const rme = job.result?.relative_margin_of_error ?? null;
-                      const isLiveRow = Boolean(job.eo_pixel_verified === true || job.data_source === 'gee_live');
+                      const isLiveRow = job.eo_pixel_verified === true;
 
                       return (
                         <tr key={job.id} className={`border-b transition-colors ${

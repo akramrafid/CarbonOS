@@ -39,7 +39,6 @@ export function useCarbonMonitoringState() {
   selectedJobRef.current = telemetryState.selectedJob;
   const verraState = useCarbonVerraProvenance({
     selectedJob: telemetryState.selectedJob,
-    dashboardData: telemetryState.dashboardData,
     showToast
   });
 

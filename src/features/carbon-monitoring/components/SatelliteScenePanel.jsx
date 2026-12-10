@@ -38,6 +38,8 @@ export function SatelliteScenePanel(props) {
     setEndDate,
     analyzing,
     handleRunAnalysis,
+    handleRunEstimate,
+    analysisStatus = { state: 'idle', detail: null },
     setActiveTab,
     selectedJob,
     activeLayer = 'ndvi',
@@ -59,7 +61,7 @@ export function SatelliteScenePanel(props) {
               isLight ? 'text-fg-primary' : 'text-white'
             }`}>
               <Sliders className="text-emerald" size={24} />
-              <span>Configure a default-factor estimate</span>
+              <span>Configure an analysis</span>
             </h2>
             <p className={`text-xs ${isLight ? 'text-fg-secondary' : 'text-mist'}`}>
               Submit boundary polygons to run cloud-masked composite calculations. The engine processes Sentinel-2 optical bands and runs a Random Forest regression model to predict organic carbon stock.
@@ -251,14 +253,13 @@ export function SatelliteScenePanel(props) {
             }`}>
               <div className="space-y-1">
                 <span className={`text-xs block ${isLight ? 'text-fg-primary font-semibold' : 'text-white font-medium'}`}>
-                  Default-factor estimate
+                  Server analysis
                 </span>
-                <span className={`text-[11px] flex items-center gap-1.5 ${isLight ? 'text-fg-secondary' : 'text-mist'}`}>
-                  <Zap size={12} className={isLight ? 'text-accent' : 'text-emerald'} />
-                  <span>Applies IPCC Tier 1 default biomass ranges for the boundary’s eco-zone in your browser. No satellite data or AI model is used; the result is not a measurement.</span>
+                <span className={`text-[11px] block ${isLight ? 'text-fg-secondary' : 'text-mist'}`}>
+                  Sends the boundary to the analysis server and shows only what it returns, with the data source and model it declares.
                 </span>
               </div>
-              <Button 
+              <Button
                 variant="primary"
                 size="lg"
                 onClick={handleRunAnalysis}
@@ -266,7 +267,36 @@ export function SatelliteScenePanel(props) {
                 leftIcon={analyzing ? <RefreshCw size={18} className="animate-spin" /> : <Cpu size={18} />}
                 className="font-extrabold shrink-0"
               >
-                <span>{analyzing ? 'Estimating…' : 'Run default estimate'}</span>
+                <span>{analyzing ? 'Waiting for server…' : 'Submit to analysis server'}</span>
+              </Button>
+            </div>
+            {/* Stays on screen after the toast fades: what happened to the last server request. */}
+            {analysisStatus.detail && (
+              <p role="alert" data-testid="analysis-status" className="text-xs font-medium text-red-700 dark:text-red-400">
+                Server analysis {analysisStatus.state}: {analysisStatus.detail} No figures were produced.
+              </p>
+            )}
+
+            <div className={`pt-6 border-t flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 ${
+              isLight ? 'border-border-subtle' : 'border-white/5'
+            }`}>
+              <div className="space-y-1">
+                <span className={`text-xs block ${isLight ? 'text-fg-primary font-semibold' : 'text-white font-medium'}`}>
+                  Browser default-factor estimate
+                </span>
+                <span className={`text-[11px] flex items-center gap-1.5 ${isLight ? 'text-fg-secondary' : 'text-mist'}`}>
+                  <Zap size={12} className={isLight ? 'text-accent' : 'text-emerald'} />
+                  <span>Applies fixed eco-zone biomass ranges coded in this app (not a cited IPCC table) in your browser. No satellite data or AI model is used; the result is not a measurement and is never exported or signed.</span>
+                </span>
+              </div>
+              <Button
+                variant="secondary"
+                size="lg"
+                onClick={handleRunEstimate}
+                leftIcon={<Zap size={18} />}
+                className="font-bold shrink-0"
+              >
+                <span>Run browser estimate</span>
               </Button>
             </div>
 

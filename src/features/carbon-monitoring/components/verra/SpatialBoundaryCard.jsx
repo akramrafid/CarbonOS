@@ -3,6 +3,7 @@ import { MapPin, Copy, Check } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { IconButton } from '@/components/ui/IconButton';
+import { showNumber, showValue } from '../../constants/displayValue';
 
 export function SpatialBoundaryCard({
   isLight,
@@ -35,7 +36,7 @@ export function SpatialBoundaryCard({
             Project Name
           </span>
           <span className={`font-bold text-sm mt-0.5 block ${isLight ? 'text-fg-primary' : 'text-white'}`}>
-            {currentJob?.project_name}
+            {showValue(currentJob?.project_name)}
           </span>
         </div>
         <div>
@@ -44,7 +45,7 @@ export function SpatialBoundaryCard({
           </span>
           <div className="flex items-center space-x-1.5 mt-0.5">
             <span className="font-mono font-bold text-xs text-emerald truncate">
-              {currentJob?.id}
+              {showValue(currentJob?.id)}
             </span>
             <IconButton
               icon={<Copy size={11} />}
@@ -69,7 +70,7 @@ export function SpatialBoundaryCard({
             Monitored Area
           </span>
           <span className={`font-mono font-bold tabular-nums mt-0.5 block ${isLight ? 'text-fg-primary' : 'text-white'}`}>
-            {(res?.forest_area_ha || 3800.5).toLocaleString()} ha
+            {showNumber(res?.forest_area_ha)} ha
           </span>
         </div>
         <div>
@@ -77,7 +78,7 @@ export function SpatialBoundaryCard({
             Monitoring Window
           </span>
           <span className={`font-mono tabular-nums text-xs mt-0.5 block ${isLight ? 'text-fg-primary' : 'text-white'}`}>
-            {currentJob?.start_date} → {currentJob?.end_date}
+            {showValue(currentJob?.start_date)} → {showValue(currentJob?.end_date)}
           </span>
         </div>
         <div>

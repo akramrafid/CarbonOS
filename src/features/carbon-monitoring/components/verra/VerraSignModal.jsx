@@ -35,7 +35,7 @@ export function VerraSignModal({
         }`}>
           <div className="flex items-center justify-between text-[11px]">
             <span className={`font-bold ${isLight ? 'text-fg-secondary' : 'text-mist'}`}>Target Record ID:</span>
-            <span className="font-mono text-emerald font-bold">{selectedJob?.id || 'res_sundarbans_001'}</span>
+            <span className="font-mono text-emerald font-bold">{selectedJob?.id || 'No server analysis selected'}</span>
           </div>
           <p className={`text-[10px] leading-relaxed ${isLight ? 'text-fg-secondary' : 'text-mist'}`}>
             Signing this calculation attests to the sensor telemetry, conformal uncertainty deductions, and IPCC Tier-3 compliance. Signatures are verified with Ed25519 and permanently anchored to the provenance block.

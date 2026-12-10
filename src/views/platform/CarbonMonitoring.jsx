@@ -21,6 +21,7 @@ import { PageHeader } from '../../components/ui/PageHeader';
 import { Tabs } from '../../components/ui/Tabs';
 import { Badge } from '../../components/ui/Badge';
 import { DataProvenanceBadge } from '../../components/ui/DataProvenanceBadge';
+import { Toast } from '../../components/ui/Toast';
 import { LAYER_CONFIG, PROJECT_PROFILES } from '../../features/carbon-monitoring/constants';
 import { useCarbonMonitoringState } from '../../features/carbon-monitoring/useCarbonMonitoringState';
 import { DemoWalkthroughBar } from '../../features/carbon-monitoring/components/DemoWalkthroughBar';
@@ -69,7 +70,7 @@ export const CarbonMonitoring = () => {
 
   const activeProfile = PROJECT_PROFILES[projectType] || PROJECT_PROFILES.MANGROVE;
   const isLiveEoVerified = Boolean(
-    selectedJob && (selectedJob.eo_pixel_verified === true || selectedJob.data_source === 'gee_live')
+    selectedJob && selectedJob.eo_pixel_verified === true
   );
   const isSimulatedJob = Boolean(selectedJob && !isLiveEoVerified);
 
@@ -184,6 +185,9 @@ export const CarbonMonitoring = () => {
   return (
     <div className="w-full max-w-[1780px] mx-auto flex flex-col space-y-4">
       {/* Page Header (Design Principle 1: Exactly 1 H1 per page) */}
+      {state.toast.show && (
+        <Toast message={state.toast.message} type={state.toast.type} onClose={() => state.setToast({ show: false, message: '', type: 'success' })} />
+      )}
       <PageHeader
         title={isBn ? 'জিআইএস রিমোট সেন্সিং ও ডিজিটাল এমআরভি' : 'GIS Remote Sensing & Digital MRV'}
         description={

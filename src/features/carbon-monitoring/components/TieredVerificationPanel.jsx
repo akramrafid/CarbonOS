@@ -15,7 +15,6 @@ export function TieredVerificationPanel(props) {
     setDroneFormData,
     submittingDrone,
     handleCompleteDroneSurvey,
-    triggerLocalBundleDownload,
     selectedTaskForDrone,
     setSelectedTaskForDrone,
     fetchVerificationTasks,
