@@ -160,15 +160,15 @@ export function ReportsPanel(props) {
                       const agb = job.result?.carbon_agb_tc_ha ?? job.result?.estimated_carbon ?? null;
                       const bgb = job.result?.carbon_bgb_tc_ha ?? null;
                       const soc = job.result?.carbon_soc_tc_ha ?? null;
-                      const hasPools = agb !== null || bgb !== null || soc !== null;
-                      const totalPools = hasPools
-                        ? Number(((agb || 0) + (bgb || 0) + (soc || 0)).toFixed(1))
+                      // A total needs every pool; a missing pool makes the total unknown, not a partial sum.
+                      const totalPools = agb !== null && bgb !== null && soc !== null
+                        ? Number((agb + bgb + soc).toFixed(1))
                         : null;
 
                       const counterfactual = job.baseline?.counterfactual_carbon_tc_ha ?? null;
                       const additionalityStock =
                         agb !== null && counterfactual !== null
-                          ? Math.max(0, Number((agb - counterfactual).toFixed(1)))
+                          ? Number((agb - counterfactual).toFixed(1))
                           : null;
                       const netCreditable =
                         job.baseline?.net_creditable_tco2e ??
@@ -176,7 +176,7 @@ export function ReportsPanel(props) {
                         null;
                       const hashDigest = job.provenance?.sha256_hash || job.provenance?.record_hash || job.provenance_hash || null;
                       const rme = job.result?.relative_margin_of_error ?? null;
-                      const isLiveRow = Boolean(job.eo_pixel_verified === true || job.data_source === 'gee_live');
+                      const isLiveRow = job.eo_pixel_verified === true;
 
                       return (
                         <tr key={job.id} className={`border-b transition-colors ${
@@ -217,7 +217,7 @@ export function ReportsPanel(props) {
 
                           <td className="py-4">
                             <span className={`font-bold font-mono text-xs ${isLight ? 'text-fg-primary' : 'text-white'}`}>
-                              {job.result?.forest_area_ha ? job.result.forest_area_ha.toFixed(1) : '-'} ha
+                              {typeof job.result?.forest_area_ha === 'number' ? job.result.forest_area_ha.toFixed(1) : '—'} ha
                             </span>
                             <span className="block text-[10px] font-mono text-emerald mt-0.5">
                               NDVI {typeof job.result?.avg_ndvi === 'number' ? job.result.avg_ndvi.toFixed(3) : '—'}
@@ -236,7 +236,7 @@ export function ReportsPanel(props) {
                           <td className="py-4">
                             <div className="flex items-center space-x-1">
                               <span className="font-bold font-mono tabular-nums text-xs text-emerald">
-                                {additionalityStock !== null ? `+${additionalityStock}` : '—'}
+                                {additionalityStock !== null ? `${additionalityStock > 0 ? '+' : ''}${additionalityStock}` : '—'}
                               </span>
                               <span className={`text-[10px] font-mono ${isLight ? 'text-fg-secondary' : 'text-mist'}`}>tC/ha</span>
                             </div>

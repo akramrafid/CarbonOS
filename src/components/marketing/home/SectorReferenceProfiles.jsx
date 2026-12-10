@@ -11,11 +11,14 @@ import {
   SolarAcademic,
   SolarShirt,
 } from '../../ui/PremiumIcon';
+import { useTranslation } from 'react-i18next';
 import { CtaLink } from '../MarketingPrimitives';
+import { fillTemplate, useMarketingCopy } from '../useMarketingCopy';
 import {
   SECTOR_REFERENCE_PROFILES,
   SECTOR_REFERENCE_CATEGORIES,
   computeProfileScopeShares,
+  localizeProfile,
 } from './sectorProfilesData';
 
 const CATEGORY_ICONS = {
@@ -32,11 +35,14 @@ const CATEGORY_ICONS = {
 export default function SectorReferenceProfiles() {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [expandedId, setExpandedId] = useState(null);
+  const { i18n } = useTranslation();
+  const copy = useMarketingCopy().sectorProfiles;
 
-  const filtered =
+  const filtered = (
     selectedCategory === 'all'
       ? SECTOR_REFERENCE_PROFILES
-      : SECTOR_REFERENCE_PROFILES.filter((p) => p.category === selectedCategory);
+      : SECTOR_REFERENCE_PROFILES.filter((p) => p.category === selectedCategory)
+  ).map((p) => localizeProfile(p, i18n.language));
 
   return (
     <section
@@ -49,22 +55,20 @@ export default function SectorReferenceProfiles() {
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div className="max-w-4xl space-y-3">
             <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-fg-accent">
-              DEMO DATA · ILLUSTRATIVE BANGLADESH SECTOR PROFILES
+              {copy.eyebrow}
             </p>
             <h2
               id="sector-profiles-title"
               className="font-display text-3xl font-extrabold uppercase tracking-tight text-fg-primary sm:text-4xl lg:text-5xl"
             >
-              SECTOR REFERENCE PROFILES
+              {copy.title}
             </h2>
             <p className="max-w-2xl text-sm leading-relaxed text-fg-secondary sm:text-base">
-              Explore illustrative Scope 1, 2, and 3 operational baselines modeled across electric
-              mobility, student transit, circular jute biopolymers, and higher education campuses.
-              Select any profile to expand its full-width operational impact dossier.
+              {copy.intro}
             </p>
           </div>
           <span className="font-mono text-xs uppercase tracking-wider text-fg-muted shrink-0">
-            {filtered.length} PROFILES SHOWN
+            {fillTemplate(copy.shown, { count: filtered.length })}
           </span>
         </div>
 
@@ -72,7 +76,7 @@ export default function SectorReferenceProfiles() {
         <div
           className="mt-8 flex flex-wrap items-center gap-2.5"
           role="group"
-          aria-label="Filter illustrative sector profiles"
+          aria-label={copy.filterLabel}
         >
           {SECTOR_REFERENCE_CATEGORIES.map((cat) => {
             const isActive = selectedCategory === cat.id;
@@ -91,7 +95,7 @@ export default function SectorReferenceProfiles() {
                     : 'border-border-strong bg-bg-surface text-fg-primary hover:border-fg-primary hover:bg-fg-primary/5'
                 }`}
               >
-                <span>{cat.label}</span>
+                <span>{copy.categories[cat.id] ?? cat.label}</span>
                 <span className="font-mono">({cat.count})</span>
               </button>
             );
@@ -122,7 +126,7 @@ export default function SectorReferenceProfiles() {
                     </div>
 
                     <div className="flex flex-wrap items-center justify-end gap-2">
-                      <span className="font-mono text-[11px] uppercase tracking-wide text-fg-muted">Illustrative</span>
+                      <span className="font-mono text-[11px] uppercase tracking-wide text-fg-muted">{copy.illustrative}</span>
                       <button
                         type="button"
                         aria-expanded={isExpanded}
@@ -133,7 +137,7 @@ export default function SectorReferenceProfiles() {
                             : 'border-border-strong bg-bg-surface text-fg-primary hover:border-accent hover:text-fg-accent'
                         }`}
                       >
-                        <span>{isExpanded ? 'Collapse' : 'Impact'}</span>
+                        <span>{isExpanded ? copy.collapse : copy.impact}</span>
                         {isExpanded ? (
                           <SolarMinusCircle size={15} aria-hidden="true" />
                         ) : (
@@ -165,18 +169,16 @@ export default function SectorReferenceProfiles() {
                     <div className="mt-6 grid grid-cols-1 gap-6 border-t border-border-subtle pt-6 lg:grid-cols-2">
                       <div className="space-y-3">
                         <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-fg-accent">
-                          HOW CARBONOS HANDLES THIS PROFILE
+                          {copy.howTitle}
                         </p>
                         <p className="text-sm leading-relaxed text-fg-secondary">
-                          Digitizes {client.sampleInvoiceType.toLowerCase()} across{' '}
-                          <strong className="text-fg-primary">
-                            {client.facilities.length} facility nodes
-                          </strong>{' '}
-                          using{' '}
-                          <strong className="text-fg-primary">{client.reportingStandard}</strong>.
-                          Every document (for example {client.sampleInvoiceName}) is SHA-256 digested, and each
-                          extracted value is confirmed by a second person (illustrative role: {client.reviewerRole}) before
-                          it reaches the ledger.
+                          {fillTemplate(copy.howBody, {
+                            invoiceType: client.sampleInvoiceType.toLowerCase(),
+                            count: client.facilities.length,
+                            standard: client.reportingStandard,
+                            invoiceName: client.sampleInvoiceName,
+                            role: client.reviewerRole,
+                          })}
                         </p>
                         <ul className="space-y-1.5 font-mono text-xs text-fg-primary">
                           {client.facilities.map((fac) => (
@@ -194,13 +196,13 @@ export default function SectorReferenceProfiles() {
                       <div className="flex flex-col justify-between space-y-4">
                         <div className="space-y-3">
                           <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-fg-accent">
-                            MODELED SCOPE 1–3 FOOTPRINT (DEMO DATA)
+                            {copy.footprintTitle}
                           </p>
                           <div className="space-y-2.5">
                             {[
-                              { label: `Scope 1 (${scopes.scope1} tCO₂e)`, pct: scopes.s1Pct },
-                              { label: `Scope 2 (${scopes.scope2} tCO₂e)`, pct: scopes.s2Pct },
-                              { label: `Scope 3 (${scopes.scope3} tCO₂e)`, pct: scopes.s3Pct },
+                              { label: fillTemplate(copy.scopeRow, { n: 1, value: scopes.scope1 }), pct: scopes.s1Pct },
+                              { label: fillTemplate(copy.scopeRow, { n: 2, value: scopes.scope2 }), pct: scopes.s2Pct },
+                              { label: fillTemplate(copy.scopeRow, { n: 3, value: scopes.scope3 }), pct: scopes.s3Pct },
                             ].map((row) => (
                               <div key={row.label} className="space-y-1">
                                 <div className="flex items-center justify-between font-mono text-xs text-fg-secondary">
@@ -223,7 +225,7 @@ export default function SectorReferenceProfiles() {
                             href="/platform/saas-dashboard"
                             className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-accent bg-accent px-5 py-2 text-xs font-semibold text-fg-inverse hover:bg-accent-hover transition-colors focus-ring-standard"
                           >
-                            <span>Open the demo workspace</span>
+                            <span>{copy.openWorkspace}</span>
                             <SolarArrowRight size={16} aria-hidden="true" />
                           </Link>
                         </div>
@@ -235,13 +237,13 @@ export default function SectorReferenceProfiles() {
                 {/* Card Footer */}
                 <div className="mt-6 border-t border-border-subtle pt-4 space-y-1.5 font-mono text-[11px] uppercase tracking-wide">
                   <p className="text-fg-muted leading-snug">
-                    {client.facilities.length} ACTIVE SITES · {client.reportingStandard}
+                    {fillTemplate(copy.sites, { count: client.facilities.length, standard: client.reportingStandard })}
                   </p>
                   <p className="tabular-nums text-fg-secondary">
                     <span className="font-semibold text-fg-accent">
                       {scopes.total.toLocaleString()} tCO₂e
                     </span>{' '}
-                    MODELLED FROM ILLUSTRATIVE INPUTS
+                    {copy.modelled}
                   </p>
                 </div>
               </article>
@@ -253,14 +255,14 @@ export default function SectorReferenceProfiles() {
         <div className="mt-8 flex flex-col gap-4 border-t border-border-subtle pt-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="font-display text-sm font-bold text-fg-primary sm:text-base">
-              See how a baseline is built in the demo workspace
+              {copy.ctaTitle}
             </p>
             <p className="mt-0.5 font-mono text-[11px] uppercase tracking-wider text-fg-muted">
-              BILL INTAKE · HUMAN REVIEW · DETERMINISTIC CALCULATION
+              {copy.ctaSteps}
             </p>
           </div>
           <CtaLink href="/platform/saas-dashboard" variant="primary" className="shrink-0">
-            Open the demo dashboard
+            {copy.ctaButton}
           </CtaLink>
         </div>
       </div>

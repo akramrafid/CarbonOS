@@ -211,3 +211,104 @@ export function computeProfileScopeShares(profile) {
   const s3Pct = Math.max(0, 100 - s1Pct - s2Pct);
   return { scope1, scope2, scope3, total: scope1 + scope2 + scope3, s1Pct, s2Pct, s3Pct };
 }
+
+/**
+ * Bangla text for each profile, keyed by profile id. Numbers, units, file names and standard names (GHG Protocol,
+ * Scope 1–3) stay as in English. Facilities are listed in the same order as the English profile.
+ */
+export const SECTOR_PROFILE_BN = {
+  'ev-assembler': {
+    name: 'বৈদ্যুতিক দুই-চাকার যান সংযোজনকারী',
+    sector: 'পরিচ্ছন্ন বৈদ্যুতিক যাতায়াত',
+    headquarters: 'গাজীপুর',
+    reviewerRole: 'ফ্লিট ডিকার্বনাইজেশন পর্যালোচক',
+    facilities: [
+      { name: 'কেন্দ্রীয় ইভি সংযোজন কারখানা', location: 'গাজীপুর' },
+      { name: 'লিথিয়াম ব্যাটারি পরীক্ষাগার', location: 'তেজগাঁও, ঢাকা' },
+      { name: 'দ্রুত-চার্জিং নেটওয়ার্ক ডিপো ০১', location: 'উত্তরা, ঢাকা' },
+    ],
+    sustainabilityHighlight: 'দ্রুত-চার্জিং ডিপোসহ বৈদ্যুতিক দুই-চাকার যান সংযোজন',
+    sampleInvoiceType: 'শিল্প হাই-টেনশন (HT-3) বিদ্যুৎ ও ব্যাটারি চার্জিং',
+  },
+  'fashion-marketplace': {
+    name: 'অনলাইন ফ্যাশন মার্কেটপ্লেস',
+    sector: 'ফ্যাশন মার্কেটপ্লেস',
+    headquarters: 'ঢাকা',
+    reviewerRole: 'Scope 3 ও লজিস্টিকস পর্যালোচক',
+    facilities: [
+      { name: 'কর্পোরেট সদর দপ্তর ও ডিজিটাল স্টুডিও', location: 'গুলশান-২, ঢাকা' },
+      { name: 'ফুলফিলমেন্ট ও পোশাক লজিস্টিকস হাব', location: 'তেজগাঁও, ঢাকা' },
+    ],
+    sustainabilityHighlight: 'আউটসোর্সড পরিবহন ও প্যাকেজিংসহ পোশাক পুনর্বিক্রয়',
+    sampleInvoiceType: 'পোশাক সরবরাহ শৃঙ্খলের পরিবহন ও পরিবেশবান্ধব প্যাকেজিং উপকরণের বিবরণী',
+  },
+  'vehicle-rental-fleet': {
+    name: 'যানবাহন ভাড়া ফ্লিট',
+    sector: 'দুই-চাকার যান ভাড়া ও ফ্লিট লিজিং',
+    headquarters: 'ঢাকা',
+    reviewerRole: 'লিজকৃত সম্পদের GHG পর্যালোচক',
+    facilities: [
+      { name: 'কেন্দ্রীয় রক্ষণাবেক্ষণ ও ফ্লিট হাব', location: 'ধানমন্ডি, ঢাকা' },
+      { name: 'চট্টগ্রাম পর্যটন হাব', location: 'জিইসি মোড়, চট্টগ্রাম' },
+      { name: 'কক্সবাজার সৈকত উপকূলীয় হাব', location: 'কলাতলী, কক্সবাজার' },
+    ],
+    sustainabilityHighlight: 'পেট্রোল ও বৈদ্যুতিক মিশ্র ভাড়া ফ্লিট',
+    sampleInvoiceType: 'বাণিজ্যিক ফ্লিটের জ্বালানি ওয়েবিল ও ওয়ার্কশপের বিদ্যুৎ',
+  },
+  'university-campus': {
+    name: 'বেসরকারি বিশ্ববিদ্যালয় ক্যাম্পাস',
+    sector: 'উচ্চশিক্ষা ও টেকসই ক্যাম্পাস',
+    headquarters: 'চট্টগ্রাম',
+    reviewerRole: 'ক্যাম্পাস টেকসইতা পর্যালোচক',
+    facilities: [
+      { name: 'প্রধান একাডেমিক কমপ্লেক্স ও ল্যাব', location: 'খুলশী, চট্টগ্রাম' },
+      { name: 'শিক্ষার্থী উদ্ভাবন ও প্রযুক্তি হাব', location: 'চট্টগ্রাম' },
+      { name: 'কেন্দ্রীয় গ্রন্থাগার ও মিলনায়তন', location: 'চট্টগ্রাম' },
+    ],
+    sustainabilityHighlight: 'ক্যাম্পাসের বিদ্যুৎ, স্ট্যান্ডবাই জেনারেটর ও ছাদের সৌরবিদ্যুৎ',
+    sampleInvoiceType: 'সোলার নেট মিটারিংসহ হাই-টেনশন প্রাতিষ্ঠানিক ইউটিলিটি বিল',
+  },
+  'school-transport': {
+    name: 'স্কুল পরিবহন পরিচালনাকারী',
+    sector: 'স্মার্ট শিক্ষার্থী পরিবহন ও ফ্লিট লজিস্টিকস',
+    headquarters: 'ঢাকা',
+    reviewerRole: 'পরিবহন জ্বালানি পর্যালোচক',
+    facilities: [
+      { name: 'কেন্দ্রীয় ফ্লিট ডিপো ও সার্ভিস গ্যারেজ', location: 'মিরপুর, ঢাকা' },
+      { name: 'রুট টেলিমেট্রি ডিসপ্যাচ কমান্ড', location: 'ডিওএইচএস, ঢাকা' },
+    ],
+    sustainabilityHighlight: 'ডিজেলচালিত স্কুল-বাস রুট',
+    sampleInvoiceType: 'বাণিজ্যিক ফ্লিটের বাল্ক জ্বালানি ক্রয় ও ডিসপ্যাচ লগ',
+  },
+  'urban-delivery-fleet': {
+    name: 'নগর ডেলিভারি ফ্লিট',
+    sector: 'অন-ডিমান্ড নগর লজিস্টিকস ও ডেলিভারি',
+    headquarters: 'ঢাকা',
+    reviewerRole: 'নগর লজিস্টিকস পর্যালোচক',
+    facilities: [
+      { name: 'তেজগাঁও কেন্দ্রীয় বাছাই কেন্দ্র', location: 'তেজগাঁও, ঢাকা' },
+      { name: 'চট্টগ্রাম বন্দর ট্রানজিট হাব', location: 'আগ্রাবাদ, চট্টগ্রাম' },
+    ],
+    sustainabilityHighlight: 'লাস্ট-মাইল ডেলিভারি ও আন্তঃজেলা পণ্য পরিবহন',
+    sampleInvoiceType: 'সমন্বিত পণ্য পরিবহনের টন-কিমি ও লজিস্টিকস হাবের জ্বালানি ওয়েবিল',
+  },
+  'jute-biopolymer-mill': {
+    name: 'পাট বায়োপলিমার কারখানা',
+    sector: 'সার্কুলার বায়োপ্লাস্টিক ও পাটের প্যাকেজিং',
+    headquarters: 'নারায়ণগঞ্জ',
+    reviewerRole: 'শিল্প প্রক্রিয়া পর্যালোচক',
+    facilities: [
+      { name: 'নারায়ণগঞ্জ পাট বায়োপলিমার কারখানা', location: 'নারায়ণগঞ্জ' },
+      { name: 'পরিবেশবান্ধব প্যাকেজিং এক্সট্রুশন ওয়ার্কস', location: 'নরসিংদী' },
+      { name: 'কর্পোরেট বিক্রয় ও রপ্তানি অফিস', location: 'মতিঝিল, ঢাকা' },
+    ],
+    sustainabilityHighlight: 'পাট বায়োপলিমার প্রক্রিয়াকরণের জন্য গ্যাসচালিত বয়লারের বাষ্প',
+    sampleInvoiceType: 'শিল্প গ্যাস, সম্পৃক্ত বাষ্প ও ওয়াসার বর্জ্য পরিশোধন বিবরণী',
+  },
+};
+
+/** A profile's display text in the given language; English is the source and the fallback. */
+export function localizeProfile(profile, language) {
+  const bn = String(language || '').startsWith('bn') ? SECTOR_PROFILE_BN[profile.id] : null;
+  return bn ? { ...profile, ...bn, reportingStandard: profile.reportingStandard.replace('(illustrative)', '(দৃষ্টান্তমূলক)') } : profile;
+}

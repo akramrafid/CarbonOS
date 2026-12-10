@@ -6,6 +6,7 @@ to source files. Browser-specific evidence still comes from Playwright or the
 project's chosen browser runner and is attached to the quality gate.
 """
 
+import os
 import re
 from pathlib import Path
 from typing import Any, Dict, Iterable, List
@@ -32,6 +33,8 @@ class FrontendContractChecker:
         "playwright-report",
         "test-results",
         "public",
+        # Retired pages kept unchanged as a record (docs/design-history/); never built or served.
+        "design-history",
     }
     HEX_IN_COMPONENT = re.compile(r"#[0-9a-fA-F]{3,8}\b")
     PLACEHOLDER = re.compile(r"\{\{.*?\}\}")
@@ -164,29 +167,32 @@ class FrontendContractChecker:
             if root.is_file():
                 found.append(root)
                 continue
-            for path in root.rglob("*.md"):
-                if not any(part in self.SKIP_DIRS for part in path.parts):
-                    found.append(path)
+            for dirpath, dirnames, filenames in os.walk(root):
+                dirnames[:] = [d for d in dirnames if d not in self.SKIP_DIRS]
+                for fname in filenames:
+                    if fname.lower().endswith(".md"):
+                        found.append(Path(dirpath) / fname)
         return found
 
     def _source_findings(self) -> List[str]:
         findings: List[str] = []
-        for path in self.root.rglob("*"):
-            if not path.is_file() or path.suffix.lower() not in self.SOURCE_EXTENSIONS:
-                continue
-            if any(part in self.SKIP_DIRS for part in path.parts):
-                continue
-            try:
-                text = path.read_text(encoding="utf-8", errors="replace")
-            except OSError:
-                continue
-            relative = path.relative_to(self.root).as_posix()
-            if path.suffix.lower() in {".tsx", ".jsx", ".vue", ".svelte", ".html"}:
-                if self.HEX_IN_COMPONENT.search(text):
-                    findings.append(f"{relative}: hardcoded hex color in component markup; use semantic design tokens")
-                if "dangerouslySetInnerHTML" in text or "v-html" in text:
-                    findings.append(f"{relative}: raw HTML injection API found; prove sanitization and review at G3")
-            if path.suffix.lower() in {".css", ".scss", ".sass", ".less"} and re.search(r"outline\s*:\s*none", text, re.IGNORECASE):
-                if not re.search(r"focus-visible", text, re.IGNORECASE):
-                    findings.append(f"{relative}: outline:none without a focus-visible replacement")
+        for dirpath, dirnames, filenames in os.walk(self.root):
+            dirnames[:] = [d for d in dirnames if d not in self.SKIP_DIRS]
+            for fname in filenames:
+                path = Path(dirpath) / fname
+                if path.suffix.lower() not in self.SOURCE_EXTENSIONS:
+                    continue
+                try:
+                    text = path.read_text(encoding="utf-8", errors="replace")
+                except OSError:
+                    continue
+                relative = path.relative_to(self.root).as_posix()
+                if path.suffix.lower() in {".tsx", ".jsx", ".vue", ".svelte", ".html"}:
+                    if self.HEX_IN_COMPONENT.search(text):
+                        findings.append(f"{relative}: hardcoded hex color in component markup; use semantic design tokens")
+                    if "dangerouslySetInnerHTML" in text or "v-html" in text:
+                        findings.append(f"{relative}: raw HTML injection API found; prove sanitization and review at G3")
+                if path.suffix.lower() in {".css", ".scss", ".sass", ".less"} and re.search(r"outline\s*:\s*none", text, re.IGNORECASE):
+                    if not re.search(r"focus-visible", text, re.IGNORECASE):
+                        findings.append(f"{relative}: outline:none without a focus-visible replacement")
         return findings

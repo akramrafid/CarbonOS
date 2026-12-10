@@ -10,7 +10,8 @@ export function VerraControlBar({
   setSelectedJob,
   ledgerStatus,
   triggerDossierDownload,
-  activeProfile
+  activeProfile,
+  canExport = false
 }) {
   return (
     <div className={`border rounded-2xl p-5 md:p-6 transition-all ${isLight ? 'bg-white border-border-subtle shadow-xs' : 'bg-bg-elevated border-border-subtle'
@@ -41,7 +42,7 @@ export function VerraControlBar({
           Verra VM0047 Methodology Monitoring Dossier & VVB Audit Inspector
         </h2>
         <p className={`text-xs mt-1 max-w-3xl leading-relaxed ${isLight ? 'text-fg-secondary' : 'text-mist'}`}>
-          Institutional verification package for Validation & Verification Bodies (VVBs). Covers IPCC Tier-3 multi-pool living and sediment stocks, dynamic synthetic control additionality, 10km leakage belts, and conformal uncertainty precision deduction tests.
+          Institutional verification package for Validation & Verification Bodies (VVBs). Sets out multi-pool carbon stocks, synthetic-control additionality, the leakage belt and uncertainty deductions exactly as the selected run reports them. Dossiers are drafts for review and exist only for completed server analyses.
         </p>
       </div>
 
@@ -53,7 +54,7 @@ export function VerraControlBar({
             Audit Run:
           </span>
           <select
-            value={currentJob?.id}
+            value={currentJob?.id ?? ''}
             onChange={(e) => {
               const target = analysisHistory.find(j => j.id === e.target.value);
               if (target) setSelectedJob(target);
@@ -76,7 +77,8 @@ export function VerraControlBar({
         <Button
           variant="primary"
           size="sm"
-          onClick={() => triggerDossierDownload(currentJob?.id, 'pdf')}
+          onClick={() => triggerDossierDownload(currentJob.id, 'pdf')}
+          disabled={!canExport}
           className="flex items-center space-x-2 text-xs font-bold px-3.5 py-2"
         >
           <Download size={13} />
@@ -87,7 +89,8 @@ export function VerraControlBar({
         <Button
           variant="secondary"
           size="sm"
-          onClick={() => triggerDossierDownload(currentJob?.id, 'markdown')}
+          onClick={() => triggerDossierDownload(currentJob.id, 'markdown')}
+          disabled={!canExport}
           className="flex items-center space-x-1.5 text-xs font-semibold px-3 py-2"
           title="Export institutional Markdown report"
         >
@@ -99,7 +102,8 @@ export function VerraControlBar({
         <Button
           variant="secondary"
           size="sm"
-          onClick={() => triggerDossierDownload(currentJob?.id, 'json')}
+          onClick={() => triggerDossierDownload(currentJob.id, 'json')}
+          disabled={!canExport}
           className="flex items-center space-x-1.5 text-xs font-semibold px-3 py-2"
           title="Export raw JSON dossier payload"
         >

@@ -8,13 +8,14 @@ export const TOUR_IMAGE_BASE = '/marketing/tour';
 export const TOUR_IMAGE_WIDTHS = [640, 1280];
 export const TOUR_IMAGE_SIZE = { width: 1280, height: 800 };
 
+// Workspace sections have their own URLs (Phase 03), so no clicks are needed to reach them.
 export const TOUR_SHOTS = {
-  overview: { route: '/platform/saas-dashboard', steps: [] },
-  ledger: { route: '/platform/esg', steps: [{ tab: /^Accounting & Factors$/ }] },
-  evidence: { route: '/platform/esg', steps: [{ tab: /^Bill Intake & Analysis$/ }] },
+  overview: { route: '/platform/esg', steps: [] },
+  ledger: { route: '/platform/esg?section=ledger', steps: [] },
+  evidence: { route: '/platform/esg?section=evidence', steps: [] },
   monitoring: { route: '/carbon-monitoring', steps: [] },
   mrv: { route: '/platform/mrv-dashboard', steps: [] },
-  reporting: { route: '/platform/esg', steps: [{ tab: /^Accounting & Factors$/ }, { tab: /^Disclosures$/ }] },
+  reporting: { route: '/platform/esg?section=compliance', steps: [] },
 };
 
 export function tourImageSrcSet(id, theme, format) {

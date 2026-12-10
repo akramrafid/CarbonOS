@@ -149,7 +149,13 @@ def export_vm0047_stocking_index(
         "remote_sensing_telemetry": {
             "optical_sensors": "Copernicus Sentinel-2 MSI (10m L2A BOA Reflectance)",
             "radar_sensors": "Copernicus Sentinel-1 SAR (C-Band Interferometric Wide Swath GRD)",
-            "lidar_sensor": "NASA GEDI L2A Footprint LiDAR / High-Density UAV LiDAR",
+            # Name LiDAR only when the run's provenance records GEDI heights; otherwise say no LiDAR was used.
+            "lidar_sensor": (
+                "NASA GEDI L2A rh100 via Google Earth Engine"
+                if prov_record and prov_record.gedi_tree_height_source == "gedi_l2a_rh100_gee"
+                else "None: canopy height is a formula proxy, no LiDAR used"
+            ),
+            "canopy_height_source": prov_record.gedi_tree_height_source if prov_record else None,
             "indices": {
                 "ndvi": indices.get("average_ndvi"),
                 "evi": indices.get("average_evi"),

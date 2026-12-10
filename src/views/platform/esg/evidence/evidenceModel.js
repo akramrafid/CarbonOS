@@ -1,0 +1,60 @@
+// Evidence Vault display rules. Model confidence and human verification are different facts and are kept apart:
+// a value is "verified" only when a person confirmed, corrected or entered it, whatever the model's confidence.
+
+const HUMAN_STATES = new Set(['confirmed', 'corrected', 'entered']);
+export const LETTER_PAGE = { width: 612, height: 792 }; // PDF points; the extractor stores boxes in this space
+
+/** Review state of one extracted value: awaiting, verified (by a person) or rejected. */
+export function valueReviewState(value) {
+  const status = String(value?.status || '').toLowerCase();
+  if (HUMAN_STATES.has(status)) return { state: 'verified', status };
+  if (status === 'rejected') return { state: 'rejected', status };
+  return { state: 'awaiting', status: status || 'extracted' };
+}
+
+/**
+ * The model's own confidence as a whole percentage, or null when there is none (rule matches and manual entries have
+ * no model confidence). Never presented as verification.
+ */
+export function modelConfidence(value) {
+  const c = Number(value?.confidence);
+  if (value?.confidence === null || value?.confidence === undefined || !Number.isFinite(c)) return null;
+  return Math.round(Math.max(0, Math.min(1, c)) * 100);
+}
+
+/** Counts by review state, plus values the extractor found but could not map to a parameter. */
+export function summarizeValues(values = []) {
+  const list = Array.isArray(values) ? values : [];
+  const summary = { total: list.length, awaiting: 0, verified: 0, rejected: 0, unmapped: 0 };
+  list.forEach((v) => {
+    summary[valueReviewState(v).state] += 1;
+    if (!v.parameter_key) summary.unmapped += 1;
+  });
+  return summary;
+}
+
+/** Pages that carry at least one source box, ascending. */
+export function pagesWithBoxes(values = []) {
+  return [...new Set((Array.isArray(values) ? values : [])
+    .filter((v) => Array.isArray(v.bbox) && v.bbox.length === 4)
+    .map((v) => Number(v.page) || 1))].sort((a, b) => a - b);
+}
+
+/**
+ * Source regions on one page, in the extractor's coordinate space. The view box grows to fit any box beyond the
+ * Letter page (e.g. A4) so nothing is clipped; coordinates are never rescaled.
+ */
+export function regionsForPage(values = [], page = 1) {
+  const regions = (Array.isArray(values) ? values : [])
+    .filter((v) => Array.isArray(v.bbox) && v.bbox.length === 4 && (Number(v.page) || 1) === page)
+    .map((v) => ({ id: v.id, bbox: v.bbox.map(Number), state: valueReviewState(v).state, unmapped: !v.parameter_key }));
+  const width = Math.max(LETTER_PAGE.width, ...regions.map((r) => r.bbox[2]));
+  const height = Math.max(LETTER_PAGE.height, ...regions.map((r) => r.bbox[3]));
+  return { regions, width, height };
+}
+
+/** Ledger records created when this bill was posted (their source reference names the bill). */
+export function linkedActivityRecords(activities = [], billId) {
+  const prefix = `bill ${billId} `;
+  return (Array.isArray(activities) ? activities : []).filter((a) => String(a.source_ref || '').startsWith(prefix));
+}

@@ -16,7 +16,7 @@ export function CryptographicLedgerCard({
   isLight,
   prov,
   ledgerStatus = {},
-  dashboardData = {},
+  canExport = false,
   copyToClipboard,
   copiedHash,
   provenanceSignatures = [],
@@ -25,7 +25,8 @@ export function CryptographicLedgerCard({
   handleExportVM0047Bundle,
   setShowSignModal
 }) {
-  const shaHash = prov?.sha256_hash || dashboardData?.sha256_ledger_hash || '0x4f89d34e2c14092b8d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c';
+  // The server's provenance record carries record_hash and chain_index; nothing is filled in when they are absent.
+  const shaHash = prov?.record_hash ?? prov?.sha256_hash ?? null;
   const signatures = provenanceSignatures || [];
 
   return (
@@ -68,6 +69,7 @@ export function CryptographicLedgerCard({
             variant="secondary"
             size="sm"
             onClick={handleExportVM0047Bundle}
+            disabled={!canExport}
             className="text-xs font-mono px-3 py-1.5 border border-emerald/30 bg-emerald/15 text-emerald hover:bg-emerald/25 flex items-center space-x-1.5"
             title="Export Verra VM0047 JSON Submission Bundle"
           >
@@ -92,7 +94,7 @@ export function CryptographicLedgerCard({
                 ? (isLight ? 'bg-emerald-100 text-emerald-800' : 'bg-emerald/20 text-emerald')
                 : 'bg-red-500/20 text-red-700 dark:text-red-400'
             }`}>
-            {ledgerStatus.chain_valid ? 'Chain Intact (17 Blocks)' : 'Discrepancy Detected'}
+            {!ledgerStatus.last_verified ? 'Not yet verified' : ledgerStatus.chain_valid ? `Chain intact (${ledgerStatus.total_records} records checked)` : 'Not confirmed'}
           </span>
         </div>
 
@@ -104,7 +106,7 @@ export function CryptographicLedgerCard({
             <Button
               variant="link"
               size="sm"
-              onClick={() => copyToClipboard(shaHash, 'SHA-256 Digest')}
+              onClick={() => shaHash && copyToClipboard(shaHash, 'SHA-256 Digest')}
               className="text-[10px] font-mono text-emerald flex items-center space-x-1 hover:underline !p-0 !min-h-0 !h-auto"
               title="Copy SHA-256 hash"
               aria-label="Copy SHA-256 hash"
@@ -114,7 +116,7 @@ export function CryptographicLedgerCard({
             </Button>
           </div>
           <span className="font-mono text-[11px] block p-2 rounded bg-black/10 dark:bg-white/5 break-all text-emerald font-semibold select-all border border-inherit">
-            {shaHash}
+            {shaHash || 'No digest recorded for this estimate'}
           </span>
         </div>
 
@@ -124,15 +126,15 @@ export function CryptographicLedgerCard({
               Previous Block Hash
             </span>
             <span className="font-mono text-[10px] block mt-0.5 truncate text-slate-500">
-              {prov?.previous_hash?.slice(0, 16) || 'a4f89d34e2c14092'}...
+              {prov?.previous_hash ? `${prov.previous_hash.slice(0, 16)}...` : 'Not recorded'}
             </span>
           </div>
           <div>
             <span className={`block text-[10px] font-medium ${isLight ? 'text-fg-secondary' : 'text-mist'}`}>
-              Genesis Linkage
+              Chain Position
             </span>
             <span className="font-mono text-[10px] block mt-0.5 font-bold text-emerald">
-              Linked (GENESIS_HASH)
+              {typeof prov?.chain_index === 'number' ? `Record #${prov.chain_index}` : 'Not recorded'}
             </span>
           </div>
         </div>

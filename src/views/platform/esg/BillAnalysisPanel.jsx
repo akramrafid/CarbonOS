@@ -4,12 +4,13 @@
 import { useState } from 'react';
 import { Button, Loading, Panel, Select, Table, useEsgData } from './ui';
 import BillIntakeWizard from './BillIntakeWizard';
+import EvidenceVault from './evidence/EvidenceVault';
 import { Tabs } from '../../../components/ui/Tabs';
 
 const DIMENSIONS = [['facility', 'Facility'], ['meter', 'Meter / account'], ['band', 'TOU band'], ['period', 'Period']];
 
-export default function BillAnalysisPanel({ facilities = [], periods = [], isDemoWorkspace = false }) {
-  const [mode, setMode] = useState('wizard'); // 'wizard' | 'analysis'
+export default function BillAnalysisPanel({ facilities = [], periods = [], isDemoWorkspace = false, canWrite = false, canReview = false }) {
+  const [mode, setMode] = useState('documents'); // 'documents' | 'wizard' | 'analysis'
   const [query, setQuery] = useState(null);
   const definitions = useEsgData('/api/esg/bill-parameters?status=APPROVED&limit=200');
   const result = useEsgData(query ? `/api/esg/bill-analysis?${new URLSearchParams(query)}` : null);
@@ -29,6 +30,7 @@ export default function BillAnalysisPanel({ facilities = [], periods = [], isDem
       <div className="border-b border-emerald/10 pb-3">
         <Tabs
           tabs={[
+            { id: 'documents', label: 'Documents' },
             { id: 'wizard', label: 'Guided Intake Wizard' },
             { id: 'analysis', label: 'Bill Parameter Analysis' }
           ]}
@@ -37,7 +39,9 @@ export default function BillAnalysisPanel({ facilities = [], periods = [], isDem
         />
       </div>
 
-      {mode === 'wizard' ? (
+      {mode === 'documents' ? (
+        <EvidenceVault facilities={facilities} canWrite={canWrite} canReview={canReview} onUpload={() => setMode('wizard')} />
+      ) : mode === 'wizard' ? (
         <BillIntakeWizard facilities={facilities} periods={periods} isDemoWorkspace={isDemoWorkspace} />
       ) : (
         <Panel title="Bill analysis"

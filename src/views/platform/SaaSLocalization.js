@@ -56,7 +56,7 @@ export const SaaSLocales = {
     
     // Satellite MRV
     satelliteTitle: "Satellite MRV & Inset Telemetry",
-    satelliteSubtitle: "Sentinel-2 & GEDI LiDAR biomass telemetry directly linked to corporate net-zero balance sheet",
+    satelliteSubtitle: "Illustrative satellite inset projects linked to a sample net-zero balance sheet",
     retireInsets: "Retire Inset Credits",
     availableInsets: "Available Inset Balance",
     biomassDensity: "Biomass Density",
@@ -154,7 +154,7 @@ export const SaaSLocales = {
 
     // Satellite MRV
     satelliteTitle: "স্যাটেলাইট এমআরভি ও ইনসেট টেলিমেট্রি",
-    satelliteSubtitle: "সেন্টিনেল-২ ও গেডি লাইডার বায়োমাস সরাসরি প্রাতিষ্ঠানিক ব্যালেন্স শিটের সাথে সংযুক্ত",
+    satelliteSubtitle: "নমুনা নেট-জিরো ব্যালেন্স শিটের সাথে যুক্ত দৃষ্টান্তমূলক স্যাটেলাইট ইনসেট প্রকল্প",
     retireInsets: "ইনসেট ক্রেডিট সমন্বয় করুন",
     availableInsets: "মজুদ ইনসেট ব্যালেন্স",
     biomassDensity: "বায়োমাস ঘনত্ব",

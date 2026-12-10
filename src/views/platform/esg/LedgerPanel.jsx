@@ -1,6 +1,9 @@
 // Activity-data ledger: enter or extract activity data with evidence, then submit → independent review.
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { hasEvidenceMetadata } from '../../../lib/ledgerEvidence';
+import LedgerRecordDrawer from './ledger/LedgerRecordDrawer';
+import { filterAndSortPage } from './ledger/ledgerPage';
 import { esgFetch, esgSend } from '../../../lib/esgApi';
 import { Button, Input, Loading, Notice, Panel, Select, StatusBadge, Table, formValues, useAction, useEsgData } from './ui';
 
@@ -8,27 +11,35 @@ import { Button, Input, Loading, Notice, Panel, Select, StatusBadge, Table, form
 // freight) are Scope 3 inputs, which this ledger does not account for yet.
 const EXTRACTED = { electricity: ['electricity', 'kWh'], diesel: ['diesel', 'L'], petrol: ['petrol', 'L'], lpg: ['lpg', 'kg'] };
 
-export default function LedgerPanel({ me, can, types, periods, facilities }) {
+export default function LedgerPanel({ me, can, types, periods, facilities, initialFilters }) {
   const openPeriods = (periods || []).filter((p) => p.status === 'OPEN');
   const [periodId, setPeriodId] = useState(openPeriods[0]?.id || periods?.[0]?.id || '');
   const [draft, setDraft] = useState({});
   const [extraction, setExtraction] = useState(null);
   const [rejecting, setRejecting] = useState(null);
-  const [filters, setFilters] = useState({ facility: '', activity: '', status: '' });
+  const [filters, setFilters] = useState({
+    facility: initialFilters?.facility || '', activity: '', status: initialFilters?.status || '',
+  });
   const [offset, setOffset] = useState(0);
   const params = new URLSearchParams({ period_id: periodId, limit: '25', offset: String(offset) });
   if (filters.facility) params.set('facility_id', filters.facility);
   if (filters.activity) params.set('activity_type', filters.activity);
   if (filters.status) params.set('status', filters.status);
   const activities = useEsgData(periodId ? `/api/esg/activities?${params}` : null);
-  const rows = activities.data?.items || [];
-  const totalRows = activities.data?.total ?? rows.length;
+  const { t: tr } = useTranslation();
+  const [detail, setDetail] = useState(null);
+  const [pageQuery, setPageQuery] = useState('');
+  const [pageSort, setPageSort] = useState('date');
+  const pageRows = activities.data?.items || [];
+  const totalRows = activities.data?.total ?? pageRows.length;
   const hasFilters = Boolean(filters.facility || filters.activity || filters.status);
-  const withMetadata = rows.filter(hasEvidenceMetadata).length;
+  const withMetadata = pageRows.filter(hasEvidenceMetadata).length;
   const filter = (key) => (event) => { setFilters((current) => ({ ...current, [key]: event.target.value })); setOffset(0); };
   const action = useAction();
   const allTypes = [...(types?.inventory || []), ...(types?.memo || [])];
   const facilityName = Object.fromEntries((facilities || []).map((f) => [f.id, f.name]));
+  // Search and sort apply to the loaded page only; filters above query the server.
+  const rows = filterAndSortPage(pageRows, { query: pageQuery, sort: pageSort, facilityName });
   const period = (periods || []).find((p) => p.id === periodId);
   const typeInfo = allTypes.find((t) => t.activity_type === (draft.activity_type || allTypes[0]?.activity_type));
 
@@ -91,8 +102,28 @@ export default function LedgerPanel({ me, can, types, periods, facilities }) {
             ]} />
             <div className="flex items-end"><Button variant="secondary" disabled={!hasFilters && offset === 0} onClick={() => { setFilters({ facility: '', activity: '', status: '' }); setOffset(0); }}>Clear filters</Button></div>
           </div>
+          <div className="grid gap-3 sm:grid-cols-2" role="group" aria-label={tr('workspace.ledger.pageTools', 'Search and sort this page')}>
+            <Input
+              label={tr('workspace.ledger.searchPage', 'Search this page')}
+              hint={tr('workspace.ledger.searchHint', 'Activity, facility, meter or reference. Use the filters above to search the whole period.')}
+              type="search"
+              value={pageQuery}
+              onChange={(e) => setPageQuery(e.target.value)}
+            />
+            <Select
+              label={tr('workspace.ledger.sortPage', 'Sort this page')}
+              value={pageSort}
+              onChange={(e) => setPageSort(e.target.value)}
+              options={[
+                ['date', tr('workspace.ledger.sortDate', 'Activity start (oldest first)')],
+                ['date-desc', tr('workspace.ledger.sortDateDesc', 'Activity start (newest first)')],
+                ['quantity-desc', tr('workspace.ledger.sortQuantity', 'Quantity (largest first, within each unit)')],
+                ['status', tr('workspace.ledger.sortStatus', 'Status (needs attention first)')],
+              ]}
+            />
+          </div>
             {activities.data && <section aria-label="Evidence metadata on this page" className="rounded-lg border border-border-subtle p-3 text-sm text-fg-secondary">
-              <p>{withMetadata} of {rows.length} records on this page have reference metadata; {rows.length - withMetadata} have none.</p>
+              <p>{withMetadata} of {pageRows.length} records on this page have reference metadata; {pageRows.length - withMetadata} have none.</p>
               <p className="mt-1 text-xs">Reference presence does not establish source accuracy, validity or approval.</p>
             </section>}
             <Loading state={activities} empty={hasFilters ? 'No records match these filters. Clear filters to review the period.' : 'No activity records in this period yet.'}>
@@ -115,6 +146,9 @@ export default function LedgerPanel({ me, can, types, periods, facilities }) {
               {key: 'status', label: 'Status', render: (r) => <span><StatusBadge status={r.status} />{r.review_comment && <span className="block text-xs text-mist">{r.review_comment}</span>}</span> },
               {key: 'actions', label: '', render: (r) => (
               <div className="flex flex-wrap gap-2">
+                <Button variant="link" size="sm" onClick={() => setDetail(r)} aria-label={tr('workspace.ledger.detailsFor', { activity: r.activity_type, defaultValue: `Details for ${r.activity_type} record` })}>
+                  {tr('workspace.ledger.details', 'Details')}
+                </Button>
                 {can.write && ['DRAFT', 'REJECTED'].includes(r.status) && <Button variant="secondary" onClick={transition(r.id, 'submit')}>Submit</Button>}
                 {can.review && r.status === 'SUBMITTED' && r.created_by !== me && <>
                   <Button onClick={transition(r.id, 'approve', {})}>Approve</Button>
@@ -134,15 +168,22 @@ export default function LedgerPanel({ me, can, types, periods, facilities }) {
           ]} />
               {totalRows > 25 && (
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-3 text-xs text-mist">
-                  <span>Showing {offset + 1}–{Math.min(offset + rows.length, totalRows)} of {totalRows} matching records</span>
+                  <span>Showing {offset + 1}–{Math.min(offset + pageRows.length, totalRows)} of {totalRows} matching records</span>
                   <div className="flex gap-2">
                     <Button variant="secondary" size="sm" disabled={offset === 0} onClick={() => setOffset((o) => Math.max(0, o - 25))}>Previous page</Button>
-                    <Button variant="secondary" size="sm" disabled={offset + rows.length >= totalRows} onClick={() => setOffset((o) => o + 25)}>Next page</Button>
+                    <Button variant="secondary" size="sm" disabled={offset + pageRows.length >= totalRows} onClick={() => setOffset((o) => o + 25)}>Next page</Button>
                   </div>
                 </div>
               )}
             </Loading>
+            <p className="text-xs text-fg-secondary" data-status-legend>
+              {tr('workspace.ledger.legend', 'DRAFT: not yet submitted · SUBMITTED: waiting for an independent reviewer · APPROVED: used in calculations and never edited · REJECTED: needs a correction · SUPERSEDED: replaced by a correction, kept as history. Exports come from locked snapshots under Reporting Periods.')}
+            </p>
           </Panel>
+
+      {detail && (
+        <LedgerRecordDrawer record={detail} facilityName={facilityName[detail.facility_id]} canReview={can.review} onClose={() => setDetail(null)} />
+      )}
 
       {can.write && period?.status === 'OPEN' && (
             <Panel title={draft.supersedes_id ? 'Correct an approved record' : 'Add activity data'}

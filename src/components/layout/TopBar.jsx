@@ -20,6 +20,7 @@ import {
 import { sectionHref } from '../../config/workspaceSections';
 import { useWorkspace } from '../../context/WorkspaceContext';
 import { WithActiveSection, roleLabel } from './navParts';
+import { reviewQueueTotal } from '../../views/platform/esg/reviewQueue';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeToggle } from '../ui/ThemeToggle';
 import { ConnectivityStatus } from '../ui/ClimatePrimitives';
@@ -113,7 +114,7 @@ export function TopBar({ onOpenMobileDrawer, onOpenCommandPalette }) {
 
   // Review queue counts come from the workspace that is open; no workspace means no queue to show.
   const queue = workspace?.reviewQueue || null;
-  const queueTotal = queue ? queue.activities + queue.scope3 + queue.metrics + queue.factors : 0;
+  const queueTotal = reviewQueueTotal(queue);
   const canReview = workspace?.permissions?.includes('review');
   const canAdmin = workspace?.permissions?.includes('admin');
   const connectivity = workspace
@@ -223,7 +224,12 @@ export function TopBar({ onOpenMobileDrawer, onOpenCommandPalette }) {
                           className="flex items-center justify-between gap-3 rounded-lg px-2 py-2 min-h-[44px] text-xs text-fg-secondary hover:bg-bg-elevated hover:text-fg-primary focus-ring-standard"
                         >
                           <span>{label}</span>
-                          <span className={`font-mono font-bold tabular-nums ${queue[key] > 0 ? 'text-fg-primary' : 'text-fg-muted'}`}>{queue[key]}</span>
+                          <span
+                            className={`font-mono font-bold tabular-nums ${queue[key] > 0 ? 'text-fg-primary' : 'text-fg-muted'}`}
+                            title={queue[key] == null ? t('nav.reviewQueue.countUnknown', 'Count not available') : undefined}
+                          >
+                            {queue[key] ?? '—'}
+                          </span>
                         </Link>
                       </li>
                     ))}

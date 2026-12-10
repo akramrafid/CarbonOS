@@ -15,7 +15,6 @@ export function TieredVerificationPanel(props) {
     setDroneFormData,
     submittingDrone,
     handleCompleteDroneSurvey,
-    triggerLocalBundleDownload,
     selectedTaskForDrone,
     setSelectedTaskForDrone,
     fetchVerificationTasks,
@@ -40,7 +39,7 @@ export function TieredVerificationPanel(props) {
           sourceNote="Phase 0: Pre-trained baseline -> Phase 1: Local pilot plot calibration (n >= 20) -> Phase 2: Annual drift retrain"
         />
 
-        {/* Header Banner: Treeconomy Architecture Pattern */}
+        {/* Header Banner */}
         <TieredHeaderCard
           isLight={isLight}
           fetchVerificationTasks={fetchVerificationTasks}

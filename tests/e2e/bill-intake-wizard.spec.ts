@@ -2,10 +2,10 @@ import { test, expect } from "@playwright/test";
 
 test.describe("ESG Utility Bill Intake Wizard E2E", () => {
   test.beforeEach(async ({ page }) => {
-    // Navigate to the ESG workspace and open the Bill Intake & Analysis tab
-    await page.goto("/platform/esg");
-    await page.getByRole("tab", { name: "Overview & Intake", exact: true }).click();
-    await page.getByRole("tab", { name: "Bill Intake & Analysis", exact: true }).click();
+    // Bill intake lives in the Evidence Vault section (Phase 03 section URLs); the vault opens on its document
+    // register, and the guided intake is its second tab.
+    await page.goto("/platform/esg?section=evidence");
+    await page.getByRole("tab", { name: "Guided Intake Wizard", exact: true }).click();
     await expect(page.getByText("Utility Bill Intake Wizard")).toBeVisible();
   });
 

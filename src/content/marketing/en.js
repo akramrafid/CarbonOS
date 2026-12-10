@@ -615,6 +615,35 @@ const en = {
       { label: 'Read the methodology notes', href: '/company/framework-docs' },
     ],
   },
+  sectorProfiles: {
+    eyebrow: 'DEMO DATA · ILLUSTRATIVE BANGLADESH SECTOR PROFILES',
+    title: 'SECTOR REFERENCE PROFILES',
+    intro:
+      'Explore illustrative Scope 1, 2, and 3 operational baselines modeled across electric mobility, student transit, circular jute biopolymers, and higher education campuses. Select any profile to expand its full-width operational impact dossier.',
+    shown: '{count} PROFILES SHOWN',
+    filterLabel: 'Filter illustrative sector profiles',
+    categories: {
+      all: 'All illustrative profiles',
+      mobility: 'Clean Mobility & Fleet',
+      circular: 'Circular Economy & Packaging',
+      education: 'Higher Education & Campus',
+      fashion: 'Fashion Marketplace',
+    },
+    illustrative: 'Illustrative',
+    impact: 'Impact',
+    collapse: 'Collapse',
+    howTitle: 'HOW CARBONOS HANDLES THIS PROFILE',
+    howBody:
+      'Digitizes {invoiceType} across {count} facility nodes using {standard}. Every document (for example {invoiceName}) is SHA-256 digested, and each extracted value is confirmed by a second person (illustrative role: {role}) before it reaches the ledger.',
+    footprintTitle: 'MODELED SCOPE 1–3 FOOTPRINT (DEMO DATA)',
+    scopeRow: 'Scope {n} ({value} tCO₂e)',
+    openWorkspace: 'Open the demo workspace',
+    sites: '{count} ACTIVE SITES · {standard}',
+    modelled: 'MODELLED FROM ILLUSTRATIVE INPUTS',
+    ctaTitle: 'See how a baseline is built in the demo workspace',
+    ctaSteps: 'BILL INTAKE · HUMAN REVIEW · DETERMINISTIC CALCULATION',
+    ctaButton: 'Open the demo dashboard',
+  },
 };
 
 export default en;

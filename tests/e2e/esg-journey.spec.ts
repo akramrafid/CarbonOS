@@ -19,9 +19,24 @@ async function as(browser: Browser, sub: string, email: string, path = "/platfor
   return page;
 }
 
-async function openTab(page: Page, group: string, tab: string) {
-  await page.getByRole("tab", { name: group, exact: true }).click();
-  await page.getByRole("tab", { name: tab, exact: true }).click();
+// Phase 03 replaced the in-page tab strip with URL-addressable sections (/platform/esg?section=…), reached from the
+// sidebar. Tests open the section by URL so they behave the same on mobile, where the sidebar is a drawer.
+const SECTION_FOR_TAB: Record<string, string> = {
+  Members: "team",
+  Setup: "organization",
+  "Emission Factors": "factors",
+  "Activity Ledger": "ledger",
+  "E/S/G Metrics": "metrics",
+  "Calculations & Reports": "periods",
+  Disclosures: "compliance",
+  "Audit trail": "audit",
+};
+
+async function openTab(page: Page, _group: string, tab: string) {
+  const section = SECTION_FOR_TAB[tab];
+  if (!section) throw new Error(`No workspace section mapped for "${tab}"`);
+  await page.goto(`/platform/esg?section=${section}`);
+  await expect(page.locator(`[data-workspace-section="${section}"]`)).toBeVisible({ timeout: 30_000 });
 }
 
 async function invite(owner: Page, email: string, role: string) {

@@ -1,4 +1,5 @@
 import React from 'react';
+import { showNumber, showValue } from '../../constants/displayValue';
 import {
   Trees,
   CloudRain,
@@ -65,7 +66,7 @@ export function BiomassStatCards({ isLight, loadingDashboard, dashboardData }) {
             isLight ? 'text-fg-primary' : 'text-white'
           }`}
         >
-          {dashboardData.current_carbon_estimate_tC_ha}{' '}
+          {showValue(dashboardData.current_carbon_estimate_tC_ha)}{' '}
           <span className={`text-xs font-normal font-sans ${isLight ? 'text-fg-secondary' : 'text-fg-secondary'}`}>
             tC/ha
           </span>
@@ -107,7 +108,7 @@ export function BiomassStatCards({ isLight, loadingDashboard, dashboardData }) {
             isLight ? 'text-fg-primary' : 'text-white'
           }`}
         >
-          {dashboardData.estimated_co2_storage_tCO2e.toLocaleString()}{' '}
+          {showNumber(dashboardData.estimated_co2_storage_tCO2e)}{' '}
           <span className={`text-xs font-normal font-sans ${isLight ? 'text-fg-secondary' : 'text-fg-secondary'}`}>
             tCO₂e
           </span>
@@ -148,7 +149,7 @@ export function BiomassStatCards({ isLight, loadingDashboard, dashboardData }) {
             isLight ? 'text-fg-primary' : 'text-white'
           }`}
         >
-          {dashboardData.forest_health_score}%
+          {showValue(dashboardData.forest_health_score, (v) => `${v}%`)}
         </div>
         <div className="text-xs font-medium text-emerald mt-3 flex items-center space-x-1.5">
           <CheckCircle size={13} />
@@ -187,7 +188,7 @@ export function BiomassStatCards({ isLight, loadingDashboard, dashboardData }) {
             isLight ? 'text-fg-primary' : 'text-white'
           }`}
         >
-          {dashboardData.vegetation_index_ndvi}
+          {showValue(dashboardData.vegetation_index_ndvi)}
         </div>
         <div className="text-xs font-medium text-emerald mt-3 flex items-center space-x-1.5">
           <span className="font-mono tabular-nums">Sentinel-2 10m calibrated index</span>
@@ -225,7 +226,7 @@ export function BiomassStatCards({ isLight, loadingDashboard, dashboardData }) {
             isLight ? 'text-fg-primary' : 'text-white'
           }`}
         >
-          {dashboardData.estimated_biomass_Mg_ha}{' '}
+          {showValue(dashboardData.estimated_biomass_Mg_ha)}{' '}
           <span className={`text-xs font-normal font-sans ${isLight ? 'text-fg-secondary' : 'text-fg-secondary'}`}>
             Mg/ha
           </span>
@@ -266,7 +267,7 @@ export function BiomassStatCards({ isLight, loadingDashboard, dashboardData }) {
             isLight ? 'text-fg-primary' : 'text-white'
           }`}
         >
-          {dashboardData.total_area_size_ha.toLocaleString()}{' '}
+          {showNumber(dashboardData.total_area_size_ha)}{' '}
           <span className={`text-xs font-normal font-sans ${isLight ? 'text-fg-secondary' : 'text-fg-secondary'}`}>
             ha
           </span>
@@ -307,11 +308,11 @@ export function BiomassStatCards({ isLight, loadingDashboard, dashboardData }) {
             isLight ? 'text-fg-primary' : 'text-white'
           }`}
         >
-          {(dashboardData.confidence_score * 100).toFixed(0)}%
+          {showValue(dashboardData.confidence_score, (v) => `${(v * 100).toFixed(0)}%`)}
         </div>
         <div className="text-xs font-medium text-emerald mt-3 flex items-center space-x-1.5">
           <Check size={13} />
-          <span>Conformal 90% uncertainty (model)</span>
+          <span>Cloud-cover heuristic, not a calibrated confidence</span>
         </div>
       </div>
 
@@ -346,10 +347,10 @@ export function BiomassStatCards({ isLight, loadingDashboard, dashboardData }) {
             isLight ? 'text-fg-primary' : 'text-white'
           }`}
         >
-          {dashboardData.last_analysis_date || '2026-06-25'}
+          {dashboardData.last_analysis_date || 'Not recorded'}
         </div>
         <div className={`text-xs mt-3 font-mono ${isLight ? 'text-fg-secondary' : 'text-fg-secondary'}`}>
-          Pass: {dashboardData.latest_satellite_date || '2026-06-25'}
+          Pass: {dashboardData.latest_satellite_date || 'Not recorded'}
         </div>
       </div>
     </>

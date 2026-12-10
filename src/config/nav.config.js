@@ -18,10 +18,22 @@ import {
  * planned      — not built; listed so users can see it exists on the roadmap (not a link)
  */
 export const NAV_STATUS = Object.freeze({
-  'needs-setup': { label: 'Needs setup', labelKey: 'nav.status.needsSetup' },
-  experimental: { label: 'Experimental', labelKey: 'nav.status.experimental' },
-  sandbox: { label: 'Sandbox', labelKey: 'nav.status.sandbox' },
-  demo: { label: 'Demo', labelKey: 'nav.status.demo' },
+  'needs-setup': {
+    label: 'Needs setup', labelKey: 'nav.status.needsSetup', noticeKey: 'nav.statusNotice.needsSetup',
+    notice: 'Needs setup: this module depends on external services that must be configured for this deployment. Until they are, what it shows is sample or estimated and is labelled as such.',
+  },
+  experimental: {
+    label: 'Experimental', labelKey: 'nav.status.experimental', noticeKey: 'nav.statusNotice.experimental',
+    notice: 'Experimental: a scientific or machine-learning capability that is not validated for production use. Its outputs are not measurements.',
+  },
+  sandbox: {
+    label: 'Sandbox', labelKey: 'nav.status.sandbox', noticeKey: 'nav.statusNotice.sandbox',
+    notice: 'Sandbox: an isolated environment. No real transaction takes place and nothing is connected to an external registry.',
+  },
+  demo: {
+    label: 'Demo', labelKey: 'nav.status.demo', noticeKey: 'nav.statusNotice.demo',
+    notice: 'Demo: illustrative data only. Nothing on this page describes a real customer, project or measurement.',
+  },
   planned: { label: 'Planned', labelKey: 'nav.status.planned' },
 });
 
@@ -175,7 +187,17 @@ export function isNavItemActive(item, pathname, sectionId) {
   return pathname === item.route;
 }
 
-/** Find the nav item for a route (and, on the workspace route, for its section). */
+/**
+ * @typedef {{ id: string, label: string, labelKey?: string, route: string | null, status?: string, groupTitle?: string, groupTitleKey?: string }} NavMatch
+ * @typedef {{ label: string, labelKey?: string, route: string | null, isCurrent?: boolean }} Crumb
+ */
+
+/**
+ * Find the nav item for a route (and, on the workspace route, for its section).
+ * @param {string} pathname
+ * @param {string | null} [sectionId]
+ * @returns {NavMatch | null}
+ */
 export function findNavItemByRoute(pathname, sectionId) {
   for (const group of navConfig.groups) {
     for (const item of group.items) {
@@ -188,10 +210,37 @@ export function findNavItemByRoute(pathname, sectionId) {
   return null;
 }
 
-/** Breadcrumbs for the top bar: Workspace › group › page. Group headings are not links. */
+// Routes outside the nav that render a nav item's view (or a child page of one) take that item's status.
+// A key ending in "/" matches every path under it.
+const STATUS_ALIASES = Object.freeze([
+  ['/carbon-registry', '/platform/carbon-registry'],
+  ['/demo-showcase', '/platform/saas-dashboard'],
+  ['/platform/saas', '/platform/saas-dashboard'],
+  ['/dashboard/farmer', '/dashboard/farmer/earnings'],
+  ['/farmers-ai/result', '/farmers-ai'],
+  ['/harvestguard/risk-analysis/', '/harvestguard/risk-map'],
+]);
+
+/**
+ * The nav status that applies to a page (sandbox, demo, ...), or null.
+ * @param {string} pathname
+ * @returns {string | null}
+ */
+export function routeStatus(pathname) {
+  const alias = STATUS_ALIASES.find(([from]) => pathname === from || (from.endsWith('/') && pathname.startsWith(from)));
+  return findNavItemByRoute(alias ? alias[1] : pathname)?.status ?? null;
+}
+
+/**
+ * Breadcrumbs for the top bar: Workspace › group › page. Group headings are not links.
+ * @param {string} pathname
+ * @param {string | null} [sectionId]
+ * @returns {Crumb[]}
+ */
 export function getBreadcrumbs(pathname, sectionId) {
   if (pathname === '/') return [{ label: 'Home', route: '/' }];
 
+  /** @type {Crumb[]} */
   const crumbs = [{ label: 'Workspace', labelKey: 'nav.workspace', route: WORKSPACE_PATH }];
   const match = findNavItemByRoute(pathname, sectionId);
 

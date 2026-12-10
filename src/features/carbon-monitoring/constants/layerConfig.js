@@ -87,6 +87,6 @@ export const LAYER_CONFIG = {
     ticks: ['High Carbon (150+ tC)', 'Moderate (85 tC)', 'Low Biomass (25 tC)'],
     metricUnit: 'tC/ha Organic Carbon',
     badgeClass: 'bg-purple-500 text-white',
-    description: 'Random Forest multi-sensor regression calibrated against SRTM + GEDI LiDAR'
+    description: 'Server Random Forest regression on optical and radar features; calibration source as recorded in each run’s provenance'
   }
 };

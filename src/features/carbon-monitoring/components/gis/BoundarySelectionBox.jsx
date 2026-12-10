@@ -192,7 +192,7 @@ export function BoundarySelectionBox({
                   leftIcon={<Sparkles size={14} className={analyzing ? 'animate-spin' : ''} />}
                   className="flex-1 font-bold text-xs"
                 >
-                  <span>{analyzing ? 'Analyzing Radar...' : 'Run AI Satellite Analysis'}</span>
+                  <span>{analyzing ? 'Waiting for server…' : 'Submit to analysis server'}</span>
                 </Button>
                 <Button
                   variant="destructive"

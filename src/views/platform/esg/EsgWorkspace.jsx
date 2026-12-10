@@ -1,9 +1,15 @@
 'use client';
 
-// ESG workspace: sign-in, organization selection and the accounting workflow tabs.
+// ESG workspace: sign-in, organization selection and the accounting workflow sections.
+// The section comes from `?section=` (see config/workspaceSections), so every section has its own URL.
 // Role checks here only hide controls; the API enforces every permission.
 import { useCallback, useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useTranslation } from 'react-i18next';
+import { resolveSection } from '../../../config/workspaceSections';
+import { usePublishWorkspace } from '../../../context/WorkspaceContext';
+import { loadReviewQueue } from './reviewQueue';
+import WorkspaceSection from './WorkspaceSection';
 import { esgGet, esgSend, clearEsgSession, hasEsgToken, resetOfflineStore, setEsgSession } from '../../../lib/esgApi';
 import {
   authConfigured,
@@ -21,25 +27,17 @@ import {
   switchDemoPersona,
 } from '../../../lib/esgAuth';
 import { Button, Input, Notice, Panel, Select, useAction } from './ui';
-import { DemoSessionBanner, DisconnectedWorkspacePanel, ESG_PERMS, buildEsgTabGroups } from './DemoSessionControls';
-import OverviewPanel from './OverviewPanel';
-import EvidenceAssistantPanel from './EvidenceAssistantPanel';
-import SetupPanel from './SetupPanel';
-import FactorsPanel from './FactorsPanel';
-import LedgerPanel from './LedgerPanel';
-import ReportsPanel from './ReportsPanel';
-import Scope3Panel from './Scope3Panel';
-import ComplianceAndBoundariesPanel from './ComplianceAndBoundariesPanel';
-import MetricsPanel from './MetricsPanel';
-import DisclosuresPanel from './DisclosuresPanel';
-import BillAnalysisPanel from './BillAnalysisPanel';
-import { AuditPanel, MembersPanel } from './PeoplePanel';
-import { Tabs } from '../../../components/ui/Tabs';
+import { DemoSessionBanner, DisconnectedWorkspacePanel, ESG_PERMS } from './DemoSessionControls';
 import { PageHeader } from '../../../components/ui/PageHeader';
 
-// [COMMENTED OUT FOR PERSONAL REFERENCE — moved PERMS to DemoSessionControls.jsx]
-// const PERMS = { ... };
 const ORG_KEY = 'carbonos.esg.org';
+
+const SECTION_GROUP_LABELS = {
+  accounting: 'Accounting & governance',
+  intelligence: 'Intelligence & planning',
+  administration: 'Administration',
+};
+
 const INVITE_KEY = 'carbonos.esg.invite';
 
 function safeStorage(fn) {
@@ -51,9 +49,13 @@ export default function EsgWorkspace() {
   const [me, setMe] = useState(null);
   const [orgs, setOrgs] = useState(null);
   const [orgId, setOrgId] = useState(null);
-  const [tab, setTab] = useState('overview');
   const [ref, setRef] = useState({ types: null, periods: null, facilities: null });
+  const [reviewQueue, setReviewQueue] = useState(null);
   const action = useAction();
+  const { t } = useTranslation();
+  const searchParams = useSearchParams();
+  const section = resolveSection(searchParams.get('section'));
+  const sectionQuery = searchParams.toString();
 
   const [loadError, setLoadError] = useState(null);
   const [bootstrapError, setBootstrapError] = useState(null);
@@ -183,14 +185,36 @@ export default function EsgWorkspace() {
     ].map((p) => p.catch(() => null)));
     setRef({ types, periods: periods?.items || [], facilities: facilities?.items || [] });
   }, [orgId]);
-  // Refresh shared reference data on every tab change so new facilities/periods appear everywhere.
-  useEffect(() => { loadRef(); }, [loadRef, tab]);
+  // Refresh shared reference data on every section change so new facilities/periods appear everywhere.
+  useEffect(() => { loadRef(); }, [loadRef, section.id]);
+
+  // Review-queue counts for the shell; reloaded when the organisation or section changes (e.g. after reviewing).
+  useEffect(() => {
+    if (!orgId || !hasEsgToken()) return undefined;
+    let live = true;
+    loadReviewQueue(esgGet).then((queue) => { if (live) setReviewQueue(queue); });
+    return () => { live = false; };
+  }, [orgId, section.id]);
+
+  const activeOrg = orgs?.find((o) => o.id === orgId) || null;
+  const activePerms = activeOrg ? ESG_PERMS[activeOrg.role] || [] : [];
+  usePublishWorkspace(activeOrg ? {
+    organizationId: activeOrg.id,
+    organizationName: activeOrg.name,
+    role: activeOrg.role,
+    permissions: activePerms,
+    isDemo: Boolean(user?.isDemo || activeOrg.is_demo),
+    isOfflineDemo: Boolean(user?.isOfflineDemo),
+    connection: loadError ? 'unreachable' : 'connected',
+    reviewQueue,
+  } : null);
 
   const switchOrg = (id) => {
     setEsgSession({ organizationId: id });
     safeStorage(() => localStorage.setItem(ORG_KEY, id));
     setOrgId(id);
-    setTab('overview');
+    setReviewQueue(null);
+    setRef({ types: null, periods: null, facilities: null });
   };
 
   const createOrg = async (e) => {
@@ -223,8 +247,9 @@ export default function EsgWorkspace() {
   const shell = (children) => (
     <div className="w-full min-w-0 mx-auto max-w-7xl space-y-4">
       <PageHeader
-        title="GHG accounting workspace"
-        badge="CarbonOS ESG"
+        title={t(section.labelKey, section.label)}
+        description={t(`${section.labelKey}Summary`, section.summary)}
+        badge={t(`nav.groups.${section.group}`, SECTION_GROUP_LABELS[section.group])}
         secondaryActions={
           user ? (
             <div className="flex items-center gap-3 text-sm text-mist">
@@ -303,8 +328,9 @@ export default function EsgWorkspace() {
   const org = orgs?.find((o) => o.id === orgId);
   if (!org) return shell(<p role="status" className="text-mist">Loading organizations…</p>);
   const perms = ESG_PERMS[org.role] || [];
-  const can = { write: perms.includes('write'), review: perms.includes('review'), admin: perms.includes('admin') };
-  const tabGroups = buildEsgTabGroups(can);
+  const isDemoWorkspace = Boolean(user?.isDemo || org.is_demo);
+  // Filters handed over in the URL, e.g. the review queue's ?status=SUBMITTED.
+  const initialFilters = { status: searchParams.get('status') || '', facility: searchParams.get('facility') || '' };
 
   return shell(
     <>
@@ -327,51 +353,32 @@ export default function EsgWorkspace() {
         {orgs.length > 1
           ? <div className="w-full sm:w-72"><Select label="Organization" value={orgId} onChange={(e) => switchOrg(e.target.value)} options={orgs.map((o) => [o.id, o.name])} /></div>
           : <p className="text-lg text-fg-primary">{org.name}</p>}
-        <span className="rounded bg-bg-muted px-2 py-1 font-mono text-[11px] text-fg-secondary">Role: {org.role}</span>
+        <span className="rounded bg-bg-muted px-2 py-1 font-mono text-[11px] text-fg-secondary">
+          {t('workspace.role', 'Role')}: {org.role}
+        </span>
         {org.is_demo && !user?.isDemo && (
           <span className="rounded bg-amber-500/20 px-2 py-1 font-mono text-[11px] text-amber-800 dark:text-amber-300">DEMO WORKSPACE — NOT PRODUCTION DATA</span>
         )}
       </div>
 
-      <nav aria-label="ESG workspace sections" data-internal-nav="true" className="w-full">
-        <Tabs
-          groups={tabGroups}
-          activeTab={tab}
-          onChange={setTab}
+      <div key={orgId + section.id + sectionQuery} className="min-w-0" data-workspace-section={section.id}>
+        {/* Panels pick their default period when they mount, so mount them only once periods and facilities have
+            loaded (a deep link can arrive before they have). */}
+        {ref.periods === null || ref.facilities === null ? (
+          <p role="status" className="text-sm text-fg-secondary">{t('workspace.loadingData', 'Loading workspace data…')}</p>
+        ) : (
+        <WorkspaceSection
+          section={section}
+          org={org}
+          me={me}
+          perms={perms}
+          refData={ref}
+          isDemoWorkspace={isDemoWorkspace}
+          initialFilters={initialFilters}
+          onPeriodsChanged={loadRef}
+          onSignOut={signOut}
         />
-      </nav>
-      <div key={orgId + tab} className="min-w-0">
-        {tab === 'overview' && (
-          <OverviewPanel
-            periods={ref.periods}
-            facilities={ref.facilities}
-            onNavigateTab={setTab}
-            isDemoWorkspace={Boolean(user?.isDemo || org.is_demo)}
-          />
         )}
-        {tab === 'setup' && <SetupPanel canAdmin={can.admin} />}
-        {tab === 'factors' && <FactorsPanel canAdmin={can.admin} me={me?.sub} types={ref.types} />}
-        {tab === 'ledger' && <LedgerPanel me={me?.sub} can={can} types={ref.types} periods={ref.periods} facilities={ref.facilities} />}
-        {tab === 'scope3' && <Scope3Panel me={me?.sub} can={can} periods={ref.periods} facilities={ref.facilities} />}
-        {tab === 'reports' && <ReportsPanel me={me?.sub} can={can} periods={ref.periods} facilities={ref.facilities} onPeriodsChanged={loadRef} />}
-        {tab === 'compliance' && <ComplianceAndBoundariesPanel can={can} periods={ref.periods} facilities={ref.facilities} />}
-        {tab === 'metrics' && <MetricsPanel me={me?.sub} can={can} periods={ref.periods} facilities={ref.facilities} />}
-        {tab === 'bills' && (
-          <BillAnalysisPanel
-            facilities={ref.facilities}
-            periods={ref.periods}
-            isDemoWorkspace={Boolean(user?.isDemo || org.is_demo)}
-          />
-        )}
-        {tab === 'disclosures' && <DisclosuresPanel me={me?.sub} can={can} periods={ref.periods} />}
-        {tab === 'evidence' && (
-          <EvidenceAssistantPanel
-            canWrite={can.write}
-            isDemoWorkspace={Boolean(user?.isDemo || org.is_demo)}
-          />
-        )}
-        {tab === 'members' && <MembersPanel />}
-        {tab === 'audit' && <AuditPanel />}
       </div>
     </>,
   );

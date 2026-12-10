@@ -1,0 +1,131 @@
+name: phase03-qa
+
+# Phase 03 Tasks S, T and U on a production build: axe (both themes, English and Bangla), screenshots at the seven
+# required viewports (before = Phase 02 baseline 87de42d, after = this commit), repeated Lighthouse lab runs and the
+# Firefox/WebKit E2E subset. Results are uploaded as the phase03-qa artifact. Laboratory measurements only.
+on:
+  push:
+    branches: [upgrade/carbonos-v3-phase-03]
+    paths-ignore: ["docs/**"]
+
+concurrency:
+  group: phase03-qa-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BASELINE_REF: 87de42d
+  QA_OUT_DIR: qa-out
+  NEXT_PUBLIC_FASTAPI_API_URL: http://127.0.0.1:8100
+  NEXT_PUBLIC_E2E_TEST_HOOK: "true"
+  ENTERPRISE_ROUTES: "/platform/esg,/platform/esg?section=ledger,/platform/esg?section=evidence,/platform/esg?section=factors,/platform/esg?section=compliance,/platform/esg?section=copilot,/platform/esg?section=settings,/carbon-monitoring,/platform/carbon-registry,/platform/marketplace"
+  PUBLIC_ROUTES: "/,/solutions,/pilot"
+
+jobs:
+  qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: inference/requirements-esg.txt
+      - run: npm ci
+      - run: pip install -r inference/requirements-esg.txt
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Production build (wired to the isolated demo ESG API, as in E2E)
+        run: npm run build
+
+      - name: Start the isolated demo ESG API and the production web server
+        run: |
+          mkdir -p qa-out
+          cd inference
+          DATABASE_URL=sqlite:///./qa.sqlite3 ESG_AUTH_JWT_SECRET=e2e-only-secret-not-for-production-0123456789 \
+          ESG_ACCESS_MODE=isolated_demo CHROMA_PERSIST_DIR=./.qa_store GEMINI_API_KEY= \
+          ALLOWED_ORIGINS=http://127.0.0.1:3000,http://127.0.0.1:3001 ESG_DEMO_SESSION_RATE_LIMIT=500 \
+          TRANSFORMERS_NO_TF=1 USE_TF=0 HF_HUB_OFFLINE=1 \
+          nohup python -m uvicorn esg_app:app --host 127.0.0.1 --port 8100 > ../qa-api.log 2>&1 &
+          cd ..
+          nohup npm run start -- -H 127.0.0.1 -p 3000 > qa-web.log 2>&1 &
+          for i in $(seq 90); do
+            curl -sf http://127.0.0.1:8100/readyz >/dev/null && curl -sf http://127.0.0.1:3000/ >/dev/null && exit 0
+            sleep 2
+          done
+          echo "servers did not become ready"; tail -40 qa-api.log qa-web.log; exit 1
+
+      - name: axe-core, enterprise and public routes, both themes (English)
+        if: ${{ !cancelled() }}
+        env:
+          QA_BASE_URL: http://127.0.0.1:3000
+          QA_OUT_FILE: axe-en.json
+        run: QA_ROUTES="$ENTERPRISE_ROUTES,$PUBLIC_ROUTES" node scripts/audit_phase02_axe.mjs
+      - name: axe-core, representative Bangla routes, both themes
+        if: ${{ !cancelled() }}
+        env:
+          QA_BASE_URL: http://127.0.0.1:3000
+          QA_OUT_FILE: axe-bn.json
+          QA_LANG: bn
+          QA_ROUTES: "/,/platform/esg,/platform/esg?section=evidence,/platform/esg?section=compliance,/platform/esg?section=copilot"
+        run: node scripts/audit_phase02_axe.mjs
+
+      - name: After screenshots, seven viewports, both themes
+        if: ${{ !cancelled() }}
+        env:
+          QA_BASE_URL: http://127.0.0.1:3000
+          QA_LABEL: after
+        run: QA_ROUTES="$ENTERPRISE_ROUTES,$PUBLIC_ROUTES" node scripts/capture_phase02_screens.mjs
+      - name: After screenshots in Bangla (desktop and phone)
+        if: ${{ !cancelled() }}
+        env:
+          QA_BASE_URL: http://127.0.0.1:3000
+          QA_LABEL: after-bn
+          QA_LANG: bn
+          QA_VIEWPORTS: "1440x900,390x844"
+          QA_ROUTES: "/,/platform/esg,/platform/esg?section=evidence,/platform/esg?section=compliance,/platform/esg?section=copilot"
+        run: node scripts/capture_phase02_screens.mjs
+
+      - name: Lighthouse lab runs (3 per route and profile; medians and ranges)
+        if: ${{ !cancelled() }}
+        env:
+          QA_BASE_URL: http://127.0.0.1:3000
+          QA_OUT_FILE: lighthouse.json
+          QA_RUNS: "3"
+          QA_ROUTES: "/,/platform/esg,/platform/esg?section=ledger,/platform/esg?section=evidence,/carbon-monitoring,/platform/marketplace"
+        run: node scripts/run_lighthouse_baseline.mjs
+
+      - name: Before screenshots from the Phase 02 baseline build
+        if: ${{ !cancelled() }}
+        run: |
+          git worktree add ../baseline "$BASELINE_REF"
+          (cd ../baseline && npm ci && npm run build)
+          (cd ../baseline && nohup npm run start -- -H 127.0.0.1 -p 3001 > "$GITHUB_WORKSPACE/qa-baseline-web.log" 2>&1 &)
+          for i in $(seq 90); do curl -sf http://127.0.0.1:3001/ >/dev/null && break; sleep 2; done
+          QA_BASE_URL=http://127.0.0.1:3001 QA_LABEL=before QA_ROUTES="$ENTERPRISE_ROUTES,$PUBLIC_ROUTES" node scripts/capture_phase02_screens.mjs
+
+      - name: Firefox and WebKit E2E subset against the production build
+        if: ${{ !cancelled() }}
+        env:
+          BASE_URL: http://127.0.0.1:3000
+          QA_CROSS_BROWSER: "1"
+          PLAYWRIGHT_JSON_OUTPUT_NAME: qa-out/cross-browser.json
+        run: npx playwright test --project=desktop-firefox --project=desktop-webkit --project=mobile-webkit --workers=2 --reporter=line,json
+
+      - name: Upload QA results
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase03-qa
+          retention-days: 14
+          path: |
+            qa-out/
+            qa-api.log
+            qa-web.log
+            qa-baseline-web.log
+            docs/qa/playwright-report/

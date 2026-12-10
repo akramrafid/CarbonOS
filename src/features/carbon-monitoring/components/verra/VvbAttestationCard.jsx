@@ -48,7 +48,7 @@ export function VvbAttestationCard({ isLight }) {
             </li>
             <li className="flex items-center space-x-1.5">
               <Check size={12} className="text-emerald shrink-0" />
-              <span>IPCC 2019 Refinement Tier-3</span>
+              <span>IPCC 2019 Refinement (reference)</span>
             </li>
           </ul>
         </div>

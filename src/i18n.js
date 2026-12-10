@@ -1,5 +1,6 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import { WORKSPACE_I18N, mergeTranslations } from './content/workspace/workspaceI18n.js';
 
 const resources = {
   en: {
@@ -319,6 +320,10 @@ const resources = {
     }
   }
 };
+
+// Workspace shell text lives in its own module; merge it (its keys win) before start-up.
+mergeTranslations(resources.en.translation, WORKSPACE_I18N.en);
+mergeTranslations(resources.bn.translation, WORKSPACE_I18N.bn);
 
 if (!i18n.isInitialized) {
   i18n

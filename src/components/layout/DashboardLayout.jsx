@@ -13,6 +13,7 @@ import Footer from '../Footer';
 import RouteTransitionOutlet from './RouteTransitionOutlet';
 import { safeGetItem, safeSetItem } from '../../lib/safeStorage';
 import { WorkspaceProvider } from '../../context/WorkspaceContext';
+import { RouteStatusBanner } from './navParts';
 
 export const DashboardLayoutContext = createContext(false);
 
@@ -99,6 +100,7 @@ export function DashboardLayout({ children }) {
             className="flex-1 px-4 pt-3 sm:px-5 sm:pt-4 lg:px-6 lg:pt-4 pb-20 md:pb-6 max-w-[1600px] w-full mx-auto min-w-0 flex flex-col"
           >
             <DashboardLayoutContext.Provider value={true}>
+              <RouteStatusBanner pathname={pathname} />
               <ErrorBoundary>
                 <RouteTransitionOutlet mode="dashboard">{children}</RouteTransitionOutlet>
               </ErrorBoundary>

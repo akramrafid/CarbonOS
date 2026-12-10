@@ -227,8 +227,9 @@ select option {
 [data-theme="light"] [class*="text-yellow-300"],
 [data-theme="light"] [class*="text-yellow-400"],
 [data-theme="light"] [class*="text-yellow-500"],
-[data-theme="light"] [class*="text-amber-400"],
-[data-theme="light"] [class*="text-amber-300"],
+/* An element that already sets a dark amber for light mode keeps it: "dark:text-amber-300" must not trigger this. */
+[data-theme="light"] [class*="text-amber-400"]:not([class*="text-amber-800"]):not([class*="text-amber-900"]),
+[data-theme="light"] [class*="text-amber-300"]:not([class*="text-amber-800"]):not([class*="text-amber-900"]),
 [data-theme="light"] [class*="text-[#FFB300]"],
 [data-theme="light"] [class*="text-orange-400"] {
   color: #b45309 !important; /* Deep warm amber (WCAG AA compliant 4.8:1) */

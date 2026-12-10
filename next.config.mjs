@@ -8,6 +8,11 @@ const nextConfig = {
     unoptimized: true,
   },
   turbopack: {},
+  // The legacy Phase 00 page now lives in docs/design-history/; it made unsourced public claims (Phase 03 Task R).
+  // Temporary, so restoring it is not blocked by cached permanent redirects.
+  async redirects() {
+    return [{ source: '/editorial.html', destination: '/', permanent: false }];
+  },
   async rewrites() {
     return [
       { source: '/api/esg/:path*', destination: `${FASTAPI_BACKEND_URL}/api/esg/:path*` },

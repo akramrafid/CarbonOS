@@ -74,7 +74,8 @@ test.describe.serial('Phase 01A Browser Smoke & Axe-Core Baseline', () => {
       const shotPath = path.join(OUT_SHOTS, `local-home-${vp.name}.png`);
       await page.screenshot({ path: shotPath, fullPage: false });
 
-      expect(res?.status()).toBe(200);
+      // The loop revisits the same URL; Firefox revalidates the cached page, and 304 Not Modified is a successful load.
+      expect([200, 304]).toContain(res?.status());
       expect(h1Count).toBeGreaterThanOrEqual(1);
       expect(overflowPx).toBe(0);
 

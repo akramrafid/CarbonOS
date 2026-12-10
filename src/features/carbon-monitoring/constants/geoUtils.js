@@ -18,6 +18,22 @@ export const getAuthHeaders = () => {
   return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
+/**
+ * Who requests run as: the token's subject (the server maps it to the organisation), so a refreshed token for the
+ * same user is the same session. Decoded only to compare sessions, never trusted for access decisions.
+ */
+export const getSessionIdentity = () => {
+  const auth = getAuthHeaders().Authorization;
+  if (!auth) return 'anonymous';
+  try {
+    const part = auth.replace(/^Bearer\s+/, '').split('.')[1];
+    const payload = JSON.parse(atob(part.replace(/-/g, '+').replace(/_/g, '/')));
+    return typeof payload.sub === 'string' && payload.sub ? `sub:${payload.sub}` : auth;
+  } catch {
+    return auth;
+  }
+};
+
 function isTrustedAuthTarget(url) {
   if (typeof url !== 'string' || !url) return false;
   if (url.startsWith('/')) return true;

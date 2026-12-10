@@ -6,6 +6,7 @@ import {
   navConfig,
   NAV_STATUS,
   findNavItemByRoute,
+  routeStatus,
   getAppForPath,
   getBreadcrumbs,
   getAllSearchableItems,
@@ -133,3 +134,42 @@ test('Phase 4 Component Architecture: MobileTabBar implements touch targets and 
   assert.ok(content.includes('aria-label="Mobile Bottom Navigation"'), 'MobileTabBar must declare accessible nav landmark');
 });
 
+
+test('every non-planned status has a page notice in English and Bangla', async () => {
+  const { WORKSPACE_I18N } = await import('../../src/content/workspace/workspaceI18n.js');
+  const read = (lang, key) => key.split('.').reduce((node, part) => node?.[part], WORKSPACE_I18N[lang]);
+  for (const [status, meta] of Object.entries(NAV_STATUS)) {
+    if (status === 'planned') continue;
+    assert.ok(meta.notice && meta.noticeKey, `${status} needs a notice`);
+    assert.equal(read('en', meta.noticeKey), meta.notice, `${status} English notice matches the config`);
+    assert.ok(read('bn', meta.noticeKey), `${status} needs a Bangla notice`);
+  }
+});
+
+test('registry and marketplace pages are announced as sandboxes on the page', () => {
+  assert.equal(findNavItemByRoute('/platform/carbon-registry')?.status, 'sandbox');
+  assert.equal(findNavItemByRoute('/platform/marketplace')?.status, 'sandbox');
+  assert.equal(NAV_STATUS[findNavItemByRoute('/platform/esg')?.status]?.notice, undefined, 'the workspace itself carries no banner');
+  const layout = fs.readFileSync(path.resolve('src/components/layout/DashboardLayout.jsx'), 'utf8');
+  assert.match(layout, /<RouteStatusBanner pathname=\{pathname\} \/>/);
+});
+
+test('every dashboard page either is the workspace or declares a status with a page notice', () => {
+  const root = path.resolve('src/app/(dashboard)');
+  const routes = [];
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (entry.name === 'page.jsx') routes.push('/' + path.relative(root, dir).split(path.sep).join('/').replace(/\[[^\]]+\]/g, 'sample'));
+    }
+  };
+  walk(root);
+  const workspace = new Set(['/esg', '/platform/esg', '/platform/esg/callback']);
+  for (const route of routes) {
+    if (workspace.has(route)) continue;
+    const status = routeStatus(route);
+    assert.ok(NAV_STATUS[status]?.notice, `${route} needs a nav status with a page notice (got ${status})`);
+  }
+  assert.ok(routes.length > 20, 'the walk found the dashboard pages');
+});

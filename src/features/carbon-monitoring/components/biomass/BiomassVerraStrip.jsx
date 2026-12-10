@@ -1,4 +1,5 @@
 import React from 'react';
+import { showNumber, showValue } from '../../constants/displayValue';
 import { Scale, ShieldCheck, ChevronRight } from '@/components/ui/icons';
 import Button from '@/components/ui/Button';
 
@@ -41,11 +42,11 @@ export function BiomassVerraStrip({ isLight, dashboardData, setActiveTab }) {
                   : 'bg-emerald/10 text-emerald border-emerald/25'
               }`}
             >
-              {dashboardData.forest_stratum || 'SUNDARBANS_MANGROVE'}
+              {showValue(dashboardData.forest_stratum)}
             </span>
           </div>
           <p className={`text-xs ${isLight ? 'text-fg-secondary' : 'text-fg-secondary'}`}>
-            IPCC Tier-3 multi-pool living and sediment carbon stocks, dynamic counterfactual additionality, and conformal uncertainty guarantees.
+            Multi-pool carbon stocks, counterfactual additionality and uncertainty deductions as the latest server run reports them; a figure it did not report reads Not available.
           </p>
         </div>
 
@@ -75,7 +76,7 @@ export function BiomassVerraStrip({ isLight, dashboardData, setActiveTab }) {
                   isLight ? 'text-fg-secondary' : 'text-fg-secondary'
                 }`}
               >
-                IPCC Tier-3 Multi-Pool Stocks
+                Multi-Pool Stocks
               </span>
               <span className="text-[11px] font-mono font-bold text-emerald">tC/ha</span>
             </div>
@@ -94,7 +95,7 @@ export function BiomassVerraStrip({ isLight, dashboardData, setActiveTab }) {
                     isLight ? 'text-fg-primary' : 'text-white'
                   }`}
                 >
-                  {dashboardData.carbon_agb_tc_ha || 112.5}
+                  {showValue(dashboardData.carbon_agb_tc_ha)}
                 </span>
               </div>
               <div
@@ -110,7 +111,7 @@ export function BiomassVerraStrip({ isLight, dashboardData, setActiveTab }) {
                     isLight ? 'text-fg-primary' : 'text-white'
                   }`}
                 >
-                  {dashboardData.carbon_bgb_tc_ha || 55.13}
+                  {showValue(dashboardData.carbon_bgb_tc_ha)}
                 </span>
               </div>
               <div
@@ -126,7 +127,7 @@ export function BiomassVerraStrip({ isLight, dashboardData, setActiveTab }) {
                     isLight ? 'text-fg-primary' : 'text-white'
                   }`}
                 >
-                  {dashboardData.carbon_soc_tc_ha || 180.4}
+                  {showValue(dashboardData.carbon_soc_tc_ha)}
                 </span>
               </div>
             </div>
@@ -141,7 +142,7 @@ export function BiomassVerraStrip({ isLight, dashboardData, setActiveTab }) {
               Total Organic Carbon Density
             </span>
             <span className="text-base font-mono font-extrabold tabular-nums text-emerald">
-              {dashboardData.carbon_total_tc_ha || 348.03} <span className="text-xs font-normal">tC/ha</span>
+              {showValue(dashboardData.carbon_total_tc_ha)} <span className="text-xs font-normal">tC/ha</span>
             </span>
           </div>
         </div>
@@ -186,7 +187,7 @@ export function BiomassVerraStrip({ isLight, dashboardData, setActiveTab }) {
                     isLight ? 'text-fg-primary' : 'text-white'
                   }`}
                 >
-                  {dashboardData.counterfactual_carbon_tc_ha || 92.4} tC/ha
+                  {showValue(dashboardData.counterfactual_carbon_tc_ha)} tC/ha
                 </span>
               </div>
               <div
@@ -202,7 +203,7 @@ export function BiomassVerraStrip({ isLight, dashboardData, setActiveTab }) {
                     isLight ? 'text-fg-primary' : 'text-white'
                   }`}
                 >
-                  {(dashboardData.gross_additionality_tco2e || 278500).toLocaleString()} tCO₂e
+                  {showNumber(dashboardData.gross_additionality_tco2e)} tCO₂e
                 </span>
               </div>
               <div
@@ -214,7 +215,7 @@ export function BiomassVerraStrip({ isLight, dashboardData, setActiveTab }) {
                   10km Leakage Belt Deduction
                 </span>
                 <span className="font-mono font-bold text-emerald">
-                  0.0 tCO₂e (Risk: {dashboardData.leakage_risk_rating || 'LOW'})
+                  {showNumber(dashboardData.leakage_deduction_tco2e)} tCO₂e (Risk: {showValue(dashboardData.leakage_risk_rating)})
                 </span>
               </div>
               <div
@@ -226,7 +227,7 @@ export function BiomassVerraStrip({ isLight, dashboardData, setActiveTab }) {
                   Verra Risk Buffer Withholding (18%)
                 </span>
                 <span className="font-mono font-bold tabular-nums text-amber-600 dark:text-amber-400">
-                  -{(dashboardData.buffer_withheld_tco2e || 50130).toLocaleString()} tCO₂e
+                  -{showNumber(dashboardData.buffer_withheld_tco2e)} tCO₂e
                 </span>
               </div>
             </div>
@@ -241,7 +242,7 @@ export function BiomassVerraStrip({ isLight, dashboardData, setActiveTab }) {
               Net Creditable Volume
             </span>
             <span className="text-base font-mono font-extrabold tabular-nums text-emerald">
-              {(dashboardData.net_creditable_tco2e || 228370).toLocaleString()}{' '}
+              {showNumber(dashboardData.net_creditable_tco2e)}{' '}
               <span className="text-xs font-normal">tCO₂e</span>
             </span>
           </div>
@@ -279,7 +280,7 @@ export function BiomassVerraStrip({ isLight, dashboardData, setActiveTab }) {
                     isLight ? 'text-fg-primary' : 'text-white'
                   }`}
                 >
-                  [{dashboardData.carbon_lower_90 || 106.8}, {dashboardData.carbon_upper_90 || 118.2}] tC/ha
+                  [{showValue(dashboardData.carbon_lower_90)}, {showValue(dashboardData.carbon_upper_90)}] tC/ha
                 </span>
               </div>
               <div
@@ -291,7 +292,7 @@ export function BiomassVerraStrip({ isLight, dashboardData, setActiveTab }) {
                   Relative Margin of Error (RME)
                 </span>
                 <span className="font-mono font-bold tabular-nums text-emerald">
-                  {dashboardData.relative_margin_of_error || 5.1}% (Threshold: ≤ 15%)
+                  {showValue(dashboardData.relative_margin_of_error, (v) => `${v}%`)} (Threshold: ≤ 15%)
                 </span>
               </div>
               <div
@@ -318,7 +319,7 @@ export function BiomassVerraStrip({ isLight, dashboardData, setActiveTab }) {
               Conservative Creditable Volume
             </span>
             <span className="text-base font-mono font-extrabold tabular-nums text-emerald">
-              {(dashboardData.conservative_creditable_tco2e || 228370).toLocaleString()}{' '}
+              {showNumber(dashboardData.conservative_creditable_tco2e)}{' '}
               <span className="text-xs font-normal">tCO₂e</span>
             </span>
           </div>

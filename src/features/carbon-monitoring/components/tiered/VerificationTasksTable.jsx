@@ -97,19 +97,19 @@ export function VerificationTasksTable({
                         <span>{task.parcel_id}</span>
                       </div>
                       <span className={`text-[10px] block ${isLight ? 'text-slate-500' : 'text-mist'}`}>
-                        {task.project_id || 'sundarbans-b2'}
+                        {task.project_id || 'Not recorded'}
                       </span>
                     </td>
 
                     <td className="py-3.5 px-4 font-mono font-bold text-sm">
-                      {task.carbon_estimate?.toFixed(1) || '118.4'} <span className="text-[10px] font-normal text-slate-500">tC/ha</span>
+                      {typeof task.carbon_estimate === 'number' ? task.carbon_estimate.toFixed(1) : 'Not available'} <span className="text-[10px] font-normal text-slate-500">tC/ha</span>
                     </td>
 
                     <td className="py-3.5 px-4 font-mono text-[11px]">
                       <span className="text-slate-500">[</span>
-                      <span className="text-emerald font-semibold">{task.uncertainty_lower?.toFixed(1) || '93.1'}</span>
+                      <span className="text-emerald font-semibold">{typeof task.uncertainty_lower === 'number' ? task.uncertainty_lower.toFixed(1) : '—'}</span>
                       <span className="text-slate-500"> &mdash; </span>
-                      <span className="text-emerald font-semibold">{task.uncertainty_upper?.toFixed(1) || '143.8'}</span>
+                      <span className="text-emerald font-semibold">{typeof task.uncertainty_upper === 'number' ? task.uncertainty_upper.toFixed(1) : '—'}</span>
                       <span className="text-slate-500">]</span>
                     </td>
 

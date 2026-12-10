@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { applyLanguage, waitForRouteContent } from './qa_page_ready.mjs';
 
 const BASE_URL = (process.env.QA_BASE_URL || 'http://127.0.0.1:3105').replace(/\/$/, '');
 const ROUTES = (process.env.QA_ROUTES || '/').split(',').map((r) => r.trim()).filter(Boolean);
@@ -17,6 +18,7 @@ const OUT_FILE = path.resolve(process.env.QA_OUT_DIR || 'docs/carbonos-v3/phase-
 const THEMES = ['dark', 'light'];
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const BLOCKING = new Set(['critical', 'serious']);
+const LANGUAGE = process.env.QA_LANG || 'en';
 
 async function auditRoute(browser, route, theme) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: theme });
@@ -24,11 +26,15 @@ async function auditRoute(browser, route, theme) {
   const page = await context.newPage();
   try {
     const response = await page.goto(`${BASE_URL}${route}`, { waitUntil: 'load', timeout: 45_000 });
+    const ready = await waitForRouteContent(page, route);
     await page.waitForTimeout(800);
+    const language = await applyLanguage(page, LANGUAGE);
     const result = await new AxeBuilder({ page }).withTags(TAGS).analyze();
     return {
       route,
       theme,
+      language,
+      ready,
       status: response?.status() ?? null,
       violationCount: result.violations.length,
       passes: result.passes.length,

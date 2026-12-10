@@ -117,7 +117,7 @@ export function DemoSessionBanner({
             <span className="inline-block rounded bg-amber-500/20 px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-300">
               DEMO WORKSPACE — SAMPLE DATA / NOT ASSURED
             </span>
-            <span className="font-mono text-[11px] text-amber-800/80 dark:text-amber-200/80">
+            <span className="font-mono text-[11px] text-amber-900 dark:text-amber-200/80">
               {user?.isOfflineDemo ? 'Interactive client-side evaluation' : 'Ephemeral zero-friction evaluation'}
             </span>
             {user?.isOfflineDemo && (

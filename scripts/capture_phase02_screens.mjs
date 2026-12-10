@@ -6,11 +6,12 @@
  *
  *   QA_BASE_URL=http://127.0.0.1:3105 QA_LABEL=before node scripts/capture_phase02_screens.mjs
  *
- * Optional: QA_ROUTES=/,/pilot   QA_FULLPAGE=1   QA_THEMES=dark,light   QA_VIEWPORTS=1440x900,390x844
+ * Optional: QA_ROUTES=/,/pilot   QA_FULLPAGE=1   QA_THEMES=dark,light   QA_VIEWPORTS=1440x900,390x844   QA_LANG=bn
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from '@playwright/test';
+import { applyLanguage, waitForRouteContent } from './qa_page_ready.mjs';
 
 const BASE_URL = (process.env.QA_BASE_URL || 'http://127.0.0.1:3105').replace(/\/$/, '');
 const LABEL = process.env.QA_LABEL || 'capture';
@@ -18,6 +19,7 @@ const OUT_DIR = path.resolve(process.env.QA_OUT_DIR || 'docs/carbonos-v3/phase-0
 const ROUTES = (process.env.QA_ROUTES || '/').split(',').map((r) => r.trim()).filter(Boolean);
 const THEMES = (process.env.QA_THEMES || 'dark,light').split(',').map((t) => t.trim()).filter(Boolean);
 const FULL_PAGE = process.env.QA_FULLPAGE === '1';
+const LANGUAGE = process.env.QA_LANG || 'en';
 
 const ALL_VIEWPORTS = [
   { name: '1920x1080', width: 1920, height: 1080 },
@@ -40,20 +42,25 @@ async function captureRoute(page, route, vp, theme) {
   const onConsole = (msg) => { if (msg.type() === 'error') consoleErrors.push(msg.text()); };
   page.on('console', onConsole);
   const response = await page.goto(`${BASE_URL}${route}`, { waitUntil: 'load', timeout: 45_000 });
+  const ready = await waitForRouteContent(page, route);
   await page.waitForTimeout(1200);
+  const language = await applyLanguage(page, LANGUAGE);
+  if (language === 'bn') await page.waitForTimeout(400);
   const metrics = await page.evaluate(() => ({
     overflowPx: Math.max(0, document.documentElement.scrollWidth - window.innerWidth),
     h1Count: document.querySelectorAll('h1').length,
     h1Text: document.querySelector('h1')?.textContent?.trim().slice(0, 120) ?? null,
     documentHeight: document.documentElement.scrollHeight,
   }));
-  const file = path.join(OUT_DIR, `${slug(route)}-${vp.name}-${theme}.png`);
+  const file = path.join(OUT_DIR, `${slug(route)}-${vp.name}-${theme}${LANGUAGE === 'en' ? '' : `-${LANGUAGE}`}.png`);
   await page.screenshot({ path: file, fullPage: FULL_PAGE });
   page.off('console', onConsole);
   return {
     route,
     viewport: vp.name,
     theme,
+    language,
+    ready,
     status: response?.status() ?? null,
     ...metrics,
     consoleErrors,

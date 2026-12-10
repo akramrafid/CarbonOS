@@ -1,11 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
-import { FASTAPI_API_URL, DEFAULT_SIGNATURES, authFetch } from '../constants';
+import { FASTAPI_API_URL, authFetch } from '../constants';
+import { isExportable } from '../constants/analysisContract';
 import { useCarbonDroneVerification } from './useCarbonDroneVerification';
 import { useCarbonModelSettings } from './useCarbonModelSettings';
 
 const bytesToHex = (buf) => Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('');
 
-export const useCarbonVerraProvenance = ({ selectedJob, dashboardData, showToast }) => {
+export const useCarbonVerraProvenance = ({ selectedJob, showToast }) => {
   const droneState = useCarbonDroneVerification({ showToast });
   const modelState = useCarbonModelSettings({ showToast });
   const validatorKeyPairRef = useRef(null);
@@ -82,7 +83,7 @@ export const useCarbonVerraProvenance = ({ selectedJob, dashboardData, showToast
     }
   };
 
-  const [provenanceSignatures, setProvenanceSignatures] = useState(DEFAULT_SIGNATURES);
+  const [provenanceSignatures, setProvenanceSignatures] = useState([]);
   const [provenanceTrust, setProvenanceTrust] = useState(null);
   const [showSignModal, setShowSignModal] = useState(false);
   const [signFormData, setSignFormData] = useState({
@@ -108,14 +109,13 @@ export const useCarbonVerraProvenance = ({ selectedJob, dashboardData, showToast
   }, [droneState.selectedTaskForDrone, showSignModal]);
 
   const fetchProvenanceTrust = async (resultId) => {
-    const rId = resultId || selectedJob?.id || 'res_sundarbans_001';
+    const rId = resultId || (isExportable(selectedJob) ? selectedJob.id : null);
+    if (!rId) return;
     try {
       const res = await authFetch(`${FASTAPI_API_URL}/api/carbon/provenance/${rId}`);
       if (res.ok) {
         const data = await res.json();
-        if (data.signatures && data.signatures.length > 0) {
-          setProvenanceSignatures(data.signatures);
-        }
+        setProvenanceSignatures(Array.isArray(data.signatures) ? data.signatures : []);
         if (data.hash_chain_intact !== undefined) {
           setLedgerStatus(prev => ({
             ...prev,
@@ -128,6 +128,16 @@ export const useCarbonVerraProvenance = ({ selectedJob, dashboardData, showToast
       // Retain default signatures
     }
   };
+
+  // Signatures and chain status belong to one record: clear them when the selection changes, then load the new one.
+  const selectedId = selectedJob?.id ?? null;
+  const selectedExportable = isExportable(selectedJob);
+  useEffect(() => {
+    setProvenanceSignatures([]);
+    setLedgerStatus({ verified: false, total_records: 0, chain_valid: false, last_verified: null });
+    if (selectedExportable) fetchProvenanceTrust(selectedId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reload only when the selected record changes
+  }, [selectedId, selectedExportable]);
 
   const handleGenerateKeypair = async () => {
     setGeneratingKeys(true);
@@ -161,8 +171,12 @@ export const useCarbonVerraProvenance = ({ selectedJob, dashboardData, showToast
       showToast('Generate or load an Ed25519 signing key first.', 'error');
       return;
     }
+    if (!isExportable(selectedJob)) {
+      showToast('Only a completed server analysis can be signed. Estimates and samples cannot.', 'error');
+      return;
+    }
     setSigningLedger(true);
-    const rId = selectedJob?.id || 'res_sundarbans_001';
+    const rId = selectedJob.id;
     try {
       // Fetch authoritative record_hash to sign locally without sending private key to backend
       const provRes = await authFetch(`${FASTAPI_API_URL}/api/carbon/provenance/${encodeURIComponent(rId)}`);
@@ -218,77 +232,32 @@ export const useCarbonVerraProvenance = ({ selectedJob, dashboardData, showToast
     }
   };
 
-  const triggerLocalBundleDownload = (projectId) => {
-    const localBundle = {
-      registry_standard: "VERRA_VM0047",
-      methodology_version: "v1.0",
-      submission_type: "DYNAMIC_STOCKING_INDEX",
-      project_id: projectId,
-      generated_at: new Date().toISOString(),
-      carbon_pools: {
-        above_ground_biomass_tc_ha: dashboardData.carbon_agb_tc_ha,
-        below_ground_biomass_tc_ha: dashboardData.carbon_bgb_tc_ha,
-        soil_organic_carbon_tc_ha: dashboardData.carbon_soc_tc_ha,
-        total_carbon_density_tc_ha: dashboardData.carbon_total_tc_ha
-      },
-      crediting_ledger: {
-        gross_additionality_tco2e: dashboardData.gross_additionality_tco2e,
-        buffer_pool_deduction_pct: dashboardData.buffer_deduction_pct,
-        buffer_pool_withheld_tco2e: dashboardData.buffer_withheld_tco2e,
-        leakage_deduction_tco2e: dashboardData.leakage_deduction_tco2e,
-        net_creditable_tco2e: dashboardData.conservative_creditable_tco2e
-      },
-      conformal_uncertainty: {
-        carbon_lower_90: dashboardData.carbon_lower_90,
-        carbon_upper_90: dashboardData.carbon_upper_90,
-        relative_margin_of_error_pct: dashboardData.relative_margin_of_error,
-        precision_discount_penalty_pct: dashboardData.verra_precision_discount_pct
-      },
-      cryptographic_provenance: {
-        sha256_hash: dashboardData.sha256_ledger_hash,
-        previous_hash: "a4f89d34e2c14092",
-        record_index: 17,
-        hash_chain_verified: ledgerStatus.chain_valid
-      },
-      multi_validator_consensus: {
-        total_signatures: provenanceSignatures.length,
-        consensus_reached: provenanceSignatures.length >= 2,
-        signatures: provenanceSignatures
-      }
-    };
-    const blob = new Blob([JSON.stringify(localBundle, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `verra_vm0047_bundle_${projectId}_${new Date().toISOString().split('T')[0]}.json`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    showToast('Verra VM0047 Submission Bundle downloaded!', 'success');
-  };
-
+  // The bundle comes from the server only; a failed export is reported, never rebuilt from screen figures.
   const handleExportVM0047Bundle = async () => {
-    const projectId = selectedJob?.project_id || 'sundarbans-b2';
+    if (!isExportable(selectedJob)) {
+      showToast('Export needs a completed server analysis. Estimates and samples are never exported.', 'error');
+      return;
+    }
+    const projectId = selectedJob.project_id || selectedJob.id;
     try {
-      const res = await authFetch(`${FASTAPI_API_URL}/api/carbon/registry-export/vm0047/${projectId}`);
-      if (res.ok) {
-        const bundle = await res.json();
-        const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `verra_vm0047_bundle_${projectId}_${new Date().toISOString().split('T')[0]}.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast('Verra VM0047 Submission Bundle downloaded successfully!', 'success');
-      } else {
-        triggerLocalBundleDownload(projectId);
+      const res = await authFetch(`${FASTAPI_API_URL}/api/carbon/registry-export/vm0047/${encodeURIComponent(projectId)}`);
+      if (!res.ok) {
+        showToast(`The registry bundle could not be exported (HTTP ${res.status}). Nothing was downloaded.`, 'error');
+        return;
       }
+      const bundle = await res.json();
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `verra_vm0047_bundle_${projectId}_${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Registry bundle downloaded from the server.', 'success');
     } catch {
-      triggerLocalBundleDownload(projectId);
+      showToast('The export service could not be reached. Nothing was downloaded.', 'error');
     }
   };
 
@@ -312,7 +281,6 @@ export const useCarbonVerraProvenance = ({ selectedJob, dashboardData, showToast
     provenanceSignatures,
     provenanceTrust, setProvenanceTrust,
     fetchProvenanceTrust,
-    handleExportVM0047Bundle,
-    triggerLocalBundleDownload
+    handleExportVM0047Bundle
   };
 };

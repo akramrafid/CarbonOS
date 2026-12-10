@@ -7,17 +7,17 @@ const SatelliteLayer = () => {
       use: "Land use change detection, NDVI time series, forest cover monitoring",
       resolution: "10m (Sentinel-2) / 30m (Landsat)",
       revisit: "5 days",
-      integration: "Direct GEE Python API + Earth Engine JS API",
-      status: "Live",
+      integration: "Earth Engine Python API, when credentials are configured",
+      status: "Optional",
       logoText: "GEE"
     },
     {
       name: "NASA GEDI (Global Ecosystem Dynamics)",
-      use: "Above-ground biomass estimation via LiDAR — precise for mangrove & forest credits",
+      use: "Canopy height (GEDI L2A rh100) as a model input when Earth Engine is configured; otherwise a formula proxy is used and recorded in each run",
       resolution: "25m footprint",
       revisit: "Non-sun-synchronous, ~8 days",
-      integration: "NASA Earthdata API",
-      status: "Integrated",
+      integration: "Earth Engine GEDI monthly rasters; NASA Earthdata CMR granule search",
+      status: "Optional",
       logoText: "NASA"
     },
     {
@@ -50,7 +50,7 @@ const SatelliteLayer = () => {
                 <div className="relative z-10 flex justify-between items-start">
                   <div className="font-mono font-bold text-white tracking-widest">{sat.logoText}</div>
                   <span className={`text-[10px] uppercase font-bold tracking-wider px-2 py-1 rounded-full ${sat.status === 'Live' ? 'bg-accent text-fg-inverse' :
-                      sat.status === 'Integrated' ? 'bg-accent text-fg-inverse' :
+                      sat.status === 'Optional' ? 'bg-white/20 text-white backdrop-blur-sm' :
                         'bg-white/20 text-white backdrop-blur-sm'
                     }`}>
                     {sat.status}

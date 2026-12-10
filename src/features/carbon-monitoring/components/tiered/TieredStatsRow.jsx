@@ -19,17 +19,17 @@ export function TieredStatsRow({
       }`}>
         <div className="flex items-center justify-between mb-2">
           <span className={`text-xs font-bold uppercase tracking-wider ${isLight ? 'text-fg-secondary' : 'text-mist'}`}>
-            Monitored Parcels
+            Parcels With Tasks
           </span>
           <span className="p-1.5 rounded-lg bg-emerald/10 text-emerald">
             <Trees size={14} />
           </span>
         </div>
         <div className={`text-2xl font-extrabold font-sans ${isLight ? 'text-fg-primary' : 'text-white'}`}>
-          {verificationTasks.length + 12}
+          {verificationTasks.length}
         </div>
         <span className={`text-[11px] block mt-1 ${isLight ? 'text-fg-secondary' : 'text-mist'}`}>
-          100% Sentinel-1/2 Telemetry active
+          Verification tasks reported by the server
         </span>
       </Card>
 

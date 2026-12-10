@@ -29,7 +29,7 @@ export const MarketplaceBrowse = () => {
   const [selectedBatchIds, setSelectedBatchIds] = useState([]);
   const [copiedId, setCopiedId] = useState(null);
 
-  const [credits, setCredits] = useState(INITIAL_CREDITS);
+  const [credits] = useState(INITIAL_CREDITS);
 
   // Copy ID helper
   const handleCopyId = (e, id) => {
@@ -105,10 +105,8 @@ export const MarketplaceBrowse = () => {
   const bulkTotalPrice = bulkSelectedCredits.reduce((acc, c) => acc + c.price, 0);
 
   // Purchase completion
+  // The listing is not marked RETIRED: a sandbox purchase retires nothing, so no card may show a retirement.
   const handlePurchaseSuccess = (creditId) => {
-    setCredits((prev) =>
-      prev.map((c) => (c.id === creditId ? { ...c, status: 'RETIRED' } : c))
-    );
     setToastMessage(`Demo only: credit ${creditId} was not retired or registered anywhere.`);
     setTimeout(() => setToastMessage(null), 4000);
   };

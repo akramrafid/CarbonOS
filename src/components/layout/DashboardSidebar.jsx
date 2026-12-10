@@ -158,11 +158,13 @@ function SidebarItem({ item, collapsed, isActive, activeRef }) {
     );
   }
 
+  // The rail shows only an icon, so there the label must be the link's accessible name (the tooltip is visual only).
   const link = (
     <Link
       href={item.route}
       ref={isActive ? activeRef : undefined}
       aria-current={isActive ? 'page' : undefined}
+      aria-label={collapsed ? label : undefined}
       className={`group relative flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors duration-150 min-h-[40px] focus-ring-standard min-w-0 ${
         isActive ? 'text-fg-inverse font-semibold' : 'text-fg-secondary hover:text-fg-primary hover:bg-bg-elevated'
       } ${collapsed ? 'justify-center px-0' : ''}`}

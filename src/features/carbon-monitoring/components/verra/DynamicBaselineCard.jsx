@@ -1,6 +1,7 @@
 import React from 'react';
 import { Activity } from '@/components/ui/icons';
 import { Card } from '@/components/ui/Card';
+import { showNumber, showValue } from '../../constants/displayValue';
 
 export function DynamicBaselineCard({
   isLight,
@@ -35,13 +36,13 @@ export function DynamicBaselineCard({
         <div className="flex items-center justify-between pb-1.5 border-b border-inherit">
           <span className={isLight ? 'text-fg-secondary' : 'text-mist'}>Synthetic Control Counterfactual</span>
           <span className={`font-mono font-bold tabular-nums ${isLight ? 'text-fg-primary' : 'text-white'}`}>
-            {counterfactual} tC/ha
+            {showNumber(counterfactual)} tC/ha
           </span>
         </div>
         <div className="flex items-center justify-between pb-1.5 border-b border-inherit">
           <span className={isLight ? 'text-fg-secondary' : 'text-mist'}>Gross Additionality (Actual - Baseline)</span>
           <span className="font-mono font-bold tabular-nums text-emerald">
-            +{grossAdditionality.toLocaleString()} tCO₂e
+            {showNumber(grossAdditionality)} tCO₂e
           </span>
         </div>
         <div className="flex items-center justify-between pb-1.5 border-b border-inherit">
@@ -50,19 +51,19 @@ export function DynamicBaselineCard({
               10 km Leakage Belt Area
             </span>
             <span className={`text-[11px] ${isLight ? 'text-fg-secondary' : 'text-mist'}`}>
-              {leakageBelt.toLocaleString()} ha monitored · Activity displacement: {leakageRisk}
+              {showNumber(leakageBelt)} ha monitored · Activity displacement: {showValue(leakageRisk)}
             </span>
           </div>
           <span className="font-mono font-bold tabular-nums text-emerald">
-            {leakageDeduction.toFixed(1)} tCO₂e deduction
+            {showValue(leakageDeduction, (v) => v.toFixed(1))} tCO₂e deduction
           </span>
         </div>
         <div className="flex items-center justify-between pb-1.5 border-b border-inherit">
           <span className={isLight ? 'text-fg-secondary' : 'text-mist'}>
-            Verra AFOLU Risk Buffer Withholding ({bufferPct}%)
+            Verra AFOLU Risk Buffer Withholding ({showValue(bufferPct)}%)
           </span>
           <span className="font-mono font-bold tabular-nums text-amber-500 dark:text-amber-400">
-            -{bufferWithheld.toLocaleString()} tCO₂e
+            {bufferWithheld === null ? '' : '-'}{showNumber(bufferWithheld)} tCO₂e
           </span>
         </div>
         <div className={`flex items-center justify-between p-2.5 rounded-xl border mt-2 ${
@@ -72,7 +73,7 @@ export function DynamicBaselineCard({
             Net Creditable Carbon Volume
           </span>
           <span className="font-mono font-extrabold text-base text-emerald tabular-nums">
-            {netCreditable.toLocaleString()} <span className="text-xs font-normal">tCO₂e</span>
+            {showNumber(netCreditable)} <span className="text-xs font-normal">tCO₂e</span>
           </span>
         </div>
       </div>

@@ -22,6 +22,14 @@ DEFAULT_JCM_METHODOLOGY_NAME = "High-Resolution Satellite dMRV and Dynamic Basel
 DEFAULT_JCM_SECRETARIAT = "Mitsubishi UFJ Research and Consulting (MURC) / MoEFCC Joint Committee Secretariat"
 
 
+def _model_method(provenance: Dict[str, Any]) -> str:
+    model = provenance.get("model_type")
+    if not model:
+        return "Server carbon model (type not recorded in the monitoring bundle)"
+    version = provenance.get("model_version")
+    return f"Server carbon model: {model}{f' {version}' if version else ''}"
+
+
 def map_to_jcm_format(
     registry_project,
     monitoring_data: Dict[str, Any],
@@ -123,31 +131,33 @@ def map_to_jcm_format(
             "qa_qc_procedure": "Radiometric terrain flattening & Lee speckle filtering"
         },
         {
-            "parameter_id": "MP-GEDI-CH",
-            "parameter_name": "Mean Canopy Height (rh98 / LiDAR footprint)",
+            "parameter_id": "MP-CANOPY-H",
+            "parameter_name": "Mean Canopy Height",
             "monitored_value": indices.get("tree_height_m", 0.0),
             "unit": "Meters",
-            "measurement_method": "NASA GEDI L2A Spaceborne Full-Waveform LiDAR / Drone LiDAR",
-            "monitoring_frequency": "Annual footprint calibration cross-matched to Sentinel tiles",
-            "qa_qc_procedure": "Orbital geolocation degradation filtering (beam sensitivity > 0.95)"
+            # The method is whatever the source bundle records; GEDI is named only when the run used it.
+            "measurement_method": telemetry.get("lidar_sensor") or "Not recorded in the monitoring bundle",
+            "monitoring_frequency": "Per monitoring run",
+            "qa_qc_procedure": "As recorded in the run provenance (canopy_height_source)"
         },
         {
             "parameter_id": "MP-ALLOM-AGB",
             "parameter_name": "Above-Ground Biomass Carbon Density",
             "monitored_value": carbon_pools.get("carbon_agb_tc_ha", 0.0),
             "unit": "tC/ha",
-            "measurement_method": "Chave et al. / IPCC Tier-3 Sundarbans Mangrove Allometric Model",
-            "monitoring_frequency": "Biannual model update",
-            "qa_qc_procedure": "Calibrated against Bangladesh Forest Department ground-truth plots"
+            # Method and calibration come from the run's provenance record; nothing is asserted beyond it.
+            "measurement_method": _model_method(provenance),
+            "monitoring_frequency": "Per monitoring run",
+            "qa_qc_procedure": f"Model trained on: {provenance.get('model_trained_on') or 'not recorded'}"
         },
         {
             "parameter_id": "MP-ALLOM-SOC",
             "parameter_name": "Soil Organic Carbon Density",
             "monitored_value": carbon_pools.get("carbon_soc_tc_ha", 0.0),
             "unit": "tC/ha",
-            "measurement_method": "Soil core depth profiling & remote soil moisture interpolation",
-            "monitoring_frequency": "Baseline established, 5-year monitoring cycle",
-            "qa_qc_procedure": "Dry combustion elemental analyzer verification"
+            "measurement_method": "Modelled from forest-stratum defaults by the server estimator unless a soil core is ingested",
+            "monitoring_frequency": "Per monitoring run",
+            "qa_qc_procedure": "No laboratory analysis is recorded in the monitoring bundle"
         }
     ]
 
@@ -238,9 +248,10 @@ def map_to_jcm_format(
         "section_g_cryptographic_provenance_and_audit": {
             "provenance_chain_root": provenance.get("record_hash"),
             "previous_chain_hash": provenance.get("previous_hash"),
-            "hash_chain_intact": provenance.get("hash_chain_intact", True),
-            "model_architecture": provenance.get("model_type", "Random Forest / Multi-Modal Fusion"),
-            "model_version": provenance.get("model_version", "v2.1-calibrated"),
+            # Unknown stays unknown: a missing check is not an intact chain, a missing version is not "calibrated".
+            "hash_chain_intact": provenance.get("hash_chain_intact"),
+            "model_architecture": provenance.get("model_type"),
+            "model_version": provenance.get("model_version"),
             "validator_signatures": provenance.get("validator_signatures", []),
             "payload_sha256": hashlib.sha256(
                 json.dumps(monitored_parameters, sort_keys=True).encode("utf-8")

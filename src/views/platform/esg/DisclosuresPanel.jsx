@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { esgDownload, esgSend } from '../../../lib/esgApi';
 import { Button, Loading, Notice, Panel, Select, StatusBadge, Table, useAction, useEsgData } from './ui';
+import AssuranceLadder from './compliance/AssuranceLadder';
 
 export default function DisclosuresPanel({ me, can, periods }) {
   const [periodId, setPeriodId] = useState(periods?.[0]?.id || '');
@@ -9,6 +10,9 @@ export default function DisclosuresPanel({ me, can, periods }) {
   const [editing, setEditing] = useState(null);
   const frameworks = useEsgData('/api/esg/disclosure-frameworks');
   const report = useEsgData(periodId ? `/api/esg/periods/${periodId}/disclosures/${framework}` : null);
+  const snapshots = useEsgData(periodId ? `/api/esg/periods/${periodId}/snapshots` : null);
+  const snapshotCount = snapshots.data == null ? null
+    : (Array.isArray(snapshots.data) ? snapshots.data.length : (snapshots.data.items?.length ?? snapshots.data.total ?? 0));
   const action = useAction();
   const base = (ref) => `/api/esg/periods/${periodId}/disclosures/${framework}/${encodeURIComponent(ref)}`;
 
@@ -42,6 +46,7 @@ export default function DisclosuresPanel({ me, can, periods }) {
               options={(frameworks.data || [{ framework: 'GRI', name: 'GRI' }]).map((f) => [f.framework, f.name])} /></div>
             <Button variant="secondary" onClick={downloadGap}>Gap report (CSV)</Button>
           </div>}>
+          <AssuranceLadder period={periods.find((p) => p.id === periodId) || null} report={r} snapshotCount={snapshotCount} />
           {r && (
               <div className="space-y-2 text-sm text-fg-secondary">
                 <p>Template {r.template_version} · {r.materiality_perspective} materiality perspective ·{' '}

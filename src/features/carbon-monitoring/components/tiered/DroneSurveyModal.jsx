@@ -20,7 +20,7 @@ export function DroneSurveyModal({
       isOpen={Boolean(selectedTask)}
       onClose={onClose}
       title="UAV LiDAR Survey Calibration Intake"
-      description={`Treeconomy Tier-3 Recalibration for Mission #${selectedTask.id}`}
+      description={`Drone survey recalibration for task #${selectedTask.id}`}
       size="lg"
     >
       <div className="space-y-4">
