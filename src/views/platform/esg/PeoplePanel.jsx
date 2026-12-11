@@ -34,7 +34,7 @@ export function MembersPanel() {
       <Notice error={action.error} message={action.message} />
       <Panel title="Members" description="Roles decide who can enter data, review, approve, lock and administer.">
         <Loading state={members} empty="No members.">
-          <Table caption="Members" rows={members.data || []} columns={[
+          <Table caption="Members" rows={Array.isArray(members.data) ? members.data : (members.data?.items || [])} columns={[
             { key: 'user_sub', label: 'User' },
             {
               key: 'role', label: 'Role', render: (m) => (
@@ -55,7 +55,7 @@ export function MembersPanel() {
         </form>
         {link && <p role="status" className="break-all rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 font-mono text-xs text-amber-800 dark:text-amber-200">One-time link (shown once): {link}</p>}
         <Loading state={invitations} empty="No invitations.">
-          <Table caption="Invitations" rows={invitations.data || []} columns={[
+          <Table caption="Invitations" rows={Array.isArray(invitations.data) ? invitations.data : (invitations.data?.items || [])} columns={[
             { key: 'email', label: 'Email' }, { key: 'role', label: 'Role' }, { key: 'expires_at', label: 'Expires' },
             { key: 'state', label: 'State', render: (i) => (i.accepted_at ? 'Accepted' : i.revoked_at ? 'Revoked' : 'Pending') },
             {
