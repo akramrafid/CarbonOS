@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { IconWell, SolarArrowRight, SolarCpu, SolarCalculator } from '../../ui/PremiumIcon';
+import { StudioIcon, SolarArrowRight } from '../../ui/PremiumIcon';
 import { useMarketingCopy } from '../useMarketingCopy';
 import { SectionIntro } from '../MarketingPrimitives';
 
@@ -68,9 +68,7 @@ export default function MethodologySection() {
           <div className="flex flex-col gap-6 lg:col-span-5">
             <div className="group rounded-2xl border border-border-subtle bg-bg-surface p-6 shadow-xs transition-[border-color,box-shadow] duration-200 hover:border-border-strong">
               <div className="flex items-center gap-3.5">
-                <IconWell size="sm" tone="emerald">
-                  <SolarCpu size={19} aria-hidden="true" />
-                </IconWell>
+                <StudioIcon name="ai-processor" size="sm" />
                 <h3 className="font-display text-lg font-bold text-fg-primary">
                   {methodology.aiTitle}
                 </h3>
@@ -79,9 +77,7 @@ export default function MethodologySection() {
             </div>
             <div className="group rounded-2xl border border-border-subtle bg-bg-surface p-6 shadow-xs transition-[border-color,box-shadow] duration-200 hover:border-border-strong">
               <div className="flex items-center gap-3.5">
-                <IconWell size="sm" tone="emerald">
-                  <SolarCalculator size={19} aria-hidden="true" />
-                </IconWell>
+                <StudioIcon name="uncertainty-calculator" size="sm" />
                 <h3 className="font-display text-lg font-bold text-fg-primary">
                   {methodology.uncertaintyTitle}
                 </h3>

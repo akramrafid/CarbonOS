@@ -3,22 +3,18 @@
 import React from 'react';
 import { useMarketingCopy } from '../useMarketingCopy';
 import { SectionIntro, StatusChip, CtaLink } from '../MarketingPrimitives';
-import { IconWell, SolarTable, SolarVault, SolarMapWave, SolarCertificate } from '../../ui/PremiumIcon';
+import { StudioIcon } from '../../ui/PremiumIcon';
 
-const PILLAR_ICONS = {
-  ledger: SolarTable,
-  vault: SolarVault,
-  atlas: SolarMapWave,
-  reporting: SolarCertificate,
+const PILLAR_STUDIO_ICONS = {
+  ledger: 'carbon-ledger',
+  vault: 'evidence-vault',
+  atlas: 'climate-atlas',
+  reporting: 'compliance-hub',
 };
 
 function PillarBadge({ id }) {
-  const Icon = PILLAR_ICONS[id] || SolarCertificate;
-  return (
-    <IconWell size="lg" tone="emerald" className="group-hover:-translate-y-0.5">
-      <Icon size={26} />
-    </IconWell>
-  );
+  const studioName = PILLAR_STUDIO_ICONS[id] || 'compliance-hub';
+  return <StudioIcon name={studioName} size="lg" />;
 }
 
 /** Section 03: four platform pillars as editorial rows, each capability with an honest status and a working route. */

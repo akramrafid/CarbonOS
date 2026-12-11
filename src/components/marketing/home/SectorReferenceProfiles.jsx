@@ -3,17 +3,10 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import {
-  IconWell,
+  StudioIcon,
   SolarArrowRight,
   SolarMinusCircle,
   SolarAddCircle,
-  SolarMoped,
-  SolarSteeringWheel,
-  SolarBus,
-  SolarTruck,
-  SolarRecycle,
-  SolarAcademic,
-  SolarShirt,
 } from '../../ui/PremiumIcon';
 import { useTranslation } from 'react-i18next';
 import { CtaLink } from '../MarketingPrimitives';
@@ -25,21 +18,21 @@ import {
   localizeProfile,
 } from './sectorProfilesData';
 
-const PROFILE_ICONS = {
-  'ev-assembler': SolarMoped,
-  'fashion-marketplace': SolarShirt,
-  'vehicle-rental-fleet': SolarSteeringWheel,
-  'university-campus': SolarAcademic,
-  'school-transport': SolarBus,
-  'urban-delivery-fleet': SolarTruck,
-  'jute-biopolymer-mill': SolarRecycle,
+const PROFILE_STUDIO_ICONS = {
+  'ev-assembler': 'sector-ev-scooter',
+  'fashion-marketplace': 'sector-fashion',
+  'vehicle-rental-fleet': 'sector-fleet-wheel',
+  'university-campus': 'sector-university',
+  'school-transport': 'sector-school-bus',
+  'urban-delivery-fleet': 'sector-delivery-truck',
+  'jute-biopolymer-mill': 'sector-circular-jute',
 };
 
-const CATEGORY_ICONS = {
-  mobility: SolarTruck,
-  circular: SolarRecycle,
-  education: SolarAcademic,
-  fashion: SolarShirt,
+const CATEGORY_STUDIO_ICONS = {
+  mobility: 'sector-delivery-truck',
+  circular: 'sector-circular-jute',
+  education: 'sector-university',
+  fashion: 'sector-fashion',
 };
 
 /**
@@ -119,7 +112,8 @@ export default function SectorReferenceProfiles() {
         {/* Hairline 3-Column Editorial Profile Grid */}
         <div className="mt-8 grid grid-cols-1 border-t border-l border-border-subtle md:grid-cols-2 lg:grid-cols-3">
           {filtered.map((client) => {
-            const Icon = PROFILE_ICONS[client.id] ?? CATEGORY_ICONS[client.category] ?? SolarTruck;
+            const studioName =
+              PROFILE_STUDIO_ICONS[client.id] ?? CATEGORY_STUDIO_ICONS[client.category] ?? 'sector-delivery-truck';
             const isExpanded = expandedId === client.id;
             const scopes = computeProfileScopeShares(client);
 
@@ -133,11 +127,9 @@ export default function SectorReferenceProfiles() {
                 }`}
               >
                 <div>
-                  {/* Card Top: Sector Icon + Illustrative Tag + Impact Toggle */}
+                  {/* Card Top: Studio 3D Sector Medallion + Illustrative Tag + Impact Toggle */}
                   <div className="flex items-start justify-between gap-3">
-                    <IconWell size="md" tone="emerald" className="group-hover:-translate-y-0.5">
-                      <Icon size={22} aria-hidden="true" />
-                    </IconWell>
+                    <StudioIcon name={studioName} size="md" />
 
                     <div className="flex flex-wrap items-center justify-end gap-2">
                       <span className="font-mono text-[11px] uppercase tracking-wide text-fg-muted">{copy.illustrative}</span>

@@ -3,13 +3,13 @@
 import React from 'react';
 import { useMarketingCopy } from '../useMarketingCopy';
 import { CtaLink, StatusChip } from '../MarketingPrimitives';
-import { IconWell, SolarShirt, SolarFactory, SolarTree, SolarLeaf } from '../../ui/PremiumIcon';
+import { StudioIcon } from '../../ui/PremiumIcon';
 
-const SOLUTION_ICONS = {
-  rmg: SolarShirt,
-  manufacturing: SolarFactory,
-  developers: SolarTree,
-  agriculture: SolarLeaf,
+const SOLUTION_STUDIO_ICONS = {
+  rmg: 'sector-fashion',
+  manufacturing: 'industrial-facility',
+  developers: 'solutions-forest',
+  agriculture: 'farmers-leaf',
 };
 
 /** /solutions: concrete workflows per audience, with what is available, needs configuration, or is planned. */
@@ -43,20 +43,18 @@ export default function SolutionsView() {
       </header>
 
       {solutions.sections.map((section, index) => {
-        const SectionIcon = SOLUTION_ICONS[section.id] || SolarLeaf;
+        const studioName = SOLUTION_STUDIO_ICONS[section.id] || 'farmers-leaf';
         return (
         <section
           key={section.id}
           id={section.id}
           aria-labelledby={`solution-${section.id}`}
-          className={`scroll-mt-20 border-b border-border-subtle py-12 sm:py-16 ${index % 2 ? 'bg-bg-muted' : 'bg-bg-canvas'}`}
+          className={`group scroll-mt-20 border-b border-border-subtle py-12 sm:py-16 ${index % 2 ? 'bg-bg-muted' : 'bg-bg-canvas'}`}
         >
           <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-5 sm:px-8 lg:grid-cols-12">
             <div className="flex flex-col gap-4 lg:col-span-5">
               <div className="flex items-center gap-3.5">
-                <IconWell size="md" tone="emerald">
-                  <SectionIcon size={22} aria-hidden="true" />
-                </IconWell>
+                <StudioIcon name={studioName} size="md" />
                 <p className="font-mono text-xs font-semibold text-fg-muted tabular-nums">{String(index + 1).padStart(2, '0')}</p>
               </div>
               <h2 id={`solution-${section.id}`} className="font-display text-[length:var(--type-h2)] font-bold leading-tight text-fg-primary">

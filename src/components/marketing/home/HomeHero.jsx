@@ -2,23 +2,18 @@
 
 import React from 'react';
 import {
-  IconWell,
+  StudioIcon,
   SolarCheckCircle,
-  SolarEarth,
-  SolarWater,
-  SolarFactory,
-  SolarBillList,
-  SolarTable,
 } from '../../ui/PremiumIcon';
 import { useMarketingCopy } from '../useMarketingCopy';
 import { CtaLink, PinnedDark } from '../MarketingPrimitives';
 
-const RAIL_ICONS = {
-  planet: SolarEarth,
-  delta: SolarWater,
-  facility: SolarFactory,
-  document: SolarBillList,
-  ledger: SolarTable,
+const RAIL_STUDIO_ICONS = {
+  planet: 'planet-earth',
+  delta: 'delta-water',
+  facility: 'industrial-facility',
+  document: 'evidence-vault',
+  ledger: 'carbon-ledger',
 };
 
 /**
@@ -79,20 +74,14 @@ export default function HomeHero({ globe }) {
           className="cos-rise cos-rise-3 mx-auto grid max-w-7xl grid-cols-2 gap-px px-5 sm:grid-cols-5 sm:px-8"
         >
           {hero.rail.map((step, index) => {
-            const Icon = RAIL_ICONS[step.id];
+            const studioName = RAIL_STUDIO_ICONS[step.id] || 'carbon-ledger';
             return (
               <li
                 key={step.id}
-                className={`relative flex items-start gap-3 py-5 pr-3 ${index === hero.rail.length - 1 ? 'col-span-2 sm:col-span-1' : ''}`}
+                className={`group relative flex items-center gap-3 py-4 pr-3 ${index === hero.rail.length - 1 ? 'col-span-2 sm:col-span-1' : ''}`}
               >
-                <span className="mt-1 font-mono text-[11px] font-semibold text-fg-muted tabular-nums">{`0${index + 1}`}</span>
-                <IconWell
-                  size="sm"
-                  tone="dark"
-                  className={index === hero.rail.length - 1 ? 'border-accent/40 text-fg-accent' : 'text-secondary-accent'}
-                >
-                  <Icon size={18} aria-hidden="true" />
-                </IconWell>
+                <span className="font-mono text-[11px] font-semibold text-fg-muted tabular-nums">{`0${index + 1}`}</span>
+                <StudioIcon name={studioName} size="sm" priority />
                 <span className="flex min-w-0 flex-col">
                   <span className="text-sm font-semibold text-fg-primary">{step.label}</span>
                   <span className="font-mono text-[11px] text-fg-muted">{step.meta}</span>
