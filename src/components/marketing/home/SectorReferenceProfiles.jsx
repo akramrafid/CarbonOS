@@ -3,9 +3,13 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import {
+  IconWell,
   SolarArrowRight,
   SolarMinusCircle,
   SolarAddCircle,
+  SolarMoped,
+  SolarSteeringWheel,
+  SolarBus,
   SolarTruck,
   SolarRecycle,
   SolarAcademic,
@@ -20,6 +24,16 @@ import {
   computeProfileScopeShares,
   localizeProfile,
 } from './sectorProfilesData';
+
+const PROFILE_ICONS = {
+  'ev-assembler': SolarMoped,
+  'fashion-marketplace': SolarShirt,
+  'vehicle-rental-fleet': SolarSteeringWheel,
+  'university-campus': SolarAcademic,
+  'school-transport': SolarBus,
+  'urban-delivery-fleet': SolarTruck,
+  'jute-biopolymer-mill': SolarRecycle,
+};
 
 const CATEGORY_ICONS = {
   mobility: SolarTruck,
@@ -105,14 +119,14 @@ export default function SectorReferenceProfiles() {
         {/* Hairline 3-Column Editorial Profile Grid */}
         <div className="mt-8 grid grid-cols-1 border-t border-l border-border-subtle md:grid-cols-2 lg:grid-cols-3">
           {filtered.map((client) => {
-            const Icon = CATEGORY_ICONS[client.category] ?? SolarTruck;
+            const Icon = PROFILE_ICONS[client.id] ?? CATEGORY_ICONS[client.category] ?? SolarTruck;
             const isExpanded = expandedId === client.id;
             const scopes = computeProfileScopeShares(client);
 
             return (
               <article
                 key={client.id}
-                className={`flex flex-col justify-between border-r border-b border-border-subtle p-6 transition-colors ${
+                className={`group flex flex-col justify-between border-r border-b border-border-subtle p-6 transition-colors ${
                   isExpanded
                     ? 'md:col-span-2 lg:col-span-3 bg-bg-surface'
                     : 'bg-bg-canvas hover:bg-bg-surface/60'
@@ -121,9 +135,9 @@ export default function SectorReferenceProfiles() {
                 <div>
                   {/* Card Top: Sector Icon + Illustrative Tag + Impact Toggle */}
                   <div className="flex items-start justify-between gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-bg-surface text-secondary-accent">
+                    <IconWell size="md" tone="emerald" className="group-hover:-translate-y-0.5">
                       <Icon size={22} aria-hidden="true" />
-                    </div>
+                    </IconWell>
 
                     <div className="flex flex-wrap items-center justify-end gap-2">
                       <span className="font-mono text-[11px] uppercase tracking-wide text-fg-muted">{copy.illustrative}</span>

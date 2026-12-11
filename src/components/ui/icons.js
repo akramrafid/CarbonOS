@@ -1,8 +1,8 @@
 'use client';
 
 /**
- * Site-wide offline Solar Bold Duotone icon catalog (480 Design via @iconify-json/solar).
- * Every export renders authentic duotone vector artwork bundled locally with zero CDN calls.
+ * Site-wide offline Phosphor Precision Duotone / Hairline icon catalog (@phosphor-icons/react).
+ * Domain icons render with 1.5px strokes + subtle 20% glass tint; arrows & UI chrome render crisp hairline.
  */
 import { createPremiumIcon } from './PremiumIcon';
 

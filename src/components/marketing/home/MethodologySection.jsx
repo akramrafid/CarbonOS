@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { SolarArrowRight, SolarCpu, SolarCalculator } from '../../ui/PremiumIcon';
+import { IconWell, SolarArrowRight, SolarCpu, SolarCalculator } from '../../ui/PremiumIcon';
 import { useMarketingCopy } from '../useMarketingCopy';
 import { SectionIntro } from '../MarketingPrimitives';
 
@@ -65,20 +65,28 @@ export default function MethodologySection() {
             </dl>
           </div>
 
-          <div className="flex flex-col gap-8 lg:col-span-5">
-            <div className="rounded-lg border border-border-subtle bg-bg-surface p-6">
-              <h3 className="flex items-center gap-2 font-display text-lg font-bold text-fg-primary">
-                <SolarCpu size={22} aria-hidden="true" className="text-secondary-accent" />
-                {methodology.aiTitle}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-fg-secondary">{methodology.aiBody}</p>
+          <div className="flex flex-col gap-6 lg:col-span-5">
+            <div className="group rounded-2xl border border-border-subtle bg-bg-surface p-6 shadow-xs transition-[border-color,box-shadow] duration-200 hover:border-border-strong">
+              <div className="flex items-center gap-3.5">
+                <IconWell size="sm" tone="emerald">
+                  <SolarCpu size={19} aria-hidden="true" />
+                </IconWell>
+                <h3 className="font-display text-lg font-bold text-fg-primary">
+                  {methodology.aiTitle}
+                </h3>
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-fg-secondary">{methodology.aiBody}</p>
             </div>
-            <div className="rounded-lg border border-border-subtle bg-bg-surface p-6">
-              <h3 className="flex items-center gap-2 font-display text-lg font-bold text-fg-primary">
-                <SolarCalculator size={22} aria-hidden="true" className="text-secondary-accent" />
-                {methodology.uncertaintyTitle}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-fg-secondary">{methodology.uncertaintyBody}</p>
+            <div className="group rounded-2xl border border-border-subtle bg-bg-surface p-6 shadow-xs transition-[border-color,box-shadow] duration-200 hover:border-border-strong">
+              <div className="flex items-center gap-3.5">
+                <IconWell size="sm" tone="emerald">
+                  <SolarCalculator size={19} aria-hidden="true" />
+                </IconWell>
+                <h3 className="font-display text-lg font-bold text-fg-primary">
+                  {methodology.uncertaintyTitle}
+                </h3>
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-fg-secondary">{methodology.uncertaintyBody}</p>
             </div>
             <ul className="grid gap-1">
               {methodology.links.map((link) => (

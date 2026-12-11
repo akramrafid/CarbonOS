@@ -2,6 +2,7 @@
 
 import React from 'react';
 import {
+  IconWell,
   SolarCheckCircle,
   SolarEarth,
   SolarWater,
@@ -84,8 +85,14 @@ export default function HomeHero({ globe }) {
                 key={step.id}
                 className={`relative flex items-start gap-3 py-5 pr-3 ${index === hero.rail.length - 1 ? 'col-span-2 sm:col-span-1' : ''}`}
               >
-                <span className="font-mono text-[11px] font-semibold text-fg-muted tabular-nums">{`0${index + 1}`}</span>
-                <Icon size={20} aria-hidden="true" className={index === hero.rail.length - 1 ? 'text-fg-accent' : 'text-secondary-accent'} />
+                <span className="mt-1 font-mono text-[11px] font-semibold text-fg-muted tabular-nums">{`0${index + 1}`}</span>
+                <IconWell
+                  size="sm"
+                  tone="dark"
+                  className={index === hero.rail.length - 1 ? 'border-accent/40 text-fg-accent' : 'text-secondary-accent'}
+                >
+                  <Icon size={18} aria-hidden="true" />
+                </IconWell>
                 <span className="flex min-w-0 flex-col">
                   <span className="text-sm font-semibold text-fg-primary">{step.label}</span>
                   <span className="font-mono text-[11px] text-fg-muted">{step.meta}</span>

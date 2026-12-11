@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import {
+  IconWell,
   SolarLogin as LogIn,
   SolarSun as Sun,
   SolarMoon as Moon,
@@ -603,15 +604,14 @@ const Navbar = () => {
                             isCurrent ? 'bg-accent/10' : 'hover:bg-bg-elevated'
                           }`}
                         >
-                          <span
-                            className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-[background-color,border-color,color] duration-150 ${
-                              isCurrent
-                                ? 'border-accent/40 bg-accent/15 text-fg-accent'
-                                : 'border-border-subtle bg-bg-muted/80 text-fg-accent group-hover:border-accent/40 group-hover:bg-accent/10'
-                            }`}
+                          <IconWell
+                            as="span"
+                            size="sm"
+                            tone="emerald"
+                            className={`mt-0.5 ${isCurrent ? 'border-accent/55 ring-1 ring-accent/25' : ''}`}
                           >
                             <ModuleIcon size={18} aria-hidden="true" />
-                          </span>
+                          </IconWell>
                           <span className="min-w-0 flex-1">
                             <span className="flex items-center justify-between gap-2">
                               <span className="font-sans text-[13px] font-semibold text-fg-primary group-hover:text-fg-accent transition-colors duration-150 truncate">
@@ -650,15 +650,14 @@ const Navbar = () => {
                             isCurrent ? 'bg-accent/10' : 'hover:bg-bg-elevated'
                           }`}
                         >
-                          <span
-                            className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-[background-color,border-color,color] duration-150 ${
-                              isCurrent
-                                ? 'border-accent/40 bg-accent/15 text-fg-accent'
-                                : 'border-border-subtle bg-bg-muted/80 text-secondary-accent group-hover:border-accent/40 group-hover:bg-accent/10 group-hover:text-fg-accent'
-                            }`}
+                          <IconWell
+                            as="span"
+                            size="sm"
+                            tone="emerald"
+                            className={`mt-0.5 ${isCurrent ? 'border-accent/55 ring-1 ring-accent/25' : ''}`}
                           >
                             <ModuleIcon size={18} aria-hidden="true" />
-                          </span>
+                          </IconWell>
                           <span className="min-w-0 flex-1">
                             <span className="flex items-center justify-between gap-2">
                               <span className="font-sans text-[13px] font-semibold text-fg-primary group-hover:text-fg-accent transition-colors duration-150 truncate">
