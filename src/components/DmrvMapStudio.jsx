@@ -120,14 +120,14 @@ const createUnifiedMapStyle = (initialBasemap) => {
         tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
         tileSize: 256,
         attribution: 'Tiles &copy; Esri &mdash; World Imagery',
-        maxzoom: 19,
+        maxzoom: 18,
       },
       'src-satellite-labels': {
         type: 'raster',
         tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'],
         tileSize: 256,
         attribution: 'Labels &copy; Esri',
-        maxzoom: 19,
+        maxzoom: 18,
       },
       'src-dark': {
         type: 'raster',
@@ -148,7 +148,7 @@ const createUnifiedMapStyle = (initialBasemap) => {
         tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}'],
         tileSize: 256,
         attribution: 'Tiles &copy; Esri &mdash; World Topographic Map',
-        maxzoom: 19,
+        maxzoom: 17,
       },
       'src-light': {
         type: 'raster',

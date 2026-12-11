@@ -16,6 +16,22 @@
   background-image: linear-gradient(to right, transparent, rgb(var(--color-border-strong-rgb) / 0.7), transparent);
 }
 
+.cos-monolith-beam {
+  background-image: linear-gradient(
+    to right,
+    transparent 4%,
+    rgb(var(--color-accent-default-rgb) / 0.65) 36%,
+    rgb(var(--color-secondary-accent-rgb) / 0.5) 66%,
+    transparent 96%
+  );
+}
+
+.cos-conversion-stage {
+  background-image:
+    radial-gradient(900px 460px at 18% 12%, rgb(var(--color-accent-default-rgb) / 0.09), transparent 62%),
+    radial-gradient(760px 440px at 88% 85%, rgb(var(--color-secondary-accent-rgb) / 0.08), transparent 64%);
+}
+
 /* ---- Globe (static Earth is public/marketing/geo/globe.svg; these style the inline animated layers) */
 .cos-globe .cos-orbit { fill: none; stroke-width: 1.4; stroke-dasharray: 1; stroke-dashoffset: 0; }
 .cos-globe .cos-orbit-a { stroke: rgb(var(--color-secondary-accent-rgb) / 0.32); }
@@ -45,7 +61,47 @@
 .cos-cta:hover .cos-cta-arrow,
 .cos-cta:focus-visible .cos-cta-arrow { transform: translateX(3px); }
 
-/* ---- Methodology pipeline connector ------------------------------------- */
+/* ---- Methodology provenance surface & pipeline connector ---------------- */
+.cos-methodology-surface {
+  background-image:
+    radial-gradient(960px 440px at 84% 4%, rgb(var(--color-accent-default-rgb) / 0.07), transparent 62%),
+    radial-gradient(760px 420px at 10% 92%, rgb(var(--color-secondary-accent-rgb) / 0.06), transparent 64%);
+}
+
+.cos-methodology-grid {
+  background-image:
+    linear-gradient(to right, rgb(var(--color-fg-primary-rgb) / 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(var(--color-fg-primary-rgb) / 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 35%, black 25%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 35%, black 25%, transparent 100%);
+}
+
+.cos-card-sheen {
+  box-shadow: inset 0 1px 0 rgb(var(--color-fg-primary-rgb) / 0.08);
+}
+
+.cos-prov-swatch {
+  background-color: var(--prov-tone);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--prov-tone) 22%, transparent);
+}
+
+.cos-prov-swatch-external {
+  border: 2px dashed var(--color-fg-muted);
+  background-color: transparent;
+  box-shadow: 0 0 0 3px rgb(var(--color-border-subtle-rgb) / 0.45);
+}
+
+.cos-prov-chip {
+  color: var(--prov-tone);
+  border-color: color-mix(in srgb, var(--prov-tone) 34%, transparent);
+  background-color: color-mix(in srgb, var(--prov-tone) 10%, transparent);
+}
+
+.cos-prov-rail {
+  background-color: var(--prov-tone);
+}
+
 .cos-pipeline-line { stroke: rgb(var(--color-border-strong-rgb)); stroke-width: 2; fill: none; stroke-dasharray: 1; stroke-dashoffset: 0; }
 
 /* ---- Motion (only when the user has not asked for less) ----------------- */
