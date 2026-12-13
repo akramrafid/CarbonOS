@@ -19,7 +19,17 @@ function DocumentPreview({ billId, filename }) {
     let live = true;
     let url = null;
     esgDownloadBlob(`/api/esg/bills/${billId}/document`).then(
-      ({ blob }) => { if (!live) return; url = URL.createObjectURL(blob); setState({ loading: false, url, error: null }); },
+      ({ blob }) => {
+        if (!live) return;
+        // A blob: URL renders with this page's origin, so only a declared PDF is previewed, re-wrapped as a PDF so the
+        // bytes cannot be shown as HTML or SVG; anything else is offered as a download only.
+        if (blob.type !== 'application/pdf') {
+          setState({ loading: false, url: null, error: 'not-previewable' });
+          return;
+        }
+        url = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
+        setState({ loading: false, url, error: null });
+      },
       (err) => { if (live) setState({ loading: false, url: null, error: err?.status === 404 ? 'not-retained' : (err?.message || 'error') }); },
     );
     return () => { live = false; if (url) URL.revokeObjectURL(url); };
@@ -27,6 +37,7 @@ function DocumentPreview({ billId, filename }) {
 
   if (state.loading) return <p role="status" className="text-sm text-fg-secondary">{t('workspace.evidence.loadingDocument', 'Loading the original document…')}</p>;
   if (state.error === 'not-retained') return <p className="rounded-lg border border-dashed border-border-subtle p-4 text-sm text-fg-secondary">{t('workspace.evidence.notRetained', 'The original document is not retained for this record. The extracted values and their source regions are still listed.')}</p>;
+  if (state.error === 'not-previewable') return <p className="rounded-lg border border-dashed border-border-subtle p-4 text-sm text-fg-secondary">{t('workspace.evidence.notPreviewable', 'This document type cannot be previewed here. The extracted values and their source regions are still listed.')}</p>;
   if (state.error) return <p role="alert" className="text-sm text-status-danger">{state.error}</p>;
   return (
     <div className="space-y-2">
