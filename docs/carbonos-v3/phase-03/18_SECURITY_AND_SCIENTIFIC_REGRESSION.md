@@ -17,6 +17,7 @@ Classification key: **PASS** (ran, passed) · **FAIL** · **BLOCKED** (cannot ru
 | Carbon API security | `test_carbon_security.py` | PASS |
 | Dependency audit | `npm run audit:deps` (high) in frontend-quality and esg-ci | PASS (CI) |
 | Secrets | no secret added; `npm run env:check` PASS (0 forbidden `NEXT_PUBLIC_*` secrets) | PASS |
+| Evidence preview (stored XSS hardening) | automated review finding: blob: preview in the app origin; not exploitable as served (magic-byte upload check; route forces `application/pdf`, attachment, nosniff, CSP sandbox) but hardened client-side in `fcfd55c` | PASS (fixed) |
 | Session handling (Atlas) | results dropped when the token subject changes mid-analysis; token decoded only for comparison, never for access | PASS (code + E2E) |
 
 **Open security observation (unchanged, owner decision):** the owner-authored Next.js route `/api/carbon/pixel-inspect`

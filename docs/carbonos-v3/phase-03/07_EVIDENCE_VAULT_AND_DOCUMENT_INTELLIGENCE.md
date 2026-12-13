@@ -6,7 +6,7 @@ Commit `d8ebd0f`.
 | :--- | :--- | :--- |
 | Document list, filters, pagination | Register with file hash, upload and posting state | `tests/js/evidenceVault.test.mjs` |
 | Upload | Guided intake with its existing safeguards | Unchanged server checks |
-| Preview | Retained original in a split pane | — |
+| Preview | Retained original in a split pane; shown inline only when the server declares `application/pdf`, re-wrapped as a PDF blob so stored bytes can never render as HTML/SVG in the app origin (`fcfd55c`); other types are not previewed | server: magic-byte upload check, `application/pdf` + `attachment` + `nosniff` + CSP `sandbox` on `/api/esg/bills/{id}/document` |
 | Source regions | Extracted values mapped in the extractor's own PDF-point coordinates; never rescaled; the view grows for larger pages | `evidenceVault.test.mjs` "regions keep the extractor coordinates and the view grows for larger pages" |
 | Extraction confidence | Shown only where the model reports it, labelled model confidence | `evidenceVault.test.mjs` "model confidence is a percentage when present and absent otherwise" |
 | Human review | Confirm / correct / reject through the existing review endpoint, which enforces write permission; changes to a non-OPEN period are refused server-side (`_open_period`, `inference/esg_rag/ledger.py:846`, HTTP 409) | `test_esg_authorization.py`; locked-period 409s in `test_esg_ledger.py:99-100`, `test_esg_restatement.py` |

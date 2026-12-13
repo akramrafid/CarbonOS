@@ -49,7 +49,8 @@ data-bearing view ≤ 4.0 s with a server-rendered shell; until then the mobile 
 ### Variance observed
 
 The previous QA run (`6adcbf0`, same homepage code) measured homepage mobile performance 89 (87–90) with TBT 281 ms;
-this run measured 95 (94–95) with TBT 114 ms. Homepage results therefore vary by about ±3 points between CI runners;
+this run measured 95 (94–95) with TBT 114 ms. A third run on `39a22a8` measured 95 (93–95), LCP 2,412 ms, workspace mobile 77, marketplace mobile 78 (77–89).
+Homepage results therefore vary by a few points between CI runners;
 the budget is met on this run but with little headroom. A bundle check found the homepage's largest client chunk
 (≈ 51 KB gzip) is the full Solar icon set because `PremiumIcon.jsx` is a `'use client'` module whose exports cannot be
 tree-shaken. A per-icon split was built and measured; it did not shrink the chunk for that reason and was **not
