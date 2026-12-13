@@ -1,5 +1,6 @@
 import { Tabs } from '../../../components/ui/Tabs';
 import { Button, Notice, Panel } from './ui';
+import { useTranslation } from 'react-i18next';
 
 export function DisconnectedWorkspacePanel({
   sessionExpired,
@@ -109,33 +110,35 @@ export function DemoSessionBanner({
   onConfirmReset,
   onCancelReset,
 }) {
+  const { t } = useTranslation();
+  const k = (key) => t(`workspace.demoBanner.${key}`);
   return (
-    <aside aria-label="Demo notice" className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs">
+    <aside aria-label={k('label')} className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-block rounded bg-amber-500/20 px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-300">
-              DEMO WORKSPACE — SAMPLE DATA / NOT ASSURED
+              {k('title')}
             </span>
             <span className="font-mono text-[11px] text-amber-900 dark:text-amber-200/80">
-              {user?.isOfflineDemo ? 'Interactive client-side evaluation' : 'Ephemeral zero-friction evaluation'}
+              {user?.isOfflineDemo ? k('offline') : k('ephemeral')}
             </span>
             {user?.isOfflineDemo && (
               <span className="inline-block rounded bg-emerald-500/20 px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                Offline Resilient
+                {k('offlineResilient')}
               </span>
             )}
           </div>
           <p className="text-fg-secondary">
-            Synthetic Bangladesh spinning &amp; manufacturing benchmarks. Tenant isolation and dual-control gates are enforced; demo exports are watermarked as non-assurance sample outputs.
+            {k('body')}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[11px] text-fg-secondary">Dual-control persona:</span>
+          <span className="text-[11px] text-fg-secondary">{k('persona')}</span>
           <Tabs
             tabs={[
-              { id: 'owner', label: 'Submitter (Owner)' },
-              { id: 'reviewer', label: 'Auditor (Reviewer)' },
+              { id: 'owner', label: k('owner') },
+              { id: 'reviewer', label: k('reviewer') },
             ]}
             activeTab={user?.activePersona === 'reviewer' ? 'reviewer' : 'owner'}
             onChange={onPersonaChange}
@@ -143,16 +146,16 @@ export function DemoSessionBanner({
           />
           {!confirmReset ? (
             <Button variant="secondary" onClick={onRequestReset} disabled={busy}>
-              Reset demo data
+              {k('reset')}
             </Button>
           ) : (
-            <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Confirm demo reset">
-              <span className="text-xs font-medium text-amber-800 dark:text-amber-300">Reset demo workspace?</span>
+            <div className="flex flex-wrap items-center gap-2" role="group" aria-label={k('confirmGroup')}>
+              <span className="text-xs font-medium text-amber-800 dark:text-amber-300">{k('confirmQuestion')}</span>
               <Button variant="primary" size="sm" onClick={onConfirmReset} disabled={busy}>
-                Confirm reset
+                {k('confirm')}
               </Button>
               <Button variant="secondary" size="sm" onClick={onCancelReset} disabled={busy}>
-                Cancel
+                {k('cancel')}
               </Button>
             </div>
           )}
