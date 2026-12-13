@@ -1,5 +1,5 @@
 import React from 'react';
-import { Loader2, ShieldCheck, Activity } from 'lucide-react';
+import { Loader2, ShieldCheck, Activity } from '@/components/ui/icons';
 
 export const LoadingSpinner = ({
   variant = 'container', // 'screen' | 'container' | 'inline' | 'skeleton'

@@ -13,9 +13,10 @@ export default function MetricsPanel({ me, can, periods, facilities }) {
   const obs = useEsgData(periodId ? `/api/esg/metrics?period_id=${periodId}&pillar=${pillar}&limit=200` : null);
   const action = useAction();
   const period = (periods || []).find((p) => p.id === periodId);
-  const pillarDefs = (defs.data || []).filter((d) => d.pillar === pillar);
+  const defList = Array.isArray(defs.data) ? defs.data : (defs.data?.items || []);
+  const pillarDefs = defList.filter((d) => d.pillar === pillar);
   const def = pillarDefs.find((d) => d.metric_key === metricKey) || pillarDefs[0];
-  const defName = Object.fromEntries((defs.data || []).map((d) => [d.metric_key, d.name]));
+  const defName = Object.fromEntries(defList.map((d) => [d.metric_key, d.name]));
   const facilityName = Object.fromEntries((facilities || []).map((f) => [f.id, f.name]));
 
   if (!periods?.length) return <Panel title="E/S/G metrics"><p className="text-sm text-mist">Create a reporting period first.</p></Panel>;
@@ -24,7 +25,7 @@ export default function MetricsPanel({ me, can, periods, facilities }) {
     e.preventDefault();
     const form = e.currentTarget;
     const f = new FormData(form);
-    const dimensions = Object.fromEntries(Object.keys(def.dimensions).map((d) => [d, f.get(`dim_${d}`)]).filter(([, v]) => v));
+    const dimensions = Object.fromEntries(Object.keys(def.dimensions || {}).map((d) => [d, f.get(`dim_${d}`)]).filter(([, v]) => v));
     const body = {
       period_id: periodId, metric_key: def.metric_key, value: f.get('value'), dimensions,
       ...(f.get('facility_id') ? { facility_id: f.get('facility_id') } : {}),
@@ -73,7 +74,7 @@ export default function MetricsPanel({ me, can, periods, facilities }) {
               ? <Select label="Answer" name="value" options={[['1', 'Yes'], ['0', 'No']]} />
               : <Input label={`Value (${def.unit})`} name="value" type="number" min="0" max={def.kind === 'percent' ? 100 : undefined}
                 step={def.kind === 'integer' ? 1 : 'any'} required />}
-            {Object.entries(def.dimensions).map(([d, values]) => (
+            {Object.entries(def.dimensions || {}).map(([d, values]) => (
               <Select key={d} label={`Breakdown: ${d}`} name={`dim_${d}`} options={[['', 'Total (no breakdown)'], ...values.map((v) => [v, v.replace(/_/g, ' ')])]} />
             ))}
             <Input label="Evidence reference" name="evidence_ref" maxLength={200} hint="Bill, register or policy document" />

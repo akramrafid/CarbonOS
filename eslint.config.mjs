@@ -16,6 +16,7 @@ const eslintConfig = [
       'tests/**',
       'scripts/**',
       'orchestrator/**',
+      'src/components/ui/solarIcons.generated.js',
     ],
   },
   ...nextCoreWebVitals,

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Activity, Gauge } from 'lucide-react';
+import { Activity, Gauge } from '@/components/ui/icons';
 import { getAirStatus, getCO2Status } from './liveMetricsData';
 
 export const TelemetryCardsGrid = ({ metrics, activeStation }) => {

@@ -1,6 +1,6 @@
 /* [COMMENTED OUT FOR PERSONAL REFERENCE — unused DynamicErrorAlert component; zero active imports across src/]
 import React from 'react';
-import { AlertCircle, RotateCcw, X } from 'lucide-react';
+import { AlertCircle, RotateCcw, X } from '@/components/ui/icons';
 
 export const DynamicErrorAlert = ({
   title = 'Operation Error',

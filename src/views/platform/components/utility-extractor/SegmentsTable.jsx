@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sparkles, Lock, AlertTriangle, Edit3, Check, Trash2 } from 'lucide-react';
+import { Sparkles, Lock, AlertTriangle, Edit3, Check, Trash2 } from '@/components/ui/icons';
 import { IconButton } from '@/components/ui/IconButton';
 
 export function SegmentsTable({

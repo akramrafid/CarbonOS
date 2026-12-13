@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { FileCheck, ShieldCheck, Layers, Satellite } from 'lucide-react';
+import { FileCheck, ShieldCheck, Layers, Satellite } from '@/components/ui/icons';
 import { PageHeader } from '../components/ui/PageHeader';
 import { DataProvenanceBadge } from '../components/ui/DataProvenanceBadge';
 import { DEMO_PROVENANCE_CONTRACT } from '../lib/provenance';

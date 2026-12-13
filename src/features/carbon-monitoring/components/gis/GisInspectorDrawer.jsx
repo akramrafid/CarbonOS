@@ -1,5 +1,5 @@
 import React from 'react';
-import { Eye, MapPin, Database, Satellite } from 'lucide-react';
+import { Eye, MapPin, Database, Satellite } from '@/components/ui/icons';
 import { Button } from '../../../../components/ui/Button';
 
 export function GisInspectorDrawer(props) {

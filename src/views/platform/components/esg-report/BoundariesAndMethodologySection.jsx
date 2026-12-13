@@ -1,5 +1,5 @@
 import React from 'react';
-import { Building } from 'lucide-react';
+import { Building } from '@/components/ui/icons';
 
 export function BoundariesAndMethodologySection({ activeClient, byFacility, fmt }) {
   return (

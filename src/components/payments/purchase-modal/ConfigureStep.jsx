@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ShieldCheck } from '@/components/ui/icons';
 import Button from '@/components/ui/Button';
 
 export function ConfigureStep({

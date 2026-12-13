@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, CheckCircle2, Globe2, Award, FileCheck, Layers } from 'lucide-react';
+import { ShieldCheck, CheckCircle2, Globe2, Award, FileCheck, Layers } from '@/components/ui/icons';
 
 const TrustBar = () => {
   const items = [

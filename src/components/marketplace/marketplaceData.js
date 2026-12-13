@@ -1,4 +1,4 @@
-import { Sparkles, Leaf, Droplets, Sun, Flame, Factory } from 'lucide-react';
+import { Sparkles, Leaf, Droplets, Sun, Flame, Factory } from '@/components/ui/icons';
 import { DEMO_CREDITS_PART_1 } from './marketplaceSeedData1';
 import { DEMO_CREDITS_PART_2 } from './marketplaceSeedData2';
 

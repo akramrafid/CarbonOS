@@ -7,7 +7,7 @@ import {
   TrendingDown,
   Trees,
   Flame
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { Button } from '../../../components/ui/Button';
 
 export function AlertsPanel(props) {

@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertTriangle, CheckCircle, Loader2 } from 'lucide-react';
+import { AlertTriangle, CheckCircle, Loader2 } from '@/components/ui/icons';
 
 export function AssetHealthAlertsCard({ trendsLoading, hasAlerts, allAlerts }) {
   return (

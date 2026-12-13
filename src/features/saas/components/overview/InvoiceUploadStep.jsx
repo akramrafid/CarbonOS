@@ -1,5 +1,5 @@
 import React from 'react';
-import { Database, Sparkles, Upload, Loader2, ArrowRight } from 'lucide-react';
+import { Database, Sparkles, Upload, Loader2, ArrowRight } from '@/components/ui/icons';
 import { Button } from '../../../../components/ui/Button';
 
 export const InvoiceUploadStep = ({

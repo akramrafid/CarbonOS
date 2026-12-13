@@ -35,6 +35,9 @@ export default function DisclosuresPanel({ me, can, periods }) {
     URL.revokeObjectURL(url);
   };
 
+  const frameworkList = Array.isArray(frameworks.data)
+    ? frameworks.data
+    : (frameworks.data?.items || [{ framework: 'GRI', name: 'GRI' }]);
   const r = report.data;
   return (
     <div className="space-y-6">
@@ -43,7 +46,7 @@ export default function DisclosuresPanel({ me, can, periods }) {
         actions={<div className="flex flex-wrap items-end gap-3">
           <div className="w-full sm:w-44"><Select label="Reporting period" value={periodId} onChange={(e) => setPeriodId(e.target.value)} options={periods.map((p) => [p.id, p.name])} /></div>
             <div className="w-full sm:w-64"><Select label="Framework" value={framework} onChange={(e) => setFramework(e.target.value)}
-              options={(frameworks.data || [{ framework: 'GRI', name: 'GRI' }]).map((f) => [f.framework, f.name])} /></div>
+              options={frameworkList.map((f) => [f.framework || f.id, f.name])} /></div>
             <Button variant="secondary" onClick={downloadGap}>Gap report (CSV)</Button>
           </div>}>
           <AssuranceLadder period={periods.find((p) => p.id === periodId) || null} report={r} snapshotCount={snapshotCount} />
@@ -51,7 +54,7 @@ export default function DisclosuresPanel({ me, can, periods }) {
               <div className="space-y-2 text-sm text-fg-secondary">
                 <p>Template {r.template_version} · {r.materiality_perspective} materiality perspective ·{' '}
                 <span className="text-amber-800 dark:text-amber-300">references to be verified against the official standard</span></p>
-              <p role="status">{Object.entries(r.counts).map(([k, v]) => `${v} ${k.replace(/_/g, ' ').toLowerCase()}`).join(' · ')}
+              <p role="status">{Object.entries(r.counts || {}).map(([k, v]) => `${v} ${k.replace(/_/g, ' ').toLowerCase()}`).join(' · ')}
                 {r.all_requirements_addressed ? ' — every requirement has an approved response or a recorded non-applicability decision.' : ' — gaps remain.'}</p>
             </div>
           )}
@@ -60,9 +63,9 @@ export default function DisclosuresPanel({ me, can, periods }) {
               { key: 'ref', label: 'Requirement', render: (q) => <span><span className="font-mono text-xs">{q.ref}</span><span className="block">{q.title}</span></span> },
               { key: 'status', label: 'Status', render: (q) => <StatusBadge status={q.status} /> },
               {
-                key: 'missing', label: 'Gaps / evidence', render: (q) => (q.missing.length
-              ? <ul className="list-disc pl-4 text-xs text-red-700 dark:text-red-300">{q.missing.map((m, idx) => <li key={`${idx}-${m}`}>{m}</li>)}</ul>
-              : <span className="text-xs text-fg-secondary">{Object.entries(q.evidence).filter(([k]) => k !== 'ghg_snapshot').map(([k, v]) => (Array.isArray(v) ? `${k}: ${v.length} approved value(s)` : `${k}: ${v}`)).join('; ') || (q.data_status === 'NARRATIVE_ONLY' ? 'Narrative only' : '')}</span>) },
+                key: 'missing', label: 'Gaps / evidence', render: (q) => ((q.missing || []).length
+              ? <ul className="list-disc pl-4 text-xs text-red-700 dark:text-red-300">{(q.missing || []).map((m, idx) => <li key={`${idx}-${m}`}>{m}</li>)}</ul>
+              : <span className="text-xs text-fg-secondary">{Object.entries(q.evidence || {}).filter(([k]) => k !== 'ghg_snapshot').map(([k, v]) => (Array.isArray(v) ? `${k}: ${v.length} approved value(s)` : `${k}: ${v}`)).join('; ') || (q.data_status === 'NARRATIVE_ONLY' ? 'Narrative only' : '')}</span>) },
             {key: 'narrative', label: 'Response', render: (q) => (
             <div className="space-y-2 text-xs">
               {q.narrative && <p className="max-w-xs text-fg-primary">{q.narrative}</p>}

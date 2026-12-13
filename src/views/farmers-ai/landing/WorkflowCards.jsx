@@ -1,5 +1,5 @@
 import React from 'react';
-import { Database, ShieldAlert, Sprout, ShieldCheck, ArrowUpRight, ArrowRight } from 'lucide-react';
+import { Database, ShieldAlert, Sprout, ShieldCheck, ArrowUpRight, ArrowRight } from '@/components/ui/icons';
 import { m } from 'framer-motion';
 import { WORKFLOW_DETAILS } from './cropsData';
 

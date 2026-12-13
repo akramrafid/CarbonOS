@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { WifiOff, Map as MapIcon, Sun, ArrowRight } from 'lucide-react';
+import { WifiOff, Map as MapIcon, Sun, ArrowRight } from '@/components/ui/icons';
 import dynamic from 'next/dynamic';
 const LocalRiskMap = dynamic(() => import('../../../components/farmers-ai/LocalRiskMap'), {
   ssr: false,

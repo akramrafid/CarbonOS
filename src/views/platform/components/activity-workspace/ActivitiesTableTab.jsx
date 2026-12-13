@@ -1,5 +1,5 @@
 import React from 'react';
-import { FileText, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { FileText, AlertTriangle, CheckCircle2 } from '@/components/ui/icons';
 import { Button } from '@/components/ui/Button';
 import { fmt } from './activityData';
 

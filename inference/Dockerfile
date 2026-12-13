@@ -20,7 +20,15 @@ WORKDIR /app
 ENV PATH=/home/carbonos/.local/bin:$PATH \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
-    PORT=8000
+    PORT=8000 \
+    UVICORN_WORKERS=1 \
+    ESG_FAST_EMBEDDING=1 \
+    ESG_DISABLE_CHROMA=1 \
+    OMP_NUM_THREADS=1 \
+    OPENBLAS_NUM_THREADS=1 \
+    MKL_NUM_THREADS=1 \
+    NUMEXPR_NUM_THREADS=1 \
+    MALLOC_ARENA_MAX=2
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libgomp1 \
@@ -42,6 +50,6 @@ USER carbonos
 EXPOSE 8000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
-  CMD curl -f http://localhost:8000/api/esg/health || exit 1
+  CMD sh -c 'curl -f http://localhost:${PORT:-8000}/api/esg/health || exit 1'
 
-CMD ["uvicorn", "inference.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4", "--proxy-headers"]
+CMD ["sh", "-c", "uvicorn inference.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers ${UVICORN_WORKERS:-1} --proxy-headers"]

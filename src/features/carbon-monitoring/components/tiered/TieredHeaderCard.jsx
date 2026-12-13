@@ -1,5 +1,5 @@
 import React from 'react';
-import { Mountain, RefreshCw } from 'lucide-react';
+import { Mountain, RefreshCw } from '@/components/ui/icons';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 

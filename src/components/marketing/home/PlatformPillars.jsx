@@ -3,25 +3,18 @@
 import React from 'react';
 import { useMarketingCopy } from '../useMarketingCopy';
 import { SectionIntro, StatusChip, CtaLink } from '../MarketingPrimitives';
-import { SolarTable, SolarBillCheck, SolarMapWave, SolarVerified } from '../../ui/PremiumIcon';
+import { StudioIcon } from '../../ui/PremiumIcon';
 
-const PILLAR_ICONS = {
-  ledger: SolarTable,
-  vault: SolarBillCheck,
-  atlas: SolarMapWave,
-  reporting: SolarVerified,
+const PILLAR_STUDIO_ICONS = {
+  ledger: 'carbon-ledger',
+  vault: 'evidence-vault',
+  atlas: 'climate-atlas',
+  reporting: 'compliance-hub',
 };
 
 function PillarBadge({ id }) {
-  const Icon = PILLAR_ICONS[id] || SolarVerified;
-  return (
-    <div
-      aria-hidden="true"
-      className="flex h-16 w-16 items-center justify-center rounded-2xl border border-border-subtle bg-bg-surface text-fg-accent shadow-xs"
-    >
-      <Icon size={32} />
-    </div>
-  );
+  const studioName = PILLAR_STUDIO_ICONS[id] || 'compliance-hub';
+  return <StudioIcon name={studioName} size="lg" />;
 }
 
 /** Section 03: four platform pillars as editorial rows, each capability with an honest status and a working route. */
@@ -38,7 +31,7 @@ export default function PlatformPillars() {
             <li
               key={pillar.id}
               id={`pillar-${pillar.id}`}
-              className="cos-reveal grid grid-cols-1 gap-8 border-b border-border-subtle py-10 lg:grid-cols-12 lg:gap-10"
+              className="group cos-reveal grid grid-cols-1 gap-8 border-b border-border-subtle py-10 lg:grid-cols-12 lg:gap-10"
             >
               <div className="flex flex-col gap-4 lg:col-span-4">
                 <p className="font-mono text-xs font-semibold text-fg-muted tabular-nums">{String(index + 1).padStart(2, '0')}</p>

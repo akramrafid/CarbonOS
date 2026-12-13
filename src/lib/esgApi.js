@@ -394,7 +394,7 @@ function handleOfflineRequest(path, options = {}) {
 
   // 11. E/S/G Metrics & Definitions
   if (pathname === '/api/esg/metric-definitions') {
-    return mockResponse({ items: offlineStore.metricDefs, total: offlineStore.metricDefs.length });
+    return mockResponse(offlineStore.metricDefs);
   }
 
   if (pathname === '/api/esg/metrics') {
@@ -407,14 +407,20 @@ function handleOfflineRequest(path, options = {}) {
       return mockResponse({ items, total: items.length });
     }
     if (method === 'POST') {
+      const def = offlineStore.metricDefs.find((d) => d.metric_key === body?.metric_key) || offlineStore.metricDefs[0];
       const met = {
         id: `met-${Date.now()}`,
         period_id: body?.period_id || 'prd-demo-1',
-        code: body?.code || 'GHG-S1',
-        pillar: body?.pillar || 'environmental',
-        value: String(body?.value || '0'),
-        unit: body?.unit || 'tCO2e',
+        metric_key: body?.metric_key || def?.metric_key || 'water_withdrawal_m3',
+        code: body?.code || body?.metric_key || def?.code || 'WAT-01',
+        pillar: body?.pillar || def?.pillar || 'E',
+        facility_id: body?.facility_id || null,
+        dimensions: body?.dimensions || {},
+        value: String(body?.value ?? '0'),
+        unit: body?.unit || def?.unit || 'm3',
+        evidence_ref: body?.evidence_ref || '',
         status: 'DRAFT',
+        created_by: isReviewer ? 'demo-user-reviewer' : 'demo-user',
         comment: body?.comment || '',
       };
       offlineStore.metrics.unshift(met);
@@ -434,7 +440,7 @@ function handleOfflineRequest(path, options = {}) {
 
   // 12. Disclosure Frameworks
   if (pathname === '/api/esg/disclosure-frameworks') {
-    return mockResponse({ items: offlineStore.frameworks, total: offlineStore.frameworks.length });
+    return mockResponse(offlineStore.frameworks);
   }
 
   if (/^\/api\/esg\/periods\/([^/]+)\/disclosures\/([^/]+)$/.test(pathname)) {
@@ -444,17 +450,21 @@ function handleOfflineRequest(path, options = {}) {
       const csv = `Framework,Period,Section,Metric,Value,Status\n${fw},FY2024-25,Scope 1,Direct GHG Emissions,12.2020 tCO2e,Computed\n${fw},FY2024-25,Scope 2,Location-based Grid,20.6050 tCO2e,Computed\n${fw},FY2024-25,Scope 3,Upstream Freight,4.1500 tCO2e,Computed\n${fw},FY2024-25,Total,Gross Emissions,36.9570 tCO2e,Computed\n`;
       return mockResponse(csv, 200, { 'X-Content-SHA256': '9f83a45c61234bde77890a1bcdef9823456789abcdef0123456789abcdef0123' });
     }
-    const data = offlineStore.disclosures[fw] || offlineStore.disclosures.ghg_protocol;
+    const data =
+      offlineStore.disclosures[fw] ||
+      offlineStore.disclosures[fw.toUpperCase()] ||
+      offlineStore.disclosures[fw.toLowerCase()] ||
+      offlineStore.disclosures.GRI;
     return mockResponse(data);
   }
 
-  if (/^\/api\/esg\/periods\/([^/]+)\/disclosures\/([^/]+)\/([^/]+)$/.test(pathname)) {
+  if (/^\/api\/esg\/periods\/([^/]+)\/disclosures\/([^/]+)\/([^/]+)(?:\/(approve|publish))?$/.test(pathname)) {
     return mockResponse({ message: 'Disclosure updated.' });
   }
 
   // 13. Members & Invitations
   if (pathname === '/api/esg/members') {
-    return mockResponse({ items: offlineStore.members, total: offlineStore.members.length });
+    return mockResponse(offlineStore.members);
   }
 
   if (/^\/api\/esg\/members\/([^/]+)$/.test(pathname)) {
@@ -472,13 +482,17 @@ function handleOfflineRequest(path, options = {}) {
 
   if (pathname === '/api/esg/invitations') {
     if (method === 'GET') {
-      return mockResponse({ items: offlineStore.invitations, total: offlineStore.invitations.length });
+      return mockResponse(offlineStore.invitations);
     }
     if (method === 'POST') {
       const inv = {
         id: `inv-${Date.now()}`,
         email: body?.email || 'collaborator@example.com',
         role: body?.role || 'data_contributor',
+        token: `demo-invite-${Date.now()}`,
+        expires_at: new Date(Date.now() + 7 * 86400000).toISOString(),
+        accepted_at: null,
+        revoked_at: null,
         created_at: new Date().toISOString(),
       };
       offlineStore.invitations.push(inv);

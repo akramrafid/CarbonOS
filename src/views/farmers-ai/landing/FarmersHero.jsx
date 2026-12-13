@@ -1,5 +1,5 @@
 import React from 'react';
-import { Camera, LayoutDashboard, ArrowRight } from 'lucide-react';
+import { Camera, LayoutDashboard, ArrowRight } from '@/components/ui/icons';
 import { PageHeader } from '../../../components/ui/PageHeader';
 
 export function FarmersHero({ lang, text }) {

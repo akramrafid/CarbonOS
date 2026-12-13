@@ -1,5 +1,5 @@
 import React from 'react';
-import { MapPin, Satellite, FileText, ShoppingCart, Check, Copy } from 'lucide-react';
+import { MapPin, Satellite, FileText, ShoppingCart, Check, Copy } from '@/components/ui/icons';
 import { Button } from '@/components/ui/Button';
 import { IconButton } from '@/components/ui/IconButton';
 

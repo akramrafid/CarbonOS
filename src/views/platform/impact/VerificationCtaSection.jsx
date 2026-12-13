@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ShieldCheck, FileCheck, Coins, ArrowRight } from 'lucide-react';
+import { ShieldCheck, FileCheck, Coins, ArrowRight } from '@/components/ui/icons';
 
 export function VerificationCtaSection() {
   return (

@@ -27,6 +27,9 @@ _embedding_model_target = None
 
 def get_chroma_client():
     global _chroma_client, _chroma_client_dir
+    disable_chroma = os.environ.get("ESG_DISABLE_CHROMA")
+    if disable_chroma == "1" or (disable_chroma is None and os.environ.get("RENDER", "").lower() == "true"):
+        return None
     persist_dir = get_chroma_persist_dir()
     if _chroma_client is None or _chroma_client_dir != persist_dir:
         try:
@@ -43,7 +46,8 @@ def get_chroma_client():
 def get_embedding_model(model_name: Optional[str] = None):
     global _embedding_model, _embedding_model_target
     target = model_name or EMBEDDING_MODEL
-    if os.environ.get("ESG_FAST_EMBEDDING") == "1":
+    fast_env = os.environ.get("ESG_FAST_EMBEDDING")
+    if fast_env == "1" or (fast_env is None and os.environ.get("RENDER", "").lower() == "true"):
         return None
     if _embedding_model is None or _embedding_model_target != target:
         _embedding_model_target = target

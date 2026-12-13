@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { ArrowLeft, Home, Lock, ShieldAlert, KeyRound, Building2, Terminal } from 'lucide-react';
+import { ArrowLeft, Home, Lock, ShieldAlert, KeyRound, Building2, Terminal } from '@/components/ui/icons';
 import { useTheme } from '../context/ThemeContext';
 import { Button } from '../components/ui/Button';
 import { PageHeader } from '../components/ui/PageHeader';

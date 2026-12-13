@@ -1,21 +1,21 @@
 import sys
 import os
+# Cap numeric thread pools before numpy/openblas/numexpr import to avoid excess arena memory on small containers
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+os.environ.setdefault("MKL_NUM_THREADS", "1")
+os.environ.setdefault("NUMEXPR_NUM_THREADS", "1")
 import io
 import base64
-import json
 import json
 import logging
 import threading
 import time
 import uuid
 import requests
-import torch
-import torch.nn.functional as F
 import numpy as np
-import cv2
 from PIL import Image
 Image.MAX_IMAGE_PIXELS = 10_000_000
-import torchvision.transforms as transforms
 from fastapi import FastAPI, File, UploadFile, Form, HTTPException, Depends, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -37,7 +37,6 @@ load_dotenv(dotenv_path=env_path)
 
 from carbon_monitoring.auth import CarbonUser, get_current_user
 from carbon_monitoring.rate_limiter import rate_limit_predict
-from ml_pipeline.model import MultiHeadFarmerAIModel
 from carbon_monitoring.router import router as carbon_router
 from carbon_monitoring.spine_router import router as dmrv_spine_router
 from carbon_monitoring.biochar_router import router as dmrv_biochar_router
@@ -131,29 +130,59 @@ app.include_router(dmrv_forestry_router)
 app.include_router(dmrv_solar_router)
 app.include_router(esg_router)
 
-# Load Model
+# Lazy-loaded Farmers AI local checkpoint state (avoids importing torch/cv2 & EfficientNet-B3 at boot)
 SPECIES_COUNTS = {
     'rice': 4, 'potato': 3, 'tomato': 10, 'maize': 4,
     'mango': 8, 'jackfruit': 3, 'guava': 5, 'citrus': 5
 }
-device = torch.device('cpu')
-model = MultiHeadFarmerAIModel(SPECIES_COUNTS)
 model_path = os.path.join(os.path.dirname(__file__), '../backend/multi_head_farmer_ai.pth')
+device = None
+model = None
+transform = None
 checkpoint_loaded = False
-if os.path.exists(model_path):
-    try:
-        model.load_state_dict(torch.load(model_path, map_location=device, weights_only=True))
-        checkpoint_loaded = True
-        print(f"Loaded trained Farmers AI checkpoint from {model_path}")
-    except Exception as e:
-        print(f"Warning: Failed to load checkpoint from {model_path}: {e}")
-        checkpoint_loaded = False
-else:
-    print(f"Notice: Checkpoint {model_path} not found. Local model marked untrained.")
-model.eval()
+_model_initialized = False
 
-# Thread-safe Grad-CAM context extractor (avoids concurrent race conditions)
+# Thread-safe Grad-CAM & lazy-load lock (avoids concurrent race conditions)
 _model_lock = threading.Lock()
+
+
+def _ensure_farmer_model():
+    """Load PyTorch/torchvision/EfficientNet-B3 only if a trained checkpoint exists on disk."""
+    global device, model, transform, checkpoint_loaded, _model_initialized
+    if _model_initialized:
+        return model, device, transform, checkpoint_loaded
+    with _model_lock:
+        if _model_initialized:
+            return model, device, transform, checkpoint_loaded
+        _model_initialized = True
+        if not os.path.exists(model_path):
+            print(f"Notice: Checkpoint {model_path} not found. Local PyTorch model skipped to conserve memory.")
+            checkpoint_loaded = False
+            return None, None, None, False
+        try:
+            import torch
+            import torchvision.transforms as tv_transforms
+            from ml_pipeline.model import MultiHeadFarmerAIModel
+
+            device = torch.device('cpu')
+            m = MultiHeadFarmerAIModel(SPECIES_COUNTS)
+            m.load_state_dict(torch.load(model_path, map_location=device, weights_only=True))
+            m.eval()
+            model = m
+            transform = tv_transforms.Compose([
+                tv_transforms.Resize(256),
+                tv_transforms.CenterCrop(224),
+                tv_transforms.ToTensor(),
+                tv_transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
+            ])
+            checkpoint_loaded = True
+            print(f"Loaded trained Farmers AI checkpoint from {model_path}")
+        except Exception as e:
+            print(f"Warning: Failed to load checkpoint from {model_path}: {e}")
+            model = None
+            checkpoint_loaded = False
+        return model, device, transform, checkpoint_loaded
+
 
 class GradCamExtractor:
     def __init__(self, target_layer):
@@ -177,13 +206,6 @@ class GradCamExtractor:
     def __exit__(self, exc_type, exc_val, exc_tb):
         if self._fwd_handle:
             self._fwd_handle.remove()
-
-transform = transforms.Compose([
-    transforms.Resize(256),
-    transforms.CenterCrop(224),
-    transforms.ToTensor(),
-    transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
-])
 
 DISEASE_MAPS = {
     'rice': ["bacterialblight", "blast", "brownspot", "tungro"],
@@ -324,8 +346,7 @@ async def predict(
         pil_img = Image.open(io.BytesIO(contents)).convert('RGB')
     except Exception as img_err:
         raise HTTPException(status_code=400, detail=f"Invalid or corrupted image: {str(img_err)}")
-    input_tensor = transform(pil_img).unsqueeze(0).to(device)
-    
+
     gemini_success = False
     best_species = species
     predicted_class = None
@@ -341,9 +362,12 @@ async def predict(
     except Exception as e:
         print(f"[Gemini API] Failed (falling back to local model): {e}")
 
+    local_model, local_device, local_transform, has_checkpoint = _ensure_farmer_model()
+    input_tensor = local_transform(pil_img).unsqueeze(0).to(local_device) if (has_checkpoint and local_transform is not None) else None
+
     # Fallback to local model if Gemini failed
     if not gemini_success:
-        if not checkpoint_loaded:
+        if not has_checkpoint or local_model is None or input_tensor is None:
             # Prohibit untrained inference (Master Prompt Section 11.2 & Scenario E)
             print("[Farmers AI] Untrained inference prohibited: checkpoint unavailable and Gemini failed.")
             return {
@@ -359,18 +383,21 @@ async def predict(
                 "data_origin": "model_unavailable"
             }
 
+        import torch
+        import torch.nn.functional as F
+
         # Auto-detect the species among 8 products by running all heads!
         best_species = species
         max_conf = -1.0
         best_idx_local = 0
-        
+
         with torch.no_grad():
             for sp in SPECIES_COUNTS.keys():
-                outputs = model(input_tensor, species_name=sp)
+                outputs = local_model(input_tensor, species_name=sp)
                 probs = F.softmax(outputs, dim=1)[0]
                 conf, idx = torch.max(probs, 0)
                 conf_val_local = conf.item()
-                
+
                 # Boost the user's selected species slightly (e.g. by 1.15) to prevent accidental mismatches
                 # for crops that look similar, but allow clear overrides (e.g. Tomato leaf on Rice selector)
                 weight = 1.15 if sp == species else 1.0
@@ -379,7 +406,7 @@ async def predict(
                     max_conf = weighted_conf
                     best_species = sp
                     best_idx_local = idx.item()
-        
+
         predicted_class = DISEASE_MAPS[best_species][best_idx_local]
         conf_val = max_conf / 1.15 if best_species == species else max_conf
 
@@ -391,11 +418,14 @@ async def predict(
 
     # Thread-safe Grad-CAM inference execution (only when trained local checkpoint is loaded; avoid random-weight heatmaps)
     heatmap_url = None
-    if checkpoint_loaded:
+    if has_checkpoint and local_model is not None and input_tensor is not None:
+        import torch
+        import torch.nn.functional as F
+        import cv2
         with _model_lock:
-            with GradCamExtractor(model.features[-1]) as cam:
-                model.zero_grad()
-                outputs = model(input_tensor, species_name=best_species)
+            with GradCamExtractor(local_model.features[-1]) as cam:
+                local_model.zero_grad()
+                outputs = local_model(input_tensor, species_name=best_species)
                 probabilities = F.softmax(outputs, dim=1)[0]
 
                 if not gemini_success:

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Play, Pause, ChevronLeft, ChevronRight, Layers, Satellite, ShieldCheck, Activity } from 'lucide-react';
+import { Play, Pause, ChevronLeft, ChevronRight, Layers, Satellite, ShieldCheck, Activity } from '@/components/ui/icons';
 import { PIPELINE_STEPS } from '../saas-pipeline/pipelineStepsData';
 import { PipelineStagesCanvas } from '../saas-pipeline/PipelineStagesCanvas';
 import { BangladeshSatelliteScanSvg } from './BangladeshSatelliteScanSvg';

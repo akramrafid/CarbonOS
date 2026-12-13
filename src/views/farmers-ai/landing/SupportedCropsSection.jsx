@@ -1,6 +1,6 @@
 import React from 'react';
 import { AnimatePresence, m } from 'framer-motion';
-import { Sprout, Leaf, Trees } from 'lucide-react';
+import { Sprout, Leaf, Trees } from '@/components/ui/icons';
 import { CROPS_DATA } from './cropsData';
 
 const CROP_ICON_MAP = {

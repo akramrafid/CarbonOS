@@ -11,7 +11,7 @@ import {
   ArrowRight,
   Info,
   Check
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { Button } from '../../../components/ui/Button';
 
 const INITIAL_FACTORS = [

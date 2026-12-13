@@ -10,7 +10,7 @@ import {
   ArrowUpRight,
   Send,
   Database
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import Button from '@/components/ui/Button';
 
 export function RegistryOverviewTab({

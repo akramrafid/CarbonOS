@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import {
+  StudioIcon,
   SolarLogin as LogIn,
   SolarSun as Sun,
   SolarMoon as Moon,
@@ -50,6 +51,7 @@ const PLATFORM_CORE_MODULES = [
     fallbackDesc: 'Extract utility bills with page-level evidence and human sign-off.',
     path: '/platform/esg',
     Icon: SolarBillCheck,
+    studioIcon: 'evidence-vault',
   },
   {
     id: 'GIS Biomass Heatmap',
@@ -58,6 +60,7 @@ const PLATFORM_CORE_MODULES = [
     fallbackDesc: 'Copernicus Sentinel satellite dMRV and pixel biomass inspector.',
     path: '/carbon-monitoring',
     Icon: SolarMapWave,
+    studioIcon: 'climate-atlas',
   },
   {
     id: 'Carbon Ledger',
@@ -66,6 +69,7 @@ const PLATFORM_CORE_MODULES = [
     fallbackDesc: 'Scope 1–3 emissions ledger with reproducible calculation formulas.',
     path: '/platform/carbon-registry',
     Icon: SolarTable,
+    studioIcon: 'carbon-ledger',
   },
   {
     id: 'Audit & Verification',
@@ -74,6 +78,7 @@ const PLATFORM_CORE_MODULES = [
     fallbackDesc: 'Approval separation, review logs, and assurance-ready evidence packs.',
     path: '/platform/verification-workflow',
     Icon: SolarVerified,
+    studioIcon: 'compliance-hub',
   },
 ];
 
@@ -85,6 +90,7 @@ const PLATFORM_SYSTEM_MODULES = [
     fallbackDesc: 'Facility-level inventory workspace and locked reporting periods.',
     path: '/platform/saas-dashboard',
     Icon: SolarChartSquare,
+    studioIcon: 'saas-analytics',
   },
   {
     id: 'Farmers AI',
@@ -93,6 +99,7 @@ const PLATFORM_SYSTEM_MODULES = [
     fallbackDesc: 'Field telemetry, crop diagnostics, and cooperative MFS payouts.',
     path: '/farmers-ai',
     Icon: SolarLeaf,
+    studioIcon: 'farmers-leaf',
   },
   {
     id: 'How It Works',
@@ -101,6 +108,7 @@ const PLATFORM_SYSTEM_MODULES = [
     fallbackDesc: 'End-to-end walkthrough from raw utility invoice to final disclosure.',
     path: '/how-it-works',
     Icon: SolarLayers,
+    studioIcon: 'how-it-works-layers',
   },
   {
     id: 'Technology',
@@ -109,6 +117,7 @@ const PLATFORM_SYSTEM_MODULES = [
     fallbackDesc: 'Exact decimal engine, SHA-256 document hashing, and MRV stack.',
     path: '/technology',
     Icon: SolarCpu,
+    studioIcon: 'ai-processor',
   },
 ];
 
@@ -591,7 +600,6 @@ const Navbar = () => {
                       {t('nav.coreWorkspace', 'Core Accounting & MRV')}
                     </p>
                     {PLATFORM_CORE_MODULES.map((item) => {
-                      const ModuleIcon = item.Icon;
                       const isCurrent = pathname === item.path;
                       return (
                         <Link
@@ -603,15 +611,13 @@ const Navbar = () => {
                             isCurrent ? 'bg-accent/10' : 'hover:bg-bg-elevated'
                           }`}
                         >
-                          <span
-                            className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-[background-color,border-color,color] duration-150 ${
-                              isCurrent
-                                ? 'border-accent/40 bg-accent/15 text-fg-accent'
-                                : 'border-border-subtle bg-bg-muted/80 text-fg-accent group-hover:border-accent/40 group-hover:bg-accent/10'
-                            }`}
-                          >
-                            <ModuleIcon size={18} aria-hidden="true" />
-                          </span>
+                          <StudioIcon
+                            as="span"
+                            name={item.studioIcon}
+                            size="sm"
+                            priority
+                            className={`mt-0.5 ${isCurrent ? 'ring-accent/60' : ''}`}
+                          />
                           <span className="min-w-0 flex-1">
                             <span className="flex items-center justify-between gap-2">
                               <span className="font-sans text-[13px] font-semibold text-fg-primary group-hover:text-fg-accent transition-colors duration-150 truncate">
@@ -638,7 +644,6 @@ const Navbar = () => {
                       {t('nav.fieldAndSystem', 'Field & Architecture')}
                     </p>
                     {PLATFORM_SYSTEM_MODULES.map((item) => {
-                      const ModuleIcon = item.Icon;
                       const isCurrent = pathname === item.path;
                       return (
                         <Link
@@ -650,15 +655,13 @@ const Navbar = () => {
                             isCurrent ? 'bg-accent/10' : 'hover:bg-bg-elevated'
                           }`}
                         >
-                          <span
-                            className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-[background-color,border-color,color] duration-150 ${
-                              isCurrent
-                                ? 'border-accent/40 bg-accent/15 text-fg-accent'
-                                : 'border-border-subtle bg-bg-muted/80 text-secondary-accent group-hover:border-accent/40 group-hover:bg-accent/10 group-hover:text-fg-accent'
-                            }`}
-                          >
-                            <ModuleIcon size={18} aria-hidden="true" />
-                          </span>
+                          <StudioIcon
+                            as="span"
+                            name={item.studioIcon}
+                            size="sm"
+                            priority
+                            className={`mt-0.5 ${isCurrent ? 'ring-accent/60' : ''}`}
+                          />
                           <span className="min-w-0 flex-1">
                             <span className="flex items-center justify-between gap-2">
                               <span className="font-sans text-[13px] font-semibold text-fg-primary group-hover:text-fg-accent transition-colors duration-150 truncate">

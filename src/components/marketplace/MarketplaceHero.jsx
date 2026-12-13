@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircle2, ShieldCheck, Zap } from 'lucide-react';
+import { CheckCircle2, ShieldCheck, Zap } from '@/components/ui/icons';
 import { StatCard } from '@/components/ui/StatCard';
 
 export function MarketplaceHero({ isLight = false }) {

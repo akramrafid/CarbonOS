@@ -1,5 +1,5 @@
 import React from 'react';
-import { Radio } from 'lucide-react';
+import { Radio } from '@/components/ui/icons';
 
 export function LivePayoutLedger({ payouts }) {
   return (

@@ -10,7 +10,7 @@ import {
   RefreshCw,
   WifiOff,
   X,
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { Button } from './Button';
 import { Modal } from './Modal';
 import { MotionDisclosure } from './MotionPrimitives';

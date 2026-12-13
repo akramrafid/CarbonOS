@@ -1,5 +1,5 @@
 import React from 'react';
-import { Upload, AlertCircle, Sprout } from 'lucide-react';
+import { Upload, AlertCircle, Sprout } from '@/components/ui/icons';
 
 export function CameraViewport({
   videoRef,

@@ -1,5 +1,5 @@
 import React from 'react';
-import { FileText, ShieldCheck } from 'lucide-react';
+import { FileText, ShieldCheck } from '@/components/ui/icons';
 import { fmt } from './activityData';
 
 export function EvidenceRegisterTab({

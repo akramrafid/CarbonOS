@@ -1,5 +1,5 @@
 import React from 'react';
-import { Building, CheckCircle2 } from 'lucide-react';
+import { Building, CheckCircle2 } from '@/components/ui/icons';
 import { CLIENT_PROFILES } from '../../../views/platform/clientProfiles';
 import { Modal } from '../../../components/ui/Modal';
 import { Button } from '../../../components/ui/Button';

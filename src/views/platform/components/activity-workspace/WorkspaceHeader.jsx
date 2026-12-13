@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, Building, UserCheck, MapPin, Plus, Download } from 'lucide-react';
+import { ShieldCheck, Building, UserCheck, MapPin, Plus, Download } from '@/components/ui/icons';
 import { Button } from '@/components/ui/Button';
 import { StatCard } from '@/components/ui/StatCard';
 import { fmt } from './activityData';

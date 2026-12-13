@@ -1,5 +1,5 @@
 import React from 'react';
-import { Plus, ExternalLink, Trash2, X, CheckCircle2 } from 'lucide-react';
+import { Plus, ExternalLink, Trash2, X, CheckCircle2 } from '@/components/ui/icons';
 import { Card } from '../../../../components/ui/Card';
 import { Button } from '../../../../components/ui/Button';
 import { IconButton } from '../../../../components/ui/IconButton';

@@ -10,7 +10,7 @@ import {
   CheckCircle,
   Calendar,
   Check
-} from 'lucide-react';
+} from '@/components/ui/icons';
 
 export function BiomassStatCards({ isLight, loadingDashboard, dashboardData }) {
   if (loadingDashboard) {

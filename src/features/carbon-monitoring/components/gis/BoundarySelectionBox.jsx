@@ -1,5 +1,5 @@
 import React from 'react';
-import { Navigation, CheckCircle, Sparkles, Upload } from 'lucide-react';
+import { Navigation, CheckCircle, Sparkles, Upload } from '@/components/ui/icons';
 import { Button } from '../../../../components/ui/Button';
 import {
   SUNDARBANS_RESERVE,

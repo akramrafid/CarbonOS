@@ -1,6 +1,6 @@
 import React from 'react';
 import { showNumber, showValue } from '../../constants/displayValue';
-import { Scale, ShieldCheck, ChevronRight } from 'lucide-react';
+import { Scale, ShieldCheck, ChevronRight } from '@/components/ui/icons';
 import Button from '@/components/ui/Button';
 
 export function BiomassVerraStrip({ isLight, dashboardData, setActiveTab }) {

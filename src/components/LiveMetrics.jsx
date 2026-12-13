@@ -12,7 +12,7 @@ import {
   ShieldCheck, 
   Wifi, 
   ArrowUpRight 
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { STATIONS } from './live-metrics/liveMetricsData';
 import { StationSelector } from './live-metrics/StationSelector';
 import { TelemetryCardsGrid } from './live-metrics/TelemetryCardsGrid';

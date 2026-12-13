@@ -1,5 +1,5 @@
 import React from 'react';
-import { Landmark, RefreshCw, Download, ShieldCheck, Fingerprint } from 'lucide-react';
+import { Landmark, RefreshCw, Download, ShieldCheck, Fingerprint } from '@/components/ui/icons';
 import PageHeader from '@/components/ui/PageHeader';
 import Button from '@/components/ui/Button';
 import Badge from '@/components/ui/Badge';

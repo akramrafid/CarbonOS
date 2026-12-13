@@ -11,7 +11,7 @@ import {
   ChevronRight,
   ShieldCheck,
   BarChart3
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { StatCard } from '../../../components/ui/StatCard';
 
 const CONGLOMERATE_ENTITIES = [

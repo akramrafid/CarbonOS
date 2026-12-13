@@ -1,5 +1,5 @@
 import React from 'react';
-import { Trees, AlertTriangle, Plane, Scale } from 'lucide-react';
+import { Trees, AlertTriangle, Plane, Scale } from '@/components/ui/icons';
 import { Card } from '@/components/ui/Card';
 
 export function TieredStatsRow({

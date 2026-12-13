@@ -1,5 +1,5 @@
 import React from 'react';
-import { Compass } from 'lucide-react';
+import { Compass } from '@/components/ui/icons';
 
 export const MaterialityPanel = (props) => {
   const {

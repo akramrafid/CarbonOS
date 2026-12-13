@@ -3,13 +3,10 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import {
+  StudioIcon,
   SolarArrowRight,
   SolarMinusCircle,
   SolarAddCircle,
-  SolarTruck,
-  SolarRecycle,
-  SolarAcademic,
-  SolarShirt,
 } from '../../ui/PremiumIcon';
 import { useTranslation } from 'react-i18next';
 import { CtaLink } from '../MarketingPrimitives';
@@ -21,11 +18,21 @@ import {
   localizeProfile,
 } from './sectorProfilesData';
 
-const CATEGORY_ICONS = {
-  mobility: SolarTruck,
-  circular: SolarRecycle,
-  education: SolarAcademic,
-  fashion: SolarShirt,
+const PROFILE_STUDIO_ICONS = {
+  'ev-assembler': 'sector-ev-scooter',
+  'fashion-marketplace': 'sector-fashion',
+  'vehicle-rental-fleet': 'sector-fleet-wheel',
+  'university-campus': 'sector-university',
+  'school-transport': 'sector-school-bus',
+  'urban-delivery-fleet': 'sector-delivery-truck',
+  'jute-biopolymer-mill': 'sector-circular-jute',
+};
+
+const CATEGORY_STUDIO_ICONS = {
+  mobility: 'sector-delivery-truck',
+  circular: 'sector-circular-jute',
+  education: 'sector-university',
+  fashion: 'sector-fashion',
 };
 
 /**
@@ -105,25 +112,24 @@ export default function SectorReferenceProfiles() {
         {/* Hairline 3-Column Editorial Profile Grid */}
         <div className="mt-8 grid grid-cols-1 border-t border-l border-border-subtle md:grid-cols-2 lg:grid-cols-3">
           {filtered.map((client) => {
-            const Icon = CATEGORY_ICONS[client.category] ?? SolarTruck;
+            const studioName =
+              PROFILE_STUDIO_ICONS[client.id] ?? CATEGORY_STUDIO_ICONS[client.category] ?? 'sector-delivery-truck';
             const isExpanded = expandedId === client.id;
             const scopes = computeProfileScopeShares(client);
 
             return (
               <article
                 key={client.id}
-                className={`flex flex-col justify-between border-r border-b border-border-subtle p-6 transition-colors ${
+                className={`group flex flex-col justify-between border-r border-b border-border-subtle p-6 transition-colors ${
                   isExpanded
                     ? 'md:col-span-2 lg:col-span-3 bg-bg-surface'
                     : 'bg-bg-canvas hover:bg-bg-surface/60'
                 }`}
               >
                 <div>
-                  {/* Card Top: Sector Icon + Illustrative Tag + Impact Toggle */}
+                  {/* Card Top: Studio 3D Sector Medallion + Illustrative Tag + Impact Toggle */}
                   <div className="flex items-start justify-between gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-bg-surface text-secondary-accent">
-                      <Icon size={22} aria-hidden="true" />
-                    </div>
+                    <StudioIcon name={studioName} size="md" />
 
                     <div className="flex flex-wrap items-center justify-end gap-2">
                       <span className="font-mono text-[11px] uppercase tracking-wide text-fg-muted">{copy.illustrative}</span>

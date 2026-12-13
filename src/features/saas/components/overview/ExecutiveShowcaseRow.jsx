@@ -1,5 +1,5 @@
 import React from 'react';
-import { Leaf, Info, Users, Sparkles, ShieldCheck, TrendingDown } from 'lucide-react';
+import { Leaf, Info, Users, Sparkles, ShieldCheck, TrendingDown } from '@/components/ui/icons';
 import { Card } from '../../../../components/ui/Card';
 import { IconButton } from '../../../../components/ui/IconButton';
 import { Badge } from '../../../../components/ui/Badge';

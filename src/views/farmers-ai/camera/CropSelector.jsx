@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { ChevronLeft, ChevronRight, Sprout, Leaf, Trees } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Sprout, Leaf, Trees } from '@/components/ui/icons';
 import { CROPS } from './cameraData';
 import { Button } from '../../../components/ui/Button';
 import { IconButton } from '../../../components/ui/IconButton';

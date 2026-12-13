@@ -8,7 +8,7 @@ import {
   Globe,
   FileSpreadsheet,
   FileText
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { useRegistryState } from './registry/useRegistryState';
 import RegistryHeader from './registry/RegistryHeader';
 import RegistryOverviewTab from './registry/RegistryOverviewTab';

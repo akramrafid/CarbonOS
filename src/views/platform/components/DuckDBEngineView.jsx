@@ -13,7 +13,7 @@ import {
   ArrowRight,
   Info,
   Server
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { Button } from '../../../components/ui/Button';
 import { Tabs } from '../../../components/ui/Tabs';
 

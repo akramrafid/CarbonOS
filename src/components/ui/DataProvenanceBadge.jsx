@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertTriangle, CheckCircle2, Compass, FlaskConical } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Compass, FlaskConical } from '@/components/ui/icons';
 import { Badge } from './Badge';
 import { resolveProvenanceDisplay } from '../../lib/provenance';
 

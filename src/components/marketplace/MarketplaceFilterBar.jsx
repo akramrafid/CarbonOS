@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, X, Grid, List } from 'lucide-react';
+import { Search, X, Grid, List } from '@/components/ui/icons';
 import { SECTORS } from './marketplaceData';
 
 export function MarketplaceFilterBar({

@@ -1,5 +1,5 @@
 import React from 'react';
-import { RefreshCw } from 'lucide-react';
+import { RefreshCw } from '@/components/ui/icons';
 import { Button } from '../../../components/ui/Button';
 
 export const EsgSettingsPanel = (props) => {

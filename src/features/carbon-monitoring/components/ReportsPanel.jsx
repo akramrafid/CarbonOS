@@ -8,7 +8,7 @@ import {
   FileCheck,
   Lock,
   Database
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { Button } from '../../../components/ui/Button';
 import { DataProvenanceBadge, IllustrativeDataWatermark } from '../../../components/ui/DataProvenanceBadge';
 import { VvbAuditPortalCard } from './vvb/VvbAuditPortalCard';

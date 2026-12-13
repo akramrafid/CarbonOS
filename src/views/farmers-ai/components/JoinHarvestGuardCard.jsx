@@ -1,5 +1,5 @@
 import React from 'react';
-import { LogIn, ArrowLeft } from 'lucide-react';
+import { LogIn, ArrowLeft } from '@/components/ui/icons';
 import { Button } from '../../../components/ui/Button';
 import { PageHeader } from '../../../components/ui/PageHeader';
 

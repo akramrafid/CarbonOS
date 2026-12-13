@@ -4,7 +4,7 @@ import {
   Search,
   Layers,
   Map as MapIcon
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import BoundarySelectionBox from './BoundarySelectionBox';
 import { Button, IconButton } from '../../../../components/ui/Button';
 import { Tabs } from '../../../../components/ui/Tabs';

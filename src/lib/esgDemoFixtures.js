@@ -196,125 +196,176 @@ export function getInitialDemoState() {
   ];
 
   const metricDefs = [
-    { code: 'GHG-S1', name: 'Scope 1 Direct GHG Emissions', pillar: 'environmental', unit: 'tCO2e', description: 'Gross direct GHG emissions from stationary combustion and generators.' },
-    { code: 'GHG-S2', name: 'Scope 2 Location-based Electricity', pillar: 'environmental', unit: 'tCO2e', description: 'Gross market/location GHG emissions from purchased grid electricity.' },
-    { code: 'GHG-S3', name: 'Scope 3 Upstream Value Chain', pillar: 'environmental', unit: 'tCO2e', description: 'Upstream transportation, logistics, and purchased materials emissions.' },
-    { code: 'WAT-01', name: 'Total Fresh Water Withdrawal', pillar: 'environmental', unit: 'm3', description: 'Total municipal and groundwater withdrawn across industrial operations.' },
-    { code: 'SOC-DIV', name: 'Female Workforce Ratio', pillar: 'social', unit: '%', description: 'Proportion of women in total factory workforce and floor operations.' },
-    { code: 'SOC-SAF', name: 'Lost Time Injury Frequency Rate (LTIFR)', pillar: 'social', unit: 'rate', description: 'Work-related injuries resulting in lost work days per 1,000,000 hours.' },
-    { code: 'GOV-POL', name: 'Anti-Corruption Code Training', pillar: 'governance', unit: '%', description: 'Percentage of procurement staff trained on formal anti-bribery policies.' },
+    { metric_key: 'water_withdrawal_m3', code: 'WAT-01', name: 'Total Fresh Water Withdrawal', pillar: 'E', unit: 'm3', kind: 'number', dimensions: { source: ['municipal', 'groundwater', 'rainwater'] }, sensitive: false, description: 'Total municipal and groundwater withdrawn across industrial operations.' },
+    { metric_key: 'waste_diverted_tonnes', code: 'WST-01', name: 'Solid Waste Diverted from Landfill', pillar: 'E', unit: 'tonnes', kind: 'number', dimensions: {}, sensitive: false, description: 'Fabric offcuts and packaging recycled through authorized processors.' },
+    { metric_key: 'workforce_female_pct', code: 'SOC-DIV', name: 'Female Workforce Ratio', pillar: 'S', unit: '%', kind: 'percent', dimensions: { level: ['production', 'supervisory', 'management'] }, sensitive: true, description: 'Proportion of women in total factory workforce and floor operations.' },
+    { metric_key: 'ltifr_rate', code: 'SOC-SAF', name: 'Lost Time Injury Frequency Rate (LTIFR)', pillar: 'S', unit: 'rate', kind: 'number', dimensions: {}, sensitive: false, description: 'Work-related injuries resulting in lost work days per 1,000,000 hours.' },
+    { metric_key: 'anticorruption_training_pct', code: 'GOV-POL', name: 'Anti-Corruption Code Training', pillar: 'G', unit: '%', kind: 'percent', dimensions: {}, sensitive: false, description: 'Percentage of procurement staff trained on formal anti-bribery policies.' },
+    { metric_key: 'board_esg_oversight', code: 'GOV-BRD', name: 'Board Climate & ESG Oversight Charter', pillar: 'G', unit: 'bool', kind: 'boolean', dimensions: {}, sensitive: false, description: 'Whether board-level committee reviews GHG inventory and climate risks.' },
   ];
 
   const metrics = [
-    { id: 'met-1', period_id: 'prd-demo-1', code: 'GHG-S1', pillar: 'environmental', value: '12.2020', unit: 'tCO2e', status: 'APPROVED', comment: 'Sum of generator diesel and boiler natural gas combustion.' },
-    { id: 'met-2', period_id: 'prd-demo-1', code: 'GHG-S2', pillar: 'environmental', value: '20.6050', unit: 'tCO2e', status: 'APPROVED', comment: 'DPDC grid electricity consumption for spinning unit.' },
-    { id: 'met-3', period_id: 'prd-demo-1', code: 'GHG-S3', pillar: 'environmental', value: '4.1500', unit: 'tCO2e', status: 'SUBMITTED', comment: 'Upstream raw cotton freight from Chattogram Port.' },
-    { id: 'met-4', period_id: 'prd-demo-1', code: 'WAT-01', pillar: 'environmental', value: '1850.0000', unit: 'm3', status: 'APPROVED', comment: 'Deep tube well extraction with approved extraction meter.' },
-    { id: 'met-5', period_id: 'prd-demo-1', code: 'SOC-DIV', pillar: 'social', value: '64.5000', unit: '%', status: 'APPROVED', comment: 'Savar factory payroll demographic breakdown.' },
-    { id: 'met-6', period_id: 'prd-demo-1', code: 'SOC-SAF', pillar: 'social', value: '0.0000', unit: 'rate', status: 'APPROVED', comment: 'Zero lost time incidents recorded during reporting period.' },
-    { id: 'met-7', period_id: 'prd-demo-1', code: 'GOV-POL', pillar: 'governance', value: '100.0000', unit: '%', status: 'APPROVED', comment: 'All procurement and logistics personnel signed ethics compliance.' },
+    { id: 'met-1', period_id: 'prd-demo-1', metric_key: 'water_withdrawal_m3', code: 'WAT-01', pillar: 'E', facility_id: 'fac-demo-1', dimensions: { source: 'groundwater' }, value: '1850.0', unit: 'm3', evidence_ref: 'WASA-MTR-2025-04', status: 'APPROVED', created_by: 'demo-user', comment: 'Deep tube well extraction with approved extraction meter.' },
+    { id: 'met-2', period_id: 'prd-demo-1', metric_key: 'waste_diverted_tonnes', code: 'WST-01', pillar: 'E', facility_id: 'fac-demo-1', dimensions: {}, value: '42.8', unit: 'tonnes', evidence_ref: 'RECYCLE-LOG-FY25', status: 'SUBMITTED', created_by: 'demo-user', comment: 'Verified offcut bales transferred to local cotton recycler.' },
+    { id: 'met-3', period_id: 'prd-demo-1', metric_key: 'workforce_female_pct', code: 'SOC-DIV', pillar: 'S', facility_id: 'fac-demo-1', dimensions: { level: 'production' }, value: '64.5', unit: '%', evidence_ref: 'HR-AGG-FY25', status: 'APPROVED', created_by: 'demo-user', comment: 'Savar factory aggregated payroll demographic breakdown.' },
+    { id: 'met-4', period_id: 'prd-demo-1', metric_key: 'ltifr_rate', code: 'SOC-SAF', pillar: 'S', facility_id: null, dimensions: {}, value: '0.0', unit: 'rate', evidence_ref: 'EHS-REG-FY25', status: 'APPROVED', created_by: 'demo-user', comment: 'Zero lost time incidents recorded during reporting period.' },
+    { id: 'met-5', period_id: 'prd-demo-1', metric_key: 'anticorruption_training_pct', code: 'GOV-POL', pillar: 'G', facility_id: null, dimensions: {}, value: '100.0', unit: '%', evidence_ref: 'GOV-TRAIN-2025', status: 'APPROVED', created_by: 'demo-user', comment: 'All procurement and logistics personnel signed ethics compliance.' },
   ];
 
   const frameworks = [
-    { id: 'ghg_protocol', name: 'GHG Protocol Corporate Standard', version: '2004 (rev. 2015)' },
-    { id: 'ifrs_s2', name: 'IFRS S2 Climate-related Disclosures', version: '2023' },
-    { id: 'gri_305', name: 'GRI 305: Emissions', version: '2016' },
-    { id: 'bangladesh_bank', name: 'Bangladesh Bank Sustainable Finance Policy', version: '2020' },
+    { framework: 'GRI', id: 'GRI', name: 'GRI Universal & Topic Standards (305)', version: '2021' },
+    { framework: 'IFRS_S2', id: 'IFRS_S2', name: 'IFRS S2 Climate-related Disclosures', version: '2023' },
+    { framework: 'ESRS', id: 'ESRS', name: 'ESRS E1 Climate Change (CSRD)', version: '2024' },
+    { framework: 'BANGLADESH_BANK', id: 'BANGLADESH_BANK', name: 'Bangladesh Bank Sustainable Finance Policy', version: '2020' },
   ];
 
+  const buildDisclosureReport = (framework, templateVersion, materialityPerspective, requirements) => {
+    const counts = requirements.reduce((acc, q) => {
+      acc[q.status] = (acc[q.status] || 0) + 1;
+      return acc;
+    }, {});
+    return {
+      framework,
+      period_id: 'prd-demo-1',
+      period_name: 'FY2024-25 [SAMPLE DATA]',
+      template_version: templateVersion,
+      materiality_perspective: materialityPerspective,
+      counts,
+      all_requirements_addressed: requirements.every((q) => q.missing.length === 0 && ['APPROVED', 'PUBLISHED', 'NOT_APPLICABLE'].includes(q.response_status)),
+      requirements,
+      total_emissions_tco2e: '36.9570',
+    };
+  };
+
   const disclosures = {
-    ghg_protocol: {
-      framework: 'ghg_protocol',
-      period_id: 'prd-demo-1',
-      period_name: 'FY2024-25 [SAMPLE DATA]',
-      status: 'computed',
-      sections: [
-        {
-          code: 'Scope 1',
-          name: 'Direct Greenhouse Gas Emissions',
-          total_tco2e: '12.2020',
-          breakdown: [
-            { source: 'Stationary Combustion — Natural Gas', tco2e: '8.3160' },
-            { source: 'Stationary Combustion — Diesel Generator', tco2e: '3.8860' },
-          ],
-        },
-        {
-          code: 'Scope 2',
-          name: 'Electricity Indirect Emissions (Location-based)',
-          total_tco2e: '20.6050',
-          breakdown: [
-            { source: 'Bangladesh National Grid', tco2e: '20.6050' },
-          ],
-        },
-        {
-          code: 'Scope 3',
-          name: 'Other Indirect GHG Emissions',
-          total_tco2e: '4.1500',
-          breakdown: [
-            { source: 'Upstream Freight Transport', tco2e: '4.1500' },
-          ],
-        },
-      ],
-      total_emissions_tco2e: '36.9570',
-    },
-    bangladesh_bank: {
-      framework: 'bangladesh_bank',
-      period_id: 'prd-demo-1',
-      period_name: 'FY2024-25 [SAMPLE DATA]',
-      status: 'computed',
-      sections: [
-        {
-          code: 'SF-E1',
-          name: 'Energy Efficiency and Carbon Footprint',
-          total_tco2e: '32.8070',
-          breakdown: [
-            { source: 'Direct & Grid Energy', tco2e: '32.8070' },
-          ],
-        },
-        {
-          code: 'SF-E2',
-          name: 'Water Resource Management',
-          metric: '1850 m3 total fresh withdrawal (certified)',
-        },
-        {
-          code: 'SF-S1',
-          name: 'Occupational Health and Safety Compliance',
-          metric: 'Zero reportable lost-time injury incidents',
-        },
-      ],
-      total_emissions_tco2e: '36.9570',
-    },
-    ifrs_s2: {
-      framework: 'ifrs_s2',
-      period_id: 'prd-demo-1',
-      period_name: 'FY2024-25 [SAMPLE DATA]',
-      status: 'computed',
-      sections: [
-        {
-          code: 'Cross-industry metric',
-          name: 'Absolute gross GHG emissions generated',
-          total_tco2e: '36.9570',
-          breakdown: [
-            { source: 'Scope 1', tco2e: '12.2020' },
-            { source: 'Scope 2', tco2e: '20.6050' },
-            { source: 'Scope 3', tco2e: '4.1500' },
-          ],
-        },
-      ],
-      total_emissions_tco2e: '36.9570',
-    },
-    gri_305: {
-      framework: 'gri_305',
-      period_id: 'prd-demo-1',
-      period_name: 'FY2024-25 [SAMPLE DATA]',
-      status: 'computed',
-      sections: [
-        { code: 'GRI 305-1', name: 'Direct (Scope 1) GHG emissions', total_tco2e: '12.2020' },
-        { code: 'GRI 305-2', name: 'Energy indirect (Scope 2) GHG emissions', total_tco2e: '20.6050' },
-        { code: 'GRI 305-3', name: 'Other indirect (Scope 3) GHG emissions', total_tco2e: '4.1500' },
-      ],
-      total_emissions_tco2e: '36.9570',
-    },
+    GRI: buildDisclosureReport('GRI', 'GRI-2021-demo', 'Impact', [
+      {
+        ref: 'GRI 305-1',
+        title: 'Direct (Scope 1) GHG emissions',
+        status: 'READY_FOR_REVIEW',
+        response_status: 'APPROVED',
+        data_status: 'CALCULATED',
+        missing: [],
+        evidence: { scope1_tco2e: '12.2020 tCO2e (approved run)' },
+        narrative: 'Stationary combustion across natural gas boilers and backup diesel generator at Savar Unit 1 (sample fixture).',
+        applicability_rationale: null,
+        updated_by: 'demo-user',
+      },
+      {
+        ref: 'GRI 305-2',
+        title: 'Energy indirect (Scope 2) GHG emissions',
+        status: 'READY_FOR_REVIEW',
+        response_status: 'IN_REVIEW',
+        data_status: 'CALCULATED',
+        missing: [],
+        evidence: { scope2_location_tco2e: '20.6050 tCO2e (DPDC grid)' },
+        narrative: 'Location-based Scope 2 electricity calculated from monthly DPDC HT utility invoices.',
+        applicability_rationale: null,
+        updated_by: 'demo-user',
+      },
+      {
+        ref: 'GRI 305-3',
+        title: 'Other indirect (Scope 3) GHG emissions',
+        status: 'GAP',
+        response_status: 'DRAFT',
+        data_status: 'PARTIAL',
+        missing: ['Cat 1 Purchased Goods supplier-specific factors pending review'],
+        evidence: { scope3_tco2e: '4.1500 tCO2e (upstream freight)' },
+        narrative: 'Upstream cotton transport from Chattogram Port captured; Tier-1 mill factors in progress.',
+        applicability_rationale: null,
+        updated_by: 'demo-user',
+      },
+      {
+        ref: 'GRI 303-3',
+        title: 'Water withdrawal by source',
+        status: 'READY_FOR_REVIEW',
+        response_status: 'APPROVED',
+        data_status: 'OBSERVED',
+        missing: [],
+        evidence: { water_withdrawal_m3: ['1850.0 m3'] },
+        narrative: 'Metered groundwater extraction logged for Savar dyeing and finishing operations.',
+        applicability_rationale: null,
+        updated_by: 'demo-user',
+      },
+    ]),
+    IFRS_S2: buildDisclosureReport('IFRS_S2', 'IFRS-S2-2023-demo', 'Financial', [
+      {
+        ref: 'IFRS S2.29(a)',
+        title: 'Absolute gross Scope 1, 2, and 3 GHG emissions',
+        status: 'READY_FOR_REVIEW',
+        response_status: 'APPROVED',
+        data_status: 'CALCULATED',
+        missing: [],
+        evidence: { total_tco2e: '36.9570 tCO2e (Scope 1–3)' },
+        narrative: 'Calculated deterministically under GHG Protocol Corporate Standard operational control boundary.',
+        applicability_rationale: null,
+        updated_by: 'demo-user',
+      },
+      {
+        ref: 'IFRS S2.29(g)',
+        title: 'Climate-related transition targets & internal carbon price',
+        status: 'GAP',
+        response_status: 'DRAFT',
+        data_status: 'NARRATIVE_ONLY',
+        missing: ['Board-approved transition plan baseline year not yet attached'],
+        evidence: {},
+        narrative: 'Draft target to reduce Scope 2 grid intensity via rooftop solar net-metering.',
+        applicability_rationale: null,
+        updated_by: 'demo-user',
+      },
+    ]),
+    ESRS: buildDisclosureReport('ESRS', 'ESRS-E1-2024-demo', 'Double', [
+      {
+        ref: 'ESRS E1-6',
+        title: 'Gross Scopes 1, 2, 3 and Total GHG emissions',
+        status: 'READY_FOR_REVIEW',
+        response_status: 'IN_REVIEW',
+        data_status: 'CALCULATED',
+        missing: [],
+        evidence: { total_tco2e: '36.9570 tCO2e' },
+        narrative: 'Location-based Scope 2 and stationary combustion Scope 1 compiled with invoice lineage.',
+        applicability_rationale: null,
+        updated_by: 'demo-user',
+      },
+      {
+        ref: 'ESRS E1-1',
+        title: 'Transition plan for climate change mitigation',
+        status: 'GAP',
+        response_status: 'NOT_STARTED',
+        data_status: 'NARRATIVE_ONLY',
+        missing: ['Locked CapEx abatement schedule required'],
+        evidence: {},
+        narrative: null,
+        applicability_rationale: null,
+        updated_by: null,
+      },
+    ]),
+    BANGLADESH_BANK: buildDisclosureReport('BANGLADESH_BANK', 'BB-SFP-2020-demo', 'Regulatory', [
+      {
+        ref: 'SF-E1',
+        title: 'Energy Efficiency and Carbon Footprint',
+        status: 'READY_FOR_REVIEW',
+        response_status: 'APPROVED',
+        data_status: 'CALCULATED',
+        missing: [],
+        evidence: { direct_and_grid_tco2e: '32.8070 tCO2e' },
+        narrative: 'Direct boiler/generator combustion and DPDC electricity consumption verified internally.',
+        applicability_rationale: null,
+        updated_by: 'demo-user',
+      },
+      {
+        ref: 'SF-S1',
+        title: 'Occupational Health and Safety Compliance',
+        status: 'READY_FOR_REVIEW',
+        response_status: 'APPROVED',
+        data_status: 'OBSERVED',
+        missing: [],
+        evidence: { ltifr_rate: ['0.0 rate'] },
+        narrative: 'Zero reportable lost-time injury incidents across reporting period.',
+        applicability_rationale: null,
+        updated_by: 'demo-user',
+      },
+    ]),
   };
 
   const calculations = [
@@ -345,29 +396,38 @@ export function getInitialDemoState() {
   const auditEvents = [
     {
       id: 'aud-1',
+      created_at: new Date(Date.now() - 7200000).toISOString(),
       timestamp: new Date(Date.now() - 7200000).toISOString(),
       actor_sub: 'system',
       action: 'TENANT_SEEDED',
+      entity_type: 'organization',
       resource_type: 'organization',
       resource_id: DEMO_ORG_ID,
+      data: { note: 'Initial benchmark demo tenant provisioned with Bangladesh garments data.' },
       details: 'Initial benchmark demo tenant provisioned with Bangladesh garments data.',
     },
     {
       id: 'aud-2',
+      created_at: new Date(Date.now() - 5400000).toISOString(),
       timestamp: new Date(Date.now() - 5400000).toISOString(),
       actor_sub: 'demo-user',
       action: 'ACTIVITY_RECORDED',
+      entity_type: 'activity',
       resource_type: 'activity',
       resource_id: 'act-demo-1',
+      data: { quantity: 32500, unit: 'kWh', source: 'DPDC grid electricity' },
       details: 'Logged 32,500 kWh electricity consumption from DPDC grid.',
     },
     {
       id: 'aud-3',
+      created_at: new Date(Date.now() - 3600000).toISOString(),
       timestamp: new Date(Date.now() - 3600000).toISOString(),
       actor_sub: 'demo-user',
       action: 'CALCULATION_RUN',
+      entity_type: 'calculation',
       resource_type: 'calculation',
       resource_id: 'calc-demo-1',
+      data: { total_tco2e: '36.9570', status: 'COMPLETED' },
       details: 'Executed GHG emissions calculation engine; produced 36.9570 tCO2e total.',
     },
   ];

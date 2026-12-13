@@ -1,5 +1,5 @@
 import React from 'react';
-import { Activity, Info, MoreHorizontal, CheckCircle2 } from 'lucide-react';
+import { Activity, Info, MoreHorizontal, CheckCircle2 } from '@/components/ui/icons';
 import { Card } from '../../../../components/ui/Card';
 import { IconButton } from '../../../../components/ui/IconButton';
 import { Button } from '../../../../components/ui/Button';

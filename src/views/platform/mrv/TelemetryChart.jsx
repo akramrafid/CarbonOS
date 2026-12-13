@@ -1,5 +1,5 @@
 import React from 'react';
-import { Activity } from 'lucide-react';
+import { Activity } from '@/components/ui/icons';
 
 export const TelemetryChart = ({ history, metricType }) => {
   const data = [...history].reverse(); // oldest first for left-to-right plot

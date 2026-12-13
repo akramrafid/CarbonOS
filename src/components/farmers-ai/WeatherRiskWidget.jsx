@@ -5,7 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useHarvestStore } from '../../lib/useHarvestStore';
 import { fetchMockWeather } from '../../lib/mockWeatherAPI';
 import { calculateETCL, getBanglaAdvisory } from '../../lib/etclPredictor';
-import { CloudRain, ThermometerSun, Droplets, AlertTriangle, ArrowLeft } from 'lucide-react';
+import { CloudRain, ThermometerSun, Droplets, AlertTriangle, ArrowLeft } from '@/components/ui/icons';
 import { Button } from '../ui/Button';
 
 const WeatherRiskWidget = ({ isInline = false, onBack = null, inlineBatchId = null }) => {

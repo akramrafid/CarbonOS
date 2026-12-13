@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Eye, Layers } from 'lucide-react';
+import { Eye, Layers } from '@/components/ui/icons';
 import { Button } from '../../../components/ui/Button';
 import { getPrefersReducedMotion } from '../../../lib/motion';
 import { LAYER_CONFIG } from '../constants';

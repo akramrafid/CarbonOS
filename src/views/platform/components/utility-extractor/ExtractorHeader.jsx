@@ -1,5 +1,5 @@
 import React from 'react';
-import { FileCheck, History } from 'lucide-react';
+import { FileCheck, History } from '@/components/ui/icons';
 import { StatCard } from '@/components/ui/StatCard';
 import { Button } from '@/components/ui/Button';
 

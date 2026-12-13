@@ -1,6 +1,6 @@
 import React from 'react';
 import Card from './Card';
-import { ArrowUpRight, ArrowDownRight, Minus } from 'lucide-react';
+import { ArrowUpRight, ArrowDownRight, Minus } from '@/components/ui/icons';
 import { KpiTicker, LivePulseDot, StaleDataBadge } from './KpiTicker';
 
 /**

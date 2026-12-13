@@ -1,5 +1,5 @@
 import React from 'react';
-import { Download, FileText, Database, Lock } from 'lucide-react';
+import { Download, FileText, Database, Lock } from '@/components/ui/icons';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 

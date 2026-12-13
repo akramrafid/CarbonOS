@@ -100,7 +100,8 @@ export function GisLeafletViewer(props) {
                   : 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}'
               }
               attribution='Tiles &copy; Esri &mdash; Esri Canvas'
-              maxZoom={16}
+              maxNativeZoom={16}
+              maxZoom={20}
             />
             <TileLayer
               key={basemap === 'light' || (basemap !== 'dark' && isLight) ? 'esri-light-ref' : 'esri-dark-ref'}
@@ -109,7 +110,8 @@ export function GisLeafletViewer(props) {
                   ? 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}'
                   : 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}'
               }
-              maxZoom={16}
+              maxNativeZoom={16}
+              maxZoom={20}
             />
           </>
         ) : basemap === 'satellite' ? (
@@ -118,12 +120,14 @@ export function GisLeafletViewer(props) {
               key="satellite"
               url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
               attribution="&copy; Esri World Imagery"
-              maxZoom={19}
+              maxNativeZoom={18}
+              maxZoom={20}
             />
             <TileLayer
               key="satellite-labels"
               url="https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"
-              maxZoom={19}
+              maxNativeZoom={18}
+              maxZoom={20}
             />
           </>
         ) : (
@@ -131,7 +135,8 @@ export function GisLeafletViewer(props) {
             key="terrain"
             url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}"
             attribution='Tiles &copy; Esri &mdash; World Topographic Map'
-            maxZoom={19}
+            maxNativeZoom={17}
+            maxZoom={20}
           />
         )}
 

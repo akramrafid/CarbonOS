@@ -7,7 +7,7 @@ import {
   Wind,
   Activity,
   Loader2
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import TelemetryChart from './TelemetryChart';
 import Button from '@/components/ui/Button';
 import { Tabs } from '@/components/ui/Tabs';

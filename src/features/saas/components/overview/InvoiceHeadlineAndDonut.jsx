@@ -1,5 +1,5 @@
 import React from 'react';
-import { TrendingDown, PieChart, Activity, Lightbulb, Plus } from 'lucide-react';
+import { TrendingDown, PieChart, Activity, Lightbulb, Plus } from '@/components/ui/icons';
 import { Card } from '../../../../components/ui/Card';
 import { Button } from '../../../../components/ui/Button';
 import { Badge } from '../../../../components/ui/Badge';

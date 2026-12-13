@@ -1,5 +1,5 @@
 import React from 'react';
-import { TrendingDown, Zap, Truck, ShieldCheck } from 'lucide-react';
+import { TrendingDown, Zap, Truck, ShieldCheck } from '@/components/ui/icons';
 
 export function HotspotsAndCommitmentsSection({ activeClient, hotspots, fmt }) {
   return (
