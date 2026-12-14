@@ -974,14 +974,29 @@ export async function esgDownload(path) {
 }
 
 // Authenticated binary download (source PDFs / evidence): sends Bearer header & parses filename.
-export async function esgDownloadBlob(path) {
-  const res = await request(path);
+export async function esgDownloadBlob(path, { signal } = {}) {
+  const res = await request(path, { signal });
   const blob = await res.blob();
   const disp = res.headers.get('Content-Disposition') || '';
   const match = disp.match(/filename="([^"]+)"/i);
   return {
     blob,
+    headers: res.headers,
     sha256: res.headers.get('X-Content-SHA256'),
     filename: match ? match[1] : null,
   };
+}
+
+// Saves a retained source document to the user's device. The bytes are re-typed as an opaque octet stream so the
+// browser can only save them, never render an uploaded file inside this origin.
+export async function esgSaveDownload(path, fallbackName) {
+  const { blob, filename } = await esgDownloadBlob(path);
+  const url = URL.createObjectURL(new Blob([blob], { type: 'application/octet-stream' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename || fallbackName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000); // Firefox cancels a download whose URL is revoked synchronously
 }

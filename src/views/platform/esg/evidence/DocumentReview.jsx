@@ -6,45 +6,73 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { esgDownloadBlob, esgSend } from '../../../../lib/esgApi';
+import { esgDownloadBlob, esgSaveDownload, esgSend } from '../../../../lib/esgApi';
 import { Button, Input, Notice, Panel, Table, useAction, useEsgData } from '../ui';
 import { sectionHref } from '../../../../config/workspaceSections';
 import SourceRegionMap from './SourceRegionMap';
 import { linkedActivityRecords, modelConfidence, pagesWithBoxes, summarizeValues, valueReviewState } from './evidenceModel';
 
-function DocumentPreview({ billId, filename }) {
-  const { t } = useTranslation();
-  const [state, setState] = useState({ loading: true, url: null, error: null });
+// One page of the retained original, rendered by the server to a fresh PNG (see inference/esg_rag/document_preview.py).
+// The uploaded bytes themselves are never rendered in this origin: an <iframe> of a blob: URL would run with the
+// application's origin, and the document route's CSP / attachment headers do not carry over to a blob.
+function usePagePreview(billId, page) {
+  const key = `${billId}:${page}`;
+  const [state, setState] = useState({ key: null });
   useEffect(() => {
-    let live = true;
+    const controller = new AbortController();
     let url = null;
-    esgDownloadBlob(`/api/esg/bills/${billId}/document`).then(
-      ({ blob }) => {
-        if (!live) return;
-        // A blob: URL renders with this page's origin, so only a declared PDF is previewed, re-wrapped as a PDF so the
-        // bytes cannot be shown as HTML or SVG; anything else is offered as a download only.
-        if (blob.type !== 'application/pdf') {
-          setState({ loading: false, url: null, error: 'not-previewable' });
+    esgDownloadBlob(`/api/esg/bills/${billId}/document/pages/${page}`, { signal: controller.signal }).then(
+      ({ blob, headers }) => {
+        if (controller.signal.aborted) return;
+        const width = Number(headers?.get('X-Coord-Width'));
+        const height = Number(headers?.get('X-Coord-Height'));
+        // Only the server's own rendering is drawn; anything else (an offline fixture, a proxy page) fails closed.
+        if (blob.type !== 'image/png' || !(width > 0) || !(height > 0)) {
+          setState({ key, status: 'unavailable' });
           return;
         }
-        url = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
-        setState({ loading: false, url, error: null });
+        url = URL.createObjectURL(blob);
+        setState({ key, status: 'ready', url, width, height, pageCount: Math.max(1, Number(headers.get('X-Page-Count')) || 1) });
       },
-      (err) => { if (live) setState({ loading: false, url: null, error: err?.status === 404 ? 'not-retained' : (err?.message || 'error') }); },
+      (err) => {
+        if (controller.signal.aborted) return;
+        if (err?.status === 404) setState({ key, status: 'not-retained' });
+        else if (err?.status === 422) setState({ key, status: 'unavailable' });
+        else setState({ key, status: 'error', message: err?.message || 'error' });
+      },
     );
-    return () => { live = false; if (url) URL.revokeObjectURL(url); };
-  }, [billId]);
+    return () => { controller.abort(); if (url) URL.revokeObjectURL(url); };
+  }, [billId, page, key]);
+  return state.key === key ? state : { status: 'loading' }; // a new page shows loading, never the previous page
+}
 
-  if (state.loading) return <p role="status" className="text-sm text-fg-secondary">{t('workspace.evidence.loadingDocument', 'Loading the original document…')}</p>;
-  if (state.error === 'not-retained') return <p className="rounded-lg border border-dashed border-border-subtle p-4 text-sm text-fg-secondary">{t('workspace.evidence.notRetained', 'The original document is not retained for this record. The extracted values and their source regions are still listed.')}</p>;
-  if (state.error === 'not-previewable') return <p className="rounded-lg border border-dashed border-border-subtle p-4 text-sm text-fg-secondary">{t('workspace.evidence.notPreviewable', 'This document type cannot be previewed here. The extracted values and their source regions are still listed.')}</p>;
-  if (state.error) return <p role="alert" className="text-sm text-status-danger">{state.error}</p>;
+function PreviewStatus({ preview }) {
+  const { t } = useTranslation();
+  const box = 'rounded-lg border border-dashed border-border-subtle p-4 text-sm text-fg-secondary';
+  if (preview.status === 'loading') return <p role="status" className="text-sm text-fg-secondary">{t('workspace.evidence.loadingDocument', 'Loading the original document…')}</p>;
+  if (preview.status === 'not-retained') return <p className={box}>{t('workspace.evidence.notRetained', 'The original document is not retained for this record. The extracted values and their source regions are still listed.')}</p>;
+  if (preview.status === 'unavailable') return <p className={box} data-preview-unavailable>{t('workspace.evidence.notPreviewable', 'This page cannot be shown here. Download the original file to view it in your own viewer. The extracted values and their source regions are still listed.')}</p>;
+  if (preview.status === 'error') return <p role="alert" className="text-sm text-status-danger">{preview.message}</p>;
+  return <p className="text-xs text-fg-secondary">{t('workspace.evidence.previewNote', 'Pages are shown as images rendered by CarbonOS; links and embedded content in the original are not active here.')}</p>;
+}
+
+function DownloadOriginal({ billId, filename }) {
+  const { t } = useTranslation();
+  const [state, setState] = useState({ busy: false, failed: false });
+  const save = async () => {
+    setState({ busy: true, failed: false });
+    try {
+      await esgSaveDownload(`/api/esg/bills/${billId}/document`, filename || 'document');
+      setState({ busy: false, failed: false });
+    } catch {
+      setState({ busy: false, failed: true });
+    }
+  };
   return (
-    <div className="space-y-2">
-      <iframe title={t('workspace.evidence.originalTitle', { name: filename || 'document', defaultValue: `Original document: ${filename || 'document'}` })} src={state.url} className="h-[480px] w-full rounded-lg border border-border-subtle bg-bg-canvas" />
-      <a href={state.url} download={filename || 'document.pdf'} className="inline-flex min-h-[44px] items-center text-xs font-semibold text-accent underline-offset-4 hover:underline">
-        {t('workspace.evidence.download', 'Download original')}
-      </a>
+    <div className="space-y-1">
+      <Button variant="secondary" size="sm" onClick={save} disabled={state.busy}>{t('workspace.evidence.download', 'Download original file')}</Button>
+      <p className="text-[11px] text-fg-secondary">{t('workspace.evidence.downloadNote', 'Saved to your device and opened in your own viewer, outside CarbonOS.')}</p>
+      {state.failed && <p role="alert" className="text-xs text-status-danger">{t('workspace.evidence.downloadFailed', 'The download failed. Try again.')}</p>}
     </div>
   );
 }
@@ -90,6 +118,7 @@ export default function DocumentReview({ billId, facilityName, canWrite, canRevi
   const [page, setPage] = useState(null);
   const [selectedId, setSelectedId] = useState(null);
   const activePage = page ?? pages[0] ?? 1;
+  const preview = usePagePreview(billId, activePage);
   const linked = useEsgData(bill.data?.posted_at ? `/api/esg/activities?facility_id=${bill.data.facility_id}&limit=200` : null);
   const history = useEsgData(canReview ? `/api/esg/audit-events?entity_id=${billId}&limit=50` : null);
   const summary = summarizeValues(values);
@@ -119,10 +148,19 @@ export default function DocumentReview({ billId, facilityName, canWrite, canRevi
 
       <div className="grid gap-6 xl:grid-cols-2">
         <Panel title={t('workspace.evidence.documentPane', 'Document')}>
-          <DocumentPreview billId={billId} filename={b.filename} />
-          {pages.length > 0 && (
-            <SourceRegionMap values={values} page={activePage} pages={pages} onPageChange={setPage} selectedId={selectedId} onSelect={select} />
+          <PreviewStatus preview={preview} />
+          {(preview.status === 'ready' || pages.length > 0) && (
+            <SourceRegionMap
+              values={values}
+              page={activePage}
+              pages={pages}
+              onPageChange={setPage}
+              selectedId={selectedId}
+              onSelect={select}
+              backdrop={preview.status === 'ready' ? preview : null}
+            />
           )}
+          {preview.status !== 'not-retained' && preview.status !== 'loading' && <DownloadOriginal billId={billId} filename={b.filename} />}
         </Panel>
 
         <Panel

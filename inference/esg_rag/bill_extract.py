@@ -11,6 +11,7 @@ Documents never leave the machine: PDF text comes from pdfplumber, OCR from a lo
 import datetime as dt
 import io
 import os
+import threading
 from dataclasses import dataclass, field, replace
 from typing import Dict, List, Optional, Sequence, Tuple
 
@@ -96,6 +97,9 @@ def document_from_layout(spec: dict) -> Document:
 # Local OCR bounds: image formats Pillow may open, pixels (a 300 dpi A3 page is about 17.4 million) and seconds.
 OCR_FORMATS = ("PNG", "JPEG", "TIFF", "BMP", "GIF", "WEBP")
 MAX_OCR_PIXELS = 40_000_000
+# PDFium (pypdfium2, used by pdfplumber.to_image for OCR and by document_preview) is not thread-safe; FastAPI runs plain
+# def routes in a thread pool, so every PDFium call in this process holds this lock.
+PDFIUM_LOCK = threading.Lock()
 OCR_TIMEOUT_S = 120
 
 

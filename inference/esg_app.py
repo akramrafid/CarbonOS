@@ -64,7 +64,7 @@ app.add_middleware(
     allow_credentials=False,  # bearer tokens, no cookies
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["Authorization", "Content-Type", "X-Organization-Id", "X-Request-Id"],
-    expose_headers=["X-Request-Id", "X-Content-SHA256", "Content-Disposition"],
+    expose_headers=["X-Request-Id", "X-Content-SHA256", "Content-Disposition", "X-Page-Count", "X-Coord-Width", "X-Coord-Height"],
 )
 
 

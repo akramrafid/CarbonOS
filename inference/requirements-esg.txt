@@ -13,6 +13,7 @@ numpy
 pandas
 openpyxl
 pdfplumber
+pypdfium2>=5.9,<6  # PDFium page renderer: OCR rasterising and the inert Evidence Vault page previews
 PyYAML>=6.0
 pint==0.24.4
 pytesseract==0.3.13  # local OCR; the tesseract binary with the ben and eng models is installed separately

@@ -35,6 +35,7 @@ class SlidingWindow:
 BUCKETS = {
     "ai": SlidingWindow(int(os.getenv("ESG_RATE_AI_PER_MIN", "20"))),
     "upload": SlidingWindow(int(os.getenv("ESG_RATE_UPLOAD_PER_MIN", "30"))),
+    "preview": SlidingWindow(int(os.getenv("ESG_RATE_PREVIEW_PER_MIN", "60"))),  # server-side page renders
 }
 
 

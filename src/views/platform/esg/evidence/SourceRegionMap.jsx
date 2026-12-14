@@ -1,7 +1,8 @@
 'use client';
 
-// Where each extracted value sits on its page, drawn in the extractor's own coordinate space (PDF points; never
-// rescaled). Selecting a value in the table highlights its region; selecting a region selects the value.
+// Where each extracted value sits on its page, drawn in the extractor's own coordinate space (never rescaled). With a
+// backdrop, the server-rendered page image fills that same space, so each box sits on the words it was read from.
+// Selecting a value in the table highlights its region; selecting a region selects the value.
 import { useTranslation } from 'react-i18next';
 import { regionsForPage } from './evidenceModel';
 
@@ -11,24 +12,32 @@ const STYLE = {
   rejected: { fill: 'transparent', stroke: 'var(--color-border-strong)', dash: '2 3' },
 };
 
-export default function SourceRegionMap({ values, page, pages, onPageChange, selectedId, onSelect }) {
+export default function SourceRegionMap({ values, page, pages, onPageChange, selectedId, onSelect, backdrop = null }) {
   const { t } = useTranslation();
-  const { regions, width, height } = regionsForPage(values, page);
+  const outline = regionsForPage(values, page);
+  const { regions } = outline;
+  const width = backdrop ? backdrop.width : outline.width;
+  const height = backdrop ? backdrop.height : outline.height;
+  const pageOptions = backdrop ? Array.from({ length: backdrop.pageCount }, (_, i) => i + 1) : pages;
+  const label = backdrop
+    ? t('workspace.evidence.pageImageLabel', { page, count: regions.length, defaultValue: `Page ${page} of the original document, ${regions.length} source regions marked` })
+    : t('workspace.evidence.regionMapLabel', { count: regions.length, defaultValue: `${regions.length} source regions on this page` });
   return (
     <figure className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-fg-secondary">
         <figcaption className="font-mono uppercase tracking-wider">{t('workspace.evidence.regionMap', 'Source regions')} · {t('workspace.evidence.page', 'page')} {page}</figcaption>
-        {pages.length > 1 && (
+        {pageOptions.length > 1 && (
           <label className="flex items-center gap-2">
             <span>{t('workspace.evidence.page', 'page')}</span>
             <select value={page} onChange={(e) => onPageChange(Number(e.target.value))} className="rounded border border-border-subtle bg-bg-canvas px-2 py-1 text-xs text-fg-primary">
-              {pages.map((p) => <option key={p} value={p}>{p}</option>)}
+              {pageOptions.map((p) => <option key={p} value={p}>{p}</option>)}
             </select>
           </label>
         )}
       </div>
       <div className="relative overflow-hidden rounded-lg border border-border-subtle bg-bg-canvas" style={{ aspectRatio: `${width} / ${height}` }}>
-        <svg viewBox={`0 0 ${width} ${height}`} className="h-full w-full" role="img" aria-label={t('workspace.evidence.regionMapLabel', { count: regions.length, defaultValue: `${regions.length} source regions on this page` })}>
+        <svg viewBox={`0 0 ${width} ${height}`} className="h-full w-full" role="img" aria-label={label} data-page-image={backdrop ? page : undefined}>
+          {backdrop && <image href={backdrop.url} x="0" y="0" width={width} height={height} preserveAspectRatio="none" />}
           {regions.map((r) => {
             const [x0, y0, x1, y1] = r.bbox;
             const style = STYLE[r.state];

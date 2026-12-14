@@ -7,13 +7,14 @@ import os
 import re
 from typing import List, Literal, Optional
 
-from fastapi import APIRouter, Response, Depends, File, Form, HTTPException, Query, UploadFile
+from fastapi import APIRouter, Response, Depends, File, Form, HTTPException, Path as PathParam, Query, UploadFile
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from . import bill_extract as bx
 from . import bill_service
 from . import document_store
+from . import document_preview
 from .bills import OCRUnavailable
 from .auth import Principal, require, require_admin_or_platform_operator, require_platform_operator
 from .ratelimit import limited
@@ -51,6 +52,26 @@ def _safe_download_name(filename: Optional[str], fallback: str = "bill.pdf") -> 
         base = base[65:]
     cleaned = _SAFE_FILENAME_RE.sub("_", base).strip("._")
     return (cleaned or fallback)[:120]
+
+
+_DOCUMENT_TYPES = (
+    (b"%PDF-", ".pdf", "application/pdf"),
+    (b"\x89PNG\r\n\x1a\n", ".png", "image/png"),
+    (b"\xff\xd8\xff", ".jpg", "image/jpeg"),
+    (b"II*\x00", ".tif", "image/tiff"),
+    (b"MM\x00*", ".tif", "image/tiff"),
+)
+
+
+def _download_type(data: bytes) -> tuple:
+    """Extension and media type from the bytes, never from the uploaded name: an "invoice.hta" that starts with %PDF-
+    is saved as invoice.pdf, so a polyglot cannot reach the user's desktop as something their OS would execute."""
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return ".webp", "image/webp"
+    for magic, extension, media_type in _DOCUMENT_TYPES:
+        if data.startswith(magic):
+            return extension, media_type
+    return ".bin", "application/octet-stream"
 
 
 def _extract_validated_sha256(bill: Bill) -> str:
@@ -286,17 +307,53 @@ def get_bill_document(bill_id: str, p: Principal = Depends(require("read")), db:
         raise HTTPException(404, "Source document not retained or deleted")
     actual_sha = hashlib.sha256(content).hexdigest()
     run(bill_service.log_document_read, db, p, bill.id, actual_sha)
-    safe_name = _safe_download_name(bill.filename, "bill.pdf")
+    extension, media_type = _download_type(content)
+    stem = os.path.splitext(_safe_download_name(bill.filename, "bill"))[0] or "bill"
+    safe_name = f"{stem[:100]}{extension}"
     return Response(
         content=content,
-        media_type="application/pdf",
+        media_type=media_type,
         headers={
             "X-Content-SHA256": actual_sha,
             # "Content-Disposition": f'inline; filename="{bill.filename or "bill.pdf"}"'  # [COMMENTED OUT FOR PERSONAL REFERENCE — unsanitized inline filename risked header injection & active rendering]
             "Content-Disposition": f'attachment; filename="{safe_name}"',
             "Content-Security-Policy": "sandbox",
             "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "private, no-store",
         }
+    )
+
+
+@router.get("/bills/{bill_id}/document/pages/{page}")
+def get_bill_document_page(bill_id: str, page: int = PathParam(..., ge=1, le=bill_service.MAX_PAGES),
+                           p: Principal = Depends(limited("preview", "read")), db: Session = Depends(get_db)):
+    """One page of the retained source document as a newly rendered PNG, for the Evidence Vault preview. The original
+    bytes never reach the browser as a viewable document (see document_preview); download stays on /document."""
+    bill = run(bill_service._get, db, Bill, p, bill_id)
+    file_sha256 = _extract_validated_sha256(bill)
+    content = document_store.read_document(p.organization_id, file_sha256)
+    if not content:
+        raise HTTPException(404, "Source document not retained or deleted")
+    try:
+        preview = document_preview.render_page(content, page, bill.source)
+    except document_preview.PageNotFound:
+        raise HTTPException(404, "No such page in this document")
+    except document_preview.PreviewUnavailable:
+        raise HTTPException(422, "This document cannot be previewed; download the original instead")
+    except document_preview.PreviewBusy:
+        raise HTTPException(503, "The preview renderer is busy; retry shortly", headers={"Retry-After": "5"})
+    run(bill_service.log_document_read, db, p, bill.id, hashlib.sha256(content).hexdigest())
+    return Response(
+        content=preview.png,
+        media_type="image/png",
+        headers={
+            "X-Page-Count": str(preview.page_count),
+            "X-Coord-Width": f"{preview.coord_width:.2f}",
+            "X-Coord-Height": f"{preview.coord_height:.2f}",
+            "Content-Security-Policy": "default-src 'none'; sandbox",
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "private, no-store",
+        },
     )
 
 
