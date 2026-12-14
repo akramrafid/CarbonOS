@@ -69,6 +69,8 @@ docs/qa/playwright-report/
 test-results/
 qa-screenshots/
 inference/.e2e_store/
+inference/.e2e_uploads/
+inference/.qa_uploads/
 
 # Hypothesis caches (unicode tables, temp files; the example database is disabled in tests/test_esg_properties.py)
 .hypothesis/

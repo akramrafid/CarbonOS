@@ -11,6 +11,8 @@ import numpy as np
 import cv2
 from PIL import Image
 
+from .bill_extract import PDFIUM_LOCK
+
 
 TARGET_DPI = 300
 MIN_DPI_WIDTH = 1800  # A4 width at ~220+ DPI; standard 300 DPI A4 is 2480x3508
@@ -22,7 +24,8 @@ def render_pdf_page_at_300_dpi(pdfplumber_page) -> Image.Image:
     est_pixels = (float(pdfplumber_page.width or 0) * TARGET_DPI / 72.0) * (float(pdfplumber_page.height or 0) * TARGET_DPI / 72.0)
     if est_pixels > MAX_ALLOWED_PIXELS:
         raise ValueError(f"PDF page exceeds maximum render size of {MAX_ALLOWED_PIXELS} pixels")
-    return pdfplumber_page.to_image(resolution=TARGET_DPI).original
+    with PDFIUM_LOCK:
+        return pdfplumber_page.to_image(resolution=TARGET_DPI).original
 
 
 def ensure_300_dpi(image: Image.Image) -> Image.Image:

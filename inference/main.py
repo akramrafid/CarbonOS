@@ -120,7 +120,7 @@ app.add_middleware(
     allow_credentials=False,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type", "X-Organization-Id", "X-Request-Id", "X-VVB-Token"],
-    expose_headers=["X-Request-Id", "X-Content-SHA256", "Content-Disposition"],
+    expose_headers=["X-Request-Id", "X-Content-SHA256", "Content-Disposition", "X-Page-Count", "X-Coord-Width", "X-Coord-Height"],
 )
 
 app.include_router(carbon_router)

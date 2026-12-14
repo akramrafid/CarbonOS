@@ -22,6 +22,7 @@ import { Tabs } from '../../components/ui/Tabs';
 import { Badge } from '../../components/ui/Badge';
 import { DataProvenanceBadge } from '../../components/ui/DataProvenanceBadge';
 import { Toast } from '../../components/ui/Toast';
+import { API_CONNECTION_STATES } from '../../lib/apiClient';
 import { LAYER_CONFIG, PROJECT_PROFILES } from '../../features/carbon-monitoring/constants';
 import { useCarbonMonitoringState } from '../../features/carbon-monitoring/useCarbonMonitoringState';
 import { DemoWalkthroughBar } from '../../features/carbon-monitoring/components/DemoWalkthroughBar';
@@ -65,8 +66,18 @@ export const CarbonMonitoring = () => {
     setProjectType,
     verificationTasks = [],
     activeAlerts = [],
-    selectedJob = null
+    selectedJob = null,
+    backendConnectionState,
+    dashboardStatus
   } = state;
+  // Connected only when the server is up and its carbon endpoints answered: /healthz alone can come from an API that
+  // does not serve /api/carbon at all. Reachability is not live data, so these badges say "connected"; LIVE is kept
+  // for a run whose pixels the server verified (isLiveEoVerified below).
+  const pipelineConnected =
+    backendConnectionState === API_CONNECTION_STATES.CONNECTED && dashboardStatus?.state === 'loaded';
+  const pipelineBadge = pipelineConnected
+    ? <DataProvenanceBadge status="ROADMAP" label={isBn ? 'সার্ভার সংযুক্ত' : 'SERVER CONNECTED'} />
+    : <DataProvenanceBadge status="ROADMAP" label={isBn ? 'সংযুক্ত নয়' : 'NOT CONNECTED'} />;
 
   const activeProfile = PROJECT_PROFILES[projectType] || PROJECT_PROFILES.MANGROVE;
   const isLiveEoVerified = Boolean(
@@ -88,14 +99,14 @@ export const CarbonMonitoring = () => {
           id: 'map',
           label: isBn ? 'প্রজেক্ট সেটআপ ও ম্যাপ' : 'Project Setup & Map',
           icon: <MapIcon className="w-4 h-4" />,
-          badge: <DataProvenanceBadge status="LIVE" />
+          badge: pipelineBadge
         },
         { id: 'dmrv_3d', label: isBn ? '৩ডি স্যাটেলাইট ডিএমআরভি' : '3D Satellite dMRV', icon: <Mountain className="w-4 h-4" /> },
         {
           id: 'satellite',
           label: isBn ? 'স্যাটেলাইট ইঞ্জিন' : 'Satellite Engine',
           icon: <Sliders className="w-4 h-4" />,
-          badge: <DataProvenanceBadge status="LIVE" />
+          badge: pipelineBadge
         }
       ]
     },
@@ -200,8 +211,10 @@ export const CarbonMonitoring = () => {
             <DataProvenanceBadge status="LIVE" label="LIVE EO (Pending VVB)" />
           ) : isSimulatedJob ? (
             <DataProvenanceBadge status="SIMULATED" label="SIMULATED / ILLUSTRATIVE DATA" />
+          ) : pipelineConnected ? (
+            <DataProvenanceBadge status="ROADMAP" label={isBn ? 'সার্ভার সংযুক্ত · এখনো কোনো বিশ্লেষণ নেই' : 'Analysis server connected · no run yet'} />
           ) : (
-            <DataProvenanceBadge status="LIVE" label="STAC / GEE Pipeline (Draft)" />
+            <DataProvenanceBadge status="ROADMAP" label={isBn ? 'বিশ্লেষণ সার্ভার সংযুক্ত নয়' : 'Analysis server not connected'} />
           )
         }
         breadcrumbs={[

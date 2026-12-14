@@ -9,7 +9,6 @@ import {
   Navigation,
   CheckCircle,
   Calendar,
-  TrendingUp,
   Check
 } from '@/components/ui/icons';
 
@@ -71,9 +70,13 @@ export function BiomassStatCards({ isLight, loadingDashboard, dashboardData }) {
             tC/ha
           </span>
         </div>
-        <div className="text-xs font-medium text-emerald flex items-center space-x-1.5 mt-3">
-          <TrendingUp size={13} />
-          <span className="font-mono tabular-nums">±4.2% uncertainty (model, unverified)</span>
+        {/* Only the server's own margin of error; none is shown when the run reported none. */}
+        <div className={`text-xs mt-3 font-medium ${isLight ? 'text-fg-secondary' : 'text-fg-secondary'}`}>
+          <span className="font-mono tabular-nums">
+            {typeof dashboardData.relative_margin_of_error === 'number'
+              ? `±${dashboardData.relative_margin_of_error}% margin of error (server, unverified)`
+              : 'No uncertainty reported'}
+          </span>
         </div>
       </div>
 
@@ -114,7 +117,7 @@ export function BiomassStatCards({ isLight, loadingDashboard, dashboardData }) {
           </span>
         </div>
         <div className={`text-xs mt-3 font-medium ${isLight ? 'text-fg-secondary' : 'text-fg-secondary'}`}>
-          Total mitigated climate footprint
+          Estimated carbon stock as CO₂e; not a credit or a reduction
         </div>
       </div>
 
@@ -151,9 +154,8 @@ export function BiomassStatCards({ isLight, loadingDashboard, dashboardData }) {
         >
           {showValue(dashboardData.forest_health_score, (v) => `${v}%`)}
         </div>
-        <div className="text-xs font-medium text-emerald mt-3 flex items-center space-x-1.5">
-          <CheckCircle size={13} />
-          <span>Photosynthetic canopy active</span>
+        <div className={`text-xs mt-3 font-medium ${isLight ? 'text-fg-secondary' : 'text-fg-secondary'}`}>
+          <span>Mean NDVI × 100 across analysed runs</span>
         </div>
       </div>
 
@@ -190,8 +192,8 @@ export function BiomassStatCards({ isLight, loadingDashboard, dashboardData }) {
         >
           {showValue(dashboardData.vegetation_index_ndvi)}
         </div>
-        <div className="text-xs font-medium text-emerald mt-3 flex items-center space-x-1.5">
-          <span className="font-mono tabular-nums">Sentinel-2 10m calibrated index</span>
+        <div className={`text-xs mt-3 font-medium ${isLight ? 'text-fg-secondary' : 'text-fg-secondary'}`}>
+          <span className="font-mono tabular-nums">Mean NDVI reported by the server; source as declared per run</span>
         </div>
       </div>
 

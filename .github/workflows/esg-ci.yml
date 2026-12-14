@@ -48,6 +48,19 @@ jobs:
         run: python -m unittest discover -s tests -p "test_bd_grid*.py" -v
       - name: dMRV tests (modules run individually)
         run: python -m unittest discover -s tests -p "test_dmrv*.py" -v
+      - name: Security and scientific regression modules (required; their names match none of the patterns above)
+        # Tenant isolation, carbon API security, scientific integrity, provenance contract, RBAC / evidence access,
+        # institutional P1/P2 rules and DB table ownership. Django is only imported for the migration guard in
+        # test_db_ownership_enforcement; pinned to the series the django-backend job resolves. A renamed or empty
+        # module fails the step: unittest exits 5 when no tests ran.
+        env:
+          DATABASE_URL: sqlite:///${{ runner.temp }}/regression.sqlite3
+        run: |
+          pip install "Django>=6.1,<6.2"
+          for module in test_tenant_isolation test_carbon_security test_scientific_integrity test_provenance_contract \
+                        test_phase01b_security_rbac test_p1_p2_institutional test_db_ownership_enforcement; do
+            python -m unittest discover -s tests -p "$module.py" -v
+          done
       - name: ESG tests (PostgreSQL + Alembic migrations)
         env:
           ESG_TEST_DATABASE_URL: postgresql+psycopg2://esg:esg@localhost:5432/esg_test

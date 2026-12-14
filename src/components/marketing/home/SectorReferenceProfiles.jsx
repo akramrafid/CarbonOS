@@ -246,7 +246,8 @@ export default function SectorReferenceProfiles() {
                     {fillTemplate(copy.sites, { count: client.facilities.length, standard: client.reportingStandard })}
                   </p>
                   <p className="tabular-nums text-fg-secondary">
-                    <span className="font-semibold text-fg-accent">
+                    {/* normal-case: an uppercase "TCO₂E" misreads the tonne unit */}
+                    <span className="font-semibold text-fg-accent normal-case">
                       {scopes.total.toLocaleString()} tCO₂e
                     </span>{' '}
                     {copy.modelled}

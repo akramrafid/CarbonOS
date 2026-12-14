@@ -71,7 +71,12 @@ async function captureRoute(page, route, vp, theme) {
 async function capture() {
   fs.mkdirSync(OUT_DIR, { recursive: true });
   const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_EXEC_PATH || undefined });
-  const manifest = { baseUrl: BASE_URL, label: LABEL, executedAt: new Date().toISOString(), fullPage: FULL_PAGE, captures: [] };
+  // Provenance: which commit was built (QA_COMMIT, set by the workflow) and which browser captured it.
+  const manifest = {
+    baseUrl: BASE_URL, label: LABEL, commit: process.env.QA_COMMIT || null, browser: `chromium ${browser.version()}`,
+    language: LANGUAGE, themes: THEMES, viewports: VIEWPORTS.map((vp) => vp.name),
+    executedAt: new Date().toISOString(), fullPage: FULL_PAGE, captures: [],
+  };
   try {
     for (const theme of THEMES) {
       for (const vp of VIEWPORTS) {

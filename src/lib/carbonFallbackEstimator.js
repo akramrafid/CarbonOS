@@ -3,8 +3,8 @@
  *
  * Used strictly when the FastAPI backend (:8000) is offline or undeployed
  * (for example, static frontend hosting on Vercel before connecting VITE_FASTAPI_API_URL).
- * All values are clearly marked unverified offline expectations grounded in
- * published IPCC Tier-3 / Bangladesh Forest Department stratum ranges.
+ * All values are unverified offline expectations from fixed stratum ranges in this file: not an IPCC Tier-3 model and
+ * not checked against a cited source (Phase 03-R). Only pointInRing is imported today (DmrvMapStudio).
  */
 
 export function pointInRing(lng, lat, ring) {

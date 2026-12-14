@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Button, Notice, StatusBadge, Table } from '../ui';
 import { BoundingBoxViewer } from './BoundingBoxViewer';
-import { esgDownloadBlob } from '../../../../lib/esgApi';
+import { esgSaveDownload } from '../../../../lib/esgApi';
 
 export function Step2Found({
   t,
@@ -21,15 +21,7 @@ export function Step2Found({
     if (!billId) return;
     setDownloadingDoc(true);
     try {
-      const { blob, filename } = await esgDownloadBlob(`/api/esg/bills/${encodeURIComponent(billId)}/document`);
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename || `bill-${billId}.pdf`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      await esgSaveDownload(`/api/esg/bills/${encodeURIComponent(billId)}/document`, `bill-${billId}.pdf`);
     } catch {
       // Download failed (401/404 or offline)
     } finally {

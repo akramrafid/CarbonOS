@@ -17,6 +17,7 @@ xgboost
 sqlalchemy
 pydantic
 pdfplumber
+pypdfium2>=5.9,<6  # PDFium page renderer: OCR rasterising and the inert Evidence Vault page previews
 python-docx
 chromadb
 PyJWT[crypto]>=2.8

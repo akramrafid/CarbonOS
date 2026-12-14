@@ -20,7 +20,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(__file__))
 from esg_harness import ESGApiTestCase, auth  # noqa: E402
 from esg_rag import bill_profiles as bp  # noqa: E402
-from esg_rag import document_store  # noqa: E402
+from esg_rag import document_preview, document_store, ratelimit  # noqa: E402
 
 API = "/api/esg"
 SHARED = bp.PROFILE_DIR.parent.parent.parent / "tests" / "fixtures" / "bill_cases" / "_shared" / "synthetic_grid_profile.yaml"
@@ -171,6 +171,161 @@ class EvidenceRetentionTest(ESGApiTestCase):
 
             del_res = self.client.delete(f"{API}/bills/{bill_id}/document", headers=auth("user-b"))
             self.assertEqual(del_res.status_code, 404)
+
+
+    # ---- Evidence Vault preview: inert, server-rendered page images (Phase 03-R) ----
+
+    def _retain(self, pdf_bytes: bytes, name: str = "bill.pdf") -> str:
+        files = {"file": (name, io.BytesIO(pdf_bytes), "application/pdf")}
+        res = self.client.post(f"{API}/bills/upload", data={"facility_id": self.facility_id}, files=files,
+                               headers=auth("user-a"))
+        self.assertEqual(res.status_code, 201, res.text)
+        return res.json()["id"]
+
+    def test_page_preview_is_a_fresh_png_in_the_extractor_coordinate_space(self):
+        with mock.patch.dict(os.environ, {"ESG_RETAIN_SOURCE_DOCUMENTS": "true"}):
+            bill_id = self._retain(_valid_pdf("Preview Bill"))
+            res = self.client.get(f"{API}/bills/{bill_id}/document/pages/1", headers=auth("user-a"))
+            self.assertEqual(res.status_code, 200)
+            self.assertEqual(res.headers["content-type"], "image/png")
+            self.assertTrue(res.content.startswith(b"\x89PNG\r\n\x1a\n"))
+            self.assertEqual(res.headers["X-Page-Count"], "1")
+            self.assertEqual((res.headers["X-Coord-Width"], res.headers["X-Coord-Height"]), ("612.00", "792.00"))
+            self.assertEqual(res.headers["X-Content-Type-Options"], "nosniff")
+            self.assertIn("sandbox", res.headers["Content-Security-Policy"])
+            self.assertIn("no-store", res.headers["Cache-Control"])
+            self.assertEqual(self.client.get(f"{API}/bills/{bill_id}/document/pages/2", headers=auth("user-a")).status_code, 404)
+            self.assertEqual(self.client.get(f"{API}/bills/{bill_id}/document/pages/0", headers=auth("user-a")).status_code, 422)
+
+    def test_page_preview_of_an_active_polyglot_pdf_returns_pixels_only(self):
+        # Harmless canary: a JavaScript open action plus an HTML tail. The preview must carry neither.
+        active = _valid_pdf("Polyglot").replace(b"/Type /Catalog", b"/Type /Catalog /OpenAction << /S /JavaScript /JS (app.alert(1)) >>")
+        active += b"<html><script>parent.__evidenceCanary = 1</script></html>"
+        with mock.patch.dict(os.environ, {"ESG_RETAIN_SOURCE_DOCUMENTS": "true"}):
+            bill_id = self._retain(active, "polyglot.pdf")
+            res = self.client.get(f"{API}/bills/{bill_id}/document/pages/1", headers=auth("user-a"))
+            self.assertEqual(res.status_code, 200)
+            self.assertEqual(res.headers["content-type"], "image/png")
+            for marker in (b"<script", b"<html", b"JavaScript", b"%PDF"):
+                self.assertNotIn(marker, res.content)
+
+    def test_page_preview_fails_closed(self):
+        with mock.patch.dict(os.environ, {"ESG_RETAIN_SOURCE_DOCUMENTS": "true"}):
+            bill_id = self._retain(_valid_pdf("Guarded"))
+            url = f"{API}/bills/{bill_id}/document/pages/1"
+            self.assertEqual(self.client.get(url, headers=auth("user-b")).status_code, 404)  # another organisation
+            self.assertEqual(self.client.get(url).status_code, 401)  # no session
+            with mock.patch.object(document_store, "read_document", return_value=b"%PDF-1.4 not really a pdf"):
+                self.assertEqual(self.client.get(url, headers=auth("user-a")).status_code, 422)
+            with mock.patch.object(document_store, "read_document", return_value=b"<svg onload=alert(1)>"):
+                self.assertEqual(self.client.get(url, headers=auth("user-a")).status_code, 422)
+            self.client.delete(f"{API}/bills/{bill_id}/document", headers=auth("user-a"))
+            self.assertEqual(self.client.get(url, headers=auth("user-a")).status_code, 404)  # deleted
+
+    def test_download_name_and_type_come_from_the_bytes_not_the_upload_name(self):
+        with mock.patch.dict(os.environ, {"ESG_RETAIN_SOURCE_DOCUMENTS": "true"}):
+            bill_id = self._retain(_valid_pdf("Renamed") + b"<script>1</script>", "invoice.hta")
+            res = self.client.get(f"{API}/bills/{bill_id}/document", headers=auth("user-a"))
+            self.assertEqual(res.status_code, 200)
+            self.assertEqual(res.headers["content-type"], "application/pdf")
+            self.assertEqual(res.headers["Content-Disposition"], 'attachment; filename="invoice.pdf"')
+            self.assertIn("no-store", res.headers["Cache-Control"])
+            self.assertEqual(res.headers["X-Content-Type-Options"], "nosniff")
+
+    def test_page_preview_refuses_rather_than_queues_when_the_renderer_is_busy(self):
+        from esg_rag.bill_extract import PDFIUM_LOCK
+        with mock.patch.dict(os.environ, {"ESG_RETAIN_SOURCE_DOCUMENTS": "true"}):
+            bill_id = self._retain(_valid_pdf("Busy"))
+            with mock.patch.object(document_preview, "PREVIEW_LOCK_WAIT_S", 0.01), PDFIUM_LOCK:
+                res = self.client.get(f"{API}/bills/{bill_id}/document/pages/1", headers=auth("user-a"))
+            self.assertEqual(res.status_code, 503)
+            self.assertEqual(res.headers["Retry-After"], "5")
+            self.assertEqual(self.client.get(f"{API}/bills/{bill_id}/document/pages/1", headers=auth("user-a")).status_code, 200)
+
+    def test_page_preview_is_rate_limited(self):
+        with mock.patch.dict(os.environ, {"ESG_RETAIN_SOURCE_DOCUMENTS": "true"}), \
+                mock.patch.dict(ratelimit.BUCKETS, {"preview": ratelimit.SlidingWindow(1)}):
+            bill_id = self._retain(_valid_pdf("Bounded"))
+            url = f"{API}/bills/{bill_id}/document/pages/1"
+            self.assertEqual(self.client.get(url, headers=auth("user-a")).status_code, 200)
+            self.assertEqual(self.client.get(url, headers=auth("user-a")).status_code, 429)
+
+
+class DocumentPreviewRenderingTest(unittest.TestCase):
+    """document_preview on its own: raster scans, limits and coordinate spaces, without the API."""
+
+    @staticmethod
+    def _image(fmt: str, size=(40, 30), **save) -> bytes:
+        from PIL import Image
+        out = io.BytesIO()
+        Image.new("RGB", size, (200, 30, 30)).save(out, format=fmt, **save)
+        return out.getvalue()
+
+    def test_raster_scan_is_re_encoded_and_keeps_pixel_coordinates(self):
+        tainted = self._image("PNG") + b"<script>parent.__evidenceCanary = 1</script>"
+        out = document_preview.render_page(tainted, 1, "ocr")
+        self.assertTrue(out.png.startswith(b"\x89PNG"))
+        self.assertNotIn(b"<script", out.png)
+        self.assertEqual((out.page_count, out.coord_width, out.coord_height), (1, 40.0, 30.0))
+        self.assertEqual(document_preview.render_page(self._image("JPEG"), 1, "ocr").page_count, 1)
+        with self.assertRaises(document_preview.PageNotFound):
+            document_preview.render_page(self._image("TIFF"), 2, "ocr")
+
+    def test_scanned_pdf_boxes_use_the_ocr_300_dpi_space(self):
+        out = document_preview.render_page(_valid_pdf("Scan"), 1, "ocr")
+        self.assertAlmostEqual(out.coord_width, 612 * 300 / 72)
+        self.assertAlmostEqual(out.coord_height, 792 * 300 / 72)
+
+    def test_unknown_malformed_and_oversized_inputs_fail_closed(self):
+        for data in (b"<html><script>1</script></html>", b"<svg onload=alert(1)>", b"GIF89a....",
+                     b"%PDF-1.4 truncated", b"\x89PNG\r\n\x1a\n broken", b""):
+            with self.assertRaises(document_preview.PreviewUnavailable, msg=data[:12]):
+                document_preview.render_page(data, 1, "pdf_text")
+        with mock.patch.object(document_preview, "MAX_OCR_PIXELS", 100):
+            with self.assertRaises(document_preview.PreviewUnavailable):
+                document_preview.render_page(self._image("PNG"), 1, "ocr")
+        with self.assertRaises(document_preview.PageNotFound):
+            document_preview.render_page(_valid_pdf("One page"), 0, "pdf_text")
+
+    @staticmethod
+    def _pdf(*pages) -> bytes:
+        import pypdfium2 as pdfium
+        doc = pdfium.PdfDocument.new()
+        for width, height, rotation in pages:
+            page = doc.new_page(width, height)
+            page.set_rotation(rotation)
+            page.close()
+        out = io.BytesIO()
+        doc.save(out)
+        doc.close()
+        return out.getvalue()
+
+    def test_rotated_and_non_letter_pages_use_the_text_extractor_space(self):
+        import pdfplumber
+        data = self._pdf((595, 842, 0), (595, 842, 90), (300, 500, 270))
+        with pdfplumber.open(io.BytesIO(data)) as pdf:
+            for n, page in enumerate(pdf.pages, start=1):
+                out = document_preview.render_page(data, n, "pdf_text")
+                self.assertEqual((out.coord_width, out.coord_height), (float(page.width), float(page.height)), f"page {n}")
+                self.assertEqual(out.page_count, 3)
+
+    def test_page_limit_bomb_and_busy_renderer_fail_closed(self):
+        with self.assertRaises(document_preview.PreviewUnavailable):
+            document_preview.render_page(self._pdf(*[(612, 792, 0)] * 21), 1, "pdf_text")
+        from PIL import Image
+        with mock.patch.object(Image, "MAX_IMAGE_PIXELS", 100):  # a decompression bomb by Pillow's own guard
+            with self.assertRaises(document_preview.PreviewUnavailable):
+                document_preview.render_page(self._image("PNG"), 1, "ocr")
+        with mock.patch.object(document_preview, "PREVIEW_LOCK_WAIT_S", 0.01), document_preview.PDFIUM_LOCK:
+            with self.assertRaises(document_preview.PreviewBusy):
+                document_preview.render_page(_valid_pdf("Busy"), 1, "pdf_text")
+
+    def test_preview_never_exceeds_the_edge_limit(self):
+        out = document_preview.render_page(self._image("PNG", size=(4000, 1000)), 1, "ocr")
+        from PIL import Image
+        with Image.open(io.BytesIO(out.png)) as img:
+            self.assertLessEqual(max(img.size), document_preview.MAX_EDGE_PX)
+        self.assertEqual((out.coord_width, out.coord_height), (4000.0, 1000.0))
 
 
 if __name__ == "__main__":

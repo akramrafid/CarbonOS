@@ -15,8 +15,9 @@ test('Phase P3 ESG sections (Scope 3 Value Chain & Boundaries, CBAM & EUDR) are 
 
   assert.match(sections, /panel:\s*'scope3'/);
   assert.match(sections, /panel:\s*'compliance'/);
-  assert.match(mount, /import Scope3Panel from '\.\/Scope3Panel'/);
-  assert.match(mount, /import ComplianceAndBoundariesPanel from '\.\/ComplianceAndBoundariesPanel'/);
+  // Phase 03-R loads each section as its own chunk; the panel module must still be the one mounted.
+  assert.match(mount, /const Scope3Panel = dynamic\(\(\) => import\('\.\/Scope3Panel'\)/);
+  assert.match(mount, /const ComplianceAndBoundariesPanel = dynamic\(\(\) => import\('\.\/ComplianceAndBoundariesPanel'\)/);
   assert.match(mount, /case 'scope3':/);
   assert.match(mount, /case 'compliance':/);
   assert.match(workspace, /<WorkspaceSection/);
