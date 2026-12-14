@@ -41,6 +41,11 @@ commit cannot record its own CI).
 Cross-browser subset (3): the drawer test on desktop Firefox and desktop WebKit, the sidebar test on mobile WebKit —
 same reason. **WebKit is not Safari**; no actual Safari or screen-reader testing was performed.
 
+**Phase 03-R:** the 22 Atlas skips did hide runnable coverage. The contract passes at tablet and phone widths (22/22),
+so the skip was removed (`fff7c01`): **35 → 13 skips**. The seven security and scientific modules listed in doc 18 now
+run in esg-ci (37 tests). The baseline screenshot step no longer waits out a readiness marker the Phase 02 build never
+renders (53 min → minutes). Details and final-commit CI: `docs/carbonos-v3/phase-03-recovery/`.
+
 ## Local
 
 | Suite | Result | Notes |

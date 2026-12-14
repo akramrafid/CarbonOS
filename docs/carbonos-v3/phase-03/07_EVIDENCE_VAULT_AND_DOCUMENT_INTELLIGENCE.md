@@ -18,3 +18,20 @@ Cross-tenant access: evidence authorization is server-side (`_check_source_docum
 that an empty visibility configuration fails closed. `test_tenant_isolation.py` covers the wider isolation (doc 19).
 
 Not implemented, not claimed: malware scanning, immutable (WORM) storage — external blockers (doc 18).
+
+## Phase 03-R update: preview isolation (`57fdfae`)
+
+The "Preview" row above records the Phase 03 state, and that state was **not** safe enough. A `blob:` URL rendered in
+an unsandboxed iframe runs with the application's origin, and the route's CSP and attachment headers do not apply to a
+blob. Re-typing the bytes as `application/pdf` is not isolation. The preview now works as follows:
+
+| Requirement | Implementation (Phase 03-R) | Verification |
+| :--- | :--- | :--- |
+| Preview | The server renders one page to a new PNG (`GET /api/esg/bills/{id}/document/pages/{n}`: PDFium without forms or JavaScript for PDFs, Pillow re-encode for scans). The workspace draws only that PNG. No iframe, object or embed; non-PNG responses fail closed | `test_esg_evidence_retention.py` (8 new API/unit tests), `phase03r-evidence-preview.spec.ts` (Chromium, Firefox, WebKit) |
+| Source regions | Drawn over the page image in the page's coordinate space, as reported by the server (points, 300-DPI OCR pixels, or scan pixels) | rotated and non-Letter page test against pdfplumber |
+| Download | Labelled "Download original file", authenticated, saved as an opaque `octet-stream`; name and type come from the bytes | `test_download_name_and_type_come_from_the_bytes_not_the_upload_name`, E2E blob-type check |
+| Messages | Loading, not retained, cannot be shown here, download failed, and a note that links and embedded content are not active. All in English and Bangla | dictionary parity test |
+
+**Lost inline functionality:** the browser's PDF viewer (text selection, search) is no longer shown inline; pages are
+images. Full threat model, review findings and residual risk:
+`docs/carbonos-v3/phase-03-recovery/01_EVIDENCE_PREVIEW_SECURITY.md`.

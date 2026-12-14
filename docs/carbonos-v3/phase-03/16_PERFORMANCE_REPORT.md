@@ -66,3 +66,22 @@ committed** (it would also conflict with the owner's newer icon work on `main`).
 
 Homepage budgets: met. Workspace desktop: met. Workspace mobile and marketplace mobile: **not met**; recorded as open
 performance gaps with cause and a proposed route budget. This contributes to the CONDITIONAL classification in doc 20.
+
+## Phase 03-R update
+
+**Optimisation:** each workspace section now loads as its own chunk (`6cf6e98`).
+
+**phase03-qa on `aa4c799`, mobile:**
+
+| Route | Score | LCP |
+| :--- | :--- | :--- |
+| `/platform/esg` | 76 | 6.02–6.24 s |
+| `/platform/esg?section=ledger` | 76–77 | 5.95–6.17 s |
+| `/platform/esg?section=evidence` | 76–77 | 5.87–6.02 s |
+| Homepage | 92–93 | 2.41 s |
+
+Desktop: workspace 95–96, homepage 100.
+
+**Diagnosis (measured):** the LCP is the demo notice. It waits for about 930 KB of critical-path bytes (JS, fonts,
+logo PNGs) before the client session can render, not for the session request itself. Target not met. Proposed route
+budget, remaining byte savings and the architectural option are in `docs/carbonos-v3/phase-03-recovery/02_MOBILE_PERFORMANCE.md`.

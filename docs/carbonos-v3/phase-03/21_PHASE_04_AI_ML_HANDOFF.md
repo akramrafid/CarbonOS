@@ -33,3 +33,14 @@ Phase 03 stops here. Nothing below was started.
 Hosted production backend; malware scanning of uploads; immutable evidence storage; database role separation;
 approved grid factor; licensed official corpus; Copernicus/GEE credentials for live EO; actual Safari and screen-reader
 testing. See doc 18 and doc 20.
+
+## Phase 03-R note
+
+**Phase 04 may begin** once the owner accepts the open mobile-performance item. Nothing in the AI/ML scope above
+depends on it.
+
+**Inherited changes:**
+
+- Evidence documents are previewed as server-rendered page images (`document_preview.py`), and PDFium calls share
+  `bill_extract.PDFIUM_LOCK`. Any new PDF or OCR work must take that lock.
+- The seven security / scientific modules now gate esg-ci.

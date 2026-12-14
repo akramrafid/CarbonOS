@@ -31,3 +31,22 @@ Remote CI green on `3bc56fb` and `39a22a8` (frontend-quality; esg-ci with 403 E2
 Workspace mobile performance (≈ 6 s LCP) · real EO and licensed-corpus evaluation blocked · no Safari / screen-reader
 testing · seven security/scientific test modules not run in CI. External blockers unchanged: hosted backend, malware
 scanning, immutable storage, DB role separation, approved grid factor, licensed corpus.
+
+## Phase 03-R (recovery checkpoint, 2026-12-14)
+
+**Classification: CONDITIONAL PASS.** Merged to `main` by the owner as PR #8 (`55f934a`, code head `aa4c799`).
+
+- **Evidence Vault preview:** isolated. Pages are server-rendered PNGs, and the original is a download only. It was
+  independently reviewed and the findings were resolved.
+- **Seven security / scientific modules:** now required in esg-ci (37 tests).
+- **Browser skips:** 35 → 13. The 22 Atlas runs are restored.
+- **phase03-qa:** about 25 minutes (the baseline captures had waited out a readiness marker the Phase 02 build never
+  renders).
+- **Atlas LIVE labels:** now follow verified run data.
+- **Final CI on `aa4c799`:**
+  - esg-ci 431 passed, 13 skipped, 0 failed; mutation 81.93 %.
+  - axe 0 violations in 36 audits.
+  - Firefox/WebKit 39 passed.
+- **Still open:** mobile workspace performance (LCP ≈ 6.1 s, score 76) needs an owner decision.
+
+See `docs/carbonos-v3/phase-03-recovery/00_RECOVERY_SUMMARY.md`.
