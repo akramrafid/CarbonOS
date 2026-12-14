@@ -10,7 +10,11 @@ const WORKSPACE_READY_TIMEOUT_MS = 30_000;
 export async function waitForRouteContent(page, route) {
   if (!route.startsWith('/platform/esg')) return true;
   try {
-    await page.locator('[data-workspace-section]').first().waitFor({ state: 'visible', timeout: WORKSPACE_READY_TIMEOUT_MS });
+    // Phase 03 marks the rendered section; the Phase 02 baseline (87de42d) has no such marker but renders its in-page
+    // section nav at the same point. Without it every baseline workspace capture waited out the full timeout
+    // (98 captures x 30 s, about 49 of the QA job's minutes).
+    const ready = page.locator('[data-workspace-section], nav[aria-label="ESG workspace sections"]').first();
+    await ready.waitFor({ state: 'visible', timeout: WORKSPACE_READY_TIMEOUT_MS });
     return true;
   } catch {
     return false;

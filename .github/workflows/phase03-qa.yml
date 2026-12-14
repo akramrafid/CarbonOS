@@ -17,13 +17,15 @@ env:
   QA_OUT_DIR: qa-out
   NEXT_PUBLIC_FASTAPI_API_URL: http://127.0.0.1:8100
   NEXT_PUBLIC_E2E_TEST_HOOK: "true"
+  QA_COMMIT: ${{ github.sha }}  # recorded in each screenshot manifest; the baseline step overrides it
   ENTERPRISE_ROUTES: "/platform/esg,/platform/esg?section=ledger,/platform/esg?section=evidence,/platform/esg?section=factors,/platform/esg?section=compliance,/platform/esg?section=copilot,/platform/esg?section=settings,/carbon-monitoring,/platform/carbon-registry,/platform/marketplace"
   PUBLIC_ROUTES: "/,/solutions,/pilot"
 
 jobs:
   qa:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    # ~25 min once baseline captures stopped waiting out a readiness marker the Phase 02 build never renders.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -107,7 +109,7 @@ jobs:
           (cd ../baseline && npm ci && npm run build)
           (cd ../baseline && nohup npm run start -- -H 127.0.0.1 -p 3001 > "$GITHUB_WORKSPACE/qa-baseline-web.log" 2>&1 &)
           for i in $(seq 90); do curl -sf http://127.0.0.1:3001/ >/dev/null && break; sleep 2; done
-          QA_BASE_URL=http://127.0.0.1:3001 QA_LABEL=before QA_ROUTES="$ENTERPRISE_ROUTES,$PUBLIC_ROUTES" node scripts/capture_phase02_screens.mjs
+          QA_COMMIT="$(git rev-parse "$BASELINE_REF")" QA_BASE_URL=http://127.0.0.1:3001 QA_LABEL=before QA_ROUTES="$ENTERPRISE_ROUTES,$PUBLIC_ROUTES" node scripts/capture_phase02_screens.mjs
 
       - name: Firefox and WebKit E2E subset against the production build
         if: ${{ !cancelled() }}

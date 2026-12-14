@@ -58,10 +58,9 @@ async function openAudit(page: Page) {
 const netCreditableRow = (page: Page) =>
   page.getByText("Net Creditable Carbon Volume").locator("xpath=..");
 
+// Runs on every Chromium project: Phase 03-R found the contract passes at tablet and phone widths too, so the earlier
+// desktop-only skip (22 skipped runs) hid coverage of the mobile Atlas flow.
 test.describe("Phase 03 Atlas analysis integration", () => {
-  test.beforeEach(({}, testInfo) => {
-    test.skip(testInfo.project.name !== "desktop-chromium", "contract behaviour; layouts are covered by the visual QA run");
-  });
 
   test("before any analysis nothing shows a sample figure", async ({ page }) => {
     await mockCarbonApi(page);
