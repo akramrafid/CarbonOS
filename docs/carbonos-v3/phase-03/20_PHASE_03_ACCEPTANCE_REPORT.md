@@ -96,3 +96,24 @@ Development-phase acceptance is separate from commercial production readiness.
     licensed corpus, grid factor, cited default factors).
 
 Phase 03 stops here: no Phase 04 work, no merge into `main`, no deployment.
+
+## Phase 03-R addendum (2026-12-14)
+
+**Classification remains CONDITIONAL PASS.** Changes against "Why conditional" above:
+
+| Item | Status now |
+| :--- | :--- |
+| 1. Workspace mobile performance | **Still open**: 76–77 and LCP ≈ 6.0–6.2 s after code-splitting. Owner decision on the route budget or the architectural change |
+| 2. Real EO and licensed corpus | Unchanged (BLOCKED / NOT EVALUABLE) |
+| 3. Safari and screen reader | Unchanged (NOT EVALUATED). Firefox and WebKit now cover the preview fix |
+| 4. CI gap for 7 modules | **Closed**: required in esg-ci, 37 tests green |
+
+**New this checkpoint:**
+
+- The Evidence Vault preview finding was reopened and fixed properly (`57fdfae`).
+- 22 skipped Atlas runs restored.
+- The Atlas LIVE labels corrected.
+
+**Merge:** the owner merged PR #8 into `main` (`55f934a`).
+
+Final CI, commits and owner decisions: `docs/carbonos-v3/phase-03-recovery/00_RECOVERY_SUMMARY.md`.
