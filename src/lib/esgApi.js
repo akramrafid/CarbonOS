@@ -974,6 +974,7 @@ export async function esgDownload(path) {
 }
 
 // Authenticated binary download (source PDFs / evidence): sends Bearer header & parses filename.
+/** @param {string} path @param {{ signal?: AbortSignal }} [options] */
 export async function esgDownloadBlob(path, { signal } = {}) {
   const res = await request(path, { signal });
   const blob = await res.blob();
