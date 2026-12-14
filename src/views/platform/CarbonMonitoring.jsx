@@ -70,13 +70,14 @@ export const CarbonMonitoring = () => {
     backendConnectionState,
     dashboardStatus
   } = state;
-  // LIVE only when the server is up and its carbon endpoints answered: /healthz alone can come from an API that
-  // does not serve /api/carbon at all.
+  // Connected only when the server is up and its carbon endpoints answered: /healthz alone can come from an API that
+  // does not serve /api/carbon at all. Reachability is not live data, so these badges say "connected"; LIVE is kept
+  // for a run whose pixels the server verified (isLiveEoVerified below).
   const pipelineConnected =
     backendConnectionState === API_CONNECTION_STATES.CONNECTED && dashboardStatus?.state === 'loaded';
   const pipelineBadge = pipelineConnected
-    ? <DataProvenanceBadge status="LIVE" />
-    : <DataProvenanceBadge status="ROADMAP" label="NOT CONNECTED" />;
+    ? <DataProvenanceBadge status="ROADMAP" label={isBn ? 'সার্ভার সংযুক্ত' : 'SERVER CONNECTED'} />
+    : <DataProvenanceBadge status="ROADMAP" label={isBn ? 'সংযুক্ত নয়' : 'NOT CONNECTED'} />;
 
   const activeProfile = PROJECT_PROFILES[projectType] || PROJECT_PROFILES.MANGROVE;
   const isLiveEoVerified = Boolean(
@@ -211,9 +212,9 @@ export const CarbonMonitoring = () => {
           ) : isSimulatedJob ? (
             <DataProvenanceBadge status="SIMULATED" label="SIMULATED / ILLUSTRATIVE DATA" />
           ) : pipelineConnected ? (
-            <DataProvenanceBadge status="LIVE" label="STAC / GEE Pipeline (Draft)" />
+            <DataProvenanceBadge status="ROADMAP" label={isBn ? 'সার্ভার সংযুক্ত · এখনো কোনো বিশ্লেষণ নেই' : 'Analysis server connected · no run yet'} />
           ) : (
-            <DataProvenanceBadge status="ROADMAP" label="Analysis server not connected" />
+            <DataProvenanceBadge status="ROADMAP" label={isBn ? 'বিশ্লেষণ সার্ভার সংযুক্ত নয়' : 'Analysis server not connected'} />
           )
         }
         breadcrumbs={[
