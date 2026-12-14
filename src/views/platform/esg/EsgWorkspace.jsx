@@ -254,7 +254,7 @@ export default function EsgWorkspace() {
           user ? (
             <div className="flex items-center gap-3 text-sm text-mist">
               <span>{user.name}</span>
-              <Button variant="secondary" onClick={signOut}>Sign out</Button>
+              <Button variant="secondary" onClick={signOut}>{t('workspace.settings.signOut', 'Sign out')}</Button>
             </div>
           ) : null
         }
