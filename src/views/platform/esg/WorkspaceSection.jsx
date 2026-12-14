@@ -2,23 +2,33 @@
 
 // Renders the active workspace section for the signed-in role. Sections the role cannot use show an explanation
 // instead of the panel; the API still rejects any request the role is not allowed to make.
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { canOpenSection, sectionHref } from '../../../config/workspaceSections';
 import { Panel } from './ui';
-import CommandCenter from './command-center/CommandCenter';
-import EvidenceAssistantPanel from './EvidenceAssistantPanel';
-import SetupPanel from './SetupPanel';
-import FactorsPanel from './FactorsPanel';
-import LedgerPanel from './LedgerPanel';
-import ReportsPanel from './ReportsPanel';
-import Scope3Panel from './Scope3Panel';
-import ComplianceAndBoundariesPanel from './ComplianceAndBoundariesPanel';
-import MetricsPanel from './MetricsPanel';
-import DisclosuresPanel from './DisclosuresPanel';
-import BillAnalysisPanel from './BillAnalysisPanel';
-import SettingsPanel from './SettingsPanel';
-import { AuditPanel, MembersPanel } from './PeoplePanel';
+
+// Each section is its own chunk, so a section URL loads only the panel it shows instead of all thirteen (Phase 03-R:
+// the workspace's mobile LCP waits on every byte of JavaScript fetched before the session can render).
+function SectionLoading() {
+  const { t } = useTranslation();
+  return <p role="status" className="text-sm text-fg-secondary">{t('workspace.loadingData', 'Loading workspace data…')}</p>;
+}
+const loading = SectionLoading;
+const CommandCenter = dynamic(() => import('./command-center/CommandCenter'), { loading });
+const EvidenceAssistantPanel = dynamic(() => import('./EvidenceAssistantPanel'), { loading });
+const SetupPanel = dynamic(() => import('./SetupPanel'), { loading });
+const FactorsPanel = dynamic(() => import('./FactorsPanel'), { loading });
+const LedgerPanel = dynamic(() => import('./LedgerPanel'), { loading });
+const ReportsPanel = dynamic(() => import('./ReportsPanel'), { loading });
+const Scope3Panel = dynamic(() => import('./Scope3Panel'), { loading });
+const ComplianceAndBoundariesPanel = dynamic(() => import('./ComplianceAndBoundariesPanel'), { loading });
+const MetricsPanel = dynamic(() => import('./MetricsPanel'), { loading });
+const DisclosuresPanel = dynamic(() => import('./DisclosuresPanel'), { loading });
+const BillAnalysisPanel = dynamic(() => import('./BillAnalysisPanel'), { loading });
+const SettingsPanel = dynamic(() => import('./SettingsPanel'), { loading });
+const AuditPanel = dynamic(() => import('./PeoplePanel').then((m) => m.AuditPanel), { loading });
+const MembersPanel = dynamic(() => import('./PeoplePanel').then((m) => m.MembersPanel), { loading });
 
 export default function WorkspaceSection({ section, org, me, perms, refData, isDemoWorkspace, initialFilters, onPeriodsChanged, onSignOut }) {
   const { t } = useTranslation();
