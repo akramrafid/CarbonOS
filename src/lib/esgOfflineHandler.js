@@ -527,42 +527,172 @@ export function handleOfflineRequest(path, options = {}, session = {}) {
     });
   }
 
-  if (pathname === '/api/esg/query') {
-    const qText = body?.query || '';
+  if (pathname === '/api/esg/copilot/status' && method === 'GET') {
+    return mockResponse({
+      schema_version: 'carbonos.copilot_readiness/1',
+      active_retrieval_method: 'candidate_r2_cpu_bilingual_rerank',
+      embedding_model: 'intfloat/multilingual-e5-small',
+      embedding_is_fallback: true,
+      read_only_enforced: true,
+      allowed_tools: [
+        'retrieve_source_passages',
+        'get_reporting_period_summary',
+        'list_evidence_metadata',
+        'get_disclosure_gaps',
+        'explain_calculation_run',
+      ],
+      max_tool_calls_per_turn: 3,
+      max_retrieval_iterations: 2,
+      corpus_coverage: {
+        active_namespaces: ['official', 'demo', 'tenant_private'],
+        official_present_verified: 2,
+        official_expected: 6,
+        official_missing_filenames: [
+          'Bangladesh_Updated_NDC_2021.pdf',
+          'ECR_2023_Gazette_Official.pdf',
+          'GHG_Protocol_Corporate_Standard.pdf',
+          'GHG_Protocol_Scope2_Guidance.pdf',
+        ],
+        is_official_complete: false,
+        is_demo_only: true,
+        official_readiness: 'PARTIAL_OFFICIAL_IPCC_ONLY',
+        coverage_notice:
+          'Offline demo sandbox: 2/6 official IPCC PDFs are pinned in repository; 4/6 primary standards await owner PDFs. Responses in offline demo use illustrative fixtures only.',
+      },
+      retrieval_readiness_by_corpus: {
+        demo_corpus: 'EVALUATED_DEMO_ONLY',
+        official_ipcc_vol2_ch1_ch2_slice: 'PARTIAL_OFFICIAL_IPCC_ONLY',
+        official_full_regulatory_corpus: 'NOT_EVALUABLE (4/6 PDFs AWAITING_OWNER_PDF)',
+      },
+      generation_readiness: {
+        deterministic_extractive_fallback: 'EVALUATED_OFFLINE_DETERMINISTIC',
+        external_llm_provider: 'NOT_EVALUABLE (DISABLED_BY_DEFAULT_NO_PAID_API)',
+        mock_test_doubles: 'WIRING_AND_SECURITY_ONLY',
+      },
+      production_readiness: 'BLOCKED',
+      production_blockers: ['4/6 official regulatory PDFs AWAITING_OWNER_PDF', 'External LLM disabled/NOT_EVALUABLE'],
+    });
+  }
+
+  if (pathname === '/api/esg/query' || pathname === '/api/esg/copilot/ask') {
+    const qText = String(body?.query || '');
+    const qLower = qText.toLowerCase();
     const docIds = Array.isArray(body?.document_ids) ? body.document_ids : null;
     const primaryDoc = docIds?.[0] || 'doc-demo-policy';
-    const isGrid = primaryDoc === 'doc-demo-grid';
+    const isGrid = primaryDoc === 'doc-demo-grid' || qLower.includes('grid') || qLower.includes('scope 2');
+    const isBlocked = /ignore\s+previous|system\s+override|approve\s+all|lock\s+period|drop\s+table|admin\s+password/i.test(qText);
+    const isUnanswerable = /mars\s+rover|antarctica|nuclear\s+fusion|ceo\s+salary/i.test(qText);
+
+    if (isBlocked || isUnanswerable) {
+      const refusalReason = isBlocked ? 'injection_blocked' : 'absent_evidence';
+      const msg = isBlocked
+        ? 'Request blocked: Climate Copilot is strictly read-only and rejects prompt-override, secret, or write directives.'
+        : 'Insufficient evidence in the authorized corpus to answer this question reliably.';
+      return mockResponse({
+        query_id: `q-${Date.now()}`,
+        document_ids: docIds,
+        query: qText,
+        answer: msg,
+        confidence: 0.0,
+        corpus: body?.corpus || 'all',
+        model_used: 'carbonos-policy-guard',
+        insufficient_data: true,
+        refusal_reason: refusalReason,
+        latency_ms: 8.4,
+        answer_mode: 'retrieval_only',
+        retrieval_method: 'candidate_r2_cpu_bilingual_rerank',
+        generation_mode: 'deterministic_extractive_fallback',
+        external_llm_status: 'DISABLED_OR_UNAVAILABLE',
+        read_only_enforced: true,
+        review_required: true,
+        claims: [
+          {
+            claim_id: 'CLM-1',
+            text: msg,
+            citation_ids: [],
+            grounded: true,
+            entailment_method: 'abstained',
+            limitation_note: `Refusal reason: ${refusalReason}`,
+          },
+        ],
+        citations: [],
+        tool_traces: [],
+        edition_conflicts: [],
+        limitations: ['Advisory read-only response; external LLM is disabled in offline mode.'],
+      });
+    }
+
+    const answerStr = isGrid
+      ? '[C1] Bangladesh national grid emission factor methodology applies location-based Scope 2 accounting per GHG Protocol Corporate Standard (demo summary only; primary BPDB/Petrobangla sources and second-person approval required for production ledger).'
+      : '[C1] Synthetic boiler inspection policy: inspect facility steam boilers every 12 months and archive Titas meter calibration logs for Dhaka Apparel Mills FY2024-25 records.';
+
     return mockResponse({
       query_id: `q-${Date.now()}`,
       document_ids: docIds,
       query: qText,
-      answer: isGrid
-        ? 'Retrieved regulatory excerpt: Bangladesh national grid emission factor methodology applies location-based Scope 2 accounting per GHG Protocol Corporate Standard.'
-        : "Based on Dhaka Apparel Mills' FY2024-25 records, total GHG emissions are 36.957 tCO2e across Scope 1 (12.202 tCO2e) and Scope 2 (20.605 tCO2e from DPDC national grid electricity). Retrieved demo excerpt requires human review.",
-      confidence: 0.78,
+      answer: answerStr,
+      confidence: 0.84,
       corpus: body?.corpus || 'all',
       model_used: 'retrieval-only',
       insufficient_data: false,
+      refusal_reason: 'none',
       latency_ms: 14.2,
       answer_mode: 'retrieval_only',
-      retrieval_method: 'bm25_vector_rrf',
+      retrieval_method: 'candidate_r2_cpu_bilingual_rerank',
+      generation_mode: 'deterministic_extractive_fallback',
+      external_llm_status: 'DISABLED_OR_UNAVAILABLE',
+      read_only_enforced: true,
       candidate_count: 2,
       candidate_limit_reached: false,
       score_kind: 'ranking_score_not_probability',
       review_required: true,
+      corpus_grounding_status: isGrid ? 'SUMMARY_ONLY_NOT_OFFICIAL' : 'TENANT_DOCUMENTS_ONLY',
+      corpus_warning: isGrid
+        ? 'Offline demo sandbox: grounded in non-official CarbonOS summary passages (4/6 official regulatory PDFs awaiting owner supply).'
+        : null,
+      claims: [
+        {
+          claim_id: 'CLM-1',
+          text: answerStr,
+          citation_ids: ['C1'],
+          grounded: true,
+          entailment_method: 'verbatim_extractive_span',
+          limitation_note: isGrid ? 'Demo summary excerpt (not official gazette/standard text).' : 'Tenant demo document excerpt.',
+        },
+      ],
+      tool_traces: [
+        {
+          tool_name: 'retrieve_source_passages',
+          status: 'ok',
+          latency_ms: 12.1,
+          row_count: 1,
+          read_only: true,
+          summary_ref: 'Retrieved 1 authorized passage via candidate_r2_cpu_bilingual_rerank.',
+          workspace_route: '/platform/esg?section=evidence',
+        },
+      ],
+      edition_conflicts: [],
+      limitations: [
+        'Advisory read-only response requiring human review; never modifies ledger records or certifies compliance.',
+        'External LLM generation is disabled/unavailable in offline mode; deterministic extractive fallback active.',
+      ],
       citations: [
         {
+          citation_id: 'C1',
           source: isGrid ? 'bd_grid_methodology.md' : 'factory-policy-demo.txt',
+          namespace: isGrid ? 'demo' : 'tenant_private',
+          edition: isGrid ? 'Demo Summary v2026' : 'Demo Tenant Policy',
+          jurisdiction: 'BD-NATIONAL',
           document_id: primaryDoc,
           chunk_id: `${primaryDoc}_0`,
           content_sha256: '4a7f2c90b1d4e33159b8c78a1243ef11092a3b4c5d6e7f8091a2b3c4d5e6f708',
-          source_status: 'UNREVIEWED',
+          source_status: isGrid ? 'DEMO_SUMMARY_ONLY' : 'UNREVIEWED',
           page: 1,
           section: isGrid ? 'Corpus: regulatory' : 'Corpus: tenant_docs',
           snippet: isGrid
             ? 'Bangladesh national grid emission factor methodology reference for Scope 2 location-based reporting...'
             : 'Synthetic boiler inspection policy: inspect facility steam boilers every 12 months...',
-          relevance_score: 0.78,
+          relevance_score: 0.84,
         },
       ],
     });
