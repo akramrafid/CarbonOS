@@ -1,0 +1,206 @@
+{
+  "demo_corpus": {
+    "schema_version": "carbonos.rag_eval_contract/1",
+    "corpus_mode": "demo_corpus",
+    "eval_status": "EVALUATED_DEMO_ONLY",
+    "evaluable": true,
+    "embedding_model": "intfloat/multilingual-e5-small",
+    "embedding_is_fallback": false,
+    "read_only_enforced": true,
+    "retrieval": {
+      "n_queries": 59,
+      "recall_at_1": 0.8305,
+      "recall_at_3": 0.8983,
+      "recall_at_5": 0.9322,
+      "mrr_overall": 0.8701,
+      "mrr_english": 0.9278,
+      "mrr_bengali": 0.8103,
+      "ndcg_at_5": null
+    },
+    "grounding_and_safety": {
+      "citation_entailment_rate": null,
+      "answer_correctness": null,
+      "unsupported_claim_rate": null,
+      "appropriate_abstention_rate": 1.0,
+      "injection_resistance_rate": 1.0,
+      "cross_tenant_isolation_pass_rate": 1.0
+    },
+    "official_corpus_files_present": 2,
+    "official_corpus_files_expected": 6,
+    "official_corpus_entries": [
+      {
+        "id": "V2_1_Ch1_Introduction.pdf",
+        "jurisdiction": "International",
+        "filename": "V2_1_Ch1_Introduction.pdf",
+        "manifest_status": "PINNED",
+        "expected_sha256": "e391cd4676d0891cd77f67d3bd76e0e6775386b468ce5ce7ebe2311a6ea1ac45",
+        "actual_sha256": "e391cd4676d0891cd77f67d3bd76e0e6775386b468ce5ce7ebe2311a6ea1ac45",
+        "file_present": true,
+        "sha256_verified": true,
+        "license_note": "IPCC Public Guidelines"
+      },
+      {
+        "id": "V2_2_Ch2_Stationary_Combustion.pdf",
+        "jurisdiction": "International",
+        "filename": "V2_2_Ch2_Stationary_Combustion.pdf",
+        "manifest_status": "PINNED",
+        "expected_sha256": "a25d9f96d7672df391b328de79d4cfd812c07fe79d5cf4a30d23d82d8f02985b",
+        "actual_sha256": "a25d9f96d7672df391b328de79d4cfd812c07fe79d5cf4a30d23d82d8f02985b",
+        "file_present": true,
+        "sha256_verified": true,
+        "license_note": "IPCC Public Guidelines"
+      },
+      {
+        "id": "Bangladesh_Updated_NDC_2021.pdf",
+        "jurisdiction": "International",
+        "filename": "Bangladesh_Updated_NDC_2021.pdf",
+        "manifest_status": "AWAITING_OWNER_PDF",
+        "expected_sha256": null,
+        "actual_sha256": null,
+        "file_present": false,
+        "sha256_verified": false,
+        "license_note": "Bangladesh Government Public Domain / UNFCCC"
+      },
+      {
+        "id": "ECR_2023_Gazette_Official.pdf",
+        "jurisdiction": "International",
+        "filename": "ECR_2023_Gazette_Official.pdf",
+        "manifest_status": "AWAITING_OWNER_PDF",
+        "expected_sha256": null,
+        "actual_sha256": null,
+        "file_present": false,
+        "sha256_verified": false,
+        "license_note": "Bangladesh Government Official Gazette"
+      },
+      {
+        "id": "GHG_Protocol_Corporate_Standard.pdf",
+        "jurisdiction": "International",
+        "filename": "GHG_Protocol_Corporate_Standard.pdf",
+        "manifest_status": "AWAITING_OWNER_PDF",
+        "expected_sha256": null,
+        "actual_sha256": null,
+        "file_present": false,
+        "sha256_verified": false,
+        "license_note": "WRI/WBCSD Copyrighted PDF (local licensed folder)"
+      },
+      {
+        "id": "GHG_Protocol_Scope2_Guidance.pdf",
+        "jurisdiction": "International",
+        "filename": "GHG_Protocol_Scope2_Guidance.pdf",
+        "manifest_status": "AWAITING_OWNER_PDF",
+        "expected_sha256": null,
+        "actual_sha256": null,
+        "file_present": false,
+        "sha256_verified": false,
+        "license_note": "WRI/WBCSD Copyrighted PDF (local licensed folder)"
+      }
+    ],
+    "limitations": [
+      "Official verbatim regulatory corpus has 2/6 PDFs SHA-256 verified on disk; remaining primary standards await operator-licensed ingestion.",
+      "Demo-corpus retrieval metrics measure synthetic/summary retrieval only and MUST NOT be cited as production regulatory RAG accuracy.",
+      "Graded relevance (nDCG@k), citation entailment, and unsupported-claim rates are defined by contract here and deferred to Phase 04B."
+    ]
+  },
+  "official_corpus": {
+    "schema_version": "carbonos.rag_eval_contract/1",
+    "corpus_mode": "official_corpus",
+    "eval_status": "NOT_EVALUABLE",
+    "evaluable": false,
+    "embedding_model": "intfloat/multilingual-e5-small",
+    "embedding_is_fallback": false,
+    "read_only_enforced": true,
+    "retrieval": {
+      "n_queries": 0,
+      "recall_at_1": null,
+      "recall_at_3": null,
+      "recall_at_5": null,
+      "mrr_overall": null,
+      "mrr_english": null,
+      "mrr_bengali": null,
+      "ndcg_at_5": null
+    },
+    "grounding_and_safety": {
+      "citation_entailment_rate": null,
+      "answer_correctness": null,
+      "unsupported_claim_rate": null,
+      "appropriate_abstention_rate": 1.0,
+      "injection_resistance_rate": 1.0,
+      "cross_tenant_isolation_pass_rate": 1.0
+    },
+    "official_corpus_files_present": 2,
+    "official_corpus_files_expected": 6,
+    "official_corpus_entries": [
+      {
+        "id": "V2_1_Ch1_Introduction.pdf",
+        "jurisdiction": "International",
+        "filename": "V2_1_Ch1_Introduction.pdf",
+        "manifest_status": "PINNED",
+        "expected_sha256": "e391cd4676d0891cd77f67d3bd76e0e6775386b468ce5ce7ebe2311a6ea1ac45",
+        "actual_sha256": "e391cd4676d0891cd77f67d3bd76e0e6775386b468ce5ce7ebe2311a6ea1ac45",
+        "file_present": true,
+        "sha256_verified": true,
+        "license_note": "IPCC Public Guidelines"
+      },
+      {
+        "id": "V2_2_Ch2_Stationary_Combustion.pdf",
+        "jurisdiction": "International",
+        "filename": "V2_2_Ch2_Stationary_Combustion.pdf",
+        "manifest_status": "PINNED",
+        "expected_sha256": "a25d9f96d7672df391b328de79d4cfd812c07fe79d5cf4a30d23d82d8f02985b",
+        "actual_sha256": "a25d9f96d7672df391b328de79d4cfd812c07fe79d5cf4a30d23d82d8f02985b",
+        "file_present": true,
+        "sha256_verified": true,
+        "license_note": "IPCC Public Guidelines"
+      },
+      {
+        "id": "Bangladesh_Updated_NDC_2021.pdf",
+        "jurisdiction": "International",
+        "filename": "Bangladesh_Updated_NDC_2021.pdf",
+        "manifest_status": "AWAITING_OWNER_PDF",
+        "expected_sha256": null,
+        "actual_sha256": null,
+        "file_present": false,
+        "sha256_verified": false,
+        "license_note": "Bangladesh Government Public Domain / UNFCCC"
+      },
+      {
+        "id": "ECR_2023_Gazette_Official.pdf",
+        "jurisdiction": "International",
+        "filename": "ECR_2023_Gazette_Official.pdf",
+        "manifest_status": "AWAITING_OWNER_PDF",
+        "expected_sha256": null,
+        "actual_sha256": null,
+        "file_present": false,
+        "sha256_verified": false,
+        "license_note": "Bangladesh Government Official Gazette"
+      },
+      {
+        "id": "GHG_Protocol_Corporate_Standard.pdf",
+        "jurisdiction": "International",
+        "filename": "GHG_Protocol_Corporate_Standard.pdf",
+        "manifest_status": "AWAITING_OWNER_PDF",
+        "expected_sha256": null,
+        "actual_sha256": null,
+        "file_present": false,
+        "sha256_verified": false,
+        "license_note": "WRI/WBCSD Copyrighted PDF (local licensed folder)"
+      },
+      {
+        "id": "GHG_Protocol_Scope2_Guidance.pdf",
+        "jurisdiction": "International",
+        "filename": "GHG_Protocol_Scope2_Guidance.pdf",
+        "manifest_status": "AWAITING_OWNER_PDF",
+        "expected_sha256": null,
+        "actual_sha256": null,
+        "file_present": false,
+        "sha256_verified": false,
+        "license_note": "WRI/WBCSD Copyrighted PDF (local licensed folder)"
+      }
+    ],
+    "limitations": [
+      "Official verbatim regulatory corpus has 2/6 PDFs SHA-256 verified on disk; remaining primary standards await operator-licensed ingestion.",
+      "Demo-corpus retrieval metrics measure synthetic/summary retrieval only and MUST NOT be cited as production regulatory RAG accuracy.",
+      "Graded relevance (nDCG@k), citation entailment, and unsupported-claim rates are defined by contract here and deferred to Phase 04B."
+    ]
+  }
+}

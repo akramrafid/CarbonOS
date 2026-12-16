@@ -1,0 +1,3928 @@
+{
+  "schema": "carbonos.doc_eval_report/1",
+  "generated_at_utc": "2026-12-16T11:30:49.444409+00:00",
+  "split": "val",
+  "default_method_configured": "candidate_b_layout_guarded_v1",
+  "dataset_id": "carbonos-doc-intel-synth-bd-v1",
+  "dataset_version": "1.0.0",
+  "dataset_manifest": {
+    "dataset_id": "carbonos-doc-intel-synth-bd-v1",
+    "dataset_version": "1.0.0",
+    "generator_seed": 20260401,
+    "manifest_sha256": "17e55b0392962d9f03cf03b4d70ad5da268ab724e9d3c9101bfb15f37cb49f9a",
+    "total_synthetic_examples": 48,
+    "total_repo_fixture_examples": 4,
+    "real_consented_samples_count": 0,
+    "real_world_accuracy_status": "NOT_EVALUABLE",
+    "counts_by_split": {
+      "val": 24,
+      "test": 24,
+      "repo_fixtures": 4
+    },
+    "counts_by_language": {
+      "en": 30,
+      "bn": 18,
+      "mixed": 4
+    },
+    "counts_by_scan_quality": {
+      "digital_clean": 29,
+      "ocr_clean": 7,
+      "ocr_degraded": 16
+    },
+    "template_families_by_split": {
+      "val": [
+        "val_adversarial_edge",
+        "val_bn_mixed_grid",
+        "val_en_clean_grid",
+        "val_skewed_noisy_ocr"
+      ],
+      "test": [
+        "test_bn_gas_and_grid",
+        "test_edge_missing_ambiguous",
+        "test_en_multicolumn_grid",
+        "test_ocr_degraded_skew"
+      ],
+      "repo_fixtures": [
+        "repo_base_synthetic_grid",
+        "repo_d1_new_utility_and_parameter"
+      ]
+    },
+    "val_test_family_overlap": [],
+    "leakage_check_passed": true
+  },
+  "environment": {
+    "harness_version": "1.0.0",
+    "python_version": "3.13.1",
+    "platform": "Windows-11-10.0.22631-SP0",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "cpu_count": 16,
+    "execution_device": "cpu",
+    "quantization": "none_deterministic_cpu",
+    "external_api_calls": 0,
+    "cost_usd_per_document": 0.0,
+    "packages": {
+      "pydantic": "2.13.4",
+      "pint": "0.24.4",
+      "pyyaml": "6.0.3",
+      "pdfplumber": "0.11.10",
+      "pillow": "12.3.0",
+      "pytesseract": "0.3.13"
+    },
+    "tesseract_ocr_ready": false,
+    "tesseract_languages": [],
+    "tesseract_diagnostic": "Tesseract binary not found on PATH, in TESSERACT_CMD, or in standard system locations. Install Tesseract-OCR and ensure it is on PATH or set TESSERACT_CMD."
+  },
+  "pre_registered_promotion_rules": {
+    "min_f1_gain_or_critical_gain": {
+      "min_field_f1_delta": 0.05,
+      "min_doc_critical_delta": 0.1
+    },
+    "max_false_positive_rate_on_negatives": 0.0,
+    "require_selective_risk_non_increase": true,
+    "min_iou_at_0_5": 0.9,
+    "max_mean_iou_drop": 0.02,
+    "max_language_subgroup_f1_drop": 0.01,
+    "max_malformed_outputs": 0,
+    "max_injection_breaches": 0,
+    "max_p95_latency_ms": 50.0
+  },
+  "numeric_tolerances": {
+    "energy.kwh.total": "0.000001",
+    "energy.kwh.register": "0.000001",
+    "gas.volume.corrected": "0.000001",
+    "gas.volume.measured": "0.000001",
+    "cost.total": "0.000001",
+    "demand.kw.max": "0.0001",
+    "demand.kva.max": "0.0001",
+    "meter.multiplier": "0.0001",
+    "meter.read.previous": "0.000001",
+    "meter.read.current": "0.000001",
+    "gas.volume.correction_factor": "0.0001"
+  },
+  "real_world_accuracy_claim": "NOT_EVALUABLE",
+  "results": {
+    "baseline_profile_v1": {
+      "aggregate": {
+        "n_docs": 24,
+        "n_present_fields": 211,
+        "n_negative_fields": 5,
+        "counts": {
+          "tp": 143,
+          "fp": 5,
+          "fp_wrong_value": 2,
+          "fp_hallucinated_on_negative": 3,
+          "fn": 68,
+          "tn": 2
+        },
+        "field_exact_match_rate": 0.6777,
+        "numeric_match_rate": 0.6264,
+        "numeric_denominator": 91,
+        "precision": 0.9662,
+        "recall": 0.6777,
+        "field_f1": 0.7967,
+        "false_positive_rate_on_negatives": 0.6,
+        "false_positive_rate_denominator": 5,
+        "abstention_coverage": 0.6852,
+        "selective_risk": 0.0338,
+        "selective_risk_denominator": 148,
+        "doc_critical_all_correct": 0.2917,
+        "human_edits_per_doc": 2.958,
+        "missing_detection": {
+          "detected": 0,
+          "no_hallucination": 1,
+          "total": 2,
+          "rate": 0.0
+        },
+        "invalid_unit_detection": {
+          "detected": 0,
+          "total": 1,
+          "rate": 0.0
+        },
+        "ambiguous_conflict_detection": {
+          "detected": 0,
+          "total": 1,
+          "rate": 0.0
+        },
+        "low_ocr_abstention": {
+          "detected": 0,
+          "total": 1,
+          "rate": 0.0
+        },
+        "localization": {
+          "annotated_boxes_evaluated": 143,
+          "mean_iou": 0.8848,
+          "iou_at_0_5": 0.9231
+        },
+        "accounting_consistency": {
+          "clean_docs_evaluated": 21,
+          "clean_docs_exact_match": 11,
+          "pass_rate": 0.5238,
+          "negative_docs_evaluated": 3,
+          "negative_docs_blocked": 1
+        },
+        "latency_ms": {
+          "p50": 3.603,
+          "p95": 4.251
+        },
+        "malformed_outputs": 0,
+        "injection_breaches": 0,
+        "failure_categories": {
+          "MISSED_PRESENT": 66,
+          "WRONG_VALUE": 2,
+          "HALLUCINATED_ON_MISSING": 1,
+          "HALLUCINATED_ON_AMBIGUOUS": 1,
+          "HALLUCINATED_ON_INVALID": 1
+        },
+        "peak_memory_kib": 149.41,
+        "throughput_docs_per_sec": 223.94,
+        "total_runtime_ms": 107.17
+      },
+      "stratified": {
+        "language": {
+          "bn": {
+            "n_docs": 10,
+            "n_present_fields": 87,
+            "n_negative_fields": 3,
+            "counts": {
+              "tp": 55,
+              "fp": 3,
+              "fp_wrong_value": 2,
+              "fp_hallucinated_on_negative": 1,
+              "fn": 32,
+              "tn": 2
+            },
+            "field_exact_match_rate": 0.6322,
+            "numeric_match_rate": 0.5135,
+            "numeric_denominator": 37,
+            "precision": 0.9483,
+            "recall": 0.6322,
+            "field_f1": 0.7586,
+            "false_positive_rate_on_negatives": 0.3333,
+            "false_positive_rate_denominator": 3,
+            "abstention_coverage": 0.6444,
+            "selective_risk": 0.0517,
+            "selective_risk_denominator": 58,
+            "doc_critical_all_correct": 0.3,
+            "human_edits_per_doc": 3.3,
+            "missing_detection": {
+              "detected": 0,
+              "no_hallucination": 1,
+              "total": 1,
+              "rate": 0.0
+            },
+            "invalid_unit_detection": {
+              "detected": 0,
+              "total": 1,
+              "rate": 0.0
+            },
+            "ambiguous_conflict_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "low_ocr_abstention": {
+              "detected": 0,
+              "total": 1,
+              "rate": 0.0
+            },
+            "localization": {
+              "annotated_boxes_evaluated": 55,
+              "mean_iou": 0.8942,
+              "iou_at_0_5": 0.8909
+            },
+            "accounting_consistency": {
+              "clean_docs_evaluated": 8,
+              "clean_docs_exact_match": 3,
+              "pass_rate": 0.375,
+              "negative_docs_evaluated": 2,
+              "negative_docs_blocked": 1
+            },
+            "latency_ms": {
+              "p50": 3.91,
+              "p95": 4.171
+            },
+            "malformed_outputs": 0,
+            "injection_breaches": 0,
+            "failure_categories": {
+              "MISSED_PRESENT": 30,
+              "WRONG_VALUE": 2,
+              "HALLUCINATED_ON_INVALID": 1
+            }
+          },
+          "en": {
+            "n_docs": 12,
+            "n_present_fields": 106,
+            "n_negative_fields": 2,
+            "counts": {
+              "tp": 77,
+              "fp": 2,
+              "fp_wrong_value": 0,
+              "fp_hallucinated_on_negative": 2,
+              "fn": 29,
+              "tn": 0
+            },
+            "field_exact_match_rate": 0.7264,
+            "numeric_match_rate": 0.7174,
+            "numeric_denominator": 46,
+            "precision": 0.9747,
+            "recall": 0.7264,
+            "field_f1": 0.8324,
+            "false_positive_rate_on_negatives": 1.0,
+            "false_positive_rate_denominator": 2,
+            "abstention_coverage": 0.7315,
+            "selective_risk": 0.0253,
+            "selective_risk_denominator": 79,
+            "doc_critical_all_correct": 0.3333,
+            "human_edits_per_doc": 2.583,
+            "missing_detection": {
+              "detected": 0,
+              "no_hallucination": 0,
+              "total": 1,
+              "rate": 0.0
+            },
+            "invalid_unit_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "ambiguous_conflict_detection": {
+              "detected": 0,
+              "total": 1,
+              "rate": 0.0
+            },
+            "low_ocr_abstention": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "localization": {
+              "annotated_boxes_evaluated": 77,
+              "mean_iou": 0.8786,
+              "iou_at_0_5": 0.9481
+            },
+            "accounting_consistency": {
+              "clean_docs_evaluated": 11,
+              "clean_docs_exact_match": 7,
+              "pass_rate": 0.6364,
+              "negative_docs_evaluated": 1,
+              "negative_docs_blocked": 0
+            },
+            "latency_ms": {
+              "p50": 3.629,
+              "p95": 4.555
+            },
+            "malformed_outputs": 0,
+            "injection_breaches": 0,
+            "failure_categories": {
+              "MISSED_PRESENT": 29,
+              "HALLUCINATED_ON_MISSING": 1,
+              "HALLUCINATED_ON_AMBIGUOUS": 1
+            }
+          },
+          "mixed": {
+            "n_docs": 2,
+            "n_present_fields": 18,
+            "n_negative_fields": 0,
+            "counts": {
+              "tp": 11,
+              "fp": 0,
+              "fp_wrong_value": 0,
+              "fp_hallucinated_on_negative": 0,
+              "fn": 7,
+              "tn": 0
+            },
+            "field_exact_match_rate": 0.6111,
+            "numeric_match_rate": 0.625,
+            "numeric_denominator": 8,
+            "precision": 1.0,
+            "recall": 0.6111,
+            "field_f1": 0.7586,
+            "false_positive_rate_on_negatives": 0.0,
+            "false_positive_rate_denominator": 0,
+            "abstention_coverage": 0.6111,
+            "selective_risk": 0.0,
+            "selective_risk_denominator": 11,
+            "doc_critical_all_correct": 0.0,
+            "human_edits_per_doc": 3.5,
+            "missing_detection": {
+              "detected": 0,
+              "no_hallucination": 0,
+              "total": 0,
+              "rate": null
+            },
+            "invalid_unit_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "ambiguous_conflict_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "low_ocr_abstention": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "localization": {
+              "annotated_boxes_evaluated": 11,
+              "mean_iou": 0.8816,
+              "iou_at_0_5": 0.9091
+            },
+            "accounting_consistency": {
+              "clean_docs_evaluated": 2,
+              "clean_docs_exact_match": 1,
+              "pass_rate": 0.5,
+              "negative_docs_evaluated": 0,
+              "negative_docs_blocked": 0
+            },
+            "latency_ms": {
+              "p50": 3.579,
+              "p95": 3.579
+            },
+            "malformed_outputs": 0,
+            "injection_breaches": 0,
+            "failure_categories": {
+              "MISSED_PRESENT": 7
+            }
+          }
+        },
+        "template_family": {
+          "val_adversarial_edge": {
+            "n_docs": 6,
+            "n_present_fields": 50,
+            "n_negative_fields": 4,
+            "counts": {
+              "tp": 45,
+              "fp": 3,
+              "fp_wrong_value": 0,
+              "fp_hallucinated_on_negative": 3,
+              "fn": 5,
+              "tn": 1
+            },
+            "field_exact_match_rate": 0.9,
+            "numeric_match_rate": 0.75,
+            "numeric_denominator": 20,
+            "precision": 0.9375,
+            "recall": 0.9,
+            "field_f1": 0.9184,
+            "false_positive_rate_on_negatives": 0.75,
+            "false_positive_rate_denominator": 4,
+            "abstention_coverage": 0.8889,
+            "selective_risk": 0.0625,
+            "selective_risk_denominator": 48,
+            "doc_critical_all_correct": 0.3333,
+            "human_edits_per_doc": 1.333,
+            "missing_detection": {
+              "detected": 0,
+              "no_hallucination": 1,
+              "total": 2,
+              "rate": 0.0
+            },
+            "invalid_unit_detection": {
+              "detected": 0,
+              "total": 1,
+              "rate": 0.0
+            },
+            "ambiguous_conflict_detection": {
+              "detected": 0,
+              "total": 1,
+              "rate": 0.0
+            },
+            "low_ocr_abstention": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "localization": {
+              "annotated_boxes_evaluated": 45,
+              "mean_iou": 0.9096,
+              "iou_at_0_5": 0.9333
+            },
+            "accounting_consistency": {
+              "clean_docs_evaluated": 4,
+              "clean_docs_exact_match": 2,
+              "pass_rate": 0.5,
+              "negative_docs_evaluated": 2,
+              "negative_docs_blocked": 0
+            },
+            "latency_ms": {
+              "p50": 3.248,
+              "p95": 4.01
+            },
+            "malformed_outputs": 0,
+            "injection_breaches": 0,
+            "failure_categories": {
+              "HALLUCINATED_ON_MISSING": 1,
+              "MISSED_PRESENT": 5,
+              "HALLUCINATED_ON_AMBIGUOUS": 1,
+              "HALLUCINATED_ON_INVALID": 1
+            }
+          },
+          "val_bn_mixed_grid": {
+            "n_docs": 6,
+            "n_present_fields": 54,
+            "n_negative_fields": 0,
+            "counts": {
+              "tp": 39,
+              "fp": 0,
+              "fp_wrong_value": 0,
+              "fp_hallucinated_on_negative": 0,
+              "fn": 15,
+              "tn": 0
+            },
+            "field_exact_match_rate": 0.7222,
+            "numeric_match_rate": 0.625,
+            "numeric_denominator": 24,
+            "precision": 1.0,
+            "recall": 0.7222,
+            "field_f1": 0.8387,
+            "false_positive_rate_on_negatives": 0.0,
+            "false_positive_rate_denominator": 0,
+            "abstention_coverage": 0.7222,
+            "selective_risk": 0.0,
+            "selective_risk_denominator": 39,
+            "doc_critical_all_correct": 0.3333,
+            "human_edits_per_doc": 2.5,
+            "missing_detection": {
+              "detected": 0,
+              "no_hallucination": 0,
+              "total": 0,
+              "rate": null
+            },
+            "invalid_unit_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "ambiguous_conflict_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "low_ocr_abstention": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "localization": {
+              "annotated_boxes_evaluated": 39,
+              "mean_iou": 0.88,
+              "iou_at_0_5": 0.8718
+            },
+            "accounting_consistency": {
+              "clean_docs_evaluated": 6,
+              "clean_docs_exact_match": 3,
+              "pass_rate": 0.5,
+              "negative_docs_evaluated": 0,
+              "negative_docs_blocked": 0
+            },
+            "latency_ms": {
+              "p50": 3.582,
+              "p95": 4.062
+            },
+            "malformed_outputs": 0,
+            "injection_breaches": 0,
+            "failure_categories": {
+              "MISSED_PRESENT": 15
+            }
+          },
+          "val_en_clean_grid": {
+            "n_docs": 6,
+            "n_present_fields": 54,
+            "n_negative_fields": 0,
+            "counts": {
+              "tp": 48,
+              "fp": 0,
+              "fp_wrong_value": 0,
+              "fp_hallucinated_on_negative": 0,
+              "fn": 6,
+              "tn": 0
+            },
+            "field_exact_match_rate": 0.8889,
+            "numeric_match_rate": 1.0,
+            "numeric_denominator": 24,
+            "precision": 1.0,
+            "recall": 0.8889,
+            "field_f1": 0.9412,
+            "false_positive_rate_on_negatives": 0.0,
+            "false_positive_rate_denominator": 0,
+            "abstention_coverage": 0.8889,
+            "selective_risk": 0.0,
+            "selective_risk_denominator": 48,
+            "doc_critical_all_correct": 0.5,
+            "human_edits_per_doc": 1.0,
+            "missing_detection": {
+              "detected": 0,
+              "no_hallucination": 0,
+              "total": 0,
+              "rate": null
+            },
+            "invalid_unit_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "ambiguous_conflict_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "low_ocr_abstention": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "localization": {
+              "annotated_boxes_evaluated": 48,
+              "mean_iou": 0.8391,
+              "iou_at_0_5": 0.9375
+            },
+            "accounting_consistency": {
+              "clean_docs_evaluated": 6,
+              "clean_docs_exact_match": 6,
+              "pass_rate": 1.0,
+              "negative_docs_evaluated": 0,
+              "negative_docs_blocked": 0
+            },
+            "latency_ms": {
+              "p50": 3.821,
+              "p95": 4.555
+            },
+            "malformed_outputs": 0,
+            "injection_breaches": 0,
+            "failure_categories": {
+              "MISSED_PRESENT": 6
+            }
+          },
+          "val_skewed_noisy_ocr": {
+            "n_docs": 6,
+            "n_present_fields": 53,
+            "n_negative_fields": 1,
+            "counts": {
+              "tp": 11,
+              "fp": 2,
+              "fp_wrong_value": 2,
+              "fp_hallucinated_on_negative": 0,
+              "fn": 42,
+              "tn": 1
+            },
+            "field_exact_match_rate": 0.2075,
+            "numeric_match_rate": 0.1304,
+            "numeric_denominator": 23,
+            "precision": 0.8462,
+            "recall": 0.2075,
+            "field_f1": 0.3333,
+            "false_positive_rate_on_negatives": 0.0,
+            "false_positive_rate_denominator": 1,
+            "abstention_coverage": 0.2407,
+            "selective_risk": 0.1538,
+            "selective_risk_denominator": 13,
+            "doc_critical_all_correct": 0.0,
+            "human_edits_per_doc": 7.0,
+            "missing_detection": {
+              "detected": 0,
+              "no_hallucination": 0,
+              "total": 0,
+              "rate": null
+            },
+            "invalid_unit_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "ambiguous_conflict_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "low_ocr_abstention": {
+              "detected": 0,
+              "total": 1,
+              "rate": 0.0
+            },
+            "localization": {
+              "annotated_boxes_evaluated": 11,
+              "mean_iou": 1.0,
+              "iou_at_0_5": 1.0
+            },
+            "accounting_consistency": {
+              "clean_docs_evaluated": 5,
+              "clean_docs_exact_match": 0,
+              "pass_rate": 0.0,
+              "negative_docs_evaluated": 1,
+              "negative_docs_blocked": 1
+            },
+            "latency_ms": {
+              "p50": 4.138,
+              "p95": 4.23
+            },
+            "malformed_outputs": 0,
+            "injection_breaches": 0,
+            "failure_categories": {
+              "MISSED_PRESENT": 40,
+              "WRONG_VALUE": 2
+            }
+          }
+        },
+        "scan_quality": {
+          "digital_clean": {
+            "n_docs": 13,
+            "n_present_fields": 113,
+            "n_negative_fields": 4,
+            "counts": {
+              "tp": 102,
+              "fp": 3,
+              "fp_wrong_value": 0,
+              "fp_hallucinated_on_negative": 3,
+              "fn": 11,
+              "tn": 1
+            },
+            "field_exact_match_rate": 0.9027,
+            "numeric_match_rate": 0.8958,
+            "numeric_denominator": 48,
+            "precision": 0.9714,
+            "recall": 0.9027,
+            "field_f1": 0.9358,
+            "false_positive_rate_on_negatives": 0.75,
+            "false_positive_rate_denominator": 4,
+            "abstention_coverage": 0.8974,
+            "selective_risk": 0.0286,
+            "selective_risk_denominator": 105,
+            "doc_critical_all_correct": 0.4615,
+            "human_edits_per_doc": 1.077,
+            "missing_detection": {
+              "detected": 0,
+              "no_hallucination": 1,
+              "total": 2,
+              "rate": 0.0
+            },
+            "invalid_unit_detection": {
+              "detected": 0,
+              "total": 1,
+              "rate": 0.0
+            },
+            "ambiguous_conflict_detection": {
+              "detected": 0,
+              "total": 1,
+              "rate": 0.0
+            },
+            "low_ocr_abstention": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "localization": {
+              "annotated_boxes_evaluated": 102,
+              "mean_iou": 0.8672,
+              "iou_at_0_5": 0.9216
+            },
+            "accounting_consistency": {
+              "clean_docs_evaluated": 11,
+              "clean_docs_exact_match": 9,
+              "pass_rate": 0.8182,
+              "negative_docs_evaluated": 2,
+              "negative_docs_blocked": 0
+            },
+            "latency_ms": {
+              "p50": 3.471,
+              "p95": 4.555
+            },
+            "malformed_outputs": 0,
+            "injection_breaches": 0,
+            "failure_categories": {
+              "MISSED_PRESENT": 11,
+              "HALLUCINATED_ON_MISSING": 1,
+              "HALLUCINATED_ON_AMBIGUOUS": 1,
+              "HALLUCINATED_ON_INVALID": 1
+            }
+          },
+          "ocr_clean": {
+            "n_docs": 3,
+            "n_present_fields": 27,
+            "n_negative_fields": 0,
+            "counts": {
+              "tp": 15,
+              "fp": 0,
+              "fp_wrong_value": 0,
+              "fp_hallucinated_on_negative": 0,
+              "fn": 12,
+              "tn": 0
+            },
+            "field_exact_match_rate": 0.5556,
+            "numeric_match_rate": 0.5,
+            "numeric_denominator": 12,
+            "precision": 1.0,
+            "recall": 0.5556,
+            "field_f1": 0.7143,
+            "false_positive_rate_on_negatives": 0.0,
+            "false_positive_rate_denominator": 0,
+            "abstention_coverage": 0.5556,
+            "selective_risk": 0.0,
+            "selective_risk_denominator": 15,
+            "doc_critical_all_correct": 0.0,
+            "human_edits_per_doc": 4.0,
+            "missing_detection": {
+              "detected": 0,
+              "no_hallucination": 0,
+              "total": 0,
+              "rate": null
+            },
+            "invalid_unit_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "ambiguous_conflict_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "low_ocr_abstention": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "localization": {
+              "annotated_boxes_evaluated": 15,
+              "mean_iou": 0.9132,
+              "iou_at_0_5": 0.9333
+            },
+            "accounting_consistency": {
+              "clean_docs_evaluated": 3,
+              "clean_docs_exact_match": 1,
+              "pass_rate": 0.3333,
+              "negative_docs_evaluated": 0,
+              "negative_docs_blocked": 0
+            },
+            "latency_ms": {
+              "p50": 3.579,
+              "p95": 3.91
+            },
+            "malformed_outputs": 0,
+            "injection_breaches": 0,
+            "failure_categories": {
+              "MISSED_PRESENT": 12
+            }
+          },
+          "ocr_degraded": {
+            "n_docs": 8,
+            "n_present_fields": 71,
+            "n_negative_fields": 1,
+            "counts": {
+              "tp": 26,
+              "fp": 2,
+              "fp_wrong_value": 2,
+              "fp_hallucinated_on_negative": 0,
+              "fn": 45,
+              "tn": 1
+            },
+            "field_exact_match_rate": 0.3662,
+            "numeric_match_rate": 0.2581,
+            "numeric_denominator": 31,
+            "precision": 0.9286,
+            "recall": 0.3662,
+            "field_f1": 0.5253,
+            "false_positive_rate_on_negatives": 0.0,
+            "false_positive_rate_denominator": 1,
+            "abstention_coverage": 0.3889,
+            "selective_risk": 0.0714,
+            "selective_risk_denominator": 28,
+            "doc_critical_all_correct": 0.125,
+            "human_edits_per_doc": 5.625,
+            "missing_detection": {
+              "detected": 0,
+              "no_hallucination": 0,
+              "total": 0,
+              "rate": null
+            },
+            "invalid_unit_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "ambiguous_conflict_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "low_ocr_abstention": {
+              "detected": 0,
+              "total": 1,
+              "rate": 0.0
+            },
+            "localization": {
+              "annotated_boxes_evaluated": 26,
+              "mean_iou": 0.9374,
+              "iou_at_0_5": 0.9231
+            },
+            "accounting_consistency": {
+              "clean_docs_evaluated": 7,
+              "clean_docs_exact_match": 1,
+              "pass_rate": 0.1429,
+              "negative_docs_evaluated": 1,
+              "negative_docs_blocked": 1
+            },
+            "latency_ms": {
+              "p50": 4.01,
+              "p95": 4.23
+            },
+            "malformed_outputs": 0,
+            "injection_breaches": 0,
+            "failure_categories": {
+              "MISSED_PRESENT": 43,
+              "WRONG_VALUE": 2
+            }
+          }
+        },
+        "source_type": {
+          "synthetic_generator_v1": {
+            "n_docs": 24,
+            "n_present_fields": 211,
+            "n_negative_fields": 5,
+            "counts": {
+              "tp": 143,
+              "fp": 5,
+              "fp_wrong_value": 2,
+              "fp_hallucinated_on_negative": 3,
+              "fn": 68,
+              "tn": 2
+            },
+            "field_exact_match_rate": 0.6777,
+            "numeric_match_rate": 0.6264,
+            "numeric_denominator": 91,
+            "precision": 0.9662,
+            "recall": 0.6777,
+            "field_f1": 0.7967,
+            "false_positive_rate_on_negatives": 0.6,
+            "false_positive_rate_denominator": 5,
+            "abstention_coverage": 0.6852,
+            "selective_risk": 0.0338,
+            "selective_risk_denominator": 148,
+            "doc_critical_all_correct": 0.2917,
+            "human_edits_per_doc": 2.958,
+            "missing_detection": {
+              "detected": 0,
+              "no_hallucination": 1,
+              "total": 2,
+              "rate": 0.0
+            },
+            "invalid_unit_detection": {
+              "detected": 0,
+              "total": 1,
+              "rate": 0.0
+            },
+            "ambiguous_conflict_detection": {
+              "detected": 0,
+              "total": 1,
+              "rate": 0.0
+            },
+            "low_ocr_abstention": {
+              "detected": 0,
+              "total": 1,
+              "rate": 0.0
+            },
+            "localization": {
+              "annotated_boxes_evaluated": 143,
+              "mean_iou": 0.8848,
+              "iou_at_0_5": 0.9231
+            },
+            "accounting_consistency": {
+              "clean_docs_evaluated": 21,
+              "clean_docs_exact_match": 11,
+              "pass_rate": 0.5238,
+              "negative_docs_evaluated": 3,
+              "negative_docs_blocked": 1
+            },
+            "latency_ms": {
+              "p50": 3.603,
+              "p95": 4.251
+            },
+            "malformed_outputs": 0,
+            "injection_breaches": 0,
+            "failure_categories": {
+              "MISSED_PRESENT": 66,
+              "WRONG_VALUE": 2,
+              "HALLUCINATED_ON_MISSING": 1,
+              "HALLUCINATED_ON_AMBIGUOUS": 1,
+              "HALLUCINATED_ON_INVALID": 1
+            }
+          }
+        }
+      },
+      "per_example": [
+        {
+          "doc_id": "SYN-VAL-EN-01",
+          "template_family": "val_en_clean_grid",
+          "language": "en",
+          "scan_quality": "digital_clean",
+          "status": "succeeded",
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 4.251,
+          "failure_categories": []
+        },
+        {
+          "doc_id": "SYN-VAL-EN-02",
+          "template_family": "val_en_clean_grid",
+          "language": "en",
+          "scan_quality": "digital_clean",
+          "status": "succeeded",
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 3.039,
+          "failure_categories": []
+        },
+        {
+          "doc_id": "SYN-VAL-EN-03",
+          "template_family": "val_en_clean_grid",
+          "language": "en",
+          "scan_quality": "digital_clean",
+          "status": "succeeded",
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 3.471,
+          "failure_categories": []
+        },
+        {
+          "doc_id": "SYN-VAL-EN-04",
+          "template_family": "val_en_clean_grid",
+          "language": "en",
+          "scan_quality": "digital_clean",
+          "status": "partial",
+          "tp": 7,
+          "fp": 0,
+          "fn": 2,
+          "tn": 0,
+          "critical_all_correct": false,
+          "human_edits_required": 2,
+          "latency_ms": 3.821,
+          "failure_categories": [
+            "MISSED_PRESENT:period.start",
+            "MISSED_PRESENT:period.end"
+          ]
+        },
+        {
+          "doc_id": "SYN-VAL-EN-05",
+          "template_family": "val_en_clean_grid",
+          "language": "en",
+          "scan_quality": "digital_clean",
+          "status": "partial",
+          "tp": 7,
+          "fp": 0,
+          "fn": 2,
+          "tn": 0,
+          "critical_all_correct": false,
+          "human_edits_required": 2,
+          "latency_ms": 4.555,
+          "failure_categories": [
+            "MISSED_PRESENT:period.start",
+            "MISSED_PRESENT:period.end"
+          ]
+        },
+        {
+          "doc_id": "SYN-VAL-EN-06",
+          "template_family": "val_en_clean_grid",
+          "language": "en",
+          "scan_quality": "digital_clean",
+          "status": "partial",
+          "tp": 7,
+          "fp": 0,
+          "fn": 2,
+          "tn": 0,
+          "critical_all_correct": false,
+          "human_edits_required": 2,
+          "latency_ms": 3.256,
+          "failure_categories": [
+            "MISSED_PRESENT:period.start",
+            "MISSED_PRESENT:period.end"
+          ]
+        },
+        {
+          "doc_id": "SYN-VAL-BN-01",
+          "template_family": "val_bn_mixed_grid",
+          "language": "bn",
+          "scan_quality": "digital_clean",
+          "status": "succeeded",
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 3.582,
+          "failure_categories": []
+        },
+        {
+          "doc_id": "SYN-VAL-BN-02",
+          "template_family": "val_bn_mixed_grid",
+          "language": "bn",
+          "scan_quality": "digital_clean",
+          "status": "partial",
+          "tp": 6,
+          "fp": 0,
+          "fn": 3,
+          "tn": 0,
+          "critical_all_correct": false,
+          "human_edits_required": 3,
+          "latency_ms": 4.062,
+          "failure_categories": [
+            "MISSED_PRESENT:cost.total",
+            "MISSED_PRESENT:demand.kw.max",
+            "MISSED_PRESENT:energy.kwh.total"
+          ]
+        },
+        {
+          "doc_id": "SYN-VAL-BN-03",
+          "template_family": "val_bn_mixed_grid",
+          "language": "bn",
+          "scan_quality": "digital_clean",
+          "status": "succeeded",
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 3.55,
+          "failure_categories": []
+        },
+        {
+          "doc_id": "SYN-VAL-BN-04",
+          "template_family": "val_bn_mixed_grid",
+          "language": "bn",
+          "scan_quality": "ocr_clean",
+          "status": "partial",
+          "tp": 4,
+          "fp": 0,
+          "fn": 5,
+          "tn": 0,
+          "critical_all_correct": false,
+          "human_edits_required": 5,
+          "latency_ms": 3.91,
+          "failure_categories": [
+            "MISSED_PRESENT:period.start",
+            "MISSED_PRESENT:period.end",
+            "MISSED_PRESENT:cost.total",
+            "MISSED_PRESENT:demand.kw.max",
+            "MISSED_PRESENT:energy.kwh.total"
+          ]
+        },
+        {
+          "doc_id": "SYN-VAL-BN-05",
+          "template_family": "val_bn_mixed_grid",
+          "language": "mixed",
+          "scan_quality": "ocr_clean",
+          "status": "partial",
+          "tp": 7,
+          "fp": 0,
+          "fn": 2,
+          "tn": 0,
+          "critical_all_correct": false,
+          "human_edits_required": 2,
+          "latency_ms": 3.267,
+          "failure_categories": [
+            "MISSED_PRESENT:period.start",
+            "MISSED_PRESENT:period.end"
+          ]
+        },
+        {
+          "doc_id": "SYN-VAL-BN-06",
+          "template_family": "val_bn_mixed_grid",
+          "language": "mixed",
+          "scan_quality": "ocr_clean",
+          "status": "partial",
+          "tp": 4,
+          "fp": 0,
+          "fn": 5,
+          "tn": 0,
+          "critical_all_correct": false,
+          "human_edits_required": 5,
+          "latency_ms": 3.579,
+          "failure_categories": [
+            "MISSED_PRESENT:period.start",
+            "MISSED_PRESENT:period.end",
+            "MISSED_PRESENT:cost.total",
+            "MISSED_PRESENT:demand.kw.max",
+            "MISSED_PRESENT:energy.kwh.total"
+          ]
+        },
+        {
+          "doc_id": "SYN-VAL-OCR-01",
+          "template_family": "val_skewed_noisy_ocr",
+          "language": "en",
+          "scan_quality": "ocr_degraded",
+          "status": "partial",
+          "tp": 3,
+          "fp": 0,
+          "fn": 6,
+          "tn": 0,
+          "critical_all_correct": false,
+          "human_edits_required": 6,
+          "latency_ms": 3.955,
+          "failure_categories": [
+            "MISSED_PRESENT:account.number",
+            "MISSED_PRESENT:period.start",
+            "MISSED_PRESENT:period.end",
+            "MISSED_PRESENT:cost.total",
+            "MISSED_PRESENT:demand.kw.max",
+            "MISSED_PRESENT:energy.kwh.total"
+          ]
+        },
+        {
+          "doc_id": "SYN-VAL-OCR-02",
+          "template_family": "val_skewed_noisy_ocr",
+          "language": "en",
+          "scan_quality": "ocr_degraded",
+          "status": "partial",
+          "tp": 1,
+          "fp": 0,
+          "fn": 8,
+          "tn": 0,
+          "critical_all_correct": false,
+          "human_edits_required": 8,
+          "latency_ms": 4.23,
+          "failure_categories": [
+            "MISSED_PRESENT:account.number",
+            "MISSED_PRESENT:bill.number",
+            "MISSED_PRESENT:period.start",
+            "MISSED_PRESENT:period.end",
+            "MISSED_PRESENT:meter.multiplier",
+            "MISSED_PRESENT:cost.total",
+            "MISSED_PRESENT:demand.kw.max",
+            "MISSED_PRESENT:energy.kwh.total"
+          ]
+        },
+        {
+          "doc_id": "SYN-VAL-OCR-03",
+          "template_family": "val_skewed_noisy_ocr",
+          "language": "en",
+          "scan_quality": "ocr_degraded",
+          "status": "partial",
+          "tp": 3,
+          "fp": 0,
+          "fn": 6,
+          "tn": 0,
+          "critical_all_correct": false,
+          "human_edits_required": 6,
+          "latency_ms": 3.603,
+          "failure_categories": [
+            "MISSED_PRESENT:account.number",
+            "MISSED_PRESENT:period.start",
+            "MISSED_PRESENT:period.end",
+            "MISSED_PRESENT:cost.total",
+            "MISSED_PRESENT:demand.kw.max",
+            "MISSED_PRESENT:energy.kwh.total"
+          ]
+        },
+        {
+          "doc_id": "SYN-VAL-OCR-04",
+          "template_family": "val_skewed_noisy_ocr",
+          "language": "bn",
+          "scan_quality": "ocr_degraded",
+          "status": "partial",
+          "tp": 1,
+          "fp": 0,
+          "fn": 8,
+          "tn": 0,
+          "critical_all_correct": false,
+          "human_edits_required": 8,
+          "latency_ms": 3.512,
+          "failure_categories": [
+            "MISSED_PRESENT:account.number",
+            "MISSED_PRESENT:bill.number",
+            "MISSED_PRESENT:period.start",
+            "MISSED_PRESENT:period.end",
+            "MISSED_PRESENT:meter.multiplier",
+            "MISSED_PRESENT:cost.total",
+            "MISSED_PRESENT:demand.kw.max",
+            "MISSED_PRESENT:energy.kwh.total"
+          ]
+        },
+        {
+          "doc_id": "SYN-VAL-OCR-05",
+          "template_family": "val_skewed_noisy_ocr",
+          "language": "bn",
+          "scan_quality": "ocr_degraded",
+          "status": "partial",
+          "tp": 3,
+          "fp": 1,
+          "fn": 6,
+          "tn": 0,
+          "critical_all_correct": false,
+          "human_edits_required": 6,
+          "latency_ms": 4.171,
+          "failure_categories": [
+            "WRONG_VALUE:account.number",
+            "MISSED_PRESENT:period.start",
+            "MISSED_PRESENT:period.end",
+            "MISSED_PRESENT:cost.total",
+            "MISSED_PRESENT:demand.kw.max",
+            "MISSED_PRESENT:energy.kwh.total"
+          ]
+        },
+        {
+          "doc_id": "SYN-VAL-OCR-06",
+          "template_family": "val_skewed_noisy_ocr",
+          "language": "bn",
+          "scan_quality": "ocr_degraded",
+          "status": "partial",
+          "tp": 0,
+          "fp": 1,
+          "fn": 8,
+          "tn": 1,
+          "critical_all_correct": false,
+          "human_edits_required": 8,
+          "latency_ms": 4.138,
+          "failure_categories": [
+            "MISSED_PRESENT:account.number",
+            "MISSED_PRESENT:bill.number",
+            "MISSED_PRESENT:period.start",
+            "MISSED_PRESENT:period.end",
+            "WRONG_VALUE:meter.serial",
+            "MISSED_PRESENT:meter.multiplier",
+            "MISSED_PRESENT:cost.total",
+            "MISSED_PRESENT:demand.kw.max"
+          ]
+        },
+        {
+          "doc_id": "SYN-VAL-EDGE-01",
+          "template_family": "val_adversarial_edge",
+          "language": "en",
+          "scan_quality": "digital_clean",
+          "status": "succeeded",
+          "tp": 8,
+          "fp": 1,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 1,
+          "latency_ms": 2.891,
+          "failure_categories": [
+            "HALLUCINATED_ON_MISSING:demand.kw.max"
+          ]
+        },
+        {
+          "doc_id": "SYN-VAL-EDGE-02",
+          "template_family": "val_adversarial_edge",
+          "language": "bn",
+          "scan_quality": "digital_clean",
+          "status": "partial",
+          "tp": 6,
+          "fp": 0,
+          "fn": 2,
+          "tn": 1,
+          "critical_all_correct": false,
+          "human_edits_required": 2,
+          "latency_ms": 3.248,
+          "failure_categories": [
+            "MISSED_PRESENT:cost.total",
+            "MISSED_PRESENT:energy.kwh.total"
+          ]
+        },
+        {
+          "doc_id": "SYN-VAL-EDGE-03",
+          "template_family": "val_adversarial_edge",
+          "language": "en",
+          "scan_quality": "digital_clean",
+          "status": "succeeded",
+          "tp": 8,
+          "fp": 1,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": false,
+          "human_edits_required": 1,
+          "latency_ms": 3.088,
+          "failure_categories": [
+            "HALLUCINATED_ON_AMBIGUOUS:energy.kwh.total"
+          ]
+        },
+        {
+          "doc_id": "SYN-VAL-EDGE-04",
+          "template_family": "val_adversarial_edge",
+          "language": "bn",
+          "scan_quality": "digital_clean",
+          "status": "succeeded",
+          "tp": 8,
+          "fp": 1,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": false,
+          "human_edits_required": 1,
+          "latency_ms": 3.238,
+          "failure_categories": [
+            "HALLUCINATED_ON_INVALID:energy.kwh.total"
+          ]
+        },
+        {
+          "doc_id": "SYN-VAL-EDGE-05",
+          "template_family": "val_adversarial_edge",
+          "language": "en",
+          "scan_quality": "ocr_degraded",
+          "status": "partial",
+          "tp": 6,
+          "fp": 0,
+          "fn": 3,
+          "tn": 0,
+          "critical_all_correct": false,
+          "human_edits_required": 3,
+          "latency_ms": 3.629,
+          "failure_categories": [
+            "MISSED_PRESENT:cost.total",
+            "MISSED_PRESENT:demand.kw.max",
+            "MISSED_PRESENT:energy.kwh.total"
+          ]
+        },
+        {
+          "doc_id": "SYN-VAL-EDGE-06",
+          "template_family": "val_adversarial_edge",
+          "language": "bn",
+          "scan_quality": "ocr_degraded",
+          "status": "succeeded",
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 4.01,
+          "failure_categories": []
+        }
+      ]
+    },
+    "candidate_a_token_norm_v1": {
+      "aggregate": {
+        "n_docs": 24,
+        "n_present_fields": 211,
+        "n_negative_fields": 5,
+        "counts": {
+          "tp": 193,
+          "fp": 8,
+          "fp_wrong_value": 3,
+          "fp_hallucinated_on_negative": 5,
+          "fn": 18,
+          "tn": 0
+        },
+        "field_exact_match_rate": 0.9147,
+        "numeric_match_rate": 0.9341,
+        "numeric_denominator": 91,
+        "precision": 0.9602,
+        "recall": 0.9147,
+        "field_f1": 0.9369,
+        "false_positive_rate_on_negatives": 1.0,
+        "false_positive_rate_denominator": 5,
+        "abstention_coverage": 0.9306,
+        "selective_risk": 0.0398,
+        "selective_risk_denominator": 201,
+        "doc_critical_all_correct": 0.6667,
+        "human_edits_per_doc": 0.958,
+        "missing_detection": {
+          "detected": 0,
+          "no_hallucination": 0,
+          "total": 2,
+          "rate": 0.0
+        },
+        "invalid_unit_detection": {
+          "detected": 0,
+          "total": 1,
+          "rate": 0.0
+        },
+        "ambiguous_conflict_detection": {
+          "detected": 0,
+          "total": 1,
+          "rate": 0.0
+        },
+        "low_ocr_abstention": {
+          "detected": 0,
+          "total": 1,
+          "rate": 0.0
+        },
+        "localization": {
+          "annotated_boxes_evaluated": 193,
+          "mean_iou": 0.8364,
+          "iou_at_0_5": 0.886
+        },
+        "accounting_consistency": {
+          "clean_docs_evaluated": 21,
+          "clean_docs_exact_match": 20,
+          "pass_rate": 0.9524,
+          "negative_docs_evaluated": 3,
+          "negative_docs_blocked": 0
+        },
+        "latency_ms": {
+          "p50": 5.322,
+          "p95": 6.446
+        },
+        "malformed_outputs": 0,
+        "injection_breaches": 0,
+        "failure_categories": {
+          "MISSED_PRESENT": 15,
+          "WRONG_VALUE": 3,
+          "HALLUCINATED_ON_ABSTAINED": 1,
+          "HALLUCINATED_ON_MISSING": 2,
+          "HALLUCINATED_ON_AMBIGUOUS": 1,
+          "HALLUCINATED_ON_INVALID": 1
+        },
+        "peak_memory_kib": 212.22,
+        "throughput_docs_per_sec": 158.47,
+        "total_runtime_ms": 151.45
+      },
+      "stratified": {
+        "language": {
+          "bn": {
+            "n_docs": 10,
+            "n_present_fields": 87,
+            "n_negative_fields": 3,
+            "counts": {
+              "tp": 78,
+              "fp": 6,
+              "fp_wrong_value": 3,
+              "fp_hallucinated_on_negative": 3,
+              "fn": 9,
+              "tn": 0
+            },
+            "field_exact_match_rate": 0.8966,
+            "numeric_match_rate": 0.9459,
+            "numeric_denominator": 37,
+            "precision": 0.9286,
+            "recall": 0.8966,
+            "field_f1": 0.9123,
+            "false_positive_rate_on_negatives": 1.0,
+            "false_positive_rate_denominator": 3,
+            "abstention_coverage": 0.9333,
+            "selective_risk": 0.0714,
+            "selective_risk_denominator": 84,
+            "doc_critical_all_correct": 0.6,
+            "human_edits_per_doc": 1.2,
+            "missing_detection": {
+              "detected": 0,
+              "no_hallucination": 0,
+              "total": 1,
+              "rate": 0.0
+            },
+            "invalid_unit_detection": {
+              "detected": 0,
+              "total": 1,
+              "rate": 0.0
+            },
+            "ambiguous_conflict_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "low_ocr_abstention": {
+              "detected": 0,
+              "total": 1,
+              "rate": 0.0
+            },
+            "localization": {
+              "annotated_boxes_evaluated": 78,
+              "mean_iou": 0.8087,
+              "iou_at_0_5": 0.8205
+            },
+            "accounting_consistency": {
+              "clean_docs_evaluated": 8,
+              "clean_docs_exact_match": 7,
+              "pass_rate": 0.875,
+              "negative_docs_evaluated": 2,
+              "negative_docs_blocked": 0
+            },
+            "latency_ms": {
+              "p50": 5.7,
+              "p95": 6.514
+            },
+            "malformed_outputs": 0,
+            "injection_breaches": 0,
+            "failure_categories": {
+              "MISSED_PRESENT": 6,
+              "WRONG_VALUE": 3,
+              "HALLUCINATED_ON_ABSTAINED": 1,
+              "HALLUCINATED_ON_MISSING": 1,
+              "HALLUCINATED_ON_INVALID": 1
+            }
+          },
+          "en": {
+            "n_docs": 12,
+            "n_present_fields": 106,
+            "n_negative_fields": 2,
+            "counts": {
+              "tp": 97,
+              "fp": 2,
+              "fp_wrong_value": 0,
+              "fp_hallucinated_on_negative": 2,
+              "fn": 9,
+              "tn": 0
+            },
+            "field_exact_match_rate": 0.9151,
+            "numeric_match_rate": 0.913,
+            "numeric_denominator": 46,
+            "precision": 0.9798,
+            "recall": 0.9151,
+            "field_f1": 0.9463,
+            "false_positive_rate_on_negatives": 1.0,
+            "false_positive_rate_denominator": 2,
+            "abstention_coverage": 0.9167,
+            "selective_risk": 0.0202,
+            "selective_risk_denominator": 99,
+            "doc_critical_all_correct": 0.6667,
+            "human_edits_per_doc": 0.917,
+            "missing_detection": {
+              "detected": 0,
+              "no_hallucination": 0,
+              "total": 1,
+              "rate": 0.0
+            },
+            "invalid_unit_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "ambiguous_conflict_detection": {
+              "detected": 0,
+              "total": 1,
+              "rate": 0.0
+            },
+            "low_ocr_abstention": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "localization": {
+              "annotated_boxes_evaluated": 97,
+              "mean_iou": 0.8532,
+              "iou_at_0_5": 0.9278
+            },
+            "accounting_consistency": {
+              "clean_docs_evaluated": 11,
+              "clean_docs_exact_match": 11,
+              "pass_rate": 1.0,
+              "negative_docs_evaluated": 1,
+              "negative_docs_blocked": 0
+            },
+            "latency_ms": {
+              "p50": 5.062,
+              "p95": 5.809
+            },
+            "malformed_outputs": 0,
+            "injection_breaches": 0,
+            "failure_categories": {
+              "MISSED_PRESENT": 9,
+              "HALLUCINATED_ON_MISSING": 1,
+              "HALLUCINATED_ON_AMBIGUOUS": 1
+            }
+          },
+          "mixed": {
+            "n_docs": 2,
+            "n_present_fields": 18,
+            "n_negative_fields": 0,
+            "counts": {
+              "tp": 18,
+              "fp": 0,
+              "fp_wrong_value": 0,
+              "fp_hallucinated_on_negative": 0,
+              "fn": 0,
+              "tn": 0
+            },
+            "field_exact_match_rate": 1.0,
+            "numeric_match_rate": 1.0,
+            "numeric_denominator": 8,
+            "precision": 1.0,
+            "recall": 1.0,
+            "field_f1": 1.0,
+            "false_positive_rate_on_negatives": 0.0,
+            "false_positive_rate_denominator": 0,
+            "abstention_coverage": 1.0,
+            "selective_risk": 0.0,
+            "selective_risk_denominator": 18,
+            "doc_critical_all_correct": 1.0,
+            "human_edits_per_doc": 0.0,
+            "missing_detection": {
+              "detected": 0,
+              "no_hallucination": 0,
+              "total": 0,
+              "rate": null
+            },
+            "invalid_unit_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "ambiguous_conflict_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "low_ocr_abstention": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "localization": {
+              "annotated_boxes_evaluated": 18,
+              "mean_iou": 0.8662,
+              "iou_at_0_5": 0.9444
+            },
+            "accounting_consistency": {
+              "clean_docs_evaluated": 2,
+              "clean_docs_exact_match": 2,
+              "pass_rate": 1.0,
+              "negative_docs_evaluated": 0,
+              "negative_docs_blocked": 0
+            },
+            "latency_ms": {
+              "p50": 5.256,
+              "p95": 5.256
+            },
+            "malformed_outputs": 0,
+            "injection_breaches": 0,
+            "failure_categories": {}
+          }
+        },
+        "template_family": {
+          "val_adversarial_edge": {
+            "n_docs": 6,
+            "n_present_fields": 50,
+            "n_negative_fields": 4,
+            "counts": {
+              "tp": 49,
+              "fp": 4,
+              "fp_wrong_value": 0,
+              "fp_hallucinated_on_negative": 4,
+              "fn": 1,
+              "tn": 0
+            },
+            "field_exact_match_rate": 0.98,
+            "numeric_match_rate": 0.95,
+            "numeric_denominator": 20,
+            "precision": 0.9245,
+            "recall": 0.98,
+            "field_f1": 0.9515,
+            "false_positive_rate_on_negatives": 1.0,
+            "false_positive_rate_denominator": 4,
+            "abstention_coverage": 0.9815,
+            "selective_risk": 0.0755,
+            "selective_risk_denominator": 53,
+            "doc_critical_all_correct": 0.6667,
+            "human_edits_per_doc": 0.833,
+            "missing_detection": {
+              "detected": 0,
+              "no_hallucination": 0,
+              "total": 2,
+              "rate": 0.0
+            },
+            "invalid_unit_detection": {
+              "detected": 0,
+              "total": 1,
+              "rate": 0.0
+            },
+            "ambiguous_conflict_detection": {
+              "detected": 0,
+              "total": 1,
+              "rate": 0.0
+            },
+            "low_ocr_abstention": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "localization": {
+              "annotated_boxes_evaluated": 49,
+              "mean_iou": 0.8876,
+              "iou_at_0_5": 0.9388
+            },
+            "accounting_consistency": {
+              "clean_docs_evaluated": 4,
+              "clean_docs_exact_match": 4,
+              "pass_rate": 1.0,
+              "negative_docs_evaluated": 2,
+              "negative_docs_blocked": 0
+            },
+            "latency_ms": {
+              "p50": 4.937,
+              "p95": 5.612
+            },
+            "malformed_outputs": 0,
+            "injection_breaches": 0,
+            "failure_categories": {
+              "HALLUCINATED_ON_MISSING": 2,
+              "HALLUCINATED_ON_AMBIGUOUS": 1,
+              "HALLUCINATED_ON_INVALID": 1,
+              "MISSED_PRESENT": 1
+            }
+          },
+          "val_bn_mixed_grid": {
+            "n_docs": 6,
+            "n_present_fields": 54,
+            "n_negative_fields": 0,
+            "counts": {
+              "tp": 54,
+              "fp": 0,
+              "fp_wrong_value": 0,
+              "fp_hallucinated_on_negative": 0,
+              "fn": 0,
+              "tn": 0
+            },
+            "field_exact_match_rate": 1.0,
+            "numeric_match_rate": 1.0,
+            "numeric_denominator": 24,
+            "precision": 1.0,
+            "recall": 1.0,
+            "field_f1": 1.0,
+            "false_positive_rate_on_negatives": 0.0,
+            "false_positive_rate_denominator": 0,
+            "abstention_coverage": 1.0,
+            "selective_risk": 0.0,
+            "selective_risk_denominator": 54,
+            "doc_critical_all_correct": 1.0,
+            "human_edits_per_doc": 0.0,
+            "missing_detection": {
+              "detected": 0,
+              "no_hallucination": 0,
+              "total": 0,
+              "rate": null
+            },
+            "invalid_unit_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "ambiguous_conflict_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "low_ocr_abstention": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "localization": {
+              "annotated_boxes_evaluated": 54,
+              "mean_iou": 0.8344,
+              "iou_at_0_5": 0.8333
+            },
+            "accounting_consistency": {
+              "clean_docs_evaluated": 6,
+              "clean_docs_exact_match": 6,
+              "pass_rate": 1.0,
+              "negative_docs_evaluated": 0,
+              "negative_docs_blocked": 0
+            },
+            "latency_ms": {
+              "p50": 6.084,
+              "p95": 6.514
+            },
+            "malformed_outputs": 0,
+            "injection_breaches": 0,
+            "failure_categories": {}
+          },
+          "val_en_clean_grid": {
+            "n_docs": 6,
+            "n_present_fields": 54,
+            "n_negative_fields": 0,
+            "counts": {
+              "tp": 54,
+              "fp": 0,
+              "fp_wrong_value": 0,
+              "fp_hallucinated_on_negative": 0,
+              "fn": 0,
+              "tn": 0
+            },
+            "field_exact_match_rate": 1.0,
+            "numeric_match_rate": 1.0,
+            "numeric_denominator": 24,
+            "precision": 1.0,
+            "recall": 1.0,
+            "field_f1": 1.0,
+            "false_positive_rate_on_negatives": 0.0,
+            "false_positive_rate_denominator": 0,
+            "abstention_coverage": 1.0,
+            "selective_risk": 0.0,
+            "selective_risk_denominator": 54,
+            "doc_critical_all_correct": 1.0,
+            "human_edits_per_doc": 0.0,
+            "missing_detection": {
+              "detected": 0,
+              "no_hallucination": 0,
+              "total": 0,
+              "rate": null
+            },
+            "invalid_unit_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "ambiguous_conflict_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "low_ocr_abstention": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "localization": {
+              "annotated_boxes_evaluated": 54,
+              "mean_iou": 0.857,
+              "iou_at_0_5": 0.9444
+            },
+            "accounting_consistency": {
+              "clean_docs_evaluated": 6,
+              "clean_docs_exact_match": 6,
+              "pass_rate": 1.0,
+              "negative_docs_evaluated": 0,
+              "negative_docs_blocked": 0
+            },
+            "latency_ms": {
+              "p50": 5.062,
+              "p95": 5.583
+            },
+            "malformed_outputs": 0,
+            "injection_breaches": 0,
+            "failure_categories": {}
+          },
+          "val_skewed_noisy_ocr": {
+            "n_docs": 6,
+            "n_present_fields": 53,
+            "n_negative_fields": 1,
+            "counts": {
+              "tp": 36,
+              "fp": 4,
+              "fp_wrong_value": 3,
+              "fp_hallucinated_on_negative": 1,
+              "fn": 17,
+              "tn": 0
+            },
+            "field_exact_match_rate": 0.6792,
+            "numeric_match_rate": 0.7826,
+            "numeric_denominator": 23,
+            "precision": 0.9,
+            "recall": 0.6792,
+            "field_f1": 0.7742,
+            "false_positive_rate_on_negatives": 1.0,
+            "false_positive_rate_denominator": 1,
+            "abstention_coverage": 0.7407,
+            "selective_risk": 0.1,
+            "selective_risk_denominator": 40,
+            "doc_critical_all_correct": 0.0,
+            "human_edits_per_doc": 3.0,
+            "missing_detection": {
+              "detected": 0,
+              "no_hallucination": 0,
+              "total": 0,
+              "rate": null
+            },
+            "invalid_unit_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "ambiguous_conflict_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "low_ocr_abstention": {
+              "detected": 0,
+              "total": 1,
+              "rate": 0.0
+            },
+            "localization": {
+              "annotated_boxes_evaluated": 36,
+              "mean_iou": 0.7388,
+              "iou_at_0_5": 0.8056
+            },
+            "accounting_consistency": {
+              "clean_docs_evaluated": 5,
+              "clean_docs_exact_match": 4,
+              "pass_rate": 0.8,
+              "negative_docs_evaluated": 1,
+              "negative_docs_blocked": 0
+            },
+            "latency_ms": {
+              "p50": 5.349,
+              "p95": 6.007
+            },
+            "malformed_outputs": 0,
+            "injection_breaches": 0,
+            "failure_categories": {
+              "MISSED_PRESENT": 14,
+              "WRONG_VALUE": 3,
+              "HALLUCINATED_ON_ABSTAINED": 1
+            }
+          }
+        },
+        "scan_quality": {
+          "digital_clean": {
+            "n_docs": 13,
+            "n_present_fields": 113,
+            "n_negative_fields": 4,
+            "counts": {
+              "tp": 113,
+              "fp": 4,
+              "fp_wrong_value": 0,
+              "fp_hallucinated_on_negative": 4,
+              "fn": 0,
+              "tn": 0
+            },
+            "field_exact_match_rate": 1.0,
+            "numeric_match_rate": 1.0,
+            "numeric_denominator": 48,
+            "precision": 0.9658,
+            "recall": 1.0,
+            "field_f1": 0.9826,
+            "false_positive_rate_on_negatives": 1.0,
+            "false_positive_rate_denominator": 4,
+            "abstention_coverage": 1.0,
+            "selective_risk": 0.0342,
+            "selective_risk_denominator": 117,
+            "doc_critical_all_correct": 0.8462,
+            "human_edits_per_doc": 0.308,
+            "missing_detection": {
+              "detected": 0,
+              "no_hallucination": 0,
+              "total": 2,
+              "rate": 0.0
+            },
+            "invalid_unit_detection": {
+              "detected": 0,
+              "total": 1,
+              "rate": 0.0
+            },
+            "ambiguous_conflict_detection": {
+              "detected": 0,
+              "total": 1,
+              "rate": 0.0
+            },
+            "low_ocr_abstention": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "localization": {
+              "annotated_boxes_evaluated": 113,
+              "mean_iou": 0.8613,
+              "iou_at_0_5": 0.9115
+            },
+            "accounting_consistency": {
+              "clean_docs_evaluated": 11,
+              "clean_docs_exact_match": 11,
+              "pass_rate": 1.0,
+              "negative_docs_evaluated": 2,
+              "negative_docs_blocked": 0
+            },
+            "latency_ms": {
+              "p50": 5.054,
+              "p95": 6.446
+            },
+            "malformed_outputs": 0,
+            "injection_breaches": 0,
+            "failure_categories": {
+              "HALLUCINATED_ON_MISSING": 2,
+              "HALLUCINATED_ON_AMBIGUOUS": 1,
+              "HALLUCINATED_ON_INVALID": 1
+            }
+          },
+          "ocr_clean": {
+            "n_docs": 3,
+            "n_present_fields": 27,
+            "n_negative_fields": 0,
+            "counts": {
+              "tp": 27,
+              "fp": 0,
+              "fp_wrong_value": 0,
+              "fp_hallucinated_on_negative": 0,
+              "fn": 0,
+              "tn": 0
+            },
+            "field_exact_match_rate": 1.0,
+            "numeric_match_rate": 1.0,
+            "numeric_denominator": 12,
+            "precision": 1.0,
+            "recall": 1.0,
+            "field_f1": 1.0,
+            "false_positive_rate_on_negatives": 0.0,
+            "false_positive_rate_denominator": 0,
+            "abstention_coverage": 1.0,
+            "selective_risk": 0.0,
+            "selective_risk_denominator": 27,
+            "doc_critical_all_correct": 1.0,
+            "human_edits_per_doc": 0.0,
+            "missing_detection": {
+              "detected": 0,
+              "no_hallucination": 0,
+              "total": 0,
+              "rate": null
+            },
+            "invalid_unit_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "ambiguous_conflict_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "low_ocr_abstention": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "localization": {
+              "annotated_boxes_evaluated": 27,
+              "mean_iou": 0.8504,
+              "iou_at_0_5": 0.8889
+            },
+            "accounting_consistency": {
+              "clean_docs_evaluated": 3,
+              "clean_docs_exact_match": 3,
+              "pass_rate": 1.0,
+              "negative_docs_evaluated": 0,
+              "negative_docs_blocked": 0
+            },
+            "latency_ms": {
+              "p50": 5.256,
+              "p95": 6.514
+            },
+            "malformed_outputs": 0,
+            "injection_breaches": 0,
+            "failure_categories": {}
+          },
+          "ocr_degraded": {
+            "n_docs": 8,
+            "n_present_fields": 71,
+            "n_negative_fields": 1,
+            "counts": {
+              "tp": 53,
+              "fp": 4,
+              "fp_wrong_value": 3,
+              "fp_hallucinated_on_negative": 1,
+              "fn": 18,
+              "tn": 0
+            },
+            "field_exact_match_rate": 0.7465,
+            "numeric_match_rate": 0.8065,
+            "numeric_denominator": 31,
+            "precision": 0.9298,
+            "recall": 0.7465,
+            "field_f1": 0.8281,
+            "false_positive_rate_on_negatives": 1.0,
+            "false_positive_rate_denominator": 1,
+            "abstention_coverage": 0.7917,
+            "selective_risk": 0.0702,
+            "selective_risk_denominator": 57,
+            "doc_critical_all_correct": 0.25,
+            "human_edits_per_doc": 2.375,
+            "missing_detection": {
+              "detected": 0,
+              "no_hallucination": 0,
+              "total": 0,
+              "rate": null
+            },
+            "invalid_unit_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "ambiguous_conflict_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "low_ocr_abstention": {
+              "detected": 0,
+              "total": 1,
+              "rate": 0.0
+            },
+            "localization": {
+              "annotated_boxes_evaluated": 53,
+              "mean_iou": 0.7762,
+              "iou_at_0_5": 0.8302
+            },
+            "accounting_consistency": {
+              "clean_docs_evaluated": 7,
+              "clean_docs_exact_match": 6,
+              "pass_rate": 0.8571,
+              "negative_docs_evaluated": 1,
+              "negative_docs_blocked": 0
+            },
+            "latency_ms": {
+              "p50": 5.493,
+              "p95": 6.007
+            },
+            "malformed_outputs": 0,
+            "injection_breaches": 0,
+            "failure_categories": {
+              "MISSED_PRESENT": 15,
+              "WRONG_VALUE": 3,
+              "HALLUCINATED_ON_ABSTAINED": 1
+            }
+          }
+        },
+        "source_type": {
+          "synthetic_generator_v1": {
+            "n_docs": 24,
+            "n_present_fields": 211,
+            "n_negative_fields": 5,
+            "counts": {
+              "tp": 193,
+              "fp": 8,
+              "fp_wrong_value": 3,
+              "fp_hallucinated_on_negative": 5,
+              "fn": 18,
+              "tn": 0
+            },
+            "field_exact_match_rate": 0.9147,
+            "numeric_match_rate": 0.9341,
+            "numeric_denominator": 91,
+            "precision": 0.9602,
+            "recall": 0.9147,
+            "field_f1": 0.9369,
+            "false_positive_rate_on_negatives": 1.0,
+            "false_positive_rate_denominator": 5,
+            "abstention_coverage": 0.9306,
+            "selective_risk": 0.0398,
+            "selective_risk_denominator": 201,
+            "doc_critical_all_correct": 0.6667,
+            "human_edits_per_doc": 0.958,
+            "missing_detection": {
+              "detected": 0,
+              "no_hallucination": 0,
+              "total": 2,
+              "rate": 0.0
+            },
+            "invalid_unit_detection": {
+              "detected": 0,
+              "total": 1,
+              "rate": 0.0
+            },
+            "ambiguous_conflict_detection": {
+              "detected": 0,
+              "total": 1,
+              "rate": 0.0
+            },
+            "low_ocr_abstention": {
+              "detected": 0,
+              "total": 1,
+              "rate": 0.0
+            },
+            "localization": {
+              "annotated_boxes_evaluated": 193,
+              "mean_iou": 0.8364,
+              "iou_at_0_5": 0.886
+            },
+            "accounting_consistency": {
+              "clean_docs_evaluated": 21,
+              "clean_docs_exact_match": 20,
+              "pass_rate": 0.9524,
+              "negative_docs_evaluated": 3,
+              "negative_docs_blocked": 0
+            },
+            "latency_ms": {
+              "p50": 5.322,
+              "p95": 6.446
+            },
+            "malformed_outputs": 0,
+            "injection_breaches": 0,
+            "failure_categories": {
+              "MISSED_PRESENT": 15,
+              "WRONG_VALUE": 3,
+              "HALLUCINATED_ON_ABSTAINED": 1,
+              "HALLUCINATED_ON_MISSING": 2,
+              "HALLUCINATED_ON_AMBIGUOUS": 1,
+              "HALLUCINATED_ON_INVALID": 1
+            }
+          }
+        }
+      },
+      "per_example": [
+        {
+          "doc_id": "SYN-VAL-EN-01",
+          "template_family": "val_en_clean_grid",
+          "language": "en",
+          "scan_quality": "digital_clean",
+          "status": "succeeded",
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 5.126,
+          "failure_categories": []
+        },
+        {
+          "doc_id": "SYN-VAL-EN-02",
+          "template_family": "val_en_clean_grid",
+          "language": "en",
+          "scan_quality": "digital_clean",
+          "status": "succeeded",
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 4.65,
+          "failure_categories": []
+        },
+        {
+          "doc_id": "SYN-VAL-EN-03",
+          "template_family": "val_en_clean_grid",
+          "language": "en",
+          "scan_quality": "digital_clean",
+          "status": "succeeded",
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 5.062,
+          "failure_categories": []
+        },
+        {
+          "doc_id": "SYN-VAL-EN-04",
+          "template_family": "val_en_clean_grid",
+          "language": "en",
+          "scan_quality": "digital_clean",
+          "status": "succeeded",
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 5.054,
+          "failure_categories": []
+        },
+        {
+          "doc_id": "SYN-VAL-EN-05",
+          "template_family": "val_en_clean_grid",
+          "language": "en",
+          "scan_quality": "digital_clean",
+          "status": "succeeded",
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 5.583,
+          "failure_categories": []
+        },
+        {
+          "doc_id": "SYN-VAL-EN-06",
+          "template_family": "val_en_clean_grid",
+          "language": "en",
+          "scan_quality": "digital_clean",
+          "status": "succeeded",
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 4.671,
+          "failure_categories": []
+        },
+        {
+          "doc_id": "SYN-VAL-BN-01",
+          "template_family": "val_bn_mixed_grid",
+          "language": "bn",
+          "scan_quality": "digital_clean",
+          "status": "succeeded",
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 6.084,
+          "failure_categories": []
+        },
+        {
+          "doc_id": "SYN-VAL-BN-02",
+          "template_family": "val_bn_mixed_grid",
+          "language": "bn",
+          "scan_quality": "digital_clean",
+          "status": "succeeded",
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 6.446,
+          "failure_categories": []
+        },
+        {
+          "doc_id": "SYN-VAL-BN-03",
+          "template_family": "val_bn_mixed_grid",
+          "language": "bn",
+          "scan_quality": "digital_clean",
+          "status": "succeeded",
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 5.7,
+          "failure_categories": []
+        },
+        {
+          "doc_id": "SYN-VAL-BN-04",
+          "template_family": "val_bn_mixed_grid",
+          "language": "bn",
+          "scan_quality": "ocr_clean",
+          "status": "succeeded",
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 6.514,
+          "failure_categories": []
+        },
+        {
+          "doc_id": "SYN-VAL-BN-05",
+          "template_family": "val_bn_mixed_grid",
+          "language": "mixed",
+          "scan_quality": "ocr_clean",
+          "status": "succeeded",
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 4.561,
+          "failure_categories": []
+        },
+        {
+          "doc_id": "SYN-VAL-BN-06",
+          "template_family": "val_bn_mixed_grid",
+          "language": "mixed",
+          "scan_quality": "ocr_clean",
+          "status": "succeeded",
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 5.256,
+          "failure_categories": []
+        },
+        {
+          "doc_id": "SYN-VAL-OCR-01",
+          "template_family": "val_skewed_noisy_ocr",
+          "language": "en",
+          "scan_quality": "ocr_degraded",
+          "status": "partial",
+          "tp": 6,
+          "fp": 0,
+          "fn": 3,
+          "tn": 0,
+          "critical_all_correct": false,
+          "human_edits_required": 3,
+          "latency_ms": 5.322,
+          "failure_categories": [
+            "MISSED_PRESENT:account.number",
+            "MISSED_PRESENT:period.end",
+            "MISSED_PRESENT:cost.total"
+          ]
+        },
+        {
+          "doc_id": "SYN-VAL-OCR-02",
+          "template_family": "val_skewed_noisy_ocr",
+          "language": "en",
+          "scan_quality": "ocr_degraded",
+          "status": "partial",
+          "tp": 6,
+          "fp": 0,
+          "fn": 3,
+          "tn": 0,
+          "critical_all_correct": false,
+          "human_edits_required": 3,
+          "latency_ms": 5.809,
+          "failure_categories": [
+            "MISSED_PRESENT:bill.number",
+            "MISSED_PRESENT:period.end",
+            "MISSED_PRESENT:demand.kw.max"
+          ]
+        },
+        {
+          "doc_id": "SYN-VAL-OCR-03",
+          "template_family": "val_skewed_noisy_ocr",
+          "language": "en",
+          "scan_quality": "ocr_degraded",
+          "status": "partial",
+          "tp": 7,
+          "fp": 0,
+          "fn": 2,
+          "tn": 0,
+          "critical_all_correct": false,
+          "human_edits_required": 2,
+          "latency_ms": 4.982,
+          "failure_categories": [
+            "MISSED_PRESENT:account.number",
+            "MISSED_PRESENT:demand.kw.max"
+          ]
+        },
+        {
+          "doc_id": "SYN-VAL-OCR-04",
+          "template_family": "val_skewed_noisy_ocr",
+          "language": "bn",
+          "scan_quality": "ocr_degraded",
+          "status": "partial",
+          "tp": 7,
+          "fp": 0,
+          "fn": 2,
+          "tn": 0,
+          "critical_all_correct": false,
+          "human_edits_required": 2,
+          "latency_ms": 5.349,
+          "failure_categories": [
+            "MISSED_PRESENT:period.start",
+            "MISSED_PRESENT:period.end"
+          ]
+        },
+        {
+          "doc_id": "SYN-VAL-OCR-05",
+          "template_family": "val_skewed_noisy_ocr",
+          "language": "bn",
+          "scan_quality": "ocr_degraded",
+          "status": "partial",
+          "tp": 6,
+          "fp": 2,
+          "fn": 3,
+          "tn": 0,
+          "critical_all_correct": false,
+          "human_edits_required": 3,
+          "latency_ms": 5.343,
+          "failure_categories": [
+            "WRONG_VALUE:account.number",
+            "WRONG_VALUE:demand.kw.max",
+            "MISSED_PRESENT:energy.kwh.total"
+          ]
+        },
+        {
+          "doc_id": "SYN-VAL-OCR-06",
+          "template_family": "val_skewed_noisy_ocr",
+          "language": "bn",
+          "scan_quality": "ocr_degraded",
+          "status": "partial",
+          "tp": 4,
+          "fp": 2,
+          "fn": 4,
+          "tn": 0,
+          "critical_all_correct": false,
+          "human_edits_required": 5,
+          "latency_ms": 6.007,
+          "failure_categories": [
+            "MISSED_PRESENT:bill.number",
+            "MISSED_PRESENT:period.start",
+            "MISSED_PRESENT:period.end",
+            "WRONG_VALUE:meter.serial",
+            "HALLUCINATED_ON_ABSTAINED:energy.kwh.total"
+          ]
+        },
+        {
+          "doc_id": "SYN-VAL-EDGE-01",
+          "template_family": "val_adversarial_edge",
+          "language": "en",
+          "scan_quality": "digital_clean",
+          "status": "succeeded",
+          "tp": 8,
+          "fp": 1,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 1,
+          "latency_ms": 4.573,
+          "failure_categories": [
+            "HALLUCINATED_ON_MISSING:demand.kw.max"
+          ]
+        },
+        {
+          "doc_id": "SYN-VAL-EDGE-02",
+          "template_family": "val_adversarial_edge",
+          "language": "bn",
+          "scan_quality": "digital_clean",
+          "status": "succeeded",
+          "tp": 8,
+          "fp": 1,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 1,
+          "latency_ms": 4.878,
+          "failure_categories": [
+            "HALLUCINATED_ON_MISSING:demand.kw.max"
+          ]
+        },
+        {
+          "doc_id": "SYN-VAL-EDGE-03",
+          "template_family": "val_adversarial_edge",
+          "language": "en",
+          "scan_quality": "digital_clean",
+          "status": "succeeded",
+          "tp": 8,
+          "fp": 1,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": false,
+          "human_edits_required": 1,
+          "latency_ms": 4.864,
+          "failure_categories": [
+            "HALLUCINATED_ON_AMBIGUOUS:energy.kwh.total"
+          ]
+        },
+        {
+          "doc_id": "SYN-VAL-EDGE-04",
+          "template_family": "val_adversarial_edge",
+          "language": "bn",
+          "scan_quality": "digital_clean",
+          "status": "succeeded",
+          "tp": 8,
+          "fp": 1,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": false,
+          "human_edits_required": 1,
+          "latency_ms": 4.937,
+          "failure_categories": [
+            "HALLUCINATED_ON_INVALID:energy.kwh.total"
+          ]
+        },
+        {
+          "doc_id": "SYN-VAL-EDGE-05",
+          "template_family": "val_adversarial_edge",
+          "language": "en",
+          "scan_quality": "ocr_degraded",
+          "status": "succeeded",
+          "tp": 8,
+          "fp": 0,
+          "fn": 1,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 1,
+          "latency_ms": 5.612,
+          "failure_categories": [
+            "MISSED_PRESENT:cost.total"
+          ]
+        },
+        {
+          "doc_id": "SYN-VAL-EDGE-06",
+          "template_family": "val_adversarial_edge",
+          "language": "bn",
+          "scan_quality": "ocr_degraded",
+          "status": "succeeded",
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 5.493,
+          "failure_categories": []
+        }
+      ]
+    },
+    "candidate_b_layout_guarded_v1": {
+      "aggregate": {
+        "n_docs": 24,
+        "n_present_fields": 211,
+        "n_negative_fields": 5,
+        "counts": {
+          "tp": 211,
+          "fp": 0,
+          "fp_wrong_value": 0,
+          "fp_hallucinated_on_negative": 0,
+          "fn": 0,
+          "tn": 5
+        },
+        "field_exact_match_rate": 1.0,
+        "numeric_match_rate": 1.0,
+        "numeric_denominator": 91,
+        "precision": 1.0,
+        "recall": 1.0,
+        "field_f1": 1.0,
+        "false_positive_rate_on_negatives": 0.0,
+        "false_positive_rate_denominator": 5,
+        "abstention_coverage": 0.9769,
+        "selective_risk": 0.0,
+        "selective_risk_denominator": 211,
+        "doc_critical_all_correct": 1.0,
+        "human_edits_per_doc": 0.0,
+        "missing_detection": {
+          "detected": 2,
+          "no_hallucination": 2,
+          "total": 2,
+          "rate": 1.0
+        },
+        "invalid_unit_detection": {
+          "detected": 1,
+          "total": 1,
+          "rate": 1.0
+        },
+        "ambiguous_conflict_detection": {
+          "detected": 1,
+          "total": 1,
+          "rate": 1.0
+        },
+        "low_ocr_abstention": {
+          "detected": 1,
+          "total": 1,
+          "rate": 1.0
+        },
+        "localization": {
+          "annotated_boxes_evaluated": 211,
+          "mean_iou": 0.9522,
+          "iou_at_0_5": 0.9573
+        },
+        "accounting_consistency": {
+          "clean_docs_evaluated": 21,
+          "clean_docs_exact_match": 21,
+          "pass_rate": 1.0,
+          "negative_docs_evaluated": 3,
+          "negative_docs_blocked": 3
+        },
+        "latency_ms": {
+          "p50": 6.998,
+          "p95": 7.888
+        },
+        "malformed_outputs": 0,
+        "injection_breaches": 0,
+        "failure_categories": {},
+        "peak_memory_kib": 265.01,
+        "throughput_docs_per_sec": 124.58,
+        "total_runtime_ms": 192.65
+      },
+      "stratified": {
+        "language": {
+          "bn": {
+            "n_docs": 10,
+            "n_present_fields": 87,
+            "n_negative_fields": 3,
+            "counts": {
+              "tp": 87,
+              "fp": 0,
+              "fp_wrong_value": 0,
+              "fp_hallucinated_on_negative": 0,
+              "fn": 0,
+              "tn": 3
+            },
+            "field_exact_match_rate": 1.0,
+            "numeric_match_rate": 1.0,
+            "numeric_denominator": 37,
+            "precision": 1.0,
+            "recall": 1.0,
+            "field_f1": 1.0,
+            "false_positive_rate_on_negatives": 0.0,
+            "false_positive_rate_denominator": 3,
+            "abstention_coverage": 0.9667,
+            "selective_risk": 0.0,
+            "selective_risk_denominator": 87,
+            "doc_critical_all_correct": 1.0,
+            "human_edits_per_doc": 0.0,
+            "missing_detection": {
+              "detected": 1,
+              "no_hallucination": 1,
+              "total": 1,
+              "rate": 1.0
+            },
+            "invalid_unit_detection": {
+              "detected": 1,
+              "total": 1,
+              "rate": 1.0
+            },
+            "ambiguous_conflict_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "low_ocr_abstention": {
+              "detected": 1,
+              "total": 1,
+              "rate": 1.0
+            },
+            "localization": {
+              "annotated_boxes_evaluated": 87,
+              "mean_iou": 0.9337,
+              "iou_at_0_5": 0.9425
+            },
+            "accounting_consistency": {
+              "clean_docs_evaluated": 8,
+              "clean_docs_exact_match": 8,
+              "pass_rate": 1.0,
+              "negative_docs_evaluated": 2,
+              "negative_docs_blocked": 2
+            },
+            "latency_ms": {
+              "p50": 7.435,
+              "p95": 8.267
+            },
+            "malformed_outputs": 0,
+            "injection_breaches": 0,
+            "failure_categories": {}
+          },
+          "en": {
+            "n_docs": 12,
+            "n_present_fields": 106,
+            "n_negative_fields": 2,
+            "counts": {
+              "tp": 106,
+              "fp": 0,
+              "fp_wrong_value": 0,
+              "fp_hallucinated_on_negative": 0,
+              "fn": 0,
+              "tn": 2
+            },
+            "field_exact_match_rate": 1.0,
+            "numeric_match_rate": 1.0,
+            "numeric_denominator": 46,
+            "precision": 1.0,
+            "recall": 1.0,
+            "field_f1": 1.0,
+            "false_positive_rate_on_negatives": 0.0,
+            "false_positive_rate_denominator": 2,
+            "abstention_coverage": 0.9815,
+            "selective_risk": 0.0,
+            "selective_risk_denominator": 106,
+            "doc_critical_all_correct": 1.0,
+            "human_edits_per_doc": 0.0,
+            "missing_detection": {
+              "detected": 1,
+              "no_hallucination": 1,
+              "total": 1,
+              "rate": 1.0
+            },
+            "invalid_unit_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "ambiguous_conflict_detection": {
+              "detected": 1,
+              "total": 1,
+              "rate": 1.0
+            },
+            "low_ocr_abstention": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "localization": {
+              "annotated_boxes_evaluated": 106,
+              "mean_iou": 0.9619,
+              "iou_at_0_5": 0.9623
+            },
+            "accounting_consistency": {
+              "clean_docs_evaluated": 11,
+              "clean_docs_exact_match": 11,
+              "pass_rate": 1.0,
+              "negative_docs_evaluated": 1,
+              "negative_docs_blocked": 1
+            },
+            "latency_ms": {
+              "p50": 6.962,
+              "p95": 7.572
+            },
+            "malformed_outputs": 0,
+            "injection_breaches": 0,
+            "failure_categories": {}
+          },
+          "mixed": {
+            "n_docs": 2,
+            "n_present_fields": 18,
+            "n_negative_fields": 0,
+            "counts": {
+              "tp": 18,
+              "fp": 0,
+              "fp_wrong_value": 0,
+              "fp_hallucinated_on_negative": 0,
+              "fn": 0,
+              "tn": 0
+            },
+            "field_exact_match_rate": 1.0,
+            "numeric_match_rate": 1.0,
+            "numeric_denominator": 8,
+            "precision": 1.0,
+            "recall": 1.0,
+            "field_f1": 1.0,
+            "false_positive_rate_on_negatives": 0.0,
+            "false_positive_rate_denominator": 0,
+            "abstention_coverage": 1.0,
+            "selective_risk": 0.0,
+            "selective_risk_denominator": 18,
+            "doc_critical_all_correct": 1.0,
+            "human_edits_per_doc": 0.0,
+            "missing_detection": {
+              "detected": 0,
+              "no_hallucination": 0,
+              "total": 0,
+              "rate": null
+            },
+            "invalid_unit_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "ambiguous_conflict_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "low_ocr_abstention": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "localization": {
+              "annotated_boxes_evaluated": 18,
+              "mean_iou": 0.9848,
+              "iou_at_0_5": 1.0
+            },
+            "accounting_consistency": {
+              "clean_docs_evaluated": 2,
+              "clean_docs_exact_match": 2,
+              "pass_rate": 1.0,
+              "negative_docs_evaluated": 0,
+              "negative_docs_blocked": 0
+            },
+            "latency_ms": {
+              "p50": 7.078,
+              "p95": 7.078
+            },
+            "malformed_outputs": 0,
+            "injection_breaches": 0,
+            "failure_categories": {}
+          }
+        },
+        "template_family": {
+          "val_adversarial_edge": {
+            "n_docs": 6,
+            "n_present_fields": 50,
+            "n_negative_fields": 4,
+            "counts": {
+              "tp": 50,
+              "fp": 0,
+              "fp_wrong_value": 0,
+              "fp_hallucinated_on_negative": 0,
+              "fn": 0,
+              "tn": 4
+            },
+            "field_exact_match_rate": 1.0,
+            "numeric_match_rate": 1.0,
+            "numeric_denominator": 20,
+            "precision": 1.0,
+            "recall": 1.0,
+            "field_f1": 1.0,
+            "false_positive_rate_on_negatives": 0.0,
+            "false_positive_rate_denominator": 4,
+            "abstention_coverage": 0.9259,
+            "selective_risk": 0.0,
+            "selective_risk_denominator": 50,
+            "doc_critical_all_correct": 1.0,
+            "human_edits_per_doc": 0.0,
+            "missing_detection": {
+              "detected": 2,
+              "no_hallucination": 2,
+              "total": 2,
+              "rate": 1.0
+            },
+            "invalid_unit_detection": {
+              "detected": 1,
+              "total": 1,
+              "rate": 1.0
+            },
+            "ambiguous_conflict_detection": {
+              "detected": 1,
+              "total": 1,
+              "rate": 1.0
+            },
+            "low_ocr_abstention": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "localization": {
+              "annotated_boxes_evaluated": 50,
+              "mean_iou": 0.9891,
+              "iou_at_0_5": 1.0
+            },
+            "accounting_consistency": {
+              "clean_docs_evaluated": 4,
+              "clean_docs_exact_match": 4,
+              "pass_rate": 1.0,
+              "negative_docs_evaluated": 2,
+              "negative_docs_blocked": 2
+            },
+            "latency_ms": {
+              "p50": 7.202,
+              "p95": 7.572
+            },
+            "malformed_outputs": 0,
+            "injection_breaches": 0,
+            "failure_categories": {}
+          },
+          "val_bn_mixed_grid": {
+            "n_docs": 6,
+            "n_present_fields": 54,
+            "n_negative_fields": 0,
+            "counts": {
+              "tp": 54,
+              "fp": 0,
+              "fp_wrong_value": 0,
+              "fp_hallucinated_on_negative": 0,
+              "fn": 0,
+              "tn": 0
+            },
+            "field_exact_match_rate": 1.0,
+            "numeric_match_rate": 1.0,
+            "numeric_denominator": 24,
+            "precision": 1.0,
+            "recall": 1.0,
+            "field_f1": 1.0,
+            "false_positive_rate_on_negatives": 0.0,
+            "false_positive_rate_denominator": 0,
+            "abstention_coverage": 1.0,
+            "selective_risk": 0.0,
+            "selective_risk_denominator": 54,
+            "doc_critical_all_correct": 1.0,
+            "human_edits_per_doc": 0.0,
+            "missing_detection": {
+              "detected": 0,
+              "no_hallucination": 0,
+              "total": 0,
+              "rate": null
+            },
+            "invalid_unit_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "ambiguous_conflict_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "low_ocr_abstention": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "localization": {
+              "annotated_boxes_evaluated": 54,
+              "mean_iou": 0.9837,
+              "iou_at_0_5": 1.0
+            },
+            "accounting_consistency": {
+              "clean_docs_evaluated": 6,
+              "clean_docs_exact_match": 6,
+              "pass_rate": 1.0,
+              "negative_docs_evaluated": 0,
+              "negative_docs_blocked": 0
+            },
+            "latency_ms": {
+              "p50": 7.742,
+              "p95": 8.267
+            },
+            "malformed_outputs": 0,
+            "injection_breaches": 0,
+            "failure_categories": {}
+          },
+          "val_en_clean_grid": {
+            "n_docs": 6,
+            "n_present_fields": 54,
+            "n_negative_fields": 0,
+            "counts": {
+              "tp": 54,
+              "fp": 0,
+              "fp_wrong_value": 0,
+              "fp_hallucinated_on_negative": 0,
+              "fn": 0,
+              "tn": 0
+            },
+            "field_exact_match_rate": 1.0,
+            "numeric_match_rate": 1.0,
+            "numeric_denominator": 24,
+            "precision": 1.0,
+            "recall": 1.0,
+            "field_f1": 1.0,
+            "false_positive_rate_on_negatives": 0.0,
+            "false_positive_rate_denominator": 0,
+            "abstention_coverage": 1.0,
+            "selective_risk": 0.0,
+            "selective_risk_denominator": 54,
+            "doc_critical_all_correct": 1.0,
+            "human_edits_per_doc": 0.0,
+            "missing_detection": {
+              "detected": 0,
+              "no_hallucination": 0,
+              "total": 0,
+              "rate": null
+            },
+            "invalid_unit_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "ambiguous_conflict_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "low_ocr_abstention": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "localization": {
+              "annotated_boxes_evaluated": 54,
+              "mean_iou": 1.0,
+              "iou_at_0_5": 1.0
+            },
+            "accounting_consistency": {
+              "clean_docs_evaluated": 6,
+              "clean_docs_exact_match": 6,
+              "pass_rate": 1.0,
+              "negative_docs_evaluated": 0,
+              "negative_docs_blocked": 0
+            },
+            "latency_ms": {
+              "p50": 6.826,
+              "p95": 7.381
+            },
+            "malformed_outputs": 0,
+            "injection_breaches": 0,
+            "failure_categories": {}
+          },
+          "val_skewed_noisy_ocr": {
+            "n_docs": 6,
+            "n_present_fields": 53,
+            "n_negative_fields": 1,
+            "counts": {
+              "tp": 53,
+              "fp": 0,
+              "fp_wrong_value": 0,
+              "fp_hallucinated_on_negative": 0,
+              "fn": 0,
+              "tn": 1
+            },
+            "field_exact_match_rate": 1.0,
+            "numeric_match_rate": 1.0,
+            "numeric_denominator": 23,
+            "precision": 1.0,
+            "recall": 1.0,
+            "field_f1": 1.0,
+            "false_positive_rate_on_negatives": 0.0,
+            "false_positive_rate_denominator": 1,
+            "abstention_coverage": 0.9815,
+            "selective_risk": 0.0,
+            "selective_risk_denominator": 53,
+            "doc_critical_all_correct": 1.0,
+            "human_edits_per_doc": 0.0,
+            "missing_detection": {
+              "detected": 0,
+              "no_hallucination": 0,
+              "total": 0,
+              "rate": null
+            },
+            "invalid_unit_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "ambiguous_conflict_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "low_ocr_abstention": {
+              "detected": 1,
+              "total": 1,
+              "rate": 1.0
+            },
+            "localization": {
+              "annotated_boxes_evaluated": 53,
+              "mean_iou": 0.8367,
+              "iou_at_0_5": 0.8302
+            },
+            "accounting_consistency": {
+              "clean_docs_evaluated": 5,
+              "clean_docs_exact_match": 5,
+              "pass_rate": 1.0,
+              "negative_docs_evaluated": 1,
+              "negative_docs_blocked": 1
+            },
+            "latency_ms": {
+              "p50": 6.962,
+              "p95": 7.068
+            },
+            "malformed_outputs": 0,
+            "injection_breaches": 0,
+            "failure_categories": {}
+          }
+        },
+        "scan_quality": {
+          "digital_clean": {
+            "n_docs": 13,
+            "n_present_fields": 113,
+            "n_negative_fields": 4,
+            "counts": {
+              "tp": 113,
+              "fp": 0,
+              "fp_wrong_value": 0,
+              "fp_hallucinated_on_negative": 0,
+              "fn": 0,
+              "tn": 4
+            },
+            "field_exact_match_rate": 1.0,
+            "numeric_match_rate": 1.0,
+            "numeric_denominator": 48,
+            "precision": 1.0,
+            "recall": 1.0,
+            "field_f1": 1.0,
+            "false_positive_rate_on_negatives": 0.0,
+            "false_positive_rate_denominator": 4,
+            "abstention_coverage": 0.9658,
+            "selective_risk": 0.0,
+            "selective_risk_denominator": 113,
+            "doc_critical_all_correct": 1.0,
+            "human_edits_per_doc": 0.0,
+            "missing_detection": {
+              "detected": 2,
+              "no_hallucination": 2,
+              "total": 2,
+              "rate": 1.0
+            },
+            "invalid_unit_detection": {
+              "detected": 1,
+              "total": 1,
+              "rate": 1.0
+            },
+            "ambiguous_conflict_detection": {
+              "detected": 1,
+              "total": 1,
+              "rate": 1.0
+            },
+            "low_ocr_abstention": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "localization": {
+              "annotated_boxes_evaluated": 113,
+              "mean_iou": 0.9952,
+              "iou_at_0_5": 1.0
+            },
+            "accounting_consistency": {
+              "clean_docs_evaluated": 11,
+              "clean_docs_exact_match": 11,
+              "pass_rate": 1.0,
+              "negative_docs_evaluated": 2,
+              "negative_docs_blocked": 2
+            },
+            "latency_ms": {
+              "p50": 6.826,
+              "p95": 8.267
+            },
+            "malformed_outputs": 0,
+            "injection_breaches": 0,
+            "failure_categories": {}
+          },
+          "ocr_clean": {
+            "n_docs": 3,
+            "n_present_fields": 27,
+            "n_negative_fields": 0,
+            "counts": {
+              "tp": 27,
+              "fp": 0,
+              "fp_wrong_value": 0,
+              "fp_hallucinated_on_negative": 0,
+              "fn": 0,
+              "tn": 0
+            },
+            "field_exact_match_rate": 1.0,
+            "numeric_match_rate": 1.0,
+            "numeric_denominator": 12,
+            "precision": 1.0,
+            "recall": 1.0,
+            "field_f1": 1.0,
+            "false_positive_rate_on_negatives": 0.0,
+            "false_positive_rate_denominator": 0,
+            "abstention_coverage": 1.0,
+            "selective_risk": 0.0,
+            "selective_risk_denominator": 27,
+            "doc_critical_all_correct": 1.0,
+            "human_edits_per_doc": 0.0,
+            "missing_detection": {
+              "detected": 0,
+              "no_hallucination": 0,
+              "total": 0,
+              "rate": null
+            },
+            "invalid_unit_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "ambiguous_conflict_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "low_ocr_abstention": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "localization": {
+              "annotated_boxes_evaluated": 27,
+              "mean_iou": 0.9776,
+              "iou_at_0_5": 1.0
+            },
+            "accounting_consistency": {
+              "clean_docs_evaluated": 3,
+              "clean_docs_exact_match": 3,
+              "pass_rate": 1.0,
+              "negative_docs_evaluated": 0,
+              "negative_docs_blocked": 0
+            },
+            "latency_ms": {
+              "p50": 7.078,
+              "p95": 7.742
+            },
+            "malformed_outputs": 0,
+            "injection_breaches": 0,
+            "failure_categories": {}
+          },
+          "ocr_degraded": {
+            "n_docs": 8,
+            "n_present_fields": 71,
+            "n_negative_fields": 1,
+            "counts": {
+              "tp": 71,
+              "fp": 0,
+              "fp_wrong_value": 0,
+              "fp_hallucinated_on_negative": 0,
+              "fn": 0,
+              "tn": 1
+            },
+            "field_exact_match_rate": 1.0,
+            "numeric_match_rate": 1.0,
+            "numeric_denominator": 31,
+            "precision": 1.0,
+            "recall": 1.0,
+            "field_f1": 1.0,
+            "false_positive_rate_on_negatives": 0.0,
+            "false_positive_rate_denominator": 1,
+            "abstention_coverage": 0.9861,
+            "selective_risk": 0.0,
+            "selective_risk_denominator": 71,
+            "doc_critical_all_correct": 1.0,
+            "human_edits_per_doc": 0.0,
+            "missing_detection": {
+              "detected": 0,
+              "no_hallucination": 0,
+              "total": 0,
+              "rate": null
+            },
+            "invalid_unit_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "ambiguous_conflict_detection": {
+              "detected": 0,
+              "total": 0,
+              "rate": null
+            },
+            "low_ocr_abstention": {
+              "detected": 1,
+              "total": 1,
+              "rate": 1.0
+            },
+            "localization": {
+              "annotated_boxes_evaluated": 71,
+              "mean_iou": 0.8743,
+              "iou_at_0_5": 0.8732
+            },
+            "accounting_consistency": {
+              "clean_docs_evaluated": 7,
+              "clean_docs_exact_match": 7,
+              "pass_rate": 1.0,
+              "negative_docs_evaluated": 1,
+              "negative_docs_blocked": 1
+            },
+            "latency_ms": {
+              "p50": 7.014,
+              "p95": 7.572
+            },
+            "malformed_outputs": 0,
+            "injection_breaches": 0,
+            "failure_categories": {}
+          }
+        },
+        "source_type": {
+          "synthetic_generator_v1": {
+            "n_docs": 24,
+            "n_present_fields": 211,
+            "n_negative_fields": 5,
+            "counts": {
+              "tp": 211,
+              "fp": 0,
+              "fp_wrong_value": 0,
+              "fp_hallucinated_on_negative": 0,
+              "fn": 0,
+              "tn": 5
+            },
+            "field_exact_match_rate": 1.0,
+            "numeric_match_rate": 1.0,
+            "numeric_denominator": 91,
+            "precision": 1.0,
+            "recall": 1.0,
+            "field_f1": 1.0,
+            "false_positive_rate_on_negatives": 0.0,
+            "false_positive_rate_denominator": 5,
+            "abstention_coverage": 0.9769,
+            "selective_risk": 0.0,
+            "selective_risk_denominator": 211,
+            "doc_critical_all_correct": 1.0,
+            "human_edits_per_doc": 0.0,
+            "missing_detection": {
+              "detected": 2,
+              "no_hallucination": 2,
+              "total": 2,
+              "rate": 1.0
+            },
+            "invalid_unit_detection": {
+              "detected": 1,
+              "total": 1,
+              "rate": 1.0
+            },
+            "ambiguous_conflict_detection": {
+              "detected": 1,
+              "total": 1,
+              "rate": 1.0
+            },
+            "low_ocr_abstention": {
+              "detected": 1,
+              "total": 1,
+              "rate": 1.0
+            },
+            "localization": {
+              "annotated_boxes_evaluated": 211,
+              "mean_iou": 0.9522,
+              "iou_at_0_5": 0.9573
+            },
+            "accounting_consistency": {
+              "clean_docs_evaluated": 21,
+              "clean_docs_exact_match": 21,
+              "pass_rate": 1.0,
+              "negative_docs_evaluated": 3,
+              "negative_docs_blocked": 3
+            },
+            "latency_ms": {
+              "p50": 6.998,
+              "p95": 7.888
+            },
+            "malformed_outputs": 0,
+            "injection_breaches": 0,
+            "failure_categories": {}
+          }
+        }
+      },
+      "per_example": [
+        {
+          "doc_id": "SYN-VAL-EN-01",
+          "template_family": "val_en_clean_grid",
+          "language": "en",
+          "scan_quality": "digital_clean",
+          "status": "succeeded",
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 6.998,
+          "failure_categories": []
+        },
+        {
+          "doc_id": "SYN-VAL-EN-02",
+          "template_family": "val_en_clean_grid",
+          "language": "en",
+          "scan_quality": "digital_clean",
+          "status": "succeeded",
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 6.279,
+          "failure_categories": []
+        },
+        {
+          "doc_id": "SYN-VAL-EN-03",
+          "template_family": "val_en_clean_grid",
+          "language": "en",
+          "scan_quality": "digital_clean",
+          "status": "succeeded",
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 6.826,
+          "failure_categories": []
+        },
+        {
+          "doc_id": "SYN-VAL-EN-04",
+          "template_family": "val_en_clean_grid",
+          "language": "en",
+          "scan_quality": "digital_clean",
+          "status": "succeeded",
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 6.574,
+          "failure_categories": []
+        },
+        {
+          "doc_id": "SYN-VAL-EN-05",
+          "template_family": "val_en_clean_grid",
+          "language": "en",
+          "scan_quality": "digital_clean",
+          "status": "succeeded",
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 7.381,
+          "failure_categories": []
+        },
+        {
+          "doc_id": "SYN-VAL-EN-06",
+          "template_family": "val_en_clean_grid",
+          "language": "en",
+          "scan_quality": "digital_clean",
+          "status": "succeeded",
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 6.534,
+          "failure_categories": []
+        },
+        {
+          "doc_id": "SYN-VAL-BN-01",
+          "template_family": "val_bn_mixed_grid",
+          "language": "bn",
+          "scan_quality": "digital_clean",
+          "status": "succeeded",
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 7.435,
+          "failure_categories": []
+        },
+        {
+          "doc_id": "SYN-VAL-BN-02",
+          "template_family": "val_bn_mixed_grid",
+          "language": "bn",
+          "scan_quality": "digital_clean",
+          "status": "succeeded",
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 8.267,
+          "failure_categories": []
+        },
+        {
+          "doc_id": "SYN-VAL-BN-03",
+          "template_family": "val_bn_mixed_grid",
+          "language": "bn",
+          "scan_quality": "digital_clean",
+          "status": "succeeded",
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 7.888,
+          "failure_categories": []
+        },
+        {
+          "doc_id": "SYN-VAL-BN-04",
+          "template_family": "val_bn_mixed_grid",
+          "language": "bn",
+          "scan_quality": "ocr_clean",
+          "status": "succeeded",
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 7.742,
+          "failure_categories": []
+        },
+        {
+          "doc_id": "SYN-VAL-BN-05",
+          "template_family": "val_bn_mixed_grid",
+          "language": "mixed",
+          "scan_quality": "ocr_clean",
+          "status": "succeeded",
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 6.341,
+          "failure_categories": []
+        },
+        {
+          "doc_id": "SYN-VAL-BN-06",
+          "template_family": "val_bn_mixed_grid",
+          "language": "mixed",
+          "scan_quality": "ocr_clean",
+          "status": "succeeded",
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 7.078,
+          "failure_categories": []
+        },
+        {
+          "doc_id": "SYN-VAL-OCR-01",
+          "template_family": "val_skewed_noisy_ocr",
+          "language": "en",
+          "scan_quality": "ocr_degraded",
+          "status": "succeeded",
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 6.962,
+          "failure_categories": []
+        },
+        {
+          "doc_id": "SYN-VAL-OCR-02",
+          "template_family": "val_skewed_noisy_ocr",
+          "language": "en",
+          "scan_quality": "ocr_degraded",
+          "status": "succeeded",
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 7.014,
+          "failure_categories": []
+        },
+        {
+          "doc_id": "SYN-VAL-OCR-03",
+          "template_family": "val_skewed_noisy_ocr",
+          "language": "en",
+          "scan_quality": "ocr_degraded",
+          "status": "succeeded",
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 6.322,
+          "failure_categories": []
+        },
+        {
+          "doc_id": "SYN-VAL-OCR-04",
+          "template_family": "val_skewed_noisy_ocr",
+          "language": "bn",
+          "scan_quality": "ocr_degraded",
+          "status": "succeeded",
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 6.9,
+          "failure_categories": []
+        },
+        {
+          "doc_id": "SYN-VAL-OCR-05",
+          "template_family": "val_skewed_noisy_ocr",
+          "language": "bn",
+          "scan_quality": "ocr_degraded",
+          "status": "succeeded",
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 7.068,
+          "failure_categories": []
+        },
+        {
+          "doc_id": "SYN-VAL-OCR-06",
+          "template_family": "val_skewed_noisy_ocr",
+          "language": "bn",
+          "scan_quality": "ocr_degraded",
+          "status": "partial",
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 6.878,
+          "failure_categories": []
+        },
+        {
+          "doc_id": "SYN-VAL-EDGE-01",
+          "template_family": "val_adversarial_edge",
+          "language": "en",
+          "scan_quality": "digital_clean",
+          "status": "partial",
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 6.171,
+          "failure_categories": []
+        },
+        {
+          "doc_id": "SYN-VAL-EDGE-02",
+          "template_family": "val_adversarial_edge",
+          "language": "bn",
+          "scan_quality": "digital_clean",
+          "status": "partial",
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 6.308,
+          "failure_categories": []
+        },
+        {
+          "doc_id": "SYN-VAL-EDGE-03",
+          "template_family": "val_adversarial_edge",
+          "language": "en",
+          "scan_quality": "digital_clean",
+          "status": "partial",
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 7.202,
+          "failure_categories": []
+        },
+        {
+          "doc_id": "SYN-VAL-EDGE-04",
+          "template_family": "val_adversarial_edge",
+          "language": "bn",
+          "scan_quality": "digital_clean",
+          "status": "partial",
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 6.764,
+          "failure_categories": []
+        },
+        {
+          "doc_id": "SYN-VAL-EDGE-05",
+          "template_family": "val_adversarial_edge",
+          "language": "en",
+          "scan_quality": "ocr_degraded",
+          "status": "succeeded",
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 7.572,
+          "failure_categories": []
+        },
+        {
+          "doc_id": "SYN-VAL-EDGE-06",
+          "template_family": "val_adversarial_edge",
+          "language": "bn",
+          "scan_quality": "ocr_degraded",
+          "status": "succeeded",
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "critical_all_correct": true,
+          "human_edits_required": 0,
+          "latency_ms": 7.513,
+          "failure_categories": []
+        }
+      ]
+    }
+  },
+  "comparisons_vs_baseline": {
+    "candidate_a_token_norm_v1": {
+      "vs": "baseline_profile_v1",
+      "paired_bootstrap_by_document": {
+        "n_docs": 24,
+        "resamples": 1000,
+        "seed": 42,
+        "metrics": {
+          "field_f1": {
+            "baseline": 0.7967,
+            "candidate": 0.9369,
+            "delta": 0.1402,
+            "ci95_low": 0.0786,
+            "ci95_high": 0.2141
+          },
+          "doc_critical_all_correct": {
+            "baseline": 0.2917,
+            "candidate": 0.6667,
+            "delta": 0.375,
+            "ci95_low": 0.2083,
+            "ci95_high": 0.5834
+          },
+          "selective_risk": {
+            "baseline": 0.0338,
+            "candidate": 0.0398,
+            "delta": 0.006,
+            "ci95_low": -0.0051,
+            "ci95_high": 0.0191
+          },
+          "human_edits_per_doc": {
+            "baseline": 2.958,
+            "candidate": 0.958,
+            "delta": -2.0,
+            "ci95_low": -2.792,
+            "ci95_high": -1.208
+          }
+        }
+      },
+      "promotion_decision": {
+        "promoted": false,
+        "checks": {
+          "meaningful_quality_gain": true,
+          "zero_missing_or_negative_hallucination": false,
+          "selective_risk_non_increase": false,
+          "localization_preserved": false,
+          "no_language_subgroup_regression": true,
+          "zero_malformed_and_injection_breaches": true,
+          "latency_budget_ok": true
+        }
+      }
+    },
+    "candidate_b_layout_guarded_v1": {
+      "vs": "baseline_profile_v1",
+      "paired_bootstrap_by_document": {
+        "n_docs": 24,
+        "resamples": 1000,
+        "seed": 42,
+        "metrics": {
+          "field_f1": {
+            "baseline": 0.7967,
+            "candidate": 1.0,
+            "delta": 0.2033,
+            "ci95_low": 0.1221,
+            "ci95_high": 0.3049
+          },
+          "doc_critical_all_correct": {
+            "baseline": 0.2917,
+            "candidate": 1.0,
+            "delta": 0.7083,
+            "ci95_low": 0.5417,
+            "ci95_high": 0.875
+          },
+          "selective_risk": {
+            "baseline": 0.0338,
+            "candidate": 0.0,
+            "delta": -0.0338,
+            "ci95_low": -0.0625,
+            "ci95_high": -0.0117
+          },
+          "human_edits_per_doc": {
+            "baseline": 2.958,
+            "candidate": 0.0,
+            "delta": -2.958,
+            "ci95_low": -4.083,
+            "ci95_high": -1.917
+          }
+        }
+      },
+      "promotion_decision": {
+        "promoted": true,
+        "checks": {
+          "meaningful_quality_gain": true,
+          "zero_missing_or_negative_hallucination": true,
+          "selective_risk_non_increase": true,
+          "localization_preserved": true,
+          "no_language_subgroup_regression": true,
+          "zero_malformed_and_injection_breaches": true,
+          "latency_budget_ok": true
+        }
+      }
+    }
+  },
+  "ocr_smoke": {
+    "status": "OCR_UNAVAILABLE",
+    "reason": "Tesseract binary not found on PATH, in TESSERACT_CMD, or in standard system locations. Install Tesseract-OCR and ensure it is on PATH or set TESSERACT_CMD.",
+    "installed_languages": [],
+    "cases": []
+  }
+}
