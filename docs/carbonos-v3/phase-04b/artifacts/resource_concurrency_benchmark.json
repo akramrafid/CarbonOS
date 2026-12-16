@@ -1,0 +1,83 @@
+{
+  "schema_version": "carbonos.rag_resource_benchmark/04b.1",
+  "note": "Local CPU measurement only (no PyTorch/E5 loaded in lite tier; full E5 dense RSS measured separately in retrieval_held_out_test_results.json). Does not prove production multi-tenant capacity or replace load testing on target hosting.",
+  "environment": {
+    "python": "3.13.1",
+    "platform": "win32",
+    "cpu_count": 16
+  },
+  "corpus_ingest_ms": 1668.67,
+  "rss_after_ingest_no_torch_mib": 78.84,
+  "corpus_disk_bytes": {
+    "official_2_pdfs_and_manifest": 1635459,
+    "demo_5_markdowns": 18117
+  },
+  "external_api_calls": 0,
+  "estimated_external_api_cost_usd": 0.0,
+  "benchmarks": [
+    {
+      "scale_label": "small_243_chunks_lite_no_torch",
+      "method": "candidate_r2_cpu_bilingual_rerank",
+      "total_authorized_chunks": 243,
+      "retrieval_p50_ms": 12.213,
+      "retrieval_p95_ms": 12.934,
+      "rerank_p50_ms": 12.179,
+      "rerank_p95_ms": 13.384,
+      "context_assembly_p50_ms": 10.753,
+      "context_assembly_p95_ms": 14.165,
+      "e2e_p50_ms": 36.283,
+      "e2e_p95_ms": 39.369,
+      "concurrent_4workers_16reqs_wall_ms": 396.8,
+      "concurrent_4workers_p95_ms": 119.353,
+      "rss_mib": 88.27
+    },
+    {
+      "scale_label": "small_243_chunks_sparse_only_no_torch",
+      "method": "candidate_r1_sparse_only",
+      "total_authorized_chunks": 243,
+      "retrieval_p50_ms": 0.952,
+      "retrieval_p95_ms": 1.305,
+      "rerank_p50_ms": 0.0,
+      "rerank_p95_ms": 0.0,
+      "context_assembly_p50_ms": 16.449,
+      "context_assembly_p95_ms": 19.426,
+      "e2e_p50_ms": 17.925,
+      "e2e_p95_ms": 20.427,
+      "concurrent_4workers_16reqs_wall_ms": 15.77,
+      "concurrent_4workers_p95_ms": 3.259,
+      "rss_mib": 88.54
+    },
+    {
+      "scale_label": "medium_1500_chunks_sparse_only_no_torch",
+      "method": "candidate_r1_sparse_only",
+      "total_authorized_chunks": 1500,
+      "retrieval_p50_ms": 3.196,
+      "retrieval_p95_ms": 5.33,
+      "rerank_p50_ms": 0.0,
+      "rerank_p95_ms": 0.0,
+      "context_assembly_p50_ms": 11.628,
+      "context_assembly_p95_ms": 17.198,
+      "e2e_p50_ms": 16.656,
+      "e2e_p95_ms": 20.117,
+      "concurrent_4workers_16reqs_wall_ms": 56.92,
+      "concurrent_4workers_p95_ms": 14.067,
+      "rss_mib": 92.32
+    },
+    {
+      "scale_label": "medium_1500_chunks_lite_no_torch",
+      "method": "candidate_r2_cpu_bilingual_rerank",
+      "total_authorized_chunks": 1500,
+      "retrieval_p50_ms": 81.336,
+      "retrieval_p95_ms": 95.259,
+      "rerank_p50_ms": 13.273,
+      "rerank_p95_ms": 16.272,
+      "context_assembly_p50_ms": 11.654,
+      "context_assembly_p95_ms": 16.07,
+      "e2e_p50_ms": 110.184,
+      "e2e_p95_ms": 127.861,
+      "concurrent_4workers_16reqs_wall_ms": 1519.85,
+      "concurrent_4workers_p95_ms": 514.235,
+      "rss_mib": 112.09
+    }
+  ]
+}
