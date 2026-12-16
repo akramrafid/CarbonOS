@@ -49,4 +49,12 @@ scanning, immutable storage, DB role separation, approved grid factor, licensed 
   - Firefox/WebKit 39 passed.
 - **Still open:** mobile workspace performance (LCP ≈ 6.1 s, score 76) needs an owner decision.
 
-See `docs/carbonos-v3/phase-03-recovery/00_RECOVERY_SUMMARY.md`.
+## Phase 03-R Final Performance Closure (2026-12-16, commits `90a5780` & `c366d2a`)
+
+**Classification remains CONDITIONAL PASS** on branch `upgrade/carbonos-v3-phase-03` (`main` untouched).
+- **Marketplace (`/platform/marketplace`)**: **now passes** mobile 4G budget (CI Perf **99 (99–100)**, LCP **1.36 s**, TBT **105 ms**; desktop **100**).
+- **Homepage (`/`) & Climate Atlas (`/carbon-monitoring`)**: pass with wide margin (CI mobile Perf **99–100**, LCP **1.21–1.66 s**; desktop **98–100**).
+- **ESG workspace (`/platform/esg`, `?section=ledger`, `?section=evidence`)**: improved by **-2.26 s mobile LCP** (`6.17 → 3.90–3.92 s`), **Perf 76 → 88**, **-381 KB** transfer, **CLS 0**, Desktop **97–98** — still outside the original ≤ 2.5 s / ≥ 90 mobile budget after two bounded optimization iterations; meeting ≤ 2.5 s requires server-aware session streaming and/or root `Providers` decoupling.
+- **Exact-SHA CI on `c366d2a`**: `frontend-quality` [49770014931](https://github.com/akramrafid/CarbonOS/actions/runs/49770014931), `esg-ci` [49770014848](https://github.com/akramrafid/CarbonOS/actions/runs/49770014848) (431 E2E pass / 13 skip / 0 fail, mutation 81.93 %, 7/7 security modules 37/37, Django 28, PostgreSQL + SQLite), and `phase03-qa` [49770014873](https://github.com/akramrafid/CarbonOS/actions/runs/49770014873) (36 axe audits 0 violations, 39 Firefox/WebKit pass, 36 Lighthouse runs 0 errors) — all **success**.
+
+See `docs/carbonos-v3/phase-03-recovery/00_RECOVERY_SUMMARY.md` and `docs/carbonos-v3/phase-03-recovery/02_MOBILE_PERFORMANCE.md`.

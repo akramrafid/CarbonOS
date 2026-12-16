@@ -46,6 +46,21 @@ so the skip was removed (`fff7c01`): **35 → 13 skips**. The seven security and
 run in esg-ci (37 tests). The baseline screenshot step no longer waits out a readiness marker the Phase 02 build never
 renders (53 min → minutes). Details and final-commit CI: `docs/carbonos-v3/phase-03-recovery/`.
 
+### Phase 03-R Final Performance Closure CI on exact code commit `c366d2addf5a1d4a2c108d43ce8b9855c76ead9d` (2026-12-16)
+
+| Workflow | Run | Conclusion | Detail |
+| :--- | :--- | :--- | :--- |
+| frontend-quality | [49770014931](https://github.com/akramrafid/CarbonOS/actions/runs/49770014931) (job `153326119270`) | **success** | lint (0 errors), typecheck, `frontend-check --area all`, colors, 74/74 WCAG AA contrast, `env:check`, `npm audit --audit-level=high` (0 vulns), `npm test` **217/217**, production build, smoke & axe |
+| esg-ci | [49770014848](https://github.com/akramrafid/CarbonOS/actions/runs/49770014848) (jobs `153326118836`, `153326118823`, `153326118325`, `153326118819`) | **success** | orchestrator 35 ✓ · ESG SQLite 382 ✓ · OCR smoke 1 ✓ · Grid factor 16 ✓ · dMRV 71 ✓ · **7/7 security/scientific modules 37/37** ✓ · ESG PostgreSQL + Alembic 382 ✓ (2 skipped) · **mutation 81.93 %** (1,938 killed / 428 survived, ≥ 80 %) ✓ · Django 28 ✓ · `npm test` 217/217 ✓ · **E2E 444: 431 passed, 13 skipped, 0 failed** ✓ |
+| phase03-qa | [49770014873](https://github.com/akramrafid/CarbonOS/actions/runs/49770014873) (job `153326119389`) | **success** | axe **0 violations** (26 EN + 10 BN = 36 audits) ✓ · screenshots 182 after + 20 after-bn + 182 before, **0 overflow** ✓ · Firefox/WebKit **39 passed, 3 skipped, 0 failed** ✓ · Lighthouse (36 runs, 0 errors): `/` mobile 99 (1.66 s) / desktop 100 · `/platform/marketplace` mobile 99 (1.36 s) / desktop 100 · `/carbon-monitoring` mobile 100 (1.21 s) / desktop 98 · `/platform/esg*` mobile 88 (3.90–3.92 s, CLS 0) / desktop 97–98 |
+
+**Local verification on `c366d2a` (Windows 11, Node 24.22.1, Python 3.13.1):**
+- `npm test`: **217 / 217 PASS** (including `tests/js/esgAuth.test.mjs` and `tests/js/performanceOptimizations.test.mjs`).
+- `npm run lint` (0 errors), `npm run typecheck` (PASS), `python -m orchestrator.cli frontend-check --area all` (PASS), `npm run check:colors` (PASS), `npm run check:contrast` (74/74 PASS), `npm run env:check` (PASS), `npm run audit:deps` (0 vulnerabilities), `npm run build` (47/47 routes PASS).
+- Targeted Playwright E2E against local production build + isolated demo API (`phase03r-evidence-preview`, `phase03-atlas`, `phase03-workspace`, `esg-demo-session`, `phase02-marketing`, `phase01a-smoke` across desktop/tablet/mobile Chromium): **95 passed, 13 skipped, 0 failed**.
+- Local Python security/scientific/orchestrator modules: `test_tenant_isolation` (4/4), `test_carbon_security` (12/12), `test_scientific_integrity` (3/3), `test_provenance_contract` (4/4), `test_phase01b_security_rbac` (5/5), `test_p1_p2_institutional` (5/5), `test_esg_bill_hardening` (11/11), `test_orchestrator` (35/35) all PASS; `test_db_ownership_enforcement` requires Django alongside Alembic (passes 4/4 in remote `esg-ci` `backend` job `153326118836` with Django 6.1.4).
+- Frozen 3-run local Lighthouse comparison (`logs/lighthouse-phase03r-baseline-0f0dae5-mobile.json` vs `logs/lighthouse-phase03r-closure-c366d2a.json`): matches CI within 1–20 ms across all routes; Playwright CDP-throttled mobile-4G data-ready timing: `/platform/esg` 3,917 ms, `?section=ledger` 4,026 ms, `?section=evidence` 3,939 ms (0 page/console errors; EN/BN visual inspection clean).
+
 ## Local
 
 | Suite | Result | Notes |

@@ -85,3 +85,20 @@ Desktop: workspace 95–96, homepage 100.
 **Diagnosis (measured):** the LCP is the demo notice. It waits for about 930 KB of critical-path bytes (JS, fonts,
 logo PNGs) before the client session can render, not for the session request itself. Target not met. Proposed route
 budget, remaining byte savings and the architectural option are in `docs/carbonos-v3/phase-03-recovery/02_MOBILE_PERFORMANCE.md`.
+
+## Phase 03-R Final Performance Closure update (2026-12-16, commits `90a5780` & `c366d2a`)
+
+**Optimisations applied (2 bounded iterations):** single-weight compiled Phosphor icons with 28-icon synchronous nav subset, 2.0 KB `Noto Sans Bengali Toggle` font subset on English pages, lazy-loaded hidden desktop `BrandLogo` PNGs, lazy `NotFoundClient` / desktop-only slim `Footer` / closed overlays / `oidc-client-ts` / `esgOfflineHandler.js`, deferred post-load viewport prefetching (`routePrefetch.js`, `MobileTabBar`), parallelized ESG bootstrap + CORS-simple demo session + `<link rel="preconnect">`, and marketplace `content-visibility: auto` + dynamic modals.
+
+**Remote CI (`phase03-qa` [49770014873](https://github.com/akramrafid/CarbonOS/actions/runs/49770014873) on `c366d2a`, GitHub `ubuntu-24.04`, 3 runs each, 0 errors; laboratory only):**
+
+| Route | Mobile Perf (median, range) | Mobile LCP (median, range) | Mobile TBT | Mobile CLS | Desktop Perf (median, range) | Budget Verdict |
+| :--- | :--- | :--- | ---: | ---: | :--- | :--- |
+| `/` | **99** (98–99) | **1,661 ms** (1,661–1,662) | 80 ms | 0.0005 | **100** (100–100) | **PASS** |
+| `/carbon-monitoring` | **100** (100–100) | **1,211 ms** (1,211–1,211) | 40 ms | 0 | **98** (98–98) | **PASS** |
+| `/platform/marketplace` | **99** (99–100) | **1,363 ms** (1,362–1,364) | 105 ms | 0.0121 | **100** (100–100) | **PASS** (closed!) |
+| `/platform/esg` | **88** (88–88) | **3,918 ms** (3,917–3,929) | 61 ms | 0 | **98** (98–98) | **UNMET (mobile)** |
+| `/platform/esg?section=ledger` | **88** (88–88) | **3,895 ms** (3,890–3,916) | 32 ms | 0 | **97** (97–97) | **UNMET (mobile)** |
+| `/platform/esg?section=evidence` | **88** (87–88) | **3,898 ms** (3,892–4,044) | 35 ms | 0 | **97** (97–97) | **UNMET (mobile)** |
+
+Local frozen Windows 11 comparable measurements (`0f0dae5` baseline vs `c366d2a` final) are saved in `logs/lighthouse-phase03r-baseline-0f0dae5-mobile.json` and `logs/lighthouse-phase03r-closure-c366d2a.json`, and analyzed in `docs/carbonos-v3/phase-03-recovery/02_MOBILE_PERFORMANCE.md`. All desktop budgets and mobile `/`, `/carbon-monitoring`, and `/platform/marketplace` budgets now pass; `/platform/esg*` mobile improved by -2.26 s LCP and +12 score points (76 → 88) and remains open pending a server-aware session / shell architecture decision.
