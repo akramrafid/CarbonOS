@@ -40,8 +40,16 @@ from .doc_extraction_contract import (
     EngineCapabilityState,
     ExtractedFieldProposal,
 )
-from .ocr import check_tesseract_environment
 from .ocr_fallback import is_vision_llm_enabled
+
+
+def _safe_check_tesseract() -> Tuple[bool, str, List[str]]:
+    """Lazy-load optional local OCR check so lightweight ESG runtimes without cv2/pytesseract start cleanly."""
+    try:
+        from .ocr import check_tesseract_environment
+        return check_tesseract_environment()
+    except ImportError as exc:
+        return False, f"Local OCR optional dependency not installed ({exc})", []
 
 log = logging.getLogger("esg.doc_intel")
 
@@ -961,7 +969,7 @@ def extract_document_suggestions(
 
 def get_document_intelligence_status() -> DocumentIntelligenceStatus:
     """Return honest capability & readiness status for local/optional document intelligence engines."""
-    ocr_ready, ocr_msg, _ = check_tesseract_environment()
+    ocr_ready, ocr_msg, _ = _safe_check_tesseract()
     vision_enabled = is_vision_llm_enabled()
     real_dir = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "real_samples"
     real_count = len(list(real_dir.rglob("*.expected.yaml"))) if real_dir.is_dir() else 0

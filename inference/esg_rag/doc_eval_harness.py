@@ -45,9 +45,8 @@ from .doc_eval_dataset import (
     generate_synthetic_benchmark,
     load_repo_bill_fixtures,
 )
-from .doc_extraction_adapters import ADAPTERS, DEFAULT_METHOD
+from .doc_extraction_adapters import ADAPTERS, DEFAULT_METHOD, _safe_check_tesseract
 from .doc_extraction_contract import DocumentExtractionResult, ExtractedFieldProposal
-from .ocr import check_tesseract_environment
 
 HARNESS_VERSION = "1.0.0"
 BOOTSTRAP_RESAMPLES = 1000
@@ -90,7 +89,7 @@ def _pkg_version(name: str) -> str:
 
 
 def environment_fingerprint() -> dict:
-    ocr_ready, ocr_msg, ocr_langs = check_tesseract_environment()
+    ocr_ready, ocr_msg, ocr_langs = _safe_check_tesseract()
     return {
         "harness_version": HARNESS_VERSION,
         "python_version": platform.python_version(),
@@ -675,7 +674,7 @@ def check_promotion_rules(
 
 def run_ocr_smoke() -> Dict[str, Any]:
     """Optional offline EN/BN rendered PNG OCR smoke check (reports OCR_UNAVAILABLE honestly if Tesseract absent)."""
-    ready, msg, langs = check_tesseract_environment()
+    ready, msg, langs = _safe_check_tesseract()
     if not ready:
         return {
             "status": "OCR_UNAVAILABLE",

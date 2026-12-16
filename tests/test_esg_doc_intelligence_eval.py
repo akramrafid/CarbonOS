@@ -8,6 +8,7 @@ from __future__ import annotations
 import os
 import sys
 import unittest
+from unittest import mock
 
 from pydantic import ValidationError
 
@@ -141,6 +142,14 @@ class TestDatasetAndEvaluationHarness(unittest.TestCase):
         rep = run_evaluation(split="repo_fixtures", methods=("baseline_profile_v1", "candidate_b_layout_guarded_v1"))
         self.assertEqual(rep["results"]["baseline_profile_v1"]["aggregate"]["field_f1"], 1.0)
         self.assertEqual(rep["results"]["candidate_b_layout_guarded_v1"]["aggregate"]["field_f1"], 1.0)
+
+    def test_document_intelligence_status_degrades_cleanly_without_optional_ocr_deps(self):
+        from esg_rag.doc_extraction_adapters import get_document_intelligence_status
+        with mock.patch.dict(sys.modules, {"esg_rag.ocr": None}):
+            status = get_document_intelligence_status()
+        ocr_eng = next(e for e in status.engines if e.id == "local_tesseract_ocr")
+        self.assertEqual(ocr_eng.status, "unavailable")
+        self.assertTrue(status.review_only_enforced)
 
 
 class TestRagEvalContract(unittest.TestCase):
