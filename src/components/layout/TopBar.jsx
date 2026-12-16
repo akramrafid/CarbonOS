@@ -250,7 +250,7 @@ export function TopBar({ onOpenMobileDrawer, onOpenCommandPalette }) {
                 type="button"
                 onClick={toggleLanguage}
                 title="Switch language (English / বাংলা)"
-                className="px-2.5 py-1.5 rounded-lg border border-border-subtle text-xs font-mono font-medium hover:bg-bg-elevated min-w-[44px] min-h-[44px] flex items-center justify-center transition-colors"
+                className={`px-2.5 py-1.5 rounded-lg border border-border-subtle text-xs font-mono font-medium hover:bg-bg-elevated min-w-[44px] min-h-[44px] flex items-center justify-center transition-colors ${i18n.language === 'en' ? 'lang-toggle-bn' : ''}`}
               >
                 {i18n.language === 'en' ? 'বাংলা' : 'EN'}
               </button>

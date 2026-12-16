@@ -1,15 +1,17 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import PurchaseConfirmModal from '../payments/PurchaseConfirmModal';
+import dynamic from 'next/dynamic';
 import { useTheme } from '../../context/ThemeContext';
 import { useToast } from '../../context/ToastContext';
 import { INITIAL_CREDITS } from './marketplaceData';
 import { MarketplaceHero } from './MarketplaceHero';
 import { MarketplaceFilterBar } from './MarketplaceFilterBar';
 import { MarketplaceGrid } from './MarketplaceGrid';
-import { MarketplaceTable } from './MarketplaceTable';
-import { MrvDossierModal } from './MrvDossierModal';
+
+const MarketplaceTable = dynamic(() => import('./MarketplaceTable').then((m) => m.MarketplaceTable), { ssr: false });
+const MrvDossierModal = dynamic(() => import('./MrvDossierModal').then((m) => m.MrvDossierModal), { ssr: false });
+const PurchaseConfirmModal = dynamic(() => import('../payments/PurchaseConfirmModal'), { ssr: false });
 
 export const MarketplaceBrowse = () => {
   const { theme } = useTheme();
@@ -188,12 +190,14 @@ export const MarketplaceBrowse = () => {
             )}
 
           {/* 5. MRV Dossier Modal */}
-          <MrvDossierModal
-            inspectCredit={inspectCredit}
-            onClose={() => setInspectCredit(null)}
-            onPurchaseThisCredit={setSelectedCredit}
-            isLight={isLight}
-          />
+          {inspectCredit && (
+            <MrvDossierModal
+              inspectCredit={inspectCredit}
+              onClose={() => setInspectCredit(null)}
+              onPurchaseThisCredit={setSelectedCredit}
+              isLight={isLight}
+            />
+          )}
 
           {/* 6. Purchase & Settlement Modal */}
           {selectedCredit && (

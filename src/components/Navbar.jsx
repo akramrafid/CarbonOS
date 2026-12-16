@@ -501,7 +501,7 @@ const Navbar = () => {
                   EN
                 </span>
                 <span
-                  className={`px-1.5 py-0.5 rounded-full leading-none transition-colors duration-150 ${
+                  className={`lang-toggle-bn px-1.5 py-0.5 rounded-full leading-none transition-colors duration-150 ${
                     !isEn ? 'cos-lang-active font-bold' : 'text-fg-muted font-medium'
                   }`}
                 >

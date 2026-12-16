@@ -30,7 +30,7 @@ const LOGO_ASSETS = {
  * Official CarbonZero Icon Mark (Brand Guideline v1.0, Lockup C).
  * Renders the untouched master artwork extracted from carbonzero-brand-guideline.pdf.
  */
-export function CarbonOSSymbol({ className = 'w-7 h-7', tone = 'auto' }) {
+export function CarbonOSSymbol({ className = 'w-7 h-7', tone = 'auto', loading = 'eager' }) {
   const { theme } = useTheme();
   const isLight = theme === 'light';
 
@@ -54,6 +54,7 @@ export function CarbonOSSymbol({ className = 'w-7 h-7', tone = 'auto' }) {
       width={256}
       height={256}
       aria-hidden="true"
+      loading={loading}
       decoding="async"
       className={`shrink-0 object-contain select-none ${className}`}
     />
@@ -76,6 +77,7 @@ const BrandLogo = ({
   badgeClassName = '',
   alt = BRAND.logoText,
   className = '',
+  loading = 'eager',
 }) => {
   const { theme } = useTheme();
   const isLight = theme === 'light';
@@ -118,6 +120,7 @@ const BrandLogo = ({
         width={asset.width}
         height={asset.height}
         aria-hidden={alt === '' ? 'true' : undefined}
+        loading={loading}
         decoding="async"
         className={`${heightClass} w-auto ${asset.minWidthClass} object-contain select-none shrink-0`}
       />

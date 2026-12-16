@@ -1,11 +1,6 @@
 import React from 'react';
-import MarketingLayout from '../components/layout/MarketingLayout';
-import NotFound from '../views/NotFound';
+import NotFoundClient from '../components/layout/NotFoundClient';
 
 export default function GlobalNotFound() {
-  return (
-    <MarketingLayout>
-      <NotFound />
-    </MarketingLayout>
-  );
+  return <NotFoundClient />;
 }

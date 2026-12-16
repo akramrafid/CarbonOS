@@ -64,7 +64,7 @@ export const Footer = ({ variant = 'full' }) => {
         <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Link href={brand.homeRoute} aria-label={BRAND.homeLabel} className="inline-flex items-center focus-ring-standard rounded">
-              <BrandLogo variant="mark" heightClass="h-6" />
+              <BrandLogo variant="mark" heightClass="h-6" loading="lazy" />
             </Link>
             <span>&middot;</span>
             <span>
@@ -168,7 +168,7 @@ export const Footer = ({ variant = 'full' }) => {
                   aria-label={BRAND.homeLabel}
                   className="inline-flex items-center focus-ring-standard rounded-lg"
                 >
-                  <BrandLogo variant="auto" heightClass="h-8 sm:h-9" />
+                  <BrandLogo variant="auto" heightClass="h-8 sm:h-9" loading="lazy" />
                 </Link>
                 <p className="text-xs sm:text-sm text-fg-secondary leading-relaxed font-sans">
                   {t(brand.missionKey, brand.missionDefault)}
@@ -194,7 +194,7 @@ export const Footer = ({ variant = 'full' }) => {
                   className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-full bg-bg-elevated border border-border-subtle text-fg-secondary hover:text-fg-primary hover:border-border-strong transition-colors cursor-pointer min-h-[44px] min-w-[44px] focus-ring-standard"
                 >
                   <Globe size={14} className="text-accent" aria-hidden="true" />
-                  <span>{i18n.language === 'en' ? 'বাংলা' : 'EN'}</span>
+                  <span className={i18n.language === 'en' ? 'lang-toggle-bn' : undefined}>{i18n.language === 'en' ? 'বাংলা' : 'EN'}</span>
                 </button>
 
                 <ThemeToggle variant="segmented" />

@@ -43,12 +43,12 @@ export const DashboardSidebar = memo(function DashboardSidebar({ collapsed, onTo
       <div className={`h-16 flex items-center border-b border-border-subtle shrink-0 ${collapsed ? 'justify-center px-1.5 gap-1' : 'justify-between px-4'}`}>
         {!collapsed ? (
           <Link href="/" aria-label={BRAND.homeLabel} className="flex items-center min-w-0 focus-ring-standard rounded-lg">
-            <BrandLogo variant="auto" heightClass="h-8" />
+            <BrandLogo variant="auto" heightClass="h-8" loading="lazy" />
           </Link>
         ) : (
           <Tooltip content={BRAND.homeLabel} position="right">
             <Link href="/" className="shrink-0 focus-ring-standard rounded-lg" aria-label={BRAND.homeLabel}>
-              <BrandLogo variant="mark" heightClass="h-7" />
+              <BrandLogo variant="mark" heightClass="h-7" loading="lazy" />
             </Link>
           </Tooltip>
         )}

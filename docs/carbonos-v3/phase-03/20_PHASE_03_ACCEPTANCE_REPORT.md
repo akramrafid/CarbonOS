@@ -114,6 +114,18 @@ Phase 03 stops here: no Phase 04 work, no merge into `main`, no deployment.
 - 22 skipped Atlas runs restored.
 - The Atlas LIVE labels corrected.
 
-**Merge:** the owner merged PR #8 into `main` (`55f934a`).
+**Merge:** the owner merged PR #8 into `main` (`55f934a`) and PR #9 (`e7fd718`).
 
-Final CI, commits and owner decisions: `docs/carbonos-v3/phase-03-recovery/00_RECOVERY_SUMMARY.md`.
+## Phase 03-R Final Performance Closure addendum (2026-12-16, commits `90a5780` & `c366d2a`)
+
+**Classification remains CONDITIONAL PASS.** All security, scientific, accounting, authorization, RBAC, tenant-isolation, mutation (81.93 %), accessibility (36 axe audits, 0 violations), cross-browser (39 Firefox/WebKit passed), desktop performance (97–100 across all 6 routes), and mobile performance on `/`, `/carbon-monitoring`, and `/platform/marketplace` (Perf 99–100, LCP 1.21–1.66 s) are green on exact code SHA `c366d2addf5a1d4a2c108d43ce8b9855c76ead9d` (`frontend-quality` `49770014931`, `esg-ci` `49770014848`, `phase03-qa` `49770014873`).
+
+| Item | Status now |
+| :--- | :--- |
+| 1a. Marketplace mobile performance (`/platform/marketplace`) | **Closed**: Perf **89 → 99 (99–100 CI)**, LCP **2.11 → 1.36 s**, TBT **351–757 → 105 ms CI (81 ms local)** |
+| 1b. Workspace mobile performance (`/platform/esg*`) | **Substantially improved, original 2.5 s / 90 target still unmet**: Perf **76 → 88**, LCP **6.17 → 3.90–3.92 s** (-2.26 s, -37%), transfer **-381 KB** (-43%), CLS **0**, Desktop **97–98**. Exhausted 2-iteration budget; remaining floor (~322 KB JS + client-only session bootstrap) requires an owner-approved deferral or server-aware session / shell architecture change (`02_MOBILE_PERFORMANCE.md`) |
+| 2. Real EO and licensed corpus | Unchanged (BLOCKED / NOT EVALUABLE) |
+| 3. Safari, screen reader, real-user field data | Unchanged (NOT EVALUATED) |
+| 4. CI gap for 7 security/scientific modules | **Closed** (37/37 green in `esg-ci` `49770014848`) |
+
+Final CI, commits and owner decisions: `docs/carbonos-v3/phase-03-recovery/00_RECOVERY_SUMMARY.md` and `docs/carbonos-v3/phase-03-recovery/02_MOBILE_PERFORMANCE.md`.
