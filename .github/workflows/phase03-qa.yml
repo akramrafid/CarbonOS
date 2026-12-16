@@ -5,7 +5,7 @@ name: phase03-qa
 # Firefox/WebKit E2E subset. Results are uploaded as the phase03-qa artifact. Laboratory measurements only.
 on:
   push:
-    branches: [upgrade/carbonos-v3-phase-03]
+    branches: [upgrade/carbonos-v3-phase-03, upgrade/carbonos-v3-phase-04a]
     paths-ignore: ["docs/**"]
 
 concurrency:

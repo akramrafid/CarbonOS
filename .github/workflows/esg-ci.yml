@@ -44,6 +44,10 @@ jobs:
         env:
           ESG_REQUIRE_OCR: "1"
         run: python -m unittest discover -s tests -p "test_esg_ocr_smoke.py" -v
+      - name: Document intelligence offline benchmark smoke (deterministic, zero secrets/API calls)
+        env:
+          PYTHONPATH: inference
+        run: python -m esg_rag.doc_eval_harness --split val --methods baseline_profile_v1,candidate_b_layout_guarded_v1 --ocr-smoke
       - name: Grid factor derivation & promotion (synthetic + promotion tests)
         run: python -m unittest discover -s tests -p "test_bd_grid*.py" -v
       - name: dMRV tests (modules run individually)
