@@ -73,6 +73,18 @@ test('concurrent requestDemoSession calls deduplicate into a single in-flight fe
   assert.equal(getStoredDemoSession().access_token, remoteSession.access_token);
 });
 
+test('the demo session request is a CORS simple request (no body, no custom headers, so no preflight)', async () => {
+  let init;
+  globalThis.fetch = async (_url, options) => {
+    init = options;
+    return Response.json(remoteSession);
+  };
+  await requestDemoSession();
+  assert.equal(init.method, 'POST');
+  assert.equal(init.body, undefined);
+  assert.equal(init.headers, undefined);
+});
+
 test('malformed demo session response missing token or tenant rejects fail-closed with 502', async () => {
   globalThis.fetch = async () => Response.json({ is_demo: true });
   await assert.rejects(requestDemoSession(), (e) => e.status === 502);

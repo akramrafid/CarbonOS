@@ -99,6 +99,33 @@ export default function EsgWorkspace() {
     setOrgId(pick);
   }, [handleExpiredSession]);
 
+  // Seed the active org directly from the server's /api/esg/demo/session response so the workspace header,
+  // demo banner and reference queries start immediately while /me and /organizations verify in parallel.
+  const primeFromDemoSession = useCallback((u) => {
+    const d = u?.demoSession;
+    if (!d?.tenant_id) return;
+    const persona = d.active_persona || 'owner';
+    const role = d.personas?.[persona]?.role || d.role;
+    const sub = d.personas?.[persona]?.sub;
+    if (!role) return;
+    setOrgs((prev) => prev || [{ id: d.tenant_id, name: d.organization_name || 'Demo Enterprise', role, is_demo: Boolean(d.is_demo) }]);
+    setOrgId((prev) => prev || d.tenant_id);
+    if (sub) setMe((prev) => prev || { sub });
+  }, []);
+
+  // /me and /organizations are independent reads, so they are requested together. False if the session expired.
+  const loadMeAndOrgs = useCallback(async () => {
+    const [meResult, orgsResult] = await Promise.allSettled([esgGet('/api/esg/me'), loadOrgs()]);
+    if (meResult.status === 'fulfilled') setMe(meResult.value);
+    const failure = [meResult, orgsResult].find((r) => r.status === 'rejected')?.reason;
+    if (failure?.status === 401) {
+      handleExpiredSession(failure.message);
+      return false;
+    }
+    if (failure) setLoadError(failure.message);
+    return true;
+  }, [handleExpiredSession, loadOrgs]);
+
   const refreshAll = useCallback(async () => {
     let u = null;
     try {
@@ -107,21 +134,12 @@ export default function EsgWorkspace() {
       setSessionExpired(false);
     } catch (e) {
       setBootstrapError(e?.message || 'Unable to start ESG session.');
-      u = null;
     }
     setUser(u);
-    if (!u || !hasEsgToken()) return;
-    try {
-      setMe(await esgGet('/api/esg/me'));
-      await loadOrgs();
-    } catch (e) {
-      if (e?.status === 401) {
-        handleExpiredSession(e.message);
-        return;
-      }
-      setLoadError(e.message);
-    }
-  }, [handleExpiredSession, loadOrgs]);
+    if (!u || !hasEsgToken()) return false;
+    primeFromDemoSession(u);
+    return loadMeAndOrgs();
+  }, [loadMeAndOrgs, primeFromDemoSession]);
 
   const [pendingInvite, setPendingInvite] = useState(null);
 
@@ -132,34 +150,12 @@ export default function EsgWorkspace() {
       window.history.replaceState(null, '', '/platform/esg');
     }
     (async () => {
-      let u = null;
-      try {
-        u = await loadSession();
-        setBootstrapError(null);
-        setSessionExpired(false);
-      } catch (e) {
-        setBootstrapError(e?.message || 'Unable to start ESG session.');
-        u = null;
-      }
-      setUser(u);
-      if (!u || !hasEsgToken()) return;
-      try {
-        setMe(await esgGet('/api/esg/me'));
-      } catch (e) {
-        if (e?.status === 401) {
-          handleExpiredSession(e.message);
-          return;
-        }
-        setLoadError(e.message);
-      }
+      if (!(await refreshAll())) return;
       // Require explicit user confirmation before accepting organization invitations
       const pending = safeStorage(() => sessionStorage.getItem(INVITE_KEY));
-      if (pending) {
-        setPendingInvite(pending);
-      }
-      await loadOrgs();
+      if (pending) setPendingInvite(pending);
     })();
-  }, [handleExpiredSession, loadOrgs]);
+  }, [refreshAll]);
 
   const handleConfirmInvite = async () => {
     if (!pendingInvite) return;
@@ -188,13 +184,15 @@ export default function EsgWorkspace() {
   // Refresh shared reference data on every section change so new facilities/periods appear everywhere.
   useEffect(() => { loadRef(); }, [loadRef, section.id]);
 
-  // Review-queue counts for the shell; reloaded when the organisation or section changes (e.g. after reviewing).
+  // Review-queue counts for the shell; loaded after critical reference data so badge queries never contend
+  // with periods/facilities on initial mount.
+  const refReady = ref.periods !== null && ref.facilities !== null;
   useEffect(() => {
-    if (!orgId || !hasEsgToken()) return undefined;
+    if (!orgId || !refReady || !hasEsgToken()) return undefined;
     let live = true;
     loadReviewQueue(esgGet).then((queue) => { if (live) setReviewQueue(queue); });
     return () => { live = false; };
-  }, [orgId, section.id]);
+  }, [orgId, refReady, section.id]);
 
   const activeOrg = orgs?.find((o) => o.id === orgId) || null;
   const activePerms = activeOrg ? ESG_PERMS[activeOrg.role] || [] : [];

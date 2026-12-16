@@ -3,7 +3,6 @@
 // When unauthenticated or unconfigured, an ephemeral demo session is provisioned
 // without login/password prompts via the backend (/api/esg/demo/session), strictly
 // preserving tenant isolation and segregation of duties.
-import { UserManager, WebStorageStateStore } from 'oidc-client-ts';
 import { clearEsgSession, setEsgSession } from './esgApi.js';
 import { clearAllUserStorage, safeGetItem, safeRemoveItem, safeSetItem } from './safeStorage.js';
 
@@ -108,9 +107,9 @@ export async function requestDemoSession() {
     try {
       const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
       const timeout = controller ? setTimeout(() => controller.abort(), 4000) : null;
+      // No body and no custom headers: a CORS "simple" request, so the browser skips a preflight round trip.
       res = await fetch(`${API_BASE}/api/esg/demo/session`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         signal: controller?.signal,
       }).finally(() => {
         if (timeout) clearTimeout(timeout);
@@ -225,27 +224,39 @@ export function isDemoActive() {
   return Boolean(getStoredDemoSession());
 }
 
+/** @type {any} */
 let manager = null;
-function getManager() {
-  if (!manager && authConfigured && typeof window !== 'undefined') {
-    manager = new UserManager({
-      authority: issuer,
-      client_id: clientId,
-      redirect_uri: `${window.location.origin}/platform/esg/callback`,
-      post_logout_redirect_uri: `${window.location.origin}/platform/esg`,
-      response_type: 'code',
-      scope: 'openid profile email',
-      extraQueryParams: audience ? { audience } : {},
-      userStore: new WebStorageStateStore({ store: window.sessionStorage }),
-      automaticSilentRenew: true,
+/** @type {Promise<any> | null} */
+let managerPromise = null;
+// Dynamically import oidc-client-ts only when OIDC is configured, keeping ~28 KB gz out of demo/unconfigured loads.
+async function getManager() {
+  if (!authConfigured || typeof window === 'undefined') return null;
+  if (manager) return manager;
+  if (!managerPromise) {
+    managerPromise = import('oidc-client-ts').then(({ UserManager, WebStorageStateStore }) => {
+      manager = new UserManager({
+        authority: issuer,
+        client_id: clientId,
+        redirect_uri: `${window.location.origin}/platform/esg/callback`,
+        post_logout_redirect_uri: `${window.location.origin}/platform/esg`,
+        response_type: 'code',
+        scope: 'openid profile email',
+        extraQueryParams: audience ? { audience } : {},
+        userStore: new WebStorageStateStore({ store: window.sessionStorage }),
+        automaticSilentRenew: true,
+      });
+      manager.events.addUserLoaded((user) => {
+        clearStoredDemoSession();
+        setEsgSession({ token: user.access_token });
+      });
+      manager.events.addUserSignedOut(() => clearEsgSession());
+      return manager;
+    }).catch((err) => {
+      managerPromise = null;
+      throw err;
     });
-    manager.events.addUserLoaded((user) => {
-      clearStoredDemoSession();
-      setEsgSession({ token: user.access_token });
-    });
-    manager.events.addUserSignedOut(() => clearEsgSession());
   }
-  return manager;
+  return managerPromise;
 }
 
 // Returns {name, email, isDemo, activePersona, demoSession} of the signed-in user, or null.
@@ -258,7 +269,7 @@ export async function loadSession() {
   }
 
   // 1. Real OIDC user if active
-  const m = getManager();
+  const m = await getManager();
   if (m) {
     try {
       const user = await m.getUser();
@@ -324,13 +335,16 @@ export async function loadSession() {
   return null;
 }
 
-export const signIn = () => getManager()?.signinRedirect();
+export const signIn = async () => {
+  const m = await getManager();
+  return m?.signinRedirect();
+};
 
 export async function signOut() {
   clearStoredDemoSession();
   clearEsgSession();
   clearAllUserStorage();
-  const m = getManager();
+  const m = await getManager();
   if (m) {
     try {
       await m.signoutRedirect();
@@ -345,8 +359,8 @@ export async function signOut() {
   }
 }
 
-export const completeSignIn = () => {
-  const m = getManager();
+export const completeSignIn = async () => {
+  const m = await getManager();
   if (!m) {
     return Promise.reject(new Error('OIDC authentication is not configured for this environment.'));
   }

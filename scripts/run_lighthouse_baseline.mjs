@@ -60,12 +60,17 @@ async function run() {
   const results = {
     baseUrl: BASE_URL,
     executedAt: new Date().toISOString(),
+    browserVersion: browser.version(),
     deviceProfiles: PROFILES.map((p) => ({ name: p.name, formFactor: p.settings.formFactor, throttling: p.settings.throttling })),
     runs: [],
   };
+  // Optional: QA_PROFILES=mobile-4g runs one profile; QA_LHR_DIR keeps every full report and trace as evidence.
+  const wanted = process.env.QA_PROFILES?.split(',').map((p) => p.trim());
+  const lhrDir = process.env.QA_LHR_DIR ? path.resolve(process.env.QA_LHR_DIR) : null;
+  if (lhrDir) fs.mkdirSync(lhrDir, { recursive: true });
 
   try {
-    for (const profile of PROFILES) {
+    for (const profile of PROFILES.filter((p) => !wanted || wanted.includes(p.name))) {
       for (const route of ROUTES) {
         for (let runIndex = 1; runIndex <= RUNS; runIndex += 1) {
           const url = `${BASE_URL}${route}`;
@@ -76,6 +81,12 @@ async function run() {
             ...profile.settings,
           });
           const lhr = runnerResult.lhr;
+          results.lighthouseVersion = lhr.lighthouseVersion;
+          if (lhrDir) {
+            const stem = `${profile.name}-${route.replace(/[^a-z0-9]+/gi, '_')}-${runIndex}`;
+            fs.writeFileSync(path.join(lhrDir, `${stem}.lhr.json`), JSON.stringify(lhr));
+            fs.writeFileSync(path.join(lhrDir, `${stem}.trace.json`), JSON.stringify(runnerResult.artifacts.Trace));
+          }
           const a = lhr.audits;
           const resourceSummary = a['resource-summary']?.details?.items ?? [];
           const scriptItem = resourceSummary.find((item) => item.resourceType === 'script');
