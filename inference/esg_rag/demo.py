@@ -407,16 +407,30 @@ def demo_status():
     }
 
 
+def _allowed_demo_origins() -> set:
+    raw = os.getenv(
+        "ALLOWED_ORIGINS",
+        "http://localhost:5173,http://localhost:3000,http://127.0.0.1:3000",
+    )
+    return {o.strip().rstrip("/").lower() for o in raw.split(",") if o.strip()}
+
+
 @router.post("/session")
 def create_demo_session(request: Request, db: Session = Depends(get_db)):
     """
     Public unauthenticated bootstrap endpoint for zero-friction demo access.
     Only active when ESG_ACCESS_MODE is isolated_demo or local_dev.
+    Enforces Origin allow-list whenever a browser Origin header is present (mitigating
+    blind cross-site CORS-simple POST flooding of isolated demo tenants).
     Returns signed short-lived JWT tokens for an isolated demo tenant.
     """
     mode = get_access_mode()
     if mode not in ("isolated_demo", "local_dev"):
         raise HTTPException(403, "Demo session provisioning is disabled on this deployment.")
+
+    origin = (request.headers.get("origin") or "").strip().rstrip("/").lower()
+    if origin and origin not in _allowed_demo_origins():
+        raise HTTPException(403, "Untrusted origin for demo session provisioning.")
 
     client_ip = request.client.host if (request.client and request.client.host) else "127.0.0.1"
     if os.getenv("TRUST_PROXY_HEADERS", "false").lower() == "true":
