@@ -175,6 +175,22 @@ class TestEsgRagCorpusIngestion(unittest.TestCase):
                 reg.ingest_pdf(pdf_path=blank, expected_sha256="f" * 64, **common)
             self.assertEqual(ctx_s.exception.code, "SHA256_MISMATCH")
 
+    def test_pdfplumber_fallback_when_pypdf_unavailable(self):
+        from unittest import mock
+        from esg_rag.corpus_ingestion import OFFICIAL_CORPUS_DIR, extract_pdf_pages_strict
+
+        ipcc_ch1 = OFFICIAL_CORPUS_DIR / "V2_1_Ch1_Introduction.pdf"
+        with mock.patch.dict(sys.modules, {"pypdf": None}):
+            sha, pages = extract_pdf_pages_strict(ipcc_ch1)
+            self.assertEqual(len(pages), 29)
+            self.assertEqual(sha, "e391cd4676d0891cd77f67d3bd76e0e6775386b468ce5ce7ebe2311a6ea1ac45")
+            with tempfile.TemporaryDirectory() as td:
+                corrupt = Path(td) / "corrupt.pdf"
+                corrupt.write_bytes(b"%PDF-1.4\ncorrupt")
+                with self.assertRaises(IngestionError) as ctx_c:
+                    extract_pdf_pages_strict(corrupt)
+                self.assertEqual(ctx_c.exception.code, "CORRUPT_PDF")
+
 
 if __name__ == "__main__":
     unittest.main()

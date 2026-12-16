@@ -264,27 +264,50 @@ def extract_pdf_pages_strict(pdf_path: Path, expected_sha256: Optional[str] = No
             f"SHA-256 mismatch for {pdf_path.name}: expected {expected_sha256[:12]}..., got {actual_sha[:12]}...",
         )
 
-    try:
-        from pypdf import PdfReader
-        import io
-        reader = PdfReader(io.BytesIO(raw_bytes))
-        if len(reader.pages) == 0:
-            raise IngestionError("EMPTY_PDF", f"PDF {pdf_path.name} has zero pages")
-    except IngestionError:
-        raise
-    except Exception as exc:
-        raise IngestionError("CORRUPT_PDF", f"Failed to parse PDF {pdf_path.name}: {type(exc).__name__}") from exc
+    import io
 
     pages: List[Tuple[int, str]] = []
     non_empty_chars = 0
-    for idx, page in enumerate(reader.pages, start=1):
+
+    try:
+        from pypdf import PdfReader
+    except ImportError:
+        PdfReader = None  # type: ignore[assignment]
+
+    if PdfReader is not None:
         try:
-            text = page.extract_text() or ""
+            reader = PdfReader(io.BytesIO(raw_bytes))
+            if len(reader.pages) == 0:
+                raise IngestionError("EMPTY_PDF", f"PDF {pdf_path.name} has zero pages")
+        except IngestionError:
+            raise
         except Exception as exc:
-            raise IngestionError("CORRUPT_PDF", f"Failed reading page {idx} of {pdf_path.name}: {type(exc).__name__}") from exc
-        cleaned = text.strip()
-        non_empty_chars += len(cleaned)
-        pages.append((idx, text))
+            raise IngestionError("CORRUPT_PDF", f"Failed to parse PDF {pdf_path.name}: {type(exc).__name__}") from exc
+
+        for idx, page in enumerate(reader.pages, start=1):
+            try:
+                text = page.extract_text() or ""
+            except Exception as exc:
+                raise IngestionError("CORRUPT_PDF", f"Failed reading page {idx} of {pdf_path.name}: {type(exc).__name__}") from exc
+            non_empty_chars += len(text.strip())
+            pages.append((idx, text))
+    else:
+        try:
+            import pdfplumber
+            with pdfplumber.open(io.BytesIO(raw_bytes)) as pdf:
+                if len(pdf.pages) == 0:
+                    raise IngestionError("EMPTY_PDF", f"PDF {pdf_path.name} has zero pages")
+                for idx, page in enumerate(pdf.pages, start=1):
+                    try:
+                        text = page.extract_text() or ""
+                    except Exception as exc:
+                        raise IngestionError("CORRUPT_PDF", f"Failed reading page {idx} of {pdf_path.name}: {type(exc).__name__}") from exc
+                    non_empty_chars += len(text.strip())
+                    pages.append((idx, text))
+        except IngestionError:
+            raise
+        except Exception as exc:
+            raise IngestionError("CORRUPT_PDF", f"Failed to parse PDF {pdf_path.name}: {type(exc).__name__}") from exc
 
     if non_empty_chars < 40:
         raise IngestionError(
