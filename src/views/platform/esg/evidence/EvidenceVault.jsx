@@ -3,9 +3,11 @@
 // Evidence Vault register: every source document uploaded to this organisation, with its review and posting state.
 // Opening one shows the split-pane review. Uploading happens in the guided intake, which keeps its safeguards.
 import { useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useTranslation } from 'react-i18next';
 import { Button, Loading, Panel, Select, Table, useEsgData } from '../ui';
-import DocumentReview from './DocumentReview';
+
+const DocumentReview = dynamic(() => import('./DocumentReview'), { ssr: false });
 
 const PAGE = 25;
 

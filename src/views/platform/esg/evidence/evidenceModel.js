@@ -58,3 +58,18 @@ export function linkedActivityRecords(activities = [], billId) {
   const prefix = `bill ${billId} `;
   return (Array.isArray(activities) ? activities : []).filter((a) => String(a.source_ref || '').startsWith(prefix));
 }
+
+/** Whole-percentage OCR confidence for a suggestion proposal, or null when unmeasured (rule matches). */
+export function formatSuggestionConfidence(confidence) {
+  const c = Number(confidence);
+  if (confidence === null || confidence === undefined || !Number.isFinite(c)) return null;
+  return Math.round(Math.max(0, Math.min(1, c)) * 100);
+}
+
+/** Whether a suggestion may prefill the human manual-entry form (never auto-verifies or overwrites live rows). */
+export function isManualEntryEligible(proposal, { canWrite, billStatus, liveKeys } = {}) {
+  if (!canWrite || billStatus === 'POSTED' || !proposal) return false;
+  if (proposal.state !== 'extracted' || !proposal.value || !proposal.parameter_key) return false;
+  if (proposal.human_verification_status && proposal.human_verification_status !== 'unverified') return false;
+  return !(liveKeys && liveKeys.has(proposal.parameter_key));
+}

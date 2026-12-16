@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from . import bill_extract as bx
 from . import bill_service
+from . import doc_extraction_adapters as doc_intel
 from . import document_store
 from . import document_preview
 from .bills import OCRUnavailable
@@ -403,3 +404,59 @@ def estimate_bill_emissions(bill_id: str, body: Optional[BillEstimateIn] = None,
     boundary_method = body.boundary_method if body else "operational_control"
     return run(bill_service.estimate_bill, db, p, bill_id,
                allow_provisional=allow_provisional, boundary_method=boundary_method)
+
+
+@router.get("/document-intelligence/status")
+def get_doc_intelligence_status(p: Principal = Depends(require("read"))):
+    """Read-only feature availability and model readiness registry for Evidence Vault."""
+    return doc_intel.get_document_intelligence_status().model_dump()
+
+
+@router.get("/bills/{bill_id}/extraction-suggestions")
+def get_bill_extraction_suggestions(
+    bill_id: str,
+    method: Optional[str] = Query(None, max_length=80),
+    p: Principal = Depends(require("read")),
+    db: Session = Depends(get_db),
+):
+    """Read-only, tenant-scoped document intelligence proposals for Evidence Vault review.
+    Every returned field is strictly unverified (`human_verification_status='unverified'`);
+    this endpoint NEVER mutates bill values, ledger activities, or approvals."""
+    if method is not None and method not in doc_intel.ADAPTERS:
+        raise HTTPException(
+            422,
+            f"Unsupported extraction method '{method}'. Allowed: {', '.join(sorted(doc_intel.ADAPTERS))}",
+        )
+    bill = run(bill_service._get, db, Bill, p, bill_id)
+    chosen = method or doc_intel.DEFAULT_METHOD
+    if not bill.document or not isinstance(bill.document, dict) or not bill.document.get("pages"):
+        return doc_intel.DocumentExtractionResult(
+            status="unavailable",
+            extraction_method=chosen,
+            extraction_version="1.0.0",
+            document_sha256=(bill.document_sha256 or "0" * 64)[:64],
+            profile_key=bill.profile_key,
+            warnings=["DOCUMENT_WORDS_UNAVAILABLE: no local text/OCR layer retained for this bill"],
+        ).model_dump()
+    try:
+        doc = bx.document_from_layout(bill.document)
+    except (ValueError, KeyError, TypeError):
+        return doc_intel.DocumentExtractionResult(
+            status="failed",
+            extraction_method=chosen,
+            extraction_version="1.0.0",
+            document_sha256=(bill.document_sha256 or "0" * 64)[:64],
+            profile_key=bill.profile_key,
+            warnings=["DOCUMENT_LAYER_INVALID: stored text/OCR layer could not be parsed"],
+        ).model_dump()
+    profile = db.get(BillProfile, bill.profile_id) if bill.profile_id else None
+    result = doc_intel.extract_document_suggestions(
+        organization_id=p.organization_id,
+        bill_id=bill.id,
+        document_sha256=(bill.document_sha256 or "0" * 64)[:64],
+        doc=doc,
+        profile_def=profile.definition if profile else None,
+        profile_key=bill.profile_key,
+        method=chosen,
+    )
+    return result.model_dump()

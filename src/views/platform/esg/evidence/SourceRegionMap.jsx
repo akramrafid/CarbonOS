@@ -12,12 +12,15 @@ const STYLE = {
   rejected: { fill: 'transparent', stroke: 'var(--color-border-strong)', dash: '2 3' },
 };
 
-export default function SourceRegionMap({ values, page, pages, onPageChange, selectedId, onSelect, backdrop = null }) {
+export default function SourceRegionMap({ values, page, pages, onPageChange, selectedId, onSelect, backdrop = null, highlightRegion = null }) {
   const { t } = useTranslation();
   const outline = regionsForPage(values, page);
   const { regions } = outline;
-  const width = backdrop ? backdrop.width : outline.width;
-  const height = backdrop ? backdrop.height : outline.height;
+  const activeHighlight = highlightRegion && Array.isArray(highlightRegion.bbox) && highlightRegion.bbox.length === 4 && Number(highlightRegion.page) === page
+    ? highlightRegion.bbox.map(Number)
+    : null;
+  const width = backdrop ? backdrop.width : Math.max(outline.width, activeHighlight ? activeHighlight[2] : 0);
+  const height = backdrop ? backdrop.height : Math.max(outline.height, activeHighlight ? activeHighlight[3] : 0);
   const pageOptions = backdrop ? Array.from({ length: backdrop.pageCount }, (_, i) => i + 1) : pages;
   const label = backdrop
     ? t('workspace.evidence.pageImageLabel', { page, count: regions.length, defaultValue: `Page ${page} of the original document, ${regions.length} source regions marked` })
@@ -61,6 +64,20 @@ export default function SourceRegionMap({ values, page, pages, onPageChange, sel
               />
             );
           })}
+          {activeHighlight && (
+            <rect
+              x={activeHighlight[0]}
+              y={activeHighlight[1]}
+              width={Math.max(activeHighlight[2] - activeHighlight[0], 6)}
+              height={Math.max(activeHighlight[3] - activeHighlight[1], 6)}
+              rx="2"
+              fill="rgb(var(--color-accent-default-rgb) / 0.14)"
+              stroke="var(--color-fg-primary)"
+              strokeWidth={2.5}
+              strokeDasharray="6 3"
+              data-suggestion-highlight
+            />
+          )}
         </svg>
       </div>
       <p className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-fg-secondary">

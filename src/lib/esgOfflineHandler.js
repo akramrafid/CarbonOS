@@ -789,6 +789,46 @@ export function handleOfflineRequest(path, options = {}, session = {}) {
     });
   }
 
+  if (pathname === '/api/esg/document-intelligence/status' && method === 'GET') {
+    return mockResponse({
+      default_method: 'candidate_b_layout_guarded_v1',
+      available_methods: ['baseline_profile_v1', 'candidate_a_token_norm_v1', 'candidate_b_layout_guarded_v1'],
+      review_only_enforced: true,
+      auto_verification_enabled: false,
+      real_world_accuracy_status: 'NOT_EVALUABLE',
+      real_world_samples_count: 0,
+      engines: [
+        {
+          id: 'offline_browser_demo',
+          label: 'Offline Browser Demo Sandbox',
+          version: '1.0.0',
+          status: 'unavailable',
+          is_default: false,
+          local_only: true,
+          reason: 'Connect to the local ESG API to run local document extraction suggestions.',
+        },
+      ],
+    });
+  }
+
+  if (/^\/api\/esg\/bills\/([^/]+)\/extraction-suggestions$/.test(pathname) && method === 'GET') {
+    return mockResponse({
+      status: 'unavailable',
+      extraction_method: 'candidate_b_layout_guarded_v1',
+      extraction_version: '1.0.0',
+      document_sha256: '0000000000000000000000000000000000000000000000000000000000000000',
+      profile_key: null,
+      coord_space: 'pdf_points',
+      fields: [],
+      unmapped_count: 0,
+      findings: [],
+      warnings: ['OFFLINE_SANDBOX: connect to the ESG backend to run local extraction suggestions'],
+      latency_ms: 0,
+      human_review_required: true,
+      real_world_accuracy_claim: 'NOT_EVALUABLE',
+    });
+  }
+
   // Default fallback
   return mockResponse({ items: [], total: 0 });
 }

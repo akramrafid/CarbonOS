@@ -4,6 +4,7 @@
 // extracted values and review controls on the right. Review goes through the existing API, which enforces the
 // write permission and refuses changes the period's state does not allow.
 import { useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { esgDownloadBlob, esgSaveDownload, esgSend } from '../../../../lib/esgApi';
@@ -11,6 +12,8 @@ import { Button, Input, Notice, Panel, Table, useAction, useEsgData } from '../u
 import { sectionHref } from '../../../../config/workspaceSections';
 import SourceRegionMap from './SourceRegionMap';
 import { linkedActivityRecords, modelConfidence, pagesWithBoxes, summarizeValues, valueReviewState } from './evidenceModel';
+
+const ExtractionSuggestionsPanel = dynamic(() => import('./ExtractionSuggestionsPanel'), { ssr: false });
 
 // One page of the retained original, rendered by the server to a fresh PNG (see inference/esg_rag/document_preview.py).
 // The uploaded bytes themselves are never rendered in this origin: an <iframe> of a blob: URL would run with the
@@ -117,6 +120,7 @@ export default function DocumentReview({ billId, facilityName, canWrite, canRevi
   const pages = pagesWithBoxes(values);
   const [page, setPage] = useState(null);
   const [selectedId, setSelectedId] = useState(null);
+  const [highlightRegion, setHighlightRegion] = useState(null);
   const activePage = page ?? pages[0] ?? 1;
   const preview = usePagePreview(billId, activePage);
   const linked = useEsgData(bill.data?.posted_at ? `/api/esg/activities?facility_id=${bill.data.facility_id}&limit=200` : null);
@@ -125,8 +129,15 @@ export default function DocumentReview({ billId, facilityName, canWrite, canRevi
   const selected = values.find((v) => v.id === selectedId) || null;
   const select = (id) => {
     setSelectedId(id);
+    setHighlightRegion(null);
     const v = values.find((x) => x.id === id);
     if (v?.page) setPage(Number(v.page));
+  };
+  const locateSuggestion = (field) => {
+    if (!field?.bbox) return;
+    setSelectedId(null);
+    setHighlightRegion({ page: Number(field.page) || 1, bbox: field.bbox, key: field.parameter_key });
+    if (field.page) setPage(Number(field.page));
   };
 
   if (bill.loading && !bill.data) return <p role="status" className="text-sm text-fg-secondary">{t('workspace.evidence.loadingBill', 'Loading document…')}</p>;
@@ -149,7 +160,7 @@ export default function DocumentReview({ billId, facilityName, canWrite, canRevi
       <div className="grid gap-6 xl:grid-cols-2">
         <Panel title={t('workspace.evidence.documentPane', 'Document')}>
           <PreviewStatus preview={preview} />
-          {(preview.status === 'ready' || pages.length > 0) && (
+          {(preview.status === 'ready' || pages.length > 0 || highlightRegion) && (
             <SourceRegionMap
               values={values}
               page={activePage}
@@ -158,6 +169,7 @@ export default function DocumentReview({ billId, facilityName, canWrite, canRevi
               selectedId={selectedId}
               onSelect={select}
               backdrop={preview.status === 'ready' ? preview : null}
+              highlightRegion={highlightRegion}
             />
           )}
           {preview.status !== 'not-retained' && preview.status !== 'loading' && <DownloadOriginal billId={billId} filename={b.filename} />}
@@ -191,6 +203,15 @@ export default function DocumentReview({ billId, facilityName, canWrite, canRevi
           {selected && <ReviewControls key={selected.id} value={selected} canWrite={canWrite} onDone={bill.reload} />}
         </Panel>
       </div>
+
+      <ExtractionSuggestionsPanel
+        billId={billId}
+        billStatus={b.status}
+        existingValues={values}
+        canWrite={canWrite}
+        onLocate={locateSuggestion}
+        onEntered={bill.reload}
+      />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Panel title={t('workspace.evidence.linkedTitle', 'Linked ledger records')}>
