@@ -1,19 +1,22 @@
 'use client';
 
 import React, { createContext, useState, useEffect, useCallback } from 'react';
+import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
-import DevGridOverlay from '../ui/DevGridOverlay';
 import ErrorBoundary from '../ErrorBoundary';
 import DashboardSidebar from './DashboardSidebar';
 import TopBar from './TopBar';
-import MobileDrawer from './MobileDrawer';
 import MobileTabBar from './MobileTabBar';
-import CommandPalette from './CommandPalette';
-import Footer from '../Footer';
 import RouteTransitionOutlet from './RouteTransitionOutlet';
 import { safeGetItem, safeSetItem } from '../../lib/safeStorage';
 import { WorkspaceProvider } from '../../context/WorkspaceContext';
 import { RouteStatusBanner } from './navParts';
+
+// Closed-by-default overlays and desktop-only slim footer load on demand instead of inflating mobile shell JS.
+const MobileDrawer = dynamic(() => import('./MobileDrawer'), { ssr: false });
+const CommandPalette = dynamic(() => import('./CommandPalette'), { ssr: false });
+const DevGridOverlay = dynamic(() => import('../ui/DevGridOverlay'), { ssr: false });
+const Footer = dynamic(() => import('../Footer'), { ssr: false });
 
 export const DashboardLayoutContext = createContext(false);
 
@@ -24,6 +27,7 @@ export function DashboardLayout({ children }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
+  const [isDesktopViewport, setIsDesktopViewport] = useState(false);
   const pathname = usePathname() || '/';
 
   // Hydrate saved sidebar collapse state after mount so SSR and initial client render always match
@@ -38,6 +42,16 @@ export function DashboardLayout({ children }) {
     } catch {
       // Ignore storage access failures
     }
+  }, []);
+
+  // Only load the desktop-only slim footer chunk when the viewport is md+ (>=768px)
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
+    const mq = window.matchMedia('(min-width: 768px)');
+    const sync = () => setIsDesktopViewport(mq.matches);
+    sync();
+    mq.addEventListener?.('change', sync);
+    return () => mq.removeEventListener?.('change', sync);
   }, []);
 
   const toggleCollapsed = useCallback(() => {
@@ -107,29 +121,35 @@ export function DashboardLayout({ children }) {
             </DashboardLayoutContext.Provider>
           </main>
 
-          {/* Slim Workspace Footer (Product Mode) */}
-          <div className="hidden md:block">
-            <Footer variant="slim" />
-          </div>
+          {/* Slim Workspace Footer (Product Mode — desktop md+ only) */}
+          {isDesktopViewport && (
+            <div className="hidden md:block">
+              <Footer variant="slim" />
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Mobile Drawer Navigation */}
-      <MobileDrawer
-        isOpen={mobileDrawerOpen}
-        onClose={() => setMobileDrawerOpen(false)}
-      />
+      {/* Mobile Drawer Navigation (chunk loads on demand when opened) */}
+      {mobileDrawerOpen && (
+        <MobileDrawer
+          isOpen={mobileDrawerOpen}
+          onClose={() => setMobileDrawerOpen(false)}
+        />
+      )}
 
       {/* Mobile Bottom Tab Bar (<768px) */}
       <MobileTabBar
         onOpenDrawer={() => setMobileDrawerOpen(true)}
       />
 
-      {/* Global Command Palette (⌘K) */}
-      <CommandPalette
-        isOpen={commandPaletteOpen}
-        onClose={() => setCommandPaletteOpen(false)}
-      />
+      {/* Global Command Palette (⌘K; chunk loads on demand when opened) */}
+      {commandPaletteOpen && (
+        <CommandPalette
+          isOpen={commandPaletteOpen}
+          onClose={() => setCommandPaletteOpen(false)}
+        />
+      )}
 
       {/* Dev Grid & Spacing Overlay (Toggled with 'G' key) */}
       <DevGridOverlay />

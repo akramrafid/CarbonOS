@@ -225,6 +225,7 @@ export function useRoutePrefetcher(currentPathname) {
     const cancelPendingIdle = [];
 
     if (typeof window.IntersectionObserver === 'function') {
+      const currentKey = normalizeRoutePath(currentPathname);
       observer = new window.IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
@@ -233,6 +234,8 @@ export function useRoutePrefetcher(currentPathname) {
             observer.unobserve(anchor);
             const href = anchor.getAttribute('href');
             if (href && href.startsWith('/')) {
+              const targetKey = normalizeRoutePath(href);
+              if (!targetKey || targetKey === currentKey) return;
               const cancel = scheduleIdle(() => {
                 // Background viewport prefetches must not flash TopProgressBar
                 prefetchRoute(href, { notify: false });
@@ -245,12 +248,30 @@ export function useRoutePrefetcher(currentPathname) {
       );
 
       const observeLinks = () => {
+        if (typeof navigator !== 'undefined' && navigator.connection?.saveData) return;
         const anchors = document.querySelectorAll('a[href^="/"]');
         anchors.forEach((a) => observer.observe(a));
       };
 
-      const cancelInit = scheduleIdle(observeLinks);
-      cancelPendingIdle.push(cancelInit);
+      // Defer speculative viewport prefetching until after window load + idle settle so background
+      // chunks for other routes never starve the active route's critical API & hydration bandwidth.
+      let settleTimer = null;
+      const startAfterSettle = () => {
+        settleTimer = setTimeout(() => {
+          const cancelInit = scheduleIdle(observeLinks);
+          cancelPendingIdle.push(cancelInit);
+        }, 4000);
+      };
+
+      if (document.readyState === 'complete') {
+        startAfterSettle();
+      } else {
+        window.addEventListener('load', startAfterSettle, { once: true });
+        cancelPendingIdle.push(() => window.removeEventListener('load', startAfterSettle));
+      }
+      cancelPendingIdle.push(() => {
+        if (settleTimer) clearTimeout(settleTimer);
+      });
     }
 
     return () => {

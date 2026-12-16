@@ -20,6 +20,7 @@ export function MarketplaceGrid({
         return (
           <div
             key={credit.id}
+            style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 520px' }}
             className={`rounded-2xl border p-6 flex flex-col transition-all duration-300 group hover:-translate-y-1 relative overflow-hidden ${isLight
                 ? 'bg-white border-border-strong shadow-[0_4px_20px_rgba(0,0,0,0.03)] hover:shadow-xl hover:border-emerald/40'
                 : 'bg-bg-canvas border-white/10 hover:border-emerald/50 hover:shadow-[0_0_30px_rgba(0,200,83,0.1)]'

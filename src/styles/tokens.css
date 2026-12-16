@@ -478,6 +478,18 @@
   font-variant-numeric: tabular-nums;
 }
 
+@font-face {
+  font-family: 'Noto Sans Bengali Toggle';
+  src: url('/fonts/noto-bengali-toggle.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+.lang-toggle-bn {
+  font-family: 'Noto Sans Bengali Toggle', var(--font-ui);
+}
+
 :lang(bn),
 [lang="bn"],
 .script-bengali {
