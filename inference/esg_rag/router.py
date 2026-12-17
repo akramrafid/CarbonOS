@@ -173,29 +173,32 @@ def esg_health_check():
 def get_copilot_status(principal: Principal = Depends(require("read"))):
     """Report Phase 04B Climate Copilot retrieval readiness, corpus coverage, and fixed read-only tool allow-list."""
     from .copilot_tools import build_copilot_readiness_state
-    from .ingest import get_embedding_info
-    try:
-        emb_info = get_embedding_info()
-    except Exception:
-        emb_info = {"model_name": "intfloat/multilingual-e5-small", "is_fallback": True}
-    state = build_copilot_readiness_state(embedding_info=emb_info)
+    retriever, _, method, notice, tier = _get_lazy_copilot_retriever()
+    # The sparse tier never loads the dense model, so readiness must not load it either.
+    emb_info = (dict(retriever.embedding_info) if tier == "r2"
+                else {"model_name": "not loaded (sparse-only tier)", "is_fallback": False})
+    state = build_copilot_readiness_state(embedding_info=emb_info, active_method=method,
+                                          retrieval_tier=tier, retrieval_notice=notice)
     return state.model_dump()
 
 
-_LAZY_COPILOT_RETRIEVER = None
-_LAZY_COPILOT_COVERAGE = None
+_LAZY_COPILOT = None
 
 
 def _get_lazy_copilot_retriever():
-    global _LAZY_COPILOT_RETRIEVER, _LAZY_COPILOT_COVERAGE
-    if _LAZY_COPILOT_RETRIEVER is None:
+    """(retriever, coverage, active_method, notice, tier). Sparse tier (default) never loads the dense model."""
+    global _LAZY_COPILOT
+    if _LAZY_COPILOT is None:
         from .bilingual_retrieval import BilingualCorpusRetriever
+        from .copilot_tools import active_retrieval_method, configured_retrieval_tier
         from .corpus_ingestion import build_default_registry
         reg, cov = build_default_registry(include_official=True, include_demo=True)
-        use_dense = os.getenv("ESG_FAST_EMBEDDING", "").strip().lower() not in ("1", "true", "yes")
-        _LAZY_COPILOT_RETRIEVER = BilingualCorpusRetriever(reg, use_dense_model=use_dense)
-        _LAZY_COPILOT_COVERAGE = cov
-    return _LAZY_COPILOT_RETRIEVER, _LAZY_COPILOT_COVERAGE
+        tier = configured_retrieval_tier()
+        fast = os.getenv("ESG_FAST_EMBEDDING", "").strip().lower() in ("1", "true", "yes")
+        retriever = BilingualCorpusRetriever(reg, use_dense_model=(tier == "r2" and not fast))
+        method, notice = active_retrieval_method(tier, retriever.embedding_info if tier == "r2" else None)
+        _LAZY_COPILOT = (retriever, cov, method, notice, tier)
+    return _LAZY_COPILOT
 
 
 @router.post("/copilot/ask")
@@ -210,13 +213,14 @@ def copilot_ask(
     Never modifies database state or trusts model/query arguments for tenant identity.
     """
     from .copilot_tools import run_bounded_copilot_turn
-    retriever, coverage = _get_lazy_copilot_retriever()
+    retriever, coverage, method, notice, tier = _get_lazy_copilot_retriever()
     envelope = run_bounded_copilot_turn(
         query=request.query,
         principal=principal,
         db=db,
         retriever=retriever,
         coverage=coverage,
+        retrieval_method=method,
         corpus_filter=request.corpus or "all",
         document_ids=request.document_ids,
         reporting_period_id=request.reporting_period_id,
@@ -229,6 +233,8 @@ def copilot_ask(
     payload["corpus"] = request.corpus or "all"
     payload["model_used"] = "carbonos-policy-guard" if envelope.insufficient_data else "deterministic-extractive-fallback"
     payload["answer_mode"] = "retrieval_only"
+    payload["retrieval_tier"] = tier
+    payload["retrieval_notice"] = notice
     payload["corpus_grounding_status"] = (
         "INSUFFICIENT_EVIDENCE"
         if envelope.insufficient_data

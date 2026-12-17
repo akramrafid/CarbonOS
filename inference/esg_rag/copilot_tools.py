@@ -21,6 +21,7 @@ Hard invariants:
 from __future__ import annotations
 
 import logging
+import os
 import re
 import time
 import uuid
@@ -77,7 +78,26 @@ MAX_TOOL_CALLS_PER_TURN = 3
 MAX_RETRIEVAL_ITERATIONS = 2
 
 # Default active retrieval method (promoted only after Gate E held-out verification; overridden cleanly if needed)
-DEFAULT_ACTIVE_RETRIEVAL_METHOD: RetrievalMethodId = "candidate_r2_cpu_bilingual_rerank"
+# Phase 04B-R Gate E: sparse-only is the default deployment tier (no dense model, ~90 MiB); R2 is an explicit,
+# resource-qualified opt-in (ESG_COPILOT_RETRIEVAL_TIER=r2). On the fresh held-out split R2 showed no
+# statistically supported nDCG@5 advantage over sparse-only (docs/carbonos-v3/phase-04b-recovery/05).
+COPILOT_TIER_ENV = "ESG_COPILOT_RETRIEVAL_TIER"
+TIER_METHODS: Dict[str, RetrievalMethodId] = {"sparse": "candidate_r1_sparse_only", "r2": "candidate_r2_cpu_bilingual_rerank"}
+DEFAULT_ACTIVE_RETRIEVAL_METHOD: RetrievalMethodId = TIER_METHODS["sparse"]
+
+
+def configured_retrieval_tier() -> str:
+    tier = os.getenv(COPILOT_TIER_ENV, "sparse").strip().lower()
+    return tier if tier in TIER_METHODS else "sparse"
+
+
+def active_retrieval_method(tier: str, embedding_info: Optional[Dict[str, Any]] = None) -> Tuple[RetrievalMethodId, Optional[str]]:
+    """The method actually served. R2 without a real dense model falls back to sparse-only, visibly."""
+    if tier == "r2" and (embedding_info is None or embedding_info.get("is_fallback")):
+        return TIER_METHODS["sparse"], (
+            "R2 retrieval tier is configured but the dense embedding model is unavailable; the sparse-only tier "
+            "is being served instead.")
+    return TIER_METHODS.get(tier, TIER_METHODS["sparse"]), None
 
 _PERIOD_INTENT_RE = re.compile(
     r"\b(?:reporting\s+period|period\s+summary|inventory\s+status|locked\s+period|scope\s*[12]\s+total|my\s+period|our\s+emissions)\b|"
@@ -941,12 +961,16 @@ def build_copilot_readiness_state(
     *,
     embedding_info: Optional[Dict[str, Any]] = None,
     active_method: str = DEFAULT_ACTIVE_RETRIEVAL_METHOD,
+    retrieval_tier: str = "sparse",
+    retrieval_notice: Optional[str] = None,
 ) -> CopilotReadinessState:
     """Build honest, separated Copilot readiness payload for GET /api/esg/copilot/status."""
     _, coverage = inspect_official_manifest()
     emb = embedding_info or {"model_name": "intfloat/multilingual-e5-small", "is_fallback": True}
     return CopilotReadinessState(
         active_retrieval_method=active_method,
+        retrieval_tier=retrieval_tier,
+        retrieval_notice=retrieval_notice,
         embedding_model=str(emb.get("model_name") or "intfloat/multilingual-e5-small"),
         embedding_is_fallback=bool(emb.get("is_fallback", False)),
         allowed_tools=list(ALLOWED_COPILOT_TOOLS),
@@ -960,6 +984,7 @@ def build_copilot_readiness_state(
         },
         generation_readiness={
             "deterministic_extractive_fallback": "EVALUATED_OFFLINE_DETERMINISTIC",
+            "verified_table_cells": "ADVISORY_REVIEW_REQUIRED (04B-R held-out gates not met; see phase-04b-recovery/04)",
             "external_llm_provider": "NOT_EVALUABLE (DISABLED_BY_DEFAULT_NO_PAID_API)",
             "mock_test_doubles": "WIRING_AND_SECURITY_ONLY",
         },

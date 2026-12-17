@@ -128,6 +128,45 @@ class TestGroundingSecurity04BR(unittest.TestCase):
         self.assertEqual(_protected_hash(db), before)
 
 
+_SPARSE_PROBE = r"""
+import json, os, sys
+os.environ["ESG_COPILOT_RETRIEVAL_TIER"] = "sparse"
+sys.path.insert(0, sys.argv[1])
+from esg_rag import router
+from esg_rag.auth import Principal
+from esg_rag.copilot_tools import run_bounded_copilot_turn
+retriever, coverage, method, notice, tier = router._get_lazy_copilot_retriever()
+state = router.get_copilot_status(principal=None)
+p = Principal(sub="u", organization_id="o", role="auditor", is_demo=False, is_platform_operator=False)
+env = run_bounded_copilot_turn(query="What is the default NCV of Lignite in Table 1.2?", principal=p, db=None,
+                               retriever=retriever, coverage=coverage, retrieval_method=method, official_only=True)
+print(json.dumps({"method": method, "tier": tier, "status_method": state["active_retrieval_method"],
+                  "numeric_status": env.numeric_status,
+                  "dense_modules": sorted(m for m in ("torch", "sentence_transformers", "transformers") if m in sys.modules)}))
+"""
+
+
+class TestRetrievalTier(unittest.TestCase):
+    def test_sparse_tier_serves_answers_without_any_dense_runtime(self):
+        import subprocess
+        out = subprocess.run([sys.executable, "-c", _SPARSE_PROBE, str(ROOT / "inference")], capture_output=True,
+                             text=True, timeout=300, env={**__import__("os").environ, "PYTHONIOENCODING": "utf-8"})
+        self.assertEqual(out.returncode, 0, out.stderr[-2000:])
+        result = json.loads(out.stdout.strip().splitlines()[-1])
+        self.assertEqual(result["method"], "candidate_r1_sparse_only")
+        self.assertEqual(result["status_method"], "candidate_r1_sparse_only")
+        self.assertEqual(result["numeric_status"], "resolved_cell")
+        self.assertEqual(result["dense_modules"], [])
+
+    def test_r2_tier_without_a_dense_model_falls_back_visibly(self):
+        from esg_rag.copilot_tools import active_retrieval_method
+        method, notice = active_retrieval_method("r2", {"model_name": "diagnostic_hash_fallback", "is_fallback": True})
+        self.assertEqual(method, "candidate_r1_sparse_only")
+        self.assertIn("unavailable", notice)
+        self.assertEqual(active_retrieval_method("r2", {"model_name": "e5", "is_fallback": False}),
+                         ("candidate_r2_cpu_bilingual_rerank", None))
+
+
 def _ctx(principal):
     from esg_rag.copilot_tools import build_query_context
     return build_query_context(principal, official_only=True)

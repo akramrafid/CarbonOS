@@ -342,6 +342,8 @@ class CopilotReadinessState(BaseModel):
 
     schema_version: Literal["carbonos.copilot_readiness/1"] = "carbonos.copilot_readiness/1"
     active_retrieval_method: str
+    retrieval_tier: Literal["sparse", "r2"] = "sparse"
+    retrieval_notice: Optional[str] = Field(None, max_length=300)
     embedding_model: str
     embedding_is_fallback: bool
     read_only_enforced: Literal[True] = True
