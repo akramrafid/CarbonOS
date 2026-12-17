@@ -95,6 +95,8 @@ async function run() {
             route,
             run: runIndex,
             runtimeError: lhr.runtimeError?.code ?? null,
+            // Runner CPU speed: simulated TBT scales with it, so runs on different runners are not comparable alone.
+            benchmarkIndex: lhr.environment?.benchmarkIndex ?? null,
             scores: {
               performance: Math.round((lhr.categories.performance?.score ?? 0) * 100),
               accessibility: Math.round((lhr.categories.accessibility?.score ?? 0) * 100),
