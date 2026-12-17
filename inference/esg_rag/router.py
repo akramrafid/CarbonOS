@@ -169,6 +169,78 @@ def esg_health_check():
         "timestamp": datetime.datetime.utcnow().isoformat()
     }
 
+@router.get("/copilot/status")
+def get_copilot_status(principal: Principal = Depends(require("read"))):
+    """Report Phase 04B Climate Copilot retrieval readiness, corpus coverage, and fixed read-only tool allow-list."""
+    from .copilot_tools import build_copilot_readiness_state
+    from .ingest import get_embedding_info
+    try:
+        emb_info = get_embedding_info()
+    except Exception:
+        emb_info = {"model_name": "intfloat/multilingual-e5-small", "is_fallback": True}
+    state = build_copilot_readiness_state(embedding_info=emb_info)
+    return state.model_dump()
+
+
+_LAZY_COPILOT_RETRIEVER = None
+_LAZY_COPILOT_COVERAGE = None
+
+
+def _get_lazy_copilot_retriever():
+    global _LAZY_COPILOT_RETRIEVER, _LAZY_COPILOT_COVERAGE
+    if _LAZY_COPILOT_RETRIEVER is None:
+        from .bilingual_retrieval import BilingualCorpusRetriever
+        from .corpus_ingestion import build_default_registry
+        reg, cov = build_default_registry(include_official=True, include_demo=True)
+        use_dense = os.getenv("ESG_FAST_EMBEDDING", "").strip().lower() not in ("1", "true", "yes")
+        _LAZY_COPILOT_RETRIEVER = BilingualCorpusRetriever(reg, use_dense_model=use_dense)
+        _LAZY_COPILOT_COVERAGE = cov
+    return _LAZY_COPILOT_RETRIEVER, _LAZY_COPILOT_COVERAGE
+
+
+@router.post("/copilot/ask")
+def copilot_ask(
+    request: QueryRequest,
+    principal: Principal = Depends(limited("ai", "read")),
+    db: Session = Depends(get_db),
+):
+    """
+    Phase 04B strictly read-only Climate Copilot endpoint returning a typed AdvisoryAnswerEnvelope
+    with server-resolved citations, atomic claims, explicit refusal reasons, and bounded tool traces.
+    Never modifies database state or trusts model/query arguments for tenant identity.
+    """
+    from .copilot_tools import run_bounded_copilot_turn
+    retriever, coverage = _get_lazy_copilot_retriever()
+    envelope = run_bounded_copilot_turn(
+        query=request.query,
+        principal=principal,
+        db=db,
+        retriever=retriever,
+        coverage=coverage,
+        corpus_filter=request.corpus or "all",
+        document_ids=request.document_ids,
+        reporting_period_id=request.reporting_period_id,
+        top_k=request.top_k or 5,
+        official_only=bool(request.official_only),
+    )
+    payload = envelope.model_dump()
+    payload["query_id"] = envelope.request_id
+    payload["query"] = request.query
+    payload["corpus"] = request.corpus or "all"
+    payload["model_used"] = "carbonos-policy-guard" if envelope.insufficient_data else "deterministic-extractive-fallback"
+    payload["answer_mode"] = "retrieval_only"
+    payload["corpus_grounding_status"] = (
+        "INSUFFICIENT_EVIDENCE"
+        if envelope.insufficient_data
+        else (
+            "OFFICIAL_VERBATIM"
+            if (envelope.citations and all(c.namespace == "official" for c in envelope.citations))
+            else ("TENANT_DOCUMENTS_ONLY" if (envelope.citations and all(c.namespace == "tenant_private" for c in envelope.citations)) else "SUMMARY_ONLY_NOT_OFFICIAL")
+        )
+    )
+    return payload
+
+
 @router.post("/query", response_model=QueryResponse)
 def esg_query(
     request: QueryRequest,
@@ -178,9 +250,43 @@ def esg_query(
     """
     Query the ESG RAG system across regulatory, emission factors, and the caller's tenant corpus.
     Returns grounded answers with source citations. Factor questions query structured registry first.
+    Enforces Phase 04B deterministic policy guards, read-only tool routing, and server-side coverage metadata.
     """
     start_time = time.time()
     tenant_id = principal.organization_id
+
+    from .context_assembler import detect_policy_block
+    from .corpus_ingestion import inspect_official_manifest
+    _, official_cov = inspect_official_manifest()
+    coverage_dict = official_cov.model_dump()
+
+    # Deterministic pre-retrieval security & read-only guard outside any model.
+    # Preserves legacy /query untrusted-data prompt-delimiting tests while blocking secret exfil,
+    # write/SQL/SSRF attempts, and compliance-certification bait immediately (full injection
+    # short-circuit is additionally enforced on POST /api/esg/copilot/ask).
+    pol_reason, pol_msg = detect_policy_block(request.query)
+    if pol_reason == "permission_denied" or (pol_reason == "injection_blocked" and "secret" in (pol_msg or "").lower()):
+        latency = round((time.time() - start_time) * 1000, 2)
+        return QueryResponse(
+            query_id=f"guard-{int(start_time * 1000)}",
+            document_ids=request.document_ids,
+            query=request.query,
+            answer=pol_msg or "Request blocked by read-only Climate Copilot policy.",
+            confidence=0.0,
+            citations=[],
+            corpus=request.corpus or "all",
+            model_used="carbonos-policy-guard",
+            insufficient_data=True,
+            latency_ms=latency,
+            answer_mode="retrieval_only",
+            corpus_grounding_status="POLICY_GUARD_BLOCKED",
+            refusal_reason=pol_reason,
+            limitations=[
+                "Climate Copilot is strictly read-only and blocks prompt-override, secret-exfiltration, write, and compliance-certification requests."
+            ],
+            source_coverage=coverage_dict,
+            read_only_enforced=True,
+        )
 
     if request.document_ids is not None:
         visible = db.query(ESGDocument.id).filter(
@@ -380,6 +486,11 @@ def esg_query(
         answer_mode="retrieval_only" if model_used in ("retrieval-only", "carbonos-policy-guard") else "supported_synthesis",
         corpus_grounding_status=g_status,
         corpus_warning=g_warn,
+        refusal_reason="absent_evidence" if gen_res.get("insufficient_data", False) else "none",
+        source_coverage=coverage_dict,
+        generation_mode="deterministic_extractive_fallback" if model_used in ("retrieval-only", "carbonos-policy-guard") else "external_llm_provider",
+        external_llm_status="DISABLED_OR_UNAVAILABLE" if model_used in ("retrieval-only", "carbonos-policy-guard") else "CONFIGURED_AUTHORIZED",
+        read_only_enforced=True,
     )
 
 @router.post("/extract-footprint", response_model=ExtractionResponse)

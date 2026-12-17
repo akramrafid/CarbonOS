@@ -2,6 +2,7 @@ from pydantic import BaseModel, Field, field_validator
 from typing import Annotated, List, Optional, Dict, Any, Literal
 
 class Citation(BaseModel):
+    citation_id: Optional[str] = None
     source: str
     page: Optional[int] = None
     section: Optional[str] = None
@@ -12,6 +13,11 @@ class Citation(BaseModel):
     content_sha256: str = ""
     source_status: str = "UNREVIEWED"
     file_sha256: Optional[str] = None
+    namespace: Optional[str] = None
+    edition: Optional[str] = None
+    jurisdiction: Optional[str] = None
+    char_start: Optional[int] = None
+    char_end: Optional[int] = None
 
 class OrganizationCreate(BaseModel):
     name: str = Field(..., min_length=1, max_length=200)
@@ -25,6 +31,8 @@ class QueryRequest(BaseModel):
     top_k: Optional[int] = Field(5, ge=1, le=20)
     temperature: Optional[float] = 0.2
     document_ids: Optional[List[Annotated[str, Field(min_length=1, max_length=36)]]] = Field(None, min_length=1, max_length=2)
+    reporting_period_id: Optional[str] = Field(None, max_length=64)
+    official_only: bool = False
 
     @field_validator("document_ids")
     @classmethod
@@ -52,6 +60,16 @@ class QueryResponse(BaseModel):
     review_required: bool = True
     corpus_grounding_status: str = "UNVERIFIED_OR_TENANT"
     corpus_warning: Optional[str] = None
+    refusal_reason: str = "none"
+    claims: List[Dict[str, Any]] = Field(default_factory=list)
+    limitations: List[str] = Field(default_factory=list)
+    edition_conflicts: List[str] = Field(default_factory=list)
+    source_coverage: Optional[Dict[str, Any]] = None
+    tool_traces: List[Dict[str, Any]] = Field(default_factory=list)
+    generation_mode: str = "deterministic_extractive_fallback"
+    external_llm_status: str = "DISABLED_OR_UNAVAILABLE"
+    read_only_enforced: bool = True
+    timing_ms: Optional[Dict[str, float]] = None
 
 class IngestResponse(BaseModel):
     document_id: str
