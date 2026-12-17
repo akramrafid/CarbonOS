@@ -30,7 +30,7 @@ from typing import Any, Dict, List, Literal, Optional, Sequence, Tuple
 from sqlalchemy.orm import Session
 
 from .auth import Principal
-from .bilingual_retrieval import BilingualCorpusRetriever
+from .bilingual_retrieval import BilingualCorpusRetriever, _is_chunk_authorized
 from .context_assembler import (
     decompose_bounded_query,
     detect_policy_block,
@@ -39,6 +39,7 @@ from .context_assembler import (
     synthesize_advisory_envelope,
 )
 from .corpus_ingestion import (
+    OFFICIAL_CORPUS_DIR,
     PARSER_VERSION,
     VersionedCorpusRegistry,
     build_default_registry,
@@ -46,6 +47,9 @@ from .corpus_ingestion import (
     normalize_for_search,
     sha256_text,
 )
+from .evidence_sufficiency import scope_lookup
+from .table_cells import TableResolution, has_numeric_intent, load_pdf_tables, named_table, parse_markdown_tables
+from .table_cells import resolve as resolve_table_query
 from .rag_contracts import (
     AdvisoryAnswerEnvelope,
     AnswerClaim,
@@ -531,6 +535,93 @@ def _classify_intent(query: str) -> str:
     return "knowledge_retrieval"
 
 
+_TABLE_ID_IN_TEXT_RE = re.compile(r"\bTABLE\s+(\d+\.\d+)(?![\d.])")
+_MAX_SUPPORT_CHUNKS = 3
+
+
+def _authorized_scope_chunks(retriever: BilingualCorpusRetriever, ctx: QueryContext,
+                             extra_tenant_chunks: Sequence[VersionedChunk]) -> List[VersionedChunk]:
+    """Exactly the chunks this caller may read (same predicate the retriever applies before and after search)."""
+    pool = list(retriever.registry.active_chunks(
+        namespaces=ctx.allowed_namespaces, tenant_id=ctx.organization_id, corpus=ctx.corpus_filter))
+    pool.extend(extra_tenant_chunks)
+    return [c for c in pool if _is_chunk_authorized(c, ctx)]
+
+
+def _lazy_scope_lookup(authorized: Sequence[VersionedChunk]):
+    """Anchor-in-scope test over the caller's own authorized text; built only if an anchor is missing."""
+    state: Dict[str, Any] = {}
+
+    def in_scope(term: str) -> bool:
+        if "fn" not in state:
+            state["fn"] = scope_lookup(f"{c.section_heading}\n{c.verbatim_text}" for c in authorized)
+        return state["fn"](term)
+
+    return in_scope
+
+
+def _chunk_hit(ch: VersionedChunk, rank: int) -> RetrievalHit:
+    return RetrievalHit(
+        chunk_id=ch.chunk_id, document_id=ch.document_id, source_id=ch.source_id, filename=ch.filename,
+        namespace=ch.namespace, corpus=ch.corpus, tenant_id=ch.tenant_id, page_number=ch.page_number,
+        section_heading=ch.section_heading, char_start=ch.char_start, char_end=ch.char_end,
+        verbatim_text=ch.verbatim_text, content_sha256=ch.chunk_sha256, file_sha256=ch.file_sha256,
+        edition=ch.edition, effective_date=ch.effective_date, jurisdiction=ch.jurisdiction,
+        license_ref=ch.license_ref,
+        source_status="OFFICIAL_VERBATIM_VERIFIED" if ch.namespace == "official" else (
+            "DEMO_SUMMARY_ONLY" if ch.namespace == "demo" else "TENANT_UNREVIEWED"),
+        score=0.0, rank=rank, is_table=ch.is_table,
+    )
+
+
+def _resolve_table_question(query: str, hits: Sequence[RetrievalHit], retriever: BilingualCorpusRetriever,
+                            authorized: Sequence[VersionedChunk]) -> Tuple[TableResolution, List[RetrievalHit]]:
+    """
+    Verified-cell lookup limited to documents already in the caller's authorized hits. Official PDFs are parsed
+    only after their bytes match the pinned SHA-256; demo markdown tables are parsed from authorized chunks only.
+    Tenant uploads have no verified table path and stay source-only.
+    """
+    wanted = named_table(query)
+    tables = []
+    for sid in sorted({h.source_id for h in hits}):
+        doc = retriever.registry.documents.get(sid)
+        doc_chunks = [c for c in authorized if c.source_id == sid]
+        if doc is None or not doc_chunks:
+            continue
+        if doc.namespace == "official" and doc.filename.lower().endswith(".pdf"):
+            pages = set()
+            for c in doc_chunks:
+                ids = {f"TABLE {m}" for m in _TABLE_ID_IN_TEXT_RE.findall(c.verbatim_text.upper())}
+                if ids and (wanted is None or wanted in ids):
+                    pages.add(c.page_number)
+            if pages:
+                per_page = load_pdf_tables(OFFICIAL_CORPUS_DIR / doc.filename, source_id=sid,
+                                           expected_sha256=doc.file_sha256, pages=pages)
+                tables.extend(t for ts in per_page.values() for t in ts)
+        elif doc.namespace == "demo":
+            for c in doc_chunks:
+                if "|" in c.verbatim_text:
+                    tables.extend(parse_markdown_tables(c.verbatim_text, table_id=f"MD:{c.section_heading}",
+                                                        source_id=sid, file_sha256=c.file_sha256))
+    resolution = resolve_table_query(query, tables)
+    support: List[RetrievalHit] = []
+    if resolution.status in ("resolved", "missing_value"):
+        for cell in resolution.cells:
+            value = normalize_for_search(cell.raw_value).lower()
+            for c in authorized:
+                if len(support) >= _MAX_SUPPORT_CHUNKS or c.source_id != cell.source_id:
+                    continue
+                if cell.page is not None and c.page_number != cell.page:
+                    continue
+                if cell.demo and f"MD:{c.section_heading}" != cell.table_id:
+                    continue
+                if any(s.chunk_id == c.chunk_id for s in support):
+                    continue
+                if value and value in normalize_for_search(c.verbatim_text).lower():
+                    support.append(_chunk_hit(c, rank=len(support) + 1))
+    return resolution, support
+
+
 def run_bounded_copilot_turn(
     *,
     query: str,
@@ -732,11 +823,12 @@ def run_bounded_copilot_turn(
 
     # 6. Authorized bounded retrieval (<= MAX_RETRIEVAL_ITERATIONS)
     hits: List[RetrievalHit] = []
+    extra_tenant_chunks: List[VersionedChunk] = []
     retrieval_ms = 0.0
     rerank_ms = 0.0
     if retriever is not None and tool_calls_used < MAX_TOOL_CALLS_PER_TURN:
         verify_tool_allowed("retrieve_source_passages", principal)
-        extra_tenant_chunks: List[VersionedChunk] = (
+        extra_tenant_chunks = (
             _load_sql_tenant_chunks(db, principal)
             if (db is not None and "tenant_private" in ctx.allowed_namespaces)
             else []
@@ -779,6 +871,16 @@ def run_bounded_copilot_turn(
         }
     )
 
+    # Phase 04B-R: verified-cell lookup and anchor scope, both limited to chunks this caller may see.
+    table_resolution: Optional[TableResolution] = None
+    support_hits: List[RetrievalHit] = []
+    anchor_in_scope = None
+    if retriever is not None:
+        authorized = _authorized_scope_chunks(retriever, ctx, extra_tenant_chunks)
+        anchor_in_scope = _lazy_scope_lookup(authorized)
+        if hits and has_numeric_intent(clean_q):
+            table_resolution, support_hits = _resolve_table_question(clean_q, hits, retriever, authorized)
+
     envelope = synthesize_advisory_envelope(
         query=clean_q,
         hits=hits,
@@ -793,6 +895,9 @@ def run_bounded_copilot_turn(
             tools_ms=round(tools_ms, 3),
         ),
         request_id=req_id,
+        table_resolution=table_resolution,
+        support_hits=support_hits,
+        anchor_in_scope=anchor_in_scope,
     )
 
     total_ms = (time.perf_counter() - t_all0) * 1000.0

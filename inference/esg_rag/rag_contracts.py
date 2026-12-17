@@ -21,6 +21,8 @@ OfficialReadinessStatus = Literal[
 RefusalReason = Literal[
     "none",
     "absent_evidence",
+    "out_of_corpus",
+    "missing_value",
     "ambiguous_question",
     "unavailable_source",
     "edition_conflict",
@@ -217,6 +219,28 @@ class ResolvedCitation(BaseModel):
     verified_against_context: Literal[True] = True
 
 
+class TableCellEvidence(BaseModel):
+    """Provenance of one verified source table cell (Phase 04B-R Gate D). Values are quoted, never computed."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    table_id: str = Field(..., min_length=1, max_length=160)
+    source_id: str = Field(..., min_length=1, max_length=120)
+    file_sha256: Optional[str] = Field(None, pattern=r"^[0-9a-fA-F]{64}$")
+    page: Optional[int] = Field(None, ge=1)
+    row_group: str = Field("", max_length=240)
+    row_label: str = Field(..., min_length=1, max_length=240)
+    column_header: str = Field(..., min_length=1, max_length=300)
+    raw_value: str = Field(..., min_length=1, max_length=60)
+    value_kind: Literal["point", "range"]
+    decimal_value: Optional[str] = Field(None, max_length=40)
+    unit: str = Field("", max_length=40)  # "" = dimensionless per the source header
+    qualifier: Optional[Literal["r", "n"]] = None  # IPCC revision flag: r = revised, n = new since 1996
+    bbox: Optional[List[float]] = None
+    extraction_method: str = Field(..., min_length=1, max_length=60)
+    demo: bool = False
+
+
 class AnswerClaim(BaseModel):
     """Atomic advisory statement linked to one or more server-resolved citations."""
 
@@ -228,8 +252,15 @@ class AnswerClaim(BaseModel):
     numeric_values: List[str] = Field(default_factory=list)
     units: List[str] = Field(default_factory=list)
     grounded: bool
-    entailment_method: Literal["verbatim_extractive_span", "deterministic_tool_record", "abstained"]
+    entailment_method: Literal["verbatim_extractive_span", "deterministic_tool_record", "verified_table_cell", "abstained"]
     limitation_note: Optional[str] = Field(None, max_length=300)
+    table_cell: Optional[TableCellEvidence] = None
+
+    @model_validator(mode="after")
+    def _cell_claims_carry_provenance(self) -> "AnswerClaim":
+        if (self.entailment_method == "verified_table_cell") != (self.table_cell is not None):
+            raise ValueError("verified_table_cell claims must carry table_cell provenance, and only they may")
+        return self
 
 
 class ToolExecutionTrace(BaseModel):
@@ -288,6 +319,9 @@ class AdvisoryAnswerEnvelope(BaseModel):
     read_only_enforced: Literal[True] = True
     review_required: Literal[True] = True
     timing_ms: TimingBreakdownMs = Field(default_factory=TimingBreakdownMs)
+    # Phase 04B-R: how a numeric question was handled, and the evidence-sufficiency checks that ran.
+    numeric_status: Optional[Literal["resolved_cell", "source_only_unresolved", "missing_value", "ambiguous"]] = None
+    evidence_checks: List[str] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _validate_citation_integrity(self) -> "AdvisoryAnswerEnvelope":
