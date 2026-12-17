@@ -5,6 +5,51 @@ import { esgGet } from '../../../lib/esgApi';
 import { buildEvidenceRecord, downloadEvidenceRecord } from '../../../lib/evidenceRecord';
 import { Button, Notice, useAction } from './ui';
 
+const NUMERIC_STATUS_TONE = {
+  resolved_cell: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300',
+  source_only_unresolved: 'border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300',
+  missing_value: 'border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300',
+  ambiguous: 'border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300',
+};
+
+/** Provenance of a number quoted from a verified source table cell; nothing here is computed. */
+function CellProvenance({ cell, t }) {
+  const row = cell.row_group ? `${cell.row_group} / ${cell.row_label}` : cell.row_label;
+  const flag =
+    cell.qualifier === 'r'
+      ? t('workspace.copilot.cell.flagR', 'r — revised since the 1996 Guidelines')
+      : cell.qualifier === 'n'
+        ? t('workspace.copilot.cell.flagN', 'n — new since the 1996 Guidelines')
+        : null;
+  const rows = [
+    [t('workspace.copilot.cell.table', 'Table'), `${cell.table_id}${cell.page ? ` · ${t('workspace.copilot.cell.page', 'Page')} ${cell.page}` : ''}`],
+    [t('workspace.copilot.cell.row', 'Row'), row],
+    [t('workspace.copilot.cell.column', 'Column'), cell.column_header],
+    [t('workspace.copilot.cell.value', 'Value as printed'), cell.raw_value],
+    [t('workspace.copilot.cell.unit', 'Unit'), cell.unit || t('workspace.copilot.cell.unitNone', 'dimensionless')],
+  ];
+  if (flag) rows.push([t('workspace.copilot.cell.flag', 'Revision flag'), flag]);
+  return (
+    <dl
+      data-table-cell
+      aria-label={t('workspace.copilot.cell.heading', 'Source cell')}
+      className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded border border-border-subtle p-2 text-[11px]"
+    >
+      {rows.map(([label, value]) => (
+        <div key={label} className="contents">
+          <dt className="text-fg-secondary">{label}</dt>
+          <dd className="break-words font-mono text-fg-primary">{value}</dd>
+        </div>
+      ))}
+      {cell.demo && (
+        <dd className="col-span-2 text-amber-800 dark:text-amber-300">
+          {t('workspace.copilot.cell.demo', 'Demo fixture value, not an authoritative factor')}
+        </dd>
+      )}
+    </dl>
+  );
+}
+
 function namespaceBadge(citation, t) {
   const ns = citation.namespace;
   if (ns === 'official' || citation.source_status === 'OFFICIAL_VERBATIM_VERIFIED') {
@@ -143,8 +188,10 @@ export default function EvidenceAnswer({ answer }) {
                 : 'Grounded advisory response'}
           </h3>
           {answer.insufficient_data && answer.refusal_reason && answer.refusal_reason !== 'none' && (
-            <p className="mt-1 inline-block rounded-full border border-amber-500/40 bg-amber-500/10 px-2.5 py-0.5 font-mono text-[11px] text-amber-800 dark:text-amber-300">
-              {t('workspace.copilot.refusalLabel', 'Reason')}: {answer.refusal_reason}
+            <p className="mt-1 inline-block rounded-full border border-amber-500/40 bg-amber-500/10 px-2.5 py-0.5 text-[11px] text-amber-800 dark:text-amber-300">
+              {t('workspace.copilot.refusalLabel', 'Reason')}:{' '}
+              {t(`workspace.copilot.reasons.${answer.refusal_reason}`, answer.refusal_reason)}{' '}
+              <span className="font-mono">({answer.refusal_reason})</span>
             </p>
           )}
         </div>
@@ -159,9 +206,25 @@ export default function EvidenceAnswer({ answer }) {
       <p className="text-xs text-mist">
         Method: {answer.retrieval_method} · Model: {answer.model_used}
         {answer.corpus_grounding_status ? ` · Grounding: ${answer.corpus_grounding_status}` : ''}
-        {answer.generation_mode ? ` · Mode: ${answer.generation_mode}` : ''}. Ranking scores are not accuracy or
-        verification.
+        {answer.generation_mode ? ` · Mode: ${answer.generation_mode}` : ''}
+        {answer.retrieval_tier ? ` · ${t('workspace.copilot.tierLabel', 'Retrieval tier')}: ${answer.retrieval_tier}` : ''}.
+        Ranking scores are not accuracy or verification.
       </p>
+      {answer.retrieval_notice && (
+        <p role="status" className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-300">
+          {answer.retrieval_notice}
+        </p>
+      )}
+
+      {answer.numeric_status && NUMERIC_STATUS_TONE[answer.numeric_status] && (
+        <p
+          role="status"
+          data-numeric-status={answer.numeric_status}
+          className={`rounded-lg border p-3 text-xs ${NUMERIC_STATUS_TONE[answer.numeric_status]}`}
+        >
+          {t(`workspace.copilot.numeric.${answer.numeric_status}`, answer.numeric_status)}
+        </p>
+      )}
 
       {answer.corpus_warning && (
         <p
@@ -220,6 +283,7 @@ export default function EvidenceAnswer({ answer }) {
                   ))}
                   {cl.limitation_note && <span className="text-fg-secondary">{cl.limitation_note}</span>}
                 </div>
+                {cl.table_cell && <CellProvenance cell={cl.table_cell} t={t} />}
               </li>
             ))}
           </ul>

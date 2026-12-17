@@ -599,6 +599,36 @@ const COPILOT_EN = {
   askSubmit: 'Ask with sources',
   searching: 'Searching evidence…',
   jumpToCitation: 'Inspect citation {{id}}',
+  numeric: {
+    resolved_cell: 'Verified source cell: the number is quoted from the table cell shown below. Review it in the source before use.',
+    source_only_unresolved: 'Source excerpts only: the number was not resolved to a single verified table cell. Read the cited row yourself.',
+    missing_value: 'The source table gives no value for this cell, and none is inferred.',
+    ambiguous: 'Clarification needed: several tables or rows match. Name the table, sector, fuel or technology.',
+  },
+  cell: {
+    heading: 'Source cell',
+    table: 'Table',
+    page: 'Page',
+    row: 'Row',
+    column: 'Column',
+    value: 'Value as printed',
+    unit: 'Unit',
+    unitNone: 'dimensionless',
+    flag: 'Revision flag',
+    flagR: 'r — revised since the 1996 Guidelines',
+    flagN: 'n — new since the 1996 Guidelines',
+    demo: 'Demo fixture value, not an authoritative factor',
+  },
+  reasons: {
+    out_of_corpus: 'Not in the authorized sources',
+    absent_evidence: 'Insufficient evidence',
+    missing_value: 'Value not given in the source',
+    ambiguous_question: 'Clarification needed',
+    unavailable_source: 'Official source not yet available',
+    permission_denied: 'Not permitted',
+    injection_blocked: 'Blocked request',
+  },
+  tierLabel: 'Retrieval tier',
 };
 
 const COPILOT_BN = {
@@ -650,6 +680,36 @@ const COPILOT_BN = {
   askSubmit: 'উৎসসহ জিজ্ঞাসা করুন',
   searching: 'প্রমাণ খোঁজা হচ্ছে…',
   jumpToCitation: 'উদ্ধৃতি {{id}} দেখুন',
+  numeric: {
+    resolved_cell: 'যাচাইকৃত উৎস ঘর: সংখ্যাটি নিচের সারণির ঘর থেকে হুবহু নেওয়া। ব্যবহারের আগে উৎসে মিলিয়ে নিন।',
+    source_only_unresolved: 'শুধু উৎসের অংশ: সংখ্যাটি একটি যাচাইকৃত সারণির ঘরে মেলানো যায়নি। উদ্ধৃত সারিটি নিজে পড়ে নিন।',
+    missing_value: 'উৎস সারণিতে এই ঘরের কোনো মান নেই, এবং কোনো মান অনুমান করা হয়নি।',
+    ambiguous: 'স্পষ্টীকরণ প্রয়োজন: একাধিক সারণি বা সারি মিলেছে। সারণি, খাত, জ্বালানি বা প্রযুক্তির নাম দিন।',
+  },
+  cell: {
+    heading: 'উৎসের ঘর',
+    table: 'সারণি',
+    page: 'পৃষ্ঠা',
+    row: 'সারি',
+    column: 'কলাম',
+    value: 'মুদ্রিত মান',
+    unit: 'একক',
+    unitNone: 'এককবিহীন',
+    flag: 'সংশোধন চিহ্ন',
+    flagR: 'r — ১৯৯৬ নির্দেশিকার পরে সংশোধিত',
+    flagN: 'n — ১৯৯৬ নির্দেশিকার পরে নতুন',
+    demo: 'ডেমো নমুনা মান, কর্তৃত্বপূর্ণ ফ্যাক্টর নয়',
+  },
+  reasons: {
+    out_of_corpus: 'অনুমোদিত উৎসে নেই',
+    absent_evidence: 'যথেষ্ট প্রমাণ নেই',
+    missing_value: 'উৎসে মান দেওয়া নেই',
+    ambiguous_question: 'স্পষ্টীকরণ প্রয়োজন',
+    unavailable_source: 'অফিশিয়াল উৎস এখনো পাওয়া যায়নি',
+    permission_denied: 'অনুমতি নেই',
+    injection_blocked: 'অনুরোধ আটকানো হয়েছে',
+  },
+  tierLabel: 'রিট্রিভাল স্তর',
 };
 
 const COMPLIANCE_EN = {
