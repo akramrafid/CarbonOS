@@ -49,7 +49,7 @@
 
 ## Decision
 
-- **Engineering:** PASS, subject to green CI on the final SHA (doc 07).
+- **Engineering:** PASS. All required workflows are green on the final code SHA `030b822`: frontend-quality, esg-ci (SQLite 454/4 skips, PostgreSQL 454/2, seven mandatory modules 37/37, Chromium E2E 435 passed + 2 flaky-on-retry / 13 skipped, mutation 81.93%) and phase03-qa (axe 36/0, Firefox/WebKit 39/3, ESG mobile Perf 88, LCP ≤ 3.92 s, TBT ≤ 67 ms). See doc 07.
 - **Retrieval:** sparse-only evaluated on the partial corpus.
 - **Answer readiness:** **NOT PROMOTED.**
 - **Production:** **BLOCKED.**
