@@ -1,0 +1,58 @@
+[
+ {
+  "subgroup": "language=bn",
+  "metric": "correct_abstention_rate",
+  "baseline": 0.25,
+  "candidate": 0.8,
+  "drop": -0.55,
+  "material": false
+ },
+ {
+  "subgroup": "language=bn",
+  "metric": "answerable_coverage_rate",
+  "baseline": 0.9688,
+  "candidate": 0.9375,
+  "drop": 0.0313,
+  "material": false
+ },
+ {
+  "subgroup": "language=en",
+  "metric": "correct_abstention_rate",
+  "baseline": 0.3,
+  "candidate": 0.9,
+  "drop": -0.6,
+  "material": false
+ },
+ {
+  "subgroup": "language=en",
+  "metric": "answerable_coverage_rate",
+  "baseline": 1.0,
+  "candidate": 1.0,
+  "drop": 0.0,
+  "material": false
+ },
+ {
+  "subgroup": "corpus_scope=demo",
+  "metric": "correct_abstention_rate",
+  "baseline": 0.3077,
+  "candidate": 0.9231,
+  "drop": -0.6154,
+  "material": false
+ },
+ {
+  "subgroup": "corpus_scope=official_ipcc_partial",
+  "metric": "correct_abstention_rate",
+  "baseline": 0.2593,
+  "candidate": 0.8148,
+  "drop": -0.5555,
+  "material": false
+ },
+ {
+  "subgroup": "corpus_scope=official_ipcc_partial",
+  "metric": "answerable_coverage_rate",
+  "baseline": 0.9839,
+  "candidate": 0.9677,
+  "drop": 0.0162,
+  "material": false
+ }
+]

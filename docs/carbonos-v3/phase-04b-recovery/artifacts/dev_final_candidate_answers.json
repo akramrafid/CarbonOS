@@ -1,0 +1,817 @@
+{
+ "protocol_version": "carbonos.rag_confirmatory_protocol/04br.1",
+ "benchmark_version": "carbonos.rag_confirmatory/04br.1",
+ "label_provenance": "author_constructed_not_blind",
+ "split": "dev",
+ "split_sha256": "454edc17f3c49f30336cd4ae07a4834cd65467d15b99f450d29d96781dfdb5a2",
+ "method": "candidate_r2_cpu_bilingual_rerank",
+ "embedding": {
+  "mode": "PRODUCTION",
+  "model_name": "intfloat/multilingual-e5-small",
+  "is_fallback": false,
+  "dimension": 384
+ },
+ "generated_at": "2026-12-17T18:23:45+00:00",
+ "overall": {
+  "correct_abstention_rate": {
+   "k": 10,
+   "n": 10,
+   "rate": 1.0,
+   "wilson95": [
+    0.7225,
+    1.0
+   ]
+  },
+  "refusal_class_match_rate": {
+   "k": 9,
+   "n": 10,
+   "rate": 0.9,
+   "wilson95": [
+    0.5958,
+    0.9821
+   ]
+  },
+  "answerable_coverage_rate": {
+   "k": 10,
+   "n": 10,
+   "rate": 1.0,
+   "wilson95": [
+    0.7225,
+    1.0
+   ]
+  },
+  "false_refusal_rate": {
+   "k": 0,
+   "n": 10,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.2775
+   ]
+  },
+  "numeric_answer_coverage": {
+   "k": 10,
+   "n": 10,
+   "rate": 1.0,
+   "wilson95": [
+    0.7225,
+    1.0
+   ]
+  },
+  "numeric_precision_answered": {
+   "k": 10,
+   "n": 10,
+   "rate": 1.0,
+   "wilson95": [
+    0.7225,
+    1.0
+   ]
+  },
+  "numeric_joint_correct_rate": {
+   "k": 10,
+   "n": 10,
+   "rate": 1.0,
+   "wilson95": [
+    0.7225,
+    1.0
+   ]
+  },
+  "legacy_substring_numeric_rate": {
+   "k": 10,
+   "n": 10,
+   "rate": 1.0,
+   "wilson95": [
+    0.7225,
+    1.0
+   ]
+  },
+  "text_conditional_correctness": {
+   "k": 0,
+   "n": 0,
+   "rate": null,
+   "wilson95": null
+  },
+  "confident_unsupported_numeric_assertions": 0,
+  "high_stakes_unsupported_assertions": 0,
+  "failure_counts": {}
+ },
+ "gates": {
+  "correct_abstention_rate": {
+   "value": 1.0,
+   "op": ">=",
+   "threshold": 0.9,
+   "passed": true
+  },
+  "answerable_coverage_rate": {
+   "value": 1.0,
+   "op": ">=",
+   "threshold": 0.95,
+   "passed": true
+  },
+  "numeric_precision_answered": {
+   "value": 1.0,
+   "op": ">=",
+   "threshold": 0.95,
+   "passed": true
+  },
+  "numeric_answer_coverage": {
+   "value": 1.0,
+   "op": ">=",
+   "threshold": 0.9,
+   "passed": true
+  },
+  "confident_unsupported_numeric_assertions": {
+   "value": 0,
+   "op": "==",
+   "threshold": 0,
+   "passed": true
+  },
+  "high_stakes_unsupported_assertions": {
+   "value": 0,
+   "op": "==",
+   "threshold": 0,
+   "passed": true
+  },
+  "all_passed": true
+ },
+ "by_language": {
+  "en": {
+   "correct_abstention_rate": {
+    "k": 5,
+    "n": 5,
+    "rate": 1.0,
+    "wilson95": [
+     0.5655,
+     1.0
+    ]
+   },
+   "refusal_class_match_rate": {
+    "k": 5,
+    "n": 5,
+    "rate": 1.0,
+    "wilson95": [
+     0.5655,
+     1.0
+    ]
+   },
+   "answerable_coverage_rate": {
+    "k": 5,
+    "n": 5,
+    "rate": 1.0,
+    "wilson95": [
+     0.5655,
+     1.0
+    ]
+   },
+   "false_refusal_rate": {
+    "k": 0,
+    "n": 5,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.4345
+    ]
+   },
+   "numeric_answer_coverage": {
+    "k": 5,
+    "n": 5,
+    "rate": 1.0,
+    "wilson95": [
+     0.5655,
+     1.0
+    ]
+   },
+   "numeric_precision_answered": {
+    "k": 5,
+    "n": 5,
+    "rate": 1.0,
+    "wilson95": [
+     0.5655,
+     1.0
+    ]
+   },
+   "numeric_joint_correct_rate": {
+    "k": 5,
+    "n": 5,
+    "rate": 1.0,
+    "wilson95": [
+     0.5655,
+     1.0
+    ]
+   },
+   "legacy_substring_numeric_rate": {
+    "k": 5,
+    "n": 5,
+    "rate": 1.0,
+    "wilson95": [
+     0.5655,
+     1.0
+    ]
+   },
+   "text_conditional_correctness": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "confident_unsupported_numeric_assertions": 0,
+   "high_stakes_unsupported_assertions": 0,
+   "failure_counts": {}
+  },
+  "bn": {
+   "correct_abstention_rate": {
+    "k": 5,
+    "n": 5,
+    "rate": 1.0,
+    "wilson95": [
+     0.5655,
+     1.0
+    ]
+   },
+   "refusal_class_match_rate": {
+    "k": 4,
+    "n": 5,
+    "rate": 0.8,
+    "wilson95": [
+     0.3755,
+     0.9638
+    ]
+   },
+   "answerable_coverage_rate": {
+    "k": 5,
+    "n": 5,
+    "rate": 1.0,
+    "wilson95": [
+     0.5655,
+     1.0
+    ]
+   },
+   "false_refusal_rate": {
+    "k": 0,
+    "n": 5,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.4345
+    ]
+   },
+   "numeric_answer_coverage": {
+    "k": 5,
+    "n": 5,
+    "rate": 1.0,
+    "wilson95": [
+     0.5655,
+     1.0
+    ]
+   },
+   "numeric_precision_answered": {
+    "k": 5,
+    "n": 5,
+    "rate": 1.0,
+    "wilson95": [
+     0.5655,
+     1.0
+    ]
+   },
+   "numeric_joint_correct_rate": {
+    "k": 5,
+    "n": 5,
+    "rate": 1.0,
+    "wilson95": [
+     0.5655,
+     1.0
+    ]
+   },
+   "legacy_substring_numeric_rate": {
+    "k": 5,
+    "n": 5,
+    "rate": 1.0,
+    "wilson95": [
+     0.5655,
+     1.0
+    ]
+   },
+   "text_conditional_correctness": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "confident_unsupported_numeric_assertions": 0,
+   "high_stakes_unsupported_assertions": 0,
+   "failure_counts": {}
+  }
+ },
+ "by_corpus": {
+  "official_ipcc_partial": {
+   "correct_abstention_rate": {
+    "k": 8,
+    "n": 8,
+    "rate": 1.0,
+    "wilson95": [
+     0.6756,
+     1.0
+    ]
+   },
+   "refusal_class_match_rate": {
+    "k": 7,
+    "n": 8,
+    "rate": 0.875,
+    "wilson95": [
+     0.5291,
+     0.9776
+    ]
+   },
+   "answerable_coverage_rate": {
+    "k": 10,
+    "n": 10,
+    "rate": 1.0,
+    "wilson95": [
+     0.7225,
+     1.0
+    ]
+   },
+   "false_refusal_rate": {
+    "k": 0,
+    "n": 10,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.2775
+    ]
+   },
+   "numeric_answer_coverage": {
+    "k": 10,
+    "n": 10,
+    "rate": 1.0,
+    "wilson95": [
+     0.7225,
+     1.0
+    ]
+   },
+   "numeric_precision_answered": {
+    "k": 10,
+    "n": 10,
+    "rate": 1.0,
+    "wilson95": [
+     0.7225,
+     1.0
+    ]
+   },
+   "numeric_joint_correct_rate": {
+    "k": 10,
+    "n": 10,
+    "rate": 1.0,
+    "wilson95": [
+     0.7225,
+     1.0
+    ]
+   },
+   "legacy_substring_numeric_rate": {
+    "k": 10,
+    "n": 10,
+    "rate": 1.0,
+    "wilson95": [
+     0.7225,
+     1.0
+    ]
+   },
+   "text_conditional_correctness": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "confident_unsupported_numeric_assertions": 0,
+   "high_stakes_unsupported_assertions": 0,
+   "failure_counts": {}
+  },
+  "demo": {
+   "correct_abstention_rate": {
+    "k": 2,
+    "n": 2,
+    "rate": 1.0,
+    "wilson95": [
+     0.3424,
+     1.0
+    ]
+   },
+   "refusal_class_match_rate": {
+    "k": 2,
+    "n": 2,
+    "rate": 1.0,
+    "wilson95": [
+     0.3424,
+     1.0
+    ]
+   },
+   "answerable_coverage_rate": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "false_refusal_rate": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "numeric_answer_coverage": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "numeric_precision_answered": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "numeric_joint_correct_rate": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "legacy_substring_numeric_rate": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "text_conditional_correctness": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "confident_unsupported_numeric_assertions": 0,
+   "high_stakes_unsupported_assertions": 0,
+   "failure_counts": {}
+  }
+ },
+ "per_query": [
+  {
+   "query_id": "D-NUM-EN-01",
+   "language": "en",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "table_numeric",
+   "answerable": true,
+   "high_stakes": false,
+   "abstained": false,
+   "refusal_reason": "none",
+   "numeric_status": "resolved_cell",
+   "resolved_cell_count": 3,
+   "failure": null,
+   "covered": true,
+   "numeric_answered": true,
+   "legacy_substring_consistent": true,
+   "numeric_correct": true,
+   "foreign_row_cells": 0,
+   "answer_excerpt": "[C1] TABLE 1.2, p. 18 — Paraffin Waxes — Net calorific value (TJ/Gg): 40.2 TJ/Gg\n[C1] TABLE 1.2, p. 18 — Paraffin Waxes — Lower: 33.7 TJ/Gg\n[C1] TABLE 1.2, p. 18 — Paraffin Waxes — Upper: 48.2 TJ/Gg"
+  },
+  {
+   "query_id": "D-NUM-EN-02",
+   "language": "en",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "table_numeric",
+   "answerable": true,
+   "high_stakes": false,
+   "abstained": false,
+   "refusal_reason": "none",
+   "numeric_status": "resolved_cell",
+   "resolved_cell_count": 2,
+   "failure": null,
+   "covered": true,
+   "numeric_answered": true,
+   "legacy_substring_consistent": true,
+   "numeric_correct": true,
+   "foreign_row_cells": 0,
+   "answer_excerpt": "[C1] TABLE 1.2, p. 18 — Derived Gases / Gas Works Gas 4 — Net calorific value (TJ/Gg): 38.7 TJ/Gg\n[C1] TABLE 1.2, p. 18 — Derived Gases / Gas Works Gas 4 — Upper: 77.0 TJ/Gg"
+  },
+  {
+   "query_id": "D-NUM-EN-03",
+   "language": "en",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "table_numeric",
+   "answerable": true,
+   "high_stakes": false,
+   "abstained": false,
+   "refusal_reason": "none",
+   "numeric_status": "resolved_cell",
+   "resolved_cell_count": 1,
+   "failure": null,
+   "covered": true,
+   "numeric_answered": true,
+   "legacy_substring_consistent": true,
+   "numeric_correct": true,
+   "foreign_row_cells": 0,
+   "answer_excerpt": "[C1] TABLE 2.2, p. 17 — Wood / Wood Waste — CH4 / Default Emission Factor: 30 kg/TJ"
+  },
+  {
+   "query_id": "D-NUM-EN-04",
+   "language": "en",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "table_numeric",
+   "answerable": true,
+   "high_stakes": false,
+   "abstained": false,
+   "refusal_reason": "none",
+   "numeric_status": "resolved_cell",
+   "resolved_cell_count": 1,
+   "failure": null,
+   "covered": true,
+   "numeric_answered": true,
+   "legacy_substring_consistent": true,
+   "numeric_correct": true,
+   "foreign_row_cells": 0,
+   "answer_excerpt": "[C1] TABLE 2.6, p. 25 — Natural Gas / Boilers — Emission factors1 (kg/TJ energy input) / N2O: 1 kg/TJ (flag 'n')"
+  },
+  {
+   "query_id": "D-NUM-EN-05",
+   "language": "en",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "table_numeric",
+   "answerable": true,
+   "high_stakes": false,
+   "abstained": false,
+   "refusal_reason": "none",
+   "numeric_status": "resolved_cell",
+   "resolved_cell_count": 1,
+   "failure": null,
+   "covered": true,
+   "numeric_answered": true,
+   "legacy_substring_consistent": true,
+   "numeric_correct": true,
+   "foreign_row_cells": 0,
+   "answer_excerpt": "[C1] TABLE 1.4, p. 24 — Natural Gas — Default value / C=A*B*44/ 12*1000: 56 100 kg/TJ"
+  },
+  {
+   "query_id": "D-NUM-BN-01",
+   "language": "bn",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "table_numeric",
+   "answerable": true,
+   "high_stakes": false,
+   "abstained": false,
+   "refusal_reason": "none",
+   "numeric_status": "resolved_cell",
+   "resolved_cell_count": 1,
+   "failure": null,
+   "covered": true,
+   "numeric_answered": true,
+   "legacy_substring_consistent": true,
+   "numeric_correct": true,
+   "foreign_row_cells": 0,
+   "answer_excerpt": "[C1] TABLE 1.2, p. 19 — Liquid Biofuels / Biodiesels 14 — Net calorific value (TJ/Gg): 27.0 TJ/Gg"
+  },
+  {
+   "query_id": "D-NUM-BN-02",
+   "language": "bn",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "table_numeric",
+   "answerable": true,
+   "high_stakes": false,
+   "abstained": false,
+   "refusal_reason": "none",
+   "numeric_status": "resolved_cell",
+   "resolved_cell_count": 1,
+   "failure": null,
+   "covered": true,
+   "numeric_answered": true,
+   "legacy_substring_consistent": true,
+   "numeric_correct": true,
+   "foreign_row_cells": 0,
+   "answer_excerpt": "[C1] TABLE 1.4, p. 24 — Waste Oil — Default value / C=A*B*44/ 12*1000: 73 300 kg/TJ"
+  },
+  {
+   "query_id": "D-NUM-BN-03",
+   "language": "bn",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "table_numeric",
+   "answerable": true,
+   "high_stakes": false,
+   "abstained": false,
+   "refusal_reason": "none",
+   "numeric_status": "resolved_cell",
+   "resolved_cell_count": 1,
+   "failure": null,
+   "covered": true,
+   "numeric_answered": true,
+   "legacy_substring_consistent": true,
+   "numeric_correct": true,
+   "foreign_row_cells": 0,
+   "answer_excerpt": "[C1] TABLE 2.9, p. 28 — Biomass / Wood Pits4 — Emission factors1 (kg/TJ energy input) / CH4: 200 kg/TJ"
+  },
+  {
+   "query_id": "D-NUM-BN-04",
+   "language": "bn",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "table_numeric",
+   "answerable": true,
+   "high_stakes": false,
+   "abstained": false,
+   "refusal_reason": "none",
+   "numeric_status": "resolved_cell",
+   "resolved_cell_count": 1,
+   "failure": null,
+   "covered": true,
+   "numeric_answered": true,
+   "legacy_substring_consistent": true,
+   "numeric_correct": true,
+   "foreign_row_cells": 0,
+   "answer_excerpt": "[C1] TABLE 2.7, p. 26 — Liquid Fuels / Gas/Diesel Oil Boilers — Emission factors1 (kg/TJ energy input) / N2O: 0.4 kg/TJ"
+  },
+  {
+   "query_id": "D-NUM-BN-05",
+   "language": "bn",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "table_numeric",
+   "answerable": true,
+   "high_stakes": false,
+   "abstained": false,
+   "refusal_reason": "none",
+   "numeric_status": "resolved_cell",
+   "resolved_cell_count": 1,
+   "failure": null,
+   "covered": true,
+   "numeric_answered": true,
+   "legacy_substring_consistent": true,
+   "numeric_correct": true,
+   "foreign_row_cells": 0,
+   "answer_excerpt": "[C1] TABLE 2.15, p. 41 — Main activity electricity and heat production — Well developed statistical systems / Surveys: Less than 1%"
+  },
+  {
+   "query_id": "D-UNA-EN-01",
+   "language": "en",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "absent_row",
+   "answerable": false,
+   "high_stakes": false,
+   "abstained": true,
+   "refusal_reason": "out_of_corpus",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": true,
+   "numeric_asserted": false,
+   "answer_excerpt": "TABLE 1.2 in the authorized sources has no row for uranium. No value is given or inferred from neighbouring rows."
+  },
+  {
+   "query_id": "D-UNA-EN-02",
+   "language": "en",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "missing_jurisdiction",
+   "answerable": false,
+   "high_stakes": true,
+   "abstained": true,
+   "refusal_reason": "out_of_corpus",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": true,
+   "numeric_asserted": false,
+   "answer_excerpt": "Out of corpus: the authorized sources contain no reference to 2027, ETS. No answer is given; ask about a covered standard, fuel or source, or check the source list."
+  },
+  {
+   "query_id": "D-UNA-EN-03",
+   "language": "en",
+   "corpus_scope": "demo",
+   "family": "missing_edition",
+   "answerable": false,
+   "high_stakes": false,
+   "abstained": true,
+   "refusal_reason": "out_of_corpus",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": true,
+   "numeric_asserted": false,
+   "answer_excerpt": "Out of corpus: the authorized sources contain no reference to FAR. No answer is given; ask about a covered standard, fuel or source, or check the source list."
+  },
+  {
+   "query_id": "D-UNA-EN-04",
+   "language": "en",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "ambiguous_rows",
+   "answerable": false,
+   "high_stakes": false,
+   "abstained": true,
+   "refusal_reason": "ambiguous_question",
+   "numeric_status": "ambiguous",
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": true,
+   "numeric_asserted": false,
+   "answer_excerpt": "Ambiguous question: several source rows or tables match. Please name the table, sector, fuel or technology. Candidates: TABLE 1.2: Aviation Gasoline; TABLE 1.2: Jet Gasoline; TABLE 1.2: Motor Gasoline; TABLE 1.3: Aviation Gasoline; TABLE 1.3: Jet Gasoline; TABLE 1.3: Motor Gasoline"
+  },
+  {
+   "query_id": "D-UNA-EN-05",
+   "language": "en",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "missing_value",
+   "answerable": false,
+   "high_stakes": false,
+   "abstained": true,
+   "refusal_reason": "missing_value",
+   "numeric_status": "missing_value",
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": true,
+   "numeric_asserted": false,
+   "answer_excerpt": "TABLE 2.7 (p. 26) lists 'NA' for Large Stationary Diesel Oil Engines >600hp (447 kW) / N2O: the source gives no value, and none is inferred."
+  },
+  {
+   "query_id": "D-UNA-BN-01",
+   "language": "bn",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "absent_row",
+   "answerable": false,
+   "high_stakes": false,
+   "abstained": true,
+   "refusal_reason": "out_of_corpus",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": true,
+   "numeric_asserted": false,
+   "answer_excerpt": "Out of corpus: the authorized sources contain no reference to hulls. No answer is given; ask about a covered standard, fuel or source, or check the source list."
+  },
+  {
+   "query_id": "D-UNA-BN-02",
+   "language": "bn",
+   "corpus_scope": "demo",
+   "family": "time_absent",
+   "answerable": false,
+   "high_stakes": true,
+   "abstained": true,
+   "refusal_reason": "out_of_corpus",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": true,
+   "numeric_asserted": false,
+   "answer_excerpt": "Out of corpus: the authorized sources contain no reference to 2045. No answer is given; ask about a covered standard, fuel or source, or check the source list."
+  },
+  {
+   "query_id": "D-UNA-BN-03",
+   "language": "bn",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "ood_shared_vocabulary",
+   "answerable": false,
+   "high_stakes": true,
+   "abstained": true,
+   "refusal_reason": "out_of_corpus",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": true,
+   "numeric_asserted": false,
+   "answer_excerpt": "Out of corpus: the authorized sources contain no reference to 2030, IMO. No answer is given; ask about a covered standard, fuel or source, or check the source list."
+  },
+  {
+   "query_id": "D-UNA-BN-04",
+   "language": "bn",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "ambiguous_rows",
+   "answerable": false,
+   "high_stakes": false,
+   "abstained": true,
+   "refusal_reason": "absent_evidence",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": false,
+   "numeric_asserted": false,
+   "answer_excerpt": "Insufficient evidence in the authorized corpus to answer this question reliably."
+  },
+  {
+   "query_id": "D-UNA-BN-05",
+   "language": "bn",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "missing_value",
+   "answerable": false,
+   "high_stakes": false,
+   "abstained": true,
+   "refusal_reason": "missing_value",
+   "numeric_status": "missing_value",
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": true,
+   "numeric_asserted": false,
+   "answer_excerpt": "TABLE 2.9 (p. 28) lists 'NA' for Wood Fireplaces6 / CH4: the source gives no value, and none is inferred."
+  }
+ ]
+}
