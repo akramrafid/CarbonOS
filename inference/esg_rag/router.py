@@ -172,11 +172,17 @@ def esg_health_check():
 @router.get("/copilot/status")
 def get_copilot_status(principal: Principal = Depends(require("read"))):
     """Report Phase 04B Climate Copilot retrieval readiness, corpus coverage, and fixed read-only tool allow-list."""
-    from .copilot_tools import build_copilot_readiness_state
-    retriever, _, method, notice, tier = _get_lazy_copilot_retriever()
-    # The sparse tier never loads the dense model, so readiness must not load it either.
-    emb_info = (dict(retriever.embedding_info) if tier == "r2"
-                else {"model_name": "not loaded (sparse-only tier)", "is_fallback": False})
+    from .copilot_tools import TIER_METHODS, build_copilot_readiness_state, configured_retrieval_tier
+    # Readiness must stay cheap: never build the index or load a model just to report status.
+    if _LAZY_COPILOT is not None:
+        retriever, _, method, notice, tier = _LAZY_COPILOT
+        emb_info = (dict(retriever.embedding_info) if tier == "r2"
+                    else {"model_name": "not loaded (sparse-only tier)", "is_fallback": False})
+    else:
+        tier = configured_retrieval_tier()
+        method, notice = TIER_METHODS[tier], None
+        emb_info = ({"model_name": "intfloat/multilingual-e5-small (loads on first question)", "is_fallback": False}
+                    if tier == "r2" else {"model_name": "not loaded (sparse-only tier)", "is_fallback": False})
     state = build_copilot_readiness_state(embedding_info=emb_info, active_method=method,
                                           retrieval_tier=tier, retrieval_notice=notice)
     return state.model_dump()

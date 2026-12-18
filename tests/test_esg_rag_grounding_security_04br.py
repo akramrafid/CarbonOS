@@ -135,13 +135,14 @@ sys.path.insert(0, sys.argv[1])
 from esg_rag import router
 from esg_rag.auth import Principal
 from esg_rag.copilot_tools import run_bounded_copilot_turn
-retriever, coverage, method, notice, tier = router._get_lazy_copilot_retriever()
 state = router.get_copilot_status(principal=None)
+status_built_index = router._LAZY_COPILOT is not None
+retriever, coverage, method, notice, tier = router._get_lazy_copilot_retriever()
 p = Principal(sub="u", organization_id="o", role="auditor", is_demo=False, is_platform_operator=False)
 env = run_bounded_copilot_turn(query="What is the default NCV of Lignite in Table 1.2?", principal=p, db=None,
                                retriever=retriever, coverage=coverage, retrieval_method=method, official_only=True)
 print(json.dumps({"method": method, "tier": tier, "status_method": state["active_retrieval_method"],
-                  "numeric_status": env.numeric_status,
+                  "numeric_status": env.numeric_status, "status_built_index": status_built_index,
                   "dense_modules": sorted(m for m in ("torch", "sentence_transformers", "transformers") if m in sys.modules)}))
 """
 
@@ -157,6 +158,7 @@ class TestRetrievalTier(unittest.TestCase):
         self.assertEqual(result["status_method"], "candidate_r1_sparse_only")
         self.assertEqual(result["numeric_status"], "resolved_cell")
         self.assertEqual(result["dense_modules"], [])
+        self.assertFalse(result["status_built_index"])  # readiness never builds the index (E2E status latency)
 
     def test_r2_tier_without_a_dense_model_falls_back_visibly(self):
         from esg_rag.copilot_tools import active_retrieval_method
