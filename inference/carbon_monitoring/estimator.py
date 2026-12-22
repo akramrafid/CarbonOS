@@ -190,7 +190,7 @@ STRATUM_ALLOMETRY = {
         "soc_ndvi_factor": 0.6,
         "soc_pct_cv": 0.18,
         "allometry_cv": 0.105,        # Chave et al. 2014 pantropical allometric error
-        "description": "Sundarbans Estuarine Mangrove Complex (Tier-3 Blue Carbon)"
+        "description": "Sundarbans mangroves; synthetic training values, not field data"
     },
     "TROPICAL_MOIST_FOREST": {
         "root_shoot_ratio": 0.235,    # Mokany et al. 2006 / IPCC 2006 AFOLU
@@ -267,7 +267,8 @@ def calculate_multi_pool(
     soil_core_override: dict | None = None,
 ) -> dict:
     """
-    Computes IPCC Tier-3 / Verra VM0047 multi-pool carbon stocks:
+    Computes modelled carbon stocks for several pools. Not a Tier 3 inventory and not VM0047: no field calibration.
+
     1. Aboveground Biomass (AGB) Carbon: carbon_agb
     2. Belowground Biomass (BGB) Carbon: carbon_agb * root_shoot_ratio
     3. Soil Organic Carbon (SOC): bulk_density * soc_depth_cm * soc_pct (preferring measured core data)
@@ -753,7 +754,7 @@ class CarbonEstimator:
 
     def estimate_carbon_stock(self, indices_data, lat=None, lng=None, soil_core_override=None):
         """
-        Runs model inference for aggregate statistics with IPCC Tier-3 Multi-Pool Allometry
+        Runs model inference for aggregate statistics with literature allometry for several pools
         and IPCC Approach 2 Monte Carlo multi-pool error propagation.
         Uses measured EO bands directly when present in `indices_data['average_bands']` instead
         of overwriting spectral channels from scalar NDVI.
@@ -786,7 +787,7 @@ class CarbonEstimator:
             biomass_agb = 0.0
             carbon_agb = 0.0
 
-        # Multi-pool calculation (IPCC Tier-3 / Verra VM0047)
+        # Several carbon pools, from literature ratios
         multi_pool = calculate_multi_pool(
             biomass_agb,
             carbon_agb,

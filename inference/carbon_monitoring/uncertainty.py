@@ -9,8 +9,8 @@ from .models import GroundTruthPlot
 class ConformalUncertaintyEngine:
     """
     Split Conformal Prediction Engine (Vovk et al. / Angelopoulos & Bates 2021).
-    Provides finite-sample, distribution-free statistical coverage guarantees
-    P(Y in C(X)) >= 1 - alpha for carbon stock and emissions reductions.
+    The coverage guarantee P(Y in C(X)) >= 1 - alpha holds only after calibration with at least 20 real field plots that
+    are exchangeable with the area assessed. No such plots exist yet, so results carry the uncalibrated floor.
     """
 
     def __init__(self, alpha: float = 0.10):

@@ -52,7 +52,7 @@ class CarbonResult(Base):
     carbon_upper_90 = Column(Float, nullable=True)
     interval_method = Column(String(50), nullable=True)  # e.g. 'rf_tree_quantile'
 
-    # --- Multi-pool carbon stock vector (Sprint 2: IPCC Tier-3 / Verra VM0047) ---
+    # --- Multi-pool carbon stock vector (modelled, no field calibration) ---
     forest_stratum = Column(String(50), default="SUNDARBANS_MANGROVE", nullable=True)
     carbon_agb_tc_ha = Column(Float, nullable=True)  # Aboveground Biomass Carbon (tC/ha)
     carbon_bgb_tc_ha = Column(Float, nullable=True)  # Belowground Biomass Carbon (tC/ha)
