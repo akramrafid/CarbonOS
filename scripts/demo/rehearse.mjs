@@ -54,7 +54,7 @@ async function rehearse(browser, run) {
     for (let quiet = 0, tries = 0; quiet < 3 && tries < 200; tries += 1) { await page.waitForTimeout(50); quiet = open.size ? 0 : quiet + 1; }
   };
   if (VIDEO) {
-    const label = `${LANG === 'bn' ? 'ধারণ করা প্রদর্শনী। প্রতিষ্ঠান ও সব তথ্য কাল্পনিক।' : 'Recorded demonstration. The company and all data are fictional.'} CarbonOS ${COMMIT} · ${new Date().toISOString().slice(0, 10)}`;
+    const label = `${LANG === 'bn' ? 'ধারণ করা প্রদর্শনী। প্রতিষ্ঠান ও সব তথ্য কাল্পনিক।' : 'Recorded demonstration. The company and all data are fictional.'} CarbonOS ${COMMIT} · ${new Date().toLocaleDateString('en-CA')}`;
     await page.addInitScript((text) => addEventListener('load', () => setTimeout(() => {
       const bar = document.createElement('div');
       bar.textContent = text;
