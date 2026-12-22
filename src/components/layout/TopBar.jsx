@@ -293,7 +293,7 @@ export function TopBar({ onOpenMobileDrawer, onOpenCommandPalette }) {
 function Breadcrumbs({ crumbs }) {
   const { t } = useTranslation();
   return (
-    <nav aria-label="Breadcrumb" className="hidden sm:flex items-center gap-1.5 text-xs font-mono text-fg-muted min-w-0">
+    <nav aria-label={t('a11y.breadcrumb')} className="hidden sm:flex items-center gap-1.5 text-xs font-mono text-fg-muted min-w-0">
       {crumbs.map((crumb, idx) => {
         const label = crumb.labelKey ? t(crumb.labelKey, crumb.label) : crumb.label;
         return (

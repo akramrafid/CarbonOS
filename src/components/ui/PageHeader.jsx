@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useContext } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ChevronRight } from '@/components/ui/icons';
 import Link from 'next/link';
 import { DashboardLayoutContext } from '../layout/DashboardLayout';
@@ -24,6 +25,7 @@ export function PageHeader({
   titleClassName = '',
   align = 'left'
 }) {
+  const { t } = useTranslation();
   const isCentered = align === 'center';
   const insideDashboardLayout = useContext(DashboardLayoutContext);
   const showBreadcrumbs = !insideDashboardLayout && breadcrumbs.length > 0;
@@ -31,7 +33,7 @@ export function PageHeader({
     <header className={`w-full mb-4 pb-3 ${isCentered ? 'text-center' : 'border-b border-carbon-border/60 dark:border-border-subtle/60'} ${className}`}>
       {/* Breadcrumbs */}
       {showBreadcrumbs && (
-        <nav aria-label="Breadcrumb" className={`flex items-center gap-1.5 text-xs text-mist mb-2 ${isCentered ? 'justify-center' : ''}`}>
+        <nav aria-label={t('a11y.breadcrumb')} className={`flex items-center gap-1.5 text-xs text-mist mb-2 ${isCentered ? 'justify-center' : ''}`}>
           {breadcrumbs.map((crumb, idx) => {
             const isLast = idx === breadcrumbs.length - 1;
             return (

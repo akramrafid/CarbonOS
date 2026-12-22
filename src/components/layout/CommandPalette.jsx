@@ -148,7 +148,7 @@ export function CommandPalette({ isOpen, onClose }) {
               type="button"
               onClick={() => setQuery('')}
               className="p-1 rounded text-fg-muted hover:text-fg-primary"
-              aria-label="Clear query"
+              aria-label={t('a11y.clearQuery')}
             >
               <X className="w-4 h-4" />
             </button>
@@ -163,7 +163,7 @@ export function CommandPalette({ isOpen, onClose }) {
           id="command-palette-listbox"
           ref={listRef}
           role="listbox"
-          aria-label="Navigation results"
+          aria-label={t('a11y.navResults')}
           className="flex-1 overflow-y-auto p-2 space-y-1 scrollbar-thin"
         >
           {filteredItems.length === 0 ? (

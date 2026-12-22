@@ -79,7 +79,7 @@ export function MobileDrawer({ isOpen, onClose }) {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Mobile Navigation Menu"
+      aria-label={t('a11y.mobileMenu')}
       className="fixed inset-0 z-[9999] flex md:hidden bg-black/60 backdrop-blur-sm animate-fade-in"
       onClick={onClose}
     >
@@ -96,7 +96,7 @@ export function MobileDrawer({ isOpen, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close menu"
+            aria-label={t('a11y.closeMenu')}
             className="p-2 rounded-lg min-w-[44px] min-h-[44px] flex items-center justify-center text-fg-secondary hover:text-fg-primary hover:bg-bg-elevated transition-colors"
           >
             <X className="w-5 h-5" />

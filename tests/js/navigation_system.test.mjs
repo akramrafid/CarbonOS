@@ -46,7 +46,7 @@ test('Phase 4 Component Architecture: DashboardSidebar implements rail, tooltips
   assert.ok(content.includes('Tooltip'), 'DashboardSidebar must use Tooltip in rail mode');
   assert.ok(content.includes('scrollIntoView'), 'DashboardSidebar must support auto-scrolling active item into view');
   assert.ok(content.includes('mask-image'), 'DashboardSidebar must include top/bottom gradient fade mask');
-  assert.ok(content.includes('aria-label="Dashboard navigation"'), 'DashboardSidebar must declare accessible nav landmark');
+  assert.ok(content.includes("aria-label={t('a11y.dashboardNav')}"), 'DashboardSidebar must declare accessible nav landmark');
   assert.ok(content.includes('aria-current'), 'DashboardSidebar must set aria-current on active link');
 });
 
@@ -68,7 +68,7 @@ test('Phase 4 Component Architecture: MobileTabBar implements touch targets and 
 
   assert.ok(content.includes('safe-area-inset-bottom'), 'MobileTabBar must respect safe-area-inset-bottom');
   assert.ok(content.includes('min-h-[48px]'), 'MobileTabBar must provide min 44px (48px) touch targets');
-  assert.ok(content.includes('aria-label="Mobile Bottom Navigation"'), 'MobileTabBar must declare accessible nav landmark');
+  assert.ok(content.includes("aria-label={t('a11y.mobileBottom')}"), 'MobileTabBar must declare accessible nav landmark');
 });
 
 test('navigation holds four groups of working pages, each fully described', () => {

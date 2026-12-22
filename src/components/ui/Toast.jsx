@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { CheckCircle2, AlertCircle, Info, AlertTriangle, X } from '@/components/ui/icons';
 
 /**
@@ -11,6 +12,7 @@ export const Toast = ({
   onClose,
   className = ''
 }) => {
+  const { t } = useTranslation();
   const icons = {
     success: <CheckCircle2 className="w-4 h-4 text-emerald" />,
     error: <AlertCircle className="w-4 h-4 text-red-500" />,
@@ -37,7 +39,7 @@ export const Toast = ({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Dismiss notification"
+          aria-label={t('a11y.dismiss')}
           className="ml-2 text-carbon-text-muted hover:text-carbon-text transition-colors p-1 rounded-lg cursor-pointer"
         >
           <X className="w-3.5 h-3.5" />

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { SolarSun, SolarMoon, SolarMonitor } from './PremiumIcon';
 import { useTheme } from '../../context/ThemeContext';
 
@@ -9,20 +10,21 @@ import { useTheme } from '../../context/ThemeContext';
  * - `variant="segmented"`: 3-way Light / Dark / System mode selector
  */
 export function ThemeToggle({ variant = 'icon', className = '', id }) {
+  const { t } = useTranslation();
   const { theme, mode, setTheme, toggleTheme } = useTheme();
 
   if (variant === 'segmented') {
     const options = [
-      { id: 'light', label: 'Light', icon: SolarSun },
-      { id: 'dark', label: 'Dark', icon: SolarMoon },
-      { id: 'system', label: 'System', icon: SolarMonitor },
+      { id: 'light', label: t('a11y.light'), icon: SolarSun },
+      { id: 'dark', label: t('a11y.dark'), icon: SolarMoon },
+      { id: 'system', label: t('a11y.system'), icon: SolarMonitor },
     ];
 
     return (
       <div
         id={id}
         role="radiogroup"
-        aria-label="Color theme mode"
+        aria-label={t('a11y.themeMode')}
         className={`inline-flex items-center rounded-full bg-bg-elevated border border-border-subtle p-1 gap-0.5 ${className}`}
       >
         {options.map((opt) => {
@@ -34,7 +36,7 @@ export function ThemeToggle({ variant = 'icon', className = '', id }) {
               type="button"
               role="radio"
               aria-checked={isSelected}
-              aria-label={`${opt.label} theme`}
+              aria-label={t('a11y.theme', { name: opt.label })}
               onClick={(e) => setTheme(opt.id, e)}
               className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full text-xs font-mono transition-colors min-h-[44px] min-w-[44px] cursor-pointer focus-ring-standard ${
                 isSelected

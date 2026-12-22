@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useId } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Search, X } from '@/components/ui/icons';
 
 const CONTROL_BASE =
@@ -223,6 +224,7 @@ export function SearchInput({
   ariaLabel = 'Search',
   className = '',
 }) {
+  const { t } = useTranslation();
   return (
     <div className={`relative flex items-center ${className}`}>
       <Search className="w-4 h-4 text-fg-muted absolute left-3 pointer-events-none" aria-hidden="true" />
@@ -238,7 +240,7 @@ export function SearchInput({
         <button
           type="button"
           onClick={() => onChange?.('')}
-          aria-label="Clear search"
+          aria-label={t('a11y.clearSearch')}
           className="absolute right-1.5 min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-md text-fg-muted hover:text-fg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           <X className="w-4 h-4" aria-hidden="true" />

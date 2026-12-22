@@ -1,4 +1,5 @@
 import React, { useEffect, useCallback, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { X } from '@/components/ui/icons';
 import IconButton from './IconButton';
 
@@ -17,6 +18,7 @@ export function Drawer({
   showClose = true,
   className = ''
 }) {
+  const { t } = useTranslation();
   const drawerRef = useRef(null);
   const previousActiveElement = useRef(null);
 
@@ -121,7 +123,7 @@ export function Drawer({
           {showClose && (
             <IconButton
               icon={<X className="w-5 h-5" />}
-              aria-label="Close drawer"
+              aria-label={t('a11y.closeDrawer')}
               onClick={onClose}
               size="sm"
             />

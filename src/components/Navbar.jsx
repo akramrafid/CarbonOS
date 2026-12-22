@@ -318,7 +318,7 @@ const Navbar = () => {
       >
         <nav
           data-floating-nav="true"
-          aria-label="Primary navigation"
+          aria-label={t('a11y.primaryNav')}
           className="relative mx-auto flex h-16 lg:h-[72px] w-full max-w-7xl items-center justify-between gap-2 xl:gap-4 px-3 sm:px-6 lg:px-8"
         >
           {/* Left: Official CarbonZero Brand Lockup */}
@@ -663,7 +663,7 @@ const Navbar = () => {
             id="mobile-menu-drawer"
             role="dialog"
             aria-modal="true"
-            aria-label="Mobile navigation menu"
+            aria-label={t('a11y.mobileNav')}
             onClick={(e) => e.stopPropagation()}
             className="cos-drawer-sheet fixed inset-y-0 right-0 w-full max-w-sm bg-bg-surface border-l border-border-subtle shadow-2xl flex flex-col overflow-y-auto pt-[max(1rem,env(safe-area-inset-top,1rem))] pb-[max(1.5rem,env(safe-area-inset-bottom,1.5rem))] px-5"
           >
@@ -680,7 +680,7 @@ const Navbar = () => {
               <button
                 type="button"
                 onClick={closeMenu}
-                aria-label="Close navigation menu"
+                aria-label={t('a11y.closeNav')}
                 className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full border border-border-subtle bg-bg-muted/70 text-fg-secondary hover:text-fg-primary hover:bg-bg-elevated active:scale-[0.96] transition-[color,background-color,transform] duration-150 focus-ring-standard"
               >
                 <X size={20} aria-hidden="true" />

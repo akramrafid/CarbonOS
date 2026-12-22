@@ -31,7 +31,7 @@ export const DashboardSidebar = memo(function DashboardSidebar({ collapsed, onTo
 
   return (
     <aside
-      aria-label="Dashboard navigation"
+      aria-label={t('a11y.dashboardNav')}
       className={`hidden md:flex flex-col border-r border-border-subtle bg-bg-surface transition-[width] duration-200 select-none shrink-0 sticky top-0 h-screen z-40 min-w-0 ${collapsed ? 'w-16' : 'w-64'}`}
     >
       <div className={`h-16 flex items-center border-b border-border-subtle shrink-0 ${collapsed ? 'justify-center px-1.5 gap-1' : 'justify-between px-4'}`}>

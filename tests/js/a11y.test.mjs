@@ -17,7 +17,7 @@ test('Modal: implements focus trap, Escape key handling, and ARIA dialog semanti
   assert.ok(code.includes("e.key === 'Escape'"), 'Modal must handle Escape key dismissal');
   assert.ok(code.includes("e.key === 'Tab'"), 'Modal must trap keyboard Tab navigation');
   assert.ok(code.includes('previousActiveElement'), 'Modal must restore focus to trigger element on close');
-  assert.ok(code.includes('aria-label="Close modal"'), 'Close button must have an accessible name');
+  assert.ok(code.includes("aria-label={t('a11y.closeModal')}"), 'Close button must have an accessible name');
   assert.ok(code.includes('min-w-[44px] min-h-[44px]'), 'Close button must satisfy minimum 44px touch target');
 });
 
@@ -29,7 +29,7 @@ test('ToastContext: provides aria-live announcements and accessible region', () 
   const code = fs.readFileSync(toastPath, 'utf-8');
 
   assert.ok(code.includes('role="region"'), 'ToastContainer must have role="region"');
-  assert.ok(code.includes('aria-label="Notifications"'), 'ToastContainer must have accessible label');
+  assert.ok(code.includes("aria-label={t('a11y.notifications')}"), 'ToastContainer must have accessible label');
   assert.ok(code.includes('aria-live='), 'Toasts must specify aria-live for screen readers');
   assert.ok(code.includes('role='), 'Toasts must specify role status or alert');
   assert.ok(code.includes('aria-label="Close notification"'), 'Toast dismiss button must have accessible label');

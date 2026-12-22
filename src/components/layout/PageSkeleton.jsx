@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PAGE_TRANSITION_TIMING } from '../../lib/motion';
 
 /**
@@ -9,6 +10,7 @@ import { PAGE_TRANSITION_TIMING } from '../../lib/motion';
  *   or Marketing pages, while the persistent shell (Navbar, Sidebar, TopBar, Footer) stays mounted.
  */
 export function PageSkeleton({ mode = 'dashboard', immediate = false }) {
+  const { t } = useTranslation();
   const [show, setShow] = useState(immediate);
 
   useEffect(() => {
@@ -29,7 +31,7 @@ export function PageSkeleton({ mode = 'dashboard', immediate = false }) {
         role="status"
         aria-live="polite"
         aria-busy="true"
-        aria-label="Loading page content"
+        aria-label={t('a11y.loadingContent')}
         className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16 space-y-10 animate-pulse motion-reduce:animate-none"
       >
         {/* Hero / Page Header Skeleton */}
@@ -65,7 +67,7 @@ export function PageSkeleton({ mode = 'dashboard', immediate = false }) {
       role="status"
       aria-live="polite"
       aria-busy="true"
-      aria-label="Loading workspace view"
+      aria-label={t('a11y.loadingWorkspace')}
       className="w-full space-y-6 animate-pulse motion-reduce:animate-none"
     >
       {/* PageHeader Skeleton */}

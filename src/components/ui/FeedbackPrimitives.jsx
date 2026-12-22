@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useId, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   AlertCircle,
   AlertTriangle,
@@ -210,9 +211,10 @@ export function OfflineState({
 }
 
 export function FilterChips({ chips = [], onRemove, onClearAll }) {
+  const { t } = useTranslation();
   if (!chips.length) return null;
   return (
-    <div className="flex flex-wrap items-center gap-2" role="region" aria-label="Active filters">
+    <div className="flex flex-wrap items-center gap-2" role="region" aria-label={t('a11y.activeFilters')}>
       {chips.map((chip) => (
         <span
           key={chip.id}
@@ -245,9 +247,10 @@ export function FilterChips({ chips = [], onRemove, onClearAll }) {
 }
 
 export function Pagination({ page = 1, totalPages = 1, onPageChange }) {
+  const { t } = useTranslation();
   const safeTotal = Math.max(1, totalPages);
   return (
-    <nav aria-label="Table pagination" className="flex items-center justify-between gap-4 pt-3 border-t border-border-subtle">
+    <nav aria-label={t('a11y.pagination')} className="flex items-center justify-between gap-4 pt-3 border-t border-border-subtle">
       <span className="text-xs font-mono tabular-nums text-fg-muted">
         Page {page} of {safeTotal}
       </span>

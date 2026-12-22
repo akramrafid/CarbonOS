@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PAGE_TRANSITION_TIMING } from '../../lib/motion';
 import { subscribeRouteLoading } from '../../lib/routePrefetch';
 
@@ -8,6 +9,7 @@ import { subscribeRouteLoading } from '../../lib/routePrefetch';
  * takes longer than 150ms (`PAGE_TRANSITION_TIMING.progressDelayMs`).
  */
 export function TopProgressBar({ isPending = false }) {
+  const { t } = useTranslation();
   const [chunkBusy, setChunkBusy] = useState(false);
   const [visible, setVisible] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -51,7 +53,7 @@ export function TopProgressBar({ isPending = false }) {
   return (
     <div
       role="progressbar"
-      aria-label="Page loading"
+      aria-label={t('a11y.loadingPage')}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(progress)}

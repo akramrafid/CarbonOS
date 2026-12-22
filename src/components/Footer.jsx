@@ -53,7 +53,7 @@ export const Footer = ({ variant = 'full' }) => {
   if (variant === 'slim') {
     return (
       <footer
-        aria-label="Workspace footer"
+        aria-label={t('a11y.workspaceFooter')}
         className="relative w-full bg-bg-canvas text-fg-muted font-sans text-xs mt-auto"
       >
         {/* Top Gradient Hairline */}
@@ -150,7 +150,7 @@ export const Footer = ({ variant = 'full' }) => {
         {/* Main Glassmorphic Footer Body */}
         <footer
           id="footer-section"
-          aria-label="Site footer"
+          aria-label={t('a11y.siteFooter')}
           className="relative z-10 w-full bg-bg-surface/95 backdrop-blur-2xl pt-10 sm:pt-14 pb-20 xl:pb-16 rounded-t-[2.5rem] border-t border-border-subtle"
         >
           {/* Inner Gradient Hairline at Top of Footer Card */}
@@ -234,7 +234,7 @@ export const Footer = ({ variant = 'full' }) => {
 
             {/* Desktop 4-Column Navigation Links Grid */}
             <nav
-              aria-label="Footer navigation"
+              aria-label={t('a11y.footerNav')}
               className="hidden md:grid grid-cols-2 lg:grid-cols-4 gap-8 mb-12"
             >
               {columns.map((col) => (
@@ -260,7 +260,7 @@ export const Footer = ({ variant = 'full' }) => {
 
             {/* Mobile Accordion Navigation Columns (<768px) */}
             <nav
-              aria-label="Mobile footer navigation"
+              aria-label={t('a11y.mobileFooterNav')}
               className="md:hidden space-y-2 mb-8"
             >
               {columns.map((col) => {
