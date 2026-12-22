@@ -4,6 +4,7 @@ const DJANGO_BACKEND_URL = process.env.DJANGO_BACKEND_URL || 'http://127.0.0.1:8
 
 const nextConfig = {
   reactStrictMode: true,
+  distDir: process.env.NEXT_DIST_DIR || '.next', // tests/e2e/serve.sh keeps its build apart
   images: {
     unoptimized: true,
   },
