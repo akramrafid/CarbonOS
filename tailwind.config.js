@@ -19,9 +19,6 @@ export default {
         fg: {
           primary: 'var(--color-fg-primary)',
         },
-        bkash: 'var(--color-brand-bkash)',
-        nagad: 'var(--color-brand-nagad)',
-        rocket: 'var(--color-brand-rocket)',
         */
         bg: {
           canvas: 'rgb(var(--color-bg-canvas-rgb) / <alpha-value>)',
@@ -53,9 +50,6 @@ export default {
         status: Object.fromEntries([['success', 'success'], ['warning', 'warning'], ['danger', 'error'], ['info', 'info']].map(
           ([name, token]) => [name, `color-mix(in srgb, var(--color-status-${token}) calc(<alpha-value> * 100%), transparent)`])),
         'secondary-accent': 'rgb(var(--color-secondary-accent-rgb) / <alpha-value>)',
-        bkash: 'rgb(var(--color-brand-bkash-rgb) / <alpha-value>)',
-        nagad: 'rgb(var(--color-brand-nagad-rgb) / <alpha-value>)',
-        rocket: 'rgb(var(--color-brand-rocket-rgb) / <alpha-value>)',
         forest: 'rgb(var(--color-forest-rgb) / <alpha-value>)',
         // [COMMENTED OUT FOR PERSONAL REFERENCE — single string token left 54 carbon-* utility classes unmapped]
         // carbon: 'var(--color-carbon)',
