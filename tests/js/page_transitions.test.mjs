@@ -153,9 +153,11 @@ test('Phase 6 Scroll Restoration, Heading Focus, Aria-Live Announcement, and Sha
     path.join(ROOT, 'src/components/layout/DashboardSidebar.jsx'),
     'utf-8'
   );
+  // The active row carries its own background. A highlight that slid between rows left the new label in the inverse
+  // colour on the page background, unreadable, until it arrived.
   assert.ok(
-    sidebarCode.includes("getSharedElementLayoutId('sidebar', 'active-pill')"),
-    'DashboardSidebar must use shared-element layoutId for active pill indicator'
+    sidebarCode.includes("isActive ? 'bg-accent text-fg-inverse font-semibold'") && !sidebarCode.includes('layoutId'),
+    'the active sidebar row must have its own background'
   );
 });
 

@@ -204,9 +204,9 @@
   --color-viz-series-4: #FBBF24;
   --color-viz-series-5: #FB923C;
   --color-viz-series-6: #CBD5E1;
-  --color-scope-1: #FBBF24;
-  --color-scope-2: #56C6AD;
-  --color-scope-3: #67E8F9;
+  --color-scope-1: #D08020;
+  --color-scope-2: #4A90E2;
+  --color-scope-3: #1FA57F;
 
   /* Bangladesh MFS Brand Colors */
   --color-brand-bkash: #E2136E;
@@ -383,9 +383,9 @@
   --color-viz-series-4: #8A4B08;
   --color-viz-series-5: #B54708;
   --color-viz-series-6: #52645B;
-  --color-scope-1: #8A4B08;
-  --color-scope-2: #256D67;
-  --color-scope-3: #1D5E7A;
+  --color-scope-1: #C2570C;
+  --color-scope-2: #2563B0;
+  --color-scope-3: #0E8A6D;
 
   /* Legacy Visualization & GIS Compatibility Tokens (Light Theme Overrides) */
   --color-viz-emerald: #2E6B3E;

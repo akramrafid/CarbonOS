@@ -63,27 +63,14 @@ test('Phase 7.2: KpiTicker parses formatted telemetry values and exposes sr-only
   assert.match(tickerSrc, /tabular-nums/, 'Must enforce tabular-nums');
 });
 
-test('Phase 7.5: Guided ESG Flow driven by real state and expandable HowCalculatedPanel', () => {
-  const wizardSrc = fs.readFileSync(
-    path.join(ROOT, 'src/views/platform/esg/BillIntakeWizard.jsx'),
-    'utf8'
-  );
-  const step3Src = fs.readFileSync(
-    path.join(ROOT, 'src/views/platform/esg/bill-wizard/Step3FillGaps.jsx'),
-    'utf8'
-  );
-  const howCalcSrc = fs.readFileSync(
-    path.join(ROOT, 'src/views/platform/esg/bill-wizard/HowCalculatedPanel.jsx'),
-    'utf8'
-  );
-
-  assert.match(wizardSrc, /fields complete/);
-  assert.match(wizardSrc, /esg-semantic-stepper/);
-  assert.match(wizardSrc, /esg-scan-shimmer/);
-  assert.match(step3Src, /firstInput\.focus/);
-  assert.match(step3Src, /handleFieldBlur/);
-  assert.match(howCalcSrc, /How was this calculated\?/);
-  assert.match(howCalcSrc, /KpiTicker/);
+test('Phase 7.5: guided bill intake reports only state that the service confirmed', () => {
+  const wizard = fs.readFileSync(path.join(ROOT, 'src/views/platform/esg/BillIntakeWizard.jsx'), 'utf8');
+  // Every value needs a person's decision, and the page image is beside the value it was read from.
+  assert.match(wizard, /waiting\.length > 0 \|\| missing\.length > 0 \|\| problems\.length > 0/);
+  assert.match(wizard, /SourceRegionMap/);
+  // No provisional factors, no client-side arithmetic, no timed or simulated progress.
+  assert.doesNotMatch(wizard, /allow_provisional|setTimeout|setInterval|animate-/);
+  assert.doesNotMatch(wizard, /emissions_kg\s*[*+/-]|quantity\s*\*/);
 });
 
 test('Phase 7.7: Micro-interactions, @media (hover: hover), swipeable Toast, and EmptyState', () => {

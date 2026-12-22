@@ -50,6 +50,8 @@ export default {
           active: 'rgb(var(--color-accent-active-rgb) / <alpha-value>)',
           muted: 'rgb(var(--color-accent-default-rgb) / 0.12)',
         },
+        status: Object.fromEntries([['success', 'success'], ['warning', 'warning'], ['danger', 'error'], ['info', 'info']].map(
+          ([name, token]) => [name, `color-mix(in srgb, var(--color-status-${token}) calc(<alpha-value> * 100%), transparent)`])),
         'secondary-accent': 'rgb(var(--color-secondary-accent-rgb) / <alpha-value>)',
         bkash: 'rgb(var(--color-brand-bkash-rgb) / <alpha-value>)',
         nagad: 'rgb(var(--color-brand-nagad-rgb) / <alpha-value>)',

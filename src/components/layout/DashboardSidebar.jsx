@@ -13,8 +13,7 @@ import {
 import { isNavItemActive } from '../../config/nav.config';
 import BrandLogo from '../BrandLogo';
 import { Tooltip } from '../ui/Tooltip';
-import { LayoutGroup, m } from 'framer-motion';
-import { getSharedElementLayoutId, EASINGS, getPrefersReducedMotion } from '../../lib/motion';
+import { getPrefersReducedMotion } from '../../lib/motion';
 import { PremiumIcon } from '../ui/PremiumIcon';
 import { BRAND } from '../../config/brand';
 import { NavStatusChip, WithActiveSection, WorkspaceStatusCard, useNavGroups } from './navParts';
@@ -94,7 +93,6 @@ function SidebarGroups({ collapsed, pathname, sectionId }) {
       aria-label={t('nav.primary', 'Workspace sections')}
       className="flex-1 overflow-y-auto p-3 space-y-5 scrollbar-thin [mask-image:linear-gradient(to_bottom,transparent,black_12px,black_calc(100%-12px),transparent)] min-w-0"
     >
-      <LayoutGroup id="dashboard-sidebar">
         {groups.map((group) => {
           const hasActive = group.items.some((item) => isNavItemActive(item, pathname, sectionId));
           const isOpen = collapsed || hasActive || (openGroups[group.id] ?? true);
@@ -126,7 +124,6 @@ function SidebarGroups({ collapsed, pathname, sectionId }) {
             </div>
           );
         })}
-      </LayoutGroup>
     </nav>
   );
 }
@@ -143,17 +140,9 @@ function SidebarItem({ item, collapsed, isActive, activeRef }) {
       aria-current={isActive ? 'page' : undefined}
       aria-label={collapsed ? label : undefined}
       className={`group relative flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors duration-150 min-h-[40px] focus-ring-standard min-w-0 ${
-        isActive ? 'text-fg-inverse font-semibold' : 'text-fg-secondary hover:text-fg-primary hover:bg-bg-elevated'
+        isActive ? 'bg-accent text-fg-inverse font-semibold' : 'text-fg-secondary hover:text-fg-primary hover:bg-bg-elevated'
       } ${collapsed ? 'justify-center px-0' : ''}`}
     >
-      {isActive && (
-        <m.span
-          layoutId={getSharedElementLayoutId('sidebar', 'active-pill')}
-          transition={EASINGS.spring}
-          className="absolute inset-0 rounded-xl bg-accent shadow-sm -z-0"
-          aria-hidden="true"
-        />
-      )}
       <PremiumIcon name={item.icon} className="relative z-10 w-4 h-4 shrink-0 transition-transform group-hover:scale-105" />
       {!collapsed && <span className="relative z-10 flex-1 text-left leading-snug">{label}</span>}
       {!collapsed && <span className="relative z-10 ml-auto flex"><NavStatusChip capability={item.capability} isActive={isActive} /></span>}
