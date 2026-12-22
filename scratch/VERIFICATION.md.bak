@@ -285,7 +285,7 @@ Executed live end-to-end trace script (`scratch/run_e2e_trace.py`) for both an E
      Exact match to microgram ($\Delta = 0.000000$).
 5. **Invite Approver** (`POST /api/esg/invitations`):
    - Status: `201 Created`
-   - Token generated: `xBVErITuvtfXYyeR1ilJkPL-Gelnay4ZUxDxA1fm07E`
+   - Token generated: `[REDACTED]`
 6. **Second-User Approval** (`POST /factors/{id}/approve`):
    - Status: `200 OK` by `approver-a` (different from `admin-a`). Factor status becomes `APPROVED`.
 7. **Post to Period & Calculation**:

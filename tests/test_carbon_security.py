@@ -57,7 +57,7 @@ class TestCarbonSecuritySuite(unittest.TestCase):
 
     def test_401_tampered_or_invalid_signature(self):
         req = MockRequest()
-        bad_token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLTEifQ.invalid_sig"
+        bad_token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLTEifQ.invalid_sig"  # gitleaks:allow (deliberately invalid)
         with self.assertRaises(HTTPException) as ctx:
             get_current_user(request=req, authorization=f"Bearer {bad_token}")
         self.assertEqual(ctx.exception.status_code, 401)

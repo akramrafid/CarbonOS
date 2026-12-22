@@ -28,11 +28,11 @@ A comprehensive security scan of CarbonOS Bangladesh was conducted across source
 - **File Locations:**
   1. `src/pages/platform/MRVDashboard.jsx:148`
      ```javascript
-     const BLYNK_TOKEN = "wwKSjCxjjeox9NoiH1hkiet359mok4Wf";
+     const BLYNK_TOKEN = "[REDACTED — treat as compromised, rotate]";
      ```
   2. `src/components/LiveMetrics.jsx:69`
      ```javascript
-     const BLYNK_TOKEN = "wwKSjCxjjeox9NoiH1hkiet359mok4Wf";
+     const BLYNK_TOKEN = "[REDACTED — treat as compromised, rotate]";
      ```
 - **Historical Git Evidence:** Committed in `fb9073f` and `e596ea8`.
 - **Attack Vector:** Any user visiting the public website can inspect the JavaScript source code, extract the active Blynk authentication token, and issue unauthorized commands directly to the hardware device via `https://blynk.cloud/external/api/update?token=...`, or spoof ambient CO₂ / temperature / air quality telemetry.
@@ -41,7 +41,7 @@ A comprehensive security scan of CarbonOS Bangladesh was conducted across source
   2. Transition telemetry polling to an authenticated backend proxy route in Django (`/api/farmers-ai/mrv/telemetry/live/`) or server-side worker that reads `BLYNK_AUTH_TOKEN` from secure server environment variables.
   3. Support frontend environment variable `VITE_BLYNK_AUTH_TOKEN` strictly for isolated development sandbox testing.
   4. **SECRET ROTATION ADVISORY FOR REPO OWNER:**
-     > **IMPORTANT NOTICE:** The credential `"wwKSjCxjjeox9NoiH1hkiet359mok4Wf"` has been committed to the public Git repository history. Removing it from source code files does NOT revoke the credential on the Blynk Cloud platform. The project owner must immediately log into the Blynk Cloud Console (`https://blynk.cloud`), navigate to Device Settings, and click **"Reset Device Auth Token"** to revoke the compromised token.
+     > **IMPORTANT NOTICE:** The credential `"[REDACTED]"` has been committed to the public Git repository history. Removing it from source code files does NOT revoke the credential on the Blynk Cloud platform. The project owner must immediately log into the Blynk Cloud Console (`https://blynk.cloud`), navigate to Device Settings, and click **"Reset Device Auth Token"** to revoke the compromised token.
 
 ---
 
