@@ -16,13 +16,13 @@ class FrontendContractChecker:
     """Validate design, growth, accessibility, and performance handoff artifacts."""
 
     SOURCE_EXTENSIONS = {".css", ".scss", ".sass", ".less", ".tsx", ".jsx", ".vue", ".svelte", ".html"}
-    # SKIP_DIRS = {".git", "node_modules", "dist", "build", ".next", "coverage", "vendor"}  # [COMMENTED OUT FOR PERSONAL REFERENCE — scanned venv site-packages and QA report outputs]
+    # SKIP_DIRS = {".git", "node_modules", "dist", "build", ".next", ".next-e2e", "coverage", "vendor"}  # [COMMENTED OUT FOR PERSONAL REFERENCE — scanned venv site-packages and QA report outputs]
     SKIP_DIRS = {
         ".git",
         "node_modules",
         "dist",
         "build",
-        ".next",
+        ".next", ".next-e2e",
         "coverage",
         "vendor",
         "venv",
