@@ -20,7 +20,7 @@ const sharp = require('sharp');
 
 const BASE_URL = (process.env.QA_BASE_URL || 'http://127.0.0.1:3001').replace(/\/$/, '');
 const OUT_DIR = path.resolve('public/marketing/tour');
-const MANIFEST = path.resolve('docs/carbonos-v3/phase-02/logs/tour-capture-manifest.json');
+const MANIFEST = path.resolve('docs/carbonos-v4/p01/evidence/tour-capture-manifest.json');
 const THEMES = ['light', 'dark'];
 const VIEWPORT = { width: 1440, height: 900 };
 
