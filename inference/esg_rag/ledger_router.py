@@ -831,9 +831,7 @@ def upsert_base_year_policy(body: BaseYearPolicyIn, p: Principal = Depends(requi
 @router.get("/base-year-policy")
 def get_base_year_policy(p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
     row = db.query(BaseYearPolicy).filter(BaseYearPolicy.organization_id == p.organization_id).first()
-    if row is None:
-        raise HTTPException(404, "No base year policy configured")
-    return out(row)
+    return out(row) if row else None  # an organisation that has not chosen a base year is a normal state, not an error
 
 
 @router.post("/base-year-policy/evaluate")
