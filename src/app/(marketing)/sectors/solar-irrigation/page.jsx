@@ -1,5 +1,7 @@
-import View from '@/views/sectors/SolarIrrigation';
+import PublicPage from '@/components/marketing/PublicPage';
+
+export const metadata = { title: 'Solar irrigation', alternates: { canonical: '/sectors/solar-irrigation' } };
 
 export default function Page() {
-  return <View />;
+  return <PublicPage page="sectors/solar-irrigation" />;
 }

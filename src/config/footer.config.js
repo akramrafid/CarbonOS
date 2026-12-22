@@ -2,7 +2,7 @@
  * Single-Source Footer Configuration (Phase 5)
  *
  * Design Principles & Constraints:
- * - Includes ONLY links that resolve to real routes defined in src/App.jsx.
+ * - Includes ONLY links that resolve to real routes under src/app.
  * - Brand block contains the logo and a short, factual mission statement.
  * - 4 structured link columns: Platform, Resources, Company, Legal.
  * - Contact email and social links are intentionally null/empty (never invented;
@@ -60,6 +60,7 @@ export const footerConfig = {
       links: [
         { id: 'trust', labelKey: 'footer.links.trust', to: '/company/trust' },
         { id: 'about', labelKey: 'footer.links.about', to: '/company/about' },
+        { id: 'pilotProposal', labelKey: 'footer.links.pilotProposal', to: '/bangladesh-pilot' },
         { id: 'pilot', labelKey: 'footer.links.pilot', to: '/pilot' },
         { id: 'careers', labelKey: 'footer.links.careers', to: '/company/careers' },
       ],

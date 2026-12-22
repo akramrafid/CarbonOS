@@ -1,7 +1,7 @@
 // Contract between the Atlas UI and the carbon analysis API (inference/carbon_monitoring/router.py).
 // POST /api/carbon/analyze only queues a job ({ job_id, status: "pending" }); the figures arrive from
 // GET /api/carbon/jobs/{job_id} (_serialize_job). A server result is authoritative for the method and
-// data source it declares, which is not the same as measured or independently verified.
+// data source it declares, which does not make a value measured or verified.
 
 export const ANALYSIS_ORIGIN = Object.freeze({ SERVER: 'server' });
 

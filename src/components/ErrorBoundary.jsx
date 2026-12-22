@@ -119,8 +119,8 @@ export class ErrorBoundary extends React.Component {
                 isLight ? 'text-fg-muted' : 'text-white/80'
               }`}
             >
-              The sovereign platform encountered an unexpected runtime exception while processing this view.
-              Your local carbon ledger state and active draft documents remain preserved.
+              This page stopped working. Records already saved in the ledger are not affected.
+              Reload the page to try again.
             </p>
 
             {/* Error Message Snippet (Sanitized in production) */}

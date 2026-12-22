@@ -1,5 +1,7 @@
-import View from '@/views/sectors/RiceMethane';
+import PublicPage from '@/components/marketing/PublicPage';
+
+export const metadata = { title: 'Rice methane', alternates: { canonical: '/sectors/rice-methane' } };
 
 export default function Page() {
-  return <View />;
+  return <PublicPage page="sectors/rice-methane" />;
 }

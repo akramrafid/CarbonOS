@@ -458,7 +458,7 @@ const bn = {
     secondaryCta: 'প্ল্যাটফর্ম দেখুন',
     links: [
       { label: 'পদ্ধতি দেখুন', href: '/company/framework-docs' },
-      { label: 'প্রদর্শনী দেখুন', href: '/#demo' },
+      { label: 'বাংলাদেশে পাইলটের প্রস্তাব', href: '/bangladesh-pilot' },
       { label: 'দলের সাথে যোগাযোগ', href: '/pilot#contact' },
       { label: 'সাইন ইন', href: '/platform/esg' },
     ],

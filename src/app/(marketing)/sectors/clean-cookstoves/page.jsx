@@ -1,5 +1,7 @@
-import View from '@/views/sectors/CleanCookstoves';
+import PublicPage from '@/components/marketing/PublicPage';
+
+export const metadata = { title: 'Clean cookstoves', alternates: { canonical: '/sectors/clean-cookstoves' } };
 
 export default function Page() {
-  return <View />;
+  return <PublicPage page="sectors/clean-cookstoves" />;
 }

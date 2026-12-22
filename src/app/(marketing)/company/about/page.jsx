@@ -1,5 +1,7 @@
-import View from '@/views/company/About';
+import PublicPage from '@/components/marketing/PublicPage';
+
+export const metadata = { title: 'About', alternates: { canonical: '/company/about' } };
 
 export default function Page() {
-  return <View />;
+  return <PublicPage page="about" />;
 }

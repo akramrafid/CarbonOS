@@ -460,7 +460,7 @@ const en = {
     secondaryCta: 'Explore the Platform',
     links: [
       { label: 'View methodology', href: '/company/framework-docs' },
-      { label: 'Explore the demonstration', href: '/#demo' },
+      { label: 'Our proposal for a pilot in Bangladesh', href: '/bangladesh-pilot' },
       { label: 'Contact the team', href: '/pilot#contact' },
       { label: 'Sign in', href: '/platform/esg' },
     ],

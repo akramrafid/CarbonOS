@@ -8,6 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import playwright from '@playwright/test';
 import { WORKSPACE_I18N } from '../../src/content/workspace/workspaceI18n.js';
+import { PILOT_PROPOSAL } from '../../src/content/marketing/pilotProposal.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const FIXTURE = path.join(ROOT, 'inference/esg_rag/demo_fixture');
@@ -20,6 +21,7 @@ const BROWSER = arg('browser', 'chromium');
 const SHOTS = arg('shots', null);
 const NO_NETWORK = process.argv.includes('--no-network');
 const T = WORKSPACE_I18N[LANG].workspace;
+const P = PILOT_PROPOSAL[LANG];
 const EXPECTED = JSON.parse(fs.readFileSync(path.join(FIXTURE, 'expected_totals.json'), 'utf8')).stages;
 const FIXTURE_ID = fs.readFileSync(path.join(FIXTURE, 'SHA256SUMS'), 'utf8').split('\n').find((l) => l.includes('fixture.json')).slice(0, 12);
 const shown = (kg) => `${(Number(kg) / 1000).toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} tCO₂e`;
@@ -66,6 +68,10 @@ async function rehearse(browser, run) {
     await step('home', async () => {
       await page.goto('/', { waitUntil: 'domcontentloaded' });
       await page.locator('h1').first().waitFor();
+    });
+    await step('challenge', async () => {
+      await page.goto('/bangladesh-pilot');
+      check(await page.locator('#challenge a[href^="https://"]').count() === P.challenge.facts.length, 'a fact has no source');
     });
     await step('workspace', async () => {
       await page.goto('/platform/esg');
@@ -139,7 +145,18 @@ async function rehearse(browser, run) {
       await page.locator('[data-document-review]').getByText('electricity-dyeing-2026-06-bn.pdf').waitFor();
       await page.locator('[data-document-review] [data-page-image]').waitFor();
     });
+    await step('project-file', async () => { // D-13
+      await page.goto('/bangladesh-pilot#project-file');
+      const field = (key) => page.locator(`[data-project-field="${key}"]`).innerText();
+      check((await field('status')) === P.project.status[1], 'the project is not waiting for a verifier');
+      check((await field('serial')) === P.project.serial[1], 'the project shows a serial number');
+    });
+    await step('proposal', async () => { // D-14
+      check((await page.locator('[data-proposal]').innerText()) === P.proposal, 'the pilot is not marked as a proposal');
+      await page.locator('#proposal').scrollIntoViewIfNeeded();
+    });
     await step('reset', async () => { // D-15
+      await page.goto('/platform/esg');
       await button(T.demoBanner.reset).click();
       await button(T.demoBanner.confirm).click();
       await page.getByText(T.demoBanner.resetDone).waitFor();
