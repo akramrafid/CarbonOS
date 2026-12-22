@@ -144,7 +144,7 @@ def complete_verification_task(
         survey_date=survey_date,
         drone_platform=drone_data.get("drone_platform", "DJI Matrice 300 RTK + Zenmuse L1 LiDAR"),
         raw_imagery_path=drone_data.get("raw_imagery_path"),
-        collected_by=drone_data.get("collected_by", "Certified UAV Surveyor"),
+        collected_by=drone_data.get("collected_by") or "Not recorded",
         data_source=drone_data.get("data_source", "drone_lidar"),
         used_in_training=False
     )

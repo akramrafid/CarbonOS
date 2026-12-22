@@ -24,7 +24,7 @@ INF_DIR = os.path.join(BASE_DIR, "inference")
 if INF_DIR not in sys.path:
     sys.path.insert(0, INF_DIR)
 
-from carbon_monitoring.auth import mint_carbon_token
+from carbon_auth_harness import Members
 from carbon_monitoring.database import Base, get_db
 from carbon_monitoring.forestry_engine import tree_biomass_kg
 from carbon_monitoring.forestry_router import router as forestry_router
@@ -53,7 +53,8 @@ class TestForestryArrAndMangrove(unittest.TestCase):
 
         app.dependency_overrides[get_db] = override_get_db
         self.client = TestClient(app)
-        self.tok = mint_carbon_token(sub="fd-forester", organization_id="org-bd-fd", role="org_owner")
+        members = Members(app)
+        self.tok = members.token(sub="fd-forester", organization_id="org-bd-fd", role="org_owner")
 
     def tearDown(self):
         self.engine.dispose()

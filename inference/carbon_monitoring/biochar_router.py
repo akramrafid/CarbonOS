@@ -13,7 +13,6 @@ from sqlalchemy.orm import Session
 
 from .auth import CarbonUser, require_permission
 from .biochar_engine import (
-    DEFAULT_GRID_EF_KG_PER_KWH,
     calculate_batch_removals,
     record_feedstock_lot,
     record_lab_certificate,
@@ -385,7 +384,7 @@ def api_calculate_batch(
     if not batch:
         raise HTTPException(status_code=404, detail="Pyrolysis batch not found")
     _assert_tenant(batch, user, "Pyrolysis batch")
-    ef = Decimal(str(grid_ef_kg_per_kwh)) if grid_ef_kg_per_kwh is not None else DEFAULT_GRID_EF_KG_PER_KWH
+    ef = Decimal(str(grid_ef_kg_per_kwh)) if grid_ef_kg_per_kwh is not None else None
     return calculate_batch_removals(db, batch, grid_ef_kg_per_kwh=ef, leakage_tco2e=Decimal(str(max(0.0, leakage_tco2e))))
 
 

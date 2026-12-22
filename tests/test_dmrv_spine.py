@@ -25,7 +25,7 @@ INF_DIR = os.path.join(BASE_DIR, "inference")
 if INF_DIR not in sys.path:
     sys.path.insert(0, INF_DIR)
 
-from carbon_monitoring.auth import mint_carbon_token
+from carbon_auth_harness import Members
 from carbon_monitoring.database import Base, get_db
 from carbon_monitoring import models  # noqa: F401
 from carbon_monitoring.project_models import DmrvMonitoringPeriod, DmrvVvbAccessGrant
@@ -55,10 +55,11 @@ class TestUniversalDmrvSpine(unittest.TestCase):
 
         app.dependency_overrides[get_db] = override_get_db
         self.client = TestClient(app)
+        members = Members(app)
 
-        self.tok_alice = mint_carbon_token(sub="alice-dev", organization_id="org-alpha", role="org_owner")
-        self.tok_bob = mint_carbon_token(sub="bob-auditor", organization_id="org-alpha", role="auditor")
-        self.tok_other_org = mint_carbon_token(sub="carol-other", organization_id="org-beta", role="org_owner")
+        self.tok_alice = members.token(sub="alice-dev", organization_id="org-alpha", role="org_owner")
+        self.tok_bob = members.token(sub="bob-auditor", organization_id="org-alpha", role="auditor")
+        self.tok_other_org = members.token(sub="carol-other", organization_id="org-beta", role="org_owner")
 
     def tearDown(self):
         self.engine.dispose()

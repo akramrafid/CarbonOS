@@ -1,18 +1,13 @@
-import json
 import math
 from typing import Any, Dict, Optional
 import numpy as np
 import scipy.optimize as opt
-from shapely.geometry import shape, mapping, Polygon
-from shapely.ops import transform
 import datetime
 
 from .osm_intelligence import (
     compute_leakage_belt_geometry,
     extract_osm_context,
     parse_aoi_polygon,
-    resolve_local_geoparquet_path,
-    resolve_local_pbf_path,
 )
 
 class SyntheticControlEngine:
@@ -336,8 +331,7 @@ class SyntheticControlEngine:
 
 class LeakageMonitoringEngine:
     """
-    10 km Leakage Belt Monitoring (Verra VM0047 Section 8.3).
-    Tracks displacement of deforestation into a 10km buffer surrounding the project boundary.
+    The 10 km belt around a project in which displaced forest loss would have to be measured.
     """
 
     @staticmethod
@@ -353,132 +347,26 @@ class LeakageMonitoringEngine:
         }
 
     @staticmethod
-    def assess_osm_leakage(
+    def describe_osm_pressure(
         polygon_geojson: Any,
-        gross_additionality_tco2e: float,
         osm_context: Optional[Dict[str, Any]] = None,
-        regional_control_loss_rate: float = 0.018,
-        fallback_loss_rate: float = 0.015,
         allow_overpass: bool = False,
         buffer_km: float = 10.0,
     ) -> dict:
         """
-        Evaluates VM0047 leakage displacement using real OSM belt feature densities
-        (QuackOSM local PBF or Overpass fallback) and falls back honestly when unavailable.
+        Roads, water and industry around the area from OpenStreetMap. Context only: leakage needs forest loss measured
+        in the belt over time, which this does not have, so no deduction, rate or risk rating is given.
         """
-        ctx = osm_context
-        if ctx is None:
-            ctx = extract_osm_context(
-                polygon_geojson=polygon_geojson,
-                buffer_km=buffer_km,
-                allow_overpass=allow_overpass,
-            )
-
-        belt_metrics = (ctx.get("leakage_belt") or {}).get("metrics") or {}
-        osm_available = bool(ctx.get("osm_available"))
-        derived_rate = belt_metrics.get("derived_leakage_loss_rate")
-
-        if osm_available and isinstance(derived_rate, (int, float)):
-            effective_loss_rate = float(derived_rate)
-            leakage_source = "osm_vector_analysis"
-        else:
-            effective_loss_rate = float(fallback_loss_rate)
-            leakage_source = "fallback_default_no_osm"
-
-        assessed = LeakageMonitoringEngine.assess_leakage(
-            leakage_belt_loss_rate=effective_loss_rate,
-            regional_control_loss_rate=regional_control_loss_rate,
-            gross_additionality_tco2e=gross_additionality_tco2e,
-        )
-        assessed["leakage_source"] = leakage_source
-        assessed["source_used"] = ctx.get("source_used", "unavailable")
-        assessed["osm_available"] = osm_available
-        assessed["osm_leakage_metrics"] = belt_metrics
-        return assessed
-
-    @staticmethod
-    def assess_leakage(
-        leakage_belt_loss_rate: float,
-        regional_control_loss_rate: float,
-        gross_additionality_tco2e: float
-    ) -> dict:
-        """
-        Verra VM0047 Leakage Deduction Formula:
-        If deforestation in 10km leakage belt exceeds the regional un-intervened control loss rate,
-        the excess loss is deducted from gross carbon additions.
-        """
-        excess_loss = max(0.0, leakage_belt_loss_rate - regional_control_loss_rate)
-        
-        # Excess loss factor applied to gross credits
-        deduction_ratio = min(0.35, excess_loss * 1.25)
-        leakage_deduction_tco2e = round(gross_additionality_tco2e * deduction_ratio, 2)
-        
-        if excess_loss <= 0.01:
-            risk_rating = "LOW"
-        elif excess_loss <= 0.03:
-            risk_rating = "MODERATE"
-        else:
-            risk_rating = "ELEVATED"
-
+        ctx = osm_context if osm_context is not None else extract_osm_context(
+            polygon_geojson=polygon_geojson, buffer_km=buffer_km, allow_overpass=allow_overpass)
+        metrics = dict((ctx.get("leakage_belt") or {}).get("metrics") or {})
+        metrics.pop("derived_leakage_loss_rate", None)
         return {
-            "leakage_belt_loss_rate": round(leakage_belt_loss_rate, 4),
-            "regional_control_loss_rate": round(regional_control_loss_rate, 4),
-            "excess_loss_rate": round(excess_loss, 4),
-            "leakage_deduction_tco2e": leakage_deduction_tco2e,
-            "leakage_risk_rating": risk_rating
+            "leakage_status": "NOT_ASSESSED",
+            "source_used": ctx.get("source_used", "unavailable"),
+            "osm_available": bool(ctx.get("osm_available")),
+            "osm_context_metrics": metrics,
         }
-
-
-class RiskBufferCalculator:
-    """
-    Verra AFOLU Non-Permanence Risk Tool (AFOLU Non-Permanence Risk Assessment v4.0).
-    Computes risk rating and buffer pool allocation withheld into the pooled buffer account.
-    """
-
-    @staticmethod
-    def calculate_risk_buffer(
-        stratum: str = "SUNDARBANS_MANGROVE",
-        custom_risk_scores: dict = None
-    ) -> dict:
-        """
-        Evaluates Natural Risks (fire, pest, cyclone surge) and Internal Project Risks.
-        Standard default for coastal Sundarbans mangrove projects is 15-20% buffer pool withholding.
-        """
-        defaults = {
-            "SUNDARBANS_MANGROVE": {
-                "fire_risk": 0.01,
-                "cyclone_storm_surge_risk": 0.09,  # High cyclonic exposure (Bay of Bengal)
-                "sea_level_salinization_risk": 0.04,
-                "project_longevity_risk": 0.02,
-                "tenure_governance_risk": 0.02,
-                "total_buffer_pct": 0.18           # 18% buffer pool allocation
-            },
-            "TROPICAL_MOIST_FOREST": {
-                "fire_risk": 0.04,
-                "cyclone_storm_surge_risk": 0.02,
-                "sea_level_salinization_risk": 0.00,
-                "project_longevity_risk": 0.03,
-                "tenure_governance_risk": 0.04,
-                "total_buffer_pct": 0.13           # 13% buffer pool allocation
-            },
-            "COASTAL_AGROFORESTRY": {
-                "fire_risk": 0.02,
-                "cyclone_storm_surge_risk": 0.04,
-                "sea_level_salinization_risk": 0.02,
-                "project_longevity_risk": 0.02,
-                "tenure_governance_risk": 0.02,
-                "total_buffer_pct": 0.12           # 12% buffer pool allocation
-            }
-        }
-
-        profile = defaults.get(stratum, defaults["SUNDARBANS_MANGROVE"])
-        if custom_risk_scores:
-            profile.update(custom_risk_scores)
-            profile["total_buffer_pct"] = min(0.35, max(0.08, sum(
-                v for k, v in profile.items() if k != "total_buffer_pct"
-            )))
-
-        return profile
 
 
 def run_dynamic_baseline_assessment(
@@ -487,21 +375,17 @@ def run_dynamic_baseline_assessment(
     forest_area_ha: float,
     project_carbon_tc_ha: float,
     stratum: str = "SUNDARBANS_MANGROVE",
-    leakage_belt_loss_rate: Optional[float] = None,
-    regional_control_loss_rate: float = 0.018,
-    osm_context: Optional[Dict[str, Any]] = None,
-    allow_live_overpass: bool = False,
     satellite_engine=None,
     allow_simulated_fallback: bool = True,
-    custom_risk_scores: Optional[Dict[str, float]] = None,
 ) -> dict:
     """
-    Executes end-to-end Verra VM0047 dynamic baseline workflow:
+    Experimental synthetic-control comparison. It never returns a credit volume:
     1. Matches candidate annular donor plots (real EO pixels when available; simulated fallback labeled explicitly).
-    2. Projects counterfactual baseline carbon trajectory.
-    3. Computes 10km leakage belt buffer and leakage deductions.
-    4. Calculates Verra AFOLU non-permanence risk buffer withholding.
-    5. Computes Net Creditable tCO2e.
+    2. Projects the counterfactual carbon stock.
+    3. Draws the 10 km belt in which displacement would have to be measured.
+
+    Withdrawn in P01: gross additionality, leakage deduction, buffer and net volume. They subtracted a simulated
+    stock from the total standing stock, soil included, so existing forest carbon looked like new credits.
     """
     # 1. Synthetic Control Matching (prefer real EO donor trajectories when satellite_engine yields real rasters)
     sc_engine = SyntheticControlEngine(stratum=stratum)
@@ -545,58 +429,7 @@ def run_dynamic_baseline_assessment(
     # Counterfactual carbon stock at most recent evaluation
     counterfactual_c_final = float(counterfactual_post[-1])
     
-    # Net Carbon additionality per ha
-    c_gain_per_ha = max(0.0, project_carbon_tc_ha - counterfactual_c_final)
-    gross_additionality_tco2e = round(c_gain_per_ha * forest_area_ha * 3.667, 2)
-
-    # 2. Leakage Belt Buffer Analysis
-    leakage_belt = LeakageMonitoringEngine.calculate_leakage_belt_geometry(
-        polygon_geojson=polygon_geojson,
-        buffer_km=10.0
-    )
-    if leakage_belt_loss_rate is not None:
-        leakage_assessment = LeakageMonitoringEngine.assess_leakage(
-            leakage_belt_loss_rate=leakage_belt_loss_rate,
-            regional_control_loss_rate=regional_control_loss_rate,
-            gross_additionality_tco2e=gross_additionality_tco2e,
-        )
-        leakage_assessment["leakage_source"] = "explicit_override"
-        leakage_assessment["source_used"] = "explicit_parameter"
-        leakage_assessment["osm_available"] = False
-        leakage_assessment["osm_leakage_metrics"] = {}
-    elif osm_context is not None or resolve_local_geoparquet_path() is not None or resolve_local_pbf_path() is not None or allow_live_overpass:
-        leakage_assessment = LeakageMonitoringEngine.assess_osm_leakage(
-            polygon_geojson=polygon_geojson,
-            gross_additionality_tco2e=gross_additionality_tco2e,
-            osm_context=osm_context,
-            regional_control_loss_rate=regional_control_loss_rate,
-            fallback_loss_rate=0.015,
-            allow_overpass=allow_live_overpass,
-            buffer_km=10.0,
-        )
-    else:
-        leakage_assessment = LeakageMonitoringEngine.assess_leakage(
-            leakage_belt_loss_rate=0.015,
-            regional_control_loss_rate=regional_control_loss_rate,
-            gross_additionality_tco2e=gross_additionality_tco2e,
-        )
-        leakage_assessment["leakage_source"] = "fallback_default_no_osm"
-        leakage_assessment["source_used"] = "unavailable"
-        leakage_assessment["osm_available"] = False
-        leakage_assessment["osm_leakage_metrics"] = {}
-
-    leakage_deduction_tco2e = leakage_assessment["leakage_deduction_tco2e"]
-
-    # 3. Non-Permanence Risk Buffer Pool Allocation
-    risk_profile = RiskBufferCalculator.calculate_risk_buffer(
-        stratum=stratum,
-        custom_risk_scores=custom_risk_scores,
-    )
-    buffer_pct = risk_profile["total_buffer_pct"]
-    
-    net_pre_buffer = max(0.0, gross_additionality_tco2e - leakage_deduction_tco2e)
-    buffer_withheld_tco2e = round(net_pre_buffer * buffer_pct, 2)
-    net_creditable_tco2e = round(net_pre_buffer - buffer_withheld_tco2e, 2)
+    leakage_belt = LeakageMonitoringEngine.calculate_leakage_belt_geometry(polygon_geojson=polygon_geojson, buffer_km=10.0)
 
     # Historical timeline comparison
     pre_counterfactual = donors_data["donor_matrix_pre"].dot(weights)
@@ -615,6 +448,7 @@ def run_dynamic_baseline_assessment(
     is_real_eo_baseline = baseline_data_origin == "real_eo_donor_trajectories"
     vvb_baseline_eligible = bool(donors_data.get("vvb_baseline_eligible", False)) and is_real_eo_baseline
 
+    from esg_rag.capabilities import capability
     from esg_rag.provenance import build_provenance
     now_iso = datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z")
     provenance = build_provenance(
@@ -623,7 +457,7 @@ def run_dynamic_baseline_assessment(
         connectivity="connected" if is_real_eo_baseline else "unconfigured",
         observed_at=now_iso if is_real_eo_baseline else None,
         source_system="carbonos-dynamic-baseline",
-        methodology="Abadie Synthetic Control (Verra VM0047 experimental prototype)",
+        methodology="Abadie synthetic control (experimental prototype; not a registered methodology)",
     )
     disclaimer = (
         "Draft EO-derived baseline estimate — requires independent VVB review."
@@ -641,23 +475,15 @@ def run_dynamic_baseline_assessment(
         "trajectory": trajectory_report,
         "project_carbon_tc_ha": round(project_carbon_tc_ha, 2),
         "counterfactual_carbon_tc_ha": round(counterfactual_c_final, 2),
-        "carbon_additionality_per_ha": round(c_gain_per_ha, 2),
         "forest_area_ha": round(forest_area_ha, 2),
-        "gross_additionality_tco2e": gross_additionality_tco2e,
         "leakage_belt_area_ha": leakage_belt["leakage_belt_area_ha"],
         "leakage_belt_geojson": leakage_belt["leakage_belt_geojson"],
-        "leakage_deduction_tco2e": leakage_deduction_tco2e,
-        "leakage_risk_rating": leakage_assessment["leakage_risk_rating"],
-        "leakage_source": leakage_assessment["leakage_source"],
-        "osm_leakage_metrics": leakage_assessment["osm_leakage_metrics"],
-        "buffer_deduction_pct": buffer_pct,
-        "buffer_withheld_tco2e": buffer_withheld_tco2e,
-        "net_creditable_tco2e": net_creditable_tco2e,
-        "risk_breakdown": risk_profile,
+        "crediting": capability("forest_crediting"),
         "donor_plots_geojson": donor_geo,
         "placebo_test": placebo_test,
         "covariate_balance_smd": donors_data.get("covariate_balance_smd"),
         "baseline_data_origin": baseline_data_origin,
+        "data_origin": "measured_imagery" if is_real_eo_baseline else "simulated",
         "vvb_baseline_eligible": vvb_baseline_eligible,
         "provenance": provenance,
         "experimental_disclaimer": disclaimer,

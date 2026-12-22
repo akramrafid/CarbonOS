@@ -16,11 +16,7 @@ from dmrv_harness import setup_dmrv_test_tenants  # noqa: E402
 from inference.carbon_monitoring.database import init_db, SessionLocal
 from inference.carbon_monitoring.models import AnalysisJob, CarbonResult
 from inference.carbon_monitoring.router import router as carbon_router
-from inference.carbon_monitoring.uncertainty import (
-    ConformalUncertaintyEngine,
-    VerraPrecisionDeductionEngine,
-    compute_conformal_verra_assessment
-)
+from inference.carbon_monitoring.uncertainty import ConformalUncertaintyEngine, assess_stock_uncertainty
 
 
 class TestDMRVUncertaintyEngine(unittest.TestCase):
@@ -77,82 +73,28 @@ class TestDMRVUncertaintyEngine(unittest.TestCase):
         self.assertEqual(lower_trunc, 0.0)
         self.assertEqual(upper_trunc, 20.5)
 
-    def test_03_verra_precision_deduction_thresholds(self):
-        """Verify Verra VM0047 precision discount rules (RME <= 15% vs RME > 15%)."""
-        engine = VerraPrecisionDeductionEngine()
-
-        # Scenario A: Tight interval (RME = 10% <= 15% allowable) -> 0% discount
-        res_tight = engine.calculate_verra_discount(
-            point_estimate=1000.0,
-            interval_lower=900.0,
-            interval_upper=1100.0,
-            allowable_error=0.15
-        )
-        self.assertEqual(res_tight["half_width"], 100.0)
-        self.assertAlmostEqual(res_tight["relative_margin_of_error"], 0.10, places=3)
-        self.assertEqual(res_tight["precision_discount_pct"], 0.0)
-        self.assertEqual(res_tight["conservative_estimate"], 1000.0)
-        self.assertFalse(res_tight["is_discount_applied"])
-
-        # Scenario B: Moderate uncertainty (RME = 22% > 15% allowable) -> 7% deduction
-        res_mod = engine.calculate_verra_discount(
-            point_estimate=1000.0,
-            interval_lower=780.0,
-            interval_upper=1220.0,
-            allowable_error=0.15
-        )
-        self.assertEqual(res_mod["half_width"], 220.0)
-        self.assertAlmostEqual(res_mod["relative_margin_of_error"], 0.22, places=3)
-        self.assertAlmostEqual(res_mod["precision_discount_pct"], 0.07, places=3)
-        self.assertAlmostEqual(res_mod["conservative_estimate"], 930.0, places=1)
-        self.assertTrue(res_mod["is_discount_applied"])
-
-        # Scenario C: Severe uncertainty (RME = 80%) -> Capped at 50% discount
-        res_severe = engine.calculate_verra_discount(
-            point_estimate=1000.0,
-            interval_lower=200.0,
-            interval_upper=1800.0,
-            allowable_error=0.15
-        )
-        self.assertAlmostEqual(res_severe["precision_discount_pct"], 0.50, places=3)
-        self.assertEqual(res_severe["conservative_estimate"], 500.0)
-
-    def test_04_compute_conformal_verra_assessment_integration(self):
-        """Verify full end-to-end conformal uncertainty + Verra precision evaluation."""
-        eval_res = compute_conformal_verra_assessment(
-            net_creditable_tco2e=5000.0,
-            carbon_lower_90=160.0,
-            carbon_upper_90=220.0,
-            estimated_carbon_tc_ha=190.0,
-            db=self.db,
-            allowable_error=0.15
-        )
-
-        self.assertEqual(eval_res["conformal_method"], "split_conformal_quantile_regression")
-        self.assertEqual(eval_res["confidence_level_pct"], 90.0)
-        self.assertEqual(eval_res["net_creditable_point_tco2e"], 5000.0)
-        self.assertIn("conformal_lower_90", eval_res)
-        self.assertIn("conformal_upper_90", eval_res)
-        self.assertIn("relative_margin_of_error", eval_res)
-        self.assertIn("conservative_creditable_tco2e", eval_res)
-        self.assertLessEqual(eval_res["conservative_creditable_tco2e"], 5000.0)
+    def test_04_stock_uncertainty_is_an_interval_not_a_credit_volume(self):
+        res = assess_stock_uncertainty(160.0, 220.0, 190.0, db=self.db)
+        self.assertFalse(res["is_statistically_valid_conformal"])
+        self.assertNotIn("conformal", res["interval_method"])
+        self.assertAlmostEqual(res["relative_margin_of_error"], 30 / 190, places=4)  # wider of 30/190 and 15/190
+        self.assertAlmostEqual(assess_stock_uncertainty(None, None, 190.0)["relative_margin_of_error"], 15 / 190, places=4)
+        self.assertIsNone(assess_stock_uncertainty(None, None, 0.0)["relative_margin_of_error"])
+        self.assertFalse([k for k in res if "creditable" in k or "verra" in k])
 
     def test_05_fastapi_uncertainty_endpoints(self):
         """Verify GET /api/carbon/uncertainty/{result_id} and POST /api/carbon/uncertainty/assess."""
         # 1. Direct simulation endpoint
         payload = {
-            "net_creditable_tco2e": 4200.0,
             "carbon_lower_90": 150.0,
             "carbon_upper_90": 210.0,
             "estimated_carbon_tc_ha": 180.0,
-            "allowable_error": 0.15
         }
         res_post = self.client.post("/api/carbon/uncertainty/assess", data=payload, headers=self.headers)
         self.assertEqual(res_post.status_code, 200)
         data_post = res_post.json()
-        self.assertEqual(data_post["net_creditable_point_tco2e"], 4200.0)
         self.assertIn("relative_margin_of_error", data_post)
-        self.assertIn("conservative_creditable_tco2e", data_post)
+        self.assertNotIn("conservative_creditable_tco2e", data_post)
 
         import datetime
         # 2. Database result lookup
@@ -192,7 +134,7 @@ class TestDMRVUncertaintyEngine(unittest.TestCase):
         data_get = res_get.json()
         self.assertEqual(data_get["result_id"], result.id)
         self.assertEqual(data_get["job_id"], job.id)
-        self.assertEqual(data_get["verra_compliance_standard"], "Verra VM0047 Section 8.4 & VCS Standard v4.5")
+        self.assertNotIn("verra_compliance_standard", data_get)
         self.assertIn("relative_margin_of_error", data_get)
 
 

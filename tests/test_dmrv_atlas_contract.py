@@ -103,44 +103,6 @@ class AtlasAnalysisContractTest(unittest.TestCase):
         if real["provenance"]["data_source"] == "simulated":
             self.assertFalse(summary["eo_pixel_verified"])
 
-    def test_export_names_lidar_only_when_the_run_recorded_gedi(self):
-        """The VM0047 bundle and the JCM form take the canopy-height method from the run's provenance."""
-        from inference.carbon_monitoring.database import SessionLocal
-        from inference.carbon_monitoring.models import CarbonResult, EstimateProvenance
-        from inference.carbon_monitoring.registry_export import export_vm0047_stocking_index
-        from backend.national_registry_bridge.jcm_connector import map_to_jcm_format
-
-        job_id = self._submit(self.tenants["owner_a"])["job_id"]
-        db = SessionLocal()
-        try:
-            result = db.query(CarbonResult).filter(CarbonResult.job_id == job_id).one()
-            prov = db.query(EstimateProvenance).filter(EstimateProvenance.result_id == result.id).one()
-            bundle = export_vm0047_stocking_index(project_id="atlas-contract", db=db, result_id=result.id)
-            sensing = bundle["remote_sensing_telemetry"]
-            self.assertEqual(sensing["canopy_height_source"], prov.gedi_tree_height_source)
-            if prov.gedi_tree_height_source == "gedi_l2a_rh100_gee":
-                self.assertIn("GEDI", sensing["lidar_sensor"])
-            else:
-                self.assertNotIn("GEDI", sensing["lidar_sensor"])
-                self.assertIn("no LiDAR", sensing["lidar_sensor"])
-
-            from types import SimpleNamespace
-
-            project = SimpleNamespace(
-                id="atlas-contract-project", external_project_id=None, project_name="Fictional contract project",
-                sectoral_scope="Scope 14", sector="Forestry", mitigation_type="Conservation", carbon_standard="JCM",
-                company_tax_id="TEST-0000", eligibility_status="positive_list", ndc_commitment_type="conditional",
-            )
-            jcm = map_to_jcm_format(project, bundle)
-            text = json.dumps(jcm)
-            canopy = [p for p in jcm["section_e_monitored_parameters"] if p["parameter_id"] == "MP-CANOPY-H"]
-            self.assertEqual(len(canopy), 1)
-            self.assertEqual(canopy[0]["measurement_method"], sensing["lidar_sensor"])
-            if prov.gedi_tree_height_source != "gedi_l2a_rh100_gee":
-                self.assertNotIn("GEDI", text)
-        finally:
-            db.close()
-
     def test_another_organisation_cannot_read_the_job(self):
         job_id = self._submit(self.tenants["owner_a"])["job_id"]
         resp = self.client.get(f"/api/carbon/jobs/{job_id}", headers=self.tenants["owner_b"])

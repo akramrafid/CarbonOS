@@ -20,9 +20,12 @@ from inference.carbon_monitoring.router import router as carbon_router
 from inference.carbon_monitoring.baseline import (
     SyntheticControlEngine,
     LeakageMonitoringEngine,
-    RiskBufferCalculator,
     run_dynamic_baseline_assessment
 )
+
+
+WITHDRAWN = {"net_creditable_tco2e", "gross_additionality_tco2e", "carbon_additionality_per_ha", "buffer_withheld_tco2e",
+             "buffer_deduction_pct", "leakage_deduction_tco2e", "leakage_risk_rating"}
 
 
 class TestDMRVDynamicBaseline(unittest.TestCase):
@@ -65,47 +68,13 @@ class TestDMRVDynamicBaseline(unittest.TestCase):
         self.assertEqual(len(counterfactual), 3)
         self.assertTrue(np.all(counterfactual > 50.0), "Counterfactual carbon stock should be realistic.")
 
-    def test_02_leakage_belt_buffer_and_loss_deduction(self):
-        """Verify 10km leakage belt buffer calculation and excess deforestation deduction."""
+    def test_02_leakage_belt_geometry(self):
         polygon = json.dumps([[22.20, 89.45], [22.30, 89.45], [22.30, 89.55], [22.20, 89.55]])
-        
-        # Test belt area geometry
         belt_geo = LeakageMonitoringEngine.calculate_leakage_belt_geometry(polygon, buffer_km=10.0)
         self.assertEqual(belt_geo["buffer_km"], 10.0)
         self.assertGreater(belt_geo["leakage_belt_area_ha"], 1000.0)
 
-        # Scenario A: No leakage (leakage belt loss <= regional control loss)
-        leak_a = LeakageMonitoringEngine.assess_leakage(
-            leakage_belt_loss_rate=0.012,
-            regional_control_loss_rate=0.016,
-            gross_additionality_tco2e=50000.0
-        )
-        self.assertEqual(leak_a["excess_loss_rate"], 0.0)
-        self.assertEqual(leak_a["leakage_deduction_tco2e"], 0.0)
-        self.assertEqual(leak_a["leakage_risk_rating"], "LOW")
-
-        # Scenario B: High leakage displacement into 10km buffer
-        leak_b = LeakageMonitoringEngine.assess_leakage(
-            leakage_belt_loss_rate=0.045,
-            regional_control_loss_rate=0.015,
-            gross_additionality_tco2e=100000.0
-        )
-        self.assertGreater(leak_b["excess_loss_rate"], 0.02)
-        self.assertGreater(leak_b["leakage_deduction_tco2e"], 0.0)
-        self.assertEqual(leak_b["leakage_risk_rating"], "MODERATE")
-
-    def test_03_non_permanence_risk_buffer_withholding(self):
-        """Verify Verra AFOLU non-permanence risk rating and pooled buffer withholding."""
-        # Mangrove has higher cyclone surge exposure
-        mangrove_buffer = RiskBufferCalculator.calculate_risk_buffer("SUNDARBANS_MANGROVE")
-        self.assertEqual(mangrove_buffer["total_buffer_pct"], 0.18)
-        self.assertGreater(mangrove_buffer["cyclone_storm_surge_risk"], 0.05)
-
-        # Inland agroforestry
-        agro_buffer = RiskBufferCalculator.calculate_risk_buffer("COASTAL_AGROFORESTRY")
-        self.assertEqual(agro_buffer["total_buffer_pct"], 0.12)
-
-    def test_04_full_dynamic_baseline_workflow_additionality(self):
+    def test_04_baseline_never_returns_a_credit_volume(self):
         """Verify end-to-end dynamic baseline assessment and carbon credit balances."""
         poly = json.dumps([[22.25, 89.50], [22.35, 89.50], [22.35, 89.60], [22.25, 89.60]])
         
@@ -115,19 +84,13 @@ class TestDMRVDynamicBaseline(unittest.TestCase):
             forest_area_ha=1000.0,
             project_carbon_tc_ha=135.0,
             stratum="SUNDARBANS_MANGROVE",
-            leakage_belt_loss_rate=0.014,
-            regional_control_loss_rate=0.017
         )
 
         self.assertEqual(report["baseline_method"], "synthetic_control_abadie")
         self.assertGreater(report["active_donor_count"], 0)
-        self.assertGreater(report["gross_additionality_tco2e"], 0.0)
-        
-        # Verify carbon balance equation:
-        # Net Creditable = (Gross Additionality - Leakage) - Buffer Withheld
-        net_after_leakage = report["gross_additionality_tco2e"] - report["leakage_deduction_tco2e"]
-        expected_net = round(net_after_leakage - report["buffer_withheld_tco2e"], 2)
-        self.assertAlmostEqual(report["net_creditable_tco2e"], expected_net, places=1)
+        self.assertEqual(report["data_origin"], "simulated")
+        self.assertEqual(report["crediting"]["status"], "BLOCKED")
+        self.assertEqual(WITHDRAWN & set(report), set())
 
     def test_05_api_baseline_persistence_and_endpoints(self):
         """Test GET /api/carbon/baseline/{job_id} and POST /api/carbon/baseline/assess."""
@@ -139,14 +102,12 @@ class TestDMRVDynamicBaseline(unittest.TestCase):
             "forest_area_ha": 500.0,
             "project_carbon_tc_ha": 140.0,
             "stratum": "SUNDARBANS_MANGROVE",
-            "leakage_belt_loss_rate": 0.015,
-            "regional_control_loss_rate": 0.018
         }
         direct_resp = self.client.post("/api/carbon/baseline/assess", data=direct_payload, headers=self.headers)
         self.assertEqual(direct_resp.status_code, 200)
         direct_data = direct_resp.json()
         self.assertIn("donor_weights", direct_data)
-        self.assertIn("net_creditable_tco2e", direct_data)
+        self.assertEqual(WITHDRAWN & set(direct_data), set())
 
         # 2. End-to-end analysis job pipeline persistence
         analyze_payload = {
@@ -168,8 +129,30 @@ class TestDMRVDynamicBaseline(unittest.TestCase):
         self.assertEqual(base_data["job_id"], job_id)
         self.assertIn("donor_weights", base_data)
         self.assertIn("trajectory", base_data)
-        self.assertGreater(base_data["net_creditable_tco2e"], 0.0)
-        self.assertEqual(base_data["buffer_deduction_pct"], 0.18)
+        self.assertEqual(base_data["data_origin"], "simulated")
+        self.assertEqual(base_data["crediting"]["status"], "BLOCKED")
+        self.assertEqual(WITHDRAWN & set(base_data), set())
+
+        # Nothing is written to the withdrawn columns either, and the job view carries no credit figure.
+        with SessionLocal() as db:
+            row = db.query(BaselineAssessment).filter_by(job_id=job_id).one()
+            self.assertEqual((row.net_creditable_tco2e, row.gross_additionality_tco2e, row.buffer_withheld_tco2e),
+                             (None, None, None))
+        job = self.client.get(f"/api/carbon/jobs/{job_id}", headers=self.headers).json()
+        self.assertNotIn("creditable_tco2e", json.dumps(job))
+        self.assertNotIn("confidence", job["result"])
+        self.assertEqual(job["result"]["estimate_status"]["status"], "EXPERIMENTAL")
+
+        for path in (f"registry-export/vm0047/{job_id}", f"report/audit-dossier/{job_id}",
+                     f"report/audit-dossier/{job_id}?format=pdf", f"report/{job_id}?format=vvb-pdf",
+                     f"report/{job_id}?format=markdown"):
+            r = self.client.get(f"/api/carbon/{path}", headers=self.headers)
+            self.assertEqual((r.status_code, r.json()["detail"]["status"]), (410, "BLOCKED"), path)
+        for fmt in ("csv", "geojson", "pdf"):
+            body = self.client.get(f"/api/carbon/report/{job_id}?format={fmt}", headers=self.headers).text.lower()
+            self.assertTrue("not a credit" in body or "not a removal" in body or "not been checked" in body, fmt)
+            for bad in ("certified", "eligible for issuance", "confidence score"):
+                self.assertNotIn(bad, body)
 
 
 if __name__ == "__main__":

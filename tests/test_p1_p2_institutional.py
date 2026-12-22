@@ -7,7 +7,7 @@ Phase P1 & P2 Institutional Scientific, Accounting & Regulatory Tests:
 - Split Conformal calibration gating (<20 plots vs >=20 held-out plots)
 - Carbon Alembic schema upgrade + EUDR cutoff & TNFD LEAP spatial screening
 - ESG Scope 3 (Categories 1-15), GRI 302-1 NCV Energy Consumption, Dated FacilityOwnership,
-  Ch. 5 Base Year Recalculation, IPCC 2006 DRAFT factor loader, EU CBAM XML/JSON, CSRD/TNFD templates
+  Ch. 5 Base Year Recalculation, IPCC 2006 DRAFT factor loader, withdrawn EU CBAM export, CSRD/TNFD templates
 """
 import datetime as dt
 import json
@@ -15,7 +15,6 @@ import os
 import tempfile
 import unittest
 from decimal import Decimal
-import xml.etree.ElementTree as ET
 
 import numpy as np
 try:
@@ -43,7 +42,7 @@ from inference.carbon_monitoring.estimator import (  # noqa: E402
 from inference.carbon_monitoring.eudr_tnfd import evaluate_eudr_tnfd_compliance  # noqa: E402
 from inference.carbon_monitoring.models import GroundTruthPlot  # noqa: E402
 from inference.carbon_monitoring.satellite import SatelliteEngine  # noqa: E402
-from inference.carbon_monitoring.uncertainty import compute_conformal_verra_assessment  # noqa: E402
+from inference.carbon_monitoring.uncertainty import assess_stock_uncertainty  # noqa: E402
 from factors.ipcc2006_loader import build_ipcc2006_draft_factors  # noqa: E402
 
 
@@ -143,7 +142,7 @@ class PhaseP1ScientificTests(unittest.TestCase):
             # Ensure below 20 plots -> uncalibrated_proxy_not_conformal
             db.query(GroundTruthPlot).delete()
             db.commit()
-            res_uncal = compute_conformal_verra_assessment(1000.0, 120.0, 145.0, 132.5, db=db)
+            res_uncal = assess_stock_uncertainty(120.0, 145.0, 132.5, db=db)
             self.assertFalse(res_uncal["is_statistically_valid_conformal"])
             self.assertEqual(res_uncal["calibration_status"], "uncalibrated_proxy_not_conformal")
 
@@ -155,8 +154,8 @@ class PhaseP1ScientificTests(unittest.TestCase):
                     measurement_date=dt.date(2025, 6, 1), measurement_method="field_inventory", collected_by="bfd",
                 ))
             db.commit()
-            res_cal = compute_conformal_verra_assessment(
-                1000.0, 120.0, 145.0, 132.5, db=db, model_predict_fn=lambda p: 92.0 + (hash(p.plot_name) % 3)
+            res_cal = assess_stock_uncertainty(
+                120.0, 145.0, 132.5, db=db, model_predict_fn=lambda p: 92.0 + (hash(p.plot_name) % 3)
             )
             self.assertTrue(res_cal["is_statistically_valid_conformal"])
             self.assertEqual(res_cal["calibration_status"], "empirical_conformal")
@@ -291,18 +290,12 @@ class PhaseP2EsgInstitutionalTests(unittest.TestCase):
         self.assertTrue(ev.json()["recalculation_required"])
         self.assertEqual(ev.json()["status"], "BASE_YEAR_SIGNIFICANT_STRUCTURAL_CHANGE")
 
-        # EU CBAM XML export
-        cbam_xml = self.client.post(f"/api/esg/periods/{per_id}/export/cbam?format=xml", json={
-            "goods_declarations": [{"cn_code": "7208", "good_name": "Rolled strip", "facility_id": fac_id, "produced_tonnes": "100"}]
-        }, headers=self.h_owner)
-        self.assertEqual(cbam_xml.status_code, 200)
-        root = ET.fromstring(cbam_xml.text)
-        self.assertEqual(root.tag, "CBAMQuarterlyReport")
-        direct_el = root.find(".//DirectEmissionsTCO2e")
-        indirect_el = root.find(".//IndirectEmissionsTCO2e")
-        self.assertIsNotNone(direct_el)
-        self.assertGreater(float(direct_el.text), 1.0)
-        self.assertGreater(float(indirect_el.text), 0.5)
+        # C-01: the CBAM export is withdrawn, for members only (another tenant still gets 404)
+        for fmt in ("xml", "json"):
+            cbam = self.client.post(f"/api/esg/periods/{per_id}/export/cbam?format={fmt}", json={}, headers=self.h_owner)
+            self.assertEqual(cbam.status_code, 410)
+            self.assertEqual(cbam.json()["detail"]["code"], "WITHDRAWN")
+            self.assertIn("31 December 2025", cbam.json()["detail"]["message"])
 
         # Lock snapshot & check GRI 302-1 (energy NCV), GRI 305-3 (Scope 3), and CSRD_ESRS template
         lock = self.client.post(f"/api/esg/periods/{per_id}/lock", json={"calculation_run_id": calc_id}, headers=self.h_owner)

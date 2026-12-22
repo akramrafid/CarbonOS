@@ -14,7 +14,6 @@
     "tonnes_co2e": 41234.5,
     "avg_ndvi": 0.71,
     "forest_area_ha": 118.8,
-    "confidence": 0.87,
     "satellite_sources": "Fixture source label",
     "biomass_lower_90": 180.1,
     "biomass_upper_90": 222.9,
@@ -26,8 +25,6 @@
     "carbon_bgb_tc_ha": 46.38,
     "carbon_soc_tc_ha": 120.0,
     "relative_margin_of_error": 10.7,
-    "verra_precision_discount_pct": 0.0,
-    "conservative_creditable_tco2e": 0.0,
     "eo_summary": {
       "average_ndvi": 0.71,
       "data_source": "simulated",
@@ -40,13 +37,8 @@
     "donor_pool_count": 8,
     "pre_treatment_rmse": 2.1,
     "counterfactual_carbon_tc_ha": 94.66,
-    "gross_additionality_tco2e": 0.0,
     "leakage_belt_area_ha": 3120.0,
-    "leakage_deduction_tco2e": 0.0,
-    "leakage_risk_rating": "LOW",
-    "buffer_deduction_pct": 18.0,
-    "buffer_withheld_tco2e": 0.0,
-    "net_creditable_tco2e": 0.0
+    "data_origin": "synthetic"
   },
   "provenance": {
     "data_source": "simulated",

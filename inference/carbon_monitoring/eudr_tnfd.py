@@ -8,6 +8,8 @@ Evaluates geospatial plot boundaries against:
 """
 from typing import Any, Dict, Optional
 
+from esg_rag.capabilities import capability
+
 from .osm_intelligence import extract_osm_context, parse_aoi_polygon
 
 
@@ -22,8 +24,8 @@ def evaluate_eudr_tnfd_compliance(
 ) -> Dict[str, Any]:
     """
     Runs fail-closed EUDR cutoff & TNFD LEAP polygon screening.
-    Never stamps EUDR_DEFORESTATION_FREE unless real verified EO pixel imagery covers both
-    the 2020 cutoff window and current evaluation window without canopy loss >= 0.12 NDVI.
+    Compares mean NDVI in the 2020 and current windows. A mean hides small clearings, so the result is a screening
+    flag and never a deforestation-free or compliance statement.
     """
     poly = parse_aoi_polygon(polygon_geojson)
     bounds = poly.bounds  # (minx, miny, maxx, maxy)
@@ -57,7 +59,7 @@ def evaluate_eudr_tnfd_compliance(
     if cutoff_verified and current_verified and cutoff_ndvi is not None and current_ndvi is not None:
         ndvi_delta = round(current_ndvi - cutoff_ndvi, 4)
         deforestation_detected = ndvi_delta <= -0.12 and cutoff_ndvi >= 0.45
-        eudr_status = "NON_COMPLIANT_CANOPY_LOSS" if deforestation_detected else "DEFORESTATION_FREE_VERIFIED"
+        eudr_status = "POSSIBLE_CANOPY_LOSS" if deforestation_detected else "NO_LARGE_CHANGE_IN_MEAN_NDVI"
     else:
         ndvi_delta = None
         deforestation_detected = None
@@ -70,11 +72,12 @@ def evaluate_eudr_tnfd_compliance(
         "polygon_bbox": [round(float(v), 6) for v in bounds],
         "polygon_valid": bool(poly.is_valid and not poly.is_empty),
         "eudr_status": eudr_status,
+        "screening": capability("deforestation_screening"),
         "eo_pixels_verified": cutoff_verified and current_verified,
         "cutoff_mean_ndvi": round(cutoff_ndvi, 4) if cutoff_ndvi is not None else None,
         "current_mean_ndvi": round(current_ndvi, 4) if current_ndvi is not None else None,
         "ndvi_change_since_cutoff": ndvi_delta,
-        "deforestation_detected": deforestation_detected,
+        "possible_canopy_loss": deforestation_detected,
         "tnfd_leap": {
             "locate_osm_source": ctx.get("source_used", "unavailable"),
             "osm_available": bool(ctx.get("osm_available")),

@@ -19,9 +19,8 @@ from _offline_eo import offline_eo  # noqa: E402
 
 UNKNOWN_WITHOUT_ANALYSES = (
     "current_carbon_estimate_tC_ha", "estimated_co2_storage_tCO2e", "forest_health_score", "vegetation_index_ndvi",
-    "estimated_biomass_Mg_ha", "confidence_score", "latest_satellite_date", "total_area_size_ha",
+    "estimated_biomass_Mg_ha", "latest_satellite_date", "total_area_size_ha",
     "carbon_agb_tc_ha", "carbon_total_tc_ha", "carbon_lower_90", "relative_margin_of_error",
-    "gross_additionality_tco2e", "buffer_withheld_tco2e", "net_creditable_tco2e", "leakage_risk_rating",
 )
 
 
