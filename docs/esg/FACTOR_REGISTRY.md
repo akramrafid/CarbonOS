@@ -17,7 +17,7 @@
 `esg_emission_factors` table pre-date the ledger. The "DoE Gazette 22.02.0000.018.99.001.23" citation could
 not be found and was withdrawn, together with the 0.550 / 0.612 / 0.488 grid margins it was said to back
 (data authenticity register A9). The legacy catalog now has no grid factor and marks every remaining value
-UNVERIFIED. It is used only by legacy demo endpoints (`/duckdb-calculate`, `/emission-factors/registry`).
+UNVERIFIED. Nothing uses it for a figure: the legacy endpoints that did were removed in P01.
 
 ## Factor kinds (Scope 2)
 

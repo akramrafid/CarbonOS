@@ -13,7 +13,7 @@ export const API_CONNECTION_STATES = Object.freeze({
   SESSION_EXPIRED: 'session_expired',
   SERVICE_UNAVAILABLE: 'service_unavailable',
   TIMEOUT: 'timeout',
-  OFFLINE_DEMO_AVAILABLE: 'offline_demo_available',
+  NOT_CONFIGURED: 'not_configured',
   STALE_CACHED: 'stale_cached',
 });
 
@@ -203,7 +203,7 @@ export async function requestWithPolicy(url, options = {}) {
  */
 export async function probeBackendHealth(baseUrl, timeoutMs = 1500) {
   if (!baseUrl) {
-    return { ok: false, state: API_CONNECTION_STATES.OFFLINE_DEMO_AVAILABLE, status: 0 };
+    return { ok: false, state: API_CONNECTION_STATES.NOT_CONFIGURED, status: 0 };
   }
   try {
     const res = await requestWithPolicy(`${baseUrl}/healthz`, {

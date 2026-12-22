@@ -79,9 +79,9 @@ test('requestWithPolicy aborts and classifies timeout cleanly', async () => {
   );
 });
 
-test('probeBackendHealth returns offline_demo_available when baseUrl is null', async () => {
+test('probeBackendHealth returns not_configured when baseUrl is null', async () => {
   const res = await probeBackendHealth(null);
   assert.equal(res.ok, false);
-  assert.equal(res.state, API_CONNECTION_STATES.OFFLINE_DEMO_AVAILABLE);
+  assert.equal(res.state, API_CONNECTION_STATES.NOT_CONFIGURED);
   assert.equal(classifyConnectionState(403), API_CONNECTION_STATES.AUTH_REQUIRED);
 });

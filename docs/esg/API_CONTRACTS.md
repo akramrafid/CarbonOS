@@ -44,11 +44,7 @@
 | GET `/emission-factors` | read | `category?`, `region?` | factor rows |
 | GET `/documents` | read | `corpus?` | caller's tenant docs + global corpora |
 | GET `/audit-trail` | review | `limit` (1–100) | caller's tenant query/extraction log |
-| POST `/duckdb-calculate` | read | activities/spend payload | legacy estimate (see register A9–A11) |
-| GET `/emission-factors/registry` | read | — | static catalogue (unverified, register A12) |
-| POST `/emission-factors/regression-test` | admin | proposed factors | regression report |
 | GET `/atlas-benchmark/run` | read | — | synthetic benchmark (register A13) |
-| GET `/satellite-insets`, GET `/entity-tree` | read, **demo org only** (404 otherwise) | — | sample payloads with `data_classification: "DEMO_SAMPLE"` |
 | POST `/detect-utility-segments` | read | `{raw_text}` | only segments present in the text; `excluded_segments` (solar export, kVA, kVARh) never netted; factors `UNVERIFIED`; `review_status: REVIEW_REQUIRED` |
 
 ## Upload rules

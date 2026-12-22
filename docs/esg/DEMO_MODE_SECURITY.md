@@ -42,7 +42,7 @@ Instead, CarbonOS implements an **Isolated Ephemeral Demo Mode**:
 | **T-03** | **Production Exposure:** Demo provisioning endpoint left active in public production deployment. | `create_demo_session` checks `get_access_mode() not in ("isolated_demo", "local_dev")` and raises HTTP 403 immediately. | `tests/test_esg_demo_mode.py::test_protected_mode_rejects_demo_endpoints` |
 | **T-04** | **Unconfigured Secret Bypass:** Deployment started with empty or missing secret. | `_decode()` in `auth.py` checks secret length >= 32; if unset or empty, raises HTTP 503 "ESG authentication is not configured". | `tests/test_esg_security.py::test_fails_closed_when_auth_not_configured` |
 | **T-05** | **Malicious File Upload:** Uploading path-traversal filenames or non-utility formats. | Filename sanitized with `os.path.basename`, size capped at 10MB, extension restricted to `.pdf`, `.png`, `.jpg`, `.csv`, `.xlsx`. | `tests/test_esg_security.py::test_path_traversal_filename_is_contained` |
-| **T-06** | **Denial of Service / Storage Bloat:** Abandoned demo tenants consuming database space. | `clean_demo_organization()` provides atomic cascading cleanup across all 11 child tables. | `tests/test_esg_demo_mode.py::test_demo_reset` |
+| **T-06** | **Denial of Service / Storage Bloat:** Abandoned demo tenants consuming database space. | Each new session also deletes up to three demo workspaces that are older than four hours, with every row and file they own. | `tests/test_esg_demo_mode.py::test_demo_reset` |
 
 ---
 
