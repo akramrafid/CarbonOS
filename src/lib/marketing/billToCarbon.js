@@ -18,7 +18,7 @@ import {
 const DECIMAL_PATTERN = /^-?\d+(\.\d+)?$/;
 const KG_PLACES = 6; // accounting.KG_PRECISION
 const TONNE_PLACES = 3; // accounting.TONNE_PRECISION
-export const METHODOLOGY_VERSION = 'carbonos-ghg-scope12-1.3'; // accounting.METHODOLOGY_VERSION
+export const METHODOLOGY_VERSION = 'carbonos-ghg-scope12-1.4'; // accounting.METHODOLOGY_VERSION
 
 function parseDecimal(value) {
   const text = String(value).trim();

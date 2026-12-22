@@ -13,6 +13,7 @@ from sqlalchemy import (
     Index, Integer, Numeric, String, Text, UniqueConstraint, text,
 )
 
+from . import audit_chain
 from .accounting import INSTRUMENT_TYPES
 from .database import EsgBase
 from .models import ESGOrganization  # noqa: F401  (FK target on the same metadata)
@@ -35,6 +36,7 @@ KG = Numeric(28, 6)
 
 PERIOD_STATUSES = ("OPEN", "LOCKED")
 ACTIVITY_STATUSES = ("DRAFT", "SUBMITTED", "APPROVED", "REJECTED", "SUPERSEDED")
+SCOPE3_STATUSES = ACTIVITY_STATUSES + ("EXCLUDED",)  # left out by an independent reviewer, with a reason
 FACTOR_STATUSES = ("DRAFT", "APPROVED", "RETIRED")
 PROVENANCE_CLASSES = ("SYNTHETIC", "PUBLISHED", "DERIVED_FROM_PUBLISHED", "TEST")
 FACTOR_METHODS = ("direct", "location", "market")
@@ -85,8 +87,7 @@ class Facility(EsgBase):
     # Region code used for factor matching (e.g. a national grid). Free text, set by the org.
     grid_region = Column(String(50), nullable=False)
     address = Column(Text)
-    # ponytail: ownership/control is current-state only; add dated FacilityOwnership rows when
-    # customers report acquisitions/divestments inside a period.
+    # Used only while the facility has no FacilityOwnership rows; dated rows take precedence.
     operational_control = Column(Boolean, nullable=False, default=True)
     financial_control = Column(Boolean, nullable=False, default=True)
     equity_share_pct = Column(Numeric(7, 4), nullable=False, default=100)
@@ -460,9 +461,10 @@ class ReportSnapshot(EsgBase):
 
 
 class AuditEvent(EsgBase):
-    """Append-only: who did what, when and why. Never updated or deleted by the application."""
+    """Append-only: who did what, when and why. Enforced by triggers and a hash chain: see audit_chain.py."""
     __tablename__ = "esg_audit_event"
-    __table_args__ = (Index("ix_esg_audit_org_time", "organization_id", "created_at"),)
+    __table_args__ = (Index("ix_esg_audit_org_time", "organization_id", "created_at"),
+                      UniqueConstraint("organization_id", "chain_seq", name="uq_esg_audit_chain_seq"))
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     organization_id = Column(String(36), ForeignKey("esg_organization.id", ondelete="CASCADE"), index=True)
@@ -472,6 +474,10 @@ class AuditEvent(EsgBase):
     entity_id = Column(String(36))
     data = Column(JSON)
     created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+    chain_seq = Column(Integer, nullable=False)
+    prev_hash = Column(String(64), nullable=False)
+    event_hash = Column(String(64), nullable=False)
+    hash_version = Column(Integer, nullable=False)
 
 
 class Invitation(EsgBase):
@@ -704,6 +710,9 @@ class FacilityOwnership(EsgBase):
     change_reason = Column(Text)
     created_by = Column(String(255), nullable=False)
     created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+    voided_by = Column(String(255))
+    voided_at = Column(DateTime(timezone=True))
+    void_reason = Column(Text)
 
 
 class BaseYearPolicy(EsgBase):
@@ -752,7 +761,9 @@ class Scope3Record(EsgBase):
                              name="fk_esg_scope3_facility"),
         CheckConstraint(_in("category", SCOPE3_CATEGORIES_ENUM), name="ck_esg_scope3_category"),
         CheckConstraint(_in("calculation_method", SCOPE3_METHODS_ENUM), name="ck_esg_scope3_method"),
-        CheckConstraint(_in("status", ACTIVITY_STATUSES), name="ck_esg_scope3_status"),
+        CheckConstraint(_in("status", SCOPE3_STATUSES), name="ck_esg_scope3_status"),
+        CheckConstraint("status <> 'EXCLUDED' OR (reviewed_by IS NOT NULL AND review_comment IS NOT NULL)",
+                        name="ck_esg_scope3_exclusion_reason"),
         CheckConstraint("quantity >= 0 AND factor_kgco2e_per_unit >= 0 AND emissions_kg >= 0",
                         name="ck_esg_scope3_nonnegative"),
         CheckConstraint("reviewed_by IS NULL OR reviewed_by <> created_by", name="ck_esg_scope3_dual_control"),
@@ -817,3 +828,6 @@ class PeriodRestatementRequest(EsgBase):
     reviewed_by = Column(String(255))
     reviewed_at = Column(DateTime(timezone=True))
     review_comment = Column(Text)
+
+
+audit_chain.install_on_create_all(EsgBase.metadata)

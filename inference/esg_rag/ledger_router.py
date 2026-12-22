@@ -11,7 +11,7 @@ from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field, condecimal
 from sqlalchemy.orm import Session
 
-from . import ledger
+from . import audit_chain, ledger
 from .auth import Principal, require
 from .database import get_db
 from .ledger import DomainError
@@ -591,6 +591,20 @@ def list_audit_events(entity_id: Optional[str] = None, limit: int = Limit, offse
     return _list(db, AuditEvent, p, limit, offset, *filters, order=AuditEvent.id.desc())
 
 
+@router.get("/audit-events/verify")
+def verify_audit_events(p: Principal = Depends(require("review")), db: Session = Depends(get_db)):
+    """Recompute the audit hash chain and check every locked report against its own digest and recorded chain head."""
+    return run(ledger.verify_audit_trail, db, p)
+
+
+@router.get("/audit-events/export")
+def export_audit_events(p: Principal = Depends(require("review")), db: Session = Depends(get_db)):
+    """The whole chain, oldest first, for scripts/verify_audit_chain.py or an auditor's own tool."""
+    rows = db.query(AuditEvent).filter(AuditEvent.organization_id == p.organization_id).order_by(AuditEvent.chain_seq)
+    return {"format": "carbonos.audit-chain/1", "organization_id": p.organization_id,
+            "events": [audit_chain.as_dict(e) for e in rows]}
+
+
 # --- E/S/G metrics and disclosures -------------------------------------------------------------
 
 from . import esg_metrics  # noqa: E402
@@ -752,6 +766,12 @@ def add_facility_ownership(facility_id: str, body: FacilityOwnershipIn, p: Princ
     return out(run(ledger.create_facility_ownership, db, p, facility_id, body.model_dump()))
 
 
+@router.post("/facility-ownership/{ownership_id}/void")
+def void_facility_ownership(ownership_id: str, body: RestateIn, p: Principal = Depends(require("read")),
+                            db: Session = Depends(get_db)):
+    return out(run(ledger.void_facility_ownership, db, p, ownership_id, body.reason))
+
+
 @router.get("/facilities/{facility_id}/ownership")
 def list_facility_ownership(facility_id: str, limit: int = Limit, offset: int = Offset,
                             p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
@@ -797,6 +817,12 @@ def approve_scope3_record(rec_id: str, body: ReviewIn = ReviewIn(), p: Principal
 def reject_scope3_record(rec_id: str, body: ReviewIn, p: Principal = Depends(require("read")),
                          db: Session = Depends(get_db)):
     return out(run(ledger.review_scope3_record, db, p, rec_id, False, body.comment))
+
+
+@router.post("/scope3-records/{rec_id}/exclude")
+def exclude_scope3_record(rec_id: str, body: RestateIn, p: Principal = Depends(require("read")),
+                          db: Session = Depends(get_db)):
+    return out(run(ledger.exclude_scope3_record, db, p, rec_id, body.reason))
 
 
 @router.put("/base-year-policy")

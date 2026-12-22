@@ -1,4 +1,4 @@
-# Accounting Methodology — `carbonos-ghg-scope12-1.3`
+# Accounting Methodology — `carbonos-ghg-scope12-1.4`
 
 Status: **CODE_COMPLETE, not METHODOLOGY_VALIDATED.** A qualified GHG practitioner must review this
 before any customer relies on it. No third-party certification or verification is claimed.
@@ -182,7 +182,13 @@ Chosen per reporting period:
 | financial_control | 1 if under financial control, else 0 |
 | equity_share | equity_share_pct / 100 |
 
-Limitation: ownership/control is current-state per facility; mid-period changes need dated ownership rows (planned).
+When a facility has dated ownership entries, each record uses the entry in force on its own dates (since 1.4; 1.3 applied
+one day-weighted share to the whole period). Days outside every entry count as days the organization did not hold the
+facility. A record that crosses a change of share blocks locking until it is split at the change date. Entries may not
+overlap; a wrong one is voided with a reason. Ownership is part of the calculation's input hash, so a change after
+calculation blocks the lock. Reports locked under 1.3 are kept unchanged.
+
+Limitation: a facility without dated entries uses its current flags for every date.
 
 ## Double counting and data quality
 
@@ -199,4 +205,10 @@ Limitation: ownership/control is current-state per facility; mid-period changes 
   approver different from the run's preparer.
 * The lock writes a `ReportSnapshot` with canonical JSON content and its SHA-256. Exports are rendered from
   that stored content, so repeated exports are byte-identical and later factor versions cannot change them.
-* Restatement re-opens the period with a new revision and a mandatory reason; earlier snapshots remain.
+* Restatement re-opens the period with a new revision and a mandatory reason; one person requests it and an independent
+  reviewer approves it. Earlier snapshots remain.
+* DRAFT or SUBMITTED Scope 3 records block the lock. An independent reviewer may exclude a record with a reason, which
+  the report prints under `scope3_exclusions`.
+* Audit events and locked snapshots are append-only by database trigger, and events form one hash chain per
+  organization (`/api/esg/audit-events/verify`, `scripts/verify_audit_chain.py`). A database owner can still remove the
+  triggers and rebuild the chain; only a chain head stored outside the database would show that.
