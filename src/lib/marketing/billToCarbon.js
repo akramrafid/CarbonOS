@@ -1,14 +1,12 @@
 /**
  * Homepage bill-to-carbon demonstration data and arithmetic.
  *
- * The activity and factor come from the workspace demo fixture (act-demo-1 / fac-f-1 in esgDemoFixtures.js), and the
- * line is computed the way inference/esg_rag/accounting.py computes it: exact decimal multiplication, kg quantised to
+ * The activity and factor are fictional. The line is computed the way inference/esg_rag/accounting.py computes it: exact decimal multiplication, kg quantised to
  * 6 places and tonnes to 3 places with ROUND_HALF_UP, and the engine's formula string.
  * tests/test_esg_marketing_bill_demo.py runs the real engine on the same inputs (tests/fixtures/marketing_bill_demo.json).
  *
  * Nothing here is sent anywhere or written to a ledger: it is a client-side explanation.
  */
-import { getInitialDemoState } from '../esgDemoFixtures.js';
 import {
   createProvenanceContract,
   PROVENANCE_ORIGINS,
@@ -115,11 +113,20 @@ const FIELD_BOXES = {
   units: { top: 66, left: 6, width: 88, height: 8.5 },
 };
 
+const ACTIVITY = {
+  id: 'act-demo-1', activity_type: 'electricity', quantity: '32500.0000', unit: 'kWh',
+  activity_start: '2024-10-01', activity_end: '2024-10-31',
+};
+const FACTOR = {
+  id: 'fac-f-1', version: 1, kgco2e_per_unit: '0.634000', unit: 'kWh', region: 'BD-NATIONAL-GRID',
+  factor_kind: 'grid_average', gwp_basis: 'AR6', source: 'DEMO PLACEHOLDER (not a published factor)',
+};
+const FACILITY = { name: 'Savar Spinning Unit 1 [SAMPLE DATA]', grid_region: 'BD-NATIONAL-GRID', operational_control: true };
+
 export function buildBillDemo() {
-  const state = getInitialDemoState();
-  const activity = state.activities.find((a) => a.id === 'act-demo-1');
-  const factor = state.factors.find((f) => f.id === activity.factor_id);
-  const facility = state.facilities.find((f) => f.id === activity.facility_id);
+  const activity = ACTIVITY;
+  const factor = FACTOR;
+  const facility = FACILITY;
 
   const line = calculateFactorLine({
     quantity: activity.quantity,
@@ -151,10 +158,10 @@ export function buildBillDemo() {
       unit: activity.unit,
       periodStart: activity.activity_start,
       periodEnd: activity.activity_end,
-      facility: facility?.name ?? activity.facility_name,
-      gridRegion: facility?.grid_region ?? factor.region,
+      facility: facility.name,
+      gridRegion: facility.grid_region,
       // Operational-control boundary (the demo period's method): the facility is in scope only with operational control.
-      inBoundary: facility?.operational_control === true,
+      inBoundary: facility.operational_control,
     },
     factor: {
       id: factor.id,

@@ -10,18 +10,15 @@ import { resolveSection } from '../../../config/workspaceSections';
 import { usePublishWorkspace } from '../../../context/WorkspaceContext';
 import { loadReviewQueue } from './reviewQueue';
 import WorkspaceSection from './WorkspaceSection';
-import { esgGet, esgSend, clearEsgSession, hasEsgToken, resetOfflineStore, setEsgSession } from '../../../lib/esgApi';
+import { esgGet, esgSend, clearEsgSession, hasEsgToken, setEsgSession } from '../../../lib/esgApi';
 import {
   authConfigured,
   clearStoredDemoSession,
   completeSignIn,
-  createLocalOfflineDemoSession,
-  isOfflineDemoAllowed,
   loadSession,
   requestDemoSession,
   resetDemoSession,
   resumeDemo,
-  saveDemoSession,
   signIn,
   signOut,
   switchDemoPersona,
@@ -235,11 +232,10 @@ export default function EsgWorkspace() {
 
   const handleResetDemo = async () => {
     await action.run(async () => {
-      resetOfflineStore();
       await resetDemoSession();
       await refreshAll();
       await loadRef();
-    }, 'Demo workspace successfully reset to initial benchmark state.');
+    }, t('workspace.demoBanner.resetDone'));
   };
 
   const shell = (children) => (
@@ -294,18 +290,8 @@ export default function EsgWorkspace() {
       <DisconnectedWorkspacePanel
         sessionExpired={sessionExpired}
         bootstrapError={bootstrapError}
-        isOfflineDemoAllowed={isOfflineDemoAllowed}
         authConfigured={authConfigured}
         onStartFreshDemo={handleStartFreshDemo}
-        onLaunchOfflineDemo={async () => {
-          const demo = createLocalOfflineDemoSession();
-          if (!demo) return;
-          saveDemoSession(demo);
-          resumeDemo();
-          setSessionExpired(false);
-          setBootstrapError(null);
-          await refreshAll();
-        }}
         onSignIn={signIn}
       />,
     );

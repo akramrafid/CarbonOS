@@ -1,50 +1,11 @@
 // ESG API client. Sends the signed-in user's bearer token and never a tenant id:
 // the server derives the tenant from the user's organization membership.
-// Includes transparent client-side fallback to Bangladesh benchmark demo state
-// when the remote backend is waking up, deploying, or offline.
-
+// There is no fallback of any kind: when the service cannot be reached the caller gets an error and shows no figures.
+// An offline demonstration runs the same Python service on this device (scripts/demo/offline.sh).
 
 const BASE_URL = process.env.NEXT_PUBLIC_FASTAPI_API_URL || 'http://localhost:8000';
 
 let session = { token: null, organizationId: null };
-let offlineHandlerPromise = null;
-function loadOfflineHandler() {
-  if (!offlineHandlerPromise) offlineHandlerPromise = import('./esgOfflineHandler.js');
-  return offlineHandlerPromise;
-}
-
-let isDemoDataActive = false;
-const demoDataListeners = new Set();
-
-export function isMockFallbackActive() {
-  return isDemoDataActive;
-}
-
-export function subscribeDemoDataActive(listener) {
-  demoDataListeners.add(listener);
-  try {
-    listener(isDemoDataActive);
-  } catch {}
-  return () => demoDataListeners.delete(listener);
-}
-
-function notifyDemoDataActive(path, reason) {
-  if (!isDemoDataActive) {
-    isDemoDataActive = true;
-    demoDataListeners.forEach((fn) => {
-      try { fn(true, { path, reason }); } catch {}
-    });
-    if (typeof window !== 'undefined' && window.dispatchEvent) {
-      window.dispatchEvent(new CustomEvent('carbonos:esg:demo-data-active', { detail: { path, reason } }));
-    }
-  }
-}
-
-export function resetOfflineStore() {
-  if (offlineHandlerPromise) {
-    offlineHandlerPromise.then((m) => m.resetOfflineStoreState()).catch(() => {});
-  }
-}
 
 // Called by esgAuth after sign-in / token renewal and by the organization switcher.
 export function setEsgSession({ token = session.token, organizationId = session.organizationId } = {}) {
@@ -53,27 +14,17 @@ export function setEsgSession({ token = session.token, organizationId = session.
 
 export function clearEsgSession() {
   session = { token: null, organizationId: null };
-  isDemoDataActive = false;
-  demoDataListeners.forEach((fn) => {
-    try { fn(false); } catch {}
-  });
 }
 
 export const hasEsgToken = () => Boolean(session.token);
 
 export class EsgApiError extends Error {
-  // [COMMENTED OUT FOR PERSONAL REFERENCE — added retryAfter metadata for 429 handling]
-  // constructor(status, message) {
-  //   super(message);
-  //   this.status = status;
-  // }
   constructor(status, message, retryAfter = null) {
     super(message);
     this.status = status;
     this.retryAfter = retryAfter;
   }
 }
-
 
 /**
  * @param {string} path
@@ -82,17 +33,6 @@ export class EsgApiError extends Error {
 async function request(path, { headers = {}, ...options } = {}) {
   if (!session.token) {
     throw new EsgApiError(401, 'Sign in to an organization to use the ESG workspace.');
-  }
-
-  // Gate offline local demo mocks strictly out of production unless explicitly opted in
-  const allowOfflineDemo = process.env.NODE_ENV !== 'production' || process.env.NEXT_PUBLIC_ALLOW_OFFLINE_DEMO === 'true';
-  if (session.token.startsWith('demo-offline-')) {
-    if (!allowOfflineDemo) {
-      throw new EsgApiError(401, 'Offline demo mode is disabled in production builds.');
-    }
-    notifyDemoDataActive(path, 'explicit_offline_demo');
-    const { handleOfflineRequest } = await loadOfflineHandler();
-    return handleOfflineRequest(path, options, session);
   }
 
   let res;
@@ -105,32 +45,9 @@ async function request(path, { headers = {}, ...options } = {}) {
         ...(session.organizationId ? { 'X-Organization-Id': session.organizationId } : {}),
       },
     });
-  } catch (err) {
-    // In production builds, never silently substitute mock demo data for real backend failures
-    if (process.env.NODE_ENV === 'production') {
-      throw new EsgApiError(0, 'ESG service is unreachable.');
-    }
-    // [COMMENTED OUT FOR PERSONAL REFERENCE — do not silently mask backend failures behind mock fixtures]
-    // if (session.token.startsWith('demo-') || path.startsWith('/api/esg/')) {
-    //   notifyDemoDataActive(path, 'network_unreachable');
-    //   return handleOfflineRequest(path, options);
-    // }
+  } catch {
     throw new EsgApiError(0, 'ESG service is unreachable. Check your connection and retry.');
   }
-
-  // [COMMENTED OUT FOR PERSONAL REFERENCE — surface real HTTP 404/5xx errors explicitly instead of falling back to mocks]
-  // if (!res.ok && (res.status === 404 || res.status >= 500) && (session.token.startsWith('demo-') || path.startsWith('/api/esg/'))) {
-  //   if (import.meta.env.PROD) {
-  //     let detail = '';
-  //     try {
-  //       const body = await res.json();
-  //       detail = typeof body.detail === 'string' ? body.detail : '';
-  //     } catch {}
-  //     throw new EsgApiError(res.status, detail || `ESG request failed (${res.status}).`);
-  //   }
-  //   notifyDemoDataActive(path, `HTTP_${res.status}`);
-  //   return handleOfflineRequest(path, options);
-  // }
 
   if (!res.ok) {
     const retryAfter = res.headers?.get ? res.headers.get('Retry-After') : null;
@@ -181,16 +98,6 @@ export const esgSend = (method, path, body) => esgFetch(path, {
 });
 
 // Authenticated download (exports): returns the body text and the server's content hash.
-// Authenticated POST returning raw text (e.g. EU CBAM XML export).
-export async function esgPostText(path, body) {
-  const res = await request(path, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  return { text: await res.text(), contentType: res.headers.get('Content-Type') };
-}
-
 export async function esgDownload(path) {
   const res = await request(path);
   return { text: await res.text(), sha256: res.headers.get('X-Content-SHA256') };

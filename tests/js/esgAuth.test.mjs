@@ -137,3 +137,9 @@ test('expired stored demo sessions are discarded cleanly', () => {
   );
   assert.equal(getStoredDemoSession(), null);
 });
+
+test('without a configured service there is no demo session and no stand-in data', async () => {
+  delete process.env.NEXT_PUBLIC_FASTAPI_API_URL;
+  await assert.rejects(loadSession(), (e) => e.status === 0);
+  assert.equal(getStoredDemoSession(), null);
+});

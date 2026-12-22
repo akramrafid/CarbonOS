@@ -1,5 +1,5 @@
 // Pure aggregation and normalization helpers for the ESG Workspace Overview dashboard.
-// Normalizes both live FastAPI ledger schemas and offline demo resilient store shapes
+// Normalizes the ledger API's shapes
 // without fabricating numbers when records or calculations are absent.
 
 export function toFiniteNumber(value) {
@@ -311,7 +311,7 @@ export function summarizeDisclosureCoverage(report) {
 }
 
 /**
- * Aggregate all Overview dashboard slices from live/offline ledger APIs.
+ * Aggregate all Overview dashboard slices from the ledger API.
  */
 export function summarizeOverviewData({
   period = null,

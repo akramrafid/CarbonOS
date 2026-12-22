@@ -30,7 +30,7 @@ export default function ComplianceAndBoundariesPanel({ can, periods, facilities 
     };
     const created = await action.run(
       () => esgSend('POST', `/api/esg/facilities/${facilityId}/ownership`, payload),
-      'Dated facility ownership span recorded for time-weighted boundary accounting.',
+      'Dated facility ownership span recorded.',
     );
     if (created) {
       form.reset();
@@ -80,7 +80,7 @@ export default function ComplianceAndBoundariesPanel({ can, periods, facilities 
 
       <Panel
         title="Dated organizational boundaries (GHG Protocol Ch. 5)"
-        description="Track mid-year acquisitions, divestments, and equity-share changes per facility so period calculations compute time-weighted inclusion shares."
+        description="Track mid-year acquisitions, divestments, and equity-share changes per facility so each record uses the ownership in force on its own dates."
         actions={
           facilities?.length ? (
             <div className="w-full sm:w-64">
@@ -227,7 +227,7 @@ export default function ComplianceAndBoundariesPanel({ can, periods, facilities 
         )}
       </Panel>
 
-      <RegulatoryExportsSection periods={periods} facilities={facilities} />
+      <RegulatoryExportsSection />
     </div>
   );
 }

@@ -47,5 +47,5 @@ test('OfflineBanner: monitors navigator.onLine and window online/offline events'
   assert.ok(code.includes("window.addEventListener('online'"), 'Must listen for online event');
   assert.ok(code.includes("window.addEventListener('offline'"), 'Must listen for offline event');
   assert.ok(code.includes('role="status"'), 'Must have role="status"');
-  assert.ok(code.includes('isLight'), 'Must support dual themes');
+  assert.doesNotMatch(code, /remain functional|synchroni/i, 'must not promise features it cannot know about');
 });

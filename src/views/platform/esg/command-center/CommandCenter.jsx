@@ -169,12 +169,6 @@ export default function CommandCenter({ periods, facilities, isDemoWorkspace, pe
         </div>
       </section>
 
-      {isDemoWorkspace && (
-        <p role="note" className="rounded-xl border border-status-warning/40 bg-status-warning/10 px-4 py-2 text-xs text-fg-primary">
-          {t('workspace.cc.demoNote', 'Demonstration organisation: every figure here comes from fictional sample records.')}
-        </p>
-      )}
-
       <div className="grid gap-6 lg:grid-cols-12">
         <InventoryHero inventory={inventory} period={period} loading={runs.loading} />
         <ReadinessChecklist items={readiness} />

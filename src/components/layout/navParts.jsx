@@ -52,7 +52,9 @@ const ROLE_LABELS = {
   esg_admin: 'ESG admin',
   data_contributor: 'Data contributor',
   facility_manager: 'Facility manager',
-  auditor: 'Reviewer',
+  auditor: 'Auditor',
+  sustainability_controller: 'Reviewer',
+  external_reviewer: 'External reviewer',
   executive_viewer: 'Viewer',
   supplier_collaborator: 'Supplier',
 };
@@ -69,7 +71,7 @@ export function WorkspaceStatusCard() {
     return <p className="text-[11px] leading-snug text-fg-muted">{t('nav.workspaceStatus.none', 'No workspace open')}</p>;
   }
   const dataLabel = workspace.isOfflineDemo
-    ? t('nav.workspaceStatus.offlineDemo', 'Offline demo data')
+    ? t('nav.workspaceStatus.offlineDemo', 'Demo data, offline on this device')
     : workspace.isDemo
       ? t('nav.workspaceStatus.demo', 'Demo data')
       : t('nav.workspaceStatus.live', 'Organisation data');

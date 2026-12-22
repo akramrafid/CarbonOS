@@ -32,7 +32,7 @@ const MembersPanel = dynamic(() => import('./PeoplePanel').then((m) => m.Members
 
 export default function WorkspaceSection({ section, org, me, perms, refData, isDemoWorkspace, initialFilters, onPeriodsChanged, onSignOut }) {
   const { t } = useTranslation();
-  const can = { write: perms.includes('write'), review: perms.includes('review'), admin: perms.includes('admin') };
+  const can = { write: perms.includes('write'), review: perms.includes('review'), admin: perms.includes('admin'), lock: perms.includes('lock') };
   const { periods, facilities, types } = refData;
 
   if (!canOpenSection(section, perms)) {

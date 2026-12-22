@@ -33,18 +33,15 @@ test('Phase P3 Scope3Panel wires all 5 Scope 3 endpoints and dual-control review
   assert.match(s3, /created_by === me/);
 });
 
-test('Phase P3 ComplianceAndBoundariesPanel & RegulatoryExportsSection wire ownership, base-year, CBAM, and EUDR', () => {
+test('Phase P3 ComplianceAndBoundariesPanel & RegulatoryExportsSection wire ownership and base year, and offer no CBAM or EUDR output', () => {
   const cb = read('src/views/platform/esg/ComplianceAndBoundariesPanel.jsx');
   const reg = read('src/views/platform/esg/RegulatoryExportsSection.jsx');
-  const api = read('src/lib/esgApi.js');
 
   assert.match(cb, /\/ownership/);
   assert.match(cb, /\/api\/esg\/base-year-policy/);
   assert.match(cb, /\/api\/esg\/base-year-policy\/evaluate/);
-  assert.match(reg, /\/export\/cbam\?format=json/);
-  assert.match(reg, /\/export\/cbam\?format=xml/);
-  assert.match(reg, /\/eudr-tnfd-check/);
-  assert.match(api, /export async function esgPostText/);
+  assert.doesNotMatch(reg, /fetch|esgSend|esgGet|\/export\/|eudr-tnfd-check/);
+  assert.match(reg, /cbam_export/);
 });
 
 test('Phase P3 ReportsPanel wires dual-control restatement requests, revision diff, and dynamic Scope 3 status', () => {

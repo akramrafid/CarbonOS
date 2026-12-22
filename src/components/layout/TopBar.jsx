@@ -27,18 +27,15 @@ import { ConnectivityStatus } from '../ui/ClimatePrimitives';
 import { getBreadcrumbs } from '../../config/nav.config';
 import { Tooltip } from '../ui/Tooltip';
 import { clearAllUserStorage } from '../../lib/safeStorage';
-import { getStoredDemoSession, signOut } from '../../lib/esgAuth';
-import { hasEsgToken } from '../../lib/esgApi';
+import { signOut } from '../../lib/esgAuth';
 
 /**
  * TopBar Component
- * Config-driven auto breadcrumbs, search command palette trigger,
- * real-time telemetry notifications popover, language/theme toggles, and user menu.
+ * Breadcrumbs, search, review queue, language, theme and session menu. Who is signed in comes from the open workspace only.
  */
 export function TopBar({ onOpenMobileDrawer, onOpenCommandPalette }) {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
-  const [sessionState, setSessionState] = useState({ mode: 'guest', initials: 'GS', label: 'Signed Out', role: 'Guest Session', connectivity: 'demo' });
   const notifRef = useRef(null);
   const userRef = useRef(null);
 
@@ -48,40 +45,9 @@ export function TopBar({ onOpenMobileDrawer, onOpenCommandPalette }) {
   const pathname = usePathname() || '/';
   const router = useRouter();
 
-  useEffect(() => {
-    const syncAuthLabel = () => {
-      const demo = getStoredDemoSession();
-      if (demo) {
-        const isReviewer = demo.active_persona === 'reviewer';
-        setSessionState({
-          mode: 'demo',
-          initials: isReviewer ? 'DR' : 'DM',
-          label: isReviewer ? 'Demo Reviewer' : 'Demo Sandbox',
-          role: demo.isOfflineDemo ? 'Offline Demo (Not Audited)' : 'Isolated Demo Session',
-          connectivity: demo.isOfflineDemo ? 'offline' : 'demo',
-        });
-      } else if (hasEsgToken()) {
-        setSessionState({
-          mode: 'authenticated',
-          initials: 'AU',
-          label: 'Authenticated Session',
-          role: 'Bearer Token Active',
-          connectivity: 'connected',
-        });
-      } else {
-        setSessionState({
-          mode: 'guest',
-          initials: 'GS',
-          label: 'Signed Out',
-          role: 'Guest Session',
-          connectivity: 'demo',
-        });
-      }
-    };
-    syncAuthLabel();
-    const interval = setInterval(syncAuthLabel, 2500);
-    return () => clearInterval(interval);
-  }, [pathname]);
+  const session = workspace
+    ? { mode: workspace.isDemo ? 'demo' : 'authenticated', label: t(`nav.roles.${workspace.role}`, roleLabel(workspace.role)), detail: workspace.organizationName }
+    : { mode: 'guest', label: t('nav.session.none'), detail: '' };
 
   const handleSignOut = async () => {
     setUserMenuOpen(false);
@@ -123,10 +89,7 @@ export function TopBar({ onOpenMobileDrawer, onOpenCommandPalette }) {
       : workspace.isDemo
         ? { state: 'demo', label: t('nav.connection.demo', 'Demo data') }
         : { state: 'connected', label: t('nav.connection.live', 'Connected') }
-    : {
-      state: sessionState.connectivity,
-      label: sessionState.mode === 'authenticated' ? 'Authenticated' : sessionState.mode === 'demo' ? 'Sandbox Mode' : 'Preview Mode',
-    };
+    : null;
 
   return (
       <header className="h-16 px-4 sm:px-6 border-b border-border-subtle bg-bg-surface/90 backdrop-blur-md sticky top-0 z-40 flex items-center justify-between gap-4 min-w-0">
@@ -135,7 +98,7 @@ export function TopBar({ onOpenMobileDrawer, onOpenCommandPalette }) {
           <button
             type="button"
             onClick={onOpenMobileDrawer}
-            aria-label="Open mobile menu"
+            aria-label={t('nav.openMenu')}
             className="md:hidden p-2 rounded-lg text-fg-secondary hover:text-fg-primary hover:bg-bg-elevated min-w-[44px] min-h-[44px] flex items-center justify-center transition-colors"
           >
             <Menu className="w-5 h-5" />
@@ -151,9 +114,11 @@ export function TopBar({ onOpenMobileDrawer, onOpenCommandPalette }) {
 
         {/* Right: Connectivity, Search, Notifications, Language, Theme & User */}
         <div className="flex items-center gap-2 shrink-0">
-          <div className="hidden xl:flex items-center">
-            <ConnectivityStatus state={connectivity.state} label={connectivity.label} />
-          </div>
+          {connectivity && (
+            <div className="hidden xl:flex items-center">
+              <ConnectivityStatus state={connectivity.state} label={connectivity.label} />
+            </div>
+          )}
 
           {/* Quick Search Button (⌘K) */}
           <button
@@ -163,8 +128,8 @@ export function TopBar({ onOpenMobileDrawer, onOpenCommandPalette }) {
             className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border-subtle bg-bg-canvas/60 text-fg-muted hover:text-fg-primary hover:border-border-strong text-xs font-mono transition-all min-h-[44px]"
           >
             <Search className="w-4 h-4 text-fg-muted" aria-hidden="true" />
-            <span className="hidden md:inline-block">Search...</span>
-            <span className="sr-only md:hidden">Search workspace</span>
+            <span className="hidden md:inline-block">{t('nav.search')}</span>
+            <span className="sr-only md:hidden">{t('nav.search')}</span>
             <kbd aria-hidden="true" className="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono text-fg-muted bg-bg-surface border border-border-subtle rounded">
               ⌘K
             </kbd>
@@ -245,11 +210,12 @@ export function TopBar({ onOpenMobileDrawer, onOpenCommandPalette }) {
               </div>
 
         {/* Language Switcher */}
-            <Tooltip content="Toggle language (English / বাংলা)">
+            <Tooltip content="English / বাংলা">
               <button
                 type="button"
                 onClick={toggleLanguage}
-                title="Switch language (English / বাংলা)"
+                aria-label={i18n.language === 'en' ? 'বাংলায় দেখুন' : 'View in English'}
+                lang={i18n.language === 'en' ? 'bn' : 'en'}
                 className={`px-2.5 py-1.5 rounded-lg border border-border-subtle text-xs font-mono font-medium hover:bg-bg-elevated min-w-[44px] min-h-[44px] flex items-center justify-center transition-colors ${i18n.language === 'en' ? 'lang-toggle-bn' : ''}`}
               >
                 {i18n.language === 'en' ? 'বাংলা' : 'EN'}
@@ -257,11 +223,11 @@ export function TopBar({ onOpenMobileDrawer, onOpenCommandPalette }) {
             </Tooltip>
 
             {/* Theme Toggle */}
-            <Tooltip content={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>
+            <Tooltip content={t(theme === 'dark' ? 'nav.toLight' : 'nav.toDark')}>
               <button
                 type="button"
                 onClick={toggleTheme}
-                aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+                aria-label={t(theme === 'dark' ? 'nav.toLight' : 'nav.toDark')}
                 className="p-2 rounded-lg border border-border-subtle text-fg-secondary hover:text-fg-primary hover:bg-bg-elevated min-w-[44px] min-h-[44px] flex items-center justify-center transition-colors"
               >
                 {theme === 'dark' ? <Sun className="w-4 h-4 text-amber" /> : <Moon className="w-4 h-4 text-fg-secondary" />}
@@ -273,35 +239,25 @@ export function TopBar({ onOpenMobileDrawer, onOpenCommandPalette }) {
               <button
                 type="button"
                 onClick={() => setUserMenuOpen((prev) => !prev)}
-                title={`Session menu: ${sessionState.label}`}
-                data-auth-mode={sessionState.mode}
+                aria-expanded={userMenuOpen}
+                data-auth-mode={session.mode}
                 className="flex items-center gap-2 p-1 pl-1.5 pr-2 rounded-full border border-border-subtle bg-bg-surface hover:bg-bg-elevated transition-colors min-h-[44px]"
               >
-                <div aria-hidden="true" className="w-7 h-7 rounded-full bg-accent/20 border border-accent/40 flex items-center justify-center text-accent font-mono font-bold text-xs">
-                  {sessionState.initials}
-                </div>
-                <span className="sr-only lg:hidden">{sessionState.label}</span>
-                <div className="hidden lg:flex flex-col text-left">
-                  <span className="text-xs font-semibold text-fg-primary leading-tight">{sessionState.label}</span>
-                  <span className="text-[10px] font-mono text-fg-muted leading-tight">{sessionState.role}</span>
-                </div>
+                <span aria-hidden="true" className="w-7 h-7 rounded-full bg-accent/20 border border-accent/40 flex items-center justify-center text-accent">
+                  <UsersIcon className="w-4 h-4" />
+                </span>
+                <span className="sr-only lg:not-sr-only text-xs font-semibold text-fg-primary">{session.label}</span>
               </button>
 
               {userMenuOpen && (
                 <div className="absolute right-0 mt-2 w-64 bg-bg-surface border border-border-subtle rounded-2xl shadow-2xl p-2 z-50 animate-fade-in text-sm">
                   <div className="px-3 py-2 border-b border-border-subtle mb-1">
-                    <p className="font-semibold text-xs text-fg-primary">{sessionState.label}</p>
-                    <p className="text-[11px] text-fg-muted font-mono truncate">{sessionState.role}</p>
+                    <p className="font-semibold text-xs text-fg-primary">{session.label}</p>
+                    {session.detail && <p className="text-xs text-fg-secondary truncate">{session.detail}</p>}
                   </div>
                   <div className="px-2 py-2 border-b border-border-subtle mb-1 flex justify-center">
                     <ThemeToggle variant="segmented" />
                   </div>
-                  {workspace && (
-                    <div className="px-3 py-2 border-b border-border-subtle mb-1 text-[11px]">
-                      <p className="truncate font-semibold text-fg-primary">{workspace.organizationName}</p>
-                      <p className="text-fg-muted">{t(`nav.roles.${workspace.role}`, roleLabel(workspace.role))}</p>
-                    </div>
-                  )}
                   {[
                     [sectionHref('settings'), Sliders, t('workspace.sections.settings', 'Settings'), true],
                     [sectionHref('team'), UsersIcon, t('workspace.sections.team', 'Team & Permissions'), canAdmin],
@@ -318,16 +274,14 @@ export function TopBar({ onOpenMobileDrawer, onOpenCommandPalette }) {
                       <span>{label}</span>
                     </Link>
                   ))}
-                  <div className="border-t border-border-subtle my-1" />
-                  {/* [COMMENTED OUT FOR PERSONAL REFERENCE — previously fake Link to="/", now clears all storage & OIDC/demo sessions] */}
-                  <button
+                  {workspace && <button
                     type="button"
                     onClick={handleSignOut}
                     className="w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-status-danger hover:bg-bg-elevated transition-colors min-h-[44px]"
                   >
                     <LogOut className="w-4 h-4" />
-                    <span>Sign Out</span>
-                  </button>
+                    <span>{t('workspace.settings.signOut', 'Sign out')}</span>
+                  </button>}
                 </div>
               )}
             </div>

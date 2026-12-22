@@ -182,7 +182,7 @@ export default function ReportsPanel({ can, me, periods, facilities, onPeriodsCh
                 { key: 'detail', label: 'Detail' },
               ]} />
             )}
-            {run.memo && Object.keys(run.memo).length > 0 && <p className="text-sm text-fg-secondary">Memo items (not in totals): {Object.entries(run.memo).map(([k, v]) => `${k} ${Number(v).toLocaleString()} kWh`).join(', ')}</p>}
+            {run.memo && Object.keys(run.memo).length > 0 && <p className="text-sm text-fg-secondary">Memo items (not in totals): {Object.entries(run.memo).map(([k, v]) => `${k} ${Number(v).toLocaleString()} ${k.includes('kg') ? 'kg' : 'kWh'}`).join(', ')}</p>}
             {(run.excluded || []).length > 0 && <p className="text-sm text-fg-secondary">Excluded by boundary: {run.excluded.map((x) => facilityName[x.facility_id]).join(', ')}</p>}
             <Table caption="Calculation lines" rows={run.lines || []} columns={[
               { key: 'facility_id', label: 'Facility', render: (l) => facilityName[l.facility_id] },
@@ -190,11 +190,11 @@ export default function ReportsPanel({ can, me, periods, facilities, onPeriodsCh
               { key: 'formula', label: 'Formula', render: (l) => <span className="font-mono text-xs">{l.formula}</span> },
               { key: 'factor_version', label: 'Factor', render: (l) => (l.factor_version != null ? `v${l.factor_version}` : l.factor_ref || '—') },
             ]} />
-            {can.admin && period?.status === 'OPEN' && (
+            {can.lock && period?.status === 'OPEN' && (
               <div className="flex flex-wrap items-center gap-3">
                 <Button onClick={lock} disabled={action.busy || blocking.length > 0 || run.created_by === me}>Approve & lock period</Button>
                 {blocking.length > 0 && <span className="text-xs text-red-700 dark:text-red-300">Resolve blocking exceptions first.</span>}
-                {run.created_by === me && <span className="text-xs text-fg-secondary">Another admin must approve a calculation you ran.</span>}
+                {run.created_by === me && <span className="text-xs text-fg-secondary">Another person must approve a calculation you ran.</span>}
               </div>
             )}
           </div>

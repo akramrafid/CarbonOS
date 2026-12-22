@@ -1,7 +1,7 @@
 """
 The homepage bill-to-carbon demonstration must show what the real accounting engine computes.
 
-tests/fixtures/marketing_bill_demo.json holds the demo inputs (act-demo-1 / fac-f-1 from the frontend demo fixtures)
+tests/fixtures/marketing_bill_demo.json holds the demo inputs (the same as in src/lib/marketing/billToCarbon.js)
 and the expected line. tests/js/marketingBillDemo.test.mjs checks the browser calculation against the same file.
 The factor is a demo placeholder, not a published factor.
 """
