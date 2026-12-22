@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from . import audit_chain, ledger
 from .auth import Principal, require
+from .capabilities import MODEL, withdrawn
 from .database import get_db
 from .ledger import DomainError
 from .ledger_models import (
@@ -744,16 +745,6 @@ class BaseYearEvaluateIn(BaseModel):
     apply_restatement: bool = False
 
 
-class CbamGoodIn(BaseModel):
-    cn_code: str = Field(..., min_length=4, max_length=12)
-    good_name: str = Field(..., min_length=1, max_length=200)
-    facility_id: str
-    produced_tonnes: condecimal(gt=0, max_digits=20, decimal_places=4)
-
-
-class CbamExportIn(BaseModel):
-    goods_declarations: List[CbamGoodIn] = Field(..., min_length=1, max_length=100)
-
 
 class EudrTnfdIn(BaseModel):
     polygon_geojson: dict
@@ -846,42 +837,26 @@ def evaluate_base_year(body: BaseYearEvaluateIn, p: Principal = Depends(require(
 
 
 @router.post("/periods/{period_id}/export/cbam")
-def export_cbam_report(period_id: str, body: CbamExportIn, format: Literal["json", "xml"] = "json",
-                       p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
-    from . import regulatory_exports
-    period = run(ledger._get, db, ReportingPeriod, p, period_id)
-    calc = db.query(CalculationRun).filter(
-        CalculationRun.organization_id == p.organization_id,
-        CalculationRun.period_id == period.id,
-        CalculationRun.period_revision == period.revision,
-    ).order_by(CalculationRun.created_at.desc()).first()
-    if calc is None:
-        raise HTTPException(409, "No calculation run found for period")
-    org = db.get(ledger.ESGOrganization, p.organization_id)
-    facs = db.query(Facility).filter(Facility.organization_id == p.organization_id).all()
-    by_fac = {}
-    for fid, vals in (calc.by_facility or {}).items():
-        by_fac[fid] = {
-            "scope1": str(ledger._t(vals.get("scope1_kg")) or Decimal(0)),
-            "scope2_location_based": str(ledger._t(vals.get("scope2_location_kg")) or Decimal(0)),
-        }
-    payload = regulatory_exports.build_cbam_payload(
-        organization={"id": org.id, "name": org.name},
-        period=out(period),
-        calculation_run={**out(calc), "by_facility": by_fac},
-        facilities=[out(f) for f in facs],
-        goods_declarations=[g.model_dump() for g in body.goods_declarations],
-    )
-    if format == "xml":
-        return PlainTextResponse(regulatory_exports.render_cbam_xml(payload), media_type="application/xml")
-    return payload
+def export_cbam_report(period_id: str, p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+    """Withdrawn. The period, its calculation and its evidence are unchanged."""
+    run(ledger._get, db, ReportingPeriod, p, period_id)
+    raise withdrawn("cbam_export")
 
 
 @router.post("/periods/{period_id}/eudr-tnfd-check")
 def check_eudr_tnfd(period_id: str, body: EudrTnfdIn, p: Principal = Depends(require("read")),
                     db: Session = Depends(get_db)):
     run(ledger._get, db, ReportingPeriod, p, period_id)
-    from carbon_monitoring.eudr_tnfd import evaluate_eudr_tnfd_compliance
-    from carbon_monitoring.satellite import SatelliteEngine
-    sat = SatelliteEngine()
-    return evaluate_eudr_tnfd_compliance(body.polygon_geojson, satellite_engine=sat, cutoff_date=body.cutoff_date)
+    try:
+        from carbon_monitoring.eudr_tnfd import evaluate_eudr_tnfd_compliance
+        from carbon_monitoring.satellite import SatelliteEngine
+    except ImportError:  # the ESG-only service has no satellite libraries
+        raise HTTPException(503, "Satellite screening is not installed on this server")
+    return evaluate_eudr_tnfd_compliance(body.polygon_geojson, satellite_engine=SatelliteEngine(),
+                                         cutoff_date=body.cutoff_date)
+
+
+@router.get("/capabilities")
+def list_capabilities(p: Principal = Depends(require("read"))):
+    """What this product does, does not do, and has withdrawn."""
+    return MODEL
