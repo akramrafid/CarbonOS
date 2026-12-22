@@ -912,7 +912,7 @@ def estimate_bill(db, principal, bill_id: str, allow_provisional: bool = False,
         "type": "invite_approver",
         "label": "Invite an Approver",
         "endpoint": "/api/esg/invitations",
-        "description": "Invite a second team member to approve the bill activities and factor for an audit-grade run."
+        "description": "Invite a second team member to approve the bill activities and factor so that a calculation can use them."
     }]
 
     calc_blockers = []
@@ -1119,7 +1119,7 @@ def estimate_bill(db, principal, bill_id: str, allow_provisional: bool = False,
             msg = (f"No approved grid-average factor exists for region '{facility.grid_region}'. "
                    f"A pending provisional factor proposal from the bd_grid pipeline is available. "
                    f"To generate an indicative estimate using this factor, pass allow_provisional=true. "
-                   f"For an audit-grade calculation, a second user must approve the factor.")
+                   f"A calculation can use the factor only after a second person approves it.")
         ret_flags = []
         if used_provisional:
             ret_flags.append("PROVISIONAL_FACTOR")

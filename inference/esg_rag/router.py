@@ -501,7 +501,7 @@ async def extract_footprint(
     uploaded document or pasted text. Results are REVIEW_REQUIRED inputs, never verified values.
 
     SYSTEM OF RECORD NOTE:
-    For audit-grade, dual-control regulatory accounting and carbon credit registry verification,
+    For figures approved by two people,
     use the bill intake pipeline (`/api/esg/bills/*`) which enforces profile anchoring, OCR pre-processing,
     field gap detection, and deterministic Python ledger calculations.
 

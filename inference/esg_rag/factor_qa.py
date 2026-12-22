@@ -2,7 +2,7 @@
 Structured factor question handler for CarbonOS ESG RAG.
 Queries the esg_emission_factor database table FIRST before generating text explanations.
 Always explicitly distinguishes between:
-1. Factors APPROVED in the registry (audit-grade).
+1. Factors APPROVED in the registry (entered by one person, approved by another).
 2. Factors PROVISIONAL in the registry (DRAFT, awaiting dual approval).
 3. Factors mentioned in documents only (unverified/reference).
 """
@@ -153,7 +153,7 @@ def format_factor_qa_response(
     if status_category == "APPROVED":
         f = factor_info
         header = (
-            f"**CarbonOS Factor Registry Status: APPROVED (Audit-Grade)**\n\n"
+            f"**CarbonOS Factor Registry Status: APPROVED by a second person**\n\n"
             f"- **Factor**: {f['kgco2e_per_unit']} kgCO2e / {f['unit']}\n"
             f"- **Activity / Method**: {f['family']} ({f['method']}, GWP {f['gwp_basis']})\n"
             f"- **Vintage & Region**: {f['vintage']} | {f['region']}\n"

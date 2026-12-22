@@ -1,4 +1,4 @@
-# CarbonOS — Multi-stage Production Dockerfile for Django Sovereign Backend
+# CarbonOS — Multi-stage Production Dockerfile for the Django farmer service
 FROM python:3.11-slim-bookworm AS builder
 
 WORKDIR /build

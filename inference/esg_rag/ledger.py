@@ -1359,7 +1359,7 @@ def calculate_period(db, principal, period_id):
                     "code": code,
                     "factor_id": f.id,
                     "blocking": True,
-                    "detail": f"Factor '{f.family}' v{f.version} has provenance '{f.provenance_class}' and cannot be used in audit-grade calculations outside demo tenants."
+                    "detail": f"Factor '{f.family}' v{f.version} has provenance '{f.provenance_class}' and cannot be used outside a demonstration workspace."
                 })
     result.exceptions.extend(register_exceptions)
     is_blocking = result.blocking or any(e.get("blocking") for e in register_exceptions)

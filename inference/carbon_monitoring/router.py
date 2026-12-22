@@ -42,10 +42,11 @@ class PixelInspectRequest(BaseModel):
 class CompleteTaskRequest(BaseModel):
     measured_biomass_mg_ha: float
     measured_carbon_tc_ha: float
-    survey_date: Optional[str] = None
-    drone_platform: Optional[str] = "DJI Matrice 300 RTK + Zenmuse L1 LiDAR"
+    # Who measured, and when, must be stated: a default would invent a measurement record.
+    survey_date: datetime.date
+    collected_by: str = Field(min_length=1, max_length=255)
+    drone_platform: Optional[str] = None
     raw_imagery_path: Optional[str] = None
-    collected_by: Optional[str] = "Certified UAV Surveyor"
     data_source: Optional[str] = "drone_lidar"
 
 class SignProvenanceRequest(BaseModel):
@@ -860,7 +861,7 @@ def get_audit_dossier(
     principal: Principal = Depends(require("read")),
     db: Session = Depends(get_db),
 ):
-    """Withdrawn: the dossier described every project as certified and eligible for issuance."""
+    """Withdrawn: the dossier gave every project a certified status."""
     _get_tenant_job(db, job_id, principal.organization_id)
     raise withdrawn("registry_submission")
 

@@ -128,23 +128,18 @@ def complete_verification_task(
     if not task:
         raise ValueError(f"VerificationTask with ID {task_id} not found.")
 
-    survey_date = drone_data.get("survey_date")
+    survey_date = drone_data["survey_date"]
     if isinstance(survey_date, str):
-        try:
-            survey_date = datetime.date.fromisoformat(survey_date)
-        except Exception:
-            survey_date = datetime.date.today()
-    elif not isinstance(survey_date, datetime.date):
-        survey_date = datetime.date.today()
+        survey_date = datetime.date.fromisoformat(survey_date)
 
     survey_result = DroneSurveyResult(
         verification_task_id=task.id,
         measured_biomass_mg_ha=float(drone_data["measured_biomass_mg_ha"]),
         measured_carbon_tc_ha=float(drone_data["measured_carbon_tc_ha"]),
         survey_date=survey_date,
-        drone_platform=drone_data.get("drone_platform", "DJI Matrice 300 RTK + Zenmuse L1 LiDAR"),
+        drone_platform=drone_data.get("drone_platform") or "Not recorded",
         raw_imagery_path=drone_data.get("raw_imagery_path"),
-        collected_by=drone_data.get("collected_by") or "Not recorded",
+        collected_by=drone_data["collected_by"],
         data_source=drone_data.get("data_source", "drone_lidar"),
         used_in_training=False
     )

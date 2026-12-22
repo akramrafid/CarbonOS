@@ -279,7 +279,7 @@ class DroneSurveyResult(Base):
     measured_biomass_mg_ha = Column(Float, nullable=False)
     measured_carbon_tc_ha = Column(Float, nullable=False)
     survey_date = Column(Date, nullable=False)
-    drone_platform = Column(String(255), default='DJI Matrice 300 RTK + Multispectral LiDAR')
+    drone_platform = Column(String(255), default='Not recorded')
     raw_imagery_path = Column(Text, nullable=True)
     collected_by = Column(String(255), nullable=False)  # Organization / Operator
     data_source = Column(String(50), default='drone_survey', nullable=False)

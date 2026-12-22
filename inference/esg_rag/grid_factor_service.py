@@ -1,7 +1,7 @@
 """
 Bangladesh Grid Emission Factor Proposal Service.
 Wires factors/bd_grid pipeline output into esg_emission_factor as a PENDING (DRAFT) proposal.
-Strictly requires human dual-control approval (approved_by != created_by) before use in audit-grade accounting.
+Strictly requires human dual-control approval (approved_by != created_by) before the ledger may use it.
 """
 import datetime as dt
 from decimal import Decimal
@@ -131,7 +131,7 @@ def wire_bd_grid_proposal(db, principal=None, grid_region: str = "BD-NATIONAL") 
         licence_note=row.get("licence_note", "DRAFT provisional factor from Method A fuel balance [UNVERIFIED - agent-written]. Requires dual approval.")[:2000],
         provenance_class="SYNTHETIC",
         is_custom=False,
-        status="DRAFT",  # PENDING approval — cannot be used for audit-grade calculations
+        status="DRAFT",  # PENDING approval — the ledger cannot use it
         created_by="pipeline:bd_grid"
     )
 
