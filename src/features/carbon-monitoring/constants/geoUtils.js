@@ -118,72 +118,7 @@ export const calculateGeodesicMetrics = (coords) => {
   };
 };
 
-// Helper to determine ecological zone based on Bangladesh coordinates
-export const getBangladeshEcoZone = (lat, lng) => {
-  if (lat >= 21.5 && lat <= 22.8 && lng >= 88.9 && lng <= 90.1) {
-    return {
-      zone: 'Sundarbans Mangrove Reserve',
-      biomassMin: 220,
-      biomassMax: 310,
-      carbonMin: 104,
-      carbonMax: 147,
-      baseNdvi: 0.76,
-      forestType: 'Dense Coastal Mangrove'
-    };
-  } else if (lat >= 21.4 && lat <= 24.0 && lng >= 91.5 && lng <= 92.8) {
-    return {
-      zone: 'Chittagong Hill Tracts (CHT)',
-      biomassMin: 240,
-      biomassMax: 340,
-      carbonMin: 114,
-      carbonMax: 161,
-      baseNdvi: 0.81,
-      forestType: 'Tropical Evergreen Rainforest'
-    };
-  } else if (lat >= 24.1 && lat <= 25.3 && lng >= 91.4 && lng <= 92.6) {
-    return {
-      zone: 'Sylhet Semi-Evergreen Forest',
-      biomassMin: 180,
-      biomassMax: 260,
-      carbonMin: 85,
-      carbonMax: 123,
-      baseNdvi: 0.74,
-      forestType: 'Broadleaf Mixed Rainforest'
-    };
-  } else if (lat >= 23.9 && lat <= 25.1 && lng >= 90.0 && lng <= 90.8) {
-    return {
-      zone: 'Central Sal Moist Deciduous Forest',
-      biomassMin: 110,
-      biomassMax: 160,
-      carbonMin: 52,
-      carbonMax: 76,
-      baseNdvi: 0.62,
-      forestType: 'Shorea robusta (Sal) Canopy'
-    };
-  } else if (lat >= 21.8 && lat <= 22.8 && lng >= 90.1 && lng <= 91.5) {
-    return {
-      zone: 'Coastal Afforestation Belt',
-      biomassMin: 130,
-      biomassMax: 210,
-      carbonMin: 61,
-      carbonMax: 99,
-      baseNdvi: 0.68,
-      forestType: 'Coastal Plantation / Estuary'
-    };
-  } else {
-    return {
-      zone: 'Inland Agroforestry / Village Woodlot',
-      biomassMin: 45,
-      biomassMax: 95,
-      carbonMin: 21,
-      carbonMax: 45,
-      baseNdvi: 0.48,
-      forestType: 'Open Agroforestry / Agricultural Canopy'
-    };
-  }
-};
-
-// Predefined forest reserve polygons in Bangladesh
+// Rough outlines for trying the map, drawn by hand. Not official reserve boundaries.
 export const SUNDARBANS_RESERVE = [
   [22.45, 89.02],
   [22.42, 89.25],
@@ -207,13 +142,13 @@ export const CHT_RESERVE = [
   [23.50, 91.95]
 ];
 
-// Simplified outline of Bangladesh border
-export const BANGLADESH_BORDER = [
-  [26.634, 88.388], [26.376, 88.586], [26.313, 89.043], [26.068, 89.155], [25.753, 89.843],
-  [25.178, 89.843], [25.197, 91.954], [25.042, 92.428], [24.168, 92.470], [23.951, 91.246],
-  [23.473, 91.272], [22.846, 91.503], [22.259, 92.179], [22.016, 92.368], [21.848, 92.628],
-  [21.650, 92.518], [21.200, 92.180], [20.730, 92.320], [21.050, 92.200], [21.430, 91.980],
-  [21.828, 91.890], [22.316, 91.380], [22.203, 90.353], [21.802, 89.508], [21.642, 89.148],
-  [22.222, 89.053], [22.923, 88.887], [23.633, 88.625], [24.103, 88.618], [24.633, 87.973],
-  [25.076, 88.083], [25.293, 88.883], [25.845, 88.750], [26.333, 88.130]
-];
+/** Ray-casting point-in-polygon test. `ring` holds [lat, lng] vertices. */
+export const pointInRing = (lng, lat, ring) => {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [yi, xi] = ring[i];
+    const [yj, xj] = ring[j];
+    if (yi > lat !== yj > lat && lng < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+};

@@ -7,15 +7,10 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   ANALYSIS_ORIGIN,
-  EMPTY_DASHBOARD,
-  dashboardFromJob,
   describeAnalysisMethod,
-  isExportable,
   parseAnalysisJob,
-  parseDashboard,
   runServerAnalysis,
 } from '../../src/features/carbon-monitoring/constants/analysisContract.js';
-import { buildBrowserEstimate } from '../../src/features/carbon-monitoring/constants/browserEstimate.js';
 
 const fixture = () => JSON.parse(readFileSync(new URL('../fixtures/atlas/analysis_job_completed.json', import.meta.url), 'utf8'));
 
@@ -59,28 +54,20 @@ test('a completed server job keeps every figure the server reported, including a
   assert.equal(job.origin, ANALYSIS_ORIGIN.SERVER);
   assert.equal(job.project_name, 'Fixture project');
   assert.equal(job.result.tonnes_co2e, 41234.5);
-  assert.equal(job.result.conservative_creditable_tco2e, 0, 'a zero creditable volume stays zero');
-  assert.equal(job.baseline.net_creditable_tco2e, 0);
+  assert.equal(job.baseline.data_origin, 'synthetic', 'the origin of the comparison plots is kept');
   assert.equal(job.provenance.model_version, '0.0.0-fixture');
   assert.deepEqual(parsed.missingFields, []);
-  const dash = dashboardFromJob(job);
-  assert.equal(dash.net_creditable_tco2e, 0);
-  assert.equal(dash.estimated_co2_storage_tCO2e, 41234.5);
-  assert.equal(dash.carbon_total_tc_ha, 94.66 + 46.38 + 120.0);
 });
 
 test('null stays null and an absent field is reported as missing, never filled in', () => {
   const raw = fixture();
   raw.result.carbon_soc_tc_ha = null;
-  delete raw.baseline.net_creditable_tco2e;
+  delete raw.baseline.counterfactual_carbon_tc_ha;
   const parsed = parseAnalysisJob(raw);
   assert.equal(parsed.ok, true);
   assert.equal(parsed.job.result.carbon_soc_tc_ha, null);
-  assert.equal(parsed.job.baseline.net_creditable_tco2e, null);
-  assert.deepEqual(parsed.missingFields, ['baseline.net_creditable_tco2e']);
-  const dash = dashboardFromJob(parsed.job);
-  assert.equal(dash.carbon_total_tc_ha, null, 'a total with a missing pool is unknown, not a partial sum');
-  assert.equal(dash.net_creditable_tco2e, null);
+  assert.equal(parsed.job.baseline.counterfactual_carbon_tc_ha, null);
+  assert.deepEqual(parsed.missingFields, ['baseline.counterfactual_carbon_tc_ha']);
 });
 
 test('malformed responses are rejected rather than coerced', () => {
@@ -95,16 +82,6 @@ test('malformed responses are rejected rather than coerced', () => {
     { ...fixture(), baseline: 'none' },
   ];
   for (const raw of bad) assert.equal(parseAnalysisJob(raw).ok, false, JSON.stringify(raw)?.slice(0, 60));
-  assert.equal(parseDashboard({ net_creditable_tco2e: '228370' }).ok, false);
-  assert.equal(parseDashboard('x').ok, false);
-});
-
-test('the dashboard keeps server nulls and zeros apart', () => {
-  const parsed = parseDashboard({ jobs_count: 0, estimated_co2_storage_tCO2e: null, active_alerts_count: 0 });
-  assert.equal(parsed.ok, true);
-  assert.equal(parsed.dashboard.estimated_co2_storage_tCO2e, null);
-  assert.equal(parsed.dashboard.active_alerts_count, 0);
-  assert.ok(Object.values(EMPTY_DASHBOARD).every((v) => v === null), 'the empty state holds no sample figure');
 });
 
 test('submit, poll while pending, then render the completed server job', async () => {
@@ -180,31 +157,6 @@ test('method labels never claim measurement or assurance a job does not carry', 
   assert.equal(parseAnalysisJob(claimed).job.eo_pixel_verified, false);
 
   assert.equal(describeAnalysisMethod(null).kind, 'none');
-});
-
-test('a browser estimate is labelled, carries no credits or assurance, and cannot be exported', () => {
-  const estimate = buildBrowserEstimate({
-    ecoZone: { zone: 'Sundarbans Mangrove Reserve', biomassMin: 220, biomassMax: 310 },
-    areaHa: 100,
-    request: { project_name: 'Fixture', start_date: '2026-01-01', end_date: '2026-05-01' },
-    createdAt: 0,
-  });
-  assert.equal(estimate.origin, ANALYSIS_ORIGIN.BROWSER_ESTIMATE);
-  assert.equal(estimate.baseline, null, 'no counterfactual, buffer or creditable volume');
-  assert.equal(estimate.provenance, null);
-  assert.equal(estimate.eo_pixel_verified, false);
-  for (const field of ['confidence', 'avg_ndvi', 'satellite_sources', 'carbon_soc_tc_ha', 'carbon_lower_90', 'conservative_creditable_tco2e']) {
-    assert.equal(estimate.result[field], null, field);
-  }
-  assert.equal(estimate.result.carbon_agb_tc_ha, 125.88); // 265 Mg/ha × 0.475
-  assert.equal(estimate.result.carbon_bgb_tc_ha, 61.68); // × 0.49
-  assert.match(describeAnalysisMethod(estimate).label, /not a measurement/);
-  assert.equal(isExportable(estimate), false);
-  assert.throws(() => buildBrowserEstimate({ ecoZone: { zone: 'x', biomassMin: 1, biomassMax: 2 }, areaHa: 0, request: {} }), RangeError);
-
-  assert.equal(isExportable(parseAnalysisJob(fixture()).job), true);
-  assert.equal(isExportable(null), false);
-  assert.equal(isExportable({ ...parseAnalysisJob(fixture()).job, status: 'running' }), false);
 });
 
 test('no Atlas source can still show the retired sample figures', () => {

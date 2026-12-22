@@ -3,10 +3,7 @@
 // GET /api/carbon/jobs/{job_id} (_serialize_job). A server result is authoritative for the method and
 // data source it declares, which is not the same as measured or independently verified.
 
-export const ANALYSIS_ORIGIN = Object.freeze({
-  SERVER: 'server',
-  BROWSER_ESTIMATE: 'browser_estimate',
-});
+export const ANALYSIS_ORIGIN = Object.freeze({ SERVER: 'server' });
 
 // Data sources whose pixels the server reports as extracted from imagery (satellite.py).
 const PIXEL_SOURCES = new Set(['copernicus_cdse_live', 'gee_live', 'stac_live']);
@@ -14,16 +11,15 @@ const PIXEL_SOURCES = new Set(['copernicus_cdse_live', 'gee_live', 'stac_live'])
 const JOB_STATUSES = new Set(['pending', 'running', 'completed', 'failed']);
 
 const RESULT_NUMBER_FIELDS = [
-  'estimated_biomass', 'estimated_carbon', 'tonnes_co2e', 'avg_ndvi', 'forest_area_ha', 'confidence',
+  'estimated_biomass', 'estimated_carbon', 'tonnes_co2e', 'avg_ndvi', 'forest_area_ha',
   'biomass_lower_90', 'biomass_upper_90', 'carbon_lower_90', 'carbon_upper_90',
   'carbon_agb_tc_ha', 'carbon_bgb_tc_ha', 'carbon_soc_tc_ha',
-  'relative_margin_of_error', 'verra_precision_discount_pct', 'conservative_creditable_tco2e',
+  'relative_margin_of_error',
 ];
 
+// No creditable, additionality, leakage or buffer volume exists in this contract: the server does not compute one.
 const BASELINE_NUMBER_FIELDS = [
-  'donor_pool_count', 'pre_treatment_rmse', 'counterfactual_carbon_tc_ha', 'gross_additionality_tco2e',
-  'leakage_belt_area_ha', 'leakage_deduction_tco2e', 'buffer_deduction_pct', 'buffer_withheld_tco2e',
-  'net_creditable_tco2e',
+  'donor_pool_count', 'pre_treatment_rmse', 'counterfactual_carbon_tc_ha', 'leakage_belt_area_ha',
 ];
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -84,7 +80,7 @@ export function parseAnalysisJob(raw, context = {}) {
       if (!isObject(raw.baseline)) throw new MalformedResponse('job.baseline is not an object');
       baseline = {
         baseline_method: textOrNull(raw.baseline.baseline_method),
-        leakage_risk_rating: textOrNull(raw.baseline.leakage_risk_rating),
+        data_origin: textOrNull(raw.baseline.data_origin),
         ...readNumbers(raw.baseline, BASELINE_NUMBER_FIELDS, 'baseline', missingFields),
       };
     }
@@ -122,97 +118,6 @@ export function parseAnalysisJob(raw, context = {}) {
   }
 }
 
-// Every figure unknown: what the Atlas shows before the server has reported anything.
-export const EMPTY_DASHBOARD = Object.freeze({
-  current_carbon_estimate_tC_ha: null,
-  estimated_co2_storage_tCO2e: null,
-  forest_health_score: null,
-  vegetation_index_ndvi: null,
-  forest_change_percent: null,
-  estimated_biomass_Mg_ha: null,
-  confidence_score: null,
-  latest_satellite_date: null,
-  last_analysis_date: null,
-  total_area_size_ha: null,
-  active_alerts_count: null,
-  forest_stratum: null,
-  carbon_agb_tc_ha: null,
-  carbon_bgb_tc_ha: null,
-  carbon_soc_tc_ha: null,
-  carbon_total_tc_ha: null,
-  counterfactual_carbon_tc_ha: null,
-  gross_additionality_tco2e: null,
-  leakage_belt_area_ha: null,
-  leakage_risk_rating: null,
-  leakage_deduction_tco2e: null,
-  buffer_deduction_pct: null,
-  buffer_withheld_tco2e: null,
-  net_creditable_tco2e: null,
-  carbon_lower_90: null,
-  carbon_upper_90: null,
-  relative_margin_of_error: null,
-  verra_precision_discount_pct: null,
-  conservative_creditable_tco2e: null,
-});
-
-const DASHBOARD_TEXT_FIELDS = new Set(['forest_stratum', 'leakage_risk_rating', 'latest_satellite_date', 'last_analysis_date']);
-
-/**
- * Keep only the dashboard fields the contract knows; a wrong type is malformed, not coerced.
- * @param {unknown} raw GET /api/carbon/dashboard body
- * @returns {{ ok: true, dashboard: any } | { ok: false, reason: 'malformed', detail: string }}
- */
-export function parseDashboard(raw) {
-  if (!isObject(raw)) return { ok: false, reason: 'malformed', detail: 'dashboard is not an object' };
-  const dashboard = { ...EMPTY_DASHBOARD };
-  for (const key of Object.keys(EMPTY_DASHBOARD)) {
-    const value = raw[key];
-    if (value === undefined || value === null) continue;
-    const valid = DASHBOARD_TEXT_FIELDS.has(key) ? typeof value === 'string' : typeof value === 'number' && Number.isFinite(value);
-    if (!valid) return { ok: false, reason: 'malformed', detail: `${key} has the wrong type` };
-    dashboard[key] = value;
-  }
-  return { ok: true, dashboard };
-}
-
-/**
- * The dashboard summary for one server job, carrying only what the server reported.
- * @param {any} job a parsed server job
- */
-export function dashboardFromJob(job) {
-  const r = job.result || {};
-  const b = job.baseline || {};
-  const pools = [r.carbon_agb_tc_ha, r.carbon_bgb_tc_ha, r.carbon_soc_tc_ha];
-  return {
-    ...EMPTY_DASHBOARD,
-    current_carbon_estimate_tC_ha: r.estimated_carbon ?? null,
-    estimated_biomass_Mg_ha: r.estimated_biomass ?? null,
-    estimated_co2_storage_tCO2e: r.tonnes_co2e ?? null,
-    vegetation_index_ndvi: r.avg_ndvi ?? null,
-    total_area_size_ha: r.forest_area_ha ?? null,
-    confidence_score: r.confidence ?? null,
-    last_analysis_date: job.created_at ? job.created_at.slice(0, 10) : null,
-    forest_stratum: r.forest_stratum ?? null,
-    carbon_agb_tc_ha: r.carbon_agb_tc_ha ?? null,
-    carbon_bgb_tc_ha: r.carbon_bgb_tc_ha ?? null,
-    carbon_soc_tc_ha: r.carbon_soc_tc_ha ?? null,
-    carbon_total_tc_ha: pools.every((p) => typeof p === 'number') ? pools.reduce((a, p) => a + p, 0) : null,
-    carbon_lower_90: r.carbon_lower_90 ?? null,
-    carbon_upper_90: r.carbon_upper_90 ?? null,
-    relative_margin_of_error: r.relative_margin_of_error ?? null,
-    verra_precision_discount_pct: r.verra_precision_discount_pct ?? null,
-    conservative_creditable_tco2e: r.conservative_creditable_tco2e ?? null,
-    counterfactual_carbon_tc_ha: b.counterfactual_carbon_tc_ha ?? null,
-    gross_additionality_tco2e: b.gross_additionality_tco2e ?? null,
-    leakage_belt_area_ha: b.leakage_belt_area_ha ?? null,
-    leakage_risk_rating: b.leakage_risk_rating ?? null,
-    leakage_deduction_tco2e: b.leakage_deduction_tco2e ?? null,
-    buffer_deduction_pct: b.buffer_deduction_pct ?? null,
-    buffer_withheld_tco2e: b.buffer_withheld_tco2e ?? null,
-    net_creditable_tco2e: b.net_creditable_tco2e ?? null,
-  };
-}
-
 /**
  * Plain-language method label for any job the Atlas holds. Never claims measurement or assurance
  * the job does not carry.
@@ -220,13 +125,6 @@ export function dashboardFromJob(job) {
  */
 export function describeAnalysisMethod(job) {
   if (!job) return { kind: 'none', label: 'No analysis selected', measured: false };
-  if (job.origin === ANALYSIS_ORIGIN.BROWSER_ESTIMATE) {
-    return {
-      kind: 'browser_estimate',
-      label: 'Browser default-factor estimate: fixed eco-zone biomass ranges, no satellite data, not a measurement',
-      measured: false,
-    };
-  }
   if (job.origin === ANALYSIS_ORIGIN.SERVER) {
     const source = job.data_source || 'not reported';
     const p = job.provenance;
@@ -237,9 +135,6 @@ export function describeAnalysisMethod(job) {
   }
   return { kind: 'unknown', label: 'Origin unknown', measured: false };
 }
-
-/** Whether a job may feed a registry export, signature or dossier: only a completed server result. */
-export const isExportable = (job) => Boolean(job && job.origin === ANALYSIS_ORIGIN.SERVER && job.status === 'completed' && job.result);
 
 export const ANALYSIS_POLL_INTERVAL_MS = 2000;
 export const ANALYSIS_TIMEOUT_MS = 90000;
