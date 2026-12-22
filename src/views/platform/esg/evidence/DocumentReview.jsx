@@ -25,7 +25,7 @@ export function usePagePreview(billId, page, version = 0) {
     const controller = new AbortController();
     let url = null;
     esgDownloadBlob(`/api/esg/bills/${billId}/document/pages/${page}`, { signal: controller.signal }).then(
-      ({ blob, headers }) => {
+      async ({ blob, headers }) => {
         if (controller.signal.aborted) return;
         const width = Number(headers?.get('X-Coord-Width'));
         const height = Number(headers?.get('X-Coord-Height'));
@@ -35,6 +35,10 @@ export function usePagePreview(billId, page, version = 0) {
           return;
         }
         url = URL.createObjectURL(blob);
+        const image = new Image();
+        image.src = url;
+        await image.decode().catch(() => {}); // until the image can be drawn the page says it is loading, not a blank sheet
+        if (controller.signal.aborted) return;
         setState({ key, status: 'ready', url, width, height, pageCount: Math.max(1, Number(headers.get('X-Page-Count')) || 1) });
       },
       (err) => {

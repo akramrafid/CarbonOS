@@ -11,6 +11,9 @@ const STYLE = {
   awaiting: { fill: 'transparent', stroke: 'var(--color-viz-amber-soft)', dash: '4 3' },
   rejected: { fill: 'transparent', stroke: 'var(--color-border-strong)', dash: '2 3' },
 };
+// The page image is white paper in both themes, so the frames on it need dark colours in both.
+const ON_PAPER = { verified: 'rgb(21 101 52)', awaiting: 'rgb(180 83 9)', rejected: 'rgb(82 82 91)', selected: 'rgb(0 0 0)' };
+const SPACE = 2.5; // between the characters and the frame, in page units
 
 export default function SourceRegionMap({ values, page, pages, onPageChange, selectedId, onSelect, backdrop = null, highlightRegion = null }) {
   const { t } = useTranslation();
@@ -48,14 +51,14 @@ export default function SourceRegionMap({ values, page, pages, onPageChange, sel
             return (
               <rect
                 key={r.id}
-                x={x0}
-                y={y0}
-                width={Math.max(x1 - x0, 6)}
-                height={Math.max(y1 - y0, 6)}
+                x={x0 - SPACE}
+                y={y0 - SPACE}
+                width={Math.max(x1 - x0, 6) + 2 * SPACE}
+                height={Math.max(y1 - y0, 6) + 2 * SPACE}
                 rx="2"
                 fill={style.fill}
-                stroke={selected ? 'var(--color-fg-primary)' : style.stroke}
-                strokeWidth={selected ? 3 : 1.5}
+                stroke={backdrop ? ON_PAPER[selected ? 'selected' : r.state] : selected ? 'var(--color-fg-primary)' : style.stroke}
+                strokeWidth={selected ? 2 : 1.2}
                 strokeDasharray={selected ? 'none' : style.dash}
                 className="cursor-pointer"
                 onClick={() => onSelect(r.id)}
@@ -66,13 +69,13 @@ export default function SourceRegionMap({ values, page, pages, onPageChange, sel
           })}
           {activeHighlight && (
             <rect
-              x={activeHighlight[0]}
-              y={activeHighlight[1]}
-              width={Math.max(activeHighlight[2] - activeHighlight[0], 6)}
-              height={Math.max(activeHighlight[3] - activeHighlight[1], 6)}
+              x={activeHighlight[0] - SPACE}
+              y={activeHighlight[1] - SPACE}
+              width={Math.max(activeHighlight[2] - activeHighlight[0], 6) + 2 * SPACE}
+              height={Math.max(activeHighlight[3] - activeHighlight[1], 6) + 2 * SPACE}
               rx="2"
               fill="rgb(var(--color-accent-default-rgb) / 0.14)"
-              stroke="var(--color-fg-primary)"
+              stroke={backdrop ? ON_PAPER.selected : 'var(--color-fg-primary)'}
               strokeWidth={2.5}
               strokeDasharray="6 3"
               data-suggestion-highlight
