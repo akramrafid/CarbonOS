@@ -30,7 +30,9 @@ jobs:
         run: |
           pip install pip-audit==2.9.0
           ! grep -rnE "ImageMath" --include="*.py" inference backend scripts
-          pip-audit --no-deps -r inference/constraints.txt --ignore-vuln GHSA-rr9w-vmjp-9cg9
+          # Every pinned version, whatever system or Python it is for: some packages have two pins, so there are two lists.
+          sed -E '/^ *#/d; /^$/d; s/\+cpu//; s/ *;.*//' inference/constraints.txt | sort -u | awk -F== '{print > ("pins-" ++n[$1] ".txt")}'
+          for list in pins-*.txt; do pip-audit --no-deps --disable-pip -r "$list" --ignore-vuln GHSA-rr9w-vmjp-9cg9; done
 
   backend:
     runs-on: ubuntu-latest
@@ -91,7 +93,7 @@ jobs:
         run: |
           pip install "Django>=6.1,<6.2" -c inference/constraints.txt
           for module in test_tenant_isolation test_carbon_security test_scientific_integrity test_provenance_contract \
-                        test_phase01b_security_rbac test_p1_p2_institutional test_db_ownership_enforcement; do
+                        test_phase01b_security_rbac test_p1_p2_institutional test_db_ownership_enforcement test_crop_answer; do
             python -m unittest discover -s tests -p "$module.py" -v
           done
       - name: ESG tests (PostgreSQL + Alembic migrations)

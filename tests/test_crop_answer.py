@@ -11,7 +11,7 @@ def load():
     tree = ast.parse(open(MAIN, encoding="utf-8").read())
     wanted = {"DISEASE_MAPS", "NOT_IDENTIFIED", "normalize_crop_answer"}
     body = [n for n in tree.body if getattr(n, "name", None) in wanted
-            or (isinstance(n, ast.Assign) and n.targets[0].id in wanted)]
+            or (isinstance(n, ast.Assign) and getattr(n.targets[0], "id", None) in wanted)]
     scope = {}
     exec(compile(ast.Module(body, []), MAIN, "exec"), scope)
     return scope["normalize_crop_answer"]
