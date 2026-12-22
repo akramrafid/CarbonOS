@@ -76,3 +76,6 @@ inference/.qa_uploads/
 
 # Hypothesis caches (unicode tables, temp files; the example database is disabled in tests/test_esg_properties.py)
 .hypothesis/
+
+# Local data of the offline demonstration (scripts/demo/offline.sh)
+.demo-offline/
