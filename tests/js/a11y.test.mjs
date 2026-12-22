@@ -32,7 +32,7 @@ test('ToastContext: provides aria-live announcements and accessible region', () 
   assert.ok(code.includes("aria-label={t('a11y.notifications')}"), 'ToastContainer must have accessible label');
   assert.ok(code.includes('aria-live='), 'Toasts must specify aria-live for screen readers');
   assert.ok(code.includes('role='), 'Toasts must specify role status or alert');
-  assert.ok(code.includes('aria-label="Close notification"'), 'Toast dismiss button must have accessible label');
+  assert.ok(code.includes("aria-label={t('a11y.closeNote')}"), 'Toast dismiss button must have accessible label');
 });
 
 // -------------------------------------------------------------
