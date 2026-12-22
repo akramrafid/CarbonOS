@@ -84,7 +84,8 @@ export async function requestDemoSession() {
     let res;
     try {
       const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const timeout = controller ? setTimeout(() => controller.abort(), 10000) : null;
+      // The service lets new visitors queue for up to 30 s (demo.py); giving up sooner would call a busy service unreachable.
+      const timeout = controller ? setTimeout(() => controller.abort(), 40000) : null;
       // No body and no custom headers: a CORS "simple" request, so the browser skips a preflight round trip.
       res = await fetch(`${API_BASE}/api/esg/demo/session`, {
         method: 'POST',
