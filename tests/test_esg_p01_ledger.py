@@ -88,6 +88,44 @@ class InclusionShareTest(unittest.TestCase):
         self.assertEqual(total(span("2025-02-01")), 0)
 
 
+class SqliteChainTest(unittest.TestCase):
+    """The laptop demonstration uses a SQLite file: requests at the same moment must take turns at the chain."""
+    def test_simultaneous_events_keep_one_chain(self):
+        import tempfile
+        import threading
+        from sqlalchemy import create_engine
+        from sqlalchemy.orm import sessionmaker
+        from esg_rag.models import ESGOrganization
+        engine = create_engine(f"sqlite:///{tempfile.mkdtemp()}/chain.sqlite3", connect_args={"timeout": 20, "check_same_thread": False})
+        with engine.begin() as c:
+            c.exec_driver_sql("PRAGMA journal_mode = WAL")
+        AuditEvent.metadata.create_all(engine)
+        Session, start, failed = sessionmaker(bind=engine), threading.Barrier(6), []
+        with Session() as db:
+            db.add(ESGOrganization(id="org", name="Org", created_by_sub="s"))
+            db.commit()
+
+        def write(n):
+            start.wait()
+            for _ in range(15):
+                with Session() as db:
+                    try:
+                        audit_chain.append(db, AuditEvent, organization_id="org", actor_sub=f"p{n}", action="t",
+                                           entity_type="t", entity_id=None, data=None)
+                        db.commit()
+                    except DBAPIError as e:
+                        failed.append(str(e.orig))
+
+        people = [threading.Thread(target=write, args=(n,)) for n in range(6)]
+        [t.start() for t in people]
+        [t.join() for t in people]
+        with Session() as db:
+            result = audit_chain.verify_chain(db, AuditEvent, "org")
+        engine.dispose()
+        self.assertEqual(failed, [])
+        self.assertEqual((result["valid"], result["events_checked"]), (True, 90))
+
+
 class P01LedgerTest(_Base):
     def calc(self):
         return self.post("contrib-a", f"/periods/{self.period}/calculate")

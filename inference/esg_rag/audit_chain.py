@@ -109,10 +109,16 @@ def event_hash(e: dict) -> str:
 
 
 def lock(db, organization_id):
-    """Hold the organization's chain until this transaction ends. SQLite already allows one writer at a time."""
+    """Hold the organization's chain until this transaction ends."""
     if db.get_bind().dialect.name == "postgresql":
         db.execute(text("SELECT pg_advisory_xact_lock(hashtext(:k))"),
                    {"k": f"esg-audit:{organization_id or PLATFORM_CHAIN}"})
+        return
+    # SQLite takes its write lock at the first INSERT, which is after the end of the chain has been read. Take it now,
+    # or two requests read the same end and the second one fails.
+    connection = db.connection().connection.driver_connection
+    if not connection.in_transaction:
+        connection.execute("BEGIN IMMEDIATE")
 
 
 def append(db, model, **fields):
