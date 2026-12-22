@@ -178,6 +178,7 @@ jobs:
 
   frontend:
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -208,3 +209,11 @@ jobs:
           tests/e2e/serve.sh > serve.log 2>&1 &
           for _ in $(seq 300); do curl -sf -o /dev/null http://127.0.0.1:3100/ && curl -sf -o /dev/null http://127.0.0.1:8100/readyz && break; sleep 1; done
           npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: ${{ failure() }}
+        with:
+          name: e2e-failures
+          retention-days: 14
+          path: |
+            test-results/
+            serve.log
