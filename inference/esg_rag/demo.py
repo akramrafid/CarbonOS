@@ -4,9 +4,12 @@ No-login demonstration sessions for the ESG workspace.
 Each visitor gets an isolated organization (is_demo=True) loaded by demo_seed.py, and signed two-hour tokens for four
 people. The organization and the roles are never accepted from the client.
 """
+import contextlib
 import datetime
 import logging
 import os
+import threading
+import time
 import uuid
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
@@ -36,6 +39,27 @@ _demo_session_limiter = _SlidingWindow(
     limit=max(1, int(os.getenv("ESG_DEMO_SESSION_RATE_LIMIT", "10"))),
     seconds=60.0,
 )
+
+
+_seeding = threading.Lock()
+
+
+@contextlib.contextmanager
+def _one_workspace_at_a_time(db: Session):
+    """Load one workspace at a time, so a run of new visitors cannot keep every other write waiting.
+
+    SQLite has one writer, and a waiting request looks again only every 100 ms. Workspaces loaded back to back took the
+    lock each time before the others looked, until those failed with "database is locked".
+    ponytail: one lock per process; PostgreSQL needs none, but there the work is Python and shares one core anyway.
+    """
+    if not _seeding.acquire(timeout=30):
+        raise HTTPException(503, "Many demonstrations are starting. Try again in a moment.", headers={"Retry-After": "10"})
+    try:
+        yield
+        if db.get_bind().dialect.name == "sqlite":
+            time.sleep(0.15)
+    finally:
+        _seeding.release()
 
 
 def enforce_demo_upload_limits(db: Session, principal: Principal, file_size_bytes: int) -> None:
@@ -154,9 +178,10 @@ def create_demo_session(request: Request, db: Session = Depends(get_db)):
 
     _limit_new_sessions(request)
 
-    demo_seed.purge_expired(db, older_than=datetime.timedelta(seconds=2 * TOKEN_SECONDS))
     sub = f"demo-{uuid.uuid4().hex[:12]}"
-    seeded = demo_seed.seed_demo_organization(db, sub=sub)
+    with _one_workspace_at_a_time(db):
+        demo_seed.purge_expired(db, older_than=datetime.timedelta(seconds=2 * TOKEN_SECONDS))
+        seeded = demo_seed.seed_demo_organization(db, sub=sub)
     log.info("Provisioned demo workspace org_id=%s sub=%s", seeded["organization_id"], sub)
     return _session_response(sub, seeded)
 
@@ -182,8 +207,9 @@ def reset_demo_session(
     """Put the demonstration workspace back to the dataset's starting state. Never available to a real organization."""
     if not principal.is_demo:
         raise HTTPException(403, "Reset operation is restricted to demo workspaces.")
-    demo_seed.clean_demo_organization(db, principal.organization_id, delete_org=False)
-    seeded = demo_seed.seed_demo_organization(db, sub=principal.sub, org_id=principal.organization_id)
+    with _one_workspace_at_a_time(db):
+        demo_seed.clean_demo_organization(db, principal.organization_id, delete_org=False)
+        seeded = demo_seed.seed_demo_organization(db, sub=principal.sub, org_id=principal.organization_id)
     log.info("Reset demo workspace org=%s sub=%s", principal.organization_id, principal.sub)
     return _session_response(principal.sub, seeded)
 

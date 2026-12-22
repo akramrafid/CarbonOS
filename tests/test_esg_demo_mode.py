@@ -212,6 +212,28 @@ class TestEsgDemoMode(ESGApiTestCase):
             res = self.client.get(path, headers=headers)
             self.assertEqual(res.status_code, 401, f"Expected 401 on {path}, got {res.status_code}")
 
+    def test_new_workspaces_are_loaded_one_after_another(self):
+        """Visitors who arrive together take turns; otherwise they starve every other write on SQLite."""
+        import threading
+        import time
+        from esg_rag import demo
+        loading, most, both_ready = [], [], threading.Barrier(3)
+
+        def visitor():
+            both_ready.wait(5)
+            with demo._one_workspace_at_a_time(mock.MagicMock()):
+                loading.append(1)
+                most.append(len(loading))
+                time.sleep(0.02)
+                loading.pop()
+
+        visitors = [threading.Thread(target=visitor) for _ in range(3)]
+        for v in visitors:
+            v.start()
+        for v in visitors:
+            v.join(5)
+        self.assertEqual(most, [1, 1, 1])
+
     def test_expired_demo_session_is_renewed_without_losing_work(self):
         from esg_rag import demo
         from esg_rag.auth import mint_token
