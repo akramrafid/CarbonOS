@@ -6,8 +6,7 @@ from .views import (
     PositiveNegativeRuleViewSet,
     MonitoringReportSubmissionViewSet,
     CorrespondingAdjustmentViewSet,
-    NationalBTRSummaryView,
-    NationalAEFExportView,
+    WithdrawnExportView,
 )
 
 router = DefaultRouter()
@@ -17,7 +16,7 @@ router.register(r"submissions", MonitoringReportSubmissionViewSet, basename="mon
 router.register(r"adjustments", CorrespondingAdjustmentViewSet, basename="corresponding-adjustment")
 
 urlpatterns = [
-    path("btr-summary/", NationalBTRSummaryView.as_view(), name="national-btr-summary"),
-    path("aef-export/", NationalAEFExportView.as_view(), name="national-aef-export"),
+    path("btr-summary/", WithdrawnExportView.as_view(), name="national-btr-summary"),
+    path("aef-export/", WithdrawnExportView.as_view(), name="national-aef-export"),
     path("", include(router.urls)),
 ]

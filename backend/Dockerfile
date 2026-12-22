@@ -30,6 +30,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY --from=builder /root/.local /home/djangouser/.local
 COPY --chown=djangouser:djangouser backend/ /app/backend/
+COPY --chown=djangouser:djangouser inference/capabilities.json /app/inference/capabilities.json
 
 USER djangouser
 WORKDIR /app/backend

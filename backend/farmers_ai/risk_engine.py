@@ -12,23 +12,15 @@ def get_open_meteo_data(lat, lng):
         temps = data['hourly']['temperature_2m'][:48]
         humidities = data['hourly']['relative_humidity_2m'][:48]
         
-        avg_temp = sum(temps) / len(temps) if temps else 25
-        avg_humidity = sum(humidities) / len(humidities) if humidities else 70
+        if not temps or not humidities:
+            return None, None
+        avg_temp = sum(temps) / len(temps)
+        avg_humidity = sum(humidities) / len(humidities)
         
         return avg_temp, avg_humidity
     except Exception as e:
-        print(f"Open-Meteo error: {e}")
+        print(f"Open-Meteo error: {type(e).__name__}")
         return None, None
-
-def get_agro_data(lat, lng, poly_id="mock_poly"):
-    api_key = os.getenv("OPENWEATHER_AGRO_API_KEY", "")
-    # Note: The OpenWeatherMap Agro API requires registering a polygon first to get a poly_id.
-    # URL: http://api.agromonitoring.com/agro/1.0/soil?polyid={poly_id}&appid={api_key}
-    # For this MVP, we will simulate the agro response since polygon registration requires MRV pipeline setup.
-    return {
-        "soil_temp": 28.5,
-        "soil_moisture": 0.4
-    }
 
 def get_open_weather_data(lat, lng):
     api_key = os.getenv("OPENWEATHER_API_KEY", "")
@@ -43,7 +35,7 @@ def get_open_weather_data(lat, lng):
         humidity = data['main']['humidity']
         return temp, humidity
     except Exception as e:
-        print(f"OpenWeather API error, falling back: {e}")
+        print(f"OpenWeather error: {type(e).__name__}")  # the exception text holds the URL and its key
         return None, None
 
 def calculate_disease_risk(lat, lng, species):
@@ -53,11 +45,8 @@ def calculate_disease_risk(lat, lng, species):
         avg_temp, avg_humidity = get_open_meteo_data(lat, lng)
     
     if avg_temp is None or avg_humidity is None:
-        # Fallback if both APIs fail
-        avg_temp, avg_humidity = 28.0, 75.0
-        
-    agro_data = get_agro_data(lat, lng)
-    
+        return None, "আবহাওয়ার তথ্য পাওয়া যায়নি।", None
+
     risk_index = 0.2
     summary = "আবহাওয়া স্বাভাবিক। রোগের ঝুঁকি কম।"
     disease_risk_type = "none"
