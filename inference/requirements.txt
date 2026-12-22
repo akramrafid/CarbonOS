@@ -1,6 +1,7 @@
-fastapi==0.109.2
-uvicorn==0.27.0.post1
-python-multipart==0.0.9
+-c constraints.txt
+fastapi>=0.121
+uvicorn>=0.34
+python-multipart>=0.0.20
 --extra-index-url https://download.pytorch.org/whl/cpu
 torch
 torchvision
@@ -19,7 +20,6 @@ pydantic
 pdfplumber
 pypdfium2>=5.9,<6  # PDFium page renderer: OCR rasterising and the inert Evidence Vault page previews
 python-docx
-chromadb
 PyJWT[crypto]>=2.8
 alembic>=1.13
 psycopg2-binary>=2.9  # use DATABASE_URL=postgresql+psycopg2://...

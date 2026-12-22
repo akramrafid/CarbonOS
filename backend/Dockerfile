@@ -10,8 +10,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libpq-dev \
     && rm -rf /var/lib/apt/lists/*
 
-COPY backend/requirements.txt .
-RUN pip install --no-cache-dir --user -r requirements.txt
+COPY backend/requirements.txt inference/constraints.txt ./
+RUN pip install --no-cache-dir --user -r requirements.txt -c constraints.txt
 
 # Final runtime image
 FROM python:3.11-slim-bookworm AS runtime

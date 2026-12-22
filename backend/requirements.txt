@@ -1,3 +1,4 @@
+# Versions are pinned by constraints.txt: pip install -r backend/requirements.txt -c inference/constraints.txt
 django
 djangorestframework
 channels

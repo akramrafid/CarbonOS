@@ -1,0 +1,24 @@
+# CarbonOS ESG service only: ledger, evidence and reports. No PyTorch, satellite or farmer stack.
+#   docker build -f inference/Dockerfile.esg -t carbonos-esg .
+FROM python:3.12-slim-bookworm
+
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PORT=8000 \
+    ESG_FAST_EMBEDDING=1 ESG_DISABLE_CHROMA=1 TRANSFORMERS_NO_TF=1 USE_TF=0 \
+    ESG_UPLOADS_DIR=/data/uploads CHROMA_PERSIST_DIR=/data/store
+
+RUN apt-get update && apt-get install -y --no-install-recommends curl tesseract-ocr tesseract-ocr-eng tesseract-ocr-ben \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --create-home --uid 10001 carbonos && mkdir -p /data && chown carbonos /data
+
+WORKDIR /app
+COPY inference/requirements-esg.txt inference/constraints.txt ./
+RUN pip install --no-cache-dir -r requirements-esg.txt
+COPY --chown=carbonos inference/ inference/
+COPY --chown=carbonos factors/ factors/
+
+USER carbonos
+WORKDIR /app/inference
+VOLUME /data
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 CMD curl -fsS http://localhost:${PORT}/readyz || exit 1
+CMD ["sh", "-c", "exec uvicorn esg_app:app --host 0.0.0.0 --port ${PORT} --proxy-headers"]
