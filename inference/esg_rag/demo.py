@@ -187,12 +187,12 @@ def create_demo_session(request: Request, db: Session = Depends(get_db)):
 
 
 @router.post("/renew")
-def renew_demo_session(request: Request, authorization: str = Header(...), db: Session = Depends(get_db)):
+def renew_demo_session(request: Request, authorization: str = Header(""), db: Session = Depends(get_db)):
     """New tokens for a demonstration workspace that still exists, so an expired session loses no work."""
+    sub = expired_demo_subject(authorization, TOKEN_SECONDS)
     if get_access_mode() not in ("isolated_demo", "local_dev"):
         raise HTTPException(403, "Demo sessions are disabled on this deployment.")
     _limit_new_sessions(request)
-    sub = expired_demo_subject(authorization, TOKEN_SECONDS)
     org = db.query(ESGOrganization).filter_by(created_by_sub=sub, is_demo=True).first()
     if org is None:
         raise HTTPException(404, "This demonstration workspace no longer exists")
