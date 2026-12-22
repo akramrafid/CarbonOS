@@ -94,7 +94,7 @@ Raw quantity and unit are stored alongside the normalised value.
   A selected factor that ranks below a level that applies is `MARKET_HIERARCHY_VIOLATION`; a selected factor for
   another grid region is `MARKET_FACTOR_OTHER_MARKET`. Both block. The market-based total is `null`
   (`MISSING_MARKET_BASED_INPUT`, report status `MISSING_INPUTS`) only when not even a grid average applies. The
-  report (schema `carbonos.esg.report/2`) has `scope2_market_based_disclosure`: kWh by level, every approved
+  report (schema `carbonos.esg.report/3`) has `scope2_market_based_disclosure`: kWh by level, every approved
   instrument with the kWh applied and not applied, steam GJ by level, and the fallback statement.
   `scope2_market_based_status` is `COMPLETE`, `GRID_AVERAGE_FALLBACK`, `LOCATION_RATE_FALLBACK` (steam only) or
   `MISSING_INPUTS`.

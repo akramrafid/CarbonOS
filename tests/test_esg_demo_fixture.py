@@ -99,6 +99,17 @@ class TestDemoFixture(ESGApiTestCase):
         out = subprocess.run([sys.executable, "-I", str(SCRIPT), "--check"], capture_output=True, text=True, timeout=60)
         self.assertEqual(out.returncode, 0, out.stderr)
 
+    def test_locked_report_names_the_unit_it_holds(self):
+        # Report schema 2 labelled tonnes as kg per facility: a reader of the export was wrong by a factor of 1,000.
+        snaps = self.ok(self.client.get(f"{API}/periods/{self.seed['periods']['fy2425']}/snapshots", headers=self.as_("auditor")))
+        snap = (snaps if isinstance(snaps, list) else snaps["items"])[0]
+        report = self.ok(self.client.get(f"{API}/snapshots/{snap['id']}/export?format=json", headers=self.as_("auditor")))
+        want = EXPECTED["stages"]["fy2425_locked"]["by_facility"]
+        for site in report["by_facility"]:
+            self.assertFalse([k for k in site if k.endswith("_kg")])
+            name = next(k for k, v in self.seed["facilities"].items() if v == site["facility_id"])
+            self.assertAlmostEqual(Decimal(site["scope1_tco2e"]) * 1000, Decimal(want[name]["scope1_kg"]), delta=Decimal("0.5"))
+
     def test_totals_match_the_independent_calculation_through_the_demonstration(self):
         self.assert_totals("fy2425", "fy2425_locked", calculate=False)
         self.assert_totals("fy2526", "fy2526_start", calculate=False)

@@ -31,7 +31,7 @@ from .ledger_models import (
 from .models import ESGMembership, ESGOrganization, ESGDocument
 from .evidence import visible_document_filter
 
-REPORT_SCHEMA = "carbonos.esg.report/2"
+REPORT_SCHEMA = "carbonos.esg.report/3"  # /3: by_facility fields are named for the tonnes they hold (/2 said _kg)
 DEMO_EXPORT_NOTICE = "DEMO WORKSPACE — SAMPLE DATA / NOT VERIFIED / NOT FOR REPORTING"
 DISCLAIMERS = [
     "Internal calculation prepared with CarbonOS. Not externally assured or verified.",
@@ -1843,7 +1843,7 @@ def _report_content(db, principal, period, run):
         "energy_consumption": energy,
         "scope2_market_based_disclosure": market,
         "by_facility": [{"facility_id": fid, "facility_name": facilities[fid].name if fid in facilities else None,
-                         **{k: _t(v) for k, v in vals.items()}} for fid, vals in sorted(run.by_facility.items())],
+                         **{k.replace("_kg", "_tco2e"): _t(v) for k, v in vals.items()}} for fid, vals in sorted(run.by_facility.items())],
         "lines": [{k: getattr(l, k) for k in ("activity_id", "facility_id", "scope", "method", "quantity", "unit",
                                               "inclusion_share", "factor_id", "factor_version", "factor_value",
                                               "factor_ref", "emissions_kg", "formula", "data_quality",
