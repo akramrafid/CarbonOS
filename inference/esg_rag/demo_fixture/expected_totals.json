@@ -1,0 +1,110 @@
+{
+ "about": "Written by scripts/demo/independent_totals.py, a calculation separate from CarbonOS.",
+ "unit": "kg CO2e",
+ "tolerance_kg": "0.001",
+ "dataset_version": "1.0.0",
+ "stages": {
+  "fy2425_locked": {
+   "by_activity": {
+    "diesel": "88748.332698",
+    "electricity": "4214112.000000",
+    "natural_gas": "3931235.667675",
+    "refrigerant": "33904.250000"
+   },
+   "by_facility": {
+    "dyeing": {
+     "scope1_kg": "3169969.599410",
+     "scope2_location_kg": "1120448.000000"
+    },
+    "spinning": {
+     "scope1_kg": "883918.650962",
+     "scope2_location_kg": "3093664.000000"
+    }
+   },
+   "missing_months": [],
+   "scope1_kg": "4053888.250373",
+   "scope2_location_kg": "4214112.000000",
+   "scope2_market_kg": "4214112.000000",
+   "scope3_kg": "4179300.000000",
+   "solar_kwh": "242200.000000"
+  },
+  "fy2526_start": {
+   "by_activity": {
+    "diesel": "67945.831578",
+    "electricity": "4208032.000000",
+    "natural_gas": "3672242.632294",
+    "refrigerant": "33139.250000"
+   },
+   "by_facility": {
+    "dyeing": {
+     "scope1_kg": "2965479.413668",
+     "scope2_location_kg": "1050592.000000"
+    },
+    "spinning": {
+     "scope1_kg": "807848.300204",
+     "scope2_location_kg": "3157440.000000"
+    }
+   },
+   "missing_months": [
+    "dyeing/natural_gas/2026-02"
+   ],
+   "scope1_kg": "3773327.713872",
+   "scope2_location_kg": "4208032.000000",
+   "scope2_market_kg": "4208032.000000",
+   "scope3_kg": "4308840.000000",
+   "solar_kwh": "239100.000000"
+  },
+  "fy2526_after_live_bill": {
+   "by_activity": {
+    "diesel": "67945.831578",
+    "electricity": "4309408.000000",
+    "natural_gas": "3672242.632294",
+    "refrigerant": "33139.250000"
+   },
+   "by_facility": {
+    "dyeing": {
+     "scope1_kg": "2965479.413668",
+     "scope2_location_kg": "1151968.000000"
+    },
+    "spinning": {
+     "scope1_kg": "807848.300204",
+     "scope2_location_kg": "3157440.000000"
+    }
+   },
+   "missing_months": [
+    "dyeing/natural_gas/2026-02"
+   ],
+   "scope1_kg": "3773327.713872",
+   "scope2_location_kg": "4309408.000000",
+   "scope2_market_kg": "4309408.000000",
+   "scope3_kg": "4308840.000000",
+   "solar_kwh": "239100.000000"
+  },
+  "fy2526_all_pending_approved": {
+   "by_activity": {
+    "diesel": "85101.140943",
+    "electricity": "4309408.000000",
+    "natural_gas": "3741800.220281",
+    "refrigerant": "33139.250000"
+   },
+   "by_facility": {
+    "dyeing": {
+     "scope1_kg": "2965479.413668",
+     "scope2_location_kg": "1151968.000000"
+    },
+    "spinning": {
+     "scope1_kg": "894561.197557",
+     "scope2_location_kg": "3157440.000000"
+    }
+   },
+   "missing_months": [
+    "dyeing/natural_gas/2026-02"
+   ],
+   "scope1_kg": "3860040.611224",
+   "scope2_location_kg": "4309408.000000",
+   "scope2_market_kg": "4309408.000000",
+   "scope3_kg": "4308840.000000",
+   "solar_kwh": "239100.000000"
+  }
+ }
+}

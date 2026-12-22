@@ -1168,6 +1168,47 @@ def review_activity(db, principal, rec_id, approve: bool, comment: Optional[str]
     return rec
 
 
+def period_coverage(db, principal, period_id):
+    """Which months have data, per facility and activity type. A month without a record is reported as missing,
+    never as zero. Only series the organization has recorded at that facility are listed: nothing is assumed."""
+    _need(principal, "read")
+    period = _get(db, ReportingPeriod, principal, period_id)
+    rows = db.query(ActivityRecord).filter(ActivityRecord.organization_id == principal.organization_id,
+                                           ActivityRecord.status != "SUPERSEDED").all()
+    months, day = [], period.start_date
+    while day <= period.end_date:
+        end = min((day.replace(day=1) + dt.timedelta(days=32)).replace(day=1) - dt.timedelta(days=1),
+                  period.end_date)
+        months.append((day, end))
+        day = end + dt.timedelta(days=1)
+    days = {}  # (facility, type) -> {"approved" | "pending" | "rejected": set of days}
+    states = {"APPROVED": "approved", "REJECTED": "rejected"}
+    for r in rows:
+        held = days.setdefault((r.facility_id, r.activity_type), {"approved": set(), "pending": set(), "rejected": set()})
+        if r.period_id == period.id:
+            held[states.get(r.status, "pending")].update(
+                r.activity_start + dt.timedelta(days=i) for i in range((r.activity_end - r.activity_start).days + 1))
+    today, series = dt.date.today(), []
+    for (facility_id, activity_type), held in sorted(days.items()):
+        cells = []
+        for start, end in months:
+            need = {start + dt.timedelta(days=i) for i in range((end - start).days + 1)}
+            if need <= held["approved"] and not need & held["pending"]:
+                status = "approved"
+            elif need & held["pending"]:
+                status = "pending"
+            elif need & held["approved"]:
+                status = "partial"
+            elif need & held["rejected"]:
+                status = "rejected"
+            else:
+                status = "missing" if start <= today else "not_due"
+            cells.append({"month": start.strftime("%Y-%m"), "status": status})
+        series.append({"facility_id": facility_id, "activity_type": activity_type, "months": cells})
+    return {"period_id": period.id, "series": series,
+            "missing": sum(c["status"] in ("missing", "partial", "rejected") for s in series for c in s["months"])}
+
+
 # --- calculation, locking, snapshots ----------------------------------------------------------
 
 def _calc_inputs(db, principal, period):

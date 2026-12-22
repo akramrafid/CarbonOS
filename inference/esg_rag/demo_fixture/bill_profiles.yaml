@@ -1,0 +1,40 @@
+# Layouts of the two fictional utilities on the demonstration bills. They match no real bill.
+schema: carbonos.bill_profile/1
+profiles:
+  - profile_key: demonstration-grid-co
+    issuer: Demonstration Grid Co (fictional)
+    document_type: electricity_ht
+    layout_version: "1"
+    languages: [en, bn]
+    effective_from: 2024-07-01
+    detect: {all_of: ["DEMONSTRATION GRID CO", "NOT A REAL BILL"]}
+    fields:
+      - {key: account.number, required: true, hints: [{anchor: ["Account No"], take: value}]}
+      - {key: bill.number, hints: [{anchor: ["Bill No"], take: value}]}
+      - {key: period.start, required: true, hints: [{anchor: ["Period From"]}]}
+      - {key: period.end, required: true, hints: [{anchor: ["Period To"]}]}
+      - {key: energy.kwh.total, required: true, unit: kWh, hints: [{anchor: ["Total Energy"]}]}
+      - {key: cost.total, unit: BDT, hints: [{anchor: ["Amount Payable"]}]}
+    rulesets: [period]
+    notes: Fictional layout for the demonstration workspace.
+  - profile_key: demonstration-gas-co
+    issuer: Demonstration Gas Co (fictional)
+    document_type: gas
+    layout_version: "1"
+    languages: [en, bn]
+    effective_from: 2024-07-01
+    detect: {all_of: ["DEMONSTRATION GAS CO", "NOT A REAL BILL"]}
+    sections:
+      meter: {repeat_anchor: ["Meter No"]}
+    fields:
+      - {key: account.number, required: true, hints: [{anchor: ["Account No"], take: value}]}
+      - {key: bill.number, hints: [{anchor: ["Bill No"], take: value}]}
+      - {key: period.start, required: true, hints: [{anchor: ["Period From"]}]}
+      - {key: period.end, required: true, hints: [{anchor: ["Period To"]}]}
+      - {key: meter.serial, required: true, hints: [{anchor: ["Meter No"], take: value}]}
+      - {key: gas.volume.measured, required: true, unit: m3, hints: [{anchor: ["Measured Volume"]}]}
+      - {key: gas.volume.correction_factor, hints: [{anchor: ["Correction Factor"]}]}
+      - {key: gas.volume.corrected, required: true, unit: m3, hints: [{anchor: ["Corrected Volume"]}]}
+      - {key: cost.total, unit: BDT, hints: [{anchor: ["Amount Payable"]}]}
+    rulesets: [period, gas_volume]
+    notes: Fictional layout for the demonstration workspace.

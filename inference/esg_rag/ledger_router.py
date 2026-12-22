@@ -495,6 +495,12 @@ def calculate(period_id: str, p: Principal = Depends(require("read")), db: Sessi
     return out(run(ledger.calculate_period, db, p, period_id))
 
 
+@router.get("/periods/{period_id}/coverage")
+def period_coverage(period_id: str, p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+    """Months with approved, pending, rejected or no data, per facility and activity type."""
+    return run(ledger.period_coverage, db, p, period_id)
+
+
 @router.get("/periods/{period_id}/calculations")
 def list_calculations(period_id: str, limit: int = Limit, offset: int = Offset, p: Principal = Depends(require("read")),
                       db: Session = Depends(get_db)):
