@@ -6,7 +6,7 @@ export function DisconnectedWorkspacePanel({
   sessionExpired,
   bootstrapError,
   authConfigured,
-  onStartFreshDemo,
+  onOpenDemo,
   onSignIn,
 }) {
   const { t } = useTranslation();
@@ -16,8 +16,8 @@ export function DisconnectedWorkspacePanel({
       {bootstrapError && <Notice error={bootstrapError} />}
       <p className="mt-2 text-sm text-fg-secondary">{k('noFigures')}</p>
       <div className="mt-4 flex flex-wrap gap-3">
-        <Button onClick={onStartFreshDemo}>{sessionExpired ? k('restart') : k('retry')}</Button>
-        {authConfigured && <Button variant="secondary" onClick={onSignIn}>{k('signIn')}</Button>}
+        {authConfigured && <Button onClick={onSignIn}>{k('signIn')}</Button>}
+        <Button onClick={onOpenDemo}>{authConfigured ? k('openDemo') : sessionExpired ? k('restart') : k('retry')}</Button>
       </div>
     </Panel>
   );

@@ -24,11 +24,7 @@ export function getStoredDemoSession() {
   try {
     const s = JSON.parse(raw);
     if (!s || !s.access_token) return null;
-    if (s.expires_at && Math.floor(Date.now() / 1000) > s.expires_at) {
-      safeRemoveItem(DEMO_SESSION_KEY, 'session');
-      return null;
-    }
-    return s;
+    return s.expires_at && Math.floor(Date.now() / 1000) > s.expires_at ? null : s; // an expired one can be renewed
   } catch {
     return null;
   }
@@ -36,6 +32,31 @@ export function getStoredDemoSession() {
 
 export function saveDemoSession(sessionData) {
   safeSetItem(DEMO_SESSION_KEY, JSON.stringify(sessionData), 'session');
+}
+
+/** The service rejected the session: keep it only so that openDemoSession can renew it. */
+export function expireStoredDemoSession() {
+  const s = getStoredDemoSession();
+  if (s) saveDemoSession({ ...s, expires_at: 1 });
+}
+
+/** Continue the expired workspace while the service still has it; otherwise open a new one. */
+export async function openDemoSession() {
+  const raw = safeGetItem(DEMO_SESSION_KEY, null, 'session');
+  let old = null;
+  try { old = raw && JSON.parse(raw); } catch { /* unreadable: open a new one */ }
+  if (old?.access_token) {
+    const res = await fetch(`${API_BASE}/api/esg/demo/renew`, { method: 'POST', headers: { Authorization: `Bearer ${old.access_token}` } }).catch(() => null);
+    if (res?.ok) {
+      const data = await res.json();
+      const renewed = { ...old, ...data, seed_summary: old.seed_summary, expires_at: Math.floor(Date.now() / 1000) + data.expires_in };
+      saveDemoSession(renewed);
+      return renewed;
+    }
+    if (!res) throw Object.assign(new Error('Unable to reach the ESG backend service.'), { status: 0 }); // keep it for the next try
+    clearStoredDemoSession();
+  }
+  return requestDemoSession();
 }
 
 export function clearStoredDemoSession() {
@@ -238,10 +259,7 @@ export async function loadSession() {
 
   // 2. Demo session in sessionStorage
   if (isDemoSignedOut()) return null;
-  let demo = getStoredDemoSession();
-  if (!demo) {
-    demo = await requestDemoSession();
-  }
+  const demo = getStoredDemoSession() || await openDemoSession();
 
   if (demo) {
     const activePersona = demo.active_persona || 'owner';

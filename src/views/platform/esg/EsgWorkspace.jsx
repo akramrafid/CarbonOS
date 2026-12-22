@@ -14,10 +14,9 @@ import WorkspaceSection from './WorkspaceSection';
 import { esgGet, esgSend, clearEsgSession, hasEsgToken, setEsgSession } from '../../../lib/esgApi';
 import {
   authConfigured,
-  clearStoredDemoSession,
+  expireStoredDemoSession,
   completeSignIn,
   loadSession,
-  requestDemoSession,
   resetDemoSession,
   resumeDemo,
   signIn,
@@ -62,8 +61,8 @@ export default function EsgWorkspace() {
   const [sessionExpired, setSessionExpired] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
 
-  const handleExpiredSession = useCallback((message) => {
-    clearStoredDemoSession();
+  const handleExpiredSession = useCallback(() => {
+    expireStoredDemoSession();
     clearEsgSession();
     setUser(null);
     setMe(null);
@@ -71,13 +70,12 @@ export default function EsgWorkspace() {
     setOrgId(null);
     setLoadError(null);
     setSessionExpired(true);
-    setBootstrapError(message || i18n.t('workspace.shell.expired'));
+    setBootstrapError(null);
   }, []);
 
   useEffect(() => {
-    const onExpired = (ev) => handleExpiredSession(ev?.detail?.message);
-    window.addEventListener('carbonos:esg:session-expired', onExpired);
-    return () => window.removeEventListener('carbonos:esg:session-expired', onExpired);
+    window.addEventListener('carbonos:esg:session-expired', handleExpiredSession);
+    return () => window.removeEventListener('carbonos:esg:session-expired', handleExpiredSession);
   }, [handleExpiredSession]);
 
   const loadOrgs = useCallback(async () => {
@@ -86,7 +84,7 @@ export default function EsgWorkspace() {
       list = await esgGet('/api/esg/organizations');
     } catch (e) {
       if (e?.status === 401) {
-        handleExpiredSession(e.message);
+        handleExpiredSession();
         return;
       }
       setLoadError(e.message);
@@ -119,7 +117,7 @@ export default function EsgWorkspace() {
     if (meResult.status === 'fulfilled') setMe(meResult.value);
     const failure = [meResult, orgsResult].find((r) => r.status === 'rejected')?.reason;
     if (failure?.status === 401) {
-      handleExpiredSession(failure.message);
+      handleExpiredSession();
       return false;
     }
     if (failure) setLoadError(failure.message);
@@ -272,14 +270,12 @@ export default function EsgWorkspace() {
     </div>
   );
 
-  const handleStartFreshDemo = async () => {
+  const handleOpenDemo = async () => {
     resumeDemo();
-    clearStoredDemoSession();
     setSessionExpired(false);
     setBootstrapError(null);
     setLoadError(null);
     try {
-      await requestDemoSession();
       await refreshAll();
     } catch (e) {
       setBootstrapError(e?.message || i18n.t('workspace.shell.startFailed'));
@@ -294,7 +290,7 @@ export default function EsgWorkspace() {
         sessionExpired={sessionExpired}
         bootstrapError={bootstrapError}
         authConfigured={authConfigured}
-        onStartFreshDemo={handleStartFreshDemo}
+        onOpenDemo={handleOpenDemo}
         onSignIn={signIn}
       />,
     );

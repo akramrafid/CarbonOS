@@ -9,15 +9,15 @@ import logging
 import os
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from sqlalchemy.orm import Session
 
 from . import demo_seed
-from .auth import Principal, get_access_mode, mint_token, require
+from .auth import Principal, expired_demo_subject, get_access_mode, mint_token, require
 from .config import CORPUS_TENANT_DOCS
 from .database import get_db
 from .ledger_models import Bill
-from .models import ESGDocument
+from .models import ESGDocument, ESGOrganization
 
 log = logging.getLogger("esg.demo")
 
@@ -124,6 +124,17 @@ def _allowed_demo_origins() -> set:
     return {o.strip().rstrip("/").lower() for o in raw.split(",") if o.strip()}
 
 
+def _limit_new_sessions(request: Request) -> None:
+    client_ip = request.client.host if (request.client and request.client.host) else "127.0.0.1"
+    if os.getenv("TRUST_PROXY_HEADERS", "false").lower() == "true":
+        forwarded = request.headers.get("X-Forwarded-For", "")
+        hops = [h.strip() for h in forwarded.split(",") if h.strip()]
+        if hops:
+            client_ip = hops[-1]
+    if not _demo_session_limiter.hit(client_ip):
+        raise HTTPException(429, "Too many demo sessions created; retry in a minute", headers={"Retry-After": "60"})
+
+
 @router.post("/session")
 def create_demo_session(request: Request, db: Session = Depends(get_db)):
     """
@@ -141,20 +152,26 @@ def create_demo_session(request: Request, db: Session = Depends(get_db)):
     if origin and origin not in _allowed_demo_origins():
         raise HTTPException(403, "Untrusted origin for demo session provisioning.")
 
-    client_ip = request.client.host if (request.client and request.client.host) else "127.0.0.1"
-    if os.getenv("TRUST_PROXY_HEADERS", "false").lower() == "true":
-        forwarded = request.headers.get("X-Forwarded-For", "")
-        hops = [h.strip() for h in forwarded.split(",") if h.strip()]
-        if hops:
-            client_ip = hops[-1]
-    if not _demo_session_limiter.hit(client_ip):
-        raise HTTPException(429, "Too many demo sessions created; retry in a minute", headers={"Retry-After": "60"})
+    _limit_new_sessions(request)
 
     demo_seed.purge_expired(db, older_than=datetime.timedelta(seconds=2 * TOKEN_SECONDS))
     sub = f"demo-{uuid.uuid4().hex[:12]}"
     seeded = demo_seed.seed_demo_organization(db, sub=sub)
     log.info("Provisioned demo workspace org_id=%s sub=%s", seeded["organization_id"], sub)
     return _session_response(sub, seeded)
+
+
+@router.post("/renew")
+def renew_demo_session(request: Request, authorization: str = Header(...), db: Session = Depends(get_db)):
+    """New tokens for a demonstration workspace that still exists, so an expired session loses no work."""
+    if get_access_mode() not in ("isolated_demo", "local_dev"):
+        raise HTTPException(403, "Demo sessions are disabled on this deployment.")
+    _limit_new_sessions(request)
+    sub = expired_demo_subject(authorization, TOKEN_SECONDS)
+    org = db.query(ESGOrganization).filter_by(created_by_sub=sub, is_demo=True).first()
+    if org is None:
+        raise HTTPException(404, "This demonstration workspace no longer exists")
+    return _session_response(sub, {"organization_id": org.id, "organization_name": org.name})
 
 
 @router.post("/reset")

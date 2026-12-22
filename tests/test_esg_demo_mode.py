@@ -212,6 +212,38 @@ class TestEsgDemoMode(ESGApiTestCase):
             res = self.client.get(path, headers=headers)
             self.assertEqual(res.status_code, 401, f"Expected 401 on {path}, got {res.status_code}")
 
+    def test_expired_demo_session_is_renewed_without_losing_work(self):
+        from esg_rag import demo
+        from esg_rag.auth import mint_token
+        from esg_rag.demo import TOKEN_SECONDS
+        from esg_rag.ratelimit import SlidingWindow
+
+        limiter = mock.patch.object(demo, "_demo_session_limiter", SlidingWindow(limit=100, seconds=60.0))
+        limiter.start()
+        self.addCleanup(limiter.stop)
+
+        def renew(token):
+            return self.client.post("/api/esg/demo/renew", headers={"Authorization": f"Bearer {token}"})
+
+        session = self.client.post("/api/esg/demo/session").json()
+        sub = session["personas"]["owner"]["sub"]
+        expired = mint_token(sub=sub, exp_seconds=-60, is_demo=True)
+        self.assertEqual(self.client.get("/api/esg/me", headers={"Authorization": f"Bearer {expired}"}).status_code, 401)
+        res = renew(expired)
+        self.assertEqual(res.status_code, 200, res.text)
+        self.assertEqual(res.json()["tenant_id"], session["tenant_id"])
+        fresh = {"Authorization": f"Bearer {res.json()['access_token']}"}
+        self.assertGreater(len(self.client.get("/api/esg/activities", headers=fresh).json()["items"]), 0)
+
+        # Too old, another person of the workspace, a real user, no such workspace, a forged signature.
+        self.assertEqual(renew(mint_token(sub=sub, exp_seconds=-TOKEN_SECONDS - 60, is_demo=True)).status_code, 401)
+        self.assertEqual(renew(mint_token(sub=f"{sub}-reviewer", exp_seconds=-60, is_demo=True)).status_code, 404)
+        self.assertEqual(renew(mint_token(sub=sub, exp_seconds=-60, is_demo=False)).status_code, 403)
+        self.assertEqual(renew(mint_token(sub="demo-none", exp_seconds=-60, is_demo=True)).status_code, 404)
+        self.assertEqual(renew(expired[:-4] + "AAAA").status_code, 401)
+        with mock.patch.dict(os.environ, {"ESG_ACCESS_MODE": "protected"}):
+            self.assertEqual(renew(expired).status_code, 403)
+
     def test_demo_session_bootstrap_rate_limited(self):
         """POST /api/esg/demo/session enforces IP rate limit and returns 429 with Retry-After."""
         from esg_rag import demo as demo_mod
