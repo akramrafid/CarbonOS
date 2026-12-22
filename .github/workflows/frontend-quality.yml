@@ -32,6 +32,8 @@ jobs:
         run: npm run env:check
       - name: Dependency security audit (High/Critical gate)
         run: npm run audit:deps
+      - name: No unsupported claims (approval, certification, issued credits, live sensors, payouts)
+        run: npm run check:claims
       - name: ESLint static analysis (src/)
         run: npm run lint
       - name: Incremental TypeScript typecheck (core modules)

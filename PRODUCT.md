@@ -1,5 +1,9 @@
 # CarbonOS Bangladesh — Product Specification
 
+> **Historical document. Do not quote it.** It describes plans and prototypes, and several statements were never true
+> (government standing, issued credits, live sensors, payouts, scores). For what works today, read [README.md](README.md)
+> and `inference/capabilities.json`.
+
 <!-- impeccable:product-schema 1 -->
 
 ## 1. Platform & Deployment Targets
