@@ -4,6 +4,7 @@ import path from 'path';
 
 const ROUTES = [
   { name: 'home', path: '/' },
+  { name: 'bangladesh-pilot', path: '/bangladesh-pilot' },
   { name: 'carbon-registry', path: '/platform/carbon-registry' },
   { name: 'marketplace', path: '/platform/marketplace' },
   { name: 'saas-dashboard', path: '/platform/saas-dashboard' },

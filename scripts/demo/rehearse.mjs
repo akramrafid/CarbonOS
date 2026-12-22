@@ -2,6 +2,8 @@
 // separate calculation produced. Nothing is mocked. Usage, with a demonstration running (scripts/demo/offline.sh):
 //   node scripts/demo/rehearse.mjs --runs 10 [--no-network] [--lang bn] [--theme light] [--browser firefox] [--shots DIR] [--out FILE]
 // --no-network refuses every request that leaves this computer, and fails the run if the page tried one.
+// --video DIR records the run at a pace a person can follow, with version, data status and date on every frame (Plan C).
+// To take the network away from the service and the browser as well, start both under scripts/demo/no-network.sb (macOS).
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -19,7 +21,10 @@ const LANG = arg('lang', 'en');
 const THEME = arg('theme', 'dark');
 const BROWSER = arg('browser', 'chromium');
 const SHOTS = arg('shots', null);
+const VIDEO = arg('video', null);
+const PACE = VIDEO ? Number(arg('pace', '4000')) : 0;
 const NO_NETWORK = process.argv.includes('--no-network');
+const COMMIT = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
 const T = WORKSPACE_I18N[LANG].workspace;
 const P = PILOT_PROPOSAL[LANG];
 const EXPECTED = JSON.parse(fs.readFileSync(path.join(FIXTURE, 'expected_totals.json'), 'utf8')).stages;
@@ -29,7 +34,8 @@ const shown = (kg) => `${(Number(kg) / 1000).toLocaleString('en-US', { minimumFr
 function check(condition, message) { if (!condition) throw new Error(message); }
 
 async function rehearse(browser, run) {
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, baseURL: BASE, colorScheme: THEME });
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, baseURL: BASE, colorScheme: THEME,
+    ...(VIDEO ? { recordVideo: { dir: VIDEO, size: { width: 1440, height: 900 } } } : {}) });
   await context.addCookies([{ name: 'carbonos-lang', value: LANG, url: BASE }]);
   const outside = [];
   const problems = [];
@@ -47,6 +53,15 @@ async function rehearse(browser, run) {
   const settled = async () => {
     for (let quiet = 0, tries = 0; quiet < 3 && tries < 200; tries += 1) { await page.waitForTimeout(50); quiet = open.size ? 0 : quiet + 1; }
   };
+  if (VIDEO) {
+    const label = `${LANG === 'bn' ? 'ধারণ করা প্রদর্শনী। প্রতিষ্ঠান ও সব তথ্য কাল্পনিক।' : 'Recorded demonstration. The company and all data are fictional.'} CarbonOS ${COMMIT} · ${new Date().toISOString().slice(0, 10)}`;
+    await page.addInitScript((text) => addEventListener('load', () => setTimeout(() => {
+      const bar = document.createElement('div');
+      bar.textContent = text;
+      bar.style.cssText = 'position:fixed;inset:auto 0 0 0;z-index:2147483647;padding:6px 16px;background:#111;color:#fff;font:600 14px sans-serif;text-align:center;pointer-events:none';
+      document.documentElement.append(bar);
+    }, 300)), label);
+  }
   const steps = [];
   let shot = 0;
   const step = async (name, work) => {
@@ -54,6 +69,7 @@ async function rehearse(browser, run) {
     await work();
     steps.push({ name, ms: Date.now() - start });
     await settled();
+    if (PACE) await page.waitForTimeout(PACE);
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${String(++shot).padStart(2, '0')}-${name}-${LANG}-${THEME}.png`), fullPage: true });
   };
   const persona = async (id) => {
@@ -184,7 +200,7 @@ for (let run = 1; run <= RUNS; run += 1) {
 }
 await browser.close();
 const record = {
-  commit: execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim(),
+  commit: COMMIT,
   uncommitted_changes: execFileSync('git', ['status', '--porcelain', '--', 'src', 'inference', 'scripts'], { cwd: ROOT, encoding: 'utf8' }).trim() !== '',
   fixture: FIXTURE_ID, dataset: status.dataset, runtime: status.runtime, network: NO_NETWORK ? 'refused' : 'allowed', presenter: 'automated browser, not a person',
   browser: `${BROWSER} ${browser.version()}`, language: LANG, theme: THEME, passed: results.filter((r) => r.pass).length, runs: results,

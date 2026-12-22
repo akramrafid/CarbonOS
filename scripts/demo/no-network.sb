@@ -1,0 +1,8 @@
+;; macOS sandbox profile: every connection is refused except to this computer itself. Used to rehearse Plan B:
+;;   sandbox-exec -f scripts/demo/no-network.sb scripts/demo/offline.sh
+;;   sandbox-exec -f scripts/demo/no-network.sb node scripts/demo/rehearse.mjs --no-network --runs 5
+(version 1)
+(allow default)
+(deny network-outbound)
+(allow network-outbound (remote ip "localhost:*"))
+(allow network-outbound (remote unix-socket))

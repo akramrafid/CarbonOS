@@ -198,9 +198,11 @@ jobs:
           cache-dependency-path: inference/requirements-esg.txt
       - run: pip install -r inference/requirements-esg.txt
       - run: npx playwright install --with-deps chromium
-      - name: E2E (SPA + standalone ESG API, 4 viewports)
+      - name: E2E (production build + standalone ESG API, 3 screen sizes)
         env:
           ESG_PYTHON: python
-          TRANSFORMERS_NO_TF: "1"
-          USE_TF: "0"
-        run: npx playwright test
+          BASE_URL: http://127.0.0.1:3100
+        run: |
+          tests/e2e/serve.sh > serve.log 2>&1 &
+          for _ in $(seq 300); do curl -sf -o /dev/null http://127.0.0.1:3100/ && curl -sf -o /dev/null http://127.0.0.1:8100/readyz && break; sleep 1; done
+          npx playwright test

@@ -1,0 +1,100 @@
+name: demo-rehearsal
+
+# The whole demonstration, from the public page to the reset, in three browsers. The services and the browser run in a
+# network namespace that has only a loopback interface, so nothing can reach the internet. Totals are compared with
+# inference/esg_rag/demo_fixture/expected_totals.json, which a separate calculation produced.
+on:
+  pull_request:
+  push:
+    branches: [main, "upgrade/carbonos-v4-**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-rehearsal-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: inference/requirements-esg.txt
+      - run: npm ci
+      - run: python -m venv .venv && .venv/bin/pip install -r inference/requirements-esg.txt
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Build while the network is still available
+        run: scripts/demo/offline.sh build
+      - name: Rehearse without a network
+        env:
+          BROWSER_NAME: ${{ matrix.browser }}
+        run: |
+          mkdir -p rehearsal
+          cat > rehearsal/run.sh <<'SCRIPT'
+          set -euo pipefail
+          if curl -s -m 5 -o /dev/null https://example.com; then echo "the network is still reachable"; exit 1; fi
+          scripts/demo/offline.sh & service=$!
+          for _ in $(seq 60); do curl -sf -o /dev/null http://127.0.0.1:3000/ && curl -sf -o /dev/null http://127.0.0.1:8100/readyz && break; sleep 1; done
+          run() { node scripts/demo/rehearse.mjs --browser "$BROWSER_NAME" --no-network --out "rehearsal/$BROWSER_NAME-$1-$2.json" --shots "rehearsal/$BROWSER_NAME-$1-$2" --lang "$1" --theme "$2" --runs "$3"; }
+          run en light 3
+          run bn dark 2
+          kill "$service"
+          SCRIPT
+          sudo --preserve-env=PATH,BROWSER_NAME,HOME unshare --net bash -c "ip link set lo up && exec setpriv --reuid=$(id -u) --regid=$(id -g) --init-groups bash rehearsal/run.sh"
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: rehearsal-${{ matrix.browser }}
+          retention-days: 30
+          path: |
+            rehearsal/
+            .demo-offline/*.log
+          include-hidden-files: true
+
+  browsers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: inference/requirements-esg.txt
+      - run: npm ci
+      - run: python -m venv .venv && .venv/bin/pip install -r inference/requirements-esg.txt
+      - run: npx playwright install --with-deps firefox webkit
+      - name: Workspace, bill intake, session and failure tests in Firefox and WebKit (production build)
+        env:
+          BASE_URL: http://127.0.0.1:3100
+          QA_CROSS_BROWSER: "1"
+        run: |
+          tests/e2e/serve.sh > serve.log 2>&1 &
+          for _ in $(seq 300); do curl -sf -o /dev/null http://127.0.0.1:3100/ && curl -sf -o /dev/null http://127.0.0.1:8100/readyz && break; sleep 1; done
+          npx playwright test --project=desktop-firefox --project=desktop-webkit --project=mobile-webkit --workers=2 --reporter=line
+      - uses: actions/upload-artifact@v4
+        if: ${{ failure() }}
+        with:
+          name: browsers-failures
+          retention-days: 14
+          path: |
+            test-results/
+            serve.log
