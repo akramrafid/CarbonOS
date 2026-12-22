@@ -5,6 +5,8 @@ import { test, expect, type Browser, type Page } from "@playwright/test";
 import { createHmac, randomUUID } from "node:crypto";
 import { E2E_JWT_SECRET } from "../../playwright.config";
 
+test.use({ actionTimeout: 10_000 }); // a missing control fails here, not at the end of the test budget
+
 const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
 function jwt(sub: string, email: string) {
   const body = `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub, email, email_verified: true, exp: Math.floor(Date.now() / 1000) + 3600 })}`;
@@ -55,9 +57,9 @@ test("organization admin completes the Scope 2 journey to a locked, reproducible
   const run = randomUUID().slice(0, 8);
   const owner = await as(browser, `owner-${run}`, `owner-${run}@example.test`);
 
-  await owner.getByLabel("Organization name").fill(`Alpha Textiles ${run}`);
-  await owner.getByRole("button", { name: "Create organization" }).click();
-  await expect(owner.getByText("Role: org_owner")).toBeVisible();
+  await owner.getByLabel("Organisation name").fill(`Alpha Textiles ${run}`);
+  await owner.getByRole("button", { name: "Create organisation" }).click();
+  await expect(owner.getByText("Organisation created. You are its owner.")).toBeVisible();
 
   // Structure
   await openTab(owner, "Overview & Intake", "Setup");
@@ -81,14 +83,14 @@ test("organization admin completes the Scope 2 journey to a locked, reproducible
   const reviewerLink = await invite(owner, `reviewer-${run}@example.test`, "esg_admin");
   const contribLink = await invite(owner, `contrib-${run}@example.test`, "data_contributor");
   const admin = await as(browser, `admin-${run}`, `admin-${run}@example.test`, adminLink);
-  await admin.getByRole("button", { name: "Accept Invitation" }).click();
-  await expect(admin.getByText(/You joined .* as esg_admin/)).toBeVisible();
+  await admin.getByRole("button", { name: "Join", exact: true }).click();
+  await expect(admin.getByText(`You joined Alpha Textiles ${run}.`)).toBeVisible();
   const reviewer = await as(browser, `reviewer-${run}`, `reviewer-${run}@example.test`, reviewerLink);
-  await reviewer.getByRole("button", { name: "Accept Invitation" }).click();
-  await expect(reviewer.getByText(/You joined .* as esg_admin/)).toBeVisible();
+  await reviewer.getByRole("button", { name: "Join", exact: true }).click();
+  await expect(reviewer.getByText(`You joined Alpha Textiles ${run}.`)).toBeVisible();
   const contrib = await as(browser, `contrib-${run}`, `contrib-${run}@example.test`, contribLink);
-  await contrib.getByRole("button", { name: "Accept Invitation" }).click();
-  await expect(contrib.getByText(/You joined .* as data_contributor/)).toBeVisible();
+  await contrib.getByRole("button", { name: "Join", exact: true }).click();
+  await expect(contrib.getByText(`You joined Alpha Textiles ${run}.`)).toBeVisible();
 
   // Cited factor, created by admin and approved by sibling reviewer.
   await openTab(admin, "Accounting & Factors", "Emission Factors");
@@ -111,25 +113,25 @@ test("organization admin completes the Scope 2 journey to a locked, reproducible
 
   // Contributor records activity data with evidence and submits it.
   await openTab(contrib, "Accounting & Factors", "Activity Ledger");
-  const af = contrib.getByRole("form", { name: "New activity record" });
+  const af = contrib.getByRole("form", { name: "Add a record" });
   await af.getByLabel("Activity").selectOption("electricity");
   await af.getByLabel("Quantity").fill("10");
   await af.getByLabel("Unit").selectOption("MWh");
   await af.getByLabel("From").fill("2025-01-01");
   await af.getByLabel("To").fill("2025-01-31");
-  await af.getByLabel("Meter / account ref").fill("DESCO-HT-1");
+  await af.getByLabel("Meter").fill("DESCO-HT-1");
   await af.getByLabel("Data quality").selectOption("billed");
   await af.getByLabel("Source reference").fill("Invoice 2025-01, page 1");
   await af.getByRole("button", { name: "Save draft" }).click();
   await expect(contrib.getByText("10,000 kWh")).toBeVisible();
-  await expect(contrib.getByText("entered 10 MWh")).toBeVisible();
+  await expect(contrib.getByText("entered as 10 MWh")).toBeVisible();
   await contrib.getByRole("button", { name: "Submit" }).click();
-  await expect(contrib.getByRole("table").getByText("SUBMITTED", { exact: true })).toBeVisible();
+  await expect(contrib.getByRole("table").getByText("Waiting for review", { exact: true })).toBeVisible();
 
   // Sibling admin reviews (neither creator nor inviter) and approves.
   await openTab(admin, "Accounting & Factors", "Activity Ledger");
-  await admin.getByRole("button", { name: "Approve", exact: true }).click();
-  await expect(admin.getByText("Record approved.")).toBeVisible();
+  await admin.getByRole("button", { name: /^Approve/ }).click();
+  await expect(admin.getByText("Approved. Calculate the period again to update the total.")).toBeVisible();
 
   // Environmental metric with evidence, independently approved by sibling admin.
   await openTab(contrib, "Accounting & Factors", "E/S/G Metrics");
@@ -146,21 +148,21 @@ test("organization admin completes the Scope 2 journey to a locked, reproducible
 
   // Contributor prepares the calculation; contributors cannot lock.
   await openTab(contrib, "Accounting & Factors", "Calculations & Reports");
-  await contrib.getByRole("button", { name: "Run calculation" }).click();
-  await expect(contrib.getByText("5 tCO₂e").first()).toBeVisible();
-  await expect(contrib.getByText(/Grid-average fallback for some electricity/)).toBeVisible(); // market-based disclosed fallback, never silent
+  await contrib.getByRole("button", { name: "Calculate", exact: true }).click();
+  await expect(contrib.getByText("5.000 tCO₂e").first()).toBeVisible();
+  await expect(contrib.getByText("No green power contract applies, so the grid average is used.")).toBeVisible(); // market-based disclosed fallback, never silent
   await expect(contrib.getByRole("button", { name: /lock/i })).toHaveCount(0);
 
   // Sibling admin reviews the contributor's run and locks the period.
   await openTab(admin, "Accounting & Factors", "Calculations & Reports");
-  await expect(admin.getByText(`Prepared by contrib-${run}`)).toBeVisible();
-  await admin.getByRole("button", { name: "Approve & lock period" }).click();
-  await expect(admin.getByText("Period locked and report snapshot recorded.")).toBeVisible();
+  await expect(admin.getByText(new RegExp(`Calculated by contrib-${run}`))).toBeVisible();
+  await admin.getByRole("button", { name: "Approve and lock the period" }).click();
+  await expect(admin.getByText("Period locked and report saved.")).toBeVisible();
 
   const exports: string[] = [];
   for (let i = 0; i < 2; i++) {
     const download = admin.waitForEvent("download");
-    await admin.getByRole("button", { name: "CSV" }).click();
+    await admin.getByRole("button", { name: /CSV/ }).click();
     exports.push(await (await download).createReadStream().then(async (s) => {
       const chunks: Buffer[] = [];
       for await (const c of s!) chunks.push(c as Buffer);
@@ -190,10 +192,10 @@ test("organization admin completes the Scope 2 journey to a locked, reproducible
 test("signed-out visitor sees no workspace data", async ({ page }) => {
   await page.goto("/platform/esg");
   const signOutBtn = page.getByRole("button", { name: "Sign out" });
-  const signedOutMarker = page.getByText(/Sign in|ESG Workspace Offline/);
+  const signedOutMarker = page.getByText(/^Sign in$|The accounting service is not available/);
   await expect(signOutBtn.or(signedOutMarker)).toBeVisible({ timeout: 15_000 });
   if (await signOutBtn.isVisible()) {
-    await expect(page.getByText(/DEMO WORKSPACE — SAMPLE DATA \/ NOT ASSURED/)).toBeVisible();
+    await expect(page.getByText("Demonstration only").first()).toBeVisible();
     await signOutBtn.click();
   }
   await expect(signedOutMarker).toBeVisible({ timeout: 15_000 });

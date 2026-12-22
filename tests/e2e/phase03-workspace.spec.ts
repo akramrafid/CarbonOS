@@ -4,7 +4,7 @@ import { test, expect, type Page } from "@playwright/test";
 
 async function openWorkspace(page: Page, query = "") {
   await page.goto(`/platform/esg${query}`);
-  await expect(page.getByText(/DEMO WORKSPACE — SAMPLE DATA \/ NOT ASSURED/)).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("complementary", { name: "Demo notice" }).getByText("Demonstration only")).toBeVisible({ timeout: 30_000 });
 }
 
 test.describe("Phase 03 enterprise workspace", () => {
@@ -35,9 +35,8 @@ test.describe("Phase 03 enterprise workspace", () => {
     await expect(page).toHaveURL(/\/platform\/esg\?section=ledger/);
     await expect(nav.getByRole("link", { name: "Carbon Ledger", exact: true })).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("heading", { level: 1, name: "Carbon Ledger" })).toBeVisible();
-    // A planned module is listed with its status but is not a link.
-    await expect(nav.getByText("Decarbonization Studio")).toBeVisible();
-    await expect(nav.getByRole("link", { name: /Decarbonization Studio/ })).toHaveCount(0);
+    // Sections that do not exist yet are not listed.
+    await expect(nav.getByText("Decarbonization Studio")).toHaveCount(0);
   });
 
   test("the mobile drawer offers the same sections and the app switcher", async ({ page }, testInfo) => {
@@ -46,18 +45,17 @@ test.describe("Phase 03 enterprise workspace", () => {
     await page.getByRole("button", { name: "Open mobile menu" }).click();
     const drawer = page.getByRole("dialog", { name: "Mobile Navigation Menu" });
     await expect(drawer.getByRole("link", { name: "Evidence Vault", exact: true })).toHaveAttribute("href", "/platform/esg?section=evidence");
-    await drawer.getByRole("button", { name: "Field & Agriculture" }).click();
-    await expect(drawer.getByRole("link", { name: /HarvestGuard/ })).toBeVisible();
+    await expect(drawer.getByRole("link", { name: /Climate Atlas/ })).toHaveAttribute("href", "/carbon-monitoring");
   });
 
-  test("command palette navigates by keyboard and never opens a planned module", async ({ page }) => {
+  test("command palette navigates by keyboard and lists no module that does not exist", async ({ page }) => {
     await openWorkspace(page);
     await page.keyboard.press("Control+k");
     const dialog = page.getByRole("dialog", { name: "Command Palette" });
     await expect(dialog).toBeVisible();
     const input = dialog.getByRole("combobox");
     await input.fill("decarbon");
-    await expect(dialog.getByRole("option", { name: /Decarbonization Studio/ })).toHaveAttribute("aria-disabled", "true");
+    await expect(dialog.getByRole("option", { name: /Decarbonization Studio/ })).toHaveCount(0);
     await input.fill("emission factors");
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/section=factors/);

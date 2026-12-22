@@ -1,50 +1,54 @@
 import { test, expect } from "@playwright/test";
 
-test.describe("ESG No-Login Demo Session Lifecycle", () => {
-  test("no-login demo bootstrap and two-step reset confirmation", async ({ page }) => {
+const KEY = "carbonos.esg.demo_session";
+const banner = (page: import("@playwright/test").Page) => page.getByRole("complementary", { name: "Demo notice" });
+
+test.describe("ESG demonstration session", () => {
+  test("opens without sign-in, says it is a demonstration, and resets only after confirmation", async ({ page }) => {
     await page.goto("/platform/esg");
+    await expect(banner(page).getByText("Demonstration only")).toBeVisible({ timeout: 15_000 });
+    await expect(banner(page)).toContainText("Shapla Textiles is fictional.");
 
-    await expect(page.getByText(/DEMO WORKSPACE — SAMPLE DATA \/ NOT ASSURED/)).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByRole("button", { name: "Reset demo data" })).toBeVisible();
-
-    // Two-step confirmation: Cancel closes the prompt without resetting
     await page.getByRole("button", { name: "Reset demo data" }).click();
     await expect(page.getByText("Reset demo workspace?")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Confirm reset" })).toBeVisible();
     await page.getByRole("button", { name: "Cancel" }).click();
     await expect(page.getByText("Reset demo workspace?")).toHaveCount(0);
 
-    // Confirming reset executes backend reset and confirms completion
     await page.getByRole("button", { name: "Reset demo data" }).click();
     await page.getByRole("button", { name: "Confirm reset" }).click();
-    await expect(page.getByText("Demo workspace successfully reset to initial benchmark state.")).toBeVisible({
-      timeout: 15_000,
-    });
+    await expect(page.getByText("The demonstration data is back to its starting state.")).toBeVisible({ timeout: 15_000 });
   });
 
-  test("expired or invalid demo token triggers explicit recovery UI", async ({ page }) => {
-    await page.addInitScript(() => {
-      if (sessionStorage.getItem("carbonos.esg.demo_session") === null) {
-        sessionStorage.setItem(
-          "carbonos.esg.demo_session",
-          JSON.stringify({
-            access_token: "invalid.expired.token",
-            token: "invalid.expired.token",
-            tenant_id: "org-expired-demo",
-            is_demo: true,
-            active_persona: "owner",
-            expires_at: Math.floor(Date.now() / 1000) + 3600,
-          }),
-        );
-      }
-    });
-
+  test("a session that ends says so, shows no figures, and continues in the same workspace", async ({ page }) => {
     await page.goto("/platform/esg");
+    await expect(page.locator("[data-cc-total]").first()).toBeVisible({ timeout: 15_000 });
+    const workspaceId = () => page.evaluate((key) => JSON.parse(sessionStorage.getItem(key)!).tenant_id, KEY);
+    const before = await workspaceId();
 
-    await expect(page.getByRole("heading", { name: "Demo session expired" })).toBeVisible({ timeout: 15_000 });
+    // The service refuses the next read, as it does when the token has run out.
+    await page.route("**/api/esg/organizations", (route) => route.fulfill({ status: 401, json: { detail: "Token expired" } }), { times: 1 });
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Your session has ended" })).toBeVisible({ timeout: 15_000 });
     await expect(page.getByRole("table")).toHaveCount(0);
 
-    await page.getByRole("button", { name: "Start fresh demo session" }).click();
-    await expect(page.getByText(/DEMO WORKSPACE — SAMPLE DATA \/ NOT ASSURED/)).toBeVisible({ timeout: 15_000 });
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await expect(page.locator("[data-cc-total]").first()).toBeVisible({ timeout: 15_000 });
+    expect(await workspaceId()).toBe(before);
+  });
+
+  test("a token the service does not accept leads to a new workspace after one click", async ({ page }) => {
+    await page.addInitScript((key) => {
+      if (sessionStorage.getItem(key) === null) {
+        sessionStorage.setItem(key, JSON.stringify({
+          access_token: "invalid.expired.token", tenant_id: "org-expired-demo", is_demo: true, active_persona: "owner",
+          expires_at: Math.floor(Date.now() / 1000) + 3600,
+        }));
+      }
+    }, KEY);
+    await page.goto("/platform/esg");
+    await expect(page.getByRole("heading", { name: "Your session has ended" })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("table")).toHaveCount(0);
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await expect(banner(page).getByText("Demonstration only")).toBeVisible({ timeout: 15_000 });
   });
 });
