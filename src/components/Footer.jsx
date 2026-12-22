@@ -68,7 +68,7 @@ export const Footer = ({ variant = 'full' }) => {
             </Link>
             <span>&middot;</span>
             <span>
-              &copy; {currentYear} {t(brand.copyrightEntityKey, brand.copyrightEntityDefault)}.{' '}
+              &copy; {currentYear} {t(brand.copyrightEntityKey)}.{' '}
               {t('footer.rights', 'All rights reserved.')}
             </span>
           </div>
@@ -79,7 +79,7 @@ export const Footer = ({ variant = 'full' }) => {
                 href={link.to}
                 className="text-fg-secondary hover:text-accent transition-colors focus-ring-standard rounded px-2 py-2 min-h-[44px] inline-flex items-center"
               >
-                {t(link.labelKey, link.defaultLabel)}
+                {t(link.labelKey)}
               </Link>
             ))}
             <button
@@ -129,19 +129,19 @@ export const Footer = ({ variant = 'full' }) => {
             className="font-mono text-xs text-emerald-300 uppercase tracking-widest font-bold px-3 py-1 border border-emerald-400/35 rounded-full mb-6 inline-flex items-center gap-2 backdrop-blur-md"
             style={{ backgroundColor: 'rgba(8, 15, 11, 0.72)' }}
           >
-            <span>{t(cta.badgeKey, cta.badgeDefault)}</span>
+            <span>{t(cta.badgeKey)}</span>
           </span>
           <h2 className="font-sans font-extrabold text-3xl sm:text-5xl lg:text-6xl text-white tracking-tight leading-[1.1] mb-6 drop-shadow-xl">
-            {t(cta.titleKey, cta.titleDefault)}
+            {t(cta.titleKey)}
           </h2>
           <p className="font-sans text-base sm:text-lg text-white/90 max-w-2xl mb-8 leading-relaxed drop-shadow-md">
-            {t(cta.subtextKey, cta.subtextDefault)}
+            {t(cta.subtextKey)}
           </p>
           <Link
             href={cta.to}
             className="group inline-flex items-center gap-3 bg-accent hover:bg-accent-hover text-fg-inverse font-sans font-bold text-sm sm:text-base px-8 py-4 rounded-full transition-all duration-300 shadow-lg hover:scale-[1.02] active:scale-[0.98] focus-ring-standard min-h-[44px]"
           >
-            <span>{t(cta.buttonKey, cta.buttonDefault)}</span>
+            <span>{t(cta.buttonKey)}</span>
             <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>
@@ -171,7 +171,7 @@ export const Footer = ({ variant = 'full' }) => {
                   <BrandLogo variant="auto" heightClass="h-8 sm:h-9" loading="lazy" />
                 </Link>
                 <p className="text-xs sm:text-sm text-fg-secondary leading-relaxed font-sans">
-                  {t(brand.missionKey, brand.missionDefault)}
+                  {t(brand.missionKey)}
                 </p>
                 {contact?.email && (
                   <p className="text-xs font-mono text-fg-muted">
@@ -240,7 +240,7 @@ export const Footer = ({ variant = 'full' }) => {
               {columns.map((col) => (
                 <div key={col.id} className="flex flex-col space-y-3 min-w-0">
                   <h3 className="font-mono text-xs uppercase tracking-widest text-fg-muted font-bold">
-                    {t(col.titleKey, col.defaultTitle)}
+                    {t(col.titleKey)}
                   </h3>
                   <ul className="space-y-2.5 font-sans text-xs sm:text-sm">
                     {col.links.map((link) => (
@@ -249,7 +249,7 @@ export const Footer = ({ variant = 'full' }) => {
                           href={link.to}
                           className="text-fg-secondary hover:text-accent transition-colors block py-0.5 truncate focus-ring-standard rounded"
                         >
-                          {t(link.labelKey, link.defaultLabel)}
+                          {t(link.labelKey)}
                         </Link>
                       </li>
                     ))}
@@ -278,7 +278,7 @@ export const Footer = ({ variant = 'full' }) => {
                       aria-controls={panelId}
                       className="w-full flex items-center justify-between p-3.5 text-left text-xs font-mono uppercase tracking-wider text-fg-primary font-bold min-h-[44px] focus-ring-standard"
                     >
-                      <span>{t(col.titleKey, col.defaultTitle)}</span>
+                      <span>{t(col.titleKey)}</span>
                       <ChevronDown
                         size={16}
                         className={`transition-transform duration-200 ${isOpen ? 'rotate-180 text-accent' : 'text-fg-muted'
@@ -296,7 +296,7 @@ export const Footer = ({ variant = 'full' }) => {
                               href={link.to}
                               className="text-fg-secondary hover:text-accent transition-colors flex items-center min-h-[44px] py-1.5 focus-ring-standard rounded"
                             >
-                              {t(link.labelKey, link.defaultLabel)}
+                              {t(link.labelKey)}
                             </Link>
                           </li>
                         ))}
@@ -328,7 +328,7 @@ export const Footer = ({ variant = 'full' }) => {
             {/* Bottom Legal & Dynamic Copyright Row */}
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4 py-6 border-t border-border-subtle text-xs text-fg-muted font-sans">
               <div>
-                &copy; {currentYear} {t(brand.copyrightEntityKey, brand.copyrightEntityDefault)}.{' '}
+                &copy; {currentYear} {t(brand.copyrightEntityKey)}.{' '}
                 {t('footer.rights', 'All rights reserved.')}
               </div>
 
@@ -345,7 +345,7 @@ export const Footer = ({ variant = 'full' }) => {
                     href={link.to}
                     className="text-fg-secondary hover:text-accent transition-colors focus-ring-standard rounded px-1 py-0.5"
                   >
-                    {t(link.labelKey, link.defaultLabel)}
+                    {t(link.labelKey)}
                   </Link>
                 ))}
               </div>

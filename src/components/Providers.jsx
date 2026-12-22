@@ -1,15 +1,18 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
+import { I18nextProvider } from 'react-i18next';
 import { MotionConfig, LazyMotion, domMax } from 'framer-motion';
 import { ThemeProvider } from '../context/ThemeContext';
 import { ToastProvider } from '../context/ToastContext';
 import ErrorBoundary from './ErrorBoundary';
 import OfflineBanner from './OfflineBanner';
-import '../i18n';
+import { i18nFor } from '../i18n';
 
-export function Providers({ children }) {
+export function Providers({ children, language = 'en' }) {
+  const [i18n] = useState(() => i18nFor(language));
   return (
+    <I18nextProvider i18n={i18n}>
     <ErrorBoundary>
       <MotionConfig reducedMotion="user">
         <LazyMotion strict features={domMax}>
@@ -22,6 +25,7 @@ export function Providers({ children }) {
         </LazyMotion>
       </MotionConfig>
     </ErrorBoundary>
+    </I18nextProvider>
   );
 }
 

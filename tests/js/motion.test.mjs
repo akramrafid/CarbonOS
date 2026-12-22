@@ -36,38 +36,6 @@ test('Framer Motion Variants: Respects standard motion properties (transform & o
 });
 
 // -------------------------------------------------------------
-// 3. GSAP Reduced Motion & ScrollTrigger Cleanup
-// -------------------------------------------------------------
-test('GSAP Motion Safety: All 5 GSAP components check reduced motion and clean up with ctx.revert', () => {
-  const gsapComponents = [
-    'src/components/Hero.jsx',
-    'src/components/FrameworkAlignment.jsx',
-    'src/components/LiveMetrics.jsx',
-    'src/components/Philosophy.jsx',
-    'src/components/Roadmap.jsx',
-  ];
-
-  for (const relPath of gsapComponents) {
-    const fullPath = path.join(ROOT, relPath);
-    const code = fs.readFileSync(fullPath, 'utf-8');
-
-    // 1. Must check reduced motion
-    const hasReducedMotionCheck = 
-      code.includes('getPrefersReducedMotion') || code.includes('prefers-reduced-motion');
-    assert.ok(
-      hasReducedMotionCheck,
-      `${relPath} must check prefers-reduced-motion to protect users with vestibular disorders`
-    );
-
-    // 2. Must clean up ScrollTrigger / GSAP context on unmount
-    assert.ok(
-      code.includes('ctx.revert()'),
-      `${relPath} must call ctx.revert() in its unmount cleanup to avoid memory leaks & ghost triggers`
-    );
-  }
-});
-
-// -------------------------------------------------------------
 // 4. CSS Keyframe Performance (Animate Transform & Opacity)
 // -------------------------------------------------------------
 test('CSS Motion Performance: Interactive animations use transform/opacity and reduced motion guards', () => {

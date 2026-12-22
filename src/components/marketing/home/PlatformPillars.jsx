@@ -2,7 +2,8 @@
 
 import React from 'react';
 import { useMarketingCopy } from '../useMarketingCopy';
-import { SectionIntro, StatusChip, CtaLink } from '../MarketingPrimitives';
+import { SectionIntro, CtaLink } from '../MarketingPrimitives';
+import { CapabilityStatus } from '../../ui/CapabilityStatus';
 import { StudioIcon } from '../../ui/PremiumIcon';
 
 const PILLAR_STUDIO_ICONS = {
@@ -19,7 +20,7 @@ function PillarBadge({ id }) {
 
 /** Section 03: four platform pillars as editorial rows, each capability with an honest status and a working route. */
 export default function PlatformPillars() {
-  const { platform, common } = useMarketingCopy();
+  const { platform } = useMarketingCopy();
 
   return (
     <section id="platform" aria-labelledby="platform-title" className="scroll-mt-20 bg-bg-canvas py-14 sm:py-16">
@@ -50,7 +51,7 @@ export default function PlatformPillars() {
                 {pillar.capabilities.map((capability) => (
                   <li key={capability.text} className="flex flex-col gap-2 py-3 first:pt-0 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
                     <span className="text-sm leading-relaxed text-fg-primary">{capability.text}</span>
-                    <StatusChip status={capability.status} labels={common} />
+                    <CapabilityStatus id={capability.capability} />
                   </li>
                 ))}
               </ul>

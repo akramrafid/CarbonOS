@@ -23,29 +23,6 @@ export function SectionIntro({ id, eyebrow, title, lead, align = 'left', classNa
   );
 }
 
-const STATUS_STYLES = {
-  available: 'border-accent/40 bg-accent/10 text-fg-accent',
-  configured: 'border-secondary-accent/40 bg-secondary-accent/10 text-fg-primary',
-  planned: 'border-border-strong/60 bg-transparent text-fg-muted',
-};
-
-/** Honest capability status: available today, needs credentials/data, or planned. */
-export function StatusChip({ status, labels }) {
-  const label = {
-    available: labels.statusAvailable,
-    configured: labels.statusConfigured,
-    planned: labels.statusPlanned,
-  }[status];
-  return (
-    <span
-      data-capability-status={status}
-      className={`inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider ${STATUS_STYLES[status]}`}
-    >
-      {label}
-    </span>
-  );
-}
-
 const CTA_STYLES = {
   primary:
     'bg-accent text-fg-inverse hover:bg-accent-hover border border-accent hover:shadow-[0_8px_30px_-10px_rgb(var(--color-accent-default-rgb)/0.55)]',

@@ -14,7 +14,6 @@ export const TOUR_SHOTS = {
   ledger: { route: '/platform/esg?section=ledger', steps: [] },
   evidence: { route: '/platform/esg?section=evidence', steps: [] },
   monitoring: { route: '/carbon-monitoring', steps: [] },
-  mrv: { route: '/platform/mrv-dashboard', steps: [] },
   reporting: { route: '/platform/esg?section=compliance', steps: [] },
 };
 

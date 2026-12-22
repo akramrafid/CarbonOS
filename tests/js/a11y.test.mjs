@@ -35,40 +35,6 @@ test('ToastContext: provides aria-live announcements and accessible region', () 
   assert.ok(code.includes('aria-label="Close notification"'), 'Toast dismiss button must have accessible label');
 });
 
-function readDirFiles(dir) {
-  let content = '';
-  if (!fs.existsSync(dir)) return content;
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      content += readDirFiles(full);
-    } else if (entry.isFile() && (entry.name.endsWith('.jsx') || entry.name.endsWith('.js'))) {
-      content += fs.readFileSync(full, 'utf-8');
-    }
-  }
-  return content;
-}
-
-// -------------------------------------------------------------
-// 3. Icon-Only Action Buttons Accessible Names (WCAG 1.3.1 / 4.1.2)
-// -------------------------------------------------------------
-test('Action Buttons: icon-only controls have explicit aria-label and >= 44px tap target', () => {
-  const saasPath = path.join(ROOT, 'src/views/platform/SaaSDashboard.jsx');
-  let saasCode = fs.readFileSync(saasPath, 'utf-8');
-  const saasFeaturesDir = path.join(ROOT, 'src/features/saas/components');
-  saasCode += readDirFiles(saasFeaturesDir);
-
-  assert.ok(saasCode.includes('aria-label="Inspect ESG calculation methodology"'), 'Impact overview info button must have aria-label');
-  assert.ok(saasCode.includes('aria-label="Inspect carbon target methodology"'), 'Target progress info button must have aria-label');
-  assert.ok(saasCode.includes('aria-label="More telemetry options"'), 'Active telemetry options button must have aria-label');
-
-  const cmPath = path.join(ROOT, 'src/views/platform/CarbonMonitoring.jsx');
-  let cmCode = fs.readFileSync(cmPath, 'utf-8');
-  const cmFeaturesDir = path.join(ROOT, 'src/features/carbon-monitoring/components');
-  cmCode += readDirFiles(cmFeaturesDir);
-  assert.ok(cmCode.includes('aria-label="Search coordinates"'), 'Coordinates search button must have aria-label');
-});
-
 // -------------------------------------------------------------
 // 4. Keyboard Navigation: Visible Focus Rings (WCAG 2.4.7)
 // -------------------------------------------------------------
@@ -79,17 +45,6 @@ test('Keyboard Focus: global stylesheet defines crisp :focus-visible indicators'
   assert.ok(cssCode.includes(':focus-visible'), 'Stylesheet must define :focus-visible rules');
   assert.ok(cssCode.includes('outline: 2px solid'), 'Must provide at least 2px solid visible outline');
   assert.ok(cssCode.includes('outline-offset: 2px'), 'Must provide outline-offset for visual separation');
-});
-
-// -------------------------------------------------------------
-// 5. Text Encoding Integrity
-// -------------------------------------------------------------
-test('Encoding Integrity: labels contain valid localized text without corruption', () => {
-  const hgPath = path.join(ROOT, 'src/views/farmers-ai/components/JoinHarvestGuardCard.jsx');
-  const hgCode = fs.readFileSync(hgPath, 'utf-8');
-
-  assert.ok(hgCode.includes('Password / পাসওয়ার্ড'), 'Password label must contain valid Bengali characters');
-  assert.ok(!hgCode.includes('????'), 'Source must not contain corrupted replacement question marks');
 });
 
 // -------------------------------------------------------------

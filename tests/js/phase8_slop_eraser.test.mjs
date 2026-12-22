@@ -77,31 +77,6 @@ test('Phase 8 Visual Slop: zero pictograph emojis used as icons, zero purple/blu
   );
 });
 
-test('Phase 8 Honesty & Demo Data: simulated profiles, roadmap targets, and seed data are labeled Demo data', () => {
-  const showcaseSrc = fs.readFileSync(
-    path.join(SRC_DIR, 'components/ClientShowcase.jsx'),
-    'utf8'
-  );
-  assert.doesNotMatch(showcaseSrc, /Verified Client/);
-  assert.doesNotMatch(showcaseSrc, /Verified Offset/);
-  assert.match(showcaseSrc, /Demo Profile/);
-  assert.match(showcaseSrc, /Demo Baseline/);
-
-  const timelineSrc = fs.readFileSync(
-    path.join(SRC_DIR, 'components/technology/DeploymentTimeline.jsx'),
-    'utf8'
-  );
-  assert.doesNotMatch(timelineSrc, /MoEFCC letter of support secured/);
-  assert.doesNotMatch(timelineSrc, /Series A close/);
-  assert.match(timelineSrc, /Demo data/);
-
-  const seed1Src = fs.readFileSync(
-    path.join(SRC_DIR, 'components/marketplace/marketplaceSeedData1.js'),
-    'utf8'
-  );
-  assert.match(seed1Src, /Demo data · Sentinel-2 NDVI/);
-});
-
 test('Phase 8 Report: docs/slop-report.md exists with itemized counts', () => {
   const reportPath = path.join(ROOT, 'docs/slop-report.md');
   assert.ok(fs.existsSync(reportPath), 'docs/slop-report.md must exist');

@@ -1,5 +1,7 @@
-import View from '@/views/farmers-ai/FarmersAILanding';
+import CropCheck from '@/views/farmers-ai/CropCheck';
+
+export const metadata = { title: 'Check a crop leaf' };
 
 export default function Page() {
-  return <View />;
+  return <CropCheck />;
 }

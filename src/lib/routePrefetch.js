@@ -39,35 +39,11 @@ export const ROUTE_CHUNK_LOADERS = {
   '/forbidden': () => import('../views/Forbidden'),
   '/unauthorized': () => import('../views/Forbidden'),
 
-  // Product / Dashboard Pages
-  '/platform/project-onboarding': () => import('../views/platform/ProjectOnboarding'),
-  '/platform/mrv-dashboard': () => import('../views/platform/MRVDashboard'),
-  '/platform/carbon-registry': () => import('../views/platform/CarbonRegistry'),
-  '/carbon-registry': () => import('../views/platform/CarbonRegistry'),
-  '/platform/verification-workflow': () => import('../views/platform/VerificationWorkflow'),
-  '/platform/marketplace': () => import('../components/marketplace/MarketplaceBrowse'),
-  '/platform/ai-detection': () => import('../views/platform/AIDetection'),
-  '/platform/saas-dashboard': () => import('../views/platform/SaaSDashboard'),
-  '/platform/saas': () => import('../views/platform/SaaSDashboard'),
-  '/demo-showcase': () => import('../views/platform/SaaSDashboard'),
-  '/esg': () => import('../views/platform/esg/EsgWorkspace'),
+  // Product pages
   '/platform/esg': () => import('../views/platform/esg/EsgWorkspace'),
   '/platform/esg/callback': () => import('../views/platform/esg/EsgWorkspace'),
-  '/platform/impact': () => import('../views/platform/Impact'),
   '/carbon-monitoring': () => import('../views/platform/CarbonMonitoring'),
-
-  // Farmer's AI & HarvestGuard
-  '/farmers-ai': () => import('../views/farmers-ai/FarmersAILanding'),
-  '/farmers-ai/camera': () => import('../views/farmers-ai/CameraCapture'),
-  '/farmers-ai/result': () => import('../views/farmers-ai/DiagnosisResult'),
-  '/harvestguard/dashboard': () => import('../views/farmers-ai/HarvestGuardDashboard'),
-  '/harvestguard/register-batch': () => import('../views/farmers-ai/BatchRegistration'),
-  '/harvestguard/risk-analysis/:batchId': () => import('../components/farmers-ai/WeatherRiskWidget'),
-  '/harvestguard/risk-map': () => import('../components/farmers-ai/LocalRiskMap'),
-
-  // Direct Farmer Ledger
-  '/dashboard/farmer': () => import('../components/dashboard/FarmerCreditsWidget'),
-  '/dashboard/farmer/earnings': () => import('../views/platform/FarmerEarnings'),
+  '/farmers-ai': () => import('../views/farmers-ai/CropCheck'),
 
   // Development-Only Design System Showcase (404 in production)
   '/dev/design-system': () => import('../views/dev/DesignSystemShowcase'),
@@ -121,10 +97,6 @@ export function normalizeRoutePath(rawHref) {
 
     if (ROUTE_CHUNK_LOADERS[pathname]) {
       return pathname;
-    }
-
-    if (pathname.startsWith('/harvestguard/risk-analysis/')) {
-      return '/harvestguard/risk-analysis/:batchId';
     }
 
     return null;

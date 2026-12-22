@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import i18n from '../../src/i18n.js';
 import { WORKSPACE_I18N } from '../../src/content/workspace/workspaceI18n.js';
-import { navConfig, NAV_STATUS } from '../../src/config/nav.config.js';
+import { navConfig } from '../../src/config/nav.config.js';
 import { WORKSPACE_SECTIONS } from '../../src/config/workspaceSections.js';
 import { countSubmitted, loadReviewQueue, reviewQueueTotal } from '../../src/views/platform/esg/reviewQueue.js';
 
@@ -32,9 +32,7 @@ test('English and Bangla workspace text have identical keys and no empty strings
 
 test('every navigation label, group, status and section key resolves in English and Bangla', () => {
   const keys = [
-    ...navConfig.apps.map((a) => a.labelKey),
     ...navConfig.groups.flatMap((g) => [g.titleKey, ...g.items.map((i) => i.labelKey)]),
-    ...Object.values(NAV_STATUS).map((s) => s.labelKey),
     ...WORKSPACE_SECTIONS.flatMap((s) => [s.labelKey, `${s.labelKey}Summary`]),
   ];
   for (const lng of ['en', 'bn']) {
@@ -45,11 +43,6 @@ test('every navigation label, group, status and section key resolves in English 
   // Bangla labels are actually Bangla, not copies of the English text.
   assert.match(i18n.t('workspace.sections.ledger', { lng: 'bn' }), /[ঀ-৿]/);
   assert.match(i18n.t('nav.groups.accounting', { lng: 'bn' }), /[ঀ-৿]/);
-});
-
-test('demonstration routes keep labels that do not claim a working product', () => {
-  assert.equal(i18n.t('nav.verification', { lng: 'en' }), 'Verification workflow');
-  assert.equal(i18n.t('nav.demoDashboard', { lng: 'en' }), 'Demo dashboard');
 });
 
 test('review counts: exact when the page holds everything, unknown when it does not', () => {

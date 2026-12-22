@@ -10,30 +10,25 @@ import {
   SolarChevronDown as ChevronDown,
   SolarExternalLink as ExternalLink,
 } from '../ui/PremiumIcon';
-import { getAppForPath, isNavItemActive } from '../../config/nav.config';
+import { isNavItemActive } from '../../config/nav.config';
 import BrandLogo from '../BrandLogo';
 import { Tooltip } from '../ui/Tooltip';
 import { LayoutGroup, m } from 'framer-motion';
 import { getSharedElementLayoutId, EASINGS, getPrefersReducedMotion } from '../../lib/motion';
 import { PremiumIcon } from '../ui/PremiumIcon';
 import { BRAND } from '../../config/brand';
-import { AppSwitcher, NavStatusChip, WithActiveSection, WorkspaceStatusCard, useNavGroups } from './navParts';
+import { NavStatusChip, WithActiveSection, WorkspaceStatusCard, useNavGroups } from './navParts';
 
 /**
  * Persistent workspace sidebar:
  * - expanded (w-64) with grouped, collapsible sections and availability chips
  * - icon rail (w-16) with portaled tooltips
- * - CarbonOS / Field application switcher
  * - items the signed-in role cannot open are hidden (the API still enforces access)
  * - active item follows the route and the workspace `?section=`, and scrolls into view
  */
 export const DashboardSidebar = memo(function DashboardSidebar({ collapsed, onToggleCollapse }) {
   const pathname = usePathname() || '/';
   const { t } = useTranslation();
-  const routeApp = getAppForPath(pathname);
-  // The switcher choice applies to the page it was made on; navigating resets it to the route's app.
-  const [choice, setChoice] = useState({ path: pathname, app: routeApp });
-  const app = choice.path === pathname ? choice.app : routeApp;
 
   return (
     <aside
@@ -62,15 +57,9 @@ export const DashboardSidebar = memo(function DashboardSidebar({ collapsed, onTo
         </button>
       </div>
 
-      {!collapsed && (
-        <div className="px-3 pt-3 pb-1 shrink-0">
-          <AppSwitcher app={app} onChange={(next) => setChoice({ path: pathname, app: next })} />
-        </div>
-      )}
-
-      <Suspense fallback={<SidebarGroups app={app} collapsed={collapsed} pathname={pathname} sectionId={null} />}>
+      <Suspense fallback={<SidebarGroups collapsed={collapsed} pathname={pathname} sectionId={null} />}>
         <WithActiveSection>
-          {(sectionId) => <SidebarGroups app={app} collapsed={collapsed} pathname={pathname} sectionId={sectionId} />}
+          {(sectionId) => <SidebarGroups collapsed={collapsed} pathname={pathname} sectionId={sectionId} />}
         </WithActiveSection>
       </Suspense>
 
@@ -90,9 +79,9 @@ export const DashboardSidebar = memo(function DashboardSidebar({ collapsed, onTo
   );
 });
 
-function SidebarGroups({ app, collapsed, pathname, sectionId }) {
+function SidebarGroups({ collapsed, pathname, sectionId }) {
   const { t } = useTranslation();
-  const groups = useNavGroups(app);
+  const groups = useNavGroups();
   const activeLinkRef = useRef(null);
   const [openGroups, setOpenGroups] = useState({});
 
@@ -108,7 +97,7 @@ function SidebarGroups({ app, collapsed, pathname, sectionId }) {
       <LayoutGroup id="dashboard-sidebar">
         {groups.map((group) => {
           const hasActive = group.items.some((item) => isNavItemActive(item, pathname, sectionId));
-          const isOpen = collapsed || hasActive || (openGroups[group.id] ?? !group.collapsedByDefault);
+          const isOpen = collapsed || hasActive || (openGroups[group.id] ?? true);
           const title = t(group.titleKey, group.title);
           return (
             <div key={group.id} className="space-y-0.5">
@@ -146,18 +135,6 @@ function SidebarItem({ item, collapsed, isActive, activeRef }) {
   const { t } = useTranslation();
   const label = t(item.labelKey, item.label);
 
-  if (!item.route) {
-    // Planned: listed so the roadmap is visible, but not a link and not focusable.
-    if (collapsed) return null;
-    return (
-      <div className="flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-fg-muted min-h-[40px]" aria-disabled="true">
-        <PremiumIcon name={item.icon} className="w-4 h-4 shrink-0 opacity-60" />
-        <span className="truncate flex-1">{label}</span>
-        <NavStatusChip status={item.status} />
-      </div>
-    );
-  }
-
   // The rail shows only an icon, so there the label must be the link's accessible name (the tooltip is visual only).
   const link = (
     <Link
@@ -178,15 +155,14 @@ function SidebarItem({ item, collapsed, isActive, activeRef }) {
         />
       )}
       <PremiumIcon name={item.icon} className="relative z-10 w-4 h-4 shrink-0 transition-transform group-hover:scale-105" />
-      {!collapsed && <span className="relative z-10 truncate flex-1 text-left">{label}</span>}
-      {!collapsed && <span className="relative z-10 ml-auto flex"><NavStatusChip status={item.status} isActive={isActive} /></span>}
+      {!collapsed && <span className="relative z-10 flex-1 text-left leading-snug">{label}</span>}
+      {!collapsed && <span className="relative z-10 ml-auto flex"><NavStatusChip capability={item.capability} isActive={isActive} /></span>}
     </Link>
   );
 
   if (!collapsed) return link;
-  const statusSuffix = item.status && item.status !== 'available' ? ` (${item.status})` : '';
   return (
-    <Tooltip content={`${label}${statusSuffix}`} position="right">
+    <Tooltip content={label} position="right">
       {link}
     </Tooltip>
   );

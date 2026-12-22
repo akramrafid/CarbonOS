@@ -7,9 +7,6 @@ const en = {
   common: {
     demoBadge: 'Demonstration data',
     illustrationBadge: 'Illustration',
-    statusAvailable: 'Available',
-    statusConfigured: 'Needs configuration',
-    statusPlanned: 'Planned',
     openWorkspace: 'Open in the workspace',
   },
 
@@ -231,10 +228,10 @@ const en = {
         route: '/platform/esg',
         cta: 'Open the ESG workspace',
         capabilities: [
-          { text: 'Scope 1 and Scope 2 (location- and market-based) calculation with exact decimals', status: 'available' },
-          { text: 'Scope 3 activity records by category, submitted and approved separately', status: 'available' },
-          { text: 'Reporting periods that lock, snapshot and restate with a recorded reason', status: 'available' },
-          { text: 'Factor governance: versioned factors, second-person approval before use', status: 'available' },
+          { text: 'Scope 1 and Scope 2 (location- and market-based) calculation with exact decimals', capability: 'scope12_accounting' },
+          { text: 'Scope 3 activity records by category, submitted and approved separately', capability: 'scope3_records' },
+          { text: 'Reporting periods that lock, snapshot and restate with a recorded reason', capability: 'report_locking' },
+          { text: 'Factor governance: versioned factors, second-person approval before use', capability: 'scope12_accounting' },
         ],
       },
       {
@@ -244,10 +241,10 @@ const en = {
         route: '/platform/esg',
         cta: 'Try bill intake',
         capabilities: [
-          { text: 'PDF and image upload with a SHA-256 digest recorded for each document', status: 'available' },
-          { text: 'Profile-driven extraction with page and bounding box for every value', status: 'available' },
-          { text: 'Reviewer accept / reject per value; maker-checker approval of activities', status: 'available' },
-          { text: 'Questions over your own documents, answered with cited passages (advisory)', status: 'available' },
+          { text: 'PDF and image upload with a SHA-256 digest recorded for each document', capability: 'evidence_vault' },
+          { text: 'Profile-driven extraction with page and bounding box for every value', capability: 'evidence_vault' },
+          { text: 'Reviewer accept / reject per value; maker-checker approval of activities', capability: 'evidence_vault' },
+          { text: 'Questions over your own documents, answered with cited passages (advisory)', capability: 'climate_copilot' },
         ],
       },
       {
@@ -257,10 +254,10 @@ const en = {
         route: '/carbon-monitoring',
         cta: 'Open the Climate Atlas',
         capabilities: [
-          { text: 'Sentinel-2 L2A and Sentinel-1 statistics via Copernicus Data Space', status: 'configured' },
-          { text: 'Biomass and land-cover outputs labelled as model estimates', status: 'available' },
-          { text: 'Five-part provenance: origin, verification, connectivity, freshness, lineage', status: 'available' },
-          { text: 'Keyless basemaps for project boundaries and inspection', status: 'available' },
+          { text: 'Sentinel-2 L2A and Sentinel-1 statistics from the Copernicus Data Space', capability: 'satellite_statistics' },
+          { text: 'Biomass and land-cover outputs labelled as model estimates', capability: 'forest_biomass' },
+          { text: 'Five-part provenance: origin, verification, connectivity, freshness, lineage', capability: 'satellite_statistics' },
+          { text: 'Keyless basemaps for project boundaries and inspection', capability: 'satellite_statistics' },
         ],
       },
       {
@@ -270,10 +267,10 @@ const en = {
         route: '/platform/esg',
         cta: 'See reporting preparation',
         capabilities: [
-          { text: 'Disclosure templates for GRI, IFRS S2, ESRS (CSRD) and TNFD', status: 'available' },
-          { text: 'Missing data listed per requirement instead of being filled in', status: 'available' },
-          { text: 'Draft, approve and publish disclosures per reporting period', status: 'available' },
-          { text: 'EU CBAM transitional-registry export (JSON and XML)', status: 'available' },
+          { text: 'Disclosure templates for GRI, IFRS S2, ESRS (CSRD) and TNFD', capability: 'disclosure_drafts' },
+          { text: 'Missing data listed per requirement instead of being filled in', capability: 'disclosure_drafts' },
+          { text: 'Draft, approve and publish disclosures per reporting period', capability: 'disclosure_drafts' },
+          { text: 'EU CBAM export', capability: 'cbam_export' },
         ],
       },
     ],
@@ -320,7 +317,7 @@ const en = {
         name: 'Chattogram port and industry',
         kind: 'Industry · logistics',
         workflow: 'Supplier and facility records for export supply chains.',
-        sources: 'Facility records; CBAM export where goods fall in scope.',
+        sources: 'Facility records reviewed in the ESG workspace.',
         caution: 'City point only.',
       },
     ],
@@ -369,7 +366,6 @@ const en = {
       { id: 'ledger', label: 'Carbon ledger', body: 'Activities, factors and calculations for a reporting period, with approval status on every record.' },
       { id: 'evidence', label: 'Evidence review', body: 'Bill intake: upload, extracted values and reviewer decisions side by side with the document.' },
       { id: 'monitoring', label: 'Climate monitoring', body: 'Satellite layers, biomass estimates and project boundaries, each labelled with its origin.' },
-      { id: 'mrv', label: 'MRV provenance', body: 'Ground telemetry views with provenance badges that separate live, cached and synthetic data.' },
       { id: 'reporting', label: 'Reporting preparation', body: 'Report generation from locked data, with framework mappings and open gaps.' },
     ],
   },
@@ -377,7 +373,7 @@ const en = {
   industries: {
     eyebrow: '06 · Who it is for',
     title: 'Built around real workflows, not generic sustainability claims.',
-    lead: 'Four groups CarbonOS is designed with in mind. Each workflow page lists what works today and what is still planned.',
+    lead: 'Four groups CarbonOS is designed with in mind. Each workflow page lists what works today and what does not.',
     more: 'Read the workflow',
     cards: [
       {
@@ -388,7 +384,7 @@ const en = {
       {
         id: 'manufacturing',
         name: 'Manufacturing and industry',
-        line: 'Multi-facility boundaries, fuel records and CBAM-scope goods prepared from one evidence base.',
+        line: 'Multi-facility boundaries, fuel records and refrigerants prepared from one evidence base.',
       },
       {
         id: 'developers',
@@ -472,9 +468,9 @@ const en = {
 
   solutions: {
     eyebrow: 'Solutions',
-    title: 'Workflows for the organisations CarbonOS is built with.',
+    title: 'Workflows for the organisations CarbonOS is designed for.',
     lead:
-      'Each section describes a concrete workflow. Items marked “Available” run in the product today; “Needs configuration” requires credentials or data you provide; “Planned” is not built yet.',
+      'Each section describes a concrete workflow. Every item carries its current status, including what has been withdrawn and what does not exist.',
     workflowLabel: 'Workflow',
     supportLabel: 'Support today',
     sections: [
@@ -490,11 +486,10 @@ const en = {
           'Lock the period, take a snapshot and prepare buyer or framework disclosures with gaps listed.',
         ],
         support: [
-          { text: 'Bill intake, review and approval', status: 'available' },
-          { text: 'Scope 1 and Scope 2 calculation', status: 'available' },
-          { text: 'Supplier and Scope 3 records', status: 'available' },
-          { text: 'Approved Bangladesh grid-average factor', status: 'configured' },
-          { text: 'Direct buyer portal integrations', status: 'planned' },
+          { text: 'Bill intake, review and approval', capability: 'evidence_vault' },
+          { text: 'Scope 1 and Scope 2 calculation', capability: 'scope12_accounting' },
+          { text: 'Supplier and Scope 3 records', capability: 'scope3_records' },
+          { text: 'Approved Bangladesh grid-average factor', capability: 'grid_factor_bd' },
         ],
         route: '/platform/esg',
         cta: 'Open the ESG workspace',
@@ -503,21 +498,21 @@ const en = {
         id: 'manufacturing',
         name: 'Manufacturing and industrial operations',
         intro:
-          'Multi-site manufacturers need consistent boundaries, fuel accounting and evidence across plants, and some must report embedded emissions for exported goods.',
+          'Multi-site manufacturers need the same boundaries, fuel accounting and evidence in every plant.',
         steps: [
           'Model legal entities, facilities and ownership for the chosen consolidation approach.',
           'Record fuels, electricity and refrigerant mass balances with their evidence.',
           'Calculate per facility, with captive generation kept in Scope 1 and out of Scope 2.',
-          'Export CBAM transitional-registry data for in-scope goods from the same calculation run.',
+          'Lock the period and compare plants on the same basis.',
         ],
         support: [
-          { text: 'Operational, financial and equity-share boundaries', status: 'available' },
-          { text: 'Refrigerant mass-balance method', status: 'available' },
-          { text: 'CBAM transitional export (JSON, XML)', status: 'available' },
-          { text: 'Continuous meter integrations', status: 'planned' },
+          { text: 'Operational, financial and equity-share boundaries', capability: 'scope12_accounting' },
+          { text: 'Refrigerant mass-balance method', capability: 'scope12_accounting' },
+          { text: 'EU CBAM export', capability: 'cbam_export' },
+          { text: 'Continuous meter integrations', capability: 'live_sensors' },
         ],
-        route: '/platform/saas-dashboard',
-        cta: 'Open the SaaS dashboard',
+        route: '/platform/esg',
+        cta: 'Open the ESG workspace',
       },
       {
         id: 'developers',
@@ -526,15 +521,15 @@ const en = {
           'Project developers need monitoring that separates what was observed from what was modelled, with boundaries and data sources documented.',
         steps: [
           'Register a project and draw its boundary.',
-          'Pull Sentinel-2 and Sentinel-1 statistics for the area when Copernicus access is configured.',
+          'Request Sentinel-2 and Sentinel-1 statistics for the area once Copernicus access is set up.',
           'Review model estimates with their uncertainty and provenance labels.',
-          'Prepare monitoring records for the verification body, who performs the actual verification.',
+          'Keep monitoring records for the verification body. Only that body can verify a project.',
         ],
         support: [
-          { text: 'Project onboarding and boundaries', status: 'available' },
-          { text: 'Copernicus Sentinel-1/2 statistics', status: 'configured' },
-          { text: 'Provenance labels on every layer', status: 'available' },
-          { text: 'Registry issuance of credits', status: 'planned' },
+          { text: 'Project onboarding and boundaries', capability: 'solar_mrv' },
+          { text: 'Copernicus Sentinel-1/2 statistics', capability: 'satellite_statistics' },
+          { text: 'Provenance labels on every layer', capability: 'forest_biomass' },
+          { text: 'Registry issuance of credits', capability: 'credit_issuance' },
         ],
         route: '/carbon-monitoring',
         cta: 'Open the Climate Atlas',
@@ -547,17 +542,16 @@ const en = {
         steps: [
           'Map fields or programme areas.',
           'Use vegetation indices from satellite imagery for seasonal context.',
-          'Use the on-device crop health tool in the field.',
+          'Check a leaf photo on the phone, then ask an extension officer.',
           'Keep model outputs separate from measured records.',
         ],
         support: [
-          { text: 'Farmers AI crop health tool (on-device model)', status: 'available' },
-          { text: 'Satellite vegetation indices', status: 'configured' },
-          { text: 'Sector methodology notes (rice methane)', status: 'available' },
-          { text: 'Payments to growers', status: 'planned' },
+          { text: 'Crop leaf check on the phone', capability: 'crop_diagnosis' },
+          { text: 'Satellite vegetation indices', capability: 'satellite_statistics' },
+          { text: 'Payments to growers', capability: 'farmer_payments' },
         ],
         route: '/farmers-ai',
-        cta: 'Open Farmers AI',
+        cta: 'Open the crop leaf check',
       },
     ],
   },
@@ -629,35 +623,6 @@ const en = {
       { label: 'Open the ESG demo workspace', href: '/platform/esg' },
       { label: 'Read the methodology notes', href: '/company/framework-docs' },
     ],
-  },
-  sectorProfiles: {
-    eyebrow: 'DEMO DATA · ILLUSTRATIVE BANGLADESH SECTOR PROFILES',
-    title: 'SECTOR REFERENCE PROFILES',
-    intro:
-      'Explore illustrative Scope 1, 2, and 3 operational baselines modeled across electric mobility, student transit, circular jute biopolymers, and higher education campuses. Select any profile to expand its full-width operational impact dossier.',
-    shown: '{count} PROFILES SHOWN',
-    filterLabel: 'Filter illustrative sector profiles',
-    categories: {
-      all: 'All illustrative profiles',
-      mobility: 'Clean Mobility & Fleet',
-      circular: 'Circular Economy & Packaging',
-      education: 'Higher Education & Campus',
-      fashion: 'Fashion Marketplace',
-    },
-    illustrative: 'Illustrative',
-    impact: 'Impact',
-    collapse: 'Collapse',
-    howTitle: 'HOW CARBONOS HANDLES THIS PROFILE',
-    howBody:
-      'Digitizes {invoiceType} across {count} facility nodes using {standard}. Every document (for example {invoiceName}) is SHA-256 digested, and each extracted value is confirmed by a second person (illustrative role: {role}) before it reaches the ledger.',
-    footprintTitle: 'MODELED SCOPE 1–3 FOOTPRINT (DEMO DATA)',
-    scopeRow: 'Scope {n} ({value} tCO₂e)',
-    openWorkspace: 'Open the demo workspace',
-    sites: '{count} ACTIVE SITES · {standard}',
-    modelled: 'MODELLED FROM ILLUSTRATIVE INPUTS',
-    ctaTitle: 'See how a baseline is built in the demo workspace',
-    ctaSteps: 'BILL INTAKE · HUMAN REVIEW · DETERMINISTIC CALCULATION',
-    ctaButton: 'Open the demo dashboard',
   },
 };
 

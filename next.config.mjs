@@ -11,7 +11,17 @@ const nextConfig = {
   // The legacy Phase 00 page now lives in docs/design-history/; it made unsourced public claims (Phase 03 Task R).
   // Temporary, so restoring it is not blocked by cached permanent redirects.
   async redirects() {
-    return [{ source: '/editorial.html', destination: '/', permanent: false }];
+    return [
+      { source: '/editorial.html', destination: '/', permanent: false },
+      // Second addresses of the same page (query strings are kept).
+      { source: '/esg', destination: '/platform/esg', permanent: false },
+      { source: '/carbon-registry', destination: '/platform/carbon-registry', permanent: false },
+      { source: '/platform/saas', destination: '/platform/saas-dashboard', permanent: false },
+      { source: '/demo-showcase', destination: '/platform/saas-dashboard', permanent: false },
+      { source: '/farmers-ai/camera', destination: '/farmers-ai', permanent: false },
+      { source: '/farmers-ai/result', destination: '/farmers-ai', permanent: false },
+      { source: '/harvestguard/risk-analysis/:batchId', destination: '/harvestguard/risk-map', permanent: false },
+    ];
   },
   async rewrites() {
     return [
@@ -21,7 +31,6 @@ const nextConfig = {
       { source: '/predict/:path*', destination: `${FASTAPI_BACKEND_URL}/predict/:path*` },
       { source: '/health', destination: `${FASTAPI_BACKEND_URL}/health` },
       { source: '/api/farmers-ai/:path*', destination: `${DJANGO_BACKEND_URL}/api/farmers-ai/:path*` },
-      { source: '/api/registry-bridge/:path*', destination: `${DJANGO_BACKEND_URL}/api/registry-bridge/:path*` },
       { source: '/api/diagnose', destination: `${DJANGO_BACKEND_URL}/api/diagnose` },
       { source: '/api/diagnose/:path*', destination: `${DJANGO_BACKEND_URL}/api/diagnose/:path*` },
     ];
