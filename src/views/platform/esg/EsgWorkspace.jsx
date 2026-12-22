@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
+import i18n from '../../../i18n';
 import { resolveSection } from '../../../config/workspaceSections';
 import { usePublishWorkspace } from '../../../context/WorkspaceContext';
 import { loadReviewQueue } from './reviewQueue';
@@ -52,7 +53,9 @@ export default function EsgWorkspace() {
   const { t } = useTranslation();
   const searchParams = useSearchParams();
   const section = resolveSection(searchParams.get('section'));
-  const sectionQuery = searchParams.toString();
+  // A new filter set remounts the section. `view` and `bill` only choose what an open section shows, so keyboard focus
+  // and unsaved input survive them.
+  const sectionQuery = [...searchParams].filter(([key]) => key !== 'view' && key !== 'bill').join('&');
 
   const [loadError, setLoadError] = useState(null);
   const [bootstrapError, setBootstrapError] = useState(null);
@@ -68,7 +71,7 @@ export default function EsgWorkspace() {
     setOrgId(null);
     setLoadError(null);
     setSessionExpired(true);
-    setBootstrapError(message || 'Your demo session has expired or the token is invalid. Start a fresh demo session to continue.');
+    setBootstrapError(message || i18n.t('workspace.shell.expired'));
   }, []);
 
   useEffect(() => {
@@ -130,7 +133,7 @@ export default function EsgWorkspace() {
       setBootstrapError(null);
       setSessionExpired(false);
     } catch (e) {
-      setBootstrapError(e?.message || 'Unable to start ESG session.');
+      setBootstrapError(e?.message || i18n.t('workspace.shell.startFailed'));
     }
     setUser(u);
     if (!u || !hasEsgToken()) return false;
@@ -161,7 +164,7 @@ export default function EsgWorkspace() {
     setPendingInvite(null);
     await action.run(
       () => esgSend('POST', '/api/esg/invitations/accept', { token }),
-      (r) => `You joined ${r.organization_name} as ${r.role}.`
+      (r) => t('workspace.shell.joined', { name: r.organization_name })
     );
     await loadOrgs();
   };
@@ -216,7 +219,7 @@ export default function EsgWorkspace() {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const org = await action.run(() => esgSend('POST', '/api/esg/organizations', { name: f.get('name'), is_demo: f.get('is_demo') === 'on' }),
-      'Organization created. You are its owner.');
+      t('workspace.shell.created'));
     if (org) { safeStorage(() => localStorage.setItem(ORG_KEY, org.id)); await loadOrgs(); }
   };
 
@@ -246,8 +249,8 @@ export default function EsgWorkspace() {
         badge={t(`nav.groups.${section.group}`, SECTION_GROUP_LABELS[section.group])}
         secondaryActions={
           user ? (
-            <div className="flex items-center gap-3 text-sm text-mist">
-              <span>{user.name}</span>
+            <div className="flex items-center gap-3 text-sm text-fg-secondary">
+              <span>{user.isDemo ? t(`workspace.person.${user.activePersona}`) : user.name}</span>
               <Button variant="secondary" onClick={signOut}>{t('workspace.settings.signOut', 'Sign out')}</Button>
             </div>
           ) : null
@@ -255,13 +258,13 @@ export default function EsgWorkspace() {
       />
       <Notice error={action.error || loadError} message={action.message} />
       {pendingInvite && (
-        <aside aria-label="Pending organization invitation" className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <aside aria-label={t('workspace.shell.inviteLabel')} className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
           <span className="text-fg-primary font-medium">
-            You have a pending organization invitation link. Accept to join the organization?
+            {t('workspace.shell.inviteBody')}
           </span>
           <div className="flex items-center gap-2">
-            <Button size="sm" onClick={handleConfirmInvite} disabled={action.busy}>Accept Invitation</Button>
-            <Button size="sm" variant="secondary" onClick={handleDismissInvite} disabled={action.busy}>Dismiss</Button>
+            <Button size="sm" onClick={handleConfirmInvite} disabled={action.busy}>{t('workspace.shell.inviteAccept')}</Button>
+            <Button size="sm" variant="secondary" onClick={handleDismissInvite} disabled={action.busy}>{t('workspace.shell.inviteDismiss')}</Button>
           </div>
         </aside>
       )}
@@ -279,11 +282,11 @@ export default function EsgWorkspace() {
       await requestDemoSession();
       await refreshAll();
     } catch (e) {
-      setBootstrapError(e?.message || 'Unable to start a fresh demo session.');
+      setBootstrapError(e?.message || i18n.t('workspace.shell.startFailed'));
     }
   };
 
-  if (user === undefined) return shell(<p role="status" className="text-fg-secondary">Loading workspace…</p>);
+  if (user === undefined) return shell(<p role="status" className="text-fg-secondary">{t('workspace.shell.opening')}</p>);
 
   if (!user) {
     return shell(
@@ -299,22 +302,22 @@ export default function EsgWorkspace() {
 
   if (orgs && orgs.length === 0) {
     return shell(
-      <Panel title="Create your organization" description="You become its owner and can invite colleagues afterwards.">
+      <Panel title={t('workspace.shell.createTitle')} description={t('workspace.shell.createBody')}>
         <form onSubmit={createOrg} className="grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-end">
-          <Input label="Organization name" name="name" required maxLength={200} />
-          <label className="flex items-center gap-2 text-sm text-mist"><input type="checkbox" name="is_demo" /> Demo workspace (sample data only)</label>
-          <Button type="submit" disabled={action.busy}>Create organization</Button>
+          <Input label={t('workspace.shell.createName')} name="name" required maxLength={200} />
+          <label className="flex items-center gap-2 text-sm text-fg-secondary"><input type="checkbox" name="is_demo" /> {t('workspace.shell.createDemo')}</label>
+          <Button type="submit" disabled={action.busy}>{t('workspace.shell.create')}</Button>
         </form>
       </Panel>,
     );
   }
 
   const org = orgs?.find((o) => o.id === orgId);
-  if (!org) return shell(<p role="status" className="text-mist">Loading organizations…</p>);
+  if (!org) return shell(<p role="status" className="text-fg-secondary">{t('workspace.shell.openingOrgs')}</p>);
   const perms = ESG_PERMS[org.role] || [];
   const isDemoWorkspace = Boolean(user?.isDemo || org.is_demo);
   // Filters handed over in the URL, e.g. the review queue's ?status=SUBMITTED.
-  const initialFilters = { status: searchParams.get('status') || '', facility: searchParams.get('facility') || '' };
+  const initialFilters = { status: searchParams.get('status') || '', facility: searchParams.get('facility') || '', period: searchParams.get('period') || '' };
 
   return shell(
     <>
@@ -335,13 +338,13 @@ export default function EsgWorkspace() {
 
       <div className="flex flex-wrap items-end gap-4">
         {orgs.length > 1
-          ? <div className="w-full sm:w-72"><Select label="Organization" value={orgId} onChange={(e) => switchOrg(e.target.value)} options={orgs.map((o) => [o.id, o.name])} /></div>
+          ? <div className="w-full sm:w-72"><Select label={t('workspace.shell.organization')} value={orgId} onChange={(e) => switchOrg(e.target.value)} options={orgs.map((o) => [o.id, o.name])} /></div>
           : <p className="text-lg text-fg-primary">{org.name}</p>}
         <span className="rounded bg-bg-muted px-2 py-1 font-mono text-[11px] text-fg-secondary">
-          {t('workspace.role', 'Role')}: {org.role}
+          {t('workspace.role', 'Role')}: {t(`nav.roles.${org.role}`, org.role)}
         </span>
         {org.is_demo && !user?.isDemo && (
-          <span className="rounded bg-amber-500/20 px-2 py-1 font-mono text-[11px] text-amber-800 dark:text-amber-300">DEMO WORKSPACE — NOT PRODUCTION DATA</span>
+          <span className="rounded bg-amber-500/20 px-2 py-1 font-mono text-[11px] text-amber-800 dark:text-amber-300">{t('workspace.shell.demoTag')}</span>
         )}
       </div>
 

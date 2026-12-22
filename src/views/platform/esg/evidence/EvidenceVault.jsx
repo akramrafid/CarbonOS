@@ -5,17 +5,17 @@
 import { useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslation } from 'react-i18next';
-import { Button, Loading, Panel, Select, Table, useEsgData } from '../ui';
+import { Button, Loading, Panel, Select, StatusBadge, Table, personName, useEsgData } from '../ui';
+import { documentName } from './evidenceModel';
 
 const DocumentReview = dynamic(() => import('./DocumentReview'), { ssr: false });
 
 const PAGE = 25;
 
-export default function EvidenceVault({ facilities = [], canWrite, canReview, onUpload }) {
+export default function EvidenceVault({ facilities = [], canWrite, canReview, onUpload, openId = null, onOpen }) {
   const { t } = useTranslation();
   const [filters, setFilters] = useState({ facility: '', status: '' });
   const [offset, setOffset] = useState(0);
-  const [openId, setOpenId] = useState(null);
   const facilityName = Object.fromEntries(facilities.map((f) => [f.id, f.name]));
   const params = new URLSearchParams({ limit: String(PAGE), offset: String(offset) });
   if (filters.facility) params.set('facility_id', filters.facility);
@@ -33,7 +33,7 @@ export default function EvidenceVault({ facilities = [], canWrite, canReview, on
         facilityName={facilityName[bill?.facility_id]}
         canWrite={canWrite}
         canReview={canReview}
-        onBack={() => { setOpenId(null); bills.reload(); }}
+        onBack={() => { onOpen(null); bills.reload(); }}
       />
     );
   }
@@ -50,17 +50,17 @@ export default function EvidenceVault({ facilities = [], canWrite, canReview, on
         <Select label={t('workspace.evidence.facility', 'Facility')} value={filters.facility} onChange={filter('facility')}
           options={[['', t('workspace.evidence.allFacilities', 'All facilities')], ...facilities.map((f) => [f.id, f.name])]} />
         <Select label={t('workspace.evidence.status', 'Status')} value={filters.status} onChange={filter('status')}
-          options={[['', t('workspace.evidence.allStatuses', 'All statuses')], ...statuses.map((s) => [s, s])]} />
+          options={[['', t('workspace.evidence.allStatuses', 'All statuses')], ...statuses.map((s) => [s, t(`workspace.status.${s}`, s)])]} />
       </div>
       <Loading state={bills} empty={t('workspace.evidence.empty', 'No documents yet. Upload a utility bill or source document to start.')}>
         <Table caption={t('workspace.evidence.registerTitle', 'Source documents')} rows={rows} columns={[
-          { key: 'filename', label: t('workspace.evidence.document', 'Document'), render: (b) => <span className="break-all">{b.filename || b.id}</span> },
+          { key: 'filename', label: t('workspace.evidence.document', 'Document'), render: (b) => <span className="break-all">{documentName(b)}</span> },
           { key: 'facility_id', label: t('workspace.evidence.facility', 'Facility'), render: (b) => facilityName[b.facility_id] || b.facility_id },
-          { key: 'status', label: t('workspace.evidence.status', 'Status'), render: (b) => <span className="font-mono text-xs">{b.status}</span> },
-          { key: 'created_at', label: t('workspace.evidence.uploaded', 'Uploaded'), render: (b) => <span className="text-xs">{String(b.created_at).slice(0, 10)} · {b.created_by}</span> },
+          { key: 'status', label: t('workspace.evidence.status', 'Status'), render: (b) => <StatusBadge status={b.status} /> },
+          { key: 'created_at', label: t('workspace.evidence.uploaded', 'Uploaded'), render: (b) => <span className="text-xs">{String(b.created_at).slice(0, 10)}, {personName(b.created_by, t)}</span> },
           { key: 'posted_at', label: t('workspace.evidence.posted', 'Posted to ledger'), render: (b) => (b.posted_at ? <span className="text-xs">{String(b.posted_at).slice(0, 10)}</span> : <span className="text-xs text-fg-muted">{t('workspace.evidence.notYet', 'Not yet')}</span>) },
           { key: 'open', label: '', render: (b) => (
-            <Button variant="link" size="sm" onClick={() => setOpenId(b.id)} aria-label={t('workspace.evidence.openFor', { name: b.filename || b.id, defaultValue: `Review ${b.filename || b.id}` })}>
+            <Button variant="link" size="sm" onClick={() => onOpen(b.id)} aria-label={t('workspace.evidence.openFor', { name: documentName(b), defaultValue: `Review ${documentName(b)}` })}>
               {t('workspace.evidence.open', 'Review')}
             </Button>
           ) },

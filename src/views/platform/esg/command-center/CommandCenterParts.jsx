@@ -39,7 +39,7 @@ export function InventoryHero({ inventory, period, loading }) {
   const { t } = useTranslation();
   const scopes = [
     { id: 'scope1', label: t('workspace.cc.scope1', 'Scope 1'), value: inventory.scope1Tonnes, unc: inventory.uncertainty?.scope1?.uncertainty_pct },
-    { id: 'scope2', label: t('workspace.cc.scope2Location', 'Scope 2 (location-based)'), value: inventory.scope2LocationTonnes, unc: inventory.uncertainty?.scope2_location?.uncertainty_pct },
+    { id: 'scope2_location', label: t('workspace.cc.scope2Location', 'Scope 2 (location-based)'), value: inventory.scope2LocationTonnes, unc: inventory.uncertainty?.scope2_location?.uncertainty_pct },
     { id: 'scope3', label: t('workspace.cc.scope3Approved', 'Scope 3 (approved records)'), value: inventory.scope3Tonnes, unc: null },
   ];
   return (

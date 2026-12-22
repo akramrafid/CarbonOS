@@ -1593,3 +1593,12 @@ textarea:focus-visible,
 .dark .esg-tone-warning {
   color: #fcd34d;
 }
+
+/* Printing a report prints the report alone. */
+@media print {
+  body:has([data-report-document]) * { visibility: hidden; }
+  body:has([data-report-document]) [data-report-document],
+  body:has([data-report-document]) [data-report-document] * { visibility: visible; }
+  body:has([data-report-document]) [data-report-document] { position: absolute; inset: 0 0 auto 0; }
+  body:has([data-report-document]) [data-report-document] .overflow-x-auto { overflow: visible; }
+}

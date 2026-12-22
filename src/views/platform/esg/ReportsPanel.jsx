@@ -1,42 +1,53 @@
 // Calculation explorer, data-quality exceptions, period lock, dual-control restatement, and snapshot diff.
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { esgDownload, esgGet, esgSend } from '../../../lib/esgApi';
-import { Button, Input, Loading, Notice, Panel, Select, StatusBadge, Table, useAction, useEsgData } from './ui';
+import { Button, Input, Loading, Notice, Panel, Select, StatusBadge, Table, formatQuantity, formatTonnes, personName, useAction, useEsgData } from './ui';
+import ReportDocument, { runAsReport } from './reports/ReportDocument';
 
-const tonnes = (kg) => (kg == null ? null : (Number(kg) / 1000).toLocaleString(undefined, { maximumFractionDigits: 3 }));
+const TRIGGERS = ['ERROR_CORRECTION', 'STRUCTURAL_CHANGE', 'METHODOLOGY_UPDATE', 'AUDITOR_FINDING'];
 
-const RESTATEMENT_TRIGGERS = [
-  ['ERROR_CORRECTION', 'Error correction (invoice / meter / factor fix)'],
-  ['STRUCTURAL_CHANGE', 'Structural change (acquisition / divestment / boundary)'],
-  ['METHODOLOGY_UPDATE', 'Methodology or emission-factor update'],
-  ['AUDITOR_FINDING', 'External verifier / auditor finding'],
+// Rows of the server's revision comparison, in display order.
+const DELTAS = [
+  ['scope1_tco2e', 'reports.scope1', 'tCO₂e'], ['scope2_location_tco2e', 'reports.scope2Location', 'tCO₂e'],
+  ['scope2_market_tco2e', 'reports.scope2Market', 'tCO₂e'], ['scope3_tco2e', 'reports.scope3', 'tCO₂e'],
+  ['total_scope1_2_location_tco2e', 'restate.scope12', 'tCO₂e'], ['energy_total_mwh', 'restate.energy', 'MWh'],
 ];
 
-const DELTA_LABELS = [
-  ['scope1_tco2e', 'Scope 1 (tCO₂e)'],
-  ['scope2_location_tco2e', 'Scope 2 — location-based (tCO₂e)'],
-  ['scope2_market_tco2e', 'Scope 2 — market-based (tCO₂e)'],
-  ['scope3_tco2e', 'Scope 3 value chain (tCO₂e)'],
-  ['total_scope1_2_location_tco2e', 'Scope 1 + 2 location total (tCO₂e)'],
-  ['energy_total_mwh', 'Total energy consumption (MWh)'],
-];
-
-function Total({ label, kg, note, unc }) {
-  const coverage = unc?.coverage_pct != null && Number(unc.coverage_pct) < 100 ? `, covers ${unc.coverage_pct}% of emissions` : '';
+function Total({ id, label, kg, note, unc }) {
+  const { t } = useTranslation();
   return (
-    <div className="rounded-xl border border-mist/20 bg-carbon/50 p-4">
-      <div className="font-mono text-[11px] uppercase tracking-wider text-mist">{label}</div>
-      <div className="mt-1 text-2xl text-registry">{kg == null ? 'Not reported' : `${tonnes(kg)} tCO₂e`}</div>
+    <div className="rounded-xl border border-border-subtle bg-bg-canvas p-4" data-run-total={id}>
+      <div className="text-sm text-fg-secondary">{label}</div>
+      <div className="mt-1 text-2xl font-semibold tabular-nums text-fg-primary">{kg == null ? t('workspace.reports.notReported') : formatTonnes(kg)}</div>
       {unc?.uncertainty_pct != null && (
-        <div className="mt-1 text-xs text-mist">±{unc.uncertainty_pct}% (95 %, IPCC Approach 1{coverage})</div>
+        <div className="mt-1 text-xs text-fg-secondary">{t('workspace.reports.uncertainty', { pct: unc.uncertainty_pct })}{unc.coverage_pct != null && Number(unc.coverage_pct) < 100 ? `, ${t('workspace.reports.covers', { pct: unc.coverage_pct })}` : ''}</div>
       )}
-      {note && <div className="mt-1 text-xs text-mist">{note}</div>}
+      {note && <div className="mt-1 text-xs text-fg-secondary">{note}</div>}
     </div>
   );
 }
 
-export default function ReportsPanel({ can, me, periods, facilities, onPeriodsChanged }) {
-  const [periodId, setPeriodId] = useState(periods?.[0]?.id || '');
+/** The same note on many records is one row with a count; each record keeps its own note in its ledger details. */
+export function groupExceptions(exceptions = []) {
+  const groups = new Map();
+  exceptions.forEach((x) => {
+    const key = `${x.code}|${x.blocking}|${x.activity_type}`;
+    const g = groups.get(key) || { ...x, key, count: 0, facilities: new Set() };
+    g.count += 1;
+    if (x.facility_id) g.facilities.add(x.facility_id);
+    groups.set(key, g);
+  });
+  return [...groups.values()].sort((a, b) => Number(b.blocking) - Number(a.blocking));
+}
+
+export default function ReportsPanel({ org, can, me, periods, facilities, initialPeriod, onPeriodsChanged }) {
+  const { t } = useTranslation();
+  const R = (key, options) => t(`workspace.reports.${key}`, options);
+  const S = (key, options) => t(`workspace.restate.${key}`, options);
+  // The period in the link, else the one being worked on.
+  const [periodId, setPeriodId] = useState((periods?.find((p) => p.id === initialPeriod) || periods?.find((p) => p.status === 'OPEN') || periods?.[0])?.id || '');
+  const [report, setReport] = useState(null); // {data, sha256}: the report that is open for reading
   const [run, setRun] = useState(null);
   const [rejectingReqId, setRejectingReqId] = useState(null);
   const [rejectComment, setRejectComment] = useState('');
@@ -68,7 +79,7 @@ export default function ReportsPanel({ can, me, periods, facilities, onPeriodsCh
     return () => { live = false; };
   }, [periodId, period?.status, period?.revision]);
 
-  if (!periods?.length) return <Panel title="Calculation & reports"><p className="text-sm text-mist">Create a reporting period first.</p></Panel>;
+  if (!periods?.length) return <Panel title={R('title')}><p className="text-sm text-fg-secondary">{R('setupFirst')}</p></Panel>;
 
   const snapshotList = Array.isArray(snapshots.data) ? snapshots.data : snapshots.data?.items || [];
   const reqList = restatementReqs.data?.items || [];
@@ -76,13 +87,16 @@ export default function ReportsPanel({ can, me, periods, facilities, onPeriodsCh
   const approvedScope3Kg = approvedScope3.reduce((sum, r) => sum + Number(r.emissions_kg || 0), 0);
 
   const calculate = async () => {
-    const created = await action.run(() => esgSend('POST', `/api/esg/periods/${periodId}/calculate`), 'Calculation complete.');
-    if (created) setRun(await action.run(() => esgSend('GET', `/api/esg/calculations/${created.id}`)));
+    const created = await action.run(() => esgSend('POST', `/api/esg/periods/${periodId}/calculate`), R('done'));
+    if (created) {
+      setReport(null);
+      setRun(await action.run(() => esgGet(`/api/esg/calculations/${created.id}`), R('done')));
+    }
   };
 
   const lock = async () => {
     if (await action.run(() => esgSend('POST', `/api/esg/periods/${periodId}/lock`, { calculation_run_id: run.id }),
-      'Period locked and report snapshot recorded.')) {
+      R('lockedDone'))) {
       setRun(null);
       snapshots.reload();
       revisionDiff.reload();
@@ -99,7 +113,7 @@ export default function ReportsPanel({ can, me, periods, facilities, onPeriodsCh
         reason: f.get('reason'),
         trigger_category: f.get('trigger_category') || 'ERROR_CORRECTION',
       }),
-      'Dual-control restatement request submitted. An independent reviewer must approve before reopening.',
+      S('requested'),
     );
     if (created) {
       form.reset();
@@ -110,7 +124,7 @@ export default function ReportsPanel({ can, me, periods, facilities, onPeriodsCh
   const approveRestatement = async (reqId) => {
     if (await action.run(
       () => esgSend('POST', `/api/esg/restatement-requests/${reqId}/approve`, { comment: 'Approved under dual control' }),
-      'Restatement approved: period reopened as a new revision while earlier snapshots remain immutable.',
+      S('approved'),
     )) {
       restatementReqs.reload();
       snapshots.reload();
@@ -123,7 +137,7 @@ export default function ReportsPanel({ can, me, periods, facilities, onPeriodsCh
     if (!rejectComment.trim()) return;
     if (await action.run(
       () => esgSend('POST', `/api/esg/restatement-requests/${reqId}/reject`, { comment: rejectComment.trim() }),
-      'Restatement request rejected. Period remains locked.',
+      S('rejected'),
     )) {
       setRejectingReqId(null);
       setRejectComment('');
@@ -140,140 +154,151 @@ export default function ReportsPanel({ can, me, periods, facilities, onPeriodsCh
     URL.revokeObjectURL(url);
   };
 
+  const readSnapshot = async (snap) => {
+    const file = await action.run(() => esgDownload(`/api/esg/snapshots/${snap.id}/export?format=json`));
+    if (file) setReport({ data: JSON.parse(file.text), sha256: snap.content_sha256 });
+  };
+
   const blocking = run?.exceptions?.filter((x) => x.blocking) || [];
   const hasPendingRestateReq = reqList.some((r) => r.status === 'PENDING' && r.from_revision === period?.revision);
 
+  const locked = period?.status === 'LOCKED';
+  const lineCount = (run?.lines || []).length;
+
+  if (report) {
+    return <ReportDocument report={report.data} sha256={report.sha256} canReview={can.review} onClose={() => setReport(null)} />;
+  }
   return (
     <div className="space-y-6">
       <Notice error={action.error} message={action.message} />
-      <Panel title="Calculation" description="Scope 1, Scope 2, and approved Scope 3 records. Every line shows its formula and factor version."
+      <Panel title={R('title')} description={R('description')}
         actions={<div className="flex flex-wrap items-end gap-3">
-          <div className="w-full sm:w-56"><Select label="Reporting period" value={periodId} onChange={(e) => { setPeriodId(e.target.value); setRun(null); setCmpFromRev(''); setCmpToRev(''); }}
-            options={periods.map((p) => [p.id, `${p.name} (${p.status})`])} /></div>
-          {can.write && period?.status === 'OPEN' && <Button onClick={calculate} disabled={action.busy}>Run calculation</Button>}
+          <div className="w-full sm:w-72"><Select label={t('workspace.common.period')} value={periodId} onChange={(e) => { setPeriodId(e.target.value); setRun(null); setCmpFromRev(''); setCmpToRev(''); }}
+            options={periods.map((p) => [p.id, `${p.name} (${t(`workspace.status.${p.status}`, p.status)})`])} /></div>
+          {can.write && period?.status === 'OPEN' && <Button variant="primary" onClick={calculate} disabled={action.busy}>{R(action.busy ? 'running' : 'run')}</Button>}
         </div>}>
-        {period?.status === 'LOCKED' && <p className="text-sm text-fg-secondary">This period is locked (revision {period.revision}). Its immutable snapshots and restatement controls are below.</p>}
+        {locked && <p className="text-sm text-fg-secondary">{R('locked', { revision: period.revision })}</p>}
+        {!run && !action.busy && !locked && <p className="text-sm text-fg-secondary">{R('none')}</p>}
         {run && (
-          <div className="space-y-4">
+          <div className="space-y-4" data-calculation-run={run.id}>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <Total label="Scope 1" kg={run.scope1_kg} unc={run.uncertainty?.scope1} />
-              <Total label="Scope 2 — location-based" kg={run.scope2_location_kg} unc={run.uncertainty?.scope2_location} />
-              <Total label="Scope 2 — market-based" kg={run.scope2_market_kg} unc={run.uncertainty?.scope2_market}
-                note={run.scope2_market_kg == null ? 'Missing market-based inputs for some electricity; not estimated.'
-                  : (run.exceptions || []).some((x) => x.code === 'MARKET_FALLBACK_GRID_AVERAGE')
-                    ? 'Grid-average fallback for some electricity (no qualifying instrument, supplier rate or residual mix); disclosed in the report.'
-                    : null} />
-              <Total
-                label="Scope 3 — approved value chain"
-                kg={approvedScope3.length > 0 ? approvedScope3Kg : null}
-                note={approvedScope3.length > 0 ? `${approvedScope3.length} approved Scope 3 record(s) rolled into locked snapshot.` : 'No approved Scope 3 records in this period.'}
-              />
+              <Total id="scope1" label={R('scope1')} kg={run.scope1_kg} unc={run.uncertainty?.scope1} />
+              <Total id="scope2-location" label={R('scope2Location')} kg={run.scope2_location_kg} unc={run.uncertainty?.scope2_location} />
+              <Total id="scope2-market" label={R('scope2Market')} kg={run.scope2_market_kg} unc={run.uncertainty?.scope2_market}
+                note={run.scope2_market_kg == null ? R('marketMissing') : (run.exceptions || []).some((x) => x.code === 'MARKET_FALLBACK_GRID_AVERAGE') ? R('marketFallback') : null} />
+              <Total id="scope3" label={R('scope3')} kg={approvedScope3.length > 0 ? approvedScope3Kg : null}
+                note={approvedScope3.length > 0 ? R('scope3Count', { count: approvedScope3.length }) : R('scope3None')} />
             </div>
-            <p className="text-xs text-fg-secondary">Prepared by {run.created_by} at {run.created_at}{run.period_revision !== period?.revision ? ' (earlier revision)' : ''}.</p>
-            <p className="text-xs text-fg-secondary">
-              Boundary: {(run.boundary_method || '').replace('_', ' ')} · Methodology {run.methodology_version} · GWP {run.gwp_basis || 'not recorded'} · Inputs {(run.input_sha256 || '').slice(0, 12)}… ·{' '}
-              {approvedScope3.length > 0 ? `Scope 3 included (${approvedScope3.length} approved).` : 'No approved Scope 3 records.'}
-            </p>
+            <div className="space-y-1 text-xs text-fg-secondary">
+              <p>{R('prepared', { who: personName(run.created_by, t), when: String(run.created_at).replace('T', ' ').slice(0, 16) })}{run.period_revision !== period?.revision ? ` (${R('earlier')})` : ''}</p>
+              <p>{R('boundary')}: {R(run.boundary_method)}. {R('method')}: {run.methodology_version}, GWP {run.gwp_basis || '—'}. {R('inputs')}: <span className="font-mono">{(run.input_sha256 || '').slice(0, 12)}…</span></p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button variant="secondary" onClick={() => setReport({ data: runAsReport(run, { org, period, facilities: facilityName, scope3Tonnes: approvedScope3.length ? approvedScope3Kg / 1000 : null }), sha256: null })}>{R('view')}</Button>
+              {can.lock && period?.status === 'OPEN' && (
+                <>
+                  <Button onClick={lock} disabled={action.busy || blocking.length > 0 || run.created_by === me}>{R('lock')}</Button>
+                  {blocking.length > 0 && <span className="text-sm text-status-danger">{R('lockBlocked')}</span>}
+                  {run.created_by === me && <span className="text-sm text-fg-secondary">{R('lockOther')}</span>}
+                </>
+              )}
+            </div>
             {(run.exceptions || []).length > 0 && (
-              <Table caption="Data-quality exceptions" rowKey="key" rows={run.exceptions.map((x, i) => ({ ...x, key: i }))} columns={[
-                { key: 'code', label: 'Exception', render: (x) => <span className={x.blocking ? 'text-red-700 dark:text-red-300' : 'text-amber-800 dark:text-amber-300'}>{x.code}{x.blocking ? ' (blocks lock)' : ''}</span> },
-                { key: 'activity_type', label: 'Activity' },
-                { key: 'facility_id', label: 'Facility', render: (x) => facilityName[x.facility_id] },
-                { key: 'detail', label: 'Detail' },
+              <section aria-label={R('notes')} className="space-y-2">
+                <h3 className="text-base font-semibold text-fg-primary">{R('notes')}</h3>
+                <ul className="space-y-2">
+                  {groupExceptions(run.exceptions).map((x) => (
+                    <li key={x.key} data-exception={x.code} className={`rounded-lg border px-3 py-2 text-sm text-fg-primary ${x.blocking ? 'border-status-danger/50 bg-status-danger/10' : 'border-border-subtle bg-bg-canvas'}`}>
+                      {x.blocking && <strong>{R('blocks')}. </strong>}
+                      {t(`workspace.exception.${x.code}`, x.detail || x.code)}
+                      <span className="block text-xs text-fg-secondary">{[x.activity_type && t(`workspace.activity.${x.activity_type}`, x.activity_type), R('noteCount', { count: x.count }), [...x.facilities].map((id) => facilityName[id]).filter(Boolean).join(', '), x.code].filter(Boolean).join(' · ')}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            {run.memo && Object.keys(run.memo).length > 0 && <p className="text-sm text-fg-secondary">{R('memo')}: {Object.entries(run.memo).map(([k, v]) => `${t(`workspace.activity.${k}`, k)} ${formatQuantity(v)} ${k.includes('kg') ? 'kg' : 'kWh'}`).join(', ')}</p>}
+            {(run.excluded || []).length > 0 && <p className="text-sm text-fg-secondary">{R('excluded')}: {run.excluded.map((x) => facilityName[x.facility_id]).join(', ')}</p>}
+            <details>
+              <summary className="cursor-pointer py-1 text-sm font-medium text-fg-primary">{R('linesOpen', { count: lineCount })}</summary>
+              <Table caption={R('lines')} rows={run.lines || []} columns={[
+                { key: 'facility_id', label: t('workspace.common.facility'), render: (l) => facilityName[l.facility_id] },
+                { key: 'scope', label: 'Scope', render: (l) => `${l.scope} (${l.method})` },
+                { key: 'formula', label: R('formula'), render: (l) => <span className="font-mono text-xs">{l.formula}</span> },
+                { key: 'factor_version', label: R('factor'), render: (l) => (l.factor_version != null ? `v${l.factor_version}` : l.factor_ref || '—') },
               ]} />
-            )}
-            {run.memo && Object.keys(run.memo).length > 0 && <p className="text-sm text-fg-secondary">Memo items (not in totals): {Object.entries(run.memo).map(([k, v]) => `${k} ${Number(v).toLocaleString()} ${k.includes('kg') ? 'kg' : 'kWh'}`).join(', ')}</p>}
-            {(run.excluded || []).length > 0 && <p className="text-sm text-fg-secondary">Excluded by boundary: {run.excluded.map((x) => facilityName[x.facility_id]).join(', ')}</p>}
-            <Table caption="Calculation lines" rows={run.lines || []} columns={[
-              { key: 'facility_id', label: 'Facility', render: (l) => facilityName[l.facility_id] },
-              { key: 'scope', label: 'Scope', render: (l) => `${l.scope} (${l.method})` },
-              { key: 'formula', label: 'Formula', render: (l) => <span className="font-mono text-xs">{l.formula}</span> },
-              { key: 'factor_version', label: 'Factor', render: (l) => (l.factor_version != null ? `v${l.factor_version}` : l.factor_ref || '—') },
-            ]} />
-            {can.lock && period?.status === 'OPEN' && (
-              <div className="flex flex-wrap items-center gap-3">
-                <Button onClick={lock} disabled={action.busy || blocking.length > 0 || run.created_by === me}>Approve & lock period</Button>
-                {blocking.length > 0 && <span className="text-xs text-red-700 dark:text-red-300">Resolve blocking exceptions first.</span>}
-                {run.created_by === me && <span className="text-xs text-fg-secondary">Another person must approve a calculation you ran.</span>}
-              </div>
-            )}
+            </details>
           </div>
         )}
       </Panel>
 
-      <Panel title="Report snapshots" description="Locked, content-addressed reports. Exporting the same snapshot always produces identical files. Internal calculation — not external assurance.">
-        <Loading state={snapshots} empty="No locked reports for this period yet.">
-          <Table caption="Report snapshots" rows={snapshotList} columns={[
-            { key: 'revision', label: 'Revision', render: (s) => `r${s.revision}` },
-            { key: 'created_at', label: 'Locked at' },
-            { key: 'prepared_by', label: 'Prepared by' },
-            { key: 'approved_by', label: 'Approved by' },
+      <Panel title={R('snapshotsTitle')} description={R('snapshotsDescription')}>
+        <Loading state={snapshots} empty={R('snapshotsNone')}>
+          <Table caption={R('snapshotsTitle')} rows={snapshotList} columns={[
+            { key: 'revision', label: R('revision') },
+            { key: 'created_at', label: R('lockedAt'), render: (s) => String(s.created_at).slice(0, 10) },
+            { key: 'prepared_by', label: R('preparedBy'), render: (s) => personName(s.prepared_by, t) },
+            { key: 'approved_by', label: R('lockedBy'), render: (s) => personName(s.approved_by, t) },
             { key: 'content_sha256', label: 'SHA-256', render: (s) => <span className="font-mono text-xs">{(s.content_sha256 || s.sha256 || '').slice(0, 16)}…</span> },
-            { key: 'export', label: 'Export', render: (s) => (
-              <div className="flex gap-2"><Button variant="secondary" onClick={() => download(s, 'csv')}>CSV</Button>
-                <Button variant="secondary" onClick={() => download(s, 'json')}>JSON</Button></div>) },
+            { key: 'export', label: R('export'), render: (s) => (
+              <div className="flex flex-wrap gap-2"><Button size="sm" onClick={() => readSnapshot(s)} disabled={action.busy}>{R('view')}</Button>
+                <Button size="sm" variant="secondary" onClick={() => download(s, 'csv')}>CSV</Button>
+                <Button size="sm" variant="secondary" onClick={() => download(s, 'json')}>JSON</Button></div>) },
           ]} />
         </Loading>
-        <p className="text-xs text-mist">Period status: <StatusBadge status={period?.status} /> · Current revision: r{period?.revision || 1}</p>
       </Panel>
 
-      <Panel
-        title="Dual-control period restatement"
-        description="Reopening a LOCKED period requires a formal request citing the GHG Protocol trigger category and approval by an independent reviewer. All earlier locked snapshots remain immutable."
-      >
-        {can.admin && period?.status === 'LOCKED' && !hasPendingRestateReq && (
-          <form onSubmit={requestRestatement} className="grid gap-3 sm:grid-cols-[240px_1fr_auto] sm:items-end" aria-label="Request period restatement">
-            <Select label="Trigger category" name="trigger_category" options={RESTATEMENT_TRIGGERS} required />
-            <Input label="Justification & evidence reference" name="reason" required maxLength={2000} placeholder="Cite revised utility bill, boundary change, or verifier finding" />
-            <Button type="submit" variant="secondary" disabled={action.busy}>Request restatement</Button>
+      {(locked || reqList.length > 0) && (
+      <Panel title={S('title')} description={S('description')}>
+        {can.admin && locked && !hasPendingRestateReq && (
+          <form onSubmit={requestRestatement} className="grid gap-3 sm:grid-cols-[260px_1fr_auto] sm:items-end" aria-label={S('title')}>
+            <Select label={S('trigger')} name="trigger_category" options={TRIGGERS.map((id) => [id, S(id)])} required />
+            <Input label={S('reason')} name="reason" required maxLength={2000} placeholder={S('reasonHint')} />
+            <Button type="submit" variant="secondary" disabled={action.busy}>{S('request')}</Button>
           </form>
         )}
-        {hasPendingRestateReq && period?.status === 'LOCKED' && (
-          <p className="text-xs text-amber-800 dark:text-amber-300">
-            A restatement request for revision r{period.revision} is awaiting independent reviewer sign-off below.
-          </p>
-        )}
+        {hasPendingRestateReq && locked && <p className="text-sm text-fg-primary">{S('waiting', { revision: period.revision })}</p>}
 
-        <Loading state={restatementReqs} empty="No restatement requests recorded for this period.">
+        <Loading state={restatementReqs} empty={S('none')}>
           <Table
-            caption="Period restatement requests"
+            caption={S('title')}
             rows={reqList}
             columns={[
               {
                 key: 'from_revision',
-                label: 'Revisions',
-                render: (r) => <span className="font-mono text-xs">r{r.from_revision} → {r.to_revision ? `r${r.to_revision}` : 'pending'}</span>,
+                label: S('revisions'),
+                render: (r) => <span className="font-mono text-xs">{r.from_revision} → {r.to_revision ? r.to_revision : S('pending')}</span>,
               },
-              { key: 'trigger_category', label: 'Trigger', render: (r) => <span className="font-mono text-xs">{r.trigger_category}</span> },
+              { key: 'trigger_category', label: S('trigger'), render: (r) => S(r.trigger_category) },
               {
                 key: 'reason',
-                label: 'Reason & Prior Hash',
+                label: S('reason'),
                 render: (r) => (
                   <div>
                     <div>{r.reason}</div>
                     {r.prior_snapshot_sha256 && (
-                      <div className="font-mono text-[11px] text-fg-muted">Prior SHA-256: {r.prior_snapshot_sha256.slice(0, 16)}…</div>
+                      <div className="font-mono text-[11px] text-fg-muted">{S('prior')} SHA-256: {r.prior_snapshot_sha256.slice(0, 16)}…</div>
                     )}
                     {r.review_comment && (
-                      <div className="text-xs text-fg-secondary">Reviewer note: {r.review_comment}</div>
+                      <div className="text-xs text-fg-secondary">{S('note')}: {r.review_comment}</div>
                     )}
                   </div>
                 ),
               },
               {
                 key: 'status',
-                label: 'Status',
+                label: t('workspace.common.status'),
                 render: (r) => (
                   <div className="space-y-1">
                     <StatusBadge status={r.status === 'PENDING' ? 'SUBMITTED' : r.status} />
-                    <div className="text-[11px] text-fg-muted">Requested: {r.requested_by}</div>
-                    {r.reviewed_by && <div className="text-[11px] text-fg-muted">Reviewed: {r.reviewed_by}</div>}
+                    <div className="text-[11px] text-fg-muted">{S('requestedBy')}: {personName(r.requested_by, t)}</div>
+                    {r.reviewed_by && <div className="text-[11px] text-fg-muted">{t('workspace.ledgerPage.approvedBy')}: {personName(r.reviewed_by, t)}</div>}
                   </div>
                 ),
               },
               {
                 key: 'workflow',
-                label: 'Dual-control sign-off',
+                label: S('decision'),
                 render: (r) => {
                   if (r.status !== 'PENDING' || !can.review) return <span className="text-xs text-fg-muted">—</span>;
                   const isSelf = r.requested_by === me;
@@ -281,7 +306,7 @@ export default function ReportsPanel({ can, me, periods, facilities, onPeriodsCh
                     <div className="space-y-2">
                       <div className="flex flex-wrap gap-2">
                         <Button size="sm" disabled={action.busy || isSelf} onClick={() => approveRestatement(r.id)}>
-                          Approve & reopen
+                          {S('approve')}
                         </Button>
                         <Button
                           size="sm"
@@ -289,20 +314,19 @@ export default function ReportsPanel({ can, me, periods, facilities, onPeriodsCh
                           disabled={action.busy || isSelf}
                           onClick={() => setRejectingReqId(rejectingReqId === r.id ? null : r.id)}
                         >
-                          Reject
+                          {t('workspace.ledgerPage.reject')}
                         </Button>
                       </div>
-                      {isSelf && <div className="text-[11px] text-fg-secondary">Independent reviewer required</div>}
+                      {isSelf && <div className="text-[11px] text-fg-secondary">{S('other')}</div>}
                       {rejectingReqId === r.id && !isSelf && (
                         <div className="flex flex-col gap-2 pt-1">
                           <Input
-                            label="Rejection comment"
+                            label={S('rejectReason')}
                             value={rejectComment}
                             onChange={(e) => setRejectComment(e.target.value)}
-                            placeholder="Explain why restatement is denied"
                           />
                           <Button size="sm" variant="secondary" disabled={action.busy || !rejectComment.trim()} onClick={() => rejectRestatement(r.id)}>
-                            Confirm reject
+                            {t('workspace.ledgerPage.reject')}
                           </Button>
                         </div>
                       )}
@@ -314,56 +338,57 @@ export default function ReportsPanel({ can, me, periods, facilities, onPeriodsCh
           />
         </Loading>
       </Panel>
+      )}
 
       {snapshotList.length >= 2 && (
         <Panel
-          title="Revision comparison (immutable snapshot delta)"
-          description="Side-by-side numeric delta between two locked revisions of this reporting period."
+          title={S('compareTitle')}
+          description={S('compareDescription')}
           actions={
             <div className="flex flex-wrap items-end gap-3">
               <div className="w-36">
                 <Select
-                  label="From revision"
+                  label={S('from')}
                   value={cmpFromRev || String(snapshotList[snapshotList.length - 2]?.revision || '')}
                   onChange={(e) => setCmpFromRev(e.target.value)}
-                  options={snapshotList.map((s) => [String(s.revision), `r${s.revision}`])}
+                  options={snapshotList.map((s) => [String(s.revision), String(s.revision)])}
                 />
               </div>
               <div className="w-36">
                 <Select
-                  label="To revision"
+                  label={S('to')}
                   value={cmpToRev || String(snapshotList[snapshotList.length - 1]?.revision || '')}
                   onChange={(e) => setCmpToRev(e.target.value)}
-                  options={snapshotList.map((s) => [String(s.revision), `r${s.revision}`])}
+                  options={snapshotList.map((s) => [String(s.revision), String(s.revision)])}
                 />
               </div>
             </div>
           }
         >
-          <Loading state={revisionDiff} empty="Select two distinct revisions to compare.">
+          <Loading state={revisionDiff} empty={S('choose')}>
             {revisionDiff.data?.comparable ? (
               <div className="space-y-3">
                 <p className="text-xs text-fg-secondary">
-                  Comparing r{revisionDiff.data.from_snapshot.revision} ({revisionDiff.data.from_snapshot.content_sha256.slice(0, 12)}…) → r{revisionDiff.data.to_snapshot.revision} ({revisionDiff.data.to_snapshot.content_sha256.slice(0, 12)}…)
+                  {revisionDiff.data.from_snapshot.revision} ({revisionDiff.data.from_snapshot.content_sha256.slice(0, 12)}…) → {revisionDiff.data.to_snapshot.revision} ({revisionDiff.data.to_snapshot.content_sha256.slice(0, 12)}…)
                 </p>
                 <Table
-                  caption="Revision emissions delta"
+                  caption={S('compareTitle')}
                   rowKey="metric"
-                  rows={DELTA_LABELS.map(([key, label]) => ({
-                    metric: label,
+                  rows={DELTAS.map(([key, label, unit]) => ({
+                    metric: `${t(`workspace.${label}`)}${unit === 'MWh' ? '' : ` (${unit})`}`,
                     ...(revisionDiff.data.deltas?.[key] || {}),
                   }))}
                   columns={[
-                    { key: 'metric', label: 'Metric' },
-                    { key: 'from', label: `r${revisionDiff.data.from_snapshot.revision}`, render: (r) => r.from ?? 'Not reported' },
-                    { key: 'to', label: `r${revisionDiff.data.to_snapshot.revision}`, render: (r) => r.to ?? 'Not reported' },
-                    { key: 'delta', label: 'Delta', render: (r) => (r.delta != null ? <span className="font-mono text-xs font-semibold">{Number(r.delta) > 0 ? `+${r.delta}` : r.delta}</span> : '—') },
-                    { key: 'delta_pct', label: 'Delta %', render: (r) => (r.delta_pct != null ? <span className="font-mono text-xs">{Number(r.delta_pct) > 0 ? `+${r.delta_pct}%` : `${r.delta_pct}%`}</span> : '—') },
+                    { key: 'metric', label: S('measure') },
+                    { key: 'from', label: String(revisionDiff.data.from_snapshot.revision), render: (r) => r.from ?? R('notReported') },
+                    { key: 'to', label: String(revisionDiff.data.to_snapshot.revision), render: (r) => r.to ?? R('notReported') },
+                    { key: 'delta', label: S('difference'), render: (r) => (r.delta != null ? <span className="font-mono text-xs font-semibold">{Number(r.delta) > 0 ? `+${r.delta}` : r.delta}</span> : '—') },
+                    { key: 'delta_pct', label: S('differencePct'), render: (r) => (r.delta_pct != null ? <span className="font-mono text-xs">{Number(r.delta_pct) > 0 ? `+${r.delta_pct}%` : `${r.delta_pct}%`}</span> : '—') },
                   ]}
                 />
               </div>
             ) : (
-              <p className="text-sm text-fg-secondary">{revisionDiff.data?.message || 'Select two distinct revisions to compare.'}</p>
+              <p className="text-sm text-fg-secondary">{S('choose')}</p>
             )}
           </Loading>
         </Panel>

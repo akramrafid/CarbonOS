@@ -1,8 +1,13 @@
 // Small accessible primitives for the ESG workspace. Every value shown comes from an API response;
 // components render explicit loading, empty and error states instead of placeholder numbers.
 import { useCallback, useEffect, useId, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import i18n from '../../../i18n';
 import { esgGet } from '../../../lib/esgApi';
 import { Button as UniversalButton } from '../../../components/ui/Button';
+
+// Status 0: the request never reached the service. Everything else carries the service's own explanation.
+const errorText = (e) => (e?.status === 0 ? i18n.t('workspace.common.unreachable') : e.message);
 
 export function useEsgData(path) {
   const [state, setState] = useState({ data: null, error: null, loading: Boolean(path) });
@@ -12,7 +17,7 @@ export function useEsgData(path) {
     try {
       setState({ data: await esgGet(path), error: null, loading: false });
     } catch (e) {
-      setState({ data: null, error: e.message, loading: false });
+      setState({ data: null, error: errorText(e), loading: false });
     }
   }, [path]);
   useEffect(() => { reload(); }, [reload]);
@@ -29,7 +34,7 @@ export function useAction() {
       setState({ busy: false, error: null, message: typeof success === 'function' ? success(result) : success || null });
       return result;
     } catch (e) {
-      setState({ busy: false, error: e.message, message: null });
+      setState({ busy: false, error: errorText(e), message: null });
       return undefined;
     }
   };
@@ -58,7 +63,7 @@ export function Notice({ error, message }) {
 }
 
 export function Loading({ state, empty, children }) {
-  if (state.loading && !state.data) return <p role="status" className="text-sm text-fg-secondary">Loading…</p>;
+  if (state.loading && !state.data) return <p role="status" className="text-sm text-fg-secondary">{i18n.t('workspace.common.loading')}</p>;
   if (state.error) return <Notice error={state.error} />;
   const items = Array.isArray(state.data) ? state.data : state.data?.items;
   if (items && items.length === 0) return <p className="rounded-lg border border-dashed border-border-subtle px-3 py-4 text-sm text-fg-secondary">{empty}</p>;
@@ -117,15 +122,31 @@ export function Table({ caption, columns, rows, rowKey = 'id' }) {
   );
 }
 
+// Quantities as people read them: Latin digits, grouped, no padding zeros.
+export const formatQuantity = (value) => (Number.isFinite(Number(value)) ? Number(value).toLocaleString('en-US', { maximumFractionDigits: 3 }) : value ?? '—');
+
+// Totals always show three decimals, so a column of them lines up.
+export const formatTonnes = (kg) => `${(Number(kg) / 1000).toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} tCO₂e`;
+
+// Demo accounts are named by their job; any other account keeps the subject the identity provider gave it.
+export function personName(sub, t) {
+  if (!sub) return '—';
+  if (!String(sub).startsWith('demo-')) return sub;
+  const role = String(sub).match(/-(contributor|reviewer|auditor|steward)$/)?.[1] || 'owner';
+  return t(`workspace.person.${role}`);
+}
+
 export function StatusBadge({ status }) {
+  const { t } = useTranslation();
   const tone = {
     APPROVED: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300', LOCKED: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
     SUBMITTED: 'bg-amber-500/15 text-amber-800 dark:text-amber-300', DRAFT: 'bg-bg-muted text-fg-secondary', OPEN: 'bg-bg-muted text-fg-secondary',
     REJECTED: 'bg-red-500/15 text-red-700 dark:text-red-300', SUPERSEDED: 'bg-bg-muted text-fg-muted line-through', RETIRED: 'bg-bg-muted text-fg-muted',
     PUBLISHED: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300', IN_REVIEW: 'bg-amber-500/15 text-amber-800 dark:text-amber-300', MISSING_DATA: 'bg-red-500/15 text-red-700 dark:text-red-300',
+    POSTED: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300', EXTRACTED: 'bg-amber-500/15 text-amber-800 dark:text-amber-300', UNKNOWN_PROFILE: 'bg-red-500/15 text-red-700 dark:text-red-300',
     NOT_STARTED: 'bg-bg-muted text-fg-secondary', NOT_APPLICABLE: 'bg-bg-muted text-fg-muted',
   }[status] || 'bg-bg-muted text-fg-secondary';
-  return <span className={`rounded px-2 py-0.5 font-mono text-[11px] ${tone}`}>{status}</span>;
+  return <span data-status={status} className={`inline-block whitespace-nowrap rounded px-2 py-0.5 text-xs font-medium ${tone}`}>{t(`workspace.status.${status}`, status)}</span>;
 }
 
 // Read form fields into an object, dropping empty strings so optional API fields stay unset.

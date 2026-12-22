@@ -13,6 +13,7 @@ import { CONNECTIVITY_STATES, PROVENANCE_ORIGINS, VERIFICATION_STATES, createPro
 import { extractRunScopeTotals, summarizeDisclosureCoverage } from '../overviewHelpers';
 import { sectionHref } from '../../../../config/workspaceSections';
 import { latestRun } from '../calculationRuns';
+import CoverageTable from './CoverageTable';
 import {
   TREND_PERIOD_LIMIT, evidenceCoverage, facilityContribution, readinessChecklist, trendSeries, workQueue,
 } from './commandCenterModel';
@@ -137,12 +138,12 @@ export default function CommandCenter({ periods, facilities, isDemoWorkspace, pe
 
       <section aria-label={t('workspace.cc.contextTitle', 'Period and facility')} className="flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-border-subtle bg-bg-surface p-4">
         <div className="flex flex-wrap items-end gap-3">
-          <div className="w-full sm:w-60">
+          <div className="w-full sm:w-72">
             <Select
               label={t('workspace.cc.period', 'Reporting period')}
               value={activePeriodId}
               onChange={(e) => setPeriodId(e.target.value)}
-              options={periodList.map((p) => [p.id, `${p.name} (${p.status})`])}
+              options={periodList.map((p) => [p.id, `${p.name} (${t(`workspace.status.${p.status}`, p.status)})`])}
             />
           </div>
           <div className="w-full sm:w-60">
@@ -172,6 +173,7 @@ export default function CommandCenter({ periods, facilities, isDemoWorkspace, pe
       <div className="grid gap-6 lg:grid-cols-12">
         <InventoryHero inventory={inventory} period={period} loading={runs.loading} />
         <ReadinessChecklist items={readiness} />
+        <CoverageTable periodId={activePeriodId} facilities={facilities} facilityId={facilityId} />
         <WorkQueue items={queue} permissions={permissions} />
         <TrendPanel series={series} loading={runs.loading} />
         <FacilityContribution contribution={contribution} selectedFacility={facilityId} onSelect={setFacilityId} />

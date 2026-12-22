@@ -247,9 +247,8 @@ export async function loadSession() {
     const activePersona = demo.active_persona || 'owner';
     const activeToken = demo.personas?.[activePersona]?.token || demo.access_token;
     setEsgSession({ token: activeToken, organizationId: demo.tenant_id });
-    const personaLabel = activePersona === 'reviewer' ? 'Demo Auditor (Reviewer)' : 'Demo Manager (Owner)';
     return {
-      name: `${personaLabel}`,
+      name: null, // shown as the active role, in the page's language
       email: null,
       isDemo: true,
       isOfflineDemo: demo.runtime === 'offline_local', // the real service, running on this device

@@ -63,7 +63,7 @@ export default function WorkspaceSection({ section, org, me, perms, refData, isD
     case 'scope3':
       return <Scope3Panel me={me?.sub} can={can} periods={periods} facilities={facilities} />;
     case 'reports':
-      return <ReportsPanel me={me?.sub} can={can} periods={periods} facilities={facilities} onPeriodsChanged={onPeriodsChanged} />;
+      return <ReportsPanel org={org} initialPeriod={initialFilters?.period} me={me?.sub} can={can} periods={periods} facilities={facilities} onPeriodsChanged={onPeriodsChanged} />;
     case 'compliance':
       return (
         <div className="space-y-6">

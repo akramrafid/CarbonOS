@@ -2,6 +2,8 @@
 // Bangla with identical key structure. Merged into the app's i18n resources by src/i18n.js.
 // Product names, framework names and units stay in Latin script so they match the ledger and reports.
 
+import { TASKS_BN, TASKS_EN } from './taskTexts.js';
+
 const SECTION_EN = {
   overview: 'Command Center',
   overviewSummary: 'Inventory totals, review queue, data quality and reporting readiness for one period.',
@@ -61,6 +63,8 @@ const SECTION_BN = {
 };
 
 const CC_EN = {
+  notRecorded: 'not recorded',
+  trendHint: 'Point at or focus a year to read its value and uncertainty.',
   notCalculated: 'Not calculated',
   loading: 'Loading…',
   inventoryTitle: 'Gross inventory',
@@ -132,6 +136,8 @@ const CC_EN = {
 };
 
 const CC_BN = {
+  notRecorded: 'লেখা নেই',
+  trendHint: 'মান ও অনিশ্চয়তা দেখতে একটি বছরে নির্দেশ করুন বা ফোকাস দিন।',
   notCalculated: 'হিসাব করা হয়নি',
   loading: 'লোড হচ্ছে…',
   inventoryTitle: 'মোট নিঃসরণ হিসাব',
@@ -245,7 +251,7 @@ const LEDGER_EN = {
   sortStatus: 'Status (needs attention first)',
   details: 'Details',
   detailsFor: 'Details for {{activity}} record',
-  legend: 'DRAFT: not yet submitted · SUBMITTED: waiting for an independent reviewer · APPROVED: used in calculations and never edited · REJECTED: needs a correction · SUPERSEDED: replaced by a correction, kept as history. Exports come from locked snapshots under Reporting Periods.',
+  legend: 'Draft: not sent yet. Waiting for review: another person must check it. Approved: used in calculations and never edited. Rejected: needs a correction. Replaced: a correction took its place, and it is kept as history.',
 };
 
 const LEDGER_BN = {
@@ -291,7 +297,7 @@ const LEDGER_BN = {
   sortStatus: 'অবস্থা (মনোযোগ প্রয়োজন এমন আগে)',
   details: 'বিস্তারিত',
   detailsFor: '{{activity}} রেকর্ডের বিস্তারিত',
-  legend: 'DRAFT: এখনো জমা দেওয়া হয়নি · SUBMITTED: একজন স্বাধীন পর্যালোচকের অপেক্ষায় · APPROVED: হিসাবে ব্যবহৃত এবং কখনো সম্পাদিত হয় না · REJECTED: সংশোধন প্রয়োজন · SUPERSEDED: সংশোধনী দ্বারা প্রতিস্থাপিত, ইতিহাস হিসেবে রাখা। রপ্তানি আসে রিপোর্টিং সময়কালের লক করা স্ন্যাপশট থেকে।',
+  legend: 'খসড়া: এখনো পাঠানো হয়নি। পর্যালোচনার অপেক্ষায়: অন্য একজনকে যাচাই করতে হবে। অনুমোদিত: হিসাবে ব্যবহৃত, কখনো সম্পাদনা হয় না। প্রত্যাখ্যাত: সংশোধন দরকার। প্রতিস্থাপিত: একটি সংশোধন এর জায়গা নিয়েছে, ইতিহাস হিসেবে রাখা।',
 };
 
 const FACTORS_EN = {
@@ -435,6 +441,9 @@ const EVIDENCE_EN = {
   historyTitle: 'Review history',
   historyNeedsReview: 'Review history is visible to roles with the review permission.',
   noHistory: 'No recorded events for this document.',
+  delete: 'Delete the stored file',
+  deleteConfirm: 'Delete the stored file? The values and their history stay. This cannot be undone.',
+  continueIntake: 'Continue checking this bill',
   suggestionsTitle: 'Extraction suggestions (review only)',
   suggestionsDescription: 'Unverified proposals from the local extractor. Suggestions never verify values, approve factors, or post to the ledger.',
   loadingSuggestions: 'Loading extraction suggestions…',
@@ -524,6 +533,9 @@ const EVIDENCE_BN = {
   historyTitle: 'পর্যালোচনার ইতিহাস',
   historyNeedsReview: 'পর্যালোচনার ইতিহাস শুধু পর্যালোচনার অনুমতিসহ ভূমিকায় দেখা যায়।',
   noHistory: 'এই নথির কোনো ঘটনা লিপিবদ্ধ নেই।',
+  delete: 'সংরক্ষিত ফাইল মুছুন',
+  deleteConfirm: 'সংরক্ষিত ফাইলটি মুছবেন? মান ও তার ইতিহাস থাকবে। এটি ফেরানো যাবে না।',
+  continueIntake: 'এই বিল যাচাই চালিয়ে যান',
   suggestionsTitle: 'উদ্ধৃতি প্রস্তাবনা (শুধু পর্যালোচনার জন্য)',
   suggestionsDescription: 'স্থানীয় এক্সট্র্যাক্টরের যাচাইবিহীন প্রস্তাবনা। প্রস্তাবনা কখনো মান যাচাই করে না, ফ্যাক্টর অনুমোদন করে না বা লেজারে পোস্ট করে না।',
   loadingSuggestions: 'উদ্ধৃতি প্রস্তাবনা লোড হচ্ছে…',
@@ -756,6 +768,12 @@ export const WORKSPACE_I18N = {
     workspace: {
       role: 'Role',
       loadingData: 'Loading workspace data…',
+      shell: {
+        opening: 'Opening the workspace…', openingOrgs: 'Loading organisations…', organization: 'Organisation', joined: 'You joined {{name}}.', created: 'Organisation created. You are its owner.',
+        inviteLabel: 'Pending invitation', inviteBody: 'You have an invitation to an organisation. Do you want to join it?', inviteAccept: 'Join', inviteDismiss: 'Not now',
+        createTitle: 'Create your organisation', createBody: 'You become its owner. You can invite colleagues afterwards.', createName: 'Organisation name', createDemo: 'Demonstration workspace (sample data only)', create: 'Create organisation',
+        demoTag: 'Demonstration workspace. Not real data.', expired: 'Your session has ended. Start a new one to continue.', startFailed: 'The session could not be started.',
+      },
       disconnected: {
         title: 'The accounting service is not available',
         body: 'No workspace is open.',
@@ -790,6 +808,7 @@ export const WORKSPACE_I18N = {
         cancel: 'Cancel',
       },
       sections: SECTION_EN,
+      ...TASKS_EN,
       cc: CC_EN,
       ledger: LEDGER_EN,
       factors: FACTORS_EN,
@@ -856,7 +875,7 @@ export const WORKSPACE_I18N = {
       roles: {
         org_owner: 'মালিক',
         esg_admin: 'ESG অ্যাডমিন',
-        data_contributor: 'ডেটা প্রদানকারী',
+        data_contributor: 'তথ্যদাতা',
         facility_manager: 'স্থাপনা ব্যবস্থাপক',
         auditor: 'নিরীক্ষক',
         sustainability_controller: 'পর্যালোচক',
@@ -895,6 +914,12 @@ export const WORKSPACE_I18N = {
     workspace: {
       role: 'ভূমিকা',
       loadingData: 'ওয়ার্কস্পেসের ডেটা লোড হচ্ছে…',
+      shell: {
+        opening: 'কর্মক্ষেত্র খোলা হচ্ছে…', openingOrgs: 'প্রতিষ্ঠান লোড হচ্ছে…', organization: 'প্রতিষ্ঠান', joined: 'আপনি {{name}} এ যোগ দিয়েছেন।', created: 'প্রতিষ্ঠান তৈরি হয়েছে। আপনি এর মালিক।',
+        inviteLabel: 'অপেক্ষমাণ আমন্ত্রণ', inviteBody: 'একটি প্রতিষ্ঠানে যোগ দেওয়ার আমন্ত্রণ আছে। যোগ দিতে চান?', inviteAccept: 'যোগ দিন', inviteDismiss: 'এখন নয়',
+        createTitle: 'আপনার প্রতিষ্ঠান তৈরি করুন', createBody: 'আপনি এর মালিক হবেন। পরে সহকর্মীদের আমন্ত্রণ জানাতে পারবেন।', createName: 'প্রতিষ্ঠানের নাম', createDemo: 'প্রদর্শনী কর্মক্ষেত্র (শুধু নমুনা তথ্য)', create: 'প্রতিষ্ঠান তৈরি করুন',
+        demoTag: 'প্রদর্শনী কর্মক্ষেত্র। আসল তথ্য নয়।', expired: 'আপনার সেশন শেষ হয়েছে। চালিয়ে যেতে নতুন সেশন শুরু করুন।', startFailed: 'সেশন শুরু করা যায়নি।',
+      },
       disconnected: {
         title: 'হিসাব সেবা এখন পাওয়া যাচ্ছে না',
         body: 'কোনো ওয়ার্কস্পেস খোলা নেই।',
@@ -929,6 +954,7 @@ export const WORKSPACE_I18N = {
         cancel: 'বাতিল',
       },
       sections: SECTION_BN,
+      ...TASKS_BN,
       cc: CC_BN,
       ledger: LEDGER_BN,
       factors: FACTORS_BN,
