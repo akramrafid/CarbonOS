@@ -7,7 +7,7 @@ import { esgGet } from '../../../lib/esgApi';
 import { Button as UniversalButton } from '../../../components/ui/Button';
 
 // Status 0: the request never reached the service. Everything else carries the service's own explanation.
-const errorText = (e) => (e?.status === 0 ? i18n.t('workspace.common.unreachable') : e.message);
+export const errorText = (e) => (e?.status === 0 ? i18n.t('workspace.common.unreachable') : e.message);
 
 /** Keep a choice in the address, so a reload or a shared link shows the same view. */
 export function keepInAddress(key, value) {
@@ -69,8 +69,9 @@ export function Notice({ error, message }) {
   return null;
 }
 
-export function Loading({ state, empty, children }) {
-  if (state.loading && !state.data) return <p role="status" className="text-sm text-fg-secondary">{i18n.t('workspace.common.loading')}</p>;
+/** `tall` keeps room for a long table, so that what follows it does not jump when the records arrive. */
+export function Loading({ state, empty, tall = false, children }) {
+  if (state.loading && !state.data) return <p role="status" className={`text-sm text-fg-secondary ${tall ? 'min-h-[60vh]' : ''}`}>{i18n.t('workspace.common.loading')}</p>;
   if (state.error) return <Notice error={state.error} />;
   const items = Array.isArray(state.data) ? state.data : state.data?.items;
   if (items && items.length === 0) return <p className="rounded-lg border border-dashed border-border-subtle px-3 py-4 text-sm text-fg-secondary">{empty}</p>;
@@ -111,7 +112,7 @@ export { UniversalButton as Button };
 
 export function Table({ caption, columns, rows, rowKey = 'id' }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-border-subtle">
+    <div role="region" aria-label={caption} tabIndex={0} className="overflow-x-auto rounded-lg border border-border-subtle focus-ring-standard">
       <table className="w-full min-w-[600px] text-left text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead className="bg-bg-elevated/70 font-mono text-[11px] uppercase tracking-wider text-fg-secondary">

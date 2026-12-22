@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { esgDownload, esgGet, esgSend } from '../../../lib/esgApi';
-import { Button, Input, Loading, Notice, Panel, Select, StatusBadge, Table, formatQuantity, formatTonnes, keepInAddress, personName, useAction, useEsgData } from './ui';
+import { Button, Input, Loading, Notice, Panel, Select, StatusBadge, Table, errorText, formatQuantity, formatTonnes, keepInAddress, personName, useAction, useEsgData } from './ui';
 import ReportDocument, { runAsReport } from './reports/ReportDocument';
 
 const TRIGGERS = ['ERROR_CORRECTION', 'STRUCTURAL_CHANGE', 'METHODOLOGY_UPDATE', 'AUDITOR_FINDING'];
@@ -48,7 +48,8 @@ export default function ReportsPanel({ org, can, me, periods, facilities, initia
   // The period in the link, else the one being worked on.
   const [periodId, setPeriodId] = useState((periods?.find((p) => p.id === initialPeriod) || periods?.find((p) => p.status === 'OPEN') || periods?.[0])?.id || '');
   const [report, setReport] = useState(null); // {data, sha256}: the report that is open for reading
-  const [run, setRun] = useState(null);
+  const [run, setRun] = useState(undefined); // undefined: still loading, null: none yet, false: could not be read
+  const [runError, setRunError] = useState(null);
   const [rejectingReqId, setRejectingReqId] = useState(null);
   const [rejectComment, setRejectComment] = useState('');
   const [cmpFromRev, setCmpFromRev] = useState('');
@@ -75,7 +76,7 @@ export default function ReportsPanel({ org, can, me, periods, facilities, initia
     let live = true;
     esgGet(`/api/esg/periods/${periodId}/calculations?limit=1`)
       .then((list) => (list.items[0] ? esgGet(`/api/esg/calculations/${list.items[0].id}`) : null))
-      .then((latest) => live && setRun(latest), () => live && setRun(null));
+      .then((latest) => live && setRun(latest), (e) => { if (live) { setRun(false); setRunError(errorText(e)); } });
     return () => { live = false; };
   }, [periodId, period?.status, period?.revision]);
 
@@ -90,7 +91,7 @@ export default function ReportsPanel({ org, can, me, periods, facilities, initia
     const created = await action.run(() => esgSend('POST', `/api/esg/periods/${periodId}/calculate`), R('done'));
     if (created) {
       setReport(null);
-      setRun(await action.run(() => esgGet(`/api/esg/calculations/${created.id}`), R('done')));
+      setRun((await action.run(() => esgGet(`/api/esg/calculations/${created.id}`), R('done'))) ?? null);
     }
   };
 
@@ -161,10 +162,8 @@ export default function ReportsPanel({ org, can, me, periods, facilities, initia
 
   const blocking = run?.exceptions?.filter((x) => x.blocking) || [];
   const hasPendingRestateReq = reqList.some((r) => r.status === 'PENDING' && r.from_revision === period?.revision);
-
   const locked = period?.status === 'LOCKED';
   const lineCount = (run?.lines || []).length;
-
   if (report) {
     return <ReportDocument report={report.data} sha256={report.sha256} canReview={can.review} onClose={() => setReport(null)} />;
   }
@@ -173,12 +172,14 @@ export default function ReportsPanel({ org, can, me, periods, facilities, initia
       <Notice error={action.error} message={action.message} />
       <Panel title={R('title')} description={R('description')}
         actions={<div className="flex flex-wrap items-end gap-3">
-          <div className="w-full sm:w-72"><Select label={t('workspace.common.period')} value={periodId} onChange={(e) => { setPeriodId(e.target.value); keepInAddress('period', e.target.value); setRun(null); setCmpFromRev(''); setCmpToRev(''); }}
+          <div className="w-full sm:w-72"><Select label={t('workspace.common.period')} value={periodId} onChange={(e) => { setPeriodId(e.target.value); keepInAddress('period', e.target.value); setRun(undefined); setCmpFromRev(''); setCmpToRev(''); }}
             options={periods.map((p) => [p.id, `${p.name} (${t(`workspace.status.${p.status}`, p.status)})`])} /></div>
           {can.write && period?.status === 'OPEN' && <Button variant="primary" onClick={calculate} disabled={action.busy}>{R(action.busy ? 'running' : 'run')}</Button>}
         </div>}>
         {locked && <p className="text-sm text-fg-secondary">{R('locked', { revision: period.revision })}</p>}
-        {!run && !action.busy && !locked && <p className="text-sm text-fg-secondary">{R('none')}</p>}
+        {run === undefined && <p role="status" className="min-h-[60vh] text-sm text-fg-secondary">{t('workspace.common.loading')}</p>}
+        {run === false && <Notice error={runError} />}
+        {run === null && !action.busy && !locked && <p className="text-sm text-fg-secondary">{R('none')}</p>}
         {run && (
           <div className="space-y-4" data-calculation-run={run.id}>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

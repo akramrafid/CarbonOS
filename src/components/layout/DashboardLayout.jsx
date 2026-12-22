@@ -25,6 +25,8 @@ export const DashboardLayoutContext = createContext(false);
  */
 export function DashboardLayout({ children }) {
   const [collapsed, setCollapsed] = useState(false);
+  // Until this is known, public/theme-init.js gives the sidebar its final width, so nothing moves.
+  const [sidebarReady, setSidebarReady] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [isDesktopViewport, setIsDesktopViewport] = useState(false);
@@ -42,6 +44,7 @@ export function DashboardLayout({ children }) {
     } catch {
       // Ignore storage access failures
     }
+    setSidebarReady(true);
   }, []);
 
   // Only load the desktop-only slim footer chunk when the viewport is md+ (>=768px)
@@ -97,6 +100,7 @@ export function DashboardLayout({ children }) {
         {/* Persistent Desktop & Tablet Sidebar */}
         <DashboardSidebar
           collapsed={collapsed}
+          pending={!sidebarReady}
           onToggleCollapse={toggleCollapsed}
         />
 
@@ -111,7 +115,7 @@ export function DashboardLayout({ children }) {
           {/* Dynamic Page Outlet with compact density padding */}
           <main
             id="dashboard-main"
-            className="flex-1 px-4 pt-3 sm:px-5 sm:pt-4 lg:px-6 lg:pt-4 pb-20 md:pb-6 max-w-[1600px] w-full mx-auto min-w-0 flex flex-col"
+            className="flex-1 md:min-h-[calc(100vh-4rem)] px-4 pt-3 sm:px-5 sm:pt-4 lg:px-6 lg:pt-4 pb-20 md:pb-6 max-w-[1600px] w-full mx-auto min-w-0 flex flex-col"
           >
             <DashboardLayoutContext.Provider value={true}>
               <RouteStatusBanner pathname={pathname} />

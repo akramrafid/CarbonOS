@@ -35,7 +35,7 @@ for (const route of ROUTES) {
         page.on("pageerror", (e) => found.push(`${at}: page error ${e.message.slice(0, 200)}`));
         page.on("console", (m) => {
           // Map tiles and the satellite service are outside this computer; every other error counts.
-          if (m.type() === "error" && !/^https?:\/\/(?!127\.0\.0\.1)/.test(m.location().url)) found.push(`${at}: console ${m.text().slice(0, 200)}`);
+          if (m.type() === "error" && !(route === "/no-such-page" && m.text().includes("404")) && !/^https?:\/\/(?!127\.0\.0\.1)/.test(m.location().url)) found.push(`${at}: console ${m.text().slice(0, 200)}`);
         });
         const response = await page.goto(route, { waitUntil: "load" });
         const sent = (await response!.text()).match(/<html[^>]*\blang="(\w+)"/)?.[1];

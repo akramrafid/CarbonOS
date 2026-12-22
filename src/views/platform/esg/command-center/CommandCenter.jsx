@@ -155,7 +155,7 @@ export default function CommandCenter({ periods, facilities, isDemoWorkspace, pe
             />
           </div>
         </div>
-        <div className="flex flex-col items-start gap-1 text-[11px] text-fg-secondary sm:items-end">
+        <div className="flex min-h-[4.25rem] w-full flex-col items-start gap-1 text-[11px] text-fg-secondary lg:w-[31rem] lg:items-end">
           <DataProvenanceBadge
             contract={contract}
             label={isDemoWorkspace ? t('workspace.cc.provDemo', 'Demo sample') : t('workspace.cc.provCalculated', 'Calculated · approved records')}

@@ -117,7 +117,7 @@ export function EmissionsTrendChart({
         <svg
           viewBox={`0 0 ${width} ${height}`}
           className="w-full min-w-[320px] h-auto"
-          role="img"
+          role="group"
           aria-label={`${title}: ${points.map((p) => `${p.label} ${formatEmissions(p.value, { unit }).text}`).join(', ')}`}
         >
           {/* Horizontal reference gridlines */}

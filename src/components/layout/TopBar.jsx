@@ -214,7 +214,7 @@ export function TopBar({ onOpenMobileDrawer, onOpenCommandPalette }) {
               <button
                 type="button"
                 onClick={toggleLanguage}
-                aria-label={i18n.language === 'en' ? 'বাংলায় দেখুন' : 'View in English'}
+                aria-label={i18n.language === 'en' ? 'বাংলায় দেখুন' : 'EN: View in English'}
                 lang={i18n.language === 'en' ? 'bn' : 'en'}
                 className={`px-2.5 py-1.5 rounded-lg border border-border-subtle text-xs font-mono font-medium hover:bg-bg-elevated min-w-[44px] min-h-[44px] flex items-center justify-center transition-colors ${i18n.language === 'en' ? 'lang-toggle-bn' : ''}`}
               >

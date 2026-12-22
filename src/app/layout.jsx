@@ -1,6 +1,5 @@
 import React from 'react';
 import { cookies } from 'next/headers';
-import Script from 'next/script';
 import { Inter, Plus_Jakarta_Sans, JetBrains_Mono, Noto_Sans_Bengali } from 'next/font/google';
 import Providers from '../components/Providers';
 import { SITE_URL } from '../lib/site';
@@ -97,7 +96,10 @@ export default async function RootLayout({ children }) {
     <html lang={language} className={fontVars} suppressHydrationWarning>
       <head>
         <meta name="referrer" content="strict-origin-when-cross-origin" />
-        <Script src="/theme-init.js" strategy="beforeInteractive" />
+        {/* A plain blocking script on purpose: next/script runs it after the first paint, so the page flashed in the
+            wrong theme and the workspace moved sideways. */}
+        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+        <script src="/theme-init.js" />
       </head>
       <body>
         <Providers language={language}>{children}</Providers>

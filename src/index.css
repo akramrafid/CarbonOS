@@ -1602,3 +1602,9 @@ textarea:focus-visible,
   body:has([data-report-document]) [data-report-document] { position: absolute; inset: 0 0 auto 0; }
   body:has([data-report-document]) [data-report-document] .overflow-x-auto { overflow: visible; }
 }
+
+/* The sidebar's width before React runs (public/theme-init.js decides), so the page does not move sideways. */
+html[data-sidebar="rail"] aside[data-sidebar-pending] { width: 4rem; overflow: hidden; }
+
+/* Links inside the map credits must be recognisable without colour. */
+.maplibregl-map .maplibregl-ctrl-attrib a { text-decoration: underline; }

@@ -25,14 +25,15 @@ import { NavStatusChip, WithActiveSection, WorkspaceStatusCard, useNavGroups } f
  * - items the signed-in role cannot open are hidden (the API still enforces access)
  * - active item follows the route and the workspace `?section=`, and scrolls into view
  */
-export const DashboardSidebar = memo(function DashboardSidebar({ collapsed, onToggleCollapse }) {
+export const DashboardSidebar = memo(function DashboardSidebar({ collapsed, pending = false, onToggleCollapse }) {
   const pathname = usePathname() || '/';
   const { t } = useTranslation();
 
   return (
     <aside
       aria-label={t('a11y.dashboardNav')}
-      className={`hidden md:flex flex-col border-r border-border-subtle bg-bg-surface transition-[width] duration-200 select-none shrink-0 sticky top-0 h-screen z-40 min-w-0 ${collapsed ? 'w-16' : 'w-64'}`}
+      data-sidebar-pending={pending || undefined}
+      className={`hidden md:flex flex-col border-r border-border-subtle bg-bg-surface ${pending ? '' : 'transition-[width] duration-200'} select-none shrink-0 sticky top-0 h-screen z-40 min-w-0 ${collapsed ? 'w-16' : 'w-64'}`}
     >
       <div className={`h-16 flex items-center border-b border-border-subtle shrink-0 ${collapsed ? 'justify-center px-1.5 gap-1' : 'justify-between px-4'}`}>
         {!collapsed ? (

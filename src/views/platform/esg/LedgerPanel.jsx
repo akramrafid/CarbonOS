@@ -135,7 +135,7 @@ export default function LedgerPanel({ me, can, types, periods, facilities, initi
             />
           </div>
             {activities.data && <p className="text-sm text-fg-secondary" data-evidence-count>{L('withEvidence', { with: withMetadata, total: pageRows.length })}</p>}
-            <Loading state={activities} empty={L(hasFilters ? 'noMatch' : 'none')}>
+            <Loading tall state={activities} empty={L(hasFilters ? 'noMatch' : 'none')}>
               <Table caption={L('title')} rows={rows} columns={[
                 { key: 'facility_id', label: t('workspace.common.facility'), render: (r) => facilityName[r.facility_id] || r.facility_id },
                 { key: 'activity_type', label: t('workspace.common.activity'), render: (r) => activityName(r.activity_type) },
