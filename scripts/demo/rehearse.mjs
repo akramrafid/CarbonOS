@@ -44,7 +44,8 @@ async function rehearse(browser, run) {
   }
   const page = await context.newPage();
   await page.addInitScript((theme) => { try { localStorage.setItem('carbonos-theme', theme); } catch { /* storage off */ } }, THEME);
-  page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
+  // WebKit reports a page that Next.js was loading in advance, and gave up when the visitor moved on, as an error.
+  page.on('pageerror', (e) => { if (!/[?&]_rsc=\S* due to access control checks/.test(e.message)) problems.push(`page error: ${e.message}`); });
   page.on('console', (m) => { if (m.type() === 'error') problems.push(`console: ${m.text().slice(0, 200)}`); });
   // Leaving a page while it still loads cancels its requests, and WebKit reports each one as a page error.
   const open = new Set();
