@@ -81,6 +81,7 @@ export function InventoryHero({ inventory, period, loading }) {
           </tr>
         </tbody>
       </table>
+      <p className="mt-2 text-xs text-fg-secondary">{t('workspace.common.uncertaintyNote')}</p>
     </SectionCard>
   );
 }

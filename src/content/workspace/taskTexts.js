@@ -14,7 +14,7 @@ export const TASKS_EN = {
     electricity_export: 'Electricity sold to the grid', onsite_renewable_generation: 'Rooftop solar output', captive_generation_output: 'Generator output',
   },
   person: { contributor: 'Data contributor', reviewer: 'Reviewer', owner: 'Administrator', auditor: 'Auditor', steward: 'Second administrator' },
-  common: { loading: 'Loading…', unreachable: 'The accounting service cannot be reached. Nothing was changed or estimated. Check the connection and try again.', period: 'Reporting period', facility: 'Facility', activity: 'Activity', status: 'Status', unit: 'Unit', cancel: 'Cancel', retry: 'Try again', previous: 'Previous page', next: 'Next page', showing: 'Showing {{from}}–{{to}} of {{total}} records' },
+  common: { uncertaintyNote: 'The ± ranges treat each record as independent. Records that share a factor are not, so the real ranges are wider.', loading: 'Loading…', unreachable: 'The accounting service cannot be reached. Nothing was changed or estimated. Check the connection and try again.', period: 'Reporting period', facility: 'Facility', activity: 'Activity', status: 'Status', unit: 'Unit', cancel: 'Cancel', retry: 'Try again', previous: 'Previous page', next: 'Next page', showing: 'Showing {{from}}–{{to}} of {{total}} records' },
   coverage: {
     title: 'Data completeness',
     description: 'Which months have records for each source at each facility. A month without a record is missing. It is never counted as zero.',
@@ -84,7 +84,7 @@ export const TASKS_BN = {
     electricity_export: 'গ্রিডে বিক্রি করা বিদ্যুৎ', onsite_renewable_generation: 'ছাদের সৌরবিদ্যুৎ', captive_generation_output: 'জেনারেটরের উৎপাদন',
   },
   person: { contributor: 'তথ্যদাতা', reviewer: 'পর্যালোচক', owner: 'প্রশাসক', auditor: 'নিরীক্ষক', steward: 'দ্বিতীয় প্রশাসক' },
-  common: { loading: 'লোড হচ্ছে…', unreachable: 'হিসাব সেবার সঙ্গে সংযোগ করা যাচ্ছে না। কিছু বদলানো বা অনুমান করা হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।', period: 'রিপোর্টিং সময়কাল', facility: 'কারখানা', activity: 'কার্যক্রম', status: 'অবস্থা', unit: 'একক', cancel: 'বাতিল', retry: 'আবার চেষ্টা করুন', previous: 'আগের পাতা', next: 'পরের পাতা', showing: '{{total}}টি রেকর্ডের মধ্যে {{from}}–{{to}}' },
+  common: { uncertaintyNote: '± সীমা হিসাবের সময় প্রতিটি রেকর্ডকে আলাদা ও স্বাধীন ধরা হয়েছে। একই ফ্যাক্টর ব্যবহার করা রেকর্ড স্বাধীন নয়, তাই প্রকৃত সীমা আরও বড়।', loading: 'লোড হচ্ছে…', unreachable: 'হিসাব সেবার সঙ্গে সংযোগ করা যাচ্ছে না। কিছু বদলানো বা অনুমান করা হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।', period: 'রিপোর্টিং সময়কাল', facility: 'কারখানা', activity: 'কার্যক্রম', status: 'অবস্থা', unit: 'একক', cancel: 'বাতিল', retry: 'আবার চেষ্টা করুন', previous: 'আগের পাতা', next: 'পরের পাতা', showing: '{{total}}টি রেকর্ডের মধ্যে {{from}}–{{to}}' },
   coverage: {
     title: 'তথ্যের পূর্ণতা',
     description: 'কোন কারখানার কোন উৎসের কোন মাসের রেকর্ড আছে। যে মাসের রেকর্ড নেই তা অনুপস্থিত হিসেবে দেখানো হয়, কখনো শূন্য ধরা হয় না।',

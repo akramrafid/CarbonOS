@@ -98,6 +98,7 @@ export default function ReportDocument({ report, sha256, canReview, onClose }) {
           { key: 'value', label: t('workspace.report.emissions'), render: (r) => <span className="font-semibold tabular-nums" data-report-total={r.id}>{amount(r.value)}</span> },
           { key: 'unc', label: t('workspace.report.uncertainty'), render: (r) => (r.unc ? `±${r.unc}%` : '—') },
         ]} />
+        <p className="text-xs text-fg-secondary">{t('workspace.common.uncertaintyNote')}</p>
 
         {heading('byFacility')}
         <Table caption={t('workspace.report.byFacility')} rowKey="facility_id" rows={report.by_facility} columns={[

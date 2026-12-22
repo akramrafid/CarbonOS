@@ -190,7 +190,7 @@ export default function ReportsPanel({ org, can, me, periods, facilities, initia
               <Total id="scope3" label={R('scope3')} kg={approvedScope3.length > 0 ? approvedScope3Kg : null}
                 note={approvedScope3.length > 0 ? R('scope3Count', { count: approvedScope3.length }) : R('scope3None')} />
             </div>
-            <div className="space-y-1 text-xs text-fg-secondary">
+            <div className="space-y-1 text-xs text-fg-secondary"><p>{t('workspace.common.uncertaintyNote')}</p>
               <p>{R('prepared', { who: personName(run.created_by, t), when: String(run.created_at).replace('T', ' ').slice(0, 16) })}{run.period_revision !== period?.revision ? ` (${R('earlier')})` : ''}</p>
               <p>{R('boundary')}: {R(run.boundary_method)}. {R('method')}: {run.methodology_version}, GWP {run.gwp_basis || '—'}. {R('inputs')}: <span className="font-mono">{(run.input_sha256 || '').slice(0, 12)}…</span></p>
             </div>
