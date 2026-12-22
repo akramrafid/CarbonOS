@@ -42,7 +42,7 @@ test.describe("Phase 03 enterprise workspace", () => {
   test("the mobile drawer offers the same sections and the app switcher", async ({ page }, testInfo) => {
     test.skip(!testInfo.project.name.startsWith("mobile-"), "phone layout only");
     await openWorkspace(page);
-    await page.getByRole("button", { name: "Open mobile menu" }).click();
+    await page.getByRole("button", { name: "Open menu" }).click();
     const drawer = page.getByRole("dialog", { name: "Mobile Navigation Menu" });
     await expect(drawer.getByRole("link", { name: "Evidence Vault", exact: true })).toHaveAttribute("href", "/platform/esg?section=evidence");
     await expect(drawer.getByRole("link", { name: /Climate Atlas/ })).toHaveAttribute("href", "/carbon-monitoring");

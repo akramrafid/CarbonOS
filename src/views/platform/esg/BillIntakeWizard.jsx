@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { Button, Input, Notice, Panel, Select, StatusBadge, formatQuantity, useAction, useEsgData } from './ui';
+import { Button, Input, Notice, Panel, Select, StatusBadge, formatQuantity, keepInAddress, useAction, useEsgData } from './ui';
 import { esgDownloadBlob, esgFetch, esgSend } from '../../../lib/esgApi';
 import { getStoredDemoSession } from '../../../lib/esgAuth';
 import { sectionHref } from '../../../config/workspaceSections';
@@ -300,7 +300,8 @@ function OpenBill({ billId, periods, onRestart }) {
   const bill = useEsgData(`/api/esg/bills/${billId}`);
   const gaps = useEsgData(`/api/esg/bills/${billId}/gaps`);
   const parameters = useEsgData('/api/esg/bill-parameters?status=APPROVED&limit=200');
-  const [sending, setSending] = useState(false);
+  const [sending, setSending] = useState(() => new URLSearchParams(window.location.search).get('step') === 'send');
+  const show = (send) => { setSending(send); keepInAddress('step', send && 'send'); };
   const definitions = Object.fromEntries((parameters.data?.items || []).map((p) => [p.key, p.definition]));
   const reload = () => Promise.all([bill.reload(), gaps.reload()]);
   const error = bill.error || gaps.error || parameters.error;
@@ -315,8 +316,8 @@ function OpenBill({ billId, periods, onRestart }) {
       <Steps current={posted || sending ? 'send' : 'check'} />
       <p className="break-all text-sm text-fg-secondary">{documentName(bill.data)}</p>
       {posted ? <SentStep bill={bill.data} onRestart={onRestart} />
-        : sending ? <SendStep bill={bill.data} periods={periods} onBack={() => setSending(false)} onSent={reload} />
-          : <CheckStep bill={bill.data} gaps={gaps.data} definitions={definitions} onChanged={reload} onNext={() => setSending(true)} onRestart={onRestart} />}
+        : sending ? <SendStep bill={bill.data} periods={periods} onBack={() => show(false)} onSent={reload} />
+          : <CheckStep bill={bill.data} gaps={gaps.data} definitions={definitions} onChanged={reload} onNext={() => show(true)} onRestart={onRestart} />}
     </>
   );
 }

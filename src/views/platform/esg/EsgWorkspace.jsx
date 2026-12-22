@@ -52,9 +52,9 @@ export default function EsgWorkspace() {
   const { t } = useTranslation();
   const searchParams = useSearchParams();
   const section = resolveSection(searchParams.get('section'));
-  // A new filter set remounts the section. `view` and `bill` only choose what an open section shows, so keyboard focus
+  // A new filter set remounts the section. These keys only record what an open section already shows, so keyboard focus
   // and unsaved input survive them.
-  const sectionQuery = [...searchParams].filter(([key]) => key !== 'view' && key !== 'bill').join('&');
+  const sectionQuery = [...searchParams].filter(([key]) => !['view', 'bill', 'step', 'period', 'facility'].includes(key)).join('&');
 
   const [loadError, setLoadError] = useState(null);
   const [bootstrapError, setBootstrapError] = useState(null);
@@ -234,6 +234,7 @@ export default function EsgWorkspace() {
   const handleResetDemo = async () => {
     await action.run(async () => {
       await resetDemoSession();
+      setRef({ types: null, periods: null, facilities: null }); // the new records have new ids, so the section starts again
       await refreshAll();
       await loadRef();
     }, t('workspace.demoBanner.resetDone'));

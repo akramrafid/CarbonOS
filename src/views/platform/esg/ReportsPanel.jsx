@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { esgDownload, esgGet, esgSend } from '../../../lib/esgApi';
-import { Button, Input, Loading, Notice, Panel, Select, StatusBadge, Table, formatQuantity, formatTonnes, personName, useAction, useEsgData } from './ui';
+import { Button, Input, Loading, Notice, Panel, Select, StatusBadge, Table, formatQuantity, formatTonnes, keepInAddress, personName, useAction, useEsgData } from './ui';
 import ReportDocument, { runAsReport } from './reports/ReportDocument';
 
 const TRIGGERS = ['ERROR_CORRECTION', 'STRUCTURAL_CHANGE', 'METHODOLOGY_UPDATE', 'AUDITOR_FINDING'];
@@ -173,7 +173,7 @@ export default function ReportsPanel({ org, can, me, periods, facilities, initia
       <Notice error={action.error} message={action.message} />
       <Panel title={R('title')} description={R('description')}
         actions={<div className="flex flex-wrap items-end gap-3">
-          <div className="w-full sm:w-72"><Select label={t('workspace.common.period')} value={periodId} onChange={(e) => { setPeriodId(e.target.value); setRun(null); setCmpFromRev(''); setCmpToRev(''); }}
+          <div className="w-full sm:w-72"><Select label={t('workspace.common.period')} value={periodId} onChange={(e) => { setPeriodId(e.target.value); keepInAddress('period', e.target.value); setRun(null); setCmpFromRev(''); setCmpToRev(''); }}
             options={periods.map((p) => [p.id, `${p.name} (${t(`workspace.status.${p.status}`, p.status)})`])} /></div>
           {can.write && period?.status === 'OPEN' && <Button variant="primary" onClick={calculate} disabled={action.busy}>{R(action.busy ? 'running' : 'run')}</Button>}
         </div>}>

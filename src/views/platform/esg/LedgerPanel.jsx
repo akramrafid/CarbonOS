@@ -8,7 +8,7 @@ import { hasEvidenceMetadata } from '../../../lib/ledgerEvidence';
 import LedgerRecordDrawer from './ledger/LedgerRecordDrawer';
 import { filterAndSortPage } from './ledger/ledgerPage';
 import { esgFetch, esgSend } from '../../../lib/esgApi';
-import { Button, Input, Loading, Notice, Panel, Select, StatusBadge, Table, formValues, formatQuantity, useAction, useEsgData } from './ui';
+import { Button, Input, Loading, Notice, Panel, Select, StatusBadge, Table, formValues, formatQuantity, keepInAddress, useAction, useEsgData } from './ui';
 
 // Extracted parameter → inventory activity type and unit. Other extracted values (headcount, travel,
 // freight) are Scope 3 inputs, which this ledger does not account for yet.
@@ -25,7 +25,7 @@ export default function LedgerPanel({ me, can, types, periods, facilities, initi
   const [rejecting, setRejecting] = useState(null);
   const [approved, setApproved] = useState(false); // the total needs a new calculation
   const [filters, setFilters] = useState({
-    facility: initialFilters?.facility || '', activity: '', status: initialFilters?.status || '',
+    facility: facilities?.find((f) => f.id === initialFilters?.facility)?.id || '', activity: '', status: initialFilters?.status || '',
   });
   const [offset, setOffset] = useState(0);
   const params = new URLSearchParams({ period_id: periodId, limit: '25', offset: String(offset) });
@@ -40,7 +40,7 @@ export default function LedgerPanel({ me, can, types, periods, facilities, initi
   const totalRows = activities.data?.total ?? pageRows.length;
   const hasFilters = Boolean(filters.facility || filters.activity || filters.status);
   const withMetadata = pageRows.filter(hasEvidenceMetadata).length;
-  const filter = (key) => (event) => { setFilters((current) => ({ ...current, [key]: event.target.value })); setOffset(0); };
+  const filter = (key) => (event) => { setFilters((current) => ({ ...current, [key]: event.target.value })); setOffset(0); if (key === 'facility') keepInAddress(key, event.target.value); };
   const action = useAction();
   const allTypes = [...(types?.inventory || []), ...(types?.memo || [])];
   const facilityName = Object.fromEntries((facilities || []).map((f) => [f.id, f.name]));
@@ -100,7 +100,7 @@ export default function LedgerPanel({ me, can, types, periods, facilities, initi
         {approved && !action.error && <Link href={sectionHref('periods', { period: periodId })} className="inline-flex min-h-6 items-center text-sm font-semibold text-accent underline underline-offset-4">{L('calculateNext')}</Link>}
       </div>
       <Panel title={L('title')} description={L('description')}
-          actions={<div className="w-full sm:w-72"><Select label={t('workspace.common.period')} value={periodId} onChange={(e) => { setPeriodId(e.target.value); setOffset(0); }}
+          actions={<div className="w-full sm:w-72"><Select label={t('workspace.common.period')} value={periodId} onChange={(e) => { setPeriodId(e.target.value); setOffset(0); keepInAddress('period', e.target.value); }}
             options={periods.map((p) => [p.id, `${p.name} (${t(`workspace.status.${p.status}`, p.status)})`])} /></div>}>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" role="group" aria-label={L('filters')}>
             <Select label={t('workspace.common.facility')} value={filters.facility} onChange={filter('facility')} options={[
@@ -112,7 +112,7 @@ export default function LedgerPanel({ me, can, types, periods, facilities, initi
             <Select label={t('workspace.common.status')} value={filters.status} onChange={filter('status')} options={[
               ['', L('allStatuses')], ...['DRAFT', 'SUBMITTED', 'APPROVED', 'REJECTED', 'SUPERSEDED'].map((status) => [status, t(`workspace.status.${status}`)]),
             ]} />
-            <div className="flex items-end"><Button variant="secondary" disabled={!hasFilters && offset === 0} onClick={() => { setFilters({ facility: '', activity: '', status: '' }); setOffset(0); }}>{L('clear')}</Button></div>
+            <div className="flex items-end"><Button variant="secondary" disabled={!hasFilters && offset === 0} onClick={() => { setFilters({ facility: '', activity: '', status: '' }); setOffset(0); keepInAddress('facility', ''); }}>{L('clear')}</Button></div>
           </div>
           <div className="grid gap-3 sm:grid-cols-2" role="group" aria-label={t('workspace.ledger.pageTools', 'Search and sort this page')}>
             <Input

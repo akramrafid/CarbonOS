@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { esgGet } from '../../../../lib/esgApi';
-import { Notice, Panel, Select, useEsgData } from '../ui';
+import { Notice, Panel, Select, keepInAddress, useEsgData } from '../ui';
 import { DataProvenanceBadge } from '../../../../components/ui/DataProvenanceBadge';
 import { CONNECTIVITY_STATES, PROVENANCE_ORIGINS, VERIFICATION_STATES, createProvenanceContract } from '../../../../lib/provenance';
 import { extractRunScopeTotals, summarizeDisclosureCoverage } from '../overviewHelpers';
@@ -74,7 +74,7 @@ export default function CommandCenter({ periods, facilities, isDemoWorkspace, pe
   const defaultPeriod = periodList.find((p) => p.id === searchParams.get('period'))
     || periodList.find((p) => p.status === 'OPEN') || periodList[0];
   const [periodId, setPeriodId] = useState(defaultPeriod?.id || '');
-  const [facilityId, setFacilityId] = useState(searchParams.get('facility') || '');
+  const [facilityId, setFacilityId] = useState((facilities || []).find((f) => f.id === searchParams.get('facility'))?.id || '');
   const activePeriodId = periodList.some((p) => p.id === periodId) ? periodId : defaultPeriod?.id || '';
   const period = periodList.find((p) => p.id === activePeriodId) || null;
 
@@ -142,7 +142,7 @@ export default function CommandCenter({ periods, facilities, isDemoWorkspace, pe
             <Select
               label={t('workspace.cc.period', 'Reporting period')}
               value={activePeriodId}
-              onChange={(e) => setPeriodId(e.target.value)}
+              onChange={(e) => { setPeriodId(e.target.value); keepInAddress('period', e.target.value); }}
               options={periodList.map((p) => [p.id, `${p.name} (${t(`workspace.status.${p.status}`, p.status)})`])}
             />
           </div>
@@ -150,7 +150,7 @@ export default function CommandCenter({ periods, facilities, isDemoWorkspace, pe
             <Select
               label={t('workspace.cc.facilityFilter', 'Facility')}
               value={facilityId}
-              onChange={(e) => setFacilityId(e.target.value)}
+              onChange={(e) => { setFacilityId(e.target.value); keepInAddress('facility', e.target.value); }}
               options={[['', t('workspace.cc.allFacilities', 'All facilities')], ...(facilities || []).map((f) => [f.id, f.name])]}
             />
           </div>

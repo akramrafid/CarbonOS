@@ -9,6 +9,13 @@ import { Button as UniversalButton } from '../../../components/ui/Button';
 // Status 0: the request never reached the service. Everything else carries the service's own explanation.
 const errorText = (e) => (e?.status === 0 ? i18n.t('workspace.common.unreachable') : e.message);
 
+/** Keep a choice in the address, so a reload or a shared link shows the same view. */
+export function keepInAddress(key, value) {
+  const url = new URL(window.location.href);
+  if (value) url.searchParams.set(key, value); else url.searchParams.delete(key);
+  window.history.replaceState(null, '', url);
+}
+
 export function useEsgData(path) {
   const [state, setState] = useState({ data: null, error: null, loading: Boolean(path) });
   const reload = useCallback(async () => {
