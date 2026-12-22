@@ -20,7 +20,8 @@ async function tabTo(page: Page, target: Locator) {
 }
 
 for (const lang of ["en", "bn"] as const) {
-  test(`the demonstration path by keyboard (${lang})`, async ({ page, baseURL }) => {
+  test(`the demonstration path by keyboard (${lang})`, async ({ page, baseURL }, info) => {
+    test.skip(info.project.name.startsWith("mobile"), "a phone has no Tab key; the phone layout is tested by touch in esg-demo-session");
     test.setTimeout(120_000);
     const T = (WORKSPACE_I18N as any)[lang].workspace;
     const button = (name: string | RegExp) => page.getByRole("button", typeof name === "string" ? { name, exact: true } : { name }).first();
