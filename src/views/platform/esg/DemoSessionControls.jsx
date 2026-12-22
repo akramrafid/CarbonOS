@@ -36,6 +36,7 @@ export const ESG_PERMS = {
   supplier_collaborator: [],
 };
 
+/** Without `user` the workspace is still opening: the notice is already true, the controls need the session. */
 export function DemoSessionBanner({
   user,
   confirmReset,
@@ -57,9 +58,11 @@ export function DemoSessionBanner({
             <span className="inline-block rounded bg-amber-500/20 px-2 py-0.5 text-xs font-semibold text-amber-900 dark:text-amber-200">
               {k('title')}
             </span>
-            <span className="text-xs font-medium text-fg-primary" data-demo-runtime={user?.isOfflineDemo ? 'offline_local' : 'hosted'}>
-              {user?.isOfflineDemo ? k('offline') : k('hosted')}
-            </span>
+            {user && (
+              <span className="text-xs font-medium text-fg-primary" data-demo-runtime={user.isOfflineDemo ? 'offline_local' : 'hosted'}>
+                {user.isOfflineDemo ? k('offline') : k('hosted')}
+              </span>
+            )}
             {dataset && (
               <span className="font-mono text-[11px] text-fg-secondary" data-demo-dataset={dataset.sha256}>
                 {k('dataset')} {dataset.version} · SHA-256 {dataset.sha256.slice(0, 12)}…
@@ -70,7 +73,7 @@ export function DemoSessionBanner({
             {k('body')}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        {user && <div className="flex flex-wrap items-center gap-2">
           <span className="text-[11px] text-fg-secondary">{k('persona')}</span>
           <Tabs
             tabs={personas.map((id) => ({ id, label: k(id) }))}
@@ -93,7 +96,7 @@ export function DemoSessionBanner({
               </Button>
             </div>
           )}
-        </div>
+        </div>}
       </div>
     </aside>
   );

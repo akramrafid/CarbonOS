@@ -8,7 +8,7 @@ export default function Page() {
   // Anonymous, because the API uses bearer tokens and fetch() sends no credentials cross-origin.
   if (process.env.NEXT_PUBLIC_FASTAPI_API_URL) preconnect(process.env.NEXT_PUBLIC_FASTAPI_API_URL, { crossOrigin: 'anonymous' });
   return (
-    <Suspense fallback={<p role="status" className="text-fg-secondary">Loading workspace…</p>}>
+    <Suspense fallback={null}>
       <View />
     </Suspense>
   );

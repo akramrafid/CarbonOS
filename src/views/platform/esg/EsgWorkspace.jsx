@@ -283,7 +283,10 @@ export default function EsgWorkspace() {
     }
   };
 
-  if (user === undefined) return shell(<p role="status" className="text-fg-secondary">{t('workspace.shell.opening')}</p>);
+  if (user === undefined) {
+    // Without a sign-in service this can only be a demonstration, so say so at once instead of after it has opened.
+    return shell(<>{!authConfigured && <DemoSessionBanner />}<p role="status" className="text-fg-secondary">{t('workspace.shell.opening')}</p></>);
+  }
 
   if (!user) {
     return shell(
