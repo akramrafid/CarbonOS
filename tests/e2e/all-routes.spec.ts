@@ -58,3 +58,31 @@ for (const route of ROUTES) {
     expect(found).toEqual([]);
   });
 }
+
+// WCAG 1.4.10: at 320 px (a 1280 px screen at 400 % zoom) nothing needs sideways scrolling except inside a table or tab list.
+for (const lang of ["en", "bn"]) {
+  test(`every route fits 320 px (${lang})`, async ({ browser, baseURL }, info) => {
+    test.skip(!info.project.name.startsWith("mobile"), "one project is enough: the width is set here");
+    test.setTimeout(240_000);
+    const context = await browser.newContext({ viewport: { width: 320, height: 640 }, baseURL, reducedMotion: "reduce" });
+    await context.addCookies([{ name: "carbonos-lang", value: lang, url: baseURL! }]);
+    const page = await context.newPage();
+    const found: string[] = [];
+    for (const route of ROUTES) {
+      await page.goto(route, { waitUntil: "load" });
+      if (route.startsWith("/platform/esg")) await expect(page.locator("[data-workspace-section]")).toBeVisible({ timeout: 20_000 });
+      await page.waitForTimeout(500);
+      found.push(...(await page.evaluate(() => {
+        const inScroller = (el: Element | null): boolean => !!el && (/(auto|scroll)/.test(getComputedStyle(el).overflowX) || inScroller(el.parentElement));
+        const wide = [...document.querySelectorAll("main :is(h1,h2,h3,p,li,label,button,a,input,select,dt,dd)")].filter((el) => {
+          const box = el.getBoundingClientRect();
+          return box.width > 0 && box.right > 322 && box.left < 320 && !el.closest(".sr-only,[aria-hidden=true]") && !inScroller(el);
+        });
+        const extra = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+        return [...(extra > 1 ? [`${extra}px wider than the screen`] : []), ...wide.slice(0, 3).map((el) => `cut off: ${el.tagName} "${(el.textContent || "").trim().slice(0, 50)}"`)];
+      })).map((text) => `${route}: ${text}`));
+    }
+    await context.close();
+    expect(found).toEqual([]);
+  });
+}
