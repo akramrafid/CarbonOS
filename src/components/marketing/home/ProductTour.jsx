@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { useMarketingCopy } from '../useMarketingCopy';
 import { useRovingTabs } from '../useRovingTabs';
 import { SectionIntro, CtaLink } from '../MarketingPrimitives';
@@ -8,16 +9,16 @@ import { StatusChip } from '../../ui/StatusChip';
 import { TOUR_SHOTS, TOUR_IMAGE_BASE, TOUR_SIZE } from '../../../content/marketing/tourShots';
 
 const PHONE = '(max-width: 639px)';
-const srcSet = (id, view, theme, format) => TOUR_SIZE[view].widths.map((w) => `${TOUR_IMAGE_BASE}/${id}-${view}-${theme}-${w}.${format} ${w}w`).join(', ');
+const srcSet = (name, view, theme, format) => TOUR_SIZE[view].widths.map((w) => `${TOUR_IMAGE_BASE}/${name}-${view}-${theme}-${w}.${format} ${w}w`).join(', ');
 
 /** A picture of the page as it looks on a phone below 640 px, and as it looks on a desktop above. */
-function Screenshot({ id, theme, alt, className }) {
+function Screenshot({ name, theme, alt, className }) {
   const { desktop, phone } = TOUR_SIZE;
   return (
     <picture className={className}>
-      {['avif', 'webp'].map((f) => <source key={`p${f}`} media={PHONE} type={`image/${f}`} srcSet={srcSet(id, 'phone', theme, f)} width={phone.width} height={phone.height} sizes="100vw" />)}
-      <source type="image/avif" srcSet={srcSet(id, 'desktop', theme, 'avif')} sizes="(min-width: 1280px) 1216px, 100vw" />
-      <img src={`${TOUR_IMAGE_BASE}/${id}-desktop-${theme}-1440.webp`} srcSet={srcSet(id, 'desktop', theme, 'webp')} sizes="(min-width: 1280px) 1216px, 100vw"
+      {['avif', 'webp'].map((f) => <source key={`p${f}`} media={PHONE} type={`image/${f}`} srcSet={srcSet(name, 'phone', theme, f)} width={phone.width} height={phone.height} sizes="100vw" />)}
+      <source type="image/avif" srcSet={srcSet(name, 'desktop', theme, 'avif')} sizes="(min-width: 1280px) 1216px, 100vw" />
+      <img src={`${TOUR_IMAGE_BASE}/${name}-desktop-${theme}-1440.webp`} srcSet={srcSet(name, 'desktop', theme, 'webp')} sizes="(min-width: 1280px) 1216px, 100vw"
         alt={alt} width={desktop.width} height={desktop.height} loading="lazy" decoding="async" className="block h-auto w-full" />
     </picture>
   );
@@ -25,10 +26,12 @@ function Screenshot({ id, theme, alt, className }) {
 
 /** The product: real pictures of this release, one per area. */
 export default function ProductTour() {
+  const { i18n } = useTranslation();
   const { tour, common } = useMarketingCopy();
   const { index, select, onKeyDown, tabRef } = useRovingTabs(tour.tabs.length);
   const tab = tour.tabs[index];
   const shot = TOUR_SHOTS[tab.id];
+  const name = `${tab.id}-${i18n.language === 'bn' ? 'bn' : 'en'}`;
   const alt = `${tour.captionPrefix} ${tab.label}. ${tab.body}`;
 
   return (
@@ -53,8 +56,8 @@ export default function ProductTour() {
               </span>
             </figcaption>
             <div className="mx-auto max-w-[24rem] overflow-hidden rounded-surface border border-border-strong sm:max-w-none">
-              <Screenshot id={tab.id} theme="light" alt={alt} className="block dark:hidden" />
-              <Screenshot id={tab.id} theme="dark" alt={alt} className="hidden dark:block" />
+              <Screenshot name={name} theme="light" alt={alt} className="block dark:hidden" />
+              <Screenshot name={name} theme="dark" alt={alt} className="hidden dark:block" />
             </div>
           </figure>
         </div>

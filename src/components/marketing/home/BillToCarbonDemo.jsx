@@ -88,7 +88,7 @@ export default function BillToCarbonDemo() {
               );
             })}
           </div>
-          <p id="demo-keyboard-hint" className="mt-2 text-caption text-fg-muted">{demo.keyboardHint}</p>
+          <p id="demo-keyboard-hint" className="mt-2 hidden text-caption text-fg-muted sm:block">{demo.keyboardHint}</p>
         </div>
 
         <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
@@ -133,7 +133,7 @@ export default function BillToCarbonDemo() {
                 <SolarArrowLeft size={18} aria-hidden="true" />
                 {demo.prev}
               </button>
-              <p aria-live="polite" className="text-caption text-fg-muted tabular-nums">
+              <p aria-live="polite" className="text-caption text-fg-muted tabular-nums max-sm:sr-only">
                 {counter}
                 <span className="sr-only">: {stageCopy.title}</span>
               </p>

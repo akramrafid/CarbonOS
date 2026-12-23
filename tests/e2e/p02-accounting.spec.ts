@@ -130,7 +130,7 @@ test.describe("P02 accounting", () => {
   test("a base year is proposed by one person, approved by another, and an unmeasured purchase makes it unknown", async ({ browser, request }) => {
     test.setTimeout(150_000);
     const c = await company(request);
-    const ann = await open(browser, c.ann, "compliance");
+    const ann = await open(browser, c.ann, "compliance&view=base-year");
     await ann.getByRole("button", { name: "Propose a base year" }).click({ timeout: 30_000 });
     const propose = ann.getByRole("form", { name: "Propose a base year" });
     await propose.getByLabel("Base year", { exact: true }).selectOption({ label: "FY2024 (Locked)" });
@@ -138,7 +138,7 @@ test.describe("P02 accounting", () => {
     await expect(ann.getByText("Proposal sent. Another administrator must approve it.")).toBeVisible();
     await expect(ann.getByRole("table", { name: "Versions of the base year" }).getByRole("button", { name: "Approve" })).toHaveCount(0); // not her own
 
-    const ben = await open(browser, c.ben, "compliance");
+    const ben = await open(browser, c.ben, "compliance&view=base-year");
     await ben.getByRole("table", { name: "Versions of the base year" }).getByRole("button", { name: "Approve" }).click();
     await expect(ben.locator("[data-base-year=NO_CHANGES]")).toBeVisible();
     await expect(ben.locator("[data-base-figure=scope2]")).toHaveText("50");
@@ -172,7 +172,7 @@ test.describe("P02 accounting", () => {
     await ben.reload();
     await ben.getByRole("table", { name: "Recalculations of the base year" }).getByRole("button", { name: "Approve" }).click();
     await expect(ben.locator("[data-base-year=NO_CHANGES]")).toContainText("60 tCO₂e (Version 2)");
-    const bangla = await open(browser, c.ben, "compliance", "bn", 390);
+    const bangla = await open(browser, c.ben, "compliance&view=base-year", "bn", 390);
     await expect(bangla.locator("[data-base-year=NO_CHANGES]")).toBeVisible({ timeout: 30_000 });
     await check(bangla, "base-year-bn-phone");
   });

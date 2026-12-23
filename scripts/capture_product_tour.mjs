@@ -42,9 +42,11 @@ const manifest = {
 };
 const browser = await chromium.launch();
 try {
-  await Promise.all(Object.entries(TOUR_SIZE).flatMap(([view, { width, height, widths }]) => ['light', 'dark'].map(async (theme) => {
+  await Promise.all(Object.entries(TOUR_SIZE).flatMap(([view, { width, height, widths }]) => ['light-en', 'dark-en', 'light-bn', 'dark-bn'].map(async (variant) => {
+    const [theme, lang] = variant.split('-');
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: view === 'phone' ? 2 : 1, colorScheme: theme, reducedMotion: 'reduce' });
     await context.addInitScript((value) => window.localStorage.setItem('carbonos-theme', value), theme);
+    await context.addCookies([{ name: 'carbonos-lang', value: lang, url: BASE_URL }]);
     const page = await context.newPage();
     for (const [id, { route, wait }] of Object.entries(TOUR_SHOTS)) {
       await page.goto(`${BASE_URL}${route}`);
@@ -52,7 +54,7 @@ try {
       await page.waitForTimeout(1500); // map tiles and pictures of the bill
       await page.evaluate(() => document.activeElement?.blur());
       await page.mouse.move(0, 0);
-      manifest.shots.push({ id, view, theme, route, files: await encode(await page.screenshot(), `${id}-${view}-${theme}`, widths) });
+      manifest.shots.push({ id, lang, view, theme, route, files: await encode(await page.screenshot(), `${id}-${lang}-${view}-${theme}`, widths) });
     }
     await context.close();
   })));
