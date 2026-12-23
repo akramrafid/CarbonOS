@@ -179,7 +179,7 @@ test.describe("P02 accounting", () => {
     test.setTimeout(150_000);
     const c = await company(request);
     const ann = await open(browser, c.ann, "factors");
-    const details = ann.getByRole("button", { name: "Details of grid, version 1" });
+    const details = ann.getByRole("button", { name: "grid v1: details" });
     await details.click();
     await expect(ann.locator("[data-factor-used]")).toContainText("FY2024 (1)");
     await ann.getByRole("button", { name: "Show the effect" }).click();
@@ -190,7 +190,7 @@ test.describe("P02 accounting", () => {
     await expect(ann.getByText("Request sent. Another administrator must approve the retirement.")).toBeVisible();
 
     const ben = await open(browser, c.ben, "factors");
-    await ben.getByRole("button", { name: "Details of grid, version 1" }).click();
+    await ben.getByRole("button", { name: "grid v1: details" }).click();
     await ben.getByRole("button", { name: "Approve retirement" }).click();
     await expect(ben.getByText("Factor retired. Locked reports keep it.")).toBeVisible();
     await expect(ben.getByRole("row").filter({ hasText: "grid v1" }).locator("[data-status=RETIRED]")).toBeVisible();
