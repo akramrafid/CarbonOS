@@ -80,7 +80,7 @@ export const ACCOUNTING_EN = {
   activity: { purchased_heat: 'Purchased heat', heat_export: 'Heat sold', storage_charge: 'Storage charged', storage_discharge: 'Storage discharged', scope3_activity: 'Scope 3 activity' },
   status: { PENDING: 'Waiting for approval', APPLIED: 'Applied', CALCULATED: 'Calculated', PARTIAL: 'Partly calculated', NOT_RECORDED: 'Not recorded' },
   factors: {
-    supersededOption: 'Replaced by a newer version', retiredOption: 'Retired', rejectedOption: 'Rejected', details: 'Details', detailsFor: 'Details of {{family}}, version {{version}}',
+    supersededOption: 'Replaced by a newer version', retiredOption: 'Retired', rejectedOption: 'Rejected', details: 'Details', detailsFor: '{{family}} v{{version}}: details',
     uncertaintyUnknown: 'Not known', approved: 'Factor approved.', rejected: 'Factor rejected.', retireRequested: 'Request sent. Another administrator must approve the retirement.', retired: 'Factor retired. Locked reports keep it.', retireKept: 'The factor stays in use.', loadAgain: 'Open the factor again to see its new state.',
     sourceTitle: 'Source and evidence', publisher: 'Publisher', document: 'Document', edition: 'Edition', page: 'Table or page', file: 'File fingerprint (SHA-256)', link: 'Link', noFile: 'No file fingerprint', methodology: 'How the source calculated it', uncertaintySource: 'Where the uncertainty comes from', correlations: 'Shares an error with', provenance: 'Kind of source', gwp: 'GWP basis',
     PUBLISHED: 'Published', DERIVED_FROM_PUBLISHED: 'Derived from published data', SYNTHETIC: 'Invented, for demonstration only', TEST: 'Test',
@@ -175,7 +175,7 @@ export const ACCOUNTING_BN = {
   activity: { purchased_heat: 'কেনা তাপ', heat_export: 'বিক্রি করা তাপ', storage_charge: 'সঞ্চয়ে চার্জ', storage_discharge: 'সঞ্চয় থেকে ডিসচার্জ', scope3_activity: 'Scope 3 কার্যক্রম' },
   status: { PENDING: 'অনুমোদনের অপেক্ষায়', APPLIED: 'প্রয়োগ করা', CALCULATED: 'হিসাব করা', PARTIAL: 'আংশিক হিসাব করা', NOT_RECORDED: 'নথিভুক্ত নয়' },
   factors: {
-    supersededOption: 'নতুন সংস্করণে প্রতিস্থাপিত', retiredOption: 'প্রত্যাহার করা', rejectedOption: 'প্রত্যাখ্যাত', details: 'বিস্তারিত', detailsFor: '{{family}}, সংস্করণ {{version}} এর বিস্তারিত',
+    supersededOption: 'নতুন সংস্করণে প্রতিস্থাপিত', retiredOption: 'প্রত্যাহার করা', rejectedOption: 'প্রত্যাখ্যাত', details: 'বিস্তারিত', detailsFor: '{{family}} v{{version}}: বিস্তারিত',
     uncertaintyUnknown: 'জানা নেই', approved: 'ফ্যাক্টর অনুমোদিত হয়েছে।', rejected: 'ফ্যাক্টর প্রত্যাখ্যাত হয়েছে।', retireRequested: 'অনুরোধ পাঠানো হয়েছে। অন্য একজন প্রশাসককে প্রত্যাহার অনুমোদন করতে হবে।', retired: 'ফ্যাক্টর প্রত্যাহার করা হয়েছে। লক করা প্রতিবেদনে এটি থাকবে।', retireKept: 'ফ্যাক্টরটি ব্যবহারে থাকছে।', loadAgain: 'নতুন অবস্থা দেখতে ফ্যাক্টরটি আবার খুলুন।',
     sourceTitle: 'উৎস ও প্রমাণ', publisher: 'প্রকাশক', document: 'নথি', edition: 'সংস্করণ', page: 'সারণি বা পৃষ্ঠা', file: 'ফাইলের ফিঙ্গারপ্রিন্ট (SHA-256)', link: 'লিংক', noFile: 'ফাইলের ফিঙ্গারপ্রিন্ট নেই', methodology: 'উৎসে কীভাবে হিসাব করা হয়েছে', uncertaintySource: 'অনিশ্চয়তার উৎস', correlations: 'যার সঙ্গে একই ত্রুটি', provenance: 'উৎসের ধরন', gwp: 'GWP ভিত্তি',
     PUBLISHED: 'প্রকাশিত', DERIVED_FROM_PUBLISHED: 'প্রকাশিত তথ্য থেকে হিসাব করা', SYNTHETIC: 'কাল্পনিক, শুধু প্রদর্শনীর জন্য', TEST: 'পরীক্ষা',

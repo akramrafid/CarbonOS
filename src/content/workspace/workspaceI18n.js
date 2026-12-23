@@ -3,11 +3,12 @@
 // Product names, framework names and units stay in Latin script so they match the ledger and reports.
 
 import { ACCOUNTING_BN, ACCOUNTING_EN } from './accountingTexts.js';
+import { OBSERVATORY_BN, OBSERVATORY_EN } from './observatoryTexts.js';
+import { SECTIONS_BN, SECTIONS_EN } from './sectionTexts.js';
 import { TASKS_BN, TASKS_EN } from './taskTexts.js';
 
-// Both files may add texts to one group (a status, an activity, an exception).
-const withAccounting = (tasks, accounting) => Object.fromEntries(
-  Object.keys({ ...tasks, ...accounting }).map((group) => [group, { ...tasks[group], ...accounting[group] }]));
+// Several files may add texts to one group (a status, an activity, an exception).
+const mergeGroups = (...sources) => sources.reduce((all, source) => mergeTranslations(all, source), {});
 
 const SECTION_EN = {
   overview: 'Command Center',
@@ -250,10 +251,6 @@ const LEDGER_EN = {
   evidenceNote: 'A reference shows where the value came from; it does not prove the value is correct.',
   calculation: 'Calculation lineage',
   audit: 'Audit history',
-  pageTools: 'Search and sort this page',
-  searchPage: 'Search this page',
-  searchHint: 'Activity, facility, meter or reference. Use the filters above to search the whole period.',
-  sortPage: 'Sort this page',
   sortDate: 'Activity start (oldest first)',
   sortDateDesc: 'Activity start (newest first)',
   sortQuantity: 'Quantity (largest first, within each unit)',
@@ -296,10 +293,6 @@ const LEDGER_BN = {
   evidenceNote: 'রেফারেন্স দেখায় মানটি কোথা থেকে এসেছে; মানটি সঠিক কি না তা প্রমাণ করে না।',
   calculation: 'হিসাবের ধারা',
   audit: 'অডিট ইতিহাস',
-  pageTools: 'এই পৃষ্ঠায় খুঁজুন ও সাজান',
-  searchPage: 'এই পৃষ্ঠায় খুঁজুন',
-  searchHint: 'কার্যক্রম, স্থাপনা, মিটার বা রেফারেন্স। পুরো সময়কাল খুঁজতে উপরের ফিল্টার ব্যবহার করুন।',
-  sortPage: 'এই পৃষ্ঠা সাজান',
   sortDate: 'কার্যক্রম শুরু (পুরোনো আগে)',
   sortDateDesc: 'কার্যক্রম শুরু (নতুন আগে)',
   sortQuantity: 'পরিমাণ (প্রতিটি এককের মধ্যে বড় আগে)',
@@ -814,12 +807,12 @@ export const WORKSPACE_I18N = {
         reset: 'Reset demo data',
         confirmGroup: 'Confirm demo reset',
         confirmQuestion: 'Reset demo workspace?',
+        confirmBody: 'Everything added in this demonstration is removed and the fictional starting data comes back. Other visitors are not affected.',
         confirm: 'Confirm reset',
         cancel: 'Cancel',
       },
       sections: SECTION_EN,
-      ...withAccounting(TASKS_EN, ACCOUNTING_EN),
-      cc: CC_EN,
+      ...mergeGroups(TASKS_EN, ACCOUNTING_EN, OBSERVATORY_EN, SECTIONS_EN, { cc: CC_EN }),
       ledger: LEDGER_EN,
       factors: { ...FACTORS_EN, ...ACCOUNTING_EN.factors },
       evidence: EVIDENCE_EN,
@@ -961,12 +954,12 @@ export const WORKSPACE_I18N = {
         reset: 'ডেমো ডেটা রিসেট করুন',
         confirmGroup: 'ডেমো রিসেট নিশ্চিত করুন',
         confirmQuestion: 'ডেমো ওয়ার্কস্পেস রিসেট করবেন?',
+        confirmBody: 'এই প্রদর্শনীতে যোগ করা সবকিছু মুছে যাবে এবং শুরুর কাল্পনিক ডেটা ফিরে আসবে। অন্য দর্শকদের কিছু বদলাবে না।',
         confirm: 'রিসেট নিশ্চিত করুন',
         cancel: 'বাতিল',
       },
       sections: SECTION_BN,
-      ...withAccounting(TASKS_BN, ACCOUNTING_BN),
-      cc: CC_BN,
+      ...mergeGroups(TASKS_BN, ACCOUNTING_BN, OBSERVATORY_BN, SECTIONS_BN, { cc: CC_BN }),
       ledger: LEDGER_BN,
       factors: { ...FACTORS_BN, ...ACCOUNTING_BN.factors },
       evidence: EVIDENCE_BN,
