@@ -1,6 +1,7 @@
 """P04: what the Copilot says about an organization's own figures and documents, and what it refuses."""
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -54,6 +55,18 @@ class LedgerQuestions(TestDemoFixture):
                 self.assertEqual(Decimal(p["by_quantity_kg"]) + Decimal(p["by_factor_kg"]), Decimal(p["delta_kg"]))
             if total["complete"] and "MORE_SERIES" not in facts:
                 self.assertEqual(sum(Decimal(p["delta_kg"]) for p in parts), Decimal(total["delta_kg"]))
+
+    def test_the_questions_the_workspace_suggests_reach_their_tool_in_both_languages(self):
+        root = Path(__file__).resolve().parents[1]
+        out = subprocess.run(["node", "-e", "Promise.all(['en','bn'].map(l=>import(`./src/content/ui/${l}.js`))).then(m=>console.log(JSON.stringify(m.map(x=>x.default.workspace.copilot.q))))"],
+                             cwd=root, capture_output=True, text=True, timeout=60)
+        want = {"scope2Change": "compare_emissions", "documents": "list_evidence_metadata", "period": "get_reporting_period_summary", "disclosure": "get_disclosure_gaps"}
+        for texts in json.loads(out.stdout):
+            for key, question in texts.items():
+                answer = self.ask(question)
+                self.assertEqual([t["tool_name"] for t in answer["tool_traces"]], [want.get(key, "retrieve_source_passages")], question)
+                if key != "policy":  # the demonstration has no purchasing policy, so a refusal is right there
+                    self.assertFalse(answer["insufficient_data"], f"{question}: {answer['answer']}")
 
     def test_a_month_without_a_record_is_never_zero(self):
         for question in ("Why did our Scope 2 emissions change in March 2031?", "২০৩১ সালের মার্চ মাসে আমাদের স্কোপ ২ নির্গমন কেন কমেছে?",

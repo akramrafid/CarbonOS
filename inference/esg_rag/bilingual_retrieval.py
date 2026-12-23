@@ -200,6 +200,8 @@ BILINGUAL_DOMAIN_GLOSSARY: Dict[str, Tuple[str, ...]] = {
     "অডিট": ("audit",), "লেজার": ("ledger",), "প্রাপ্যতা": ("availability",), "ভৌত": ("physical",), "আয়তন": ("volume",),
     "পাতন": ("distillation",), "ব্যবসায়িক": ("business",), "প্রোফাইল": ("profile",), "অংশীদার": ("partner", "partners"),
     "হাই": ("high",), "স্পিড": ("speed",), "পিভি": ("pv",),
+    # the words the workspace itself uses
+    "বাজার": ("market", "market-based"), "ইনস্ট্রুমেন্ট": ("instrument", "instruments", "contractual"), "অবস্থান": ("location", "location-based"), "ক্রয়": ("purchase", "purchased", "purchasing"),
     "গ্রিনহাউস": ("greenhouse",), "ইনভেন্টরি": ("inventory",), "ডাইঅক্সাইড": ("dioxide",), "লিটার": ("litre", "liter"),
     "ডিজেল": ("diesel", "gas/diesel", "hsd"),
     "প্রাকৃতিক": ("natural",),

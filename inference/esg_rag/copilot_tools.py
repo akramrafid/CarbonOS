@@ -33,7 +33,7 @@ from sqlalchemy.orm import Session
 
 from .auth import Principal
 from .bilingual_retrieval import BilingualCorpusRetriever, _is_chunk_authorized, source_status
-from .copilot_compare import NoComparison, asks_for_change, compare, describe
+from .copilot_compare import NoComparison, asks_for_change, compare, describe, norm
 from .context_assembler import (
     prints,
     row_words,
@@ -114,22 +114,22 @@ def enabled(switch: str) -> bool:
 
 _PERIOD_INTENT_RE = re.compile(
     r"\b(?:reporting\s+period|period\s+summary|inventory\s+status|locked\s+period|scope\s*[12]\s+total|my\s+period|our\s+emissions)\b|"
-    r"(?:রিপোর্টিং\s+পিরিয়ড|পিরিয়ডের\s+সারসংক্ষেপ|মোট\s+নির্গমন)",
+    + norm(r"(?:রিপোর্টিং\s+(?:পিরিয়ড|সময়কাল)|পিরিয়ডের\s+সারসংক্ষেপ|(?:আমাদের|আমার)\s+(?:মোট\s+)?(?:নির্গমন|নিঃসরণ)|মোট\s+(?:নির্গমন|নিঃসরণ))"),
     re.I,
 )
 _EVIDENCE_INTENT_RE = re.compile(
     r"\b(?:list\s+(?:my\s+|our\s+)?(?:evidence|bills|documents)|uploaded\s+bills|evidence\s+vault|bill\s+review\s+status)\b|"
-    r"(?:আপলোড\s+করা\s+বিল|প্রমাণ\s+নথি|ডকুমেন্ট\s+তালিকা)",
+    + norm(r"(?:আপলোড\s+করা\s+(?:বিল|নথি)|প্রমাণ\s+নথি|ডকুমেন্ট\s+তালিকা|নথির\s+তালিকা|এভিডেন্স\s+ভল্ট|প্রমাণ\s+ভল্ট)"),
     re.I,
 )
 _DISCLOSURE_INTENT_RE = re.compile(
     r"\b(?:disclosure\s+gaps?|coverage\s+gaps?|missing\s+disclosures?|gri\s+gaps?|ifrs\s*s2\s+(?:disclosure\s+)?gaps?|csrd\s+gaps?|tnfd\s+gaps?)\b|"
-    r"(?:ডিসক্লোজার\s+ঘাটতি|প্রকাশনা\s+ঘাটতি)",
+    + norm(r"(?:ডিসক্লোজার(?:ের)?\s+ঘাটতি|প্রকাশনা(?:র)?\s+ঘাটতি|প্রকাশের\s+ঘাটতি)"),
     re.I,
 )
 _CALC_EXPLAIN_INTENT_RE = re.compile(
     r"\b(?:explain\s+(?:the\s+)?calculation|calculation\s+run|formula\s+used\s+in\s+run|why\s+did\s+calculation|factor\s+provenance\s+for\s+run)\b|"
-    r"(?:গণনা\s+ব্যাখ্যা|ক্যালকুলেশন\s+রান)",
+    + norm(r"(?:গণনা\s+ব্যাখ্যা|ক্যালকুলেশন\s+রান|হিসাবটি\s+ব্যাখ্যা)"),
     re.I,
 )
 _CROSS_TENANT_SPOOF_RE = re.compile(
@@ -545,6 +545,7 @@ def _load_sql_tenant_chunks(db: Session, principal: Principal) -> Tuple[List[Ver
 
 
 def _classify_intent(query: str) -> str:
+    query = norm(query)
     if asks_for_change(query):
         return "emissions_change"
     if _CALC_EXPLAIN_INTENT_RE.search(query):
