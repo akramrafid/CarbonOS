@@ -34,7 +34,8 @@ from .corpus_ingestion import DEMO_CORPUS_DIR, OFFICIAL_CORPUS_DIR
 from .rag_eval_dataset import EvalItem, RelevanceCriterion, get_split_items
 
 DATASET_PATH = Path(__file__).resolve().parent / "eval_data" / "rag_confirmatory_04br.json"
-P04_PATHS = {"confirmatory": DATASET_PATH.with_name("rag_confirmatory_p04.json"), "confirmatory2": DATASET_PATH.with_name("rag_confirmatory_p04_2.json")}
+P04_PATHS = {"confirmatory": DATASET_PATH.with_name("rag_confirmatory_p04.json"), "confirmatory2": DATASET_PATH.with_name("rag_confirmatory_p04_2.json"),
+             "confirmatory3": DATASET_PATH.with_name("rag_confirmatory_p04_3.json")}
 PROTOCOL_VERSION = "carbonos.rag_confirmatory_protocol/04br.1"
 BOOTSTRAP_SEED = 20261217
 BOOTSTRAP_RESAMPLES = 2000
