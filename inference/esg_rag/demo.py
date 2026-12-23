@@ -12,13 +12,13 @@ import threading
 import time
 import uuid
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
+from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Request, Response
 from sqlalchemy.orm import Session
 
 from . import demo_seed, tenancy
 from .auth import Principal, expired_demo_subject, get_access_mode, mint_token, require
 from .config import CORPUS_TENANT_DOCS
-from .database import get_db
+from .database import SessionLocal, get_db
 from .ledger_models import Bill
 from .models import ESGDocument, ESGOrganization
 
@@ -92,6 +92,46 @@ def enforce_demo_upload_limits(db: Session, principal: Principal, file_size_byte
         )
 
 
+_spare: list = []  # at most one workspace that nobody has been given yet: (sub, seeded)
+
+
+def _new_workspace(db: Session) -> tuple:
+    sub = f"demo-{uuid.uuid4().hex[:12]}"
+    tenancy.bind(db, user_sub=sub, demo_maintenance="1")
+    with _one_workspace_at_a_time(db):
+        demo_seed.purge_expired(db, older_than=datetime.timedelta(seconds=2 * TOKEN_SECONDS))
+        return sub, demo_seed.seed_demo_organization(db, sub=sub)
+
+
+def prepare_spare() -> None:
+    """Load the next visitor's workspace now, so that visitor does not wait for it (ESG_DEMO_PREPARE_NEXT=true).
+
+    ponytail: one per process, kept in memory. After a restart an unused one is removed like any expired workspace.
+    """
+    if os.getenv("ESG_DEMO_PREPARE_NEXT", "").lower() != "true" or get_access_mode() != "isolated_demo" or _spare:
+        return
+    try:
+        with SessionLocal() as db:
+            _spare.append(_new_workspace(db))
+    except Exception:  # the next visitor's own request loads the workspace, and reports what is wrong
+        log.exception("No demo workspace could be prepared")
+
+
+def _take_spare(db: Session):
+    """The prepared workspace, for exactly one visitor; its lifetime starts now. None when there is none."""
+    try:
+        sub, seeded = _spare.pop()
+    except IndexError:
+        return None
+    tenancy.bind(db, user_sub=sub, organization_id=seeded["organization_id"])
+    org = db.get(ESGOrganization, seeded["organization_id"])
+    if org is None:  # removed as expired by another process
+        return None
+    org.created_at = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)  # the column holds naive UTC
+    db.commit()
+    return sub, seeded
+
+
 def _runtime() -> str:
     """Where this service runs, shown in the workspace: the presenter's machine or a hosted server."""
     return "offline_local" if os.getenv("ESG_DEMO_RUNTIME", "").strip().lower() == "offline_local" else "hosted"
@@ -160,7 +200,7 @@ def _limit_new_sessions(request: Request) -> None:
 
 
 @router.post("/session")
-def create_demo_session(request: Request, db: Session = Depends(get_db)):
+def create_demo_session(request: Request, background: BackgroundTasks, db: Session = Depends(get_db)):
     """
     Public unauthenticated bootstrap endpoint for zero-friction demo access.
     Only active when ESG_ACCESS_MODE is isolated_demo or local_dev.
@@ -178,11 +218,8 @@ def create_demo_session(request: Request, db: Session = Depends(get_db)):
 
     _limit_new_sessions(request)
 
-    sub = f"demo-{uuid.uuid4().hex[:12]}"
-    tenancy.bind(db, user_sub=sub, demo_maintenance="1")
-    with _one_workspace_at_a_time(db):
-        demo_seed.purge_expired(db, older_than=datetime.timedelta(seconds=2 * TOKEN_SECONDS))
-        seeded = demo_seed.seed_demo_organization(db, sub=sub)
+    sub, seeded = _take_spare(db) or _new_workspace(db)
+    background.add_task(prepare_spare)
     log.info("Provisioned demo workspace org_id=%s sub=%s", seeded["organization_id"], sub)
     return _session_response(sub, seeded)
 
