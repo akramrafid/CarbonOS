@@ -574,9 +574,20 @@ def list_calculations(period_id: str, limit: int = Limit, offset: int = Offset, 
                  order=CalculationRun.created_at.desc())
 
 
+@router.get("/periods/{period_id}/calculations/latest")
+def latest_calculation(period_id: str, p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+    """The newest run of a period with its lines, or null: one answer for the screens that open with it."""
+    calc = (db.query(CalculationRun).filter_by(organization_id=p.organization_id, period_id=period_id)
+            .order_by(CalculationRun.created_at.desc()).first())
+    return _with_lines(db, calc) if calc else None
+
+
 @router.get("/calculations/{run_id}")
 def get_calculation(run_id: str, p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
-    calc = run(ledger._get, db, CalculationRun, p, run_id)
+    return _with_lines(db, run(ledger._get, db, CalculationRun, p, run_id))
+
+
+def _with_lines(db: Session, calc: CalculationRun) -> Response:
     lines = db.query(*CalculationLine.__table__.columns).filter(CalculationLine.run_id == calc.id).order_by(CalculationLine.id).all()
     scope12 = calc.scope1_kg + calc.scope2_location_kg
     # A run older than methodology 1.5 does not contain Scope 3, so it has no total over all scopes.

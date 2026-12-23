@@ -3,11 +3,7 @@
 import { esgGet } from '../../../lib/esgApi.js';
 
 /** Latest calculation run for a period, or null when the period has never been calculated. */
-export async function latestRun(periodId, get = esgGet) {
-  const list = await get(`/api/esg/periods/${periodId}/calculations?limit=1`);
-  const id = list?.items?.[0]?.id;
-  return id ? get(`/api/esg/calculations/${id}`) : null;
-}
+export const latestRun = (periodId, get = esgGet) => get(`/api/esg/periods/${periodId}/calculations/latest`);
 
 /**
  * What the run says about one activity record.

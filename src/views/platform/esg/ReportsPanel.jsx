@@ -9,6 +9,7 @@ import { LoadingState } from '../../../components/ui/States';
 import { StepFlow } from '../../../components/ui/StepFlow';
 import { sectionHref } from '../../../config/workspaceSections';
 import { esgDownload, esgGet, esgSend } from '../../../lib/esgApi';
+import { latestRun } from './calculationRuns';
 import { Button, Loading, Notice, Panel, Select, Table, errorText, keepInAddress, personName, useAction, useEsgData } from './ui';
 import ReportDocument, { runAsReport } from './reports/ReportDocument';
 import RestatementPanel from './reports/RestatementPanel';
@@ -71,8 +72,7 @@ export default function ReportsPanel({ org, can, me, periods, facilities, initia
   useEffect(() => {
     if (!periodId) return undefined;
     let live = true;
-    esgGet(`/api/esg/periods/${periodId}/calculations?limit=1`)
-      .then((list) => (list.items[0] ? esgGet(`/api/esg/calculations/${list.items[0].id}`) : null))
+    latestRun(periodId)
       .then((latest) => live && setRun(latest), (e) => { if (live) { setRun(false); setRunError(errorText(e)); } });
     return () => { live = false; };
   }, [periodId, period?.status, period?.revision]);

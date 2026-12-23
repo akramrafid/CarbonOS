@@ -112,6 +112,7 @@ with `limit` (1–200, default 50) and `offset`. Domain rule violations: 403 (ro
 | GET `/me` | any authenticated user | `{sub, verified_email, is_platform_operator}` — UI hints only |
 | GET `/activity-types` | read | inventory/memo types, scope, canonical and accepted units, methodology version |
 | GET `/periods/{id}/calculations` | read | runs newest first (so a second person can review and lock) |
+| GET `/periods/{id}/calculations/latest` | read | the newest run with its lines, as `/calculations/{id}`; `null` when the period was never calculated |
 | POST `/extract-footprint` | write | response now includes `document_id` of the stored source document |
 
 Standalone service: `cd inference && uvicorn esg_app:app` — `/healthz`, `/readyz` (DB check), `X-Request-Id` on

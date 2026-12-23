@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { formatDates, formatMoment, formatMonths } from '../../src/lib/format.js';
-import { latestRun, lineageForRecord } from '../../src/views/platform/esg/calculationRuns.js';
+import { lineageForRecord } from '../../src/views/platform/esg/calculationRuns.js';
 
 test('dates are written once per range, with Latin digits in both languages', () => {
   assert.match(formatDates('2026-04-01', '2026-04-30', 'en'), /^1\s?–\s?30 Apr 2026$/);
@@ -33,15 +33,3 @@ test('lineage reports each state without inventing a line', () => {
   assert.equal(lineageForRecord(run, 'zzz').state, 'not-in-run');
 });
 
-test('latestRun returns null for a period never calculated and fetches the newest run otherwise', async () => {
-  const calls = [];
-  const get = async (path) => {
-    calls.push(path);
-    if (path.includes('/periods/p0/')) return { items: [] };
-    if (path.includes('/periods/p1/')) return { items: [{ id: 'run-9' }] };
-    return { id: 'run-9' };
-  };
-  assert.equal(await latestRun('p0', get), null);
-  assert.deepEqual(await latestRun('p1', get), { id: 'run-9' });
-  assert.ok(calls.includes('/api/esg/calculations/run-9'));
-});

@@ -584,6 +584,10 @@ class ReferenceEndpointsTest(LedgerTestCase):
         listed = self.call("GET", "viewer-a", f"/periods/{self.period}/calculations", status=200).json()
         self.assertEqual([r["id"] for r in listed["items"]][:2], [second["id"], first["id"]])
         self.assertEqual(self.call("GET", "user-b", f"/periods/{self.period}/calculations").json()["total"], 0)
+        latest = self.call("GET", "viewer-a", f"/periods/{self.period}/calculations/latest", status=200).json()
+        self.assertEqual(latest, self.call("GET", "viewer-a", f"/calculations/{second['id']}", status=200).json())
+        self.assertTrue(latest["lines"])
+        self.assertIsNone(self.call("GET", "user-b", f"/periods/{self.period}/calculations/latest", status=200).json())
 
 
 class LedgerIsolationTest(LedgerTestCase):
