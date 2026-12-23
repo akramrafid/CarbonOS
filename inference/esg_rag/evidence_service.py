@@ -414,7 +414,7 @@ def detail(db, principal, doc_id: str) -> dict:
                                          AuditEvent.entity_type == "evidence_document", AuditEvent.entity_id == doc.id,
                                          AuditEvent.action != "evidence_document.read") \
         .order_by(AuditEvent.id).limit(100).all()
-    return {"document": doc, "text": [] if doc.bill_id else _pages(db, doc), "newer_version_id": newer,
+    return {"document": doc, "text": [] if doc.bill_id and doc.status != "APPROVED" else _pages(db, doc), "newer_version_id": newer,
             "approval_blockers": problems(db, principal, doc) if doc.status == "NEEDS_REVIEW" else [],
             "history": [{"id": e.id, "action": e.action, "actor_sub": e.actor_sub, "created_at": e.created_at,
                          "comment": (e.data or {}).get("comment"), "reason": (e.data or {}).get("reason")} for e in events]}

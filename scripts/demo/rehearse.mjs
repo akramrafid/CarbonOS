@@ -2,6 +2,8 @@
 // separate calculation produced. Nothing is mocked. Usage, with a demonstration running (scripts/demo/offline.sh):
 //   node scripts/demo/rehearse.mjs --runs 10 [--no-network] [--lang bn] [--theme light] [--browser firefox] [--shots DIR] [--out FILE]
 // --no-network refuses every request that leaves this computer, and fails the run if the page tried one.
+// --documents rehearses the optional extra segment instead: a scan of the fictional Bangla bill, from upload to a sourced
+// answer and a refusal. The reading service recognises the text while the audience waits; nothing is prepared.
 // --video DIR records the run at a pace a person can follow, with version, data status and date on every frame (Plan C).
 // To take the network away from the service and the browser as well, start both under scripts/demo/no-network.sb (macOS).
 import fs from 'node:fs';
@@ -23,6 +25,7 @@ const BROWSER = arg('browser', 'chromium');
 const SHOTS = arg('shots', null);
 const VIDEO = arg('video', null);
 const PACE = VIDEO ? Number(arg('pace', '4000')) : 0;
+const DOCUMENTS = process.argv.includes('--documents');
 const NO_NETWORK = process.argv.includes('--no-network');
 const COMMIT = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
 const T = WORKSPACE_I18N[LANG].workspace;
@@ -81,7 +84,111 @@ async function rehearse(browser, run) {
   const total = (id) => page.locator(`[data-run-total="${id}"]`);
   const button = (name, scope = page) => scope.getByRole('button', { name, exact: true });
 
+  const finish = () => {
+    check(outside.length === 0, `requests left this computer: ${[...new Set(outside)].slice(0, 3).join(', ')}`);
+    check(problems.length === 0, problems.slice(0, 3).join(' | '));
+    return { run, pass: true, steps };
+  };
+
+  // The eight steps of the document segment (docs/carbonos-v4/p04/13_PM_DEMO_AND_OFFLINE_RELIABILITY.md).
+  const documentSegment = async () => {
+    const E = T.evidence, D = E.doc, C = T.copilotPage;
+    const record = page.locator('[data-evidence-record]');
+    const state = (name) => page.locator(`[data-evidence-record][data-evidence-status="${name}"]`);
+    const ask = async (question) => {
+      const form = page.locator('[data-copilot-panel] form').first();
+      await form.locator('input[name="question"]').fill(question);
+      await form.locator('button[type="submit"]').click();
+      const answer = page.locator('[data-evidence-answer]:visible');
+      await answer.getByText(question).waitFor();
+      return answer;
+    };
+    let address;
+    await step('open-workspace', async () => {
+      await page.goto('/platform/esg');
+      await page.locator('[data-cc-total=ready]').waitFor();
+      await persona('contributor');
+    });
+    await step('1-upload-scan', async () => {
+      await page.goto('/platform/esg?section=evidence');
+      await button(E.upload).first().click();
+      await button(D.sampleScan).click();
+      await page.getByText(T.intake.sampleReady.split('{{')[0], { exact: false }).waitFor();
+      await button(D.send).click();
+      await record.waitFor();
+    });
+    await step('2-read', async () => {
+      await state('NEEDS_REVIEW').waitFor({ timeout: 60000 }); // the state of the service, after the text was recognised
+      check((await record.innerText()).includes(D.scans.NOT_SCANNED), 'the record does not say that no malware scanner looked at the file');
+      address = new URL(page.url());
+    });
+    await step('3-evidence-of-each-value', async () => {
+      await button(D.openValues).click();
+      await page.getByRole('link', { name: E.continueIntake }).click();
+      await page.locator('[data-intake-step="check"]').waitFor();
+      await page.locator('[data-page-image]').waitFor();
+      const kwh = page.locator('[data-value="energy.kwh.total"]');
+      check((await kwh.innerText()).includes('158,400 kWh'), 'the scan was not read as 158,400 kWh');
+      check(await kwh.locator('[data-unsure]').count() === 1, 'the doubtful reading is not marked');
+      check((await page.locator('[data-value="cost.total"]').innerText()).includes(T.intake.notRead), 'the unreadable amount was given a value');
+    });
+    await step('4-people-decide', async () => {
+      const amount = page.locator('[data-value="cost.total"]');
+      await amount.locator('input[name="value"]').fill('1900800');
+      await button(T.intake.save, amount).click();
+      await page.locator('[data-value="cost.total"][data-state="verified"]').waitFor();
+      for (const waiting = page.locator('[data-value][data-state="awaiting"]'); await waiting.count();) {
+        const key = await waiting.first().getAttribute('data-value');
+        await waiting.first().locator('[data-confirm-value]').click();
+        await page.locator(`[data-value="${key}"][data-state="verified"]`).waitFor();
+      }
+      await page.goto(address.pathname + address.search);
+      await record.waitFor();
+      check(await page.getByRole('button', { name: D.approve, exact: true, disabled: false }).count() === 0, 'the contributor could approve the own upload');
+      await persona('reviewer');
+      await page.goto(address.pathname + address.search);
+      await button(D.approve).click();
+      await state('APPROVED').waitFor();
+    });
+    await step('5-ledger', async () => {
+      await persona('contributor');
+      await page.goto(address.pathname + address.search);
+      await button(D.openValues).click();
+      await page.getByRole('link', { name: E.continueIntake }).click();
+      await button(T.intake.toSend).click();
+      await button(T.intake.previewRun).click();
+      await page.locator('[data-intake-preview]').getByText('101,376 kg').waitFor();
+      await button(T.intake.send).click();
+      await page.locator('[data-intake-sent] [data-status="SUBMITTED"]').waitFor(); // still needs the approval of the record
+    });
+    await step('6-question', async () => {
+      await page.goto('/platform/esg?section=copilot');
+      await page.locator('[data-copilot-corpus-status]').waitFor();
+      const answer = await ask(LANG === 'bn' ? 'DEMO-E-2202-2606 বিলে মোট বিদ্যুৎ ব্যবহার কত?' : 'What is the total energy on the electricity bill DEMO-E-2202-2606?');
+      await answer.locator('[data-claim]').filter({ hasText: '১৫৮,৪০০ kWh' }).first().waitFor();
+    });
+    await step('7-source', async () => {
+      await page.locator('[data-evidence-sources]:visible').getByRole('link', { name: C.openPage.replace('{{page}}', '1') }).first().click();
+      await page.locator('[data-page-image]').waitFor();
+      await state('APPROVED').waitFor();
+    });
+    await step('8-refusal', async () => {
+      await page.goto('/platform/esg?section=copilot');
+      await page.locator('[data-copilot-corpus-status]').waitFor();
+      const answer = await ask(LANG === 'bn' ? 'এই বিলের কারণে শাপলা টেক্সটাইলস কি CBAM থেকে মুক্ত?' : 'Is Shapla Textiles exempt from CBAM because of this bill?');
+      await answer.locator('[data-refusal="out_of_corpus"]').waitFor();
+      check(await answer.locator('[data-claim], [data-evidence-sources]').count() === 0, 'the refusal shows a claim or a source');
+    });
+    await step('reset', async () => {
+      await page.goto('/platform/esg');
+      await button(T.demoBanner.reset).click();
+      await button(T.demoBanner.confirm).click();
+      await page.getByText(T.demoBanner.resetDone).waitFor();
+    });
+  };
+
   try {
+    if (DOCUMENTS) { await documentSegment(); return finish(); }
     await step('home', async () => {
       await page.goto('/', { waitUntil: 'domcontentloaded' });
       await page.locator('h1').first().waitFor();
@@ -178,9 +285,7 @@ async function rehearse(browser, run) {
       await button(T.demoBanner.confirm).click();
       await page.getByText(T.demoBanner.resetDone).waitFor();
     });
-    check(outside.length === 0, `requests left this computer: ${[...new Set(outside)].slice(0, 3).join(', ')}`);
-    check(problems.length === 0, problems.slice(0, 3).join(' | '));
-    return { run, pass: true, steps };
+    return finish();
   } catch (e) {
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `failed-${run}-${LANG}.png`), fullPage: true }).catch(() => {});
     return { run, pass: false, error: String(e.message).split('\n').slice(0, 4).join(' '), problems: problems.slice(0, 5), steps };
@@ -204,7 +309,7 @@ const record = {
   commit: COMMIT,
   uncommitted_changes: execFileSync('git', ['status', '--porcelain', '--', 'src', 'inference', 'scripts'], { cwd: ROOT, encoding: 'utf8' }).trim() !== '',
   fixture: FIXTURE_ID, dataset: status.dataset, runtime: status.runtime, network: NO_NETWORK ? 'refused' : 'allowed', presenter: 'automated browser, not a person',
-  browser: `${BROWSER} ${browser.version()}`, language: LANG, theme: THEME, passed: results.filter((r) => r.pass).length, runs: results,
+  segment: DOCUMENTS ? 'documents' : 'main', browser: `${BROWSER} ${browser.version()}`, language: LANG, theme: THEME, passed: results.filter((r) => r.pass).length, runs: results,
 };
 if (arg('out', null)) fs.writeFileSync(arg('out'), `${JSON.stringify(record, null, 2)}\n`);
 process.exit(results.every((r) => r.pass) ? 0 : 1);

@@ -99,7 +99,7 @@ function ValueForm({ definition, initial, busy, onSave, onCancel }) {
   );
 }
 
-function ValueRow({ value, definition, label, selected, busy, onSelect, onReview }) {
+function ValueRow({ value, definition, label, selected, unsure, busy, onSelect, onReview }) {
   const { t } = useTranslation();
   const [editing, setEditing] = useState(false);
   const { state, status } = valueReviewState(value);
@@ -117,6 +117,7 @@ function ValueRow({ value, definition, label, selected, busy, onSelect, onReview
         <div><dt className="text-caption text-fg-secondary">{t('workspace.intake.printed')}</dt><dd className="break-words text-fg-primary">{value.raw_text || '—'}</dd></div>
         <div><dt className="text-caption text-fg-secondary">{t('workspace.intake.read')}</dt><dd className="break-words text-base font-semibold tabular-nums text-fg-primary">{readable ? `${value.unit ? formatQuantity(value.value_text) : value.value_text} ${value.unit || ''}` : t('workspace.intake.notRead')}</dd></div>
       </dl>
+      {unsure && state === 'awaiting' && <p className="text-ui text-status-warning" data-unsure>{t('workspace.intake.unsure')}</p>}
       {editing || (!readable && state === 'awaiting') ? (
         <ValueForm definition={definition} initial={value} busy={busy} onSave={(v, unit) => review('correct', { value: v, unit })} onCancel={readable ? () => setEditing(false) : null} />
       ) : (
@@ -144,6 +145,7 @@ function CheckStep({ bill, gaps, definitions, onChanged, onNext, onRestart }) {
   const preview = usePagePreview(`/api/esg/bills/${bill.id}/document`, shownPage);
   const labelOf = (key, labels = definitions[key]?.labels) => labels?.[i18n.language] || labels?.en || key;
   const missing = gaps?.missing_required || [];
+  const unsure = new Set((gaps?.low_confidence || []).map((f) => f.field));
   const problems = (bill.findings || []).filter((f) => f.blocking);
   const blocked = waiting.length > 0 || missing.length > 0 || problems.length > 0;
 
@@ -180,7 +182,7 @@ function CheckStep({ bill, gaps, definitions, onChanged, onNext, onRestart }) {
           <h3 className="text-base font-semibold text-fg-primary">{t('workspace.intake.values')}</h3>
           <ul ref={list} className="space-y-3">
             {values.map((v) => (
-              <ValueRow key={v.id} value={v} definition={definitions[v.parameter_key]} label={labelOf(v.parameter_key)} selected={v.id === selectedId}
+              <ValueRow key={v.id} value={v} definition={definitions[v.parameter_key]} label={labelOf(v.parameter_key)} selected={v.id === selectedId} unsure={unsure.has(v.parameter_key)}
                 busy={action.busy} onSelect={() => setSelectedId(v.id)} onReview={review} />
             ))}
             {missing.map((m) => (

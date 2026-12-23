@@ -1,6 +1,6 @@
 'use client';
 
-// A source document that is not a bill: the original next to the text that was read from it, and its record. The text is
+// A source document: the original next to the text that was read from it, and its record. The text is
 // quoted as read, in the document's own language, and is never translated.
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -46,7 +46,8 @@ export default function TextDocument({ documentId, facilityNames = {}, canWrite,
         </div>
       </div>
       <DocumentRecord record={record} facilityName={facilityNames[doc.facility_id]} canWrite={canWrite} canReview={canReview} onNewVersion={onNewVersion} />
-      {doc.sha256 && !doc.bill_id && (
+      {/* Until a bill is approved its values are checked on their own page; afterwards the Copilot cites its text. */}
+      {doc.sha256 && (!doc.bill_id || doc.status === 'APPROVED') && (
         <div className="grid gap-6 xl:grid-cols-2">
           <Original id={documentId} filename={doc.filename} page={page} onPage={setPage} />
           <Panel title={D('textTitle')} description={D('textDescription')}>

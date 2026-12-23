@@ -34,6 +34,9 @@ class ScannedBill(Fixture):
         self.assertEqual(values["energy.kwh.total"]["value_text"], "158400")
         self.assertLess(float(values["energy.kwh.total"]["confidence"]), 0.85)  # the two readings differ: a person decides
         self.assertIsNone(values.get("cost.total", {}).get("value_text"))  # unreadable, and not made up
+        unsure = {f["field"] for f in self.call("contributor", f"bills/{bill['id']}/gaps")["low_confidence"]}
+        self.assertIn("energy.kwh.total", unsure)  # the page marks it for the person who checks
+        self.assertNotIn("account.number", unsure)
         self.assertTrue(all(v["bbox"] for v in values.values()))
         early = self.ask("What is the total energy on the electricity bill DEMO-E-2202-2606?")
         self.assertEqual((early["insufficient_data"], early["refusal_details"].get("code")), (True, "NAME_NOT_IN_SOURCES"), early["answer"])  # not approved yet, and no other bill in its place
