@@ -19,7 +19,7 @@ export default {
         'secondary-accent': rgb('secondary-accent'),
       },
       // Bangla text sets lang="bn" (or .script-bengali) which selects var(--font-bengali-stack) in tokens.css;
-      // keeping the Latin stacks free of var(--font-bengali) avoids loading the 106 KB Bengali font on English pages.
+      // keeping the Latin stacks free of the Bangla font avoids loading the 106 KB Bengali font on English pages.
       fontFamily: {
         sans: ['var(--font-inter)', 'system-ui', '-apple-system', 'sans-serif'],
         display: ['var(--font-display-face)', 'var(--font-inter)', 'system-ui', 'sans-serif'],

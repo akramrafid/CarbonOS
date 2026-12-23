@@ -41,10 +41,15 @@ export const addTexts = (language, texts) => i18n.addResourceBundle(language, 't
 /**
  * The reader's choice of a language. It is remembered before the texts are fetched: a link followed at once must open
  * in the chosen language too. The server renders the next page from this cookie.
+ * The Bangla letters are fetched before the switch, for at most a second: a page never changes its font afterwards.
  */
-export function chooseLanguage(language) {
+export async function chooseLanguage(language) {
   document.cookie = `${LANGUAGE_COOKIE}=${normalizeLanguage(language)}; path=/; max-age=31536000; SameSite=Lax`;
-  return i18n.changeLanguage(language);
+  if (normalizeLanguage(language) === 'bn') {
+    await Promise.race([document.fonts.load("1em 'CarbonOS Bangla'", 'ক'), new Promise((resolve) => setTimeout(resolve, 1000))]).catch(() => {});
+  }
+  // Somebody may have chosen again while waiting.
+  return i18n.changeLanguage(readLanguageCookie(document.cookie) ?? language);
 }
 
 /** One instance per request on the server (requests in different languages overlap); the shared one in the browser. */

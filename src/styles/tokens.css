@@ -50,7 +50,7 @@
   --font-display: var(--font-display-face, 'Plus Jakarta Sans'), var(--font-inter, 'Inter'), system-ui, -apple-system, sans-serif;
   --font-ui: var(--font-inter, 'Inter'), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-data: var(--font-mono-face, 'JetBrains Mono'), ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-bengali-stack: var(--font-bengali, 'Noto Sans Bengali'), 'Hind Siliguri', var(--font-ui);
+  --font-bengali-stack: 'CarbonOS Bangla', var(--font-inter, 'Inter'), 'Noto Sans Bengali', 'Hind Siliguri', var(--font-ui);
 
   /* Fluid Type Scale */
   --type-display: clamp(2.75rem, 5.5vw, 5.25rem);
@@ -316,6 +316,16 @@
   font-display: swap;
 }
 
+/* Noto Sans Bengali (variable; the Bengali subset of Google Fonts), SIL Open Font License 1.1. Latin letters and all
+   digits in a Bangla text are Inter, as on the English pages. */
+@font-face {
+  font-family: 'CarbonOS Bangla';
+  src: url('/fonts/noto-sans-bengali-d8cebde0.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: optional;
+  unicode-range: U+951-952, U+964-965, U+980-9FE, U+1CD0-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1;
+}
 
 :lang(bn),
 [lang="bn"],
