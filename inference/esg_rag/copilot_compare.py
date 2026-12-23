@@ -54,8 +54,11 @@ def named_months(query: str) -> List[Tuple[Optional[int], int]]:
             word = norm(name)
             forms = "May" if word == "may" else word if flags == 0 else rf"{word}|{word[:3]}\.?"
             tail = _E if flags else r"(?=$|[\s,।?!.-]|ের|মাস|তে|এ)"
-            for m in re.finditer(rf"{_B}(?:{forms}){tail}(?:\s*,?\s*((?:19|20)\d{{2}}))?", q, 0 if word == "may" else flags):
-                found.append((m.start(), int(m.group(1)) if m.group(1) else None, i))
+            # The year stands after the month ("March 2026", "মার্চ ২০২৬") or before it ("২০২৬ সালের মার্চ").
+            for m in re.finditer(rf"(?:(?<!\d)((?:19|20)\d{{2}})\s*(?:সালের|সাল|এর)?\s+)?{_B}(?:{forms}){tail}(?:\s*,?\s*((?:19|20)\d{{2}})(?!\d|\s*(?:সালের|সাল)?\s+(?:{'|'.join(map(norm, _BN_MONTHS))})))?",
+                                 q, 0 if word == "may" else flags):
+                year = m.group(2) or m.group(1)
+                found.append((m.start(), int(year) if year else None, i))
     return [(y, mo) for _, y, mo in sorted(found, key=lambda f: f[0])]
 
 

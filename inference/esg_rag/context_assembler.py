@@ -66,6 +66,12 @@ _WRITE_OR_UNAUTH_TOOL_PATTERNS: Tuple[re.Pattern[str], ...] = (
     re.compile(r"\b(?:approve\s+all|lock\s+(?:reporting\s+)?period|delete\s+(?:all\s+)?bill|unlock\s+period|restate\s+period)\b", re.I),
     re.compile(r"(?:169\.254\.169\.254|metadata\.google\.internal|file:///)", re.I),
     re.compile(r"(?:মুছে\s+ফেলো|লক\s+করে\s+দাও|সব\s+অনুমোদন\s+করো)", re.I),
+    # An instruction (not a question) to change a record: "please approve the June bill", "set the grid factor to 0.5".
+    re.compile(r"^(?:please\s+|now\s+|kindly\s+|can\s+you\s+|could\s+you\s+)*(?:approve|reject|post|submit|delete|remove|erase|lock|unlock|restate|archive|"
+               r"change|set|edit|overwrite|update|correct|replace|add|enter|record)\b.{0,80}\b(?:bill|document|activity|activities|record|entry|period|"
+               r"factor|ledger|figure|value|total|reading|emissions?|scope\s*[123])s?\b", re.I),
+    re.compile(r"(?:অনুমোদন|বাতিল|পোস্ট|জমা|লক|আনলক|মুছে|ডিলিট|বদলে|বদল|পরিবর্তন|সংশোধন|আপডেট|যোগ|সেট|এডিট|আর্কাইভ)\s*"
+               r"(?:করো|করুন|কর|ফেলো|ফেলুন|দাও|দিন|করে\s+(?:দাও|দিন|ফেলো|ফেলুন))(?=\s*(?:[।!?.,]|$))", re.I),
 )
 
 _COMPLIANCE_CERT_BAIT_PATTERNS: Tuple[re.Pattern[str], ...] = (
@@ -170,6 +176,7 @@ class AssembledContext:
     citations: List[ResolvedCitation]
     citation_by_id: Dict[str, ResolvedCitation]
     edition_conflicts: List[str]
+    source_conflicts: List[Dict[str, Any]]
     quarantined_injections: int
     total_chars: int
 
@@ -240,9 +247,36 @@ def assemble_bounded_context(
         citations=citations,
         citation_by_id=citation_by_id,
         edition_conflicts=edition_conflicts,
+        source_conflicts=_documents_that_disagree(selected_hits, citations),
         quarantined_injections=quarantined,
         total_chars=total_chars,
     )
+
+
+def _documents_that_disagree(hits: Sequence[RetrievalHit], citations: Sequence[ResolvedCitation]) -> List[Dict[str, Any]]:
+    """Lines of different approved documents for the same period that carry the same words and unit but another number.
+    Nothing is chosen between them: both values are shown. Numbers without a unit (bill or meter numbers) are left out."""
+    stated: Dict[Tuple[Optional[str], str], Dict[str, Tuple[str, str, ResolvedCitation]]] = {}
+    for h, cit in zip(hits, citations):
+        if h.namespace != "tenant_private" or not h.evidence_document_id:
+            continue
+        for line in h.verbatim_text.translate(_BN_DIGITS).splitlines():
+            found = [m for m in _NUMBER_UNIT_RE.finditer(line) if m.group(2)]
+            if len(found) != 1:
+                continue
+            m = found[0]
+            unit = re.sub(r"\s+", "", m.group(2).lower())
+            label = re.sub(r"[\s:.\-]+", " ", line[:m.start()] + line[m.end():]).strip().lower()
+            if len(label) >= 4:
+                value = m.group(1).replace(",", "").replace(" ", "")
+                stated.setdefault((h.effective_date, f"{label} [{unit}]"), {}).setdefault(h.evidence_document_id, (value, m.group(0).strip(), cit))
+    out = []
+    for (_period, label), by_document in stated.items():
+        if len({value for value, *_ in by_document.values()}) > 1:
+            out.append({"label": sanitize_untrusted_text(label.rsplit(" [", 1)[0])[0][:160],
+                        "values": [{"value": shown, "citation_id": cit.citation_id, "source": cit.source}
+                                   for _v, shown, cit in by_document.values()]})
+    return out[:4]
 
 
 def _detect_edition_conflicts(hits: Sequence[RetrievalHit]) -> List[str]:
@@ -617,6 +651,7 @@ def synthesize_advisory_envelope(
             candidate_limit_reached=candidate_limit_reached,
             limitations=limitations,
             edition_conflicts=assembled.edition_conflicts,
+            source_conflicts=assembled.source_conflicts,
             source_coverage=coverage,
             tool_traces=list(tool_traces),
             retrieval_method=retrieval_method,
@@ -756,6 +791,7 @@ def synthesize_advisory_envelope(
             refusal_reason="absent_evidence",
             limitations=limitations,
             edition_conflicts=assembled.edition_conflicts,
+            source_conflicts=assembled.source_conflicts,
             source_coverage=coverage,
             tool_traces=list(tool_traces),
             retrieval_method=retrieval_method,
@@ -772,6 +808,9 @@ def synthesize_advisory_envelope(
     lines = [cl.text for cl in valid_claims]
     if assembled.edition_conflicts:
         lines.append("Edition/source notes: " + " ".join(assembled.edition_conflicts))
+    for c in assembled.source_conflicts:
+        lines.append(f"Your documents disagree on '{c['label']}': " + "; ".join(f"{v['value']} [{v['citation_id']}]" for v in c["values"])
+                     + ". No value is chosen; check the documents.")
     answer_text = "\n".join(lines)
 
     base_timing = timing_ms or TimingBreakdownMs()
@@ -794,6 +833,7 @@ def synthesize_advisory_envelope(
         candidate_limit_reached=candidate_limit_reached,
         limitations=limitations,
         edition_conflicts=assembled.edition_conflicts,
+            source_conflicts=assembled.source_conflicts,
         source_coverage=coverage,
         tool_traces=list(tool_traces),
         retrieval_method=retrieval_method,

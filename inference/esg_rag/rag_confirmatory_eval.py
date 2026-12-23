@@ -580,6 +580,26 @@ def run_answers(split: str, method: str, *, use_dense_model: bool = True, retrie
     }
 
 
+def score_workspace(ask) -> Dict[str, Any]:
+    """The questions about an organization's own ledger, against the demonstration fixture. `ask(question)` returns the
+    answer as the API gives it. An answer passes only when code, months and stored figures are all as expected."""
+    rows = []
+    for it in _load_dataset("confirmatory")["workspace_items"]:
+        want, got = it["expect"], ask(it["question"])
+        facts = {c.get("code"): c.get("params") or {} for c in got["claims"]}
+        if "refusal" in want:
+            ok = got["refusal_reason"] == want["refusal"] and want.get("reason") in (None, (got.get("refusal_details") or {}).get("code"))
+        else:
+            total = facts.get("TOTAL_CHANGE", {})
+            ok = not got["insufficient_data"] and all(c in facts for c in want["codes"]) and not got["citations"] and all(
+                str(total.get(k)) == want[k] for k in ("from", "to", "from_kg", "to_kg") if k in want)
+            if want.get("grain") == "period":
+                ok = ok and not re.match(r"\d{4}-\d{2}$", str(total.get("from")))
+        rows.append({"query_id": it["query_id"], "language": it["language"], "family": it["family"], "passed": bool(ok),
+                     "refusal": got["refusal_reason"], "codes": sorted(k for k in facts if k)})
+    return {"split_sha256": split_sha256("workspace"), "passed": _prop(sum(r["passed"] for r in rows), len(rows)), "per_query": rows}
+
+
 def run_retrieval(split: str, methods: Sequence[str], *, use_dense_model: bool = True) -> Dict[str, Any]:
     from .bilingual_retrieval import BilingualCorpusRetriever, DEFAULT_R2_CONFIG
     from .corpus_ingestion import build_default_registry

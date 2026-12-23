@@ -1017,7 +1017,8 @@ def build_copilot_readiness_state(
         },
         generation_readiness={
             "deterministic_extractive_fallback": "EVALUATED_OFFLINE_DETERMINISTIC",
-            "verified_table_cells": "ADVISORY_REVIEW_REQUIRED (04B-R held-out gates not met; see phase-04b-recovery/04)",
+            "verified_table_cells": "ADVISORY_REVIEW_REQUIRED" if enabled("TABLE_CELLS") else "SWITCHED_OFF",
+            "checks_of_names_words_and_editions": "ADVISORY_REVIEW_REQUIRED" if enabled("CHECK_ANCHORS") else "SWITCHED_OFF",
             "external_llm_provider": "NOT_EVALUABLE (DISABLED_BY_DEFAULT_NO_PAID_API)",
             "mock_test_doubles": "WIRING_AND_SECURITY_ONLY",
         },
@@ -1025,6 +1026,6 @@ def build_copilot_readiness_state(
         production_blockers=[
             "4/6 official regulatory PDFs AWAITING_OWNER_PDF (Bangladesh_Updated_NDC_2021.pdf, ECR_2023_Gazette_Official.pdf, GHG_Protocol_Corporate_Standard.pdf, GHG_Protocol_Scope2_Guidance.pdf)",
             "External LLM generation disabled / NOT_EVALUABLE without authorized provider terms",
-            "Real Bangladesh utility bills (0 samples), Bangladesh grid primary sources + second approver, Render memory tier, WORM storage, malware scanning, DB role separation",
+            "Real Bangladesh utility bills (0 samples), Bangladesh grid primary sources + second approver, hosting memory, WORM storage, a running malware scanner, database roles on a real server",
         ],
     )

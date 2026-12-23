@@ -335,6 +335,8 @@ class AdvisoryAnswerEnvelope(BaseModel):
     limitations: List[str] = Field(default_factory=list)
     candidate_limit_reached: bool = False  # not every passage of the organization was searched
     edition_conflicts: List[str] = Field(default_factory=list)
+    # Two of the organization's documents that state different values for the same thing: {label, values: [{value, citation_id, source}]}
+    source_conflicts: List[Dict[str, Any]] = Field(default_factory=list)
     source_coverage: CorpusCoverageState
     tool_traces: List[ToolExecutionTrace] = Field(default_factory=list)
     retrieval_method: str = Field(..., min_length=2, max_length=80)
