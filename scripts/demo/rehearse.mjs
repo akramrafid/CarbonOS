@@ -104,6 +104,8 @@ async function rehearse(browser, run) {
       return answer;
     };
     let address;
+    const BLURRED = { 'energy.kwh.total': ['158400', '158,400 kWh'], 'cost.total': ['1900800', '1,900,800 BDT'] }; // what the page says
+    const read = {};
     await step('open-workspace', async () => {
       await page.goto('/platform/esg');
       await page.locator('[data-cc-total=ready]').waitFor();
@@ -127,20 +129,22 @@ async function rehearse(browser, run) {
       await page.getByRole('link', { name: E.continueIntake }).click();
       await page.locator('[data-intake-step="check"]').waitFor();
       await page.locator('[data-page-image]').waitFor();
-      // Tesseract reads the blurred figures differently on different processors: a figure may be missing, never wrong.
-      const shown = { 'energy.kwh.total': '158,400 kWh', 'cost.total': '1,900,800 BDT' };
-      for (const [key, printed] of Object.entries(shown)) {
+      // Versions of Tesseract read the blurred figures differently. A figure may be missing or wrong, but then it is marked.
+      for (const [key, [, shown]] of Object.entries(BLURRED)) {
         const value = page.locator(`[data-value="${key}"]`);
-        const read = !(await value.innerText()).includes(T.intake.notRead);
-        if (!read) continue;
-        check((await value.innerText()).includes(printed), `${key} was misread`);
-        check(await value.locator('[data-unsure]').count() === 1, `the doubtful reading of ${key} is not marked`);
+        check(await value.count() === 1, `${key} is asked for twice`);
+        const text = await value.innerText();
+        read[key] = text.includes(shown);
+        if (!text.includes(T.intake.notRead)) check(await value.locator('[data-unsure]').count() === 1, `the doubtful reading of ${key} is not marked`);
       }
+      check(await page.locator('[data-missing]').count() === 0, 'a figure that stands on the page is also called missing');
     });
     await step('4-people-decide', async () => {
-      for (const [key, printed] of [['energy.kwh.total', '158400'], ['cost.total', '1900800']]) {
+      for (const [key, [printed]] of Object.entries(BLURRED)) {
+        if (read[key]) continue;
         const value = page.locator(`[data-value="${key}"]`);
-        if (!(await value.innerText()).includes(T.intake.notRead)) continue;
+        const change = value.getByRole('button', { name: new RegExp(`^${T.intake.change}`) });
+        if (await change.count()) await change.click();
         await value.locator('input[name="value"]').fill(printed);
         await button(T.intake.save, value).click();
         await page.locator(`[data-value="${key}"][data-state="verified"]`).waitFor();

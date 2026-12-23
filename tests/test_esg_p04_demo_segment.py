@@ -41,18 +41,18 @@ class ScannedBill(Fixture):
         bill = self.call("contributor", f"bills/{seen['bill_id']}")
         values = {v["parameter_key"]: v for v in bill["values"] if v["parameter_key"]}
         read = {k: v["value_text"] for k, v in values.items()}
-        # What Tesseract makes of the blurred figures differs between processors. A value may be missing; it is never wrong.
-        self.assertEqual({k: v for k, v in read.items() if v not in (None, PRINTED[k])}, {}, scan_text := seen_text(self, doc))
+        # What Tesseract makes of the blurred figures differs between its versions. A figure may be missing, and a wrong one is marked.
+        scan_text = seen_text(self, doc)
+        unsure = {f["field"] for f in self.call("contributor", f"bills/{bill['id']}/gaps")["low_confidence"]}
+        self.assertLessEqual({k for k, v in read.items() if v not in (None, PRINTED[k])}, unsure, (read, scan_text))
         self.assertEqual({k: read[k] for k in ("account.number", "period.start", "period.end")}, {k: PRINTED[k] for k in ("account.number", "period.start", "period.end")}, scan_text)
-        gaps = self.call("contributor", f"bills/{bill['id']}/gaps")
-        if read["energy.kwh.total"]:
-            self.assertIn("energy.kwh.total", {f["field"] for f in gaps["low_confidence"]})  # the two readings differ: a person decides
+        self.assertIn("energy.kwh.total", unsure)  # the two readings differ, or there is none: a person decides
         self.assertTrue(all(v["bbox"] for v in values.values()))
         early = self.ask("What is the total energy on the electricity bill DEMO-E-2202-2606?")
         self.assertEqual((early["insufficient_data"], early["refusal_details"].get("code")), (True, "NAME_NOT_IN_SOURCES"), early["answer"])  # not approved yet, and no other bill in its place
 
         for key, v in values.items():
-            if v["value_text"] is None:
+            if v["value_text"] != PRINTED[key]:
                 self.call("contributor", f"bill-values/{v['id']}/correct", {"value": PRINTED[key], "unit": v["unit"] or UNITS.get(key), "comment": "Read from the page"})
             else:
                 self.call("contributor", f"bill-values/{v['id']}/confirm", {})
