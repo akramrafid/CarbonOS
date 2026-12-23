@@ -1,203 +1,161 @@
 'use client';
 
-import React, { Suspense, lazy, useState } from 'react';
+// /carbon-monitoring: choose or draw a place, ask the analysis server about it, read what it returned. Every figure on
+// this page comes from that answer; without one the page says why. No crediting figure exists here.
+import React, { useMemo, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useTranslation } from 'react-i18next';
-import { PageHeader } from '../../components/ui/PageHeader';
-import { Tabs } from '../../components/ui/Tabs';
+import { useTheme } from '../../context/ThemeContext';
 import { Button } from '../../components/ui/Button';
-import { Combobox, DateRangePicker, Input } from '../../components/ui/Fields';
+import { Fact, FactList } from '../../components/ui/EvidenceDrawer';
+import { Input } from '../../components/ui/Fields';
+import { PageHeader } from '../../components/ui/PageHeader';
+import { StatusChip } from '../../components/ui/StatusChip';
+import { Tabs } from '../../components/ui/Tabs';
 import { ATLAS_TEXT } from '../../features/carbon-monitoring/atlasText';
+import reference from '../../features/carbon-monitoring/bangladesh.json';
 import { CHT_RESERVE, SUNDARBANS_RESERVE, calculateGeodesicMetrics } from '../../features/carbon-monitoring/constants/geoUtils';
-import { LAYER_CONFIG } from '../../features/carbon-monitoring/constants/layerConfig';
+import { alertShapes, atlasLayers, drawingShape, placeShape, pointShape, resultCells } from '../../features/carbon-monitoring/mapShapes';
+import { AnalysisRequest, JobResult, Legend, PointReading, Section, figure } from '../../features/carbon-monitoring/PlacePanel';
 import { useAtlas } from '../../features/carbon-monitoring/useAtlas';
 
-const DmrvMapStudio = lazy(() => import('../../components/DmrvMapStudio'));
+const MAP_SIZE = 'h-[max(20rem,48dvh)] lg:h-[max(30rem,calc(100dvh-17rem))]';
+const MapCanvas = dynamic(() => import('../../components/ui/MapCanvas').then((m) => m.MapCanvas), { ssr: false, loading: () => <div className={`bg-bg-muted ${MAP_SIZE}`} /> });
 
-const CARD = 'rounded-control border border-border-subtle bg-bg-surface p-4';
-const isNumber = (v) => typeof v === 'number' && Number.isFinite(v);
+const OUTLINES = { sundarbans: SUNDARBANS_RESERVE, hills: CHT_RESERVE };
+const CONNECTION_TONE = { connected: 'success', connecting: 'waiting', offline: 'neutral', signIn: 'info' };
 
-/** A figure with its unit, or the words for a missing one. Never a zero or a sample standing in. */
-const figure = (value, unit, digits, lang, missing) =>
-  isNumber(value) ? `${value.toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-GB', { maximumFractionDigits: digits })}${unit ? ` ${unit}` : ''}` : missing;
-
-function ResultTable({ rows, text, caption }) {
+function PlaceRow({ active, name, note, onClick, ...rest }) {
   return (
-    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={caption}>
-      <table className="w-full min-w-[34rem] text-left text-ui">
-        <caption className="sr-only">{caption}</caption>
-        <thead>
-          <tr className="border-b border-border-strong text-fg-secondary">
-            {Object.entries(text.columns).map(([key, label]) => <th key={key} scope="col" className="py-2 pr-4 font-semibold">{label}</th>)}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map(({ key, value, range }) => (
-            <tr key={key} className="border-b border-border-subtle align-top">
-              <th scope="row" className="py-3 pr-4 font-medium text-fg-primary">{text.figures[key][0]}</th>
-              <td className="py-3 pr-4 font-semibold tabular-nums text-fg-primary">{value}</td>
-              <td className="py-3 pr-4 tabular-nums text-fg-secondary">{range ?? text.notReported}</td>
-              <td className="py-3 text-fg-secondary">{text.figures[key][1]}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <li className="border-b border-border-subtle">
+      <Button variant="ghost" aria-pressed={active} onClick={onClick} {...rest}
+        className={`!h-auto w-full !justify-start border-l-2 !px-3 py-2 text-left ${active ? 'border-accent bg-bg-elevated !text-fg-primary' : 'border-transparent'}`}>
+        <span className="block"><span className="block font-semibold text-fg-primary">{name}</span><span className="block text-caption text-fg-secondary">{note}</span></span>
+      </Button>
+    </li>
   );
 }
 
-function JobResult({ job, text, lang }) {
-  const r = job.result ?? {};
-  const f = (value, unit, digits) => figure(value, unit, digits, lang, text.notReported);
-  const range = (low, high, unit) => (isNumber(low) && isNumber(high) ? `${f(low, '', 1)} – ${f(high, unit, 1)}` : null);
-  const facts = [
-    [text.period, job.start_date && job.end_date ? `${job.start_date} – ${job.end_date}` : null],
-    [text.source, job.data_source],
-    [text.model, [job.provenance?.model_type, job.provenance?.model_version].filter(Boolean).join(' ')],
-    [text.trainedOn, job.provenance?.model_trained_on],
-    [text.baselineOrigin, job.baseline?.data_origin],
-  ];
-  return (
-    <section data-atlas-result={job.id} className="space-y-4">
-      <p role="note" className={`border-l-4 pl-3 text-ui text-fg-primary ${job.eo_pixel_verified ? 'border-accent' : 'border-status-warning'}`}>
-        {job.eo_pixel_verified ? text.pixelsUsed : text.pixelsNotUsed}
-      </p>
-      <ResultTable text={text} caption={text.tabs.result} rows={[
-        { key: 'area', value: f(r.forest_area_ha, text.hectares, 1) },
-        { key: 'ndvi', value: f(r.avg_ndvi, '', 3) },
-        { key: 'biomass', value: f(r.estimated_biomass, 'Mg/ha', 1), range: range(r.biomass_lower_90, r.biomass_upper_90, 'Mg/ha') },
-        { key: 'carbon', value: f(r.estimated_carbon, 'tC/ha', 1), range: range(r.carbon_lower_90, r.carbon_upper_90, 'tC/ha') },
-        { key: 'co2', value: f(r.tonnes_co2e, 'tCO₂e', 0) },
-        { key: 'baseline', value: f(job.baseline?.counterfactual_carbon_tc_ha, 'tC/ha', 1) },
-      ]} />
-      <dl className="grid gap-x-6 gap-y-2 text-ui sm:grid-cols-2">
-        {facts.map(([label, value]) => (
-          <div key={label} className="flex gap-2"><dt className="text-fg-secondary">{label}:</dt><dd className="min-w-0 break-words font-medium text-fg-primary">{value || text.notReported}</dd></div>
-        ))}
-      </dl>
-    </section>
-  );
-}
-
-function PixelReading({ pixel, connected, text, lang }) {
-  const f = (value, unit, digits) => figure(value, unit, digits, lang, text.notReported);
-  if (!pixel) return <p className="mt-2 text-ui text-fg-secondary">{connected ? text.pixelHint : text.failed}</p>;
-  return (
-    <div role="status" data-pixel-state={pixel.state} className="mt-2 text-ui text-fg-secondary">
-      <p className="tabular-nums">{pixel.lat}, {pixel.lng}</p>
-      {pixel.state === 'loading' && <p>{text.pixelLoading}</p>}
-      {pixel.state === 'none' && <p>{text.pixelNone} {pixel.reason ? text.states[pixel.reason] : ''}</p>}
-      {pixel.state === 'ready' && (
-        <>
-          <p className="my-2 text-fg-primary">{pixel.data.eo_pixel_verified ? text.pixelsUsed : text.pixelsNotUsed}</p>
-          <ResultTable text={text} caption={text.pixel} rows={[
-            { key: 'ndvi', value: f(pixel.data.ndvi, '', 3) },
-            { key: 'evi', value: f(pixel.data.evi, '', 3) },
-            { key: 'ndwi', value: f(pixel.data.ndwi, '', 3) },
-            { key: 'carbon', value: f(pixel.data.estimated_carbon_tc_ha, 'tC/ha', 1) },
-          ]} />
-        </>
-      )}
-    </div>
-  );
-}
-
-/** /carbon-monitoring: draw an area, request an analysis, read what the server returned. No crediting figures exist here. */
 export default function CarbonMonitoring() {
   const { i18n } = useTranslation();
+  const { theme } = useTheme();
   const lang = i18n.language?.startsWith('bn') ? 'bn' : 'en';
   const text = ATLAS_TEXT[lang];
   const atlas = useAtlas();
-  const [tab, setTab] = useState('map');
+  const { connection, points, analysis, job, pixel, alerts, history } = atlas;
+  const map = useRef(null);
+  const [place, setPlace] = useState(null); // an outline, 'own' or the id of a job; null follows the latest job
   const [drawing, setDrawing] = useState(false);
-  const [basemap, setBasemap] = useState('satellite');
-  const [form, setForm] = useState({ name: '', start: '2026-01-01', end: '2026-06-01', layer: 'ndvi' });
-  const set = (key) => (e) => setForm((prev) => ({ ...prev, [key]: e.target.value }));
+  const [background, setBackground] = useState('satellite');
+  const [pictures, setPictures] = useState('shown');
+  const [layer, setLayer] = useState('ndvi');
 
-  const { connection, points, analysis, job } = atlas;
   const connected = connection === 'connected';
+  const chosen = place ?? job?.id ?? null;
   const area = points.length >= 3 ? calculateGeodesicMetrics(points).areaHa : 0;
-  const running = analysis.state === 'running';
-  const problem = text.states[analysis.state];
-  const openAlerts = atlas.alerts.filter((a) => !a.is_resolved).length;
+  const openAlerts = alerts.filter((a) => !a.is_resolved);
+  const cells = useMemo(() => resultCells(points, layer, job), [points, layer, job]);
+  const layers = useMemo(() => atlasLayers(), []);
+  const data = useMemo(() => ({
+    reference, cells: cells.shapes, place: placeShape(points), drawing: drawingShape(points, drawing), alerts: alertShapes(alerts), point: pointShape(pixel),
+  }), [cells, points, drawing, alerts, pixel]);
 
-  const submit = async (e) => {
-    e.preventDefault();
+  const middle = () => { const { lat, lng } = map.current.getCenter(); return [lat, lng]; };
+  const addCorner = (corner) => atlas.setPoints((all) => [...all, corner]);
+  // On a narrow screen the list is below the map, so the page goes back to the map that shows the choice.
+  const open = (id) => { setPlace(id); if (window.matchMedia('(max-width: 1023px)').matches) map.current?.getContainer().scrollIntoView({ block: 'center' }); };
+  const choose = (id, ring) => { open(id); setDrawing(false); atlas.showOutline(ring); };
+  const showJob = (next) => { open(next.id); setDrawing(false); setLayer((now) => next.analysis_type ?? now); atlas.showJob(next); };
+  const draw = () => { open('own'); atlas.clearPlace(); setDrawing(true); };
+  const submit = async (form) => {
     setDrawing(false);
-    if (await atlas.analyse({ ...form, name: form.name.trim() || text.area })) setTab('result');
+    const done = await atlas.analyse({ ...form, name: form.name.trim() || text.outlines[chosen] || text.unnamed });
+    if (done) setPlace(done.id);
   };
 
-  return (
-    <div className="mx-auto flex w-full max-w-[1780px] flex-col gap-4">
-      <PageHeader title={text.title} description={text.description} />
-      <p role="status" data-atlas-connection={connection} className="text-ui font-medium text-fg-primary">{text.connection[connection]}</p>
-      <Tabs activeTab={tab} onChange={setTab} tabs={[
-        { id: 'map', label: text.tabs.map },
-        { id: 'result', label: text.tabs.result },
-        { id: 'alerts', label: openAlerts ? `${text.tabs.alerts} (${openAlerts})` : text.tabs.alerts },
-      ]} />
+  const name = text.outlines[chosen] || (chosen === 'own' ? text.own : job?.project_name || text.unnamed);
+  const kind = OUTLINES[chosen] ? 'outline' : chosen === 'own' ? 'own' : 'job';
 
-      {tab === 'map' && (
-        <div className="grid gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
-          <form onSubmit={submit} className={`${CARD} flex flex-col gap-4`}>
-            <fieldset className="flex flex-col gap-2">
-              <legend className="text-ui font-semibold text-fg-primary">{text.area}</legend>
-              <p className="text-ui text-fg-secondary">{area > 0 ? figure(area, text.hectares, 0, lang, '') : text.noArea}</p>
-              <Button type="button" variant="secondary" size="sm" aria-pressed={drawing} onClick={() => { if (!drawing) atlas.setPoints([]); setDrawing(!drawing); }}>{drawing ? text.stopDrawing : text.draw}</Button>
-              <Button type="button" variant="secondary" size="sm" onClick={() => atlas.showOutline(SUNDARBANS_RESERVE)}>{text.trySundarbans}</Button>
-              <Button type="button" variant="secondary" size="sm" onClick={() => atlas.showOutline(CHT_RESERVE)}>{text.tryHills}</Button>
-              {points.length > 0 && <Button type="button" variant="secondary" size="sm" onClick={() => atlas.setPoints([])}>{text.clear}</Button>}
-              <p className="text-caption text-fg-secondary">{text.outlineNote}</p>
-              <label className="text-caption font-semibold text-fg-primary">{text.upload}
-                <input type="file" accept=".geojson,.json,.kml" disabled={!connected} className="mt-1 block min-h-[44px] w-full text-ui text-fg-secondary focus-ring-standard"
-                  onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) atlas.uploadBoundary(file); }} />
-              </label>
-            </fieldset>
-            <Input label={text.areaName} maxLength={120} value={form.name} onChange={set('name')} />
-            <DateRangePicker required startLabel={text.from} endLabel={text.to} start={form.start} end={form.end} onChange={(range) => setForm((prev) => ({ ...prev, ...range }))} />
-            <Combobox label={text.layer} value={form.layer} onChange={set('layer')} options={Object.values(LAYER_CONFIG).map((l) => [l.id, l.label[lang]])} />
-            <Button type="submit" variant="primary" loading={running} disabled={!connected || running || !(area > 0)}>{running ? text.running : text.run}</Button>
-            {connected && !(area > 0) && <p className="text-caption text-fg-secondary">{text.needArea}</p>}
-            {problem && <p role="alert" data-testid="analysis-status" className="text-ui font-medium text-status-danger">{problem} {text.failed}</p>}
-          </form>
-          <div className="flex min-w-0 flex-col gap-4">
-            <Suspense fallback={<div className="h-[560px] rounded-control bg-bg-surface" />}>
-              <DmrvMapStudio drawPoints={points} setDrawPoints={atlas.setPoints} isDrawing={drawing} basemap={basemap} setBasemap={setBasemap}
-                activeLayer={form.layer} layerConfig={LAYER_CONFIG} inspectedPixel={atlas.pixel} activeAlerts={atlas.alerts} selectedJob={job}
-                mapBounds={atlas.bounds} onPixelClick={atlas.inspect} onFinishDrawing={() => setDrawing(false)} analyzing={running}
-                text={{ ...text.map3d, legend: LAYER_CONFIG[form.layer].label[lang] }} />
-            </Suspense>
-            <section className={CARD}>
-              <h2 className="text-ui font-semibold text-fg-primary">{text.pixel}</h2>
-              <PixelReading pixel={atlas.pixel} connected={connected} text={text} lang={lang} />
-            </section>
+  return (
+    <div>
+      <PageHeader title={text.title} description={text.description}
+        actions={<StatusChip role="status" data-atlas-connection={connection} tone={CONNECTION_TONE[connection]} className="!whitespace-normal">{text.connection[connection]}</StatusChip>} />
+      <div className="grid gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_21rem] 3xl:grid-cols-[minmax(0,1fr)_28rem]">
+        <div className="min-w-0">
+          <MapCanvas className={`rounded-surface ${MAP_SIZE}`} mapRef={map} label={text.map} unsupported={text.unsupported} background={background === 'plain' ? theme : background}
+            data={data} layers={layers} bounds={atlas.bounds} crosshair={drawing} onPictures={setPictures}
+            onPick={(lat, lng) => (drawing ? addCorner([lat, lng]) : atlas.inspect(lat, lng))}
+            onDoublePick={() => { if (!drawing || points.length < 3) return false; setDrawing(false); return true; }} />
+          {cells.total > 0 && <Legend text={text} lang={lang} layer={layer} cells={cells} job={job} />}
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
+            <p data-map-pictures={pictures} className="max-w-prose text-caption text-fg-secondary">{text.pictures[pictures]} {text.reference}</p>
+            <Tabs size="sm" label={text.background} activeTab={background} onChange={setBackground} tabs={Object.entries(text.backgrounds).map(([id, label]) => ({ id, label }))} />
           </div>
         </div>
-      )}
 
-      {tab === 'result' && (
-        <div className={`${CARD} space-y-6`}>
-          {job ? <JobResult job={job} text={text} lang={lang} /> : <p className="text-ui text-fg-secondary">{text.noHistory}</p>}
-          {atlas.history.length > 1 && (
-            <Combobox label={text.history} value={job?.id} onChange={(e) => atlas.showJob(atlas.history.find((j) => j.id === e.target.value))}
-              options={atlas.history.map((j) => [j.id, `${j.project_name || text.area} · ${j.start_date ?? ''} – ${j.end_date ?? ''}`])} />
+        <div className="min-w-0 space-y-6">
+          <section aria-label={text.places}>
+            <h2 className="mb-2 text-base font-semibold text-fg-primary">{text.places}</h2>
+            <ul className="border-t border-border-subtle">
+              {Object.entries(OUTLINES).map(([id, ring]) => <PlaceRow key={id} data-place={id} active={chosen === id} name={text.outlines[id]} note={text.kind.outline} onClick={() => choose(id, ring)} />)}
+              <PlaceRow data-place="own" active={chosen === 'own'} name={text.own} note={text.draw} onClick={draw} />
+              {history.map((j) => <PlaceRow key={j.id} data-place="job" active={chosen === j.id} name={j.project_name || text.unnamed} note={`${text.kind.job}, ${j.start_date ?? ''} – ${j.end_date ?? ''}`} onClick={() => showJob(j)} />)}
+            </ul>
+            {connected && history.length === 0 && <p className="mt-2 text-ui text-fg-secondary">{text.noHistory}</p>}
+          </section>
+
+          {!chosen && <p className="text-ui text-fg-secondary">{text.placeHint}</p>}
+          {chosen && (
+            <Section title={name} data-place-details={kind}>
+              <FactList>
+                <Fact label={text.area}>{area > 0 ? figure(area, text.hectares, 0, '') : '—'}</Fact>
+                <Fact label={text.reading}>{job ? (job.eo_pixel_verified ? text.observed : text.simulated) : text.noReading}</Fact>
+                <Fact wide label={text.outline}>{text.kind[kind]}</Fact>
+              </FactList>
+              {chosen === 'own' && (
+                <div className="mt-4 space-y-3">
+                  {drawing && <p className="text-ui text-fg-secondary">{text.drawHint}</p>}
+                  <div className="flex flex-wrap gap-2">
+                    {drawing ? <><Button size="sm" onClick={() => addCorner(middle())}>{text.addMiddle}</Button>
+                      <Button size="sm" variant="ghost" disabled={!points.length} onClick={() => atlas.setPoints((all) => all.slice(0, -1))}>{text.removeLast}</Button>
+                      <Button size="sm" disabled={points.length < 3} onClick={() => setDrawing(false)}>{text.stopDrawing}</Button></>
+                      : <Button size="sm" onClick={draw}>{text.draw}</Button>}
+                    {points.length > 0 && <Button size="sm" variant="ghost" onClick={draw}>{text.clear}</Button>}
+                  </div>
+                  <details open={drawing} className="text-ui"><summary className="cursor-pointer py-1 font-medium text-fg-primary">{text.corners} ({points.length})</summary>
+                    {points.length === 0 ? <p className="text-fg-secondary">{text.cornersNone}</p>
+                      : <ol className="list-decimal pl-6 tabular-nums text-fg-secondary">{points.map(([lat, lng], i) => <li key={`${i}-${lat}`}>{lat.toFixed(4)}, {lng.toFixed(4)}</li>)}</ol>}</details>
+                  <Input type="file" label={text.upload} accept=".geojson,.json,.kml" disabled={!connected}
+                    onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; setDrawing(false); if (file) atlas.uploadBoundary(file); }} />
+                </div>
+              )}
+            </Section>
+          )}
+          {chosen && job && <Section title={text.result}><JobResult job={job} text={text} lang={lang} /></Section>}
+          {chosen && kind !== 'job' && (
+            <Section title={text.request}>
+              <AnalysisRequest text={text} lang={lang} connected={connected} ready={area > 0} analysis={analysis} layer={layer} onLayer={setLayer} onSubmit={submit} />
+            </Section>
+          )}
+          {(connected || pixel) && (
+            <Section title={text.pixel}>
+              <PointReading pixel={pixel} text={text} />
+              {connected && <Button size="sm" className="mt-3" onClick={() => atlas.inspect(...middle())}>{text.readMiddle}</Button>}
+            </Section>
+          )}
+          {openAlerts.length > 0 && (
+            <Section title={`${text.alerts} (${openAlerts.length})`}>
+              <p className="text-ui text-fg-secondary">{text.alertsNote}</p>
+              <ul className="divide-y divide-border-subtle">
+                {openAlerts.map((a) => (
+                  <li key={a.id} className="space-y-2 py-3 text-ui"><p className="font-medium text-fg-primary">{a.message}</p><p className="text-fg-secondary">{a.suggested_action}</p>
+                    <Button size="sm" onClick={() => atlas.resolveAlert(a.id)}>{text.resolve}</Button></li>
+                ))}
+              </ul>
+            </Section>
           )}
         </div>
-      )}
-
-      {tab === 'alerts' && (
-        <div className={`${CARD} space-y-3`}>
-          <p className="text-ui text-fg-secondary">{text.alertsNote}</p>
-          {atlas.alerts.length === 0 && <p className="text-ui text-fg-primary">{text.alertsNone}</p>}
-          <ul className="divide-y divide-border-subtle">
-            {atlas.alerts.map((a) => (
-              <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-ui">
-                <div className="min-w-0"><p className="font-medium text-fg-primary">{a.message}</p><p className="text-fg-secondary">{a.suggested_action}</p></div>
-                {a.is_resolved ? <span className="text-fg-secondary">{text.resolved}</span> : <Button variant="secondary" size="sm" onClick={() => atlas.resolveAlert(a.id)}>{text.resolve}</Button>}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      </div>
     </div>
   );
 }

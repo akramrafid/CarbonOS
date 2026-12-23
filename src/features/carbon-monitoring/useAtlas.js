@@ -60,6 +60,8 @@ export function useAtlas() {
   }, [read]);
 
   const showJob = useCallback((next) => {
+    run.current.seq += 1;
+    setAnalysis({ state: 'idle' });
     setJob(next);
     const ring = jobPoints(next);
     if (ring) {
@@ -82,7 +84,7 @@ export function useAtlas() {
       setConnection('connected');
       const jobs = (body.items || []).map((item) => parseAnalysisJob(item)).filter((p) => p.ok).map((p) => p.job);
       setHistory(jobs);
-      if (jobs[0]) showJob(jobs[0]);
+      if (jobs[0] && run.current.seq === 0) showJob(jobs[0]); // unless a place was chosen meanwhile
       loadAlerts();
     })();
     return () => { live = false; };
@@ -116,7 +118,7 @@ export function useAtlas() {
     setAnalysis({ state: 'completed' });
     setHistory((prev) => [outcome.job, ...prev.filter((j) => j.id !== outcome.job.id)]);
     setJob(outcome.job);
-    return true;
+    return outcome.job;
   };
 
   const inspect = useCallback(async (lat, lng) => {
@@ -161,10 +163,20 @@ export function useAtlas() {
     return Boolean(res?.ok);
   };
 
+  /** Another place: a result, a request or a message of the previous one never stays beside it. */
+  const clearPlace = () => {
+    run.current.controller?.abort();
+    run.current.seq += 1;
+    setAnalysis({ state: 'idle' });
+    setJob(null);
+    setPoints([]);
+  };
+
   const showOutline = (ring) => {
+    clearPlace();
     setPoints(ring);
     setBounds(boundsOf(ring));
   };
 
-  return { connection, points, setPoints, bounds, history, job, showJob, alerts, analysis, pixel, analyse, inspect, uploadBoundary, resolveAlert, showOutline };
+  return { connection, points, setPoints, bounds, history, job, showJob, alerts, analysis, pixel, analyse, inspect, uploadBoundary, resolveAlert, showOutline, clearPlace };
 }

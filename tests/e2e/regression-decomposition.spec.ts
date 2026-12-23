@@ -6,6 +6,9 @@ const EMPTY_PNG = Buffer.from(
 );
 
 async function stubExternalMapTiles(page: import('@playwright/test').Page) {
+  await page.route('https://server.arcgisonline.com/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'image/png', body: EMPTY_PNG })
+  );
   await page.route('https://*.basemaps.cartocdn.com/**', (route) =>
     route.fulfill({ status: 200, contentType: 'image/png', body: EMPTY_PNG })
   );
@@ -25,7 +28,7 @@ function isIgnorableConsoleError(text: string): boolean {
   );
 }
 
-// This click-through visits every tab on a `next dev` server that compiles routes on demand.
+// This click-through visits every place on a `next dev` server that compiles routes on demand.
 // Under parallel load a cold route took 25 s to reach domcontentloaded, which exhausted the default 30 s
 // test budget mid-flow (Phase 02 flakiness investigation). Give the flow its own budget and wait on UI state.
 const CLICK_THROUGH_BUDGET_MS = 120_000;
@@ -33,7 +36,7 @@ const COLD_ROUTE_TIMEOUT_MS = 60_000;
 
 async function openRoute(page: import('@playwright/test').Page, routePath: string) {
   await page.goto(routePath, { waitUntil: 'domcontentloaded', timeout: COLD_ROUTE_TIMEOUT_MS });
-  await expect(page.locator('button[role="tab"]').first()).toBeVisible({ timeout: COLD_ROUTE_TIMEOUT_MS });
+  await expect(page.locator('[data-place]').first()).toBeVisible({ timeout: COLD_ROUTE_TIMEOUT_MS });
 }
 
 // /api/carbon/pixel-inspect (added in 3545b3b) answers 503 when neither the FastAPI pipeline nor Copernicus credentials
@@ -44,7 +47,7 @@ function isUnconfiguredPixelInspect(msg: import('@playwright/test').ConsoleMessa
 }
 
 test.describe('Regression Proof: Decomposition Click-Through', () => {
-  test('CarbonMonitoring: every tab opens without an error', async ({ page }) => {
+  test('CarbonMonitoring: every place opens without an error', async ({ page }) => {
     test.setTimeout(CLICK_THROUGH_BUDGET_MS);
     const consoleErrors: string[] = [];
     const pageErrors: Error[] = [];
@@ -78,11 +81,12 @@ test.describe('Regression Proof: Decomposition Click-Through', () => {
     // Verify error boundary did not trigger
     expect(await page.locator('text="Something went wrong"').count()).toBe(0);
 
-    const tabs = page.getByRole('tab');
-    expect(await tabs.count()).toBe(3);
-    for (const tab of await tabs.all()) {
-      await tab.click();
-      await expect(tab).toHaveAttribute('aria-selected', 'true');
+    const places = page.locator('[data-place]');
+    expect(await places.count()).toBe(3);
+    for (const place of await places.all()) {
+      await place.click();
+      await expect(place).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.locator('[data-place-details]')).toBeVisible();
       expect(await page.locator('text="Something went wrong"').count()).toBe(0);
     }
 
