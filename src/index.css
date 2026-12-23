@@ -70,6 +70,11 @@ input::placeholder, textarea::placeholder { color: var(--color-fg-muted); opacit
   body:has([data-report-document]) [data-report-document] .overflow-x-auto { overflow: visible; }
 }
 
+/* Presentation mode (src/components/Presentation.jsx): the pages without their menus, and room for the caption. */
+html[data-presenting] [data-frame] { display: none; }
+html[data-presenting] body { padding-bottom: 8rem; }
+html[data-presenting] section { scroll-margin-top: 1.5rem; }
+
 /* The rail's width before React runs (public/theme-init.js decides), so the page does not move sideways. */
 html[data-sidebar="rail"] aside[data-sidebar-pending] { width: 4.5rem; overflow: hidden; }
 

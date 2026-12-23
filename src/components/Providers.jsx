@@ -1,15 +1,32 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
+import { useSearchParams } from 'next/navigation';
 import { I18nextProvider } from 'react-i18next';
 import { ThemeProvider } from '../context/ThemeContext';
 import ErrorBoundary from './ErrorBoundary';
 import OfflineBanner from './OfflineBanner';
 import { i18nFor } from '../i18n';
+import { PRESENTING_KEY } from '../lib/presenting';
+import { safeGetItem, safeRemoveItem } from '../lib/safeStorage';
 
 // Only the file of the page's language is downloaded, together with the other scripts of the page.
 const TEXTS = { en: dynamic(() => import('./texts/En')), bn: dynamic(() => import('./texts/Bn')) };
+
+const Presentation = dynamic(() => import('./Presentation'), { ssr: false });
+
+/** Presentation mode starts at ?present=<step> and lasts for this browser tab until it is ended. */
+function Presenting() {
+  const asked = useSearchParams().get('present');
+  const [first, setFirst] = useState(null);
+  useEffect(() => {
+    const reached = safeGetItem(PRESENTING_KEY, null, 'session');
+    if (asked !== null || reached !== null) setFirst((now) => now ?? (Number(reached) || 0));
+  }, [asked]);
+  if (first === null) return null;
+  return <Presentation first={first} onEnd={() => { safeRemoveItem(PRESENTING_KEY, 'session'); setFirst(null); }} />;
+}
 
 function InLanguage({ language, children }) {
   const [i18n] = useState(() => i18nFor(language));
@@ -26,6 +43,7 @@ export function Providers({ children, language = 'en' }) {
           <ThemeProvider>
             <OfflineBanner />
             {children}
+            <Suspense fallback={null}><Presenting /></Suspense>
           </ThemeProvider>
         </ErrorBoundary>
       </InLanguage>

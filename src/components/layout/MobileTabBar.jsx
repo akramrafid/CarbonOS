@@ -27,6 +27,7 @@ export function MobileTabBar({ onOpenDrawer }) {
   return (
     <nav
       aria-label={t('a11y.mobileBottom')}
+      data-frame
       data-theme="dark"
       className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-bg-canvas border-t border-border-subtle flex items-center justify-around px-2 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom,0.5rem))] shrink-0"
     >

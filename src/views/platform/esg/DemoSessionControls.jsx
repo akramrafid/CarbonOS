@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { Dialog } from '../../../components/ui/Dialog';
 import { StatusChip } from '../../../components/ui/StatusChip';
@@ -44,6 +45,7 @@ export const ESG_PERMS = {
 export function DemoSessionBanner({ user, busy, onPersonaChange, onReset }) {
   const { t } = useTranslation();
   const [asking, setAsking] = useState(false);
+  const router = useRouter();
   const k = (key) => t(`workspace.demoBanner.${key}`);
   const dataset = user?.demoSession?.dataset;
   const personas = ['contributor', 'reviewer', 'owner', 'auditor'].filter((id) => !user || user.demoSession?.personas?.[id]);
@@ -59,6 +61,7 @@ export function DemoSessionBanner({ user, busy, onPersonaChange, onReset }) {
       <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 sm:w-auto" inert={!user}>
         <span className="text-caption text-fg-secondary">{k('persona')}</span>
         <Tabs label={k('persona')} size="sm" className="max-sm:order-last max-sm:w-full" tabs={personas.map((id) => ({ id, label: k(id) }))} activeTab={user?.activePersona || 'owner'} onChange={onPersonaChange} />
+        <Button variant="ghost" size="sm" className="max-sm:hidden" onClick={() => router.push('/?present=1')}>{k('present')}</Button>
         <Button variant="ghost" size="sm" className="max-sm:ml-auto" onClick={() => setAsking(true)} disabled={busy || !user}>{k('reset')}</Button>
       </div>
       {asking && (
