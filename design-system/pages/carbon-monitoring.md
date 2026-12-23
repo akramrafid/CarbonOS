@@ -1,5 +1,7 @@
 # Carbon Monitoring — Page-Specific Design Override
 
+> **Replaced in P03 (December 2026).** Kept as a record of the earlier design. Where it differs, [the P03 design system](../../docs/carbonos-v4/p03/02_DESIGN_SYSTEM_AND_BRAND.md) and [the list of real capabilities](../../inference/capabilities.json) apply.
+
 > **PROJECT:** CarbonOS  
 > **ROUTE:** `/platform/carbon-monitoring`  
 > **COMPONENT:** `src/pages/platform/CarbonMonitoring.jsx`  
