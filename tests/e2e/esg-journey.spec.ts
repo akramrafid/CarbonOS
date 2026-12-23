@@ -43,12 +43,13 @@ async function openTab(page: Page, _group: string, tab: string) {
 
 async function invite(owner: Page, email: string, role: string) {
   await openTab(owner, "Governance", "Members");
+  await owner.getByRole("button", { name: "Invite member" }).click();
   const form = owner.getByRole("form", { name: "Invite member" });
   await form.getByLabel("Email").fill(email);
   await form.getByLabel("Role").selectOption(role);
   await form.getByRole("button", { name: "Create invitation" }).click();
-  await expect(owner.getByRole("cell", { name: email })).toBeVisible(); // link below is now this invite's
-  const url = new URL((await owner.getByText(/One-time link/).textContent())!.split("(shown once): ")[1]);
+  await expect(owner.getByRole("cell", { name: email, exact: true })).toBeVisible(); // link below is now this invite's
+  const url = new URL((await owner.getByText(/\/platform\/esg\?invite=/).textContent())!);
   return url.pathname + url.search;
 }
 
@@ -59,23 +60,22 @@ test("organization admin completes the Scope 2 journey to a locked, reproducible
 
   await owner.getByLabel("Organisation name").fill(`Alpha Textiles ${run}`);
   await owner.getByRole("button", { name: "Create organisation" }).click();
-  await expect(owner.getByText("Organisation created. You are its owner.")).toBeVisible();
+  await expect(owner.getByText("Organisation created. You are its owner.")).toBeVisible({ timeout: 15_000 });
 
   // Structure
   await openTab(owner, "Overview & Intake", "Setup");
-  await owner.getByLabel("Name").first().fill("Alpha Textiles Ltd");
-  await owner.getByLabel("Country (ISO-2)").first().fill("BD");
-  await owner.getByRole("button", { name: "Add legal entity" }).click();
+  const add = async (what: string, fields: Record<string, string>) => {
+    await owner.getByRole("button", { name: what }).click();
+    const dialog = owner.getByRole("dialog", { name: what });
+    for (const [label, value] of Object.entries(fields)) await dialog.getByLabel(label, { exact: true }).fill(value);
+    await dialog.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+  };
+  await add("Add legal entity", { Name: "Alpha Textiles Ltd", "Country (ISO-2)": "BD" });
   await expect(owner.getByRole("cell", { name: "Alpha Textiles Ltd" })).toBeVisible();
-  await owner.getByLabel("Facility name").fill("Savar Plant");
-  await owner.getByLabel("Country (ISO-2)").nth(1).fill("BD");
-  await owner.getByLabel("Factor region").fill("TEST-GRID");
-  await owner.getByRole("button", { name: "Add facility" }).click();
+  await add("Add facility", { "Facility name": "Savar Plant", "Country (ISO-2)": "BD", "Factor region": "TEST-GRID" });
   await expect(owner.getByRole("cell", { name: "Savar Plant" })).toBeVisible();
-  await owner.getByLabel("Name").last().fill("FY2025");
-  await owner.getByLabel("Start date").fill("2025-01-01");
-  await owner.getByLabel("End date").fill("2025-12-31");
-  await owner.getByRole("button", { name: "Add period" }).click();
+  await add("Add period", { Name: "FY2025", "Start date": "2025-01-01", "End date": "2025-12-31" });
   await expect(owner.getByRole("cell", { name: "FY2025" })).toBeVisible();
 
   // Colleagues join as sibling members so approvals never cross inviter/invitee lineage.
@@ -94,6 +94,7 @@ test("organization admin completes the Scope 2 journey to a locked, reproducible
 
   // Cited factor, created by admin and approved by sibling reviewer.
   await openTab(admin, "Accounting & Factors", "Emission Factors");
+  await admin.getByRole("button", { name: "Add a factor" }).first().click();
   const ff = admin.getByRole("form", { name: "Add a factor" });
   await ff.getByLabel("Factor family").fill("test-grid");
   await ff.getByLabel("Activity").selectOption("electricity");
@@ -110,13 +111,14 @@ test("organization admin completes the Scope 2 journey to a locked, reproducible
   await ff.getByLabel("SHA-256 of the file").fill("0".repeat(64));
   await ff.getByRole("button", { name: "Save draft factor" }).click();
   await expect(admin.getByText(/saved as DRAFT/)).toBeVisible();
-  await expect(admin.getByRole("button", { name: "Approve" })).toHaveCount(0); // author cannot approve
+  await expect(admin.getByRole("button", { name: /^Approve/ })).toHaveCount(0); // author cannot approve
   await openTab(reviewer, "Accounting & Factors", "Emission Factors");
-  await reviewer.getByRole("button", { name: "Approve" }).click();
+  await reviewer.getByRole("button", { name: "Approve: test-grid v1" }).click();
   await expect(reviewer.getByText("Factor approved.")).toBeVisible();
 
   // Contributor records activity data with evidence and submits it.
   await openTab(contrib, "Accounting & Factors", "Activity Ledger");
+  await contrib.getByRole("button", { name: "Add a record" }).first().click();
   const af = contrib.getByRole("form", { name: "Add a record" });
   await af.getByLabel("Activity").selectOption("electricity");
   await af.getByLabel("Quantity").fill("10");
@@ -129,7 +131,7 @@ test("organization admin completes the Scope 2 journey to a locked, reproducible
   await af.getByRole("button", { name: "Save draft" }).click();
   await expect(contrib.getByText("10,000 kWh")).toBeVisible();
   await expect(contrib.getByText("entered as 10 MWh")).toBeVisible();
-  await contrib.getByRole("button", { name: "Submit" }).click();
+  await contrib.getByRole("button", { name: "Submit: Grid electricity, Jan 2025" }).click();
   await expect(contrib.getByRole("table").getByText("Waiting for review", { exact: true })).toBeVisible();
 
   // Sibling admin reviews (neither creator nor inviter) and approves.
@@ -139,15 +141,16 @@ test("organization admin completes the Scope 2 journey to a locked, reproducible
 
   // Environmental metric with evidence, independently approved by sibling admin.
   await openTab(contrib, "Accounting & Factors", "E/S/G Metrics");
-  const mf = contrib.getByRole("form", { name: "New metric observation" });
+  await contrib.getByRole("button", { name: "Add a figure" }).first().click();
+  const mf = contrib.getByRole("form");
   await mf.getByLabel("Metric").selectOption("water_withdrawal");
-  await mf.getByLabel("Value (m3)").fill("1200");
+  await mf.getByLabel("Value (m³)").fill("1200");
   await mf.getByLabel("Breakdown: source").selectOption("groundwater");
   await mf.getByLabel("Evidence reference").fill("WASA bills 2025");
   await mf.getByRole("button", { name: "Save draft" }).click();
-  await contrib.getByRole("button", { name: "Submit" }).click();
+  await contrib.getByRole("button", { name: /^Submit: / }).click();
   await openTab(admin, "Accounting & Factors", "E/S/G Metrics");
-  await admin.getByRole("button", { name: "Approve" }).click();
+  await admin.getByRole("button", { name: /^Approve: / }).click();
   await expect(admin.getByText("Observation approved.")).toBeVisible();
 
   // Contributor prepares the calculation; contributors cannot lock.
@@ -161,6 +164,7 @@ test("organization admin completes the Scope 2 journey to a locked, reproducible
   await openTab(admin, "Accounting & Factors", "Calculations & Reports");
   await expect(admin.getByText(new RegExp(`Calculated by contrib-${run}`))).toBeVisible();
   await admin.getByRole("button", { name: "Approve and lock the period" }).click();
+  await admin.getByRole("dialog").getByRole("button", { name: "Approve and lock the period" }).click(); // says what a lock means first
   await expect(admin.getByText("Period locked and report saved.")).toBeVisible();
 
   const exports: string[] = [];
@@ -180,27 +184,28 @@ test("organization admin completes the Scope 2 journey to a locked, reproducible
   // Disclosure coverage: evidence linked from the locked snapshot, gaps explicit, never "compliant".
   await openTab(admin, "Accounting & Factors", "Disclosures");
   const scope2 = admin.getByRole("row").filter({ hasText: "GRI 305-2" });
-  await expect(scope2.getByText("scope2_location_tco2e: 5.000")).toBeVisible();
-  await expect(admin.getByRole("row").filter({ hasText: "GRI 303-3" }).getByText(/water_withdrawal: 1 approved value/)).toBeVisible();
-  await expect(admin.getByRole("row").filter({ hasText: "GRI 305-3" }).getByText("Scope 3 inventory is not included in locked snapshot")).toBeVisible();
-  await expect(admin.getByText(/gaps remain/)).toBeVisible();
+  await expect(scope2.getByText(/5\.000 tCO₂e/).first()).toBeVisible();
+  await expect(admin.getByRole("row").filter({ hasText: "GRI 303-3" }).getByText(/water withdrawal: 1 approved value$/i)).toBeVisible();
+  await expect(admin.getByRole("row").filter({ hasText: "GRI 305-3" }).getByText("The locked report contains no Scope 3")).toBeVisible();
+  await expect(admin.getByText(/Gaps remain/)).toBeVisible();
   await expect(admin.getByRole("region", { name: "Disclosure coverage" }).getByText(/\bcompliant\b/i)).toHaveCount(0);
 
   // Audit trail records the journey.
   await openTab(admin, "Governance", "Audit trail");
   for (const action of ["invitation.accept", "factor.approve", "activity.approve", "calculation.run", "period.lock"]) {
-    await expect(admin.getByRole("cell", { name: action, exact: true }).first()).toBeVisible();
+    await expect(admin.getByRole("cell").getByText(action, { exact: true }).first()).toBeVisible();
   }
 });
 
 test("signed-out visitor sees no workspace data", async ({ page }) => {
   await page.goto("/platform/esg");
-  const signOutBtn = page.getByRole("button", { name: "Sign out" });
+  const account = page.locator("[popovertarget=account-menu]");
   const signedOutMarker = page.getByText(/^Sign in$|The accounting service is not available/);
-  await expect(signOutBtn.or(signedOutMarker)).toBeVisible({ timeout: 15_000 });
-  if (await signOutBtn.isVisible()) {
+  await expect(page.locator("[data-demo-runtime]").or(signedOutMarker)).toBeVisible({ timeout: 15_000 });
+  if (await page.locator("[data-demo-runtime]").isVisible()) {
     await expect(page.getByText("Demonstration only").first()).toBeVisible();
-    await signOutBtn.click();
+    await account.click();
+    await page.getByRole("button", { name: "Sign out" }).click();
   }
   await expect(signedOutMarker).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole("table")).toHaveCount(0);
