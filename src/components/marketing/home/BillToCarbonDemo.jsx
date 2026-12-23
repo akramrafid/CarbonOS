@@ -30,7 +30,7 @@ function useInvoiceDigest(invoice) {
 }
 
 /**
- * Section 02: the interactive bill-to-carbon pipeline. Nine stages as an ARIA tablist (arrow keys, Home, End),
+ * The interactive bill-to-carbon pipeline. Nine stages as an ARIA tablist (arrow keys, Home, End),
  * driven by buildBillDemo(), whose arithmetic is pinned to the Python engine by tests. Nothing is submitted or stored.
  */
 export default function BillToCarbonDemo() {
@@ -45,14 +45,14 @@ export default function BillToCarbonDemo() {
   const counter = fillTemplate(demo.stageCounter, { current: index + 1, total: TOTAL });
 
   return (
-    <section id="demo" aria-labelledby="demo-title" className="scroll-mt-20 border-y border-border-subtle bg-bg-muted py-14 sm:py-16">
+    <section id="demo" aria-labelledby="demo-title" className="scroll-mt-20 bg-bg-muted py-14 sm:py-16">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <SectionIntro id="demo-title" eyebrow={demo.eyebrow} title={demo.title} lead={demo.lead} />
-          <StatusChip tone="waiting" className="self-start lg:self-end">{common.demoBadge}</StatusChip>
+          <SectionIntro id="demo-title" title={demo.title} lead={demo.lead} />
+          <StatusChip tone="waiting" data-provenance-status="DEMO_FIXTURE" className="self-start lg:self-end">{common.demoBadge}</StatusChip>
         </div>
 
-        <div className="mt-12">
+        <div className="mt-8">
           <div
             role="tablist"
             aria-label={demo.stageListLabel}
@@ -150,7 +150,7 @@ export default function BillToCarbonDemo() {
           </div>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-6 border-t border-border-strong/60 pt-8 lg:grid-cols-12">
+        <div className="mt-10 grid grid-cols-1 gap-6 border-t border-border-strong/60 pt-8 lg:grid-cols-12">
           <div className="flex items-start gap-3 lg:col-span-8">
             <SolarShieldWarning size={22} aria-hidden="true" className="mt-0.5 shrink-0 text-secondary-accent" />
             <div>

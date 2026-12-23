@@ -1,0 +1,468 @@
+{
+  "capturedAt": "2026-12-23T09:50:54.447Z",
+  "commit": "5025d3eb74a92d0ddae1c3ca94b4e6d5c009b809",
+  "workingTreeDirty": true,
+  "note": "Pages of CarbonOS with the fictional company Shapla Textiles; the values are demonstration data, not customer data.",
+  "shots": [
+    {
+      "id": "overview",
+      "view": "desktop",
+      "theme": "dark",
+      "route": "/platform/esg",
+      "files": [
+        {
+          "path": "public/marketing/tour/overview-desktop-dark-960.avif",
+          "width": 960,
+          "bytes": 33664
+        },
+        {
+          "path": "public/marketing/tour/overview-desktop-dark-960.webp",
+          "width": 960,
+          "bytes": 46864
+        },
+        {
+          "path": "public/marketing/tour/overview-desktop-dark-1440.avif",
+          "width": 1440,
+          "bytes": 49738
+        },
+        {
+          "path": "public/marketing/tour/overview-desktop-dark-1440.webp",
+          "width": 1440,
+          "bytes": 79486
+        }
+      ]
+    },
+    {
+      "id": "overview",
+      "view": "desktop",
+      "theme": "light",
+      "route": "/platform/esg",
+      "files": [
+        {
+          "path": "public/marketing/tour/overview-desktop-light-960.avif",
+          "width": 960,
+          "bytes": 33344
+        },
+        {
+          "path": "public/marketing/tour/overview-desktop-light-960.webp",
+          "width": 960,
+          "bytes": 47420
+        },
+        {
+          "path": "public/marketing/tour/overview-desktop-light-1440.avif",
+          "width": 1440,
+          "bytes": 51196
+        },
+        {
+          "path": "public/marketing/tour/overview-desktop-light-1440.webp",
+          "width": 1440,
+          "bytes": 79892
+        }
+      ]
+    },
+    {
+      "id": "overview",
+      "view": "phone",
+      "theme": "dark",
+      "route": "/platform/esg",
+      "files": [
+        {
+          "path": "public/marketing/tour/overview-phone-dark-780.avif",
+          "width": 780,
+          "bytes": 31737
+        },
+        {
+          "path": "public/marketing/tour/overview-phone-dark-780.webp",
+          "width": 780,
+          "bytes": 53476
+        }
+      ]
+    },
+    {
+      "id": "overview",
+      "view": "phone",
+      "theme": "light",
+      "route": "/platform/esg",
+      "files": [
+        {
+          "path": "public/marketing/tour/overview-phone-light-780.avif",
+          "width": 780,
+          "bytes": 33651
+        },
+        {
+          "path": "public/marketing/tour/overview-phone-light-780.webp",
+          "width": 780,
+          "bytes": 54720
+        }
+      ]
+    },
+    {
+      "id": "ledger",
+      "view": "desktop",
+      "theme": "dark",
+      "route": "/platform/esg?section=ledger",
+      "files": [
+        {
+          "path": "public/marketing/tour/ledger-desktop-dark-960.avif",
+          "width": 960,
+          "bytes": 35237
+        },
+        {
+          "path": "public/marketing/tour/ledger-desktop-dark-960.webp",
+          "width": 960,
+          "bytes": 46306
+        },
+        {
+          "path": "public/marketing/tour/ledger-desktop-dark-1440.avif",
+          "width": 1440,
+          "bytes": 51700
+        },
+        {
+          "path": "public/marketing/tour/ledger-desktop-dark-1440.webp",
+          "width": 1440,
+          "bytes": 82260
+        }
+      ]
+    },
+    {
+      "id": "ledger",
+      "view": "phone",
+      "theme": "dark",
+      "route": "/platform/esg?section=ledger",
+      "files": [
+        {
+          "path": "public/marketing/tour/ledger-phone-dark-780.avif",
+          "width": 780,
+          "bytes": 30149
+        },
+        {
+          "path": "public/marketing/tour/ledger-phone-dark-780.webp",
+          "width": 780,
+          "bytes": 50204
+        }
+      ]
+    },
+    {
+      "id": "ledger",
+      "view": "desktop",
+      "theme": "light",
+      "route": "/platform/esg?section=ledger",
+      "files": [
+        {
+          "path": "public/marketing/tour/ledger-desktop-light-960.avif",
+          "width": 960,
+          "bytes": 33204
+        },
+        {
+          "path": "public/marketing/tour/ledger-desktop-light-960.webp",
+          "width": 960,
+          "bytes": 45330
+        },
+        {
+          "path": "public/marketing/tour/ledger-desktop-light-1440.avif",
+          "width": 1440,
+          "bytes": 53713
+        },
+        {
+          "path": "public/marketing/tour/ledger-desktop-light-1440.webp",
+          "width": 1440,
+          "bytes": 83102
+        }
+      ]
+    },
+    {
+      "id": "ledger",
+      "view": "phone",
+      "theme": "light",
+      "route": "/platform/esg?section=ledger",
+      "files": [
+        {
+          "path": "public/marketing/tour/ledger-phone-light-780.avif",
+          "width": 780,
+          "bytes": 32274
+        },
+        {
+          "path": "public/marketing/tour/ledger-phone-light-780.webp",
+          "width": 780,
+          "bytes": 51526
+        }
+      ]
+    },
+    {
+      "id": "evidence",
+      "view": "phone",
+      "theme": "dark",
+      "route": "/platform/esg?section=evidence&view=intake",
+      "files": [
+        {
+          "path": "public/marketing/tour/evidence-phone-dark-780.avif",
+          "width": 780,
+          "bytes": 33790
+        },
+        {
+          "path": "public/marketing/tour/evidence-phone-dark-780.webp",
+          "width": 780,
+          "bytes": 56012
+        }
+      ]
+    },
+    {
+      "id": "evidence",
+      "view": "desktop",
+      "theme": "dark",
+      "route": "/platform/esg?section=evidence&view=intake",
+      "files": [
+        {
+          "path": "public/marketing/tour/evidence-desktop-dark-960.avif",
+          "width": 960,
+          "bytes": 22666
+        },
+        {
+          "path": "public/marketing/tour/evidence-desktop-dark-960.webp",
+          "width": 960,
+          "bytes": 31844
+        },
+        {
+          "path": "public/marketing/tour/evidence-desktop-dark-1440.avif",
+          "width": 1440,
+          "bytes": 33942
+        },
+        {
+          "path": "public/marketing/tour/evidence-desktop-dark-1440.webp",
+          "width": 1440,
+          "bytes": 54242
+        }
+      ]
+    },
+    {
+      "id": "evidence",
+      "view": "desktop",
+      "theme": "light",
+      "route": "/platform/esg?section=evidence&view=intake",
+      "files": [
+        {
+          "path": "public/marketing/tour/evidence-desktop-light-960.avif",
+          "width": 960,
+          "bytes": 22259
+        },
+        {
+          "path": "public/marketing/tour/evidence-desktop-light-960.webp",
+          "width": 960,
+          "bytes": 31602
+        },
+        {
+          "path": "public/marketing/tour/evidence-desktop-light-1440.avif",
+          "width": 1440,
+          "bytes": 34843
+        },
+        {
+          "path": "public/marketing/tour/evidence-desktop-light-1440.webp",
+          "width": 1440,
+          "bytes": 54636
+        }
+      ]
+    },
+    {
+      "id": "evidence",
+      "view": "phone",
+      "theme": "light",
+      "route": "/platform/esg?section=evidence&view=intake",
+      "files": [
+        {
+          "path": "public/marketing/tour/evidence-phone-light-780.avif",
+          "width": 780,
+          "bytes": 35836
+        },
+        {
+          "path": "public/marketing/tour/evidence-phone-light-780.webp",
+          "width": 780,
+          "bytes": 57600
+        }
+      ]
+    },
+    {
+      "id": "periods",
+      "view": "phone",
+      "theme": "dark",
+      "route": "/platform/esg?section=periods",
+      "files": [
+        {
+          "path": "public/marketing/tour/periods-phone-dark-780.avif",
+          "width": 780,
+          "bytes": 28762
+        },
+        {
+          "path": "public/marketing/tour/periods-phone-dark-780.webp",
+          "width": 780,
+          "bytes": 48920
+        }
+      ]
+    },
+    {
+      "id": "periods",
+      "view": "phone",
+      "theme": "light",
+      "route": "/platform/esg?section=periods",
+      "files": [
+        {
+          "path": "public/marketing/tour/periods-phone-light-780.avif",
+          "width": 780,
+          "bytes": 30584
+        },
+        {
+          "path": "public/marketing/tour/periods-phone-light-780.webp",
+          "width": 780,
+          "bytes": 49806
+        }
+      ]
+    },
+    {
+      "id": "periods",
+      "view": "desktop",
+      "theme": "dark",
+      "route": "/platform/esg?section=periods",
+      "files": [
+        {
+          "path": "public/marketing/tour/periods-desktop-dark-960.avif",
+          "width": 960,
+          "bytes": 30988
+        },
+        {
+          "path": "public/marketing/tour/periods-desktop-dark-960.webp",
+          "width": 960,
+          "bytes": 42818
+        },
+        {
+          "path": "public/marketing/tour/periods-desktop-dark-1440.avif",
+          "width": 1440,
+          "bytes": 45585
+        },
+        {
+          "path": "public/marketing/tour/periods-desktop-dark-1440.webp",
+          "width": 1440,
+          "bytes": 73190
+        }
+      ]
+    },
+    {
+      "id": "periods",
+      "view": "desktop",
+      "theme": "light",
+      "route": "/platform/esg?section=periods",
+      "files": [
+        {
+          "path": "public/marketing/tour/periods-desktop-light-960.avif",
+          "width": 960,
+          "bytes": 30323
+        },
+        {
+          "path": "public/marketing/tour/periods-desktop-light-960.webp",
+          "width": 960,
+          "bytes": 42526
+        },
+        {
+          "path": "public/marketing/tour/periods-desktop-light-1440.avif",
+          "width": 1440,
+          "bytes": 46321
+        },
+        {
+          "path": "public/marketing/tour/periods-desktop-light-1440.webp",
+          "width": 1440,
+          "bytes": 72958
+        }
+      ]
+    },
+    {
+      "id": "monitoring",
+      "view": "phone",
+      "theme": "dark",
+      "route": "/carbon-monitoring",
+      "files": [
+        {
+          "path": "public/marketing/tour/monitoring-phone-dark-780.avif",
+          "width": 780,
+          "bytes": 27998
+        },
+        {
+          "path": "public/marketing/tour/monitoring-phone-dark-780.webp",
+          "width": 780,
+          "bytes": 48552
+        }
+      ]
+    },
+    {
+      "id": "monitoring",
+      "view": "phone",
+      "theme": "light",
+      "route": "/carbon-monitoring",
+      "files": [
+        {
+          "path": "public/marketing/tour/monitoring-phone-light-780.avif",
+          "width": 780,
+          "bytes": 29755
+        },
+        {
+          "path": "public/marketing/tour/monitoring-phone-light-780.webp",
+          "width": 780,
+          "bytes": 50014
+        }
+      ]
+    },
+    {
+      "id": "monitoring",
+      "view": "desktop",
+      "theme": "dark",
+      "route": "/carbon-monitoring",
+      "files": [
+        {
+          "path": "public/marketing/tour/monitoring-desktop-dark-960.avif",
+          "width": 960,
+          "bytes": 46202
+        },
+        {
+          "path": "public/marketing/tour/monitoring-desktop-dark-960.webp",
+          "width": 960,
+          "bytes": 68016
+        },
+        {
+          "path": "public/marketing/tour/monitoring-desktop-dark-1440.avif",
+          "width": 1440,
+          "bytes": 81859
+        },
+        {
+          "path": "public/marketing/tour/monitoring-desktop-dark-1440.webp",
+          "width": 1440,
+          "bytes": 128906
+        }
+      ]
+    },
+    {
+      "id": "monitoring",
+      "view": "desktop",
+      "theme": "light",
+      "route": "/carbon-monitoring",
+      "files": [
+        {
+          "path": "public/marketing/tour/monitoring-desktop-light-960.avif",
+          "width": 960,
+          "bytes": 45193
+        },
+        {
+          "path": "public/marketing/tour/monitoring-desktop-light-960.webp",
+          "width": 960,
+          "bytes": 68900
+        },
+        {
+          "path": "public/marketing/tour/monitoring-desktop-light-1440.avif",
+          "width": 1440,
+          "bytes": 82567
+        },
+        {
+          "path": "public/marketing/tour/monitoring-desktop-light-1440.webp",
+          "width": 1440,
+          "bytes": 130880
+        }
+      ]
+    }
+  ]
+}

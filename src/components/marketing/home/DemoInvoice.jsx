@@ -29,7 +29,7 @@ export default function DemoInvoice({ invoice, labels, fieldLabels, fieldBoxes, 
       <div
         data-theme="light"
         data-demo-document="invoice"
-        className={`light relative aspect-[4/5] w-full overflow-hidden rounded-md border bg-bg-surface text-fg-primary shadow-[0_24px_60px_-28px_rgb(0_0_0/0.55)] transition-[box-shadow,border-color] duration-300 ${
+        className={`light relative aspect-[7/8] w-full overflow-hidden rounded-md border bg-bg-surface text-fg-primary shadow-[0_24px_60px_-28px_rgb(0_0_0/0.55)] transition-[box-shadow,border-color] duration-300 ${
           wholeDocument ? 'border-accent ring-2 ring-accent/40' : 'border-border-strong/50'
         }`}
       >

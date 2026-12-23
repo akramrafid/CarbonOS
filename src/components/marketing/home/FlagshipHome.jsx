@@ -1,33 +1,33 @@
 import React from 'react';
+import { CAPABILITIES } from '../../../config/capabilities';
 import PlanetGlobe from '../geo/PlanetGlobe';
 import AtlasMap from '../geo/AtlasMap';
 import HomeHero from './HomeHero';
-import AccountabilityGap from './AccountabilityGap';
+import Challenge from './Challenge';
+import EvidenceChain from './EvidenceChain';
 import BillToCarbonDemo from './BillToCarbonDemo';
-import PlatformPillars from './PlatformPillars';
-import AtlasPreview from './AtlasPreview';
+import Applications from './Applications';
 import ProductTour from './ProductTour';
-import IndustryStrip from './IndustryStrip';
-import MethodologySection from './MethodologySection';
-import ConversionBand from './ConversionBand';
+import WorkingStatus from './WorkingStatus';
+import PilotBand from './PilotBand';
 import '../marketing.css';
 
 /**
- * Phase 02 flagship homepage (server component). Heavy SVG geometry is rendered here on the server and passed into the
- * client sections as elements, so it is delivered as HTML and never bundled into client JavaScript.
+ * The homepage: challenge, proposition, one bill followed to the ledger, where it applies, the product, what works, pilot.
+ * The drawings and the capability list are rendered here on the server, so neither is part of the page's scripts.
  */
 export default function FlagshipHome() {
+  const capabilities = CAPABILITIES.map(({ id, status, name_en, name_bn }) => ({ id, status, en: name_en, bn: name_bn }));
   return (
     <div data-page="flagship-home" className="w-full">
       <HomeHero globe={<PlanetGlobe className="h-auto w-full" />} />
-      <AccountabilityGap />
+      <Challenge />
+      <EvidenceChain />
       <BillToCarbonDemo />
-      <PlatformPillars />
-      <AtlasPreview map={<AtlasMap />} />
+      <Applications map={<AtlasMap />} />
       <ProductTour />
-      <IndustryStrip />
-      <MethodologySection />
-      <ConversionBand />
+      <WorkingStatus capabilities={capabilities} />
+      <PilotBand />
     </div>
   );
 }
