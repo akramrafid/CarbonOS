@@ -1025,6 +1025,8 @@ def _generator_checks(acts: List[Activity], res: Result, bands: Dict[str, Tuple[
         if a.activity_type == "captive_generation_output":
             output[gen] += a.quantity
             continue
+        if ACTIVITY_TYPES.get(a.activity_type, ("",))[0] != "1":
+            continue  # electricity or steam is never a generator's fuel
         fuelled.add(gen)
         if a.activity_type == "diesel":
             fuel[gen]["diesel"] += a.quantity
