@@ -116,7 +116,11 @@ export default function DocumentReview({ billId, facilityNames = {}, canWrite, c
             {facilityName || b.facility_id} · <StatusBadge status={b.status} /> · {t('workspace.evidence.uploadedBy', 'uploaded by')} {personName(b.created_by, t)} · {formatMoment(b.created_at, i18n.language, 'day')}
           </p>
         </div>
-        <Button variant="secondary" onClick={onBack}>{t('workspace.evidence.back', 'Back to documents')}</Button>
+        <div className="flex flex-wrap items-center gap-4">
+          {/* Above the parts that arrive late (page image, suggestions): below them it moved away under the pointer. */}
+          {canWrite && !b.posted_at && <Link href={sectionHref('evidence', { view: 'intake', bill: billId })} className="text-ui font-medium text-accent underline underline-offset-4">{t('workspace.evidence.continueIntake')}</Link>}
+          <Button variant="secondary" onClick={onBack}>{t('workspace.evidence.back', 'Back to documents')}</Button>
+        </div>
       </div>
 
       <div className="grid gap-6 xl:grid-cols-2">
@@ -180,10 +184,7 @@ export default function DocumentReview({ billId, facilityNames = {}, canWrite, c
       <div className="grid gap-6 lg:grid-cols-2">
         <Panel title={t('workspace.evidence.linkedTitle', 'Linked ledger records')}>
           {!b.posted_at ? (
-            <div className="space-y-2">
-              <p className="text-ui text-fg-secondary">{t('workspace.evidence.notPosted', 'Not posted to the ledger yet. Posting happens in the guided intake after values are reviewed.')}</p>
-              {canWrite && <Link href={sectionHref('evidence', { view: 'intake', bill: billId })} className="text-ui font-medium text-accent underline underline-offset-4">{t('workspace.evidence.continueIntake')}</Link>}
-            </div>
+            <p className="text-ui text-fg-secondary">{t('workspace.evidence.notPosted', 'Not posted to the ledger yet. Posting happens in the guided intake after values are reviewed.')}</p>
           ) : (
             <>
               <p className="text-caption text-fg-secondary">{t('workspace.evidence.postedBy', 'Posted by')} {personName(b.posted_by, t)} · {formatMoment(b.posted_at, i18n.language, 'day')}</p>
