@@ -117,10 +117,13 @@ def even_light(gray: np.ndarray) -> np.ndarray:
 
 def without_table_lines(binary: np.ndarray) -> np.ndarray:
     """Erase the ruling of a table. Tesseract otherwise takes a boxed table for a picture and reads none of it. Only runs
-    much longer than any letter are lines; the letters that touch one keep their strokes."""
+    much longer than any letter are lines; the letters that touch one keep their strokes. How tall a letter is comes from
+    the page itself: in a close photograph of a few words, the stem of a "d" is longer than a line in a small table."""
     ink = cv2.bitwise_not(binary)
+    heights = cv2.connectedComponentsWithStats(ink)[2][1:, cv2.CC_STAT_HEIGHT]
+    letter = int(np.median(heights)) if len(heights) else 0
     lines = np.zeros_like(ink)
-    for size in ((max(120, ink.shape[1] // 18), 1), (1, max(90, ink.shape[0] // 24))):
+    for size in ((max(120, ink.shape[1] // 18), 1), (1, max(90, ink.shape[0] // 24, 2 * letter))):
         lines |= cv2.morphologyEx(ink, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, size))
     if not lines.any():
         return binary

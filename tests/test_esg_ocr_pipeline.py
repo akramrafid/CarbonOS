@@ -23,6 +23,7 @@ from pypdf import PdfWriter
 import pdfplumber
 
 from esg_rag.ocr_preprocess import (
+    without_table_lines,
     preprocess_image_for_ocr,
     ensure_300_dpi,
     deskew_image,
@@ -100,6 +101,16 @@ class TestOcrImagePreprocessing(unittest.TestCase):
         binary = binarize_image(denoised)
         unique_vals = set(np.unique(binary))
         self.assertTrue(unique_vals <= {0, 255})
+
+    def test_table_lines_go_and_the_stems_of_large_letters_stay(self):
+        """A close photograph of a few words: every stem is longer than a line in a small table, and none is a line."""
+        page = np.full((960, 3600), 255, dtype=np.uint8)
+        for x in range(200, 2200, 100):
+            page[300:440, x:x + 24] = 0  # letters 140 pixels tall
+        letters = page.copy()
+        page[600:604, 100:3000] = 0
+        page[500:900, 2990:2994] = 0
+        np.testing.assert_array_equal(without_table_lines(page), letters)
 
     def test_render_pdf_page_at_300_dpi(self):
         writer = PdfWriter()
