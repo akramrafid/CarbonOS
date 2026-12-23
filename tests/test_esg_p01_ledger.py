@@ -169,7 +169,8 @@ class P01LedgerTest(_Base):
     def triggers(self, create=True):
         name = self.engine.dialect.name
         with self.engine.begin() as c:
-            for s in audit_chain.drop_trigger_ddl(name) + (audit_chain.trigger_ddl(name) if create else []):
+            drop = audit_chain.drop_ledger_trigger_ddl(name) + audit_chain.drop_trigger_ddl(name)
+            for s in drop + (audit_chain.trigger_ddl(name) + audit_chain.ledger_trigger_ddl(name) if create else []):
                 c.exec_driver_sql(s.replace("%", "%%") if name == "postgresql" else s)
 
     def raw(self, *sql, guarded=True):
@@ -314,7 +315,7 @@ class P01LedgerTest(_Base):
         self.assertEqual(hashlib.sha256(f["content"].encode()).hexdigest(), f["content_sha256"])
         old = json.loads(f["content"])
         self.assertIn("scope12-1.3", json.dumps(old))
-        self.assertEqual(acc.METHODOLOGY_VERSION, "carbonos-ghg-scope12-1.4")
+        self.assertEqual(acc.METHODOLOGY_VERSION, "carbonos-ghg-scope12-1.5")
         from types import SimpleNamespace
 
         from esg_rag import ledger

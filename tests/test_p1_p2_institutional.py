@@ -242,6 +242,7 @@ class PhaseP2EsgInstitutionalTests(unittest.TestCase):
             "uncertainty_pct": "8.0", "region": "BD", "gwp_basis": "AR6", "method": "location",
             "factor_kind": "grid_average", "valid_from": "2025-01-01",
             "source_publisher": "BPDB", "source_document": "Grid Test", "source_year": 2025,
+            "source_file_sha256": "0" * 64, "source_page_number": 1, "source_url": "https://example.org/test-fixture",
         }, headers=self.h_owner)
         self.assertEqual(f2_r.status_code, 201, f2_r.text)
         f2 = f2_r.json()["id"]
@@ -265,7 +266,7 @@ class PhaseP2EsgInstitutionalTests(unittest.TestCase):
         s3 = self.client.post("/api/esg/scope3-records", json={
             "period_id": per_id, "facility_id": fac_id, "category": "cat_1_purchased_goods",
             "calculation_method": "supplier_specific", "supplier_name": "Dhaka Cotton Spinners Ltd",
-            "activity_description": "Combed organic cotton yarn", "quantity": "10", "unit": "t",
+            "activity_description": "Combed organic cotton yarn", "activity_start": "2025-07-01", "quantity": "10", "unit": "t",
             "factor_kgco2e_per_unit": "3200", "factor_source": "Supplier EPD-2025-04", "data_quality": "metered",
         }, headers=self.h_contrib)
         self.assertEqual(s3.status_code, 201, s3.text)
@@ -273,22 +274,29 @@ class PhaseP2EsgInstitutionalTests(unittest.TestCase):
         self.assertEqual(self.client.post(f"/api/esg/scope3-records/{s3_id}/submit", headers=self.h_contrib).status_code, 200)
         self.assertEqual(self.client.post(f"/api/esg/scope3-records/{s3_id}/approve", headers=self.h_rev).status_code, 200)
 
+        # Base year policy + structural trigger check (>5% triggers recalculation)
+        proposed = self.client.put("/api/esg/base-year-policy", json={
+            "base_year_period_id": per_id, "significance_threshold_pct": "5.0",
+            "base_year_scope1_tco2e": "100", "base_year_scope2_tco2e": "50", "base_year_scope3_tco2e": "200",
+            "evidence": "Test fixture",
+        }, headers=self.h_owner)
+        self.assertEqual(proposed.status_code, 200, proposed.text)
+        version = f"/api/esg/base-year-policy/versions/{proposed.json()['id']}/approve"
+        self.assertEqual(self.client.post(version, headers=self.h_owner).status_code, 403)  # not by the proposer
+        self.assertEqual(self.client.post(version, headers=self.h_admin2).status_code, 200)
+        ev = self.client.post("/api/esg/base-year-policy/evaluate", json={
+            "structural_change_delta_tco2e": "35.0", "reason": "Plant acquisition",
+        }, headers=self.h_owner)
+        self.assertEqual(ev.status_code, 200)
+        self.assertTrue(ev.json()["recalculation_required"])
+        self.assertEqual((ev.json()["status"], ev.json()["cumulative_pct"]), ("RECALCULATION_REQUIRED", "10.000"))
+        self.assertEqual(self.client.post("/api/esg/base-year-policy/evaluate", json={
+            "structural_change_delta_tco2e": "35.0", "reason": "x", "apply_restatement": True}, headers=self.h_owner).status_code, 422)
+
         calc = self.client.post(f"/api/esg/periods/{per_id}/calculate", headers=self.h_contrib)
         self.assertEqual(calc.status_code, 201, calc.text)
         self.assertFalse(calc.json()["blocking"], calc.json().get("exceptions"))
         calc_id = calc.json()["id"]
-
-        # Base year policy + structural trigger check (>5% triggers recalculation)
-        self.client.put("/api/esg/base-year-policy", json={
-            "base_year_period_id": per_id, "significance_threshold_pct": "5.0",
-            "base_year_scope1_tco2e": "100", "base_year_scope2_tco2e": "50", "base_year_scope3_tco2e": "200",
-        }, headers=self.h_owner)
-        ev = self.client.post("/api/esg/base-year-policy/evaluate", json={
-            "structural_change_delta_tco2e": "35.0", "reason": "Plant acquisition", "apply_restatement": True,
-        }, headers=self.h_owner)
-        self.assertEqual(ev.status_code, 200)
-        self.assertTrue(ev.json()["recalculation_required"])
-        self.assertEqual(ev.json()["status"], "BASE_YEAR_SIGNIFICANT_STRUCTURAL_CHANGE")
 
         # C-01: the CBAM export is withdrawn, for members only (another tenant still gets 404)
         for fmt in ("xml", "json"):
@@ -303,6 +311,10 @@ class PhaseP2EsgInstitutionalTests(unittest.TestCase):
         snap_id = lock.json()["id"]
         snap_json = self.client.get(f"/api/esg/snapshots/{snap_id}/export?format=json", headers=self.h_owner).json()
         self.assertIn("energy_consumption", snap_json)
+        # The facility was taken over in July 2025, inside the base year, and its entry ends in December with nothing
+        # after it. Nobody has measured these two changes.
+        self.assertEqual(snap_json["base_year"]["status"], "UNKNOWN")
+        self.assertEqual(len(snap_json["base_year"]["ownership_changes_not_assessed"]), 2)
         self.assertEqual(snap_json["totals_tco2e"]["scope3_status"], "INCLUDED")
         self.assertEqual(snap_json["totals_tco2e"]["scope3"], "32.000")
         self.assertIsNotNone(snap_json["combined_uncertainty_scope123"]["combined_uncertainty_pct"])

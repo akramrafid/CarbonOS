@@ -15,7 +15,7 @@ import uuid
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from sqlalchemy.orm import Session
 
-from . import demo_seed
+from . import demo_seed, tenancy
 from .auth import Principal, expired_demo_subject, get_access_mode, mint_token, require
 from .config import CORPUS_TENANT_DOCS
 from .database import get_db
@@ -179,6 +179,7 @@ def create_demo_session(request: Request, db: Session = Depends(get_db)):
     _limit_new_sessions(request)
 
     sub = f"demo-{uuid.uuid4().hex[:12]}"
+    tenancy.bind(db, user_sub=sub, demo_maintenance="1")
     with _one_workspace_at_a_time(db):
         demo_seed.purge_expired(db, older_than=datetime.timedelta(seconds=2 * TOKEN_SECONDS))
         seeded = demo_seed.seed_demo_organization(db, sub=sub)
@@ -193,6 +194,7 @@ def renew_demo_session(request: Request, authorization: str = Header(""), db: Se
     if get_access_mode() not in ("isolated_demo", "local_dev"):
         raise HTTPException(403, "Demo sessions are disabled on this deployment.")
     _limit_new_sessions(request)
+    tenancy.bind(db, user_sub=sub)
     org = db.query(ESGOrganization).filter_by(created_by_sub=sub, is_demo=True).first()
     if org is None:
         raise HTTPException(404, "This demonstration workspace no longer exists")

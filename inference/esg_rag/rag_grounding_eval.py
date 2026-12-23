@@ -146,7 +146,7 @@ def _create_isolated_eval_db():
     db.flush()
 
     line_a = CalculationLine(
-        run_id=calc_a.id, activity_id=act_a.id, facility_id=fac_a.id, scope="1", method="direct",
+        organization_id=org_a.id, run_id=calc_a.id, activity_id=act_a.id, facility_id=fac_a.id, scope="1", method="direct",
         quantity=Decimal("1000"), unit="L", inclusion_share=Decimal("1"), factor_value=Decimal("2.68"),
         emissions_kg=Decimal("2680.0"), formula="1000 L * 2.68 kgCO2e/L = 2680.0 kgCO2e",
         data_quality="billed", uncertainty_pct=Decimal("2.5"), factor_ref="IPCC 2006 Gas/Diesel Oil",

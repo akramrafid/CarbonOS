@@ -12,7 +12,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(__file__))
-from esg_harness import ESGApiTestCase, auth  # noqa: E402
+from esg_harness import EVIDENCE, ESGApiTestCase, auth  # noqa: E402
 from sqlalchemy.exc import IntegrityError  # noqa: E402
 from esg_rag.ledger_models import ActivityRecord, EmissionFactor  # noqa: E402
 
@@ -50,7 +50,7 @@ class LedgerTestCase(ESGApiTestCase):
         body = {"family": family, "activity_type": activity_type, "unit": unit, "kgco2e_per_unit": value,
                 "region": "TEST-GRID", "gwp_basis": "AR6", "method": method, "valid_from": "2024-01-01",
                 "factor_kind": DEFAULT_KIND.get((activity_type, method)),
-                "source_publisher": "TEST FIXTURE", "source_document": "Not a real factor", "source_year": 2024, **extra}
+                "source_publisher": "TEST FIXTURE", "source_document": "Not a real factor", "source_year": 2024, **EVIDENCE, **extra}
         fid = self.post(author, "/factors", body)["id"]
         self.post(approver, f"/factors/{fid}/approve")
         return fid

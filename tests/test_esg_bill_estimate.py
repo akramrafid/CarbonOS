@@ -13,6 +13,7 @@ import datetime as dt
 import os
 import sys
 import unittest
+from unittest import mock
 from decimal import Decimal
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -253,16 +254,19 @@ class BillEstimateTest(ESGApiTestCase):
         self.assertEqual(status_before, status_after)
 
     def test_dual_control_preserved_in_ledger_run(self):
-        # Even after provisional factor is wired into DB, it has status='DRAFT'
-        # An audit-grade period calculation must NOT use it
+        # A customer's estimate shows the proposal but never stores a row that every customer would see. An operator's
+        # request may store it, as a DRAFT: a period calculation cannot use it.
         bill_id = self._create_and_fill_bill(kwh="1000")
         # Trigger provisional wiring via estimate
         self.client.post(f"{API}/bills/{bill_id}/estimate", json={"allow_provisional": False}, headers=auth("user-a"))
 
         db = self.Session()
-        prov_factor = db.query(EmissionFactor).filter(
-            EmissionFactor.family == "platform:bd-grid-average-supply"
-        ).first()
+        self.addCleanup(db.close)
+        stored = db.query(EmissionFactor).filter(EmissionFactor.family == "platform:bd-grid-average-supply")
+        self.assertEqual(stored.count(), 0)
+        with mock.patch.dict(os.environ, {"ESG_PLATFORM_OPERATOR_SUBS": "user-a"}):
+            self.client.post(f"{API}/bills/{bill_id}/estimate", json={"allow_provisional": False}, headers=auth("user-a"))
+        prov_factor = stored.first()
         self.assertIsNotNone(prov_factor)
         self.assertEqual(prov_factor.status, "DRAFT")
         self.assertIsNone(prov_factor.approved_by)

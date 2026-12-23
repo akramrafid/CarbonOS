@@ -33,7 +33,7 @@ from esg_rag.models import ESGOrganization, ESGMembership
 from esg_rag.ledger_models import (
     LegalEntity, Facility, Bill, BillValue, BillProfile, EmissionFactor, ReportingPeriod, ActivityRecord
 )
-from esg_rag import ledger, bill_service, bill_extract as bx, bill_profiles as bp
+from esg_rag import factor_service, ledger, bill_service, bill_extract as bx, bill_profiles as bp
 from esg_rag.auth import Principal
 
 
@@ -112,7 +112,7 @@ class TestGasEndToEndRealDetection(unittest.TestCase):
         ledger.approve_gas_certificate(self.db, self.p_approver, self.cert.id)
 
         # Load and dual-approve natural gas factor on energy basis (TEST fixture, NCV basis)
-        self.factor = ledger.create_factor(self.db, self.p_preparer, {
+        self.factor = factor_service.create_factor(self.db, self.p_preparer, {
             "family": "titas-natural-gas-energy-test",
             "activity_type": "natural_gas",
             "unit": "GJ",
@@ -129,7 +129,7 @@ class TestGasEndToEndRealDetection(unittest.TestCase):
             "method": "direct",
             "provenance_class": "TEST"
         })
-        ledger.approve_factor(self.db, self.p_approver, self.factor.id)
+        factor_service.approve_factor(self.db, self.p_approver, self.factor.id)
 
     def tearDown(self):
         self.db.close()
@@ -350,7 +350,7 @@ class TestGasEndToEndRealDetection(unittest.TestCase):
         """Assert that per-volume natural gas factors (m3 or cft) are strictly rejected outside TEST."""
         # 1. Attempt to create per-volume factor with source containing "Latest IPCC table"
         with self.assertRaises(ledger.DomainError) as ctx1:
-            ledger.create_factor(self.db, self.p_preparer, {
+            factor_service.create_factor(self.db, self.p_preparer, {
                 "family": "published-gas-volume",
                 "activity_type": "natural_gas",
                 "unit": "m3",
@@ -371,7 +371,7 @@ class TestGasEndToEndRealDetection(unittest.TestCase):
 
         # 2. Attempt where publisher text contains "TEST" but provenance_class is not TEST
         with self.assertRaises(ledger.DomainError) as ctx2:
-            ledger.create_factor(self.db, self.p_preparer, {
+            factor_service.create_factor(self.db, self.p_preparer, {
                 "family": "tricky-gas-volume",
                 "activity_type": "natural_gas",
                 "unit": "m3",
@@ -391,7 +391,7 @@ class TestGasEndToEndRealDetection(unittest.TestCase):
         self.assertIn("energy basis (GJ)", ctx2.exception.message)
 
         # 3. Permitted ONLY when structurally declared provenance_class == "TEST"
-        test_factor = ledger.create_factor(self.db, self.p_preparer, {
+        test_factor = factor_service.create_factor(self.db, self.p_preparer, {
             "family": "test-gas-volume",
             "activity_type": "natural_gas",
             "unit": "m3",
@@ -448,7 +448,7 @@ class TestGasEndToEndRealDetection(unittest.TestCase):
         })
         ledger.approve_gas_certificate(self.db, p_nd_approver, cert_nd.id)
 
-        factor_nd = ledger.create_factor(self.db, p_nd, {
+        factor_nd = factor_service.create_factor(self.db, p_nd, {
             "family": "nd-test-factor",
             "activity_type": "natural_gas",
             "unit": "GJ",
@@ -464,7 +464,7 @@ class TestGasEndToEndRealDetection(unittest.TestCase):
             "method": "direct",
             "provenance_class": "TEST"
         })
-        ledger.approve_factor(self.db, p_nd_approver, factor_nd.id)
+        factor_service.approve_factor(self.db, p_nd_approver, factor_nd.id)
 
         # Create a bill with consumption in the non-demo org
         bill_nd = Bill(organization_id=non_demo_org.id, facility_id=fac_nd.id, filename="bill.pdf",

@@ -13,7 +13,7 @@ import unittest
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(__file__))
-from esg_harness import ESGApiTestCase, auth  # noqa: E402
+from esg_harness import EVIDENCE, ESGApiTestCase, auth  # noqa: E402
 from esg_rag.models import ESGDocument  # noqa: E402
 
 API = "/api/esg"
@@ -67,7 +67,7 @@ class EsgDualRestatementAndCorpusTest(ESGApiTestCase):
             "valid_from": "2024-01-01",
             "source_publisher": "TEST FIXTURE",
             "source_document": "Test factor sheet",
-            "source_year": 2024,
+            "source_year": 2024, **EVIDENCE,
         })["id"]
         self._post("admin-a", f"/factors/{fid}/approve")
         return fid
@@ -179,7 +179,7 @@ class EsgDualRestatementAndCorpusTest(ESGApiTestCase):
         rev2_json = self._call("GET", "viewer-a", f"/snapshots/{snap2['id']}/export?format=json", status=200).json()
         self.assertEqual(rev2_json["totals_tco2e"]["scope3_status"], "INCLUDED")
         self.assertEqual(rev2_json["totals_tco2e"]["scope3"], "0.200")
-        self.assertIn("approved value-chain categories", rev2_json["disclaimers"][1])
+        self.assertIn("covers only the approved records", rev2_json["disclaimers"][1])
 
         # Revision comparison returns exact Decimal deltas and restatement trail
         cmp_res = self._call("GET", "viewer-a", f"/periods/{self.period}/revisions/compare?from_revision=1&to_revision=2", status=200).json()

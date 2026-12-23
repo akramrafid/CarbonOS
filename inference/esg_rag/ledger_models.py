@@ -14,7 +14,8 @@ from sqlalchemy import (
 )
 
 from . import audit_chain
-from .accounting import INSTRUMENT_TYPES
+from .accounting import FACTOR_KINDS, INSTRUMENT_TYPES, VALUE_CHAIN_KINDS
+from .base_year import BASES, KINDS as BASE_YEAR_CHANGE_KINDS
 from .database import EsgBase
 from .models import ESGOrganization  # noqa: F401  (FK target on the same metadata)
 
@@ -31,21 +32,24 @@ def _in(column, values):
     return f"{column} IN ('" + "','".join(values) + "')"
 
 
+_JOINT = "joint_financial_share_pct IS NULL OR (joint_financial_share_pct > 0 AND joint_financial_share_pct < 100)"
 QTY = Numeric(28, 10)
 KG = Numeric(28, 6)
 
 PERIOD_STATUSES = ("OPEN", "LOCKED")
 ACTIVITY_STATUSES = ("DRAFT", "SUBMITTED", "APPROVED", "REJECTED", "SUPERSEDED")
 SCOPE3_STATUSES = ACTIVITY_STATUSES + ("EXCLUDED",)  # left out by an independent reviewer, with a reason
-FACTOR_STATUSES = ("DRAFT", "APPROVED", "RETIRED")
+FACTOR_STATUSES = ("DRAFT", "APPROVED", "RETIRED")  # certificates and instruments
+FACTOR_LIFECYCLE = ("DRAFT", "APPROVED", "REJECTED", "SUPERSEDED", "RETIRED")
 PROVENANCE_CLASSES = ("SYNTHETIC", "PUBLISHED", "DERIVED_FROM_PUBLISHED", "TEST")
-FACTOR_METHODS = ("direct", "location", "market")
-FACTOR_KINDS = ("grid_average", "grid_combined_margin", "supplier_specific", "residual_mix")
+FACTOR_METHODS = ("direct", "location", "market", "scope3")
 DATA_QUALITY_GRADES = ("metered", "billed", "estimated", "default")
 SOURCE_TYPES = ("manual", "document", "csv")
 BOUNDARY_METHODS = ("operational_control", "financial_control", "equity_share")
 EQUIPMENT_KINDS = ("generator", "refrigeration")
 EQUIPMENT_EVENT_TYPES = ("install", "retire", "recharge")
+RESTATEMENT_TRIGGERS = ("ERROR_CORRECTION", "STRUCTURAL_CHANGE", "METHODOLOGY_UPDATE", "AUDITOR_FINDING")
+RESTATEMENT_STATUSES = ("PENDING", "APPROVED", "REJECTED")
 BILL_DEFINITION_STATUSES = ("DRAFT", "APPROVED", "RETIRED")
 BILL_STATUSES = ("UNKNOWN_PROFILE", "AMBIGUOUS_PROFILE", "EXTRACTED", "POSTED")
 BILL_SOURCES = ("pdf_text", "ocr", "manual")
@@ -77,6 +81,7 @@ class Facility(EsgBase):
                              ["esg_legal_entity.organization_id", "esg_legal_entity.id"],
                              name="fk_esg_facility_legal_entity"),
         CheckConstraint("equity_share_pct >= 0 AND equity_share_pct <= 100", name="ck_esg_facility_equity"),
+        CheckConstraint(_JOINT, name="ck_esg_facility_joint_share"),
     )
 
     id = Column(String(36), primary_key=True, default=_id)
@@ -91,6 +96,8 @@ class Facility(EsgBase):
     operational_control = Column(Boolean, nullable=False, default=True)
     financial_control = Column(Boolean, nullable=False, default=True)
     equity_share_pct = Column(Numeric(7, 4), nullable=False, default=100)
+    # Joint financial control: the share the group consolidates under the financial control approach. NULL = not joint.
+    joint_financial_share_pct = Column(Numeric(7, 4))
     created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
     archived_at = Column(DateTime(timezone=True))
 
@@ -205,6 +212,8 @@ class ContractualInstrument(EsgBase):
         CheckConstraint("applies_to >= applies_from AND generation_end >= generation_start",
                         name="ck_esg_instrument_dates"),
         CheckConstraint("approved_by IS NULL OR approved_by <> created_by", name="ck_esg_instrument_dual_control"),
+        CheckConstraint("uncertainty_pct IS NULL OR (uncertainty_pct >= 0 AND uncertainty_pct <= 1000)",
+                        name="ck_esg_instrument_uncertainty"),
         # The same certificates or contract can be claimed once: references compared in normalised form.
         Index("uq_esg_instrument_active_ref", "organization_id", "instrument_type", "ref_key", unique=True,
               sqlite_where=text("status <> 'RETIRED'"), postgresql_where=text("status <> 'RETIRED'")),
@@ -224,6 +233,7 @@ class ContractualInstrument(EsgBase):
     generation_end = Column(Date, nullable=False)
     mwh = Column(Numeric(28, 6), nullable=False)
     emission_rate_kg_per_kwh = Column(Numeric(18, 8), nullable=False)
+    uncertainty_pct = Column(Numeric(12, 6))  # of the emission rate; NULL = not known
     applies_from = Column(Date, nullable=False)
     applies_to = Column(Date, nullable=False)
     quality_criteria = Column(JSON, nullable=False)  # {criterion: the evidence that it is met}
@@ -262,11 +272,19 @@ class ReportingPeriod(EsgBase):
 
 
 class EmissionFactor(EsgBase):
-    """Immutable once APPROVED; a change is a new version in the same family."""
+    """Immutable once it leaves DRAFT, by trigger; a change is a new version in the same family. Lifecycle: DRAFT, then
+    APPROVED or REJECTED by a second person; an approved version becomes SUPERSEDED when a new version covers all of its
+    dates, or RETIRED by two people. Reports keep the version they were locked with."""
     __tablename__ = "esg_emission_factor"
     __table_args__ = (
         UniqueConstraint("family", "version", name="uq_esg_factor_family_version"),
-        CheckConstraint(_in("status", FACTOR_STATUSES), name="ck_esg_factor_status"),
+        CheckConstraint(_in("status", FACTOR_LIFECYCLE), name="ck_esg_factor_status"),
+        CheckConstraint("reviewed_by IS NULL OR reviewed_by <> created_by", name="ck_esg_factor_review_dual_control"),
+        CheckConstraint("retired_by IS NULL OR retired_by <> retire_requested_by", name="ck_esg_factor_retire_dual_control"),
+        CheckConstraint("(method = 'scope3') = (factor_kind IS NOT NULL AND " + _in("factor_kind", VALUE_CHAIN_KINDS) + ")",
+                        name="ck_esg_factor_scope3_kind"),
+        CheckConstraint("uncertainty_pct IS NULL OR (uncertainty_pct >= 0 AND uncertainty_pct <= 1000)",
+                        name="ck_esg_factor_uncertainty"),
         CheckConstraint(_in("method", FACTOR_METHODS), name="ck_esg_factor_method"),
         CheckConstraint("kgco2e_per_unit >= 0", name="ck_esg_factor_nonnegative"),
         CheckConstraint("valid_to IS NULL OR valid_to >= valid_from", name="ck_esg_factor_validity"),
@@ -315,6 +333,10 @@ class EmissionFactor(EsgBase):
     source_file_sha256 = Column(String(64))
     source_page_number = Column(Integer)
     source_year = Column(Integer, nullable=False)
+    source_version = Column(String(100))  # edition or release of the source document
+    methodology = Column(Text)  # how the source calculated the value, and what it includes
+    uncertainty_source = Column(Text)  # where the uncertainty comes from; none stated = unknown
+    correlations = Column(JSON)  # [{"family": ..., "r": "0.5", "reason": ...}] with other factor families
     licence_note = Column(Text)
     is_custom = Column(Boolean, nullable=False, default=False)
     status = Column(String(10), nullable=False, default="DRAFT")
@@ -322,6 +344,14 @@ class EmissionFactor(EsgBase):
     created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
     approved_by = Column(String(255))
     approved_at = Column(DateTime(timezone=True))
+    reviewed_by = Column(String(255))  # who approved or rejected it
+    review_comment = Column(Text)
+    superseded_by_id = Column(String(36), ForeignKey("esg_emission_factor.id"))
+    retire_requested_by = Column(String(255))
+    retire_requested_at = Column(DateTime(timezone=True))
+    retire_reason = Column(Text)
+    retired_by = Column(String(255))
+    retired_at = Column(DateTime(timezone=True))
 
 
 class ActivityRecord(EsgBase):
@@ -336,6 +366,8 @@ class ActivityRecord(EsgBase):
         CheckConstraint(_in("status", ACTIVITY_STATUSES), name="ck_esg_activity_status"),
         CheckConstraint(_in("source_type", SOURCE_TYPES), name="ck_esg_activity_source"),
         CheckConstraint("quantity >= 0 AND quantity_raw >= 0", name="ck_esg_activity_nonnegative"),
+        CheckConstraint("uncertainty_pct IS NULL OR (uncertainty_pct >= 0 AND uncertainty_pct <= 1000)",
+                        name="ck_esg_activity_uncertainty"),
         CheckConstraint("activity_end >= activity_start", name="ck_esg_activity_dates"),
         CheckConstraint("reviewed_by IS NULL OR reviewed_by <> created_by", name="ck_esg_activity_dual_control"),
         CheckConstraint("data_quality IS NULL OR " + _in("data_quality", DATA_QUALITY_GRADES),
@@ -406,16 +438,27 @@ class CalculationRun(EsgBase):
     memo = Column(JSON, nullable=False)
     by_facility = Column(JSON, nullable=False)
     gwp_basis = Column(String(10))
-    uncertainty = Column(JSON)  # IPCC Approach 1 summary per total
+    uncertainty = Column(JSON)  # per total and per facility: uncertainty.py
+    # Since methodology 1.5 the whole report is calculated here, so the approver sees what will be locked.
+    scope3_kg = Column(KG)  # NULL = nothing calculated, which is not zero
+    scope3 = Column(JSON)
+    energy = Column(JSON)
+    base_year = Column(JSON)
+    combined_uncertainty = Column(JSON)
     created_by = Column(String(255), nullable=False)
     created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
 
 
 class CalculationLine(EsgBase):
     __tablename__ = "esg_calculation_line"
+    __table_args__ = (
+        ForeignKeyConstraint(["organization_id", "run_id"], ["esg_calculation_run.organization_id", "esg_calculation_run.id"],
+                             name="fk_esg_calc_line_run", ondelete="CASCADE"),
+    )
 
     id = Column(Integer, primary_key=True, autoincrement=True)
-    run_id = Column(String(36), ForeignKey("esg_calculation_run.id", ondelete="CASCADE"), nullable=False, index=True)
+    organization_id = _org_fk()
+    run_id = Column(String(36), nullable=False, index=True)
     activity_id = Column(String(36), ForeignKey("esg_activity_record.id"), nullable=False)
     facility_id = Column(String(36), nullable=False)
     scope = Column(String(1), nullable=False)
@@ -695,6 +738,7 @@ class FacilityOwnership(EsgBase):
         ForeignKeyConstraint(["organization_id", "facility_id"], ["esg_facility.organization_id", "esg_facility.id"],
                              name="fk_esg_fac_ownership_facility"),
         CheckConstraint("equity_share_pct >= 0 AND equity_share_pct <= 100", name="ck_esg_fac_ownership_equity"),
+        CheckConstraint(_JOINT, name="ck_esg_fac_ownership_joint_share"),
         CheckConstraint("effective_to IS NULL OR effective_to >= effective_from", name="ck_esg_fac_ownership_dates"),
         Index("ix_esg_fac_ownership_facility_date", "organization_id", "facility_id", "effective_from"),
     )
@@ -707,6 +751,8 @@ class FacilityOwnership(EsgBase):
     operational_control = Column(Boolean, nullable=False, default=True)
     financial_control = Column(Boolean, nullable=False, default=True)
     equity_share_pct = Column(Numeric(7, 4), nullable=False, default=100)
+    # Joint financial control: the share the group consolidates under the financial control approach. NULL = not joint.
+    joint_financial_share_pct = Column(Numeric(7, 4))
     change_reason = Column(Text)
     created_by = Column(String(255), nullable=False)
     created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
@@ -715,28 +761,122 @@ class FacilityOwnership(EsgBase):
     void_reason = Column(Text)
 
 
+BASE_YEAR_POLICY_STATUSES = ("PENDING", "APPROVED", "REJECTED", "SUPERSEDED")
+BASE_YEAR_CHANGE_STATUSES = ("PENDING", "APPROVED", "REJECTED", "APPLIED")
+BASE_YEAR_SOURCES = ("SNAPSHOT", "ENTERED", "RESTATEMENT")
+
+
+def _one(name, columns, condition):
+    """At most one row per value while the condition holds."""
+    columns = (columns,) if isinstance(columns, str) else columns
+    return Index(name, *columns, unique=True, sqlite_where=text(condition), postgresql_where=text(condition))
+
+
 class BaseYearPolicy(EsgBase):
-    """Organization-level GHG Protocol Chapter 5 base-year inventory & structural change trigger policy."""
+    """One version of the organization's base year and recalculation policy (GHG Protocol Corporate Standard ch. 5).
+    A version is never edited: a change is a new version that a second person approves."""
     __tablename__ = "esg_base_year_policy"
     __table_args__ = (
-        UniqueConstraint("organization_id", name="uq_esg_base_year_org"),
+        UniqueConstraint("organization_id", "id", name="uq_esg_base_year_org_id"),
+        UniqueConstraint("organization_id", "version", name="uq_esg_base_year_org_version"),
         ForeignKeyConstraint(["organization_id", "base_year_period_id"],
                              ["esg_reporting_period.organization_id", "esg_reporting_period.id"],
                              name="fk_esg_base_year_period"),
         CheckConstraint("significance_threshold_pct > 0 AND significance_threshold_pct <= 100",
                         name="ck_esg_base_year_threshold"),
+        CheckConstraint(_in("status", BASE_YEAR_POLICY_STATUSES), name="ck_esg_base_year_status"),
+        CheckConstraint(_in("source", BASE_YEAR_SOURCES), name="ck_esg_base_year_source"),
+        CheckConstraint(_in("cumulative_basis", BASES), name="ck_esg_base_year_basis"),
+        CheckConstraint("reviewed_by IS NULL OR reviewed_by <> updated_by", name="ck_esg_base_year_dual_control"),
+        _one("uq_esg_base_year_current", "organization_id", "status = 'APPROVED'"),
+        _one("uq_esg_base_year_pending", "organization_id", "status = 'PENDING'"),
     )
 
     id = Column(String(36), primary_key=True, default=_id)
     organization_id = _org_fk()
+    version = Column(Integer, nullable=False, default=1)
+    status = Column(String(12), nullable=False, default="PENDING")
     base_year_period_id = Column(String(36), nullable=False)
     significance_threshold_pct = Column(Numeric(6, 2), nullable=False, default=5)
+    cumulative_basis = Column(String(5), nullable=False, default="gross")
     base_year_scope1_tco2e = Column(KG, nullable=False, default=0)
     base_year_scope2_tco2e = Column(KG, nullable=False, default=0)
-    base_year_scope3_tco2e = Column(KG, nullable=False, default=0)
-    restatement_history = Column(JSON, nullable=False, default=list)
+    base_year_scope3_tco2e = Column(KG)  # NULL = Scope 3 is not part of the base year
+    source = Column(String(12), nullable=False, default="ENTERED")
+    snapshot_id = Column(String(36), ForeignKey("esg_report_snapshot.id"))
+    evidence = Column(Text)
+    reason = Column(Text)
+    restatement_history = Column(JSON, nullable=False, default=list)  # from before 0016, kept as it was
     updated_by = Column(String(255), nullable=False)
     updated_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+    reviewed_by = Column(String(255))  # NULL on an APPROVED version 1: one person set it before 0016
+    reviewed_at = Column(DateTime(timezone=True))
+    review_comment = Column(Text)
+
+
+class BaseYearRestatement(EsgBase):
+    """Request to recalculate the base year for the approved changes; a second person decides."""
+    __tablename__ = "esg_base_year_restatement"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id", name="uq_esg_base_year_restatement_org_id"),
+        CheckConstraint(_in("status", RESTATEMENT_STATUSES), name="ck_esg_base_year_restatement_status"),
+        CheckConstraint("reviewed_by IS NULL OR reviewed_by <> requested_by", name="ck_esg_base_year_restatement_dual_control"),
+        _one("uq_esg_base_year_restatement_pending", "organization_id", "status = 'PENDING'"),
+    )
+
+    id = Column(String(36), primary_key=True, default=_id)
+    organization_id = _org_fk()
+    from_version = Column(Integer, nullable=False)
+    to_version = Column(Integer)
+    assessment = Column(JSON, nullable=False)  # base_year.assess() at the time of the request
+    reason = Column(Text, nullable=False)
+    status = Column(String(12), nullable=False, default="PENDING")
+    requested_by = Column(String(255), nullable=False)
+    requested_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+    reviewed_by = Column(String(255))
+    reviewed_at = Column(DateTime(timezone=True))
+    review_comment = Column(Text)
+
+
+class BaseYearChange(EsgBase):
+    """A structural change, methodology change or data correction measured against the base year."""
+    __tablename__ = "esg_base_year_change"
+    __table_args__ = (
+        ForeignKeyConstraint(["organization_id", "facility_id"], ["esg_facility.organization_id", "esg_facility.id"],
+                             name="fk_esg_base_year_change_facility"),
+        ForeignKeyConstraint(["organization_id", "restatement_id"],
+                             ["esg_base_year_restatement.organization_id", "esg_base_year_restatement.id"],
+                             name="fk_esg_base_year_change_restatement"),
+        CheckConstraint(_in("kind", BASE_YEAR_CHANGE_KINDS), name="ck_esg_base_year_change_kind"),
+        CheckConstraint(_in("status", BASE_YEAR_CHANGE_STATUSES), name="ck_esg_base_year_change_status"),
+        CheckConstraint("reviewed_by IS NULL OR reviewed_by <> created_by", name="ck_esg_base_year_change_dual_control"),
+        CheckConstraint("share_before >= 0 AND share_before <= 1 AND share_after >= 0 AND share_after <= 1",
+                        name="ck_esg_base_year_change_shares"),
+        # An ownership entry moves the base year once when it begins and once when it ends.
+        _one("uq_esg_base_year_change_ownership", ("ownership_id", "effective_date"), "status <> 'REJECTED'"),
+    )
+
+    id = Column(String(36), primary_key=True, default=_id)
+    organization_id = _org_fk()
+    kind = Column(String(30), nullable=False)
+    facility_id = Column(String(36))
+    ownership_id = Column(String(36), ForeignKey("esg_facility_ownership.id"))
+    effective_date = Column(Date, nullable=False)
+    # Emissions of the whole operation in the base year; the signed difference for a methodology change or correction.
+    scope1_tco2e = Column(KG)
+    scope2_tco2e = Column(KG)
+    scope3_tco2e = Column(KG)
+    share_before = Column(Numeric(12, 8), nullable=False)
+    share_after = Column(Numeric(12, 8), nullable=False)
+    reason = Column(Text, nullable=False)
+    evidence_ref = Column(Text, nullable=False)
+    status = Column(String(12), nullable=False, default="PENDING")
+    restatement_id = Column(String(36))
+    created_by = Column(String(255), nullable=False)
+    created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+    reviewed_by = Column(String(255))
+    reviewed_at = Column(DateTime(timezone=True))
+    review_comment = Column(Text)
 
 
 SCOPE3_CATEGORIES_ENUM = tuple(f"cat_{i}_{suffix}" for i, suffix in (
@@ -767,6 +907,9 @@ class Scope3Record(EsgBase):
         CheckConstraint("quantity >= 0 AND factor_kgco2e_per_unit >= 0 AND emissions_kg >= 0",
                         name="ck_esg_scope3_nonnegative"),
         CheckConstraint("reviewed_by IS NULL OR reviewed_by <> created_by", name="ck_esg_scope3_dual_control"),
+        CheckConstraint("activity_end >= activity_start", name="ck_esg_scope3_dates"),
+        CheckConstraint("uncertainty_pct IS NULL OR (uncertainty_pct >= 0 AND uncertainty_pct <= 1000)",
+                        name="ck_esg_scope3_uncertainty"),
         Index("ix_esg_scope3_period_cat", "organization_id", "period_id", "category"),
     )
 
@@ -782,7 +925,14 @@ class Scope3Record(EsgBase):
     unit = Column(String(30), nullable=False)
     factor_kgco2e_per_unit = Column(QTY, nullable=False)
     factor_source = Column(String(400), nullable=False)
-    emissions_kg = Column(KG, nullable=False)
+    factor_id = Column(String(36), ForeignKey("esg_emission_factor.id"))  # approved factor instead of a typed one
+    gwp_basis = Column(String(10))  # of a typed factor; NULL = not stated
+    activity_start = Column(Date)  # NULL on rows from before 0016: the whole period
+    activity_end = Column(Date)
+    share_note = Column(String(500))  # equity share, no facility: how the share was applied
+    source_ref = Column(String(200))
+    source_document_id = Column(String(36))
+    emissions_kg = Column(KG, nullable=False)  # before the organization's share; the calculation run applies it
     data_quality = Column(String(12))
     uncertainty_pct = Column(Numeric(12, 6))
     status = Column(String(12), nullable=False, default="DRAFT")
@@ -792,8 +942,7 @@ class Scope3Record(EsgBase):
     reviewed_by = Column(String(255))
     reviewed_at = Column(DateTime(timezone=True))
     review_comment = Column(Text)
-RESTATEMENT_TRIGGERS = ("ERROR_CORRECTION", "STRUCTURAL_CHANGE", "METHODOLOGY_UPDATE", "AUDITOR_FINDING")
-RESTATEMENT_STATUSES = ("PENDING", "APPROVED", "REJECTED")
+
 
 
 class PeriodRestatementRequest(EsgBase):
@@ -812,6 +961,8 @@ class PeriodRestatementRequest(EsgBase):
         CheckConstraint(_in("status", RESTATEMENT_STATUSES), name="ck_esg_restate_req_status"),
         CheckConstraint("reviewed_by IS NULL OR reviewed_by <> requested_by", name="ck_esg_restate_req_dual_control"),
         Index("ix_esg_restate_req_period_status", "organization_id", "period_id", "status"),
+        Index("uq_esg_restate_req_pending", "period_id", unique=True, sqlite_where=text("status = 'PENDING'"),
+              postgresql_where=text("status = 'PENDING'")),
     )
 
     id = Column(String(36), primary_key=True, default=_id)

@@ -238,7 +238,7 @@ class MarketHierarchyLedgerTest(LedgerTestCase):
         self.assertNotEqual(run["input_sha256"], draft["input_sha256"])
         snap = self.post("user-a", f"/periods/{self.period}/lock", {"calculation_run_id": run["id"]})
         report = self.call("GET", "viewer-a", f"/snapshots/{snap['id']}/export?format=json", status=200).json()
-        self.assertEqual(report["schema"], "carbonos.esg.report/3")
+        self.assertEqual(report["schema"], "carbonos.esg.report/4")
         self.assertEqual(report["totals_tco2e"]["scope2_market_based_status"], "GRID_AVERAGE_FALLBACK")
         market = report["scope2_market_based_disclosure"]
         self.assertEqual({k: D(v) for k, v in market["kwh_by_level"].items()},

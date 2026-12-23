@@ -29,7 +29,7 @@ from sqlalchemy.pool import StaticPool  # noqa: E402
 from carbon_monitoring.database import Base  # noqa: E402
 from esg_rag import models  # noqa: E402,F401
 from esg_rag.database import EsgBase, get_db, upgrade  # noqa: E402
-from esg_rag import ledger_models  # noqa: E402,F401
+from esg_rag import ledger_models, tenancy  # noqa: E402,F401
 from esg_rag.models import ESGMembership  # noqa: E402
 from esg_rag.router import router  # noqa: E402
 
@@ -38,6 +38,9 @@ SECRET = os.environ["ESG_AUTH_JWT_SECRET"]
 TEST_DB = os.environ.get("ESG_TEST_DATABASE_URL")
 LEGACY_TABLES = ("esg_rag_chunk", "esg_rag_document", "esg_rag_querylog", "esg_emission_factors")
 _pg_engine = None
+_pg_service_engine = None
+SERVICE_ROLE = "carbonos_app_test"
+SERVICE_PASSWORD = "disposable-test-only"
 
 
 def make_engine():
@@ -47,10 +50,15 @@ def make_engine():
             _pg_engine = create_engine(TEST_DB)
             Base.metadata.create_all(_pg_engine, tables=[Base.metadata.tables[t] for t in LEGACY_TABLES])
             upgrade(TEST_DB)
+            with _pg_engine.begin() as conn:
+                if not conn.execute(text("SELECT 1 FROM pg_roles WHERE rolname = :r"), {"r": SERVICE_ROLE}).scalar():
+                    conn.execute(text(f"CREATE ROLE {SERVICE_ROLE} LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD '{SERVICE_PASSWORD}'"))
+                for sql in tenancy.grant_ddl(SERVICE_ROLE):
+                    conn.execute(text(sql))
         names = ", ".join(list(EsgBase.metadata.tables) + list(LEGACY_TABLES))
         with _pg_engine.begin() as conn:
             # Append-only triggers also refuse TRUNCATE; only the table owner can lift them, as this test role does.
-            guarded = ("esg_audit_event", "esg_report_snapshot")
+            guarded = tenancy.APPEND_ONLY
             for t in guarded:
                 conn.execute(text(f"ALTER TABLE {t} DISABLE TRIGGER USER"))
             conn.execute(text(f"TRUNCATE {names} RESTART IDENTITY CASCADE"))
@@ -62,6 +70,20 @@ def make_engine():
     Base.metadata.create_all(engine)
     EsgBase.metadata.create_all(engine)
     return engine
+
+
+def service_engine(owner, **options):
+    """The engine requests use. On PostgreSQL this is a role without ownership or BYPASSRLS, as in production, so every
+    API test also tests the row-level security policies. On SQLite it is the same engine."""
+    global _pg_service_engine
+    if not TEST_DB:
+        return owner
+    url = owner.url.set(username=SERVICE_ROLE, password=SERVICE_PASSWORD)
+    if options:
+        return create_engine(url, **options)
+    if _pg_service_engine is None:
+        _pg_service_engine = create_engine(url)
+    return _pg_service_engine
 
 
 def token(sub, secret=SECRET, exp_in=300, **extra):
@@ -78,13 +100,18 @@ def auth(sub, org=None):
     return h
 
 
+# A Bangladesh grid factor needs its document before a real report may use it. Test values point at a test document.
+EVIDENCE = {"source_file_sha256": "0" * 64, "source_page_number": 1, "source_url": "https://example.org/test-fixture"}
+
+
 class ESGApiTestCase(unittest.TestCase):
     def setUp(self):
         self.engine = make_engine()
-        self.Session = sessionmaker(bind=self.engine)
+        self.Session = sessionmaker(bind=self.engine)  # the tables' owner: sets up and inspects, sees every row
+        self.ServiceSession = sessionmaker(bind=service_engine(self.engine), autoflush=False)  # as SessionLocal
 
         def override_db():
-            db = self.Session()
+            db = self.ServiceSession()
             try:
                 yield db
             finally:

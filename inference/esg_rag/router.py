@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from typing import List, Optional, Dict, Any
 
 from .database import get_db
-from .models import ESGDocument, ESGChunk, ESGQueryLog, EmissionFactorRecord, ESGOrganization, ESGMembership
+from .models import ESGDocument, ESGChunk, ESGQueryLog, EmissionFactorRecord, ESGOrganization, ESGMembership, generate_uuid
 from .schemas import (
     QueryRequest,
     QueryResponse,
@@ -18,7 +18,8 @@ from .schemas import (
     Citation,
     OrganizationCreate,
 )
-from .auth import Identity, Principal, canonicalize_email, get_identity, require
+from . import tenancy
+from .auth import Identity, Principal, bind_identity, canonicalize_email, get_identity, require
 from .ratelimit import limited
 from .ledger import audit
 from .config import CORPUS_TENANT_DOCS, CORPUS_REGULATORY, CORPUS_EMISSION_FACTORS, GLOBAL_CORPUS_OWNER
@@ -120,7 +121,9 @@ def create_organization(
         raise HTTPException(403, "Demo identities cannot provision new persistent organizations")
     if os.getenv("ESG_ENV") == "production" and body.is_demo:
         raise HTTPException(403, "Demo organizations cannot be created in production")
-    org = ESGOrganization(name=body.name.strip(), is_demo=body.is_demo, created_by_sub=identity.sub)
+    org = ESGOrganization(id=generate_uuid(), name=body.name.strip(), is_demo=body.is_demo, created_by_sub=identity.sub)
+    bind_identity(db, identity)
+    tenancy.enter(db, org.id)
     db.add(org)
     db.flush()
     db.add(ESGMembership(
@@ -144,6 +147,7 @@ def whoami(identity: Identity = Depends(get_identity)):
 @router.get("/organizations")
 def list_my_organizations(identity: Identity = Depends(get_identity), db: Session = Depends(get_db)):
     """Organizations the caller belongs to (for the organization switcher)."""
+    bind_identity(db, identity)
     rows = (
         db.query(ESGMembership, ESGOrganization)
         .join(ESGOrganization, ESGOrganization.id == ESGMembership.organization_id)

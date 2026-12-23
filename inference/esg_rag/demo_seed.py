@@ -18,12 +18,12 @@ from pathlib import Path
 import yaml
 from sqlalchemy import select
 
-from . import bill_extract, bill_profiles, bill_service, document_store, esg_metrics, ledger
+from . import bill_extract, bill_profiles, bill_service, document_store, esg_metrics, factor_service, ledger, tenancy
 from .auth import Principal
 from .database import Base, EsgBase
-from .ledger_models import (ActivityRecord, Bill, BillParameter, BillProfile, CalculationLine, CalculationRun,
+from .ledger_models import (ActivityRecord, Bill, BillParameter, BillProfile,
                             Scope3Record)
-from .models import ESGChunk, ESGDocument, ESGMembership, ESGOrganization
+from .models import ESGChunk, ESGDocument, ESGMembership, ESGOrganization, generate_uuid
 
 FIXTURE_DIR = Path(__file__).resolve().parent / "demo_fixture"
 
@@ -123,7 +123,8 @@ def seed_demo_organization(db, sub: str, org_id: str = None) -> dict:
 def _seed(db, fx: dict, sub: str, org_id) -> dict:
     org = db.get(ESGOrganization, org_id) if org_id else None
     if org is None:
-        org = ESGOrganization(name=fx["organization"], is_demo=True, created_by_sub=sub)
+        org = ESGOrganization(id=generate_uuid(), name=fx["organization"], is_demo=True, created_by_sub=sub)
+        tenancy.enter(db, org.id)
         db.add(org)
     elif not org.is_demo:
         raise FixtureError("Demonstration data never goes into a real organization")
@@ -149,8 +150,8 @@ def _seed(db, fx: dict, sub: str, org_id) -> dict:
         periods[p["key"]] = ledger.create_period(db, owner, data)
 
     for f in fx["factors"]:
-        factor = ledger.create_factor(db, owner, _dates(dict(f)))
-        ledger.approve_factor(db, steward, factor.id)
+        factor = factor_service.create_factor(db, owner, _dates(dict(f)))
+        factor_service.approve_factor(db, steward, factor.id)
     for row in bill_service.load_parameters(db, owner, _parameter_yaml()):
         bill_service.approve_definition(db, steward, BillParameter, row.id)
     layouts = (FIXTURE_DIR / "bill_profiles.yaml").read_text(encoding="utf-8")
@@ -273,8 +274,6 @@ def _delete_rows(db, org_id: str) -> None:
     org = db.get(ESGOrganization, org_id)
     if org is None or not org.is_demo:
         raise FixtureError("Only a demonstration workspace can be emptied")
-    runs = select(CalculationRun.id).where(CalculationRun.organization_id == org_id)
-    db.execute(CalculationLine.__table__.delete().where(CalculationLine.run_id.in_(runs)))
     documents = select(ESGDocument.id).where(ESGDocument.tenant_id == org_id)
     db.execute(ESGChunk.__table__.delete().where(ESGChunk.document_id.in_(documents)))
     for table in reversed(EsgBase.metadata.sorted_tables):
@@ -304,5 +303,6 @@ def purge_expired(db, older_than: dt.timedelta, limit: int = 3) -> int:
         ESGOrganization.is_demo.is_(True), ESGOrganization.created_by_sub.like("demo-%"),
         ESGOrganization.created_at < cutoff).order_by(ESGOrganization.created_at).limit(limit)).all()
     for org_id in ids:
+        tenancy.enter(db, org_id)
         clean_demo_organization(db, org_id)
     return len(ids)

@@ -1,0 +1,32 @@
+"""Row-level security on every tenant table (PostgreSQL)
+
+No data changes. SQLite has no row-level security, so there this revision does nothing. See esg_rag/tenancy.py for the
+policies and docs/carbonos-v4/p02/07_DATABASE_SECURITY_AND_RLS.md for the roles and the rollback.
+
+Revision ID: 0017
+Revises: 0016
+"""
+import sqlalchemy as sa
+from alembic import op
+
+from esg_rag import tenancy
+
+revision = '0017'
+down_revision = '0016'
+branch_labels = None
+depends_on = None
+
+
+def _run(statements):
+    for sql in statements:
+        op.execute(sa.text(sql.replace(':', '\\:')))
+
+
+def upgrade():
+    if op.get_bind().dialect.name == 'postgresql':
+        _run(tenancy.policy_ddl())
+
+
+def downgrade():
+    if op.get_bind().dialect.name == 'postgresql':
+        _run(tenancy.drop_policy_ddl())

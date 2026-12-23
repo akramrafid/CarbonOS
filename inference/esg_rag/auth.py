@@ -18,6 +18,7 @@ import jwt
 from fastapi import Depends, Header, HTTPException
 from sqlalchemy.orm import Session
 
+from . import tenancy
 from .database import get_db
 from .models import ESGMembership, ESGOrganization
 
@@ -189,11 +190,17 @@ def expired_demo_subject(authorization: Optional[str], seconds: int) -> str:
     return str(claims["sub"])
 
 
+def bind_identity(db: Session, identity: Identity) -> None:
+    """Row-level security for a signed-in person who has not entered an organization yet."""
+    tenancy.bind(db, user_sub=identity.sub, operator="1" if identity.is_platform_operator else "")
+
+
 def get_principal(
     identity: Identity = Depends(get_identity),
     x_organization_id: Optional[str] = Header(None),
     db: Session = Depends(get_db),
 ) -> Principal:
+    bind_identity(db, identity)
     q = (
         db.query(ESGMembership, ESGOrganization)
         .join(ESGOrganization, ESGOrganization.id == ESGMembership.organization_id)
@@ -210,6 +217,7 @@ def get_principal(
         raise HTTPException(400, "X-Organization-Id header is required for users with several organizations")
 
     membership, org = rows[0]
+    tenancy.enter(db, org.id)  # from the membership row, not from the header
     if identity.verified_email:
         c_email = canonicalize_email(identity.verified_email)
         if membership.verified_email != identity.verified_email or membership.canonical_email != c_email:
