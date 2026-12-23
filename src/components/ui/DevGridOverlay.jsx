@@ -46,17 +46,17 @@ export function DevGridOverlay() {
         {Array.from({ length: 12 }).map((_, i) => (
           <div
             key={i}
-            className="h-full bg-emerald/10 border-x border-emerald/20 flex flex-col justify-between p-1"
+            className="h-full bg-accent/10 border-x border-accent/20 flex flex-col justify-between p-1"
           >
-            <span className="text-[10px] font-mono text-emerald/60">Col {i + 1}</span>
-            <span className="text-[10px] font-mono text-emerald/60 text-right">{i + 1}</span>
+            <span className="text-caption font-mono text-accent/60">Col {i + 1}</span>
+            <span className="text-caption font-mono text-accent/60 text-right">{i + 1}</span>
           </div>
         ))}
       </div>
 
       {/* Floating Status Pill */}
-      <div className="fixed bottom-4 right-4 bg-carbon/95 text-emerald border border-emerald/40 px-3 py-1.5 rounded-full font-mono text-xs shadow-2xl flex items-center gap-2">
-        <span className="w-2 h-2 rounded-full bg-emerald animate-pulse" />
+      <div className="fixed bottom-4 right-4 bg-bg-canvas/95 text-accent border border-accent/40 px-3 py-1.5 rounded-full font-mono text-caption shadow-2xl flex items-center gap-2">
+        <span className="w-2 h-2 rounded-full bg-accent" />
         <span>12-Col Grid Active (Press "G" to dismiss)</span>
       </div>
     </div>

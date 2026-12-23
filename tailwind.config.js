@@ -1,107 +1,48 @@
-import colors from 'tailwindcss/colors.js';
-
 /** @type {import('tailwindcss').Config} */
+// Every colour, size and radius reads a token of src/styles/tokens.css; themes change the token, never the class.
+const rgb = (token) => `rgb(var(--color-${token}-rgb) / <alpha-value>)`;
+const mix = (token) => `color-mix(in srgb, var(--color-${token}) calc(<alpha-value> * 100%), transparent)`;
+
 export default {
   darkMode: 'class',
-  content: [
-    "./src/**/*.{js,ts,jsx,tsx,mdx}",
-  ],
+  content: ['./src/**/*.{js,ts,jsx,tsx,mdx}'],
   theme: {
     extend: {
+      screens: { '3xl': '1800px' }, // room for a permanent evidence panel beside the content
       colors: {
-        /* [COMMENTED OUT FOR PERSONAL REFERENCE — raw var(--color-*) strings failed Tailwind v3 /opacity modifiers]
-        bg: {
-          canvas: 'var(--color-bg-canvas)',
-          surface: 'var(--color-bg-surface)',
-          muted: 'var(--color-bg-muted)',
-          elevated: 'var(--color-bg-elevated)',
-        },
-        fg: {
-          primary: 'var(--color-fg-primary)',
-        },
-        */
-        bg: {
-          canvas: 'rgb(var(--color-bg-canvas-rgb) / <alpha-value>)',
-          surface: 'rgb(var(--color-bg-surface-rgb) / <alpha-value>)',
-          muted: 'rgb(var(--color-bg-muted-rgb) / <alpha-value>)',
-          elevated: 'rgb(var(--color-bg-elevated-rgb) / <alpha-value>)',
-        },
-        fg: {
-          DEFAULT: 'rgb(var(--color-fg-primary-rgb) / <alpha-value>)',
-          primary: 'rgb(var(--color-fg-primary-rgb) / <alpha-value>)',
-          secondary: 'rgb(var(--color-fg-secondary-rgb) / <alpha-value>)',
-          muted: 'rgb(var(--color-fg-muted-rgb) / <alpha-value>)',
-          accent: 'rgb(var(--color-fg-accent-rgb) / <alpha-value>)',
-          inverse: 'rgb(var(--color-fg-inverse-rgb) / <alpha-value>)',
-        },
-        border: {
-          DEFAULT: 'rgb(var(--color-border-subtle-rgb) / <alpha-value>)',
-          theme: 'rgb(var(--color-border-strong-rgb) / <alpha-value>)',
-          subtle: 'rgb(var(--color-border-subtle-rgb) / <alpha-value>)',
-          strong: 'rgb(var(--color-border-strong-rgb) / <alpha-value>)',
-          card: 'rgb(var(--color-border-subtle-rgb) / <alpha-value>)',
-        },
-        accent: {
-          DEFAULT: 'rgb(var(--color-accent-default-rgb) / <alpha-value>)',
-          hover: 'rgb(var(--color-accent-hover-rgb) / <alpha-value>)',
-          active: 'rgb(var(--color-accent-active-rgb) / <alpha-value>)',
-          muted: 'rgb(var(--color-accent-default-rgb) / 0.12)',
-        },
-        status: Object.fromEntries([['success', 'success'], ['warning', 'warning'], ['danger', 'error'], ['info', 'info']].map(
-          ([name, token]) => [name, `color-mix(in srgb, var(--color-status-${token}) calc(<alpha-value> * 100%), transparent)`])),
-        'secondary-accent': 'rgb(var(--color-secondary-accent-rgb) / <alpha-value>)',
-        forest: 'rgb(var(--color-forest-rgb) / <alpha-value>)',
-        // [COMMENTED OUT FOR PERSONAL REFERENCE — single string token left 54 carbon-* utility classes unmapped]
-        // carbon: 'var(--color-carbon)',
-        carbon: {
-          DEFAULT: 'rgb(var(--color-carbon-rgb) / <alpha-value>)',
-          surface: 'rgb(var(--color-bg-surface-rgb) / <alpha-value>)',
-          'surface-raised': 'rgb(var(--color-bg-elevated-rgb) / <alpha-value>)',
-          border: 'rgb(var(--color-border-subtle-rgb) / <alpha-value>)',
-          text: 'rgb(var(--color-fg-primary-rgb) / <alpha-value>)',
-          'text-muted': 'rgb(var(--color-fg-muted-rgb) / <alpha-value>)',
-        },
-        emerald: {
-          ...colors.emerald,
-          DEFAULT: 'rgb(var(--color-emerald-rgb) / <alpha-value>)',
-        },
-        amber: {
-          ...colors.amber,
-          DEFAULT: 'rgb(var(--color-amber-rgb) / <alpha-value>)',
-        },
-        registry: 'rgb(var(--color-registry-rgb) / <alpha-value>)',
-        mist: 'rgb(var(--color-mist-rgb) / <alpha-value>)',
-        surface: {
-          DEFAULT: 'rgb(var(--color-bg-surface-rgb) / <alpha-value>)',
-          2: 'rgb(var(--color-bg-elevated-rgb) / <alpha-value>)',
-          base: 'rgb(var(--color-bg-canvas-rgb) / <alpha-value>)',
-          muted: 'rgb(var(--color-bg-muted-rgb) / <alpha-value>)',
-          strong: 'rgb(var(--color-bg-surface-rgb) / <alpha-value>)',
-          card: 'rgb(var(--color-bg-surface-rgb) / <alpha-value>)',
-        },
-        text: {
-          primary: 'rgb(var(--color-fg-primary-rgb) / <alpha-value>)',
-          secondary: 'rgb(var(--color-fg-secondary-rgb) / <alpha-value>)',
-          muted: 'rgb(var(--color-fg-muted-rgb) / <alpha-value>)',
-          inverse: 'rgb(var(--color-fg-inverse-rgb) / <alpha-value>)',
-        },
+        bg: { canvas: rgb('bg-canvas'), surface: rgb('bg-surface'), muted: rgb('bg-muted'), elevated: rgb('bg-elevated') },
+        fg: { DEFAULT: rgb('fg-primary'), primary: rgb('fg-primary'), secondary: rgb('fg-secondary'), muted: rgb('fg-muted'), accent: rgb('fg-accent'), inverse: rgb('fg-inverse') },
+        border: { DEFAULT: rgb('border-subtle'), subtle: rgb('border-subtle'), strong: rgb('border-strong') },
+        accent: { DEFAULT: rgb('accent-default'), hover: rgb('accent-hover'), active: rgb('accent-active'), muted: 'rgb(var(--color-accent-default-rgb) / 0.12)' },
+        status: { success: mix('status-success'), warning: mix('status-warning'), danger: mix('status-error'), info: mix('status-info') },
+        scope: { 1: mix('scope-1'), 2: mix('scope-2'), 3: mix('scope-3') },
+        'secondary-accent': rgb('secondary-accent'),
       },
+      // Bangla text sets lang="bn" (or .script-bengali) which selects var(--font-bengali-stack) in tokens.css;
+      // keeping the Latin stacks free of var(--font-bengali) avoids loading the 106 KB Bengali font on English pages.
       fontFamily: {
-        // Bangla text sets lang="bn" (or .script-bengali) which selects var(--font-bengali-stack) in tokens.css;
-        // keeping the Latin stacks free of var(--font-bengali) avoids loading the 106 KB Bengali font on English pages.
         sans: ['var(--font-inter)', 'system-ui', '-apple-system', 'sans-serif'],
         display: ['var(--font-display-face)', 'var(--font-inter)', 'system-ui', 'sans-serif'],
-        serif: ['var(--font-display-face)', 'var(--font-inter)', 'sans-serif'],
         mono: ['var(--font-mono-face)', 'ui-monospace', 'SFMono-Regular', 'monospace'],
-        bengali: ['var(--font-bengali)', 'var(--font-inter)', 'sans-serif'],
       },
-      minHeight: {
-        screen: ['100vh', '100dvh'],
+      // The type scale: one name per role (02_DESIGN_SYSTEM_AND_BRAND.md).
+      fontSize: {
+        display: ['var(--type-display)', { lineHeight: '1.04', letterSpacing: '-0.03em' }],
+        h1: ['var(--type-h1)', { lineHeight: '1.12', letterSpacing: '-0.02em' }],
+        h2: ['var(--type-h2)', { lineHeight: '1.2', letterSpacing: '-0.015em' }],
+        h3: ['var(--type-h3)', { lineHeight: '1.3' }],
+        body: ['var(--type-body)', { lineHeight: '1.6' }],
+        ui: ['0.875rem', { lineHeight: '1.45' }],
+        caption: ['0.75rem', { lineHeight: '1.45' }],
+        metric: ['clamp(2.25rem, 4vw, 3.5rem)', { lineHeight: '1.05', letterSpacing: '-0.03em' }],
       },
-      height: {
-        screen: ['100vh', '100dvh'],
-      },
+      borderRadius: { control: 'var(--radius-sm)', surface: 'var(--radius-md)', pill: 'var(--radius-pill)' },
+      boxShadow: { card: 'var(--shadow-card)', elevated: 'var(--shadow-elevated)' },
+      spacing: { rail: 'var(--sidebar-expanded)', 'rail-slim': 'var(--sidebar-collapsed)' },
+      transitionDuration: { micro: '120ms', fast: '180ms', standard: '240ms', deliberate: '360ms' },
+      minHeight: { screen: ['100vh', '100dvh'] },
+      height: { screen: ['100vh', '100dvh'] },
     },
   },
   plugins: [],
-}
+};

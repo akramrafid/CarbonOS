@@ -154,15 +154,15 @@ export function createPremiumIcon(iconKey, displayName, explicitWeight) {
 
 const WELL_SIZES = {
   sm: 'h-9 w-9 rounded-[10px]',
-  md: 'h-11 w-11 rounded-xl',
-  lg: 'h-14 w-14 rounded-2xl',
+  md: 'h-11 w-11 rounded-surface',
+  lg: 'h-14 w-14 rounded-surface',
 };
 
 const WELL_TONES = {
   emerald:
-    'border border-border-strong/65 bg-gradient-to-b from-bg-surface via-bg-surface to-accent-muted/22 text-fg-accent shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_2px_rgba(8,15,11,0.05),0_6px_14px_-6px_rgba(23,77,49,0.14)] dark:border-border-strong/80 dark:from-bg-elevated dark:via-bg-surface dark:to-bg-canvas dark:text-fg-accent dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_8px_20px_-6px_rgba(0,0,0,0.65)] group-hover:border-accent/55 group-hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_8px_18px_-6px_rgba(23,77,49,0.2)] dark:group-hover:border-accent/45',
+    'border border-border-strong/65 bg-gradient-to-b from-bg-surface via-bg-surface to-accent-muted/22 text-fg-accent shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_2px_rgba(8,15,11,0.05),0_6px_14px_-6px_rgba(23,77,49,0.14)] dark:from-bg-elevated dark:via-bg-surface dark:to-bg-canvas dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_8px_20px_-6px_rgba(0,0,0,0.65)] group-hover:border-accent/55 group-hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_8px_18px_-6px_rgba(23,77,49,0.2)] dark:group-hover:border-accent/45',
   neutral:
-    'border border-border-subtle bg-gradient-to-b from-bg-surface to-bg-muted/70 text-fg-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_1px_2px_rgba(8,15,11,0.05)] dark:border-border-subtle dark:from-bg-elevated/80 dark:to-bg-surface/60 dark:text-fg-primary dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] group-hover:border-border-strong',
+    'border border-border-subtle bg-gradient-to-b from-bg-surface to-bg-muted/70 text-fg-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_1px_2px_rgba(8,15,11,0.05)] dark:from-bg-elevated/80 dark:to-bg-surface/60 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] group-hover:border-border-strong',
   dark:
     'border border-border-strong/60 bg-gradient-to-b from-bg-elevated/90 to-bg-surface/75 text-fg-accent shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_6px_16px_-6px_rgba(0,0,0,0.55)]',
 };
@@ -185,9 +185,9 @@ export function IconWell({ as: Tag = 'div', children, size = 'md', tone = 'emera
 
 const STUDIO_ICON_SIZES = {
   xs: { box: 'h-8 w-8 rounded-[9px]', px: 32 },
-  sm: { box: 'h-10 w-10 rounded-xl', px: 40 },
+  sm: { box: 'h-10 w-10 rounded-surface', px: 40 },
   md: { box: 'h-12 w-12 rounded-[14px]', px: 48 },
-  lg: { box: 'h-16 w-16 rounded-2xl', px: 64 },
+  lg: { box: 'h-16 w-16 rounded-surface', px: 64 },
 };
 
 /**

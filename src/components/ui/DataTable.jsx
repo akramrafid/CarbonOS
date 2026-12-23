@@ -1,105 +1,47 @@
-import React from 'react';
+// The product's table. Wide tables scroll inside their own region; on a phone each row becomes a labelled block instead
+// (`stack`), and the roles below keep it a table for a screen reader when its display changes.
 
-/**
- * Universal DataTable Component
- * Implements Design Principles:
- * - Right-aligned numbers with tabular-nums
- * - Responsive touch-pan-x horizontal scrolling with scroll cue
- * - Sticky header support and keyboard accessibility
- */
-export function DataTable({
-  columns = [],
-  data = [],
-  keyField = 'id',
-  loading = false,
-  emptyMessage = 'No records found',
-  stickyFirstColumn = false,
-  className = ''
-}) {
+// Up and down go to the same control in the neighbouring row, so a long table is not one long chain of Tab stops.
+function moveBetweenRows(e) {
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+  const row = e.target.matches('button, a') && e.target.closest('tr');
+  const next = row && (e.key === 'ArrowDown' ? row.nextElementSibling : row.previousElementSibling)?.querySelectorAll('button, a');
+  if (!next?.length) return;
+  e.preventDefault();
+  (next[[...row.querySelectorAll('button, a')].indexOf(e.target)] || next[0]).focus();
+}
+
+/** columns: [{ key, label, render?, align?: 'right', hideLabel? }] */
+export function DataTable({ caption, columns, rows, rowKey = 'id', narrow = false, stack = !narrow, stickyFirstColumn = false, tall = false, rowProps }) {
+  const cell = (c, i) => `${c.align === 'right' ? 'sm:text-right' : ''} ${stickyFirstColumn && i === 0 ? 'sm:sticky left-0 z-[1] bg-bg-surface' : ''}`;
+  const block = stack ? 'max-sm:block' : '';
   return (
-    <div className={`w-full min-w-0 rounded-xl border border-border-subtle bg-bg-surface relative ${className}`}>
-      <div className="w-full min-w-0 overflow-x-auto touch-pan-x scrollbar-thin">
-        <table className="w-full text-left text-sm border-collapse min-w-0">
-          <thead>
-            <tr className="border-b border-border-subtle bg-bg-elevated/50">
-              {columns.map((col, cIdx) => {
-                const isSticky = (stickyFirstColumn && cIdx === 0) || col.sticky;
-                return (
-                  <th
-                    key={col.key || col.header}
-                    scope="col"
-                    className={`
-                      py-3 px-4 text-xs font-mono font-medium text-mist uppercase tracking-wider
-                      ${col.align === 'right' ? 'text-right' : col.align === 'center' ? 'text-center' : 'text-left'}
-                      ${isSticky ? 'sticky left-0 z-20 bg-bg-elevated/95 backdrop-blur-sm shadow-[2px_0_5px_-2px_rgba(0,0,0,0.15)]' : ''}
-                      ${col.className || ''}
-                    `.trim()}
-                  >
-                    {col.header}
-                  </th>
-                );
-              })}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border-subtle/60 dark:divide-border-subtle font-sans">
-            {loading ? (
-              Array.from({ length: 4 }).map((_, rIdx) => (
-                <tr key={`loading-row-${rIdx}`} className="animate-pulse">
-                  {columns.map((col, cIdx) => {
-                    const isSticky = (stickyFirstColumn && cIdx === 0) || col.sticky;
-                    return (
-                      <td 
-                        key={`loading-cell-${cIdx}`} 
-                        className={`py-3 px-4 ${isSticky ? 'sticky left-0 z-10 bg-bg-surface' : ''}`}
-                      >
-                        <div className="h-4 bg-carbon-surface-raised rounded w-3/4 dark:bg-bg-elevated" />
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))
-            ) : data.length === 0 ? (
-              <tr>
-                <td colSpan={columns.length} className="py-8 text-center text-sm text-mist dark:text-fg-secondary">
-                  {emptyMessage}
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
+    <div role="region" aria-label={caption} tabIndex={0} onKeyDown={moveBetweenRows} className={`overflow-x-auto touch-pan-x rounded-surface border border-border-subtle bg-bg-surface ${tall ? 'sm:max-h-[72vh] sm:overflow-y-auto' : ''}`}>
+      <table role="table" className={`w-full text-left text-ui ${block} ${narrow ? '' : stack ? 'sm:min-w-[600px]' : 'min-w-[600px]'}`}>
+        <caption className="sr-only">{caption}</caption>
+        <thead role="rowgroup" className={stack ? 'max-sm:sr-only' : ''}>
+          <tr role="row">
+            {columns.map((c, i) => (
+              <th key={c.key} role="columnheader" scope="col" className={`whitespace-nowrap border-b border-border-subtle bg-bg-elevated px-3 py-2.5 text-caption font-semibold text-fg-secondary first:pl-4 last:pr-4 ${tall ? 'sm:sticky top-0 z-[2]' : ''} ${cell(c, i)}`}>
+                {c.hideLabel ? <span className="sr-only">{c.label}</span> : c.label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody role="rowgroup" className={block}>
+          {rows.map((r) => (
+            <tr key={r[rowKey]} role="row" {...rowProps?.(r)} className={`border-b border-border-subtle align-top last:border-0 hover:bg-bg-elevated/60 ${stack ? 'max-sm:block max-sm:py-2' : ''}`}>
+              {columns.map((c, i) => (
+                <td key={c.key} role="cell" className={`px-3 py-2.5 text-fg-primary first:pl-4 last:pr-4 ${stack ? 'max-sm:flex max-sm:justify-between max-sm:gap-4 max-sm:px-4 max-sm:py-1' : ''} ${cell(c, i)}`}>
+                  {stack && c.label && !c.hideLabel && <span aria-hidden="true" className="shrink-0 text-caption text-fg-muted sm:hidden">{c.label}</span>}
+                  <div className={stack ? 'min-w-0 max-sm:text-right' : ''}>{c.render ? c.render(r) : r[c.key] ?? '—'}</div>
                 </td>
-              </tr>
-            ) : (
-              data.map((row, rIdx) => (
-                <tr
-                  key={row[keyField] || `row-${rIdx}`}
-                  className="transition-colors duration-100 hover:bg-carbon-surface-raised/40 dark:hover:bg-bg-elevated/40"
-                >
-                  {columns.map((col, cIdx) => {
-                    const isSticky = (stickyFirstColumn && cIdx === 0) || col.sticky;
-                    const cellVal = col.key ? row[col.key] : undefined;
-                    const value = col.render
-                      ? (col.render.length === 1 ? col.render(row) : col.render(cellVal, row, rIdx))
-                      : cellVal;
-                    const isNumber = typeof cellVal === 'number' || col.isNumber;
-                    return (
-                      <td
-                        key={col.key || col.header}
-                        className={`
-                          py-3 px-4 text-registry dark:text-fg-primary
-                          ${col.align === 'right' || isNumber ? 'text-right font-mono tabular-nums' : col.align === 'center' ? 'text-center' : 'text-left'}
-                          ${isSticky ? 'sticky left-0 z-10 bg-bg-surface shadow-[2px_0_5px_-2px_rgba(0,0,0,0.15)]' : ''}
-                          ${col.cellClassName || ''}
-                        `.trim()}
-                      >
-                        {value}
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
-
-export default DataTable;
-
