@@ -26,12 +26,14 @@ for (const [section, ready] of [["overview", "[data-cc-total=ready]"], ["ledger"
       });
       await page.goto(`/platform/esg?section=${section}`);
       await expect(page.locator(ready).first()).toBeVisible({ timeout: 30_000 });
+      await page.waitForLoadState("networkidle"); // every answer is in, so all long names are on the page
       const wide = await page.evaluate(() => {
         const inScroller = (el: Element | null): boolean => !!el && (/(auto|scroll|hidden|clip)/.test(getComputedStyle(el).overflowX) || inScroller(el.parentElement));
         const past = [...document.querySelectorAll("main *")].filter((el) => el.getBoundingClientRect().right > innerWidth + 1 && !inScroller(el.parentElement));
         return { page: document.documentElement.scrollWidth - innerWidth, past: past.slice(0, 3).map((el) => `${el.tagName}.${el.className}`.slice(0, 90)) };
       });
       expect(wide, `${section} ${width} ${lang}`).toEqual({ page: 0, past: [] });
+      await page.unrouteAll({ behavior: "ignoreErrors" });
       await context.close();
     }
   });
