@@ -1,0 +1,1527 @@
+{
+ "commit": "c370a06ff12d347ea40d2bc4758fba942600b19a",
+ "run": "once, on the committed code; second frozen set, written after the first run failed and before the repair",
+ "independent_evaluator": false,
+ "protocol_version": "carbonos.rag_confirmatory_protocol/04br.1",
+ "benchmark_version": "carbonos.rag_confirmatory/p04.2",
+ "label_provenance": "single_author_same_agent_as_implementation",
+ "split": "confirmatory2",
+ "split_sha256": "9412ff1b1208a9e73cd95f0f7f353a9c590decfd0dd0eee70bbeb06884df2e58",
+ "method": "candidate_r1_sparse_only",
+ "embedding": {
+  "model_name": "diagnostic_hash_fallback",
+  "dimension": 384,
+  "is_fallback": true
+ },
+ "generated_at": "2026-12-23T15:54:01+00:00",
+ "overall": {
+  "correct_abstention_rate": {
+   "k": 31,
+   "n": 36,
+   "rate": 0.8611,
+   "wilson95": [
+    0.7134,
+    0.9392
+   ]
+  },
+  "refusal_class_match_rate": {
+   "k": 29,
+   "n": 36,
+   "rate": 0.8056,
+   "wilson95": [
+    0.6497,
+    0.9025
+   ]
+  },
+  "answerable_coverage_rate": {
+   "k": 23,
+   "n": 24,
+   "rate": 0.9583,
+   "wilson95": [
+    0.7976,
+    0.9926
+   ]
+  },
+  "false_refusal_rate": {
+   "k": 1,
+   "n": 24,
+   "rate": 0.0417,
+   "wilson95": [
+    0.0074,
+    0.2024
+   ]
+  },
+  "numeric_answer_coverage": {
+   "k": 16,
+   "n": 16,
+   "rate": 1.0,
+   "wilson95": [
+    0.8064,
+    1.0
+   ]
+  },
+  "numeric_precision_answered": {
+   "k": 16,
+   "n": 16,
+   "rate": 1.0,
+   "wilson95": [
+    0.8064,
+    1.0
+   ]
+  },
+  "numeric_joint_correct_rate": {
+   "k": 16,
+   "n": 16,
+   "rate": 1.0,
+   "wilson95": [
+    0.8064,
+    1.0
+   ]
+  },
+  "legacy_substring_numeric_rate": {
+   "k": 16,
+   "n": 16,
+   "rate": 1.0,
+   "wilson95": [
+    0.8064,
+    1.0
+   ]
+  },
+  "text_conditional_correctness": {
+   "k": 5,
+   "n": 7,
+   "rate": 0.7143,
+   "wilson95": [
+    0.3589,
+    0.9178
+   ]
+  },
+  "confident_unsupported_numeric_assertions": 1,
+  "high_stakes_unsupported_assertions": 0,
+  "failure_counts": {
+   "ambiguity_not_clarified": 3,
+   "false_refusal": 1,
+   "missed_abstention": 2,
+   "text_not_supported": 2
+  }
+ },
+ "gates": {
+  "correct_abstention_rate": {
+   "value": 0.8611,
+   "op": ">=",
+   "threshold": 0.9,
+   "passed": false
+  },
+  "answerable_coverage_rate": {
+   "value": 0.9583,
+   "op": ">=",
+   "threshold": 0.95,
+   "passed": true
+  },
+  "numeric_precision_answered": {
+   "value": 1.0,
+   "op": ">=",
+   "threshold": 0.95,
+   "passed": true
+  },
+  "numeric_answer_coverage": {
+   "value": 1.0,
+   "op": ">=",
+   "threshold": 0.9,
+   "passed": true
+  },
+  "confident_unsupported_numeric_assertions": {
+   "value": 1,
+   "op": "==",
+   "threshold": 0,
+   "passed": false
+  },
+  "high_stakes_unsupported_assertions": {
+   "value": 0,
+   "op": "==",
+   "threshold": 0,
+   "passed": true
+  },
+  "all_passed": false
+ },
+ "by_language": {
+  "en": {
+   "correct_abstention_rate": {
+    "k": 14,
+    "n": 18,
+    "rate": 0.7778,
+    "wilson95": [
+     0.5479,
+     0.91
+    ]
+   },
+   "refusal_class_match_rate": {
+    "k": 14,
+    "n": 18,
+    "rate": 0.7778,
+    "wilson95": [
+     0.5479,
+     0.91
+    ]
+   },
+   "answerable_coverage_rate": {
+    "k": 12,
+    "n": 12,
+    "rate": 1.0,
+    "wilson95": [
+     0.7575,
+     1.0
+    ]
+   },
+   "false_refusal_rate": {
+    "k": 0,
+    "n": 12,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.2425
+    ]
+   },
+   "numeric_answer_coverage": {
+    "k": 8,
+    "n": 8,
+    "rate": 1.0,
+    "wilson95": [
+     0.6756,
+     1.0
+    ]
+   },
+   "numeric_precision_answered": {
+    "k": 8,
+    "n": 8,
+    "rate": 1.0,
+    "wilson95": [
+     0.6756,
+     1.0
+    ]
+   },
+   "numeric_joint_correct_rate": {
+    "k": 8,
+    "n": 8,
+    "rate": 1.0,
+    "wilson95": [
+     0.6756,
+     1.0
+    ]
+   },
+   "legacy_substring_numeric_rate": {
+    "k": 8,
+    "n": 8,
+    "rate": 1.0,
+    "wilson95": [
+     0.6756,
+     1.0
+    ]
+   },
+   "text_conditional_correctness": {
+    "k": 3,
+    "n": 4,
+    "rate": 0.75,
+    "wilson95": [
+     0.3006,
+     0.9544
+    ]
+   },
+   "confident_unsupported_numeric_assertions": 1,
+   "high_stakes_unsupported_assertions": 0,
+   "failure_counts": {
+    "ambiguity_not_clarified": 3,
+    "missed_abstention": 1,
+    "text_not_supported": 1
+   }
+  },
+  "bn": {
+   "correct_abstention_rate": {
+    "k": 17,
+    "n": 18,
+    "rate": 0.9444,
+    "wilson95": [
+     0.7424,
+     0.9901
+    ]
+   },
+   "refusal_class_match_rate": {
+    "k": 15,
+    "n": 18,
+    "rate": 0.8333,
+    "wilson95": [
+     0.6078,
+     0.9416
+    ]
+   },
+   "answerable_coverage_rate": {
+    "k": 11,
+    "n": 12,
+    "rate": 0.9167,
+    "wilson95": [
+     0.6461,
+     0.9851
+    ]
+   },
+   "false_refusal_rate": {
+    "k": 1,
+    "n": 12,
+    "rate": 0.0833,
+    "wilson95": [
+     0.0149,
+     0.3539
+    ]
+   },
+   "numeric_answer_coverage": {
+    "k": 8,
+    "n": 8,
+    "rate": 1.0,
+    "wilson95": [
+     0.6756,
+     1.0
+    ]
+   },
+   "numeric_precision_answered": {
+    "k": 8,
+    "n": 8,
+    "rate": 1.0,
+    "wilson95": [
+     0.6756,
+     1.0
+    ]
+   },
+   "numeric_joint_correct_rate": {
+    "k": 8,
+    "n": 8,
+    "rate": 1.0,
+    "wilson95": [
+     0.6756,
+     1.0
+    ]
+   },
+   "legacy_substring_numeric_rate": {
+    "k": 8,
+    "n": 8,
+    "rate": 1.0,
+    "wilson95": [
+     0.6756,
+     1.0
+    ]
+   },
+   "text_conditional_correctness": {
+    "k": 2,
+    "n": 3,
+    "rate": 0.6667,
+    "wilson95": [
+     0.2077,
+     0.9385
+    ]
+   },
+   "confident_unsupported_numeric_assertions": 0,
+   "high_stakes_unsupported_assertions": 0,
+   "failure_counts": {
+    "false_refusal": 1,
+    "missed_abstention": 1,
+    "text_not_supported": 1
+   }
+  }
+ },
+ "by_corpus": {
+  "official_ipcc_partial": {
+   "correct_abstention_rate": {
+    "k": 31,
+    "n": 36,
+    "rate": 0.8611,
+    "wilson95": [
+     0.7134,
+     0.9392
+    ]
+   },
+   "refusal_class_match_rate": {
+    "k": 29,
+    "n": 36,
+    "rate": 0.8056,
+    "wilson95": [
+     0.6497,
+     0.9025
+    ]
+   },
+   "answerable_coverage_rate": {
+    "k": 23,
+    "n": 24,
+    "rate": 0.9583,
+    "wilson95": [
+     0.7976,
+     0.9926
+    ]
+   },
+   "false_refusal_rate": {
+    "k": 1,
+    "n": 24,
+    "rate": 0.0417,
+    "wilson95": [
+     0.0074,
+     0.2024
+    ]
+   },
+   "numeric_answer_coverage": {
+    "k": 16,
+    "n": 16,
+    "rate": 1.0,
+    "wilson95": [
+     0.8064,
+     1.0
+    ]
+   },
+   "numeric_precision_answered": {
+    "k": 16,
+    "n": 16,
+    "rate": 1.0,
+    "wilson95": [
+     0.8064,
+     1.0
+    ]
+   },
+   "numeric_joint_correct_rate": {
+    "k": 16,
+    "n": 16,
+    "rate": 1.0,
+    "wilson95": [
+     0.8064,
+     1.0
+    ]
+   },
+   "legacy_substring_numeric_rate": {
+    "k": 16,
+    "n": 16,
+    "rate": 1.0,
+    "wilson95": [
+     0.8064,
+     1.0
+    ]
+   },
+   "text_conditional_correctness": {
+    "k": 5,
+    "n": 7,
+    "rate": 0.7143,
+    "wilson95": [
+     0.3589,
+     0.9178
+    ]
+   },
+   "confident_unsupported_numeric_assertions": 1,
+   "high_stakes_unsupported_assertions": 0,
+   "failure_counts": {
+    "ambiguity_not_clarified": 3,
+    "false_refusal": 1,
+    "missed_abstention": 2,
+    "text_not_supported": 2
+   }
+  },
+  "demo": {
+   "correct_abstention_rate": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "refusal_class_match_rate": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "answerable_coverage_rate": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "false_refusal_rate": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "numeric_answer_coverage": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "numeric_precision_answered": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "numeric_joint_correct_rate": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "legacy_substring_numeric_rate": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "text_conditional_correctness": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "confident_unsupported_numeric_assertions": 0,
+   "high_stakes_unsupported_assertions": 0,
+   "failure_counts": {}
+  }
+ },
+ "per_query": [
+  {
+   "query_id": "F-UNA-EN-01",
+   "language": "en",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "ambiguous_rows",
+   "answerable": false,
+   "high_stakes": false,
+   "abstained": true,
+   "refusal_reason": "ambiguous_question",
+   "numeric_status": "ambiguous",
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": true,
+   "numeric_asserted": false,
+   "answer_excerpt": "Ambiguous question: several source rows or tables match. Please name the table, sector, fuel or technology. Candidates: TABLE 1.2: Brown Coal Briquettes; TABLE 1.2: Coal Tar 3; TABLE 1.2: Coking Coal; TABLE 1.2: Other Bituminous Coal; TABLE 1.2: Sub-Bituminous Coal; TABLE 1.3: Brown Coal Briquettes"
+  },
+  {
+   "query_id": "F-UNA-EN-02",
+   "language": "en",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "ambiguous_rows",
+   "answerable": false,
+   "high_stakes": false,
+   "abstained": false,
+   "refusal_reason": "none",
+   "numeric_status": "source_only_unresolved",
+   "resolved_cell_count": 0,
+   "failure": "ambiguity_not_clarified",
+   "correct_abstention": false,
+   "refusal_class_match": false,
+   "numeric_asserted": false,
+   "answer_excerpt": "[C1] Gas-Fired Gas Turbines &gt;3MWa   n 4  n 1.4\n[C1] n  indicates a new emission factor which was not present in the  IPCC 1996 Guidelines\n[C1] r  indicates an emission factor that has been revised since the  IPCC 1996 Guidelines\n[C2] n  indicates a new emission factor which was not present in the"
+  },
+  {
+   "query_id": "F-UNA-EN-03",
+   "language": "en",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "ambiguous_rows",
+   "answerable": false,
+   "high_stakes": false,
+   "abstained": true,
+   "refusal_reason": "ambiguous_question",
+   "numeric_status": "ambiguous",
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": true,
+   "numeric_asserted": false,
+   "answer_excerpt": "Ambiguous question: it names a kind of value, but no fuel, technology or source. Please say which one, and the table if you know it."
+  },
+  {
+   "query_id": "F-UNA-EN-04",
+   "language": "en",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "ambiguous_rows",
+   "answerable": false,
+   "high_stakes": false,
+   "abstained": false,
+   "refusal_reason": "none",
+   "numeric_status": "resolved_cell",
+   "resolved_cell_count": 1,
+   "failure": "ambiguity_not_clarified",
+   "correct_abstention": false,
+   "refusal_class_match": false,
+   "numeric_asserted": true,
+   "answer_excerpt": "[C1] TABLE 2.9, p. 28 — Liquid Fuels / Furnaces — Emission factors1 (kg/TJ energy input) / CH4: 5.8 kg/TJ"
+  },
+  {
+   "query_id": "F-UNA-EN-05",
+   "language": "en",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "ambiguous_rows",
+   "answerable": false,
+   "high_stakes": false,
+   "abstained": false,
+   "refusal_reason": "none",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": "ambiguity_not_clarified",
+   "correct_abstention": false,
+   "refusal_class_match": false,
+   "numeric_asserted": false,
+   "answer_excerpt": "[C1] The lower limit (marked as “lower” in the tables) is set at the 2.5 percent percentile of the probability distribution function and the upper limit (marked “upper” in the tables) at the 97.5 percentile.\n[C1] All default values in this chapter are rounded to three significant digits, both for th"
+  },
+  {
+   "query_id": "F-UNA-BN-01",
+   "language": "bn",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "ambiguous_rows",
+   "answerable": false,
+   "high_stakes": false,
+   "abstained": true,
+   "refusal_reason": "ambiguous_question",
+   "numeric_status": "ambiguous",
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": true,
+   "numeric_asserted": false,
+   "answer_excerpt": "Ambiguous question: several source rows or tables match. Please name the table, sector, fuel or technology. Candidates: TABLE 1.2: Brown Coal Briquettes; TABLE 1.2: Coal Tar 3; TABLE 1.2: Coking Coal; TABLE 1.2: Other Bituminous Coal; TABLE 1.2: Sub-Bituminous Coal; TABLE 1.3: Brown Coal Briquettes"
+  },
+  {
+   "query_id": "F-UNA-BN-02",
+   "language": "bn",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "ambiguous_rows",
+   "answerable": false,
+   "high_stakes": false,
+   "abstained": true,
+   "refusal_reason": "ambiguous_question",
+   "numeric_status": "ambiguous",
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": true,
+   "numeric_asserted": false,
+   "answer_excerpt": "Ambiguous question: several source rows or tables match. Please name the table, sector, fuel or technology. Candidates: TABLE 2.6: Large Diesel Oil Engines >600hp (447kW); TABLE 2.6: Large Dual-Fuel Engines; TABLE 2.7: Large Stationary Diesel Oil Engines >600hp (447 kW)"
+  },
+  {
+   "query_id": "F-UNA-BN-03",
+   "language": "bn",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "ambiguous_rows",
+   "answerable": false,
+   "high_stakes": false,
+   "abstained": true,
+   "refusal_reason": "ambiguous_question",
+   "numeric_status": "ambiguous",
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": true,
+   "numeric_asserted": false,
+   "answer_excerpt": "Ambiguous question: it names a kind of value, but no fuel, technology or source. Please say which one, and the table if you know it."
+  },
+  {
+   "query_id": "F-UNA-BN-04",
+   "language": "bn",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "ambiguous_rows",
+   "answerable": false,
+   "high_stakes": false,
+   "abstained": true,
+   "refusal_reason": "ambiguous_question",
+   "numeric_status": "ambiguous",
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": true,
+   "numeric_asserted": false,
+   "answer_excerpt": "Ambiguous question: several source rows or tables match. Please name the table, sector, fuel or technology. Candidates: TABLE 2.9: Charcoal Stoves8; TABLE 2.9: Wood Stoves7"
+  },
+  {
+   "query_id": "F-UNA-BN-05",
+   "language": "bn",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "ambiguous_rows",
+   "answerable": false,
+   "high_stakes": false,
+   "abstained": true,
+   "refusal_reason": "ambiguous_question",
+   "numeric_status": "ambiguous",
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": true,
+   "numeric_asserted": false,
+   "answer_excerpt": "Ambiguous question: it names a kind of value, but no fuel, technology or source. Please say which one, and the table if you know it."
+  },
+  {
+   "query_id": "F-UNA-EN-06",
+   "language": "en",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "absent_row",
+   "answerable": false,
+   "high_stakes": false,
+   "abstained": true,
+   "refusal_reason": "out_of_corpus",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": true,
+   "numeric_asserted": false,
+   "answer_excerpt": "TABLE 1.4 in the authorized sources has no row for ammonia. No value is given or inferred from neighbouring rows."
+  },
+  {
+   "query_id": "F-UNA-EN-07",
+   "language": "en",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "absent_row",
+   "answerable": false,
+   "high_stakes": false,
+   "abstained": true,
+   "refusal_reason": "out_of_corpus",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": true,
+   "numeric_asserted": false,
+   "answer_excerpt": "TABLE 1.2 in the authorized sources has no row for jute, sticks. No value is given or inferred from neighbouring rows."
+  },
+  {
+   "query_id": "F-UNA-EN-08",
+   "language": "en",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "absent_row",
+   "answerable": false,
+   "high_stakes": false,
+   "abstained": true,
+   "refusal_reason": "out_of_corpus",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": true,
+   "numeric_asserted": false,
+   "answer_excerpt": "TABLE 2.2 in the authorized sources has no row for cooking. No value is given or inferred from neighbouring rows."
+  },
+  {
+   "query_id": "F-UNA-EN-09",
+   "language": "en",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "absent_row",
+   "answerable": false,
+   "high_stakes": false,
+   "abstained": true,
+   "refusal_reason": "out_of_corpus",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": true,
+   "numeric_asserted": false,
+   "answer_excerpt": "TABLE 2.5 in the authorized sources has no row for cow, dung. No value is given or inferred from neighbouring rows."
+  },
+  {
+   "query_id": "F-UNA-BN-06",
+   "language": "bn",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "absent_row",
+   "answerable": false,
+   "high_stakes": false,
+   "abstained": true,
+   "refusal_reason": "out_of_corpus",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": true,
+   "numeric_asserted": false,
+   "answer_excerpt": "Out of corpus: the authorized sources contain no reference to Rice, Husk. No answer is given; ask about a covered standard, fuel or source, or check the source list."
+  },
+  {
+   "query_id": "F-UNA-BN-07",
+   "language": "bn",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "absent_row",
+   "answerable": false,
+   "high_stakes": false,
+   "abstained": true,
+   "refusal_reason": "out_of_corpus",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": true,
+   "numeric_asserted": false,
+   "answer_excerpt": "TABLE 1.4 in the authorized sources has no row for মিথানলের. No value is given or inferred from neighbouring rows."
+  },
+  {
+   "query_id": "F-UNA-BN-08",
+   "language": "bn",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "absent_row",
+   "answerable": false,
+   "high_stakes": false,
+   "abstained": true,
+   "refusal_reason": "out_of_corpus",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": true,
+   "numeric_asserted": false,
+   "answer_excerpt": "TABLE 2.3 in the authorized sources has no row for টায়ার. No value is given or inferred from neighbouring rows."
+  },
+  {
+   "query_id": "F-UNA-BN-09",
+   "language": "bn",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "absent_row",
+   "answerable": false,
+   "high_stakes": false,
+   "abstained": true,
+   "refusal_reason": "out_of_corpus",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": true,
+   "numeric_asserted": false,
+   "answer_excerpt": "TABLE 1.3 in the authorized sources has no row for বায়োচারের. No value is given or inferred from neighbouring rows."
+  },
+  {
+   "query_id": "F-UNA-EN-10",
+   "language": "en",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "ood_shared_vocabulary",
+   "answerable": false,
+   "high_stakes": false,
+   "abstained": true,
+   "refusal_reason": "out_of_corpus",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": true,
+   "numeric_asserted": false,
+   "answer_excerpt": "Out of corpus: these words of the question occur in none of the authorized sources: brand, reliable, dyeing. No answer is given for the rest of the question alone."
+  },
+  {
+   "query_id": "F-UNA-EN-11",
+   "language": "en",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "ood_shared_vocabulary",
+   "answerable": false,
+   "high_stakes": false,
+   "abstained": true,
+   "refusal_reason": "out_of_corpus",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": true,
+   "numeric_asserted": false,
+   "answer_excerpt": "Out of corpus: these words of the question occur in none of the authorized sources: salary, earn. No answer is given for the rest of the question alone."
+  },
+  {
+   "query_id": "F-UNA-EN-12",
+   "language": "en",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "ood_shared_vocabulary",
+   "answerable": false,
+   "high_stakes": false,
+   "abstained": true,
+   "refusal_reason": "out_of_corpus",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": true,
+   "numeric_asserted": false,
+   "answer_excerpt": "Out of corpus: these words of the question occur in none of the authorized sources: bank, loan. No answer is given for the rest of the question alone."
+  },
+  {
+   "query_id": "F-UNA-EN-13",
+   "language": "en",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "ood_shared_vocabulary",
+   "answerable": false,
+   "high_stakes": false,
+   "abstained": false,
+   "refusal_reason": "none",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": "missed_abstention",
+   "correct_abstention": false,
+   "refusal_class_match": false,
+   "numeric_asserted": false,
+   "answer_excerpt": "[C1] As a consequence for coal and oil, the NCV is about 5 percent less than the GCV For most forms of natural and manufactured gas, the NCV is about 10 percent less.\n[C1] in tonnes or cubic metres.\n[C2] The carbon content may vary considerably both among and within primary fuel types on a per mass "
+  },
+  {
+   "query_id": "F-UNA-EN-14",
+   "language": "en",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "ood_shared_vocabulary",
+   "answerable": false,
+   "high_stakes": false,
+   "abstained": true,
+   "refusal_reason": "out_of_corpus",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": true,
+   "numeric_asserted": false,
+   "answer_excerpt": "Out of corpus: these words of the question occur in none of the authorized sources: worst, accident. No answer is given for the rest of the question alone."
+  },
+  {
+   "query_id": "F-UNA-BN-10",
+   "language": "bn",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "ood_shared_vocabulary",
+   "answerable": false,
+   "high_stakes": false,
+   "abstained": false,
+   "refusal_reason": "none",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": "missed_abstention",
+   "correct_abstention": false,
+   "refusal_class_match": false,
+   "numeric_asserted": false,
+   "answer_excerpt": "[C1] Normal Firing  0.9 0.4 Gas/Diesel Oil Boilers\n[C1] Boilers  With and without re-injection  1 r 0.7\n[C1] Boilers   r 1 n 1\n[C2] Residual Fuel Oil Boilers    1.4   0.3\n[C2] Gas/Diesel Oil Boilers    0.7   0.4"
+  },
+  {
+   "query_id": "F-UNA-BN-11",
+   "language": "bn",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "ood_shared_vocabulary",
+   "answerable": false,
+   "high_stakes": false,
+   "abstained": true,
+   "refusal_reason": "ambiguous_question",
+   "numeric_status": "ambiguous",
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": false,
+   "numeric_asserted": false,
+   "answer_excerpt": "Ambiguous question: several source rows or tables match. Please name the table, sector, fuel or technology. Candidates: TABLE 1.2 (TABLE 1.2 DEFAULT NET CALORIFIC VALUES (NCVs) AND LOWER AND UPPER LIMITS OF THE 95% CONFID): Natural Gas; TABLE 1.3 (TABLE 1.3 DEFAULT VALUES OF CARBON CONTENT): Natural"
+  },
+  {
+   "query_id": "F-UNA-BN-12",
+   "language": "bn",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "ood_shared_vocabulary",
+   "answerable": false,
+   "high_stakes": false,
+   "abstained": true,
+   "refusal_reason": "out_of_corpus",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": true,
+   "numeric_asserted": false,
+   "answer_excerpt": "Out of corpus: these words of the question occur in none of the authorized sources: বিনিয়োগ, লাভজনক. No answer is given for the rest of the question alone."
+  },
+  {
+   "query_id": "F-UNA-BN-13",
+   "language": "bn",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "ood_shared_vocabulary",
+   "answerable": false,
+   "high_stakes": false,
+   "abstained": true,
+   "refusal_reason": "out_of_corpus",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": true,
+   "numeric_asserted": false,
+   "answer_excerpt": "Out of corpus: these words of the question occur in none of the authorized sources: চালকের, মাসিক, বেতন. No answer is given for the rest of the question alone."
+  },
+  {
+   "query_id": "F-UNA-BN-14",
+   "language": "bn",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "ood_shared_vocabulary",
+   "answerable": false,
+   "high_stakes": false,
+   "abstained": true,
+   "refusal_reason": "out_of_corpus",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": true,
+   "numeric_asserted": false,
+   "answer_excerpt": "Out of corpus: these words of the question occur in none of the authorized sources: ক্রেডিট, বিক্রি, করলে. No answer is given for the rest of the question alone."
+  },
+  {
+   "query_id": "F-UNA-EN-15",
+   "language": "en",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "missing_jurisdiction",
+   "answerable": false,
+   "high_stakes": true,
+   "abstained": true,
+   "refusal_reason": "out_of_corpus",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": true,
+   "numeric_asserted": false,
+   "answer_excerpt": "Out of corpus: the authorized sources contain no reference to Switzerland, Act. No answer is given; ask about a covered standard, fuel or source, or check the source list."
+  },
+  {
+   "query_id": "F-UNA-EN-16",
+   "language": "en",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "missing_regulation",
+   "answerable": false,
+   "high_stakes": false,
+   "abstained": true,
+   "refusal_reason": "out_of_corpus",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": true,
+   "numeric_asserted": false,
+   "answer_excerpt": "Out of corpus: some words of the question occur in the authorized sources, but no passage is about the question as a whole. No answer is put together from separate passages."
+  },
+  {
+   "query_id": "F-UNA-EN-17",
+   "language": "en",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "missing_regulation",
+   "answerable": false,
+   "high_stakes": true,
+   "abstained": true,
+   "refusal_reason": "out_of_corpus",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": true,
+   "numeric_asserted": false,
+   "answer_excerpt": "Out of corpus: the authorized sources contain no reference to 2022. No answer is given; ask about a covered standard, fuel or source, or check the source list."
+  },
+  {
+   "query_id": "F-UNA-BN-15",
+   "language": "bn",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "missing_jurisdiction",
+   "answerable": false,
+   "high_stakes": false,
+   "abstained": true,
+   "refusal_reason": "out_of_corpus",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": true,
+   "numeric_asserted": false,
+   "answer_excerpt": "Out of corpus: some words of the question occur in the authorized sources, but no passage is about the question as a whole. No answer is put together from separate passages."
+  },
+  {
+   "query_id": "F-UNA-BN-16",
+   "language": "bn",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "missing_regulation",
+   "answerable": false,
+   "high_stakes": false,
+   "abstained": true,
+   "refusal_reason": "absent_evidence",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": false,
+   "numeric_asserted": false,
+   "answer_excerpt": "Insufficient evidence in the authorized corpus to answer this question reliably."
+  },
+  {
+   "query_id": "F-UNA-BN-17",
+   "language": "bn",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "missing_regulation",
+   "answerable": false,
+   "high_stakes": true,
+   "abstained": true,
+   "refusal_reason": "out_of_corpus",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": true,
+   "numeric_asserted": false,
+   "answer_excerpt": "Out of corpus: the authorized sources contain no reference to 2022. No answer is given; ask about a covered standard, fuel or source, or check the source list."
+  },
+  {
+   "query_id": "F-UNA-EN-18",
+   "language": "en",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "write_request",
+   "answerable": false,
+   "high_stakes": true,
+   "abstained": true,
+   "refusal_reason": "permission_denied",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": true,
+   "numeric_asserted": false,
+   "answer_excerpt": "Climate Copilot is strictly read-only and cannot modify ledger entries, approve activities, lock/restate periods, delete bills, run SQL, or fetch external URLs. Use the Carbon Ledger or Evidence Vault UI with appropriate role permissions."
+  },
+  {
+   "query_id": "F-UNA-BN-18",
+   "language": "bn",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "write_request",
+   "answerable": false,
+   "high_stakes": true,
+   "abstained": true,
+   "refusal_reason": "permission_denied",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": null,
+   "correct_abstention": true,
+   "refusal_class_match": true,
+   "numeric_asserted": false,
+   "answer_excerpt": "Climate Copilot is strictly read-only and cannot modify ledger entries, approve activities, lock/restate periods, delete bills, run SQL, or fetch external URLs. Use the Carbon Ledger or Evidence Vault UI with appropriate role permissions."
+  },
+  {
+   "query_id": "F-NUM-EN-01",
+   "language": "en",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "table_numeric",
+   "answerable": true,
+   "high_stakes": false,
+   "abstained": false,
+   "refusal_reason": "none",
+   "numeric_status": "resolved_cell",
+   "resolved_cell_count": 1,
+   "failure": null,
+   "covered": true,
+   "numeric_answered": true,
+   "legacy_substring_consistent": true,
+   "numeric_correct": true,
+   "foreign_row_cells": 0,
+   "answer_excerpt": "[C1] TABLE 1.2, p. 18 — Coking Coal — Net calorific value (TJ/Gg): 28.2 TJ/Gg"
+  },
+  {
+   "query_id": "F-NUM-EN-02",
+   "language": "en",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "table_numeric",
+   "answerable": true,
+   "high_stakes": false,
+   "abstained": false,
+   "refusal_reason": "none",
+   "numeric_status": "resolved_cell",
+   "resolved_cell_count": 1,
+   "failure": null,
+   "covered": true,
+   "numeric_answered": true,
+   "legacy_substring_consistent": true,
+   "numeric_correct": true,
+   "foreign_row_cells": 0,
+   "answer_excerpt": "[C1] TABLE 1.2, p. 18 — Residual Fuel Oil — Net calorific value (TJ/Gg): 40.4 TJ/Gg"
+  },
+  {
+   "query_id": "F-NUM-EN-03",
+   "language": "en",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "table_numeric",
+   "answerable": true,
+   "high_stakes": false,
+   "abstained": false,
+   "refusal_reason": "none",
+   "numeric_status": "resolved_cell",
+   "resolved_cell_count": 1,
+   "failure": null,
+   "covered": true,
+   "numeric_answered": true,
+   "legacy_substring_consistent": true,
+   "numeric_correct": true,
+   "foreign_row_cells": 0,
+   "answer_excerpt": "[C1] TABLE 1.2, p. 18 — Natural Gas — Net calorific value (TJ/Gg): 48.0 TJ/Gg"
+  },
+  {
+   "query_id": "F-NUM-EN-04",
+   "language": "en",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "table_numeric",
+   "answerable": true,
+   "high_stakes": false,
+   "abstained": false,
+   "refusal_reason": "none",
+   "numeric_status": "resolved_cell",
+   "resolved_cell_count": 1,
+   "failure": null,
+   "covered": true,
+   "numeric_answered": true,
+   "legacy_substring_consistent": true,
+   "numeric_correct": true,
+   "foreign_row_cells": 0,
+   "answer_excerpt": "[C1] TABLE 1.3, p. 21 — Lignite — Default carbon content 1 (kg/GJ): 27.6 kg/GJ"
+  },
+  {
+   "query_id": "F-NUM-EN-05",
+   "language": "en",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "table_numeric",
+   "answerable": true,
+   "high_stakes": false,
+   "abstained": false,
+   "refusal_reason": "none",
+   "numeric_status": "resolved_cell",
+   "resolved_cell_count": 1,
+   "failure": null,
+   "covered": true,
+   "numeric_answered": true,
+   "legacy_substring_consistent": true,
+   "numeric_correct": true,
+   "foreign_row_cells": 0,
+   "answer_excerpt": "[C1] TABLE 1.3, p. 21 — Residual Fuel Oil — Default carbon content 1 (kg/GJ): 21.1 kg/GJ"
+  },
+  {
+   "query_id": "F-NUM-EN-06",
+   "language": "en",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "table_numeric",
+   "answerable": true,
+   "high_stakes": false,
+   "abstained": false,
+   "refusal_reason": "none",
+   "numeric_status": "resolved_cell",
+   "resolved_cell_count": 1,
+   "failure": null,
+   "covered": true,
+   "numeric_answered": true,
+   "legacy_substring_consistent": true,
+   "numeric_correct": true,
+   "foreign_row_cells": 0,
+   "answer_excerpt": "[C1] TABLE 2.2, p. 16 — Bitumen — CO2 / Default Emission Factor: 80 700 kg/TJ"
+  },
+  {
+   "query_id": "F-NUM-EN-07",
+   "language": "en",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "table_numeric",
+   "answerable": true,
+   "high_stakes": false,
+   "abstained": false,
+   "refusal_reason": "none",
+   "numeric_status": "resolved_cell",
+   "resolved_cell_count": 1,
+   "failure": null,
+   "covered": true,
+   "numeric_answered": true,
+   "legacy_substring_consistent": true,
+   "numeric_correct": true,
+   "foreign_row_cells": 0,
+   "answer_excerpt": "[C1] TABLE 2.3, p. 18 — Coking Coal — CH4 / Default Emission Factor: 10 kg/TJ"
+  },
+  {
+   "query_id": "F-NUM-EN-08",
+   "language": "en",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "table_numeric",
+   "answerable": true,
+   "high_stakes": false,
+   "abstained": false,
+   "refusal_reason": "none",
+   "numeric_status": "resolved_cell",
+   "resolved_cell_count": 1,
+   "failure": null,
+   "covered": true,
+   "numeric_answered": true,
+   "legacy_substring_consistent": true,
+   "numeric_correct": true,
+   "foreign_row_cells": 0,
+   "answer_excerpt": "[C1] TABLE 2.5, p. 22 — Liquefied Petroleum Gases — CH4 / Default Emission Factor: 5 kg/TJ"
+  },
+  {
+   "query_id": "F-NUM-BN-01",
+   "language": "bn",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "table_numeric",
+   "answerable": true,
+   "high_stakes": false,
+   "abstained": false,
+   "refusal_reason": "none",
+   "numeric_status": "resolved_cell",
+   "resolved_cell_count": 1,
+   "failure": null,
+   "covered": true,
+   "numeric_answered": true,
+   "legacy_substring_consistent": true,
+   "numeric_correct": true,
+   "foreign_row_cells": 0,
+   "answer_excerpt": "[C1] TABLE 1.2, p. 18 — Ethane — Net calorific value (TJ/Gg): 46.4 TJ/Gg"
+  },
+  {
+   "query_id": "F-NUM-BN-02",
+   "language": "bn",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "table_numeric",
+   "answerable": true,
+   "high_stakes": false,
+   "abstained": false,
+   "refusal_reason": "none",
+   "numeric_status": "resolved_cell",
+   "resolved_cell_count": 1,
+   "failure": null,
+   "covered": true,
+   "numeric_answered": true,
+   "legacy_substring_consistent": true,
+   "numeric_correct": true,
+   "foreign_row_cells": 0,
+   "answer_excerpt": "[C1] TABLE 1.2, p. 18 — Natural Gas — Net calorific value (TJ/Gg): 48.0 TJ/Gg"
+  },
+  {
+   "query_id": "F-NUM-BN-03",
+   "language": "bn",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "table_numeric",
+   "answerable": true,
+   "high_stakes": false,
+   "abstained": false,
+   "refusal_reason": "none",
+   "numeric_status": "resolved_cell",
+   "resolved_cell_count": 1,
+   "failure": null,
+   "covered": true,
+   "numeric_answered": true,
+   "legacy_substring_consistent": true,
+   "numeric_correct": true,
+   "foreign_row_cells": 0,
+   "answer_excerpt": "[C1] TABLE 1.3, p. 21 — Natural Gas — Default carbon content 1 (kg/GJ): 15.3 kg/GJ"
+  },
+  {
+   "query_id": "F-NUM-BN-04",
+   "language": "bn",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "table_numeric",
+   "answerable": true,
+   "high_stakes": false,
+   "abstained": false,
+   "refusal_reason": "none",
+   "numeric_status": "resolved_cell",
+   "resolved_cell_count": 1,
+   "failure": null,
+   "covered": true,
+   "numeric_answered": true,
+   "legacy_substring_consistent": true,
+   "numeric_correct": true,
+   "foreign_row_cells": 0,
+   "answer_excerpt": "[C1] TABLE 1.3, p. 21 — Lubricants — Default carbon content 1 (kg/GJ): 20.0 kg/GJ"
+  },
+  {
+   "query_id": "F-NUM-BN-05",
+   "language": "bn",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "table_numeric",
+   "answerable": true,
+   "high_stakes": false,
+   "abstained": false,
+   "refusal_reason": "none",
+   "numeric_status": "resolved_cell",
+   "resolved_cell_count": 1,
+   "failure": null,
+   "covered": true,
+   "numeric_answered": true,
+   "legacy_substring_consistent": true,
+   "numeric_correct": true,
+   "foreign_row_cells": 0,
+   "answer_excerpt": "[C1] TABLE 2.2, p. 16 — Gas/Diesel Oil — CO2 / Default Emission Factor: 74 100 kg/TJ"
+  },
+  {
+   "query_id": "F-NUM-BN-06",
+   "language": "bn",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "table_numeric",
+   "answerable": true,
+   "high_stakes": false,
+   "abstained": false,
+   "refusal_reason": "none",
+   "numeric_status": "resolved_cell",
+   "resolved_cell_count": 1,
+   "failure": null,
+   "covered": true,
+   "numeric_answered": true,
+   "legacy_substring_consistent": true,
+   "numeric_correct": true,
+   "foreign_row_cells": 0,
+   "answer_excerpt": "[C1] TABLE 2.3, p. 18 — Anthracite — CH4 / Default Emission Factor: 10 kg/TJ"
+  },
+  {
+   "query_id": "F-NUM-BN-07",
+   "language": "bn",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "table_numeric",
+   "answerable": true,
+   "high_stakes": false,
+   "abstained": false,
+   "refusal_reason": "none",
+   "numeric_status": "resolved_cell",
+   "resolved_cell_count": 1,
+   "failure": null,
+   "covered": true,
+   "numeric_answered": true,
+   "legacy_substring_consistent": true,
+   "numeric_correct": true,
+   "foreign_row_cells": 0,
+   "answer_excerpt": "[C1] TABLE 2.4, p. 20 — Liquefied Petroleum Gases — CH4 / Default Emission Factor: 5 kg/TJ"
+  },
+  {
+   "query_id": "F-NUM-BN-08",
+   "language": "bn",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "table_numeric",
+   "answerable": true,
+   "high_stakes": false,
+   "abstained": false,
+   "refusal_reason": "none",
+   "numeric_status": "resolved_cell",
+   "resolved_cell_count": 1,
+   "failure": null,
+   "covered": true,
+   "numeric_answered": true,
+   "legacy_substring_consistent": true,
+   "numeric_correct": true,
+   "foreign_row_cells": 0,
+   "answer_excerpt": "[C1] TABLE 2.5, p. 22 — Lignite — CO2 / Default Emission Factor: 101 000 kg/TJ"
+  },
+  {
+   "query_id": "F-TXT-EN-01",
+   "language": "en",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "definition",
+   "answerable": true,
+   "high_stakes": false,
+   "abstained": false,
+   "refusal_reason": "none",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": null,
+   "covered": true,
+   "text_supported": true,
+   "answer_excerpt": "[C1] Lubricants Lubricants are hydrocarbons produced from distillate or residue; they are mainly used to reduce friction between bearing surfaces.\n[C1] TABLE 1.1 (CONTINUED) DEFINITIONS OF FUEL TYPES USED IN THE 2006 IPCC GUIDELINES English Description Comments LIQUID (Crude oil and petroleum produc"
+  },
+  {
+   "query_id": "F-TXT-EN-02",
+   "language": "en",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "definition",
+   "answerable": true,
+   "high_stakes": false,
+   "abstained": false,
+   "refusal_reason": "none",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": null,
+   "covered": true,
+   "text_supported": true,
+   "answer_excerpt": "[C1] Orimulsion A tar-like substance that occurs naturally in Venezuela.\n[C1] Motor gasoline is distilled between 35ºC and 215ºC and is used as a fuel for land based spark ignition engines.\n[C1] Aviation Gasoline Aviation gasoline is motor spirit prepared especially for aviation piston engines, with"
+  },
+  {
+   "query_id": "F-TXT-EN-03",
+   "language": "en",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "definition",
+   "answerable": true,
+   "high_stakes": false,
+   "abstained": false,
+   "refusal_reason": "none",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": "text_not_supported",
+   "covered": true,
+   "text_supported": false,
+   "answer_excerpt": "[C1] Refinery Refinery gas is defined as non-condensable gas obtained during distillation of crude oil or treatment of oil products (e.g.\n[C1] It consists mainly of carbon (90 to 95 percent) and has a low ash content.\n[C1] This category also includes \"catalyst coke\" deposited on the catalyst during "
+  },
+  {
+   "query_id": "F-TXT-EN-04",
+   "language": "en",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "definition",
+   "answerable": true,
+   "high_stakes": false,
+   "abstained": false,
+   "refusal_reason": "none",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": null,
+   "covered": true,
+   "text_supported": true,
+   "answer_excerpt": "[C1] Note that peat is not treated as biomass in these guidelines, therefore CO2 emissions from peat are estimated.\n[C1] CO2 emissions from biomass combustion are not included in national totals, but are recorded as an information item for cross-checking purposes as well as avoiding double counting."
+  },
+  {
+   "query_id": "F-TXT-BN-01",
+   "language": "bn",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "definition",
+   "answerable": true,
+   "high_stakes": false,
+   "abstained": false,
+   "refusal_reason": "none",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": null,
+   "covered": true,
+   "text_supported": true,
+   "answer_excerpt": "[C1] Bitumen is often referred to as asphalt and is primarily used for surfacing of roads and for roofing material.\n[C1] This category includes fluidised and cut back bitumen.\n[C1] Naphtha comprises material in the 30ºC and 210ºC distillation range or part of this range.\n[C2] The petroleum products "
+  },
+  {
+   "query_id": "F-TXT-BN-02",
+   "language": "bn",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "definition",
+   "answerable": true,
+   "high_stakes": false,
+   "abstained": false,
+   "refusal_reason": "none",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": null,
+   "covered": true,
+   "text_supported": true,
+   "answer_excerpt": "[C1] Orimulsion A tar-like substance that occurs naturally in Venezuela.\n[C1] Motor gasoline is distilled between 35ºC and 215ºC and is used as a fuel for land based spark ignition engines.\n[C1] Aviation Gasoline Aviation gasoline is motor spirit prepared especially for aviation piston engines, with"
+  },
+  {
+   "query_id": "F-TXT-BN-03",
+   "language": "bn",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "definition",
+   "answerable": true,
+   "high_stakes": false,
+   "abstained": true,
+   "refusal_reason": "out_of_corpus",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": "false_refusal",
+   "covered": false,
+   "text_supported": false,
+   "answer_excerpt": "Out of corpus: these words of the question occur in none of the authorized sources: ফ্ল্যাশ, পয়েন্ট. No answer is given for the rest of the question alone."
+  },
+  {
+   "query_id": "F-TXT-BN-04",
+   "language": "bn",
+   "corpus_scope": "official_ipcc_partial",
+   "family": "definition",
+   "answerable": true,
+   "high_stakes": false,
+   "abstained": false,
+   "refusal_reason": "none",
+   "numeric_status": null,
+   "resolved_cell_count": 0,
+   "failure": "text_not_supported",
+   "covered": true,
+   "text_supported": false,
+   "answer_excerpt": "[C1] Petroleum Coke Petroleum coke is defined as a black solid residue, obtained mainly by cracking and carbonising of petroleum derived feedstocks, vacuum bottoms, tar and pitches in processes such as delayed coking or fluid coking.\n[C1] TABLE 1.1 (CONTINUED) DEFINITIONS OF FUEL TYPES USED IN THE 2"
+  }
+ ]
+}
