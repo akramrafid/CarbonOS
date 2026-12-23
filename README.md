@@ -16,7 +16,7 @@ The list below is a summary. [`inference/capabilities.json`](inference/capabilit
 | Scope 1 and 2 accounting, locked reports, audit trail, bill evidence | Works and is tested. No outside party has reviewed it |
 | Scope 3 | Counts only the categories a user enters |
 | Demonstration workspace | Works. The company, Shapla Textiles, is fictional |
-| Copilot, forest, biochar, rooftop solar and crop tools | Experimental. Nothing they produce reaches the ledger |
+| Forecasts, unusual records, Copilot, forest, biochar, rooftop solar and crop tools | Experimental. Nothing they produce reaches the ledger |
 | EU CBAM export, forest credit volumes, registry export | Withdrawn, because the results were wrong or unsupported |
 | Carbon credits, payments to farmers, connected sensors, links to any registry or government body | Do not exist |
 
@@ -68,7 +68,7 @@ CI also runs the tests on PostgreSQL, mutation tests of the calculation, a secre
 ## Documents
 
 - [Accounting method](docs/esg/ACCOUNTING_METHODOLOGY.md)
-- Phase reports: [P04 documents and Copilot](docs/carbonos-v4/p04/00_EXECUTIVE_SUMMARY.md) (conditional pass), [P03 interface](docs/carbonos-v4/p03/00_EXECUTIVE_SUMMARY.md) (conditional pass), [P02 accounting](docs/carbonos-v4/p02/00_EXECUTIVE_SUMMARY.md) (conditional pass), [P01 security and claims](docs/carbonos-v4/p01/00_EXECUTIVE_SUMMARY.md) (**blocked** on actions of the owner)
+- Phase reports: [P05 forecasts and unusual records](docs/carbonos-v4/p05/00_EXECUTIVE_SUMMARY.md) (conditional pass), [P04 documents and Copilot](docs/carbonos-v4/p04/00_EXECUTIVE_SUMMARY.md) (conditional pass), [P03 interface](docs/carbonos-v4/p03/00_EXECUTIVE_SUMMARY.md) (conditional pass), [P02 accounting](docs/carbonos-v4/p02/00_EXECUTIVE_SUMMARY.md) (conditional pass), [P01 security and claims](docs/carbonos-v4/p01/00_EXECUTIVE_SUMMARY.md) (**blocked** on actions of the owner)
 - [Full audit that these phases answer](docs/carbonos-v4/p00/01_FULL_SYSTEM_AUDIT.md)
 
 `PRODUCT.md`, `PROJECT_REVIEW.md` and `plan.md` are historical and contain claims that were never true.

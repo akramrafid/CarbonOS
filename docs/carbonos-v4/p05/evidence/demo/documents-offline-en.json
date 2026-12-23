@@ -1,0 +1,69 @@
+{
+  "commit": "e2ffb44",
+  "uncommitted_changes": false,
+  "fixture": "53e836042f39",
+  "dataset": {
+    "id": "shapla-textiles-demo",
+    "version": "1.0.0",
+    "sha256": "e3fbd5687c193da0f331af7112e0fbd40137482c647bf0d49138a1e7793942e4",
+    "notice": "Everything here is fictional: the company, the factories, the utilities, the bills and the readings. Do not use any value as a real factor or statistic."
+  },
+  "runtime": "offline_local",
+  "network": "refused",
+  "presenter": "automated browser, not a person",
+  "segment": "documents",
+  "browser": "chromium 141.0.7390.37",
+  "language": "en",
+  "theme": "dark",
+  "passed": 1,
+  "runs": [
+    {
+      "run": 1,
+      "pass": true,
+      "steps": [
+        {
+          "name": "open-workspace",
+          "ms": 453
+        },
+        {
+          "name": "1-upload-scan",
+          "ms": 1084
+        },
+        {
+          "name": "2-read",
+          "ms": 4322
+        },
+        {
+          "name": "3-evidence-of-each-value",
+          "ms": 440
+        },
+        {
+          "name": "4-people-decide",
+          "ms": 1145
+        },
+        {
+          "name": "5-ledger",
+          "ms": 756
+        },
+        {
+          "name": "6-question",
+          "ms": 251
+        },
+        {
+          "name": "7-source",
+          "ms": 198
+        },
+        {
+          "name": "8-refusal",
+          "ms": 269
+        },
+        {
+          "name": "reset",
+          "ms": 1832
+        }
+      ],
+      "started": "2026-12-23T21:33:34.472Z",
+      "seconds": 12.532
+    }
+  ]
+}

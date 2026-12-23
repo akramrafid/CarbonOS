@@ -1,0 +1,36 @@
+{
+ "laptop": {
+  "arrow_key_in_chart": {
+   "n": 20,
+   "median_ms": 16,
+   "max_ms": 18
+  },
+  "other_horizon_until_shown": {
+   "n": 6,
+   "median_ms": 86,
+   "max_ms": 113
+  }
+ },
+ "slow": {
+  "arrow_key_in_chart": {
+   "n": 20,
+   "median_ms": 16,
+   "max_ms": 18
+  },
+  "other_horizon_until_shown": {
+   "n": 6,
+   "median_ms": 160,
+   "max_ms": 191
+  }
+ },
+ "slow_phone_until_forecast_is_shown": {
+  "n": 3,
+  "median_ms": 3023,
+  "max_ms": 3024
+ },
+ "slow_phone_until_ledger_is_shown": {
+  "n": 3,
+  "median_ms": 3012,
+  "max_ms": 3018
+ }
+}

@@ -1,0 +1,98 @@
+{
+ "machine": "arm64, 11 CPUs",
+ "database": "postgresql+psycopg2",
+ "commit": "84a334a6ef3bbdbb92bcf9378c5862791fffea00",
+ "engine": {
+  "import_ms": 30,
+  "forecast_24_months_median_ms": 0.44,
+  "rules_24_months_median_ms": 0.57,
+  "forecast_36_months_median_ms": 1.07,
+  "rules_36_months_median_ms": 1.0,
+  "forecast_48_months_median_ms": 1.52,
+  "rules_48_months_median_ms": 1.46,
+  "forecast_120_months_median_ms": 4.04,
+  "rules_120_months_median_ms": 4.36,
+  "files_kb": {
+   "climate_alerts.py": 17.5,
+   "climate_anomalies.py": 5.3,
+   "climate_forecast.py": 15.0,
+   "climate_models.json": 9.6,
+   "climate_router.py": 5.7,
+   "climate_series.py": 18.3,
+   "climate_service.py": 12.2,
+   "climate_tables.py": 5.9
+  }
+ },
+ "web_service_ready_s": 1.32,
+ "memory_before_mb": 152,
+ "first_forecast_ms": 21.3,
+ "forecast_answer_kb": 6.3,
+ "forecast_one_person": {
+  "n": 100,
+  "median_ms": 17.7,
+  "p95_ms": 18.5,
+  "max_ms": 57.4
+ },
+ "ledger_alone": {
+  "n": 100,
+  "median_ms": 5.8,
+  "p95_ms": 6.5,
+  "max_ms": 9.8
+ },
+ "forecast_4_at_once": {
+  "n": 200,
+  "median_ms": 53.9,
+  "p95_ms": 94.5,
+  "max_ms": 102.0,
+  "per_second": 69
+ },
+ "forecast_10_at_once": {
+  "n": 200,
+  "median_ms": 137.7,
+  "p95_ms": 186.9,
+  "max_ms": 200.0,
+  "per_second": 67
+ },
+ "forecast_20_at_once": {
+  "n": 200,
+  "median_ms": 318.4,
+  "p95_ms": 343.9,
+  "max_ms": 417.0,
+  "per_second": 65
+ },
+ "ledger_during_forecasts": {
+  "n": 40,
+  "median_ms": 35.8,
+  "p95_ms": 77.4,
+  "max_ms": 78.3
+ },
+ "check_ms": [
+  31.1,
+  23.8,
+  23.7,
+  23.5,
+  66.4
+ ],
+ "save_ms": 22.0,
+ "flags": {
+  "n": 40,
+  "median_ms": 4.2,
+  "p95_ms": 5.4,
+  "max_ms": 8.7
+ },
+ "review": {
+  "n": 40,
+  "median_ms": 21.7,
+  "p95_ms": 23.0,
+  "max_ms": 23.3
+ },
+ "memory_after_mb": 172,
+ "cpu_seconds_of_the_service": 17.4,
+ "database_statements": {
+  "forecast, one plant": 20,
+  "forecast, whole organization": 18,
+  "check of the records": 24,
+  "list of flags": 5,
+  "review": 4
+ }
+}
