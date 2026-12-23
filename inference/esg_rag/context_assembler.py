@@ -23,10 +23,11 @@ import re
 import time
 import uuid
 from dataclasses import dataclass
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 from .bilingual_retrieval import bilingual_tokenize, extract_query_identifiers
 from .corpus_ingestion import normalize_for_search
+from .evidence_sufficiency import check_anchors
 from .rag_contracts import (
     AdvisoryAnswerEnvelope,
     AnswerClaim,
@@ -35,9 +36,11 @@ from .rag_contracts import (
     RefusalReason,
     ResolvedCitation,
     RetrievalHit,
+    TableCellEvidence,
     TimingBreakdownMs,
     ToolExecutionTrace,
 )
+from .table_cells import TABLE_EXTRACTION_VERSION, TableCell, TableResolution, describe_cell, has_numeric_intent
 
 MAX_CONTEXT_CHUNKS = 6
 MAX_CONTEXT_CHARS = 6000
@@ -221,6 +224,9 @@ def assemble_bounded_context(
             edition=h.edition,
             jurisdiction=h.jurisdiction,
             source_status=h.source_status,
+            effective_date=h.effective_date,
+            evidence_document_id=h.evidence_document_id,
+            is_table=h.is_table,
             relevance_score=h.score,
             verified_against_context=True,
         )
@@ -254,6 +260,19 @@ def _detect_edition_conflicts(hits: Sequence[RetrievalHit]) -> List[str]:
     if "official" in namespaces and "demo" in namespaces:
         conflicts.append("Mixed corpus notice: official verbatim passages and non-official demo summaries are both present and labeled separately.")
     return conflicts
+
+
+def _unavailable_official_source(query: str, ctx: QueryContext, coverage: CorpusCoverageState) -> Optional[str]:
+    """A request that names an official document still awaiting its PDF is unavailable, never backfilled."""
+    if "official" not in ctx.allowed_namespaces or "demo" in ctx.allowed_namespaces:
+        return None
+    q_lower = normalize_for_search(sanitize_user_query(query)).lower()
+    for missing_fname in coverage.official_missing_filenames:
+        aliases = _MISSING_OFFICIAL_DOC_ALIASES.get(missing_fname, (missing_fname.lower(),))
+        if missing_fname.lower() in q_lower or any(a in q_lower for a in aliases):
+            return (f"Unavailable official source: '{missing_fname}' is AWAITING_OWNER_PDF and is not indexed in the "
+                    "official namespace. Demo summaries are not substituted.")
+    return None
 
 
 def classify_evidence_sufficiency(
@@ -512,10 +531,20 @@ def synthesize_advisory_envelope(
     timing_ms: Optional[TimingBreakdownMs] = None,
     request_id: Optional[str] = None,
     forced_refusal: Optional[Tuple[RefusalReason, str]] = None,
+    table_resolution: Optional[TableResolution] = None,
+    support_hits: Sequence[RetrievalHit] = (),
+    anchor_in_scope: Optional[Callable[[str], bool]] = None,
+    check_names: bool = True,
+    candidate_limit_reached: bool = False,
+    refusal_details: Optional[Dict[str, Any]] = None,
 ) -> AdvisoryAnswerEnvelope:
     """
     Assemble bounded context, classify sufficiency, build deterministic extractive claims
     with server-resolved citations, and validate every citation & number server-side.
+
+    Phase 04B-R: query anchors (entities, jurisdictions, editions, years) must appear in the evidence;
+    numeric questions are answered only from a verified table cell (`table_resolution`), otherwise the
+    response is a clarification, an explicit missing value, or clearly marked source excerpts.
     """
     t0 = time.perf_counter()
     req_id = request_id or f"req-{uuid.uuid4().hex[:12]}"
@@ -548,6 +577,7 @@ def synthesize_advisory_envelope(
             citations=[],
             insufficient_data=True,
             refusal_reason=reason,
+            refusal_details=refusal_details or {},
             limitations=limitations,
             edition_conflicts=[],
             source_coverage=coverage,
@@ -559,70 +589,127 @@ def synthesize_advisory_envelope(
         )
 
     # 2. If deterministic read-only workspace tools produced authoritative records (even without doc hits)
-    assembled = assemble_bounded_context(hits)
+    # Verified-cell support chunks come first so they always fit the bounded context and can be cited.
+    support_ids = {h.chunk_id for h in support_hits}
+    assembled = assemble_bounded_context(list(support_hits) + [h for h in hits if h.chunk_id not in support_ids])
     ctx_ms = (time.perf_counter() - t0) * 1000.0
+    resolution_status = table_resolution.status if table_resolution is not None else "not_numeric"
+    numeric_question = has_numeric_intent(query)
+    checks: List[str] = []
+
+    def _abstain(reason: RefusalReason, msg: str, numeric_status: Optional[str] = None, **details: Any) -> AdvisoryAnswerEnvelope:
+        return AdvisoryAnswerEnvelope(
+            request_id=req_id,
+            answer=msg,
+            claims=[AnswerClaim(claim_id="CLM-1", text=msg[:1200], citation_ids=[], grounded=True,
+                                entailment_method="abstained", limitation_note=f"Refusal reason: {reason}")],
+            citations=[],
+            insufficient_data=True,
+            refusal_reason=reason,
+            refusal_details=details,
+            candidate_limit_reached=candidate_limit_reached,
+            limitations=limitations,
+            edition_conflicts=assembled.edition_conflicts,
+            source_coverage=coverage,
+            tool_traces=list(tool_traces),
+            retrieval_method=retrieval_method,
+            generation_mode="deterministic_extractive_fallback",
+            external_llm_status="DISABLED_OR_UNAVAILABLE",
+            timing_ms=timing_ms or TimingBreakdownMs(context_assembly_ms=round(ctx_ms, 3)),
+            numeric_status=numeric_status,  # type: ignore[arg-type]
+            evidence_checks=checks,
+        )
 
     if not tool_claims:
-        refusal_reason, refusal_msg = classify_evidence_sufficiency(query, assembled.hits, ctx, coverage)
-        if refusal_reason != "none":
-            msg = refusal_msg or "Insufficient authorized evidence to answer this question."
-            return AdvisoryAnswerEnvelope(
-                request_id=req_id,
-                answer=msg,
-                claims=[
-                    AnswerClaim(
-                        claim_id="CLM-1",
-                        text=msg,
-                        citation_ids=[],
-                        grounded=True,
-                        entailment_method="abstained",
-                        limitation_note=f"Refusal reason: {refusal_reason}",
-                    )
-                ],
-                citations=[],
-                insufficient_data=True,
-                refusal_reason=refusal_reason,
-                limitations=limitations,
-                edition_conflicts=assembled.edition_conflicts,
-                source_coverage=coverage,
-                tool_traces=list(tool_traces),
-                retrieval_method=retrieval_method,
-                generation_mode="deterministic_extractive_fallback",
-                external_llm_status="DISABLED_OR_UNAVAILABLE",
-                timing_ms=timing_ms or TimingBreakdownMs(context_assembly_ms=round(ctx_ms, 3)),
-            )
+        unavailable = _unavailable_official_source(query, ctx, coverage)
+        if unavailable:
+            return _abstain("unavailable_source", unavailable)
+        anchors = check_anchors(query if check_names else "", assembled.hits, anchor_in_scope)
+        if anchors.anchors:
+            checks.append("anchors_checked:" + ", ".join(anchors.anchors)[:200])
+        if anchors.reason == "out_of_corpus":
+            checks.append("anchors_absent_from_scope:" + ", ".join(anchors.missing_in_scope)[:200])
+            return _abstain("out_of_corpus", (
+                "Out of corpus: the authorized sources contain no reference to "
+                f"{', '.join(anchors.missing_in_scope)}. No answer is given; ask about a covered standard, "
+                "fuel or source, or check the source list."),
+                code="NAME_NOT_IN_SOURCES", terms=list(anchors.missing_in_scope))
+        if anchors.reason == "absent_evidence":
+            checks.append("anchors_absent_from_evidence:" + ", ".join(anchors.missing_in_evidence)[:200])
+            return _abstain("absent_evidence", (
+                "Insufficient evidence: the retrieved passages do not mention "
+                f"{', '.join(anchors.missing_in_evidence)}, so they cannot support an answer."),
+                code="NAME_NOT_IN_PASSAGES", terms=list(anchors.missing_in_evidence))
+        if resolution_status == "missing_value":
+            cell = table_resolution.cells[0]
+            checks.append(f"table_cell_missing:{cell.table_id}:p{cell.page}")
+            return _abstain("missing_value", (
+                f"{cell.table_id}{f' (p. {cell.page})' if cell.page else ''} lists '{cell.raw_value or 'blank'}' for "
+                f"{cell.row_label} / {cell.column_header.split(' / ')[-1]}: the source gives no value, and none is inferred."),
+                numeric_status="missing_value", code="CELL_WITHOUT_VALUE", table=cell.table_id, page=cell.page, row=cell.row_label,
+                column=cell.column_header.split(" / ")[-1], printed=cell.raw_value)
+        if resolution_status == "unresolved" and table_resolution.missing_entities:
+            checks.append("table_row_absent:" + ", ".join(table_resolution.missing_entities)[:200])
+            where = table_resolution.table.table_id if table_resolution.table else "the verified tables"
+            return _abstain("out_of_corpus", (
+                f"{where} in the authorized sources has no row for {', '.join(table_resolution.missing_entities)}. "
+                "No value is given or inferred from neighbouring rows."),
+                code="ROW_NOT_IN_TABLE", table=where, terms=list(table_resolution.missing_entities))
+        if resolution_status == "ambiguous":
+            checks.append("table_lookup_ambiguous")
+            options = "; ".join(table_resolution.candidates[:6])
+            return _abstain("ambiguous_question", (
+                "Ambiguous question: several source rows or tables match. Please name the table, sector, fuel or "
+                f"technology. Candidates: {options}"), numeric_status="ambiguous",
+                code="SEVERAL_ROWS_MATCH", options=table_resolution.candidates[:6])
+        if resolution_status != "resolved":
+            refusal_reason, refusal_msg = classify_evidence_sufficiency(query, assembled.hits, ctx, coverage)
+            if refusal_reason != "none":
+                return _abstain(refusal_reason, refusal_msg or "Insufficient authorized evidence to answer this question.")
 
-    # 3. Build atomic extractive claims from top cited chunks + deterministic tool claims
+    # 3. Build atomic claims: verified table cells for resolved numeric questions, otherwise extractive spans
     t_gen0 = time.perf_counter()
     raw_claims: List[AnswerClaim] = list(tool_claims)
-    used_citation_ids: List[str] = []
-
-    for idx, hit in enumerate(assembled.hits[:3]):
-        cit = assembled.citations[idx]
-        spans = _extract_relevant_spans(query, hit, max_sentences=1 if idx > 0 else 2)
-        for sp in spans:
-            if len(raw_claims) >= 5:
-                break
-            nums, units = _extract_numbers_and_units(sp)
-            cid_label = cit.citation_id
-            if cid_label not in used_citation_ids:
-                used_citation_ids.append(cid_label)
-            raw_claims.append(
-                AnswerClaim(
-                    claim_id=f"CLM-{len(raw_claims) + 1}",
-                    text=f"[{cid_label}] {sp}",
-                    citation_ids=[cid_label],
-                    numeric_values=nums,
-                    units=units,
-                    grounded=True,
-                    entailment_method="verbatim_extractive_span",
-                    limitation_note=(
-                        "Demo summary excerpt (not official gazette/standard text)."
-                        if hit.namespace == "demo"
-                        else None
-                    ),
-                )
+    numeric_status: Optional[str] = None
+    if resolution_status == "resolved" and not tool_claims:
+        raw_claims.extend(_cell_claims(table_resolution.cells, assembled, start=len(raw_claims)))
+        if any(c.entailment_method == "verified_table_cell" for c in raw_claims):
+            numeric_status = "resolved_cell"
+            checks.append(f"table_cell_verified:{TABLE_EXTRACTION_VERSION}")
+            limitations.append(
+                "Numbers are quoted from the verified source table cell shown; nothing was converted or computed. "
+                "Approve any factor through Emission Factor governance before ledger use."
             )
+    if numeric_status is None:
+        if numeric_question and not tool_claims:
+            numeric_status = "source_only_unresolved"
+            checks.append("table_lookup_unresolved:" + (table_resolution.reason if table_resolution else "no verified table"))
+            limitations.append(
+                "Source excerpts only: the requested number was not resolved to a single verified table cell. "
+                "Read the cited row in the source before using any value."
+            )
+        for idx, hit in enumerate(assembled.hits[:3]):
+            cit = assembled.citations[idx]
+            spans = _extract_relevant_spans(query, hit, max_sentences=1 if idx > 0 else 2)
+            for sp in spans:
+                if len(raw_claims) >= 5:
+                    break
+                nums, units = _extract_numbers_and_units(sp)
+                note = "Demo summary excerpt (not official gazette/standard text)." if hit.namespace == "demo" else None
+                if numeric_status == "source_only_unresolved":
+                    note = "Source excerpt only; numbers here are not a resolved answer."
+                raw_claims.append(
+                    AnswerClaim(
+                        claim_id=f"CLM-{len(raw_claims) + 1}",
+                        text=f"[{cit.citation_id}] {sp}",
+                        citation_ids=[cit.citation_id],
+                        numeric_values=nums,
+                        units=units,
+                        grounded=True,
+                        entailment_method="verbatim_extractive_span",
+                        limitation_note=note,
+                    )
+                )
     gen_ms = (time.perf_counter() - t_gen0) * 1000.0
 
     # 4. Server-side citation & grounding verification
@@ -636,6 +723,8 @@ def synthesize_advisory_envelope(
             f"Security notice: quarantined {assembled.quarantined_injections} untrusted directive pattern(s) inside retrieved text."
         )
     limitations.extend(val_warnings)
+    if numeric_status == "resolved_cell" and not any(c.entailment_method == "verified_table_cell" for c in valid_claims):
+        numeric_status = None  # a cell claim that fails citation validation is never shown
 
     if not valid_claims:
         msg = "Insufficient verified evidence after server-side citation grounding validation."
@@ -658,6 +747,7 @@ def synthesize_advisory_envelope(
                 generation_ms=round(gen_ms, 3),
                 validation_ms=round(val_ms, 3),
             ),
+            evidence_checks=checks,
         )
 
     lines = [cl.text for cl in valid_claims]
@@ -682,6 +772,7 @@ def synthesize_advisory_envelope(
         citations=valid_citations,
         insufficient_data=False,
         refusal_reason="none",
+        candidate_limit_reached=candidate_limit_reached,
         limitations=limitations,
         edition_conflicts=assembled.edition_conflicts,
         source_coverage=coverage,
@@ -690,4 +781,61 @@ def synthesize_advisory_envelope(
         generation_mode="deterministic_extractive_fallback",
         external_llm_status="DISABLED_OR_UNAVAILABLE",
         timing_ms=final_timing,
+        numeric_status=numeric_status,  # type: ignore[arg-type]
+        evidence_checks=checks,
     )
+
+
+def _cell_claims(cells: Sequence[TableCell], assembled: AssembledContext, *, start: int) -> List[AnswerClaim]:
+    """One claim per verified cell, cited to an authorized chunk on the same page that shows the row and value."""
+    claims: List[AnswerClaim] = []
+    for cell in cells:
+        cit = _citation_for_cell(cell, assembled)
+        if cit is None:
+            continue  # never assert a cell we cannot point to in the authorized context
+        evidence = TableCellEvidence(
+            table_id=cell.table_id[:160],
+            source_id=cell.source_id,
+            file_sha256=cell.file_sha256 if re.fullmatch(r"[0-9a-fA-F]{64}", cell.file_sha256 or "") else None,
+            page=cell.page,
+            row_group=cell.row_group[:240],
+            row_label=cell.row_label[:240],
+            column_header=(cell.column_header or "value")[:300],
+            raw_value=cell.raw_value[:60],
+            value_kind="point" if cell.kind == "point" else "range",
+            decimal_value=str(cell.value) if cell.value is not None else None,
+            unit=cell.unit or "",
+            qualifier=cell.qualifier,  # type: ignore[arg-type]
+            bbox=list(cell.bbox) if cell.bbox else None,
+            extraction_method=TABLE_EXTRACTION_VERSION if not cell.demo else "markdown_pipe_table/04br.1",
+            demo=cell.demo,
+        )
+        claims.append(AnswerClaim(
+            claim_id=f"CLM-{start + len(claims) + 1}",
+            text=f"[{cit.citation_id}] {describe_cell(cell)}",
+            citation_ids=[cit.citation_id],
+            numeric_values=[cell.raw_value],
+            units=[cell.unit] if cell.unit else [],
+            grounded=True,
+            entailment_method="verified_table_cell",
+            table_cell=evidence,
+            limitation_note=("DEMO fixture value, not an authoritative factor." if cell.demo
+                             else "Quoted verbatim from the source table cell; review before use."),
+        ))
+    return claims
+
+
+def _citation_for_cell(cell: TableCell, assembled: AssembledContext) -> Optional[ResolvedCitation]:
+    value = normalize_for_search(cell.raw_value).lower()
+    row_words = [w for w in re.findall(r"[a-z0-9]+", cell.row_label.lower()) if len(w) > 1][:6]
+    for hit, cit in zip(assembled.hits, assembled.citations):
+        if hit.source_id != cell.source_id:
+            continue
+        if cell.page is not None and hit.page_number != cell.page:
+            continue
+        if cell.demo and not cell.table_id.endswith(hit.section_heading):
+            continue
+        text = normalize_for_search(hit.verbatim_text).lower()
+        if value in text and all(w in text for w in row_words):
+            return cit
+    return None

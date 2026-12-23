@@ -467,6 +467,13 @@ def _is_chunk_authorized(chunk: VersionedChunk, ctx: QueryContext) -> bool:
     return True
 
 
+def source_status(chunk: VersionedChunk) -> str:
+    """Only documents a second person approved in the evidence register carry an evidence_document_id."""
+    if chunk.namespace == "tenant_private":
+        return "TENANT_APPROVED" if chunk.evidence_document_id else "TENANT_UNREVIEWED"
+    return {"official": "OFFICIAL_VERBATIM_VERIFIED", "demo": "DEMO_SUMMARY_ONLY"}.get(chunk.namespace, "EXPERIMENTAL")
+
+
 class BilingualCorpusRetriever:
     """
     Pre-indexed bilingual retriever over a `VersionedCorpusRegistry` supporting B0, R1, ablations, and R2.
@@ -730,11 +737,6 @@ class BilingualCorpusRetriever:
             ch = authorized_pool[idx]
             if not _is_chunk_authorized(ch, ctx):
                 continue
-            source_status = (
-                "OFFICIAL_VERBATIM_VERIFIED"
-                if ch.namespace == "official"
-                else ("DEMO_SUMMARY_ONLY" if ch.namespace == "demo" else "TENANT_UNREVIEWED")
-            )
             hits.append(
                 RetrievalHit(
                     chunk_id=ch.chunk_id,
@@ -755,13 +757,14 @@ class BilingualCorpusRetriever:
                     effective_date=ch.effective_date,
                     jurisdiction=ch.jurisdiction,
                     license_ref=ch.license_ref,
-                    source_status=source_status,
+                    source_status=source_status(ch),
                     score=round(float(final_sc), 6),
                     dense_score=round(float(dense_scores[idx]), 6) if idx in dense_scores else None,
                     sparse_score=round(float(sparse_scores[idx]), 6) if idx in sparse_scores else None,
                     rerank_score=round(float(final_sc), 6) if method == "candidate_r2_cpu_bilingual_rerank" else None,
                     rank=rank_num,
                     is_table=ch.is_table,
+                    evidence_document_id=ch.evidence_document_id,
                 )
             )
 

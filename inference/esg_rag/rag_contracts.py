@@ -21,6 +21,8 @@ OfficialReadinessStatus = Literal[
 RefusalReason = Literal[
     "none",
     "absent_evidence",
+    "out_of_corpus",
+    "missing_value",
     "ambiguous_question",
     "unavailable_source",
     "edition_conflict",
@@ -126,6 +128,7 @@ class VersionedChunk(BaseModel):
     license_ref: str = Field(..., min_length=1, max_length=300)
     parser_version: str = Field(..., min_length=1, max_length=60)
     is_table: bool = False
+    evidence_document_id: Optional[str] = Field(None, max_length=36)  # the approved source document it was read from
     superseded: bool = False
     supersession_id: Optional[str] = Field(None, max_length=120)
 
@@ -190,6 +193,7 @@ class RetrievalHit(BaseModel):
     rerank_score: Optional[float] = None
     rank: int = Field(..., ge=1)
     is_table: bool = False
+    evidence_document_id: Optional[str] = Field(None, max_length=36)
 
 
 class ResolvedCitation(BaseModel):
@@ -213,8 +217,44 @@ class ResolvedCitation(BaseModel):
     edition: str = Field("unversioned", max_length=160)
     jurisdiction: str = Field("GLOBAL", max_length=80)
     source_status: str = Field("UNREVIEWED", max_length=60)
+    effective_date: Optional[str] = Field(None, max_length=40)
+    evidence_document_id: Optional[str] = Field(None, max_length=36)
+    is_table: bool = False
     relevance_score: float
     verified_against_context: Literal[True] = True
+
+
+class TableCellEvidence(BaseModel):
+    """Provenance of one verified source table cell (Phase 04B-R Gate D). Values are quoted, never computed."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    table_id: str = Field(..., min_length=1, max_length=160)
+    source_id: str = Field(..., min_length=1, max_length=120)
+    file_sha256: Optional[str] = Field(None, pattern=r"^[0-9a-fA-F]{64}$")
+    page: Optional[int] = Field(None, ge=1)
+    row_group: str = Field("", max_length=240)
+    row_label: str = Field(..., min_length=1, max_length=240)
+    column_header: str = Field(..., min_length=1, max_length=300)
+    raw_value: str = Field(..., min_length=1, max_length=60)
+    value_kind: Literal["point", "range"]
+    decimal_value: Optional[str] = Field(None, max_length=40)
+    unit: str = Field("", max_length=40)  # "" = dimensionless per the source header
+    qualifier: Optional[Literal["r", "n"]] = None  # IPCC revision flag: r = revised, n = new since 1996
+    bbox: Optional[List[float]] = None
+    extraction_method: str = Field(..., min_length=1, max_length=60)
+    demo: bool = False
+
+
+class RecordLink(BaseModel):
+    """A record of the caller's own organization that a ledger statement rests on."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    kind: Literal["evidence_document"]
+    id: str = Field(..., min_length=1, max_length=36)
+    label: str = Field(..., min_length=1, max_length=255)
+    status: str = Field(..., min_length=1, max_length=20)
 
 
 class AnswerClaim(BaseModel):
@@ -228,8 +268,19 @@ class AnswerClaim(BaseModel):
     numeric_values: List[str] = Field(default_factory=list)
     units: List[str] = Field(default_factory=list)
     grounded: bool
-    entailment_method: Literal["verbatim_extractive_span", "deterministic_tool_record", "abstained"]
+    entailment_method: Literal["verbatim_extractive_span", "deterministic_tool_record", "verified_table_cell", "abstained"]
     limitation_note: Optional[str] = Field(None, max_length=300)
+    table_cell: Optional[TableCellEvidence] = None
+    # What a tool found, so that the interface can word it in the reader's language; `text` says the same in English.
+    code: Optional[str] = Field(None, pattern=r"^[A-Z0-9_]{3,40}$")
+    params: Dict[str, Any] = Field(default_factory=dict)
+    records: List[RecordLink] = Field(default_factory=list, max_length=8)
+
+    @model_validator(mode="after")
+    def _cell_claims_carry_provenance(self) -> "AnswerClaim":
+        if (self.entailment_method == "verified_table_cell") != (self.table_cell is not None):
+            raise ValueError("verified_table_cell claims must carry table_cell provenance, and only they may")
+        return self
 
 
 class ToolExecutionTrace(BaseModel):
@@ -243,6 +294,7 @@ class ToolExecutionTrace(BaseModel):
         "list_evidence_metadata",
         "get_disclosure_gaps",
         "explain_calculation_run",
+        "compare_emissions",
     ]
     status: ToolStatus
     latency_ms: float = Field(..., ge=0.0)
@@ -278,7 +330,10 @@ class AdvisoryAnswerEnvelope(BaseModel):
     citations: List[ResolvedCitation] = Field(default_factory=list)
     insufficient_data: bool = False
     refusal_reason: RefusalReason = "none"
+    # The reason in a stable form: {"code": ..., and what it is about}. `answer` says the same in English.
+    refusal_details: Dict[str, Any] = Field(default_factory=dict)
     limitations: List[str] = Field(default_factory=list)
+    candidate_limit_reached: bool = False  # not every passage of the organization was searched
     edition_conflicts: List[str] = Field(default_factory=list)
     source_coverage: CorpusCoverageState
     tool_traces: List[ToolExecutionTrace] = Field(default_factory=list)
@@ -288,6 +343,9 @@ class AdvisoryAnswerEnvelope(BaseModel):
     read_only_enforced: Literal[True] = True
     review_required: Literal[True] = True
     timing_ms: TimingBreakdownMs = Field(default_factory=TimingBreakdownMs)
+    # Phase 04B-R: how a numeric question was handled, and the evidence-sufficiency checks that ran.
+    numeric_status: Optional[Literal["resolved_cell", "source_only_unresolved", "missing_value", "ambiguous"]] = None
+    evidence_checks: List[str] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _validate_citation_integrity(self) -> "AdvisoryAnswerEnvelope":
@@ -308,6 +366,8 @@ class CopilotReadinessState(BaseModel):
 
     schema_version: Literal["carbonos.copilot_readiness/1"] = "carbonos.copilot_readiness/1"
     active_retrieval_method: str
+    retrieval_tier: Literal["sparse", "r2"] = "sparse"
+    retrieval_notice: Optional[str] = Field(None, max_length=300)
     embedding_model: str
     embedding_is_fallback: bool
     read_only_enforced: Literal[True] = True

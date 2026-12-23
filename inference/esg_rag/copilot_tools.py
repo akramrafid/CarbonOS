@@ -2,13 +2,14 @@
 Phase 04B Bounded Read-Only Climate Copilot Tools & Orchestration (Gate G).
 
 Hard invariants:
-- Fixed tool allow-list of 5 strictly read-only tools wrapping existing CarbonOS SQLAlchemy
+- Fixed tool allow-list of 6 strictly read-only tools wrapping existing CarbonOS SQLAlchemy
   models and `esg_metrics.coverage`:
     1. `retrieve_source_passages`
     2. `get_reporting_period_summary`
     3. `list_evidence_metadata`
     4. `get_disclosure_gaps`
     5. `explain_calculation_run`
+    6. `compare_emissions` (copilot_compare.py)
 - ZERO arbitrary SQL, shell execution, URL fetching, external calls, or state mutations.
 - Tenant (`organization_id`), role, and `is_demo` come STRICTLY from the authenticated
   `Principal` / `QueryContext` — NEVER from user query text or tool arguments.
@@ -21,6 +22,7 @@ Hard invariants:
 from __future__ import annotations
 
 import logging
+import os
 import re
 import time
 import uuid
@@ -30,7 +32,8 @@ from typing import Any, Dict, List, Literal, Optional, Sequence, Tuple
 from sqlalchemy.orm import Session
 
 from .auth import Principal
-from .bilingual_retrieval import BilingualCorpusRetriever
+from .bilingual_retrieval import BilingualCorpusRetriever, _is_chunk_authorized, source_status
+from .copilot_compare import NoComparison, asks_for_change, compare, describe
 from .context_assembler import (
     decompose_bounded_query,
     detect_policy_block,
@@ -39,6 +42,7 @@ from .context_assembler import (
     synthesize_advisory_envelope,
 )
 from .corpus_ingestion import (
+    OFFICIAL_CORPUS_DIR,
     PARSER_VERSION,
     VersionedCorpusRegistry,
     build_default_registry,
@@ -46,6 +50,9 @@ from .corpus_ingestion import (
     normalize_for_search,
     sha256_text,
 )
+from .evidence_sufficiency import scope_lookup
+from .table_cells import TableResolution, has_numeric_intent, load_pdf_tables, named_table, parse_markdown_tables
+from .table_cells import resolve as resolve_table_query
 from .rag_contracts import (
     AdvisoryAnswerEnvelope,
     AnswerClaim,
@@ -68,12 +75,40 @@ ALLOWED_COPILOT_TOOLS: Tuple[str, ...] = (
     "list_evidence_metadata",
     "get_disclosure_gaps",
     "explain_calculation_run",
+    "compare_emissions",
 )
 MAX_TOOL_CALLS_PER_TURN = 3
 MAX_RETRIEVAL_ITERATIONS = 2
 
 # Default active retrieval method (promoted only after Gate E held-out verification; overridden cleanly if needed)
-DEFAULT_ACTIVE_RETRIEVAL_METHOD: RetrievalMethodId = "candidate_r2_cpu_bilingual_rerank"
+# Phase 04B-R Gate E: sparse-only is the default deployment tier (no dense model, ~90 MiB); R2 is an explicit,
+# resource-qualified opt-in (ESG_COPILOT_RETRIEVAL_TIER=r2). On the fresh held-out split R2 showed no
+# statistically supported nDCG@5 advantage over sparse-only (docs/carbonos-v3/phase-04b-recovery/05).
+COPILOT_TIER_ENV = "ESG_COPILOT_RETRIEVAL_TIER"
+TIER_METHODS: Dict[str, RetrievalMethodId] = {"sparse": "candidate_r1_sparse_only", "r2": "candidate_r2_cpu_bilingual_rerank"}
+DEFAULT_ACTIVE_RETRIEVAL_METHOD: RetrievalMethodId = TIER_METHODS["sparse"]
+
+
+def configured_retrieval_tier() -> str:
+    tier = os.getenv(COPILOT_TIER_ENV, "sparse").strip().lower()
+    return tier if tier in TIER_METHODS else "sparse"
+
+
+def active_retrieval_method(tier: str, embedding_info: Optional[Dict[str, Any]] = None) -> Tuple[RetrievalMethodId, Optional[str]]:
+    """The method actually served. R2 without a real dense model falls back to sparse-only, visibly."""
+    if tier == "r2" and (embedding_info is None or embedding_info.get("is_fallback")):
+        return TIER_METHODS["sparse"], (
+            "R2 retrieval tier is configured but the dense embedding model is unavailable; the sparse-only tier "
+            "is being served instead.")
+    return TIER_METHODS.get(tier, TIER_METHODS["sparse"]), None
+
+
+
+def enabled(switch: str) -> bool:
+    """ESG_COPILOT_CHECK_ANCHORS and ESG_COPILOT_TABLE_CELLS, on unless set to false. Both only take answers away or bind
+    a number to its table cell; they can be switched off to compare, and the status endpoint says which are on."""
+    return os.getenv(f"ESG_COPILOT_{switch}", "true").strip().lower() not in ("0", "false", "no", "off")
+
 
 _PERIOD_INTENT_RE = re.compile(
     r"\b(?:reporting\s+period|period\s+summary|inventory\s+status|locked\s+period|scope\s*[12]\s+total|my\s+period|our\s+emissions)\b|"
@@ -243,63 +278,32 @@ def tool_list_evidence_metadata(
     *,
     limit: int = 10,
 ) -> Tuple[Dict[str, Any], ToolExecutionTrace]:
-    """Read-only tenant evidence metadata (uploaded bills + indexed documents). Never exposes cross-tenant IDs."""
+    """What the evidence register holds: how many documents in which state, and the latest ones."""
     verify_tool_allowed("list_evidence_metadata", principal)
     t0 = time.perf_counter()
     safe_limit = max(1, min(int(limit), 20))
 
-    from .ledger_models import Bill
-    from .models import ESGDocument
+    from sqlalchemy import func
 
-    bills = (
-        db.query(Bill)
-        .filter(Bill.organization_id == principal.organization_id)
-        .order_by(Bill.created_at.desc())
-        .limit(safe_limit)
-        .all()
-    )
-    docs = (
-        db.query(ESGDocument)
-        .filter(ESGDocument.tenant_id == principal.organization_id)
-        .order_by(ESGDocument.created_at.desc())
-        .limit(safe_limit)
-        .all()
-    )
+    from .ledger_models import EvidenceDocument as Doc
 
-    bill_items = [
-        {
-            "bill_id": b.id,
-            "filename": sanitize_untrusted_text(b.filename or "unnamed_bill")[0],
-            "status": b.status,
-            "source": b.source,
-            "profile_key": b.profile_key,
-            "document_sha256_prefix": (b.document_sha256 or "")[:12],
-        }
-        for b in bills
-    ]
-    doc_items = [
-        {
-            "document_id": d.id,
-            "filename": sanitize_untrusted_text(d.filename)[0],
-            "corpus": d.corpus,
-            "chunk_count": d.chunk_count,
-            "checksum_prefix": (d.checksum or "")[:12],
-        }
-        for d in docs
-    ]
-
-    ms = (time.perf_counter() - t0) * 1000.0
-    total = len(bill_items) + len(doc_items)
+    mine = db.query(Doc).filter(Doc.organization_id == principal.organization_id)
+    counts = dict(mine.with_entities(Doc.status, func.count(Doc.id)).group_by(Doc.status).all())
+    latest = mine.order_by(Doc.updated_at.desc(), Doc.id).limit(safe_limit).all()
+    items = [{"id": d.id, "filename": sanitize_untrusted_text(d.filename or d.document_type)[0], "document_type": d.document_type,
+              "status": d.status, "version": d.version, "period_start": d.period_start.isoformat() if d.period_start else None,
+              "period_end": d.period_end.isoformat() if d.period_end else None} for d in latest]
+    total = sum(counts.values())
     trace = ToolExecutionTrace(
         tool_name="list_evidence_metadata",
-        status="ok" if total > 0 else "empty",
-        latency_ms=round(ms, 3),
+        status="ok" if total else "empty",
+        latency_ms=round((time.perf_counter() - t0) * 1000.0, 3),
         row_count=total,
         read_only=True,
-        summary_ref=f"Listed {len(bill_items)} bill(s) and {len(doc_items)} tenant document(s).",
+        summary_ref=f"Counted {total} document(s) in the evidence register.",
         workspace_route="/platform/esg?section=evidence",
     )
-    return {"bills": bill_items, "tenant_documents": doc_items}, trace
+    return {"total": total, "by_status": counts, "documents": items}, trace
 
 
 def tool_get_disclosure_gaps(
@@ -464,12 +468,31 @@ def tool_explain_calculation_run(
     }, trace
 
 
+def tool_compare_emissions(db: Session, principal: Principal, query: str) -> Tuple[Dict[str, Any], ToolExecutionTrace]:
+    """Two months or two reporting periods from stored calculation lines. {'facts': [...]} or {'none': code, 'params': {...}}."""
+    verify_tool_allowed("compare_emissions", principal)
+    t0 = time.perf_counter()
+    try:
+        data = compare(db, principal, query)
+        note = f"Compared {data['from']} with {data['to']} from stored calculation lines."
+    except NoComparison as e:
+        data, note = {"none": e.code, "params": e.params}, "The ledger holds nothing to compare for this question."
+    return data, ToolExecutionTrace(
+        tool_name="compare_emissions", status="empty" if "none" in data else "ok",
+        latency_ms=round((time.perf_counter() - t0) * 1000.0, 3), row_count=len(data.get("facts", [])),
+        read_only=True, summary_ref=note[:240], workspace_route="/platform/esg?section=ledger")
+
+
 # ---------------------------------------------------------------------------
 # Bounded Orchestration Controller
 # ---------------------------------------------------------------------------
 
-def _load_sql_tenant_chunks(db: Session, principal: Principal) -> List[VersionedChunk]:
-    """Load strictly tenant-scoped SQL ESGChunk rows as ephemeral VersionedChunks (never shared across tenants)."""
+MAX_TENANT_PASSAGES = 5000
+
+
+def _load_sql_tenant_chunks(db: Session, principal: Principal) -> Tuple[List[VersionedChunk], bool]:
+    """(the organization's own passages, whether some were left out). Never shared across tenants.
+    ponytail: loaded and indexed per request; keep an index per organization when one holds more than a few thousand."""
     from .config import CORPUS_TENANT_DOCS
     from .models import ESGChunk, ESGDocument
 
@@ -480,18 +503,17 @@ def _load_sql_tenant_chunks(db: Session, principal: Principal) -> List[Versioned
             ESGDocument.tenant_id == principal.organization_id,
             ESGDocument.corpus == CORPUS_TENANT_DOCS,
         )
-        .order_by(ESGDocument.created_at.desc(), ESGChunk.chunk_index.asc())
-        .limit(200)
+        .order_by(ESGDocument.created_at.desc(), ESGDocument.id, ESGChunk.chunk_index.asc())
+        .limit(MAX_TENANT_PASSAGES + 1)
         .all()
     )
     out: List[VersionedChunk] = []
-    for chunk, doc in rows:
+    for chunk, doc in rows[:MAX_TENANT_PASSAGES]:
         verbatim = (chunk.content or "").strip()
         if not verbatim:
             continue
+        meta = (doc.meta_info or {}) if doc.file_type == "evidence" else {}
         sec = (chunk.section_title or "Tenant Document").strip()[:255]
-        c_sha = sha256_text(verbatim)
-        f_sha = doc.checksum if (doc.checksum and len(doc.checksum) == 64) else sha256_text(doc.filename)
         out.append(
             VersionedChunk(
                 chunk_id=chunk.id,
@@ -507,19 +529,22 @@ def _load_sql_tenant_chunks(db: Session, principal: Principal) -> List[Versioned
                 char_end=len(verbatim),
                 verbatim_text=verbatim,
                 search_text=normalize_for_search(f"{doc.filename}\n{sec}\n{verbatim}"),
-                chunk_sha256=c_sha,
-                file_sha256=f_sha,
-                edition="Tenant Uploaded",
-                effective_date=None,
+                chunk_sha256=sha256_text(verbatim),
+                file_sha256=doc.checksum if (doc.checksum and len(doc.checksum) == 64) else sha256_text(doc.filename),
+                edition=f"Version {meta['version']}" if meta.get("version") else "Tenant Uploaded",
+                effective_date=meta.get("period_start") or None,
                 jurisdiction="TENANT-ORG",
                 license_ref="TENANT_PRIVATE",
                 parser_version=PARSER_VERSION,
+                evidence_document_id=meta.get("evidence_document_id"),
             )
         )
-    return out
+    return out, len(rows) > MAX_TENANT_PASSAGES
 
 
 def _classify_intent(query: str) -> str:
+    if asks_for_change(query):
+        return "emissions_change"
     if _CALC_EXPLAIN_INTENT_RE.search(query):
         return "explain_calculation"
     if _DISCLOSURE_INTENT_RE.search(query):
@@ -529,6 +554,92 @@ def _classify_intent(query: str) -> str:
     if _PERIOD_INTENT_RE.search(query):
         return "period_summary"
     return "knowledge_retrieval"
+
+
+_TABLE_ID_IN_TEXT_RE = re.compile(r"\bTABLE\s+(\d+\.\d+)(?![\d.])")
+_MAX_SUPPORT_CHUNKS = 3
+
+
+def _authorized_scope_chunks(retriever: BilingualCorpusRetriever, ctx: QueryContext,
+                             extra_tenant_chunks: Sequence[VersionedChunk]) -> List[VersionedChunk]:
+    """Exactly the chunks this caller may read (same predicate the retriever applies before and after search)."""
+    pool = list(retriever.registry.active_chunks(
+        namespaces=ctx.allowed_namespaces, tenant_id=ctx.organization_id, corpus=ctx.corpus_filter))
+    pool.extend(extra_tenant_chunks)
+    return [c for c in pool if _is_chunk_authorized(c, ctx)]
+
+
+def _lazy_scope_lookup(authorized: Sequence[VersionedChunk]):
+    """Anchor-in-scope test over the caller's own authorized text; built only if an anchor is missing."""
+    state: Dict[str, Any] = {}
+
+    def in_scope(term: str) -> bool:
+        if "fn" not in state:
+            state["fn"] = scope_lookup(f"{c.section_heading}\n{c.verbatim_text}" for c in authorized)
+        return state["fn"](term)
+
+    return in_scope
+
+
+def _chunk_hit(ch: VersionedChunk, rank: int) -> RetrievalHit:
+    return RetrievalHit(
+        chunk_id=ch.chunk_id, document_id=ch.document_id, source_id=ch.source_id, filename=ch.filename,
+        namespace=ch.namespace, corpus=ch.corpus, tenant_id=ch.tenant_id, page_number=ch.page_number,
+        section_heading=ch.section_heading, char_start=ch.char_start, char_end=ch.char_end,
+        verbatim_text=ch.verbatim_text, content_sha256=ch.chunk_sha256, file_sha256=ch.file_sha256,
+        edition=ch.edition, effective_date=ch.effective_date, jurisdiction=ch.jurisdiction,
+        license_ref=ch.license_ref,
+        source_status=source_status(ch), score=0.0, rank=rank, is_table=ch.is_table,
+        evidence_document_id=ch.evidence_document_id,
+    )
+
+
+def _resolve_table_question(query: str, hits: Sequence[RetrievalHit], retriever: BilingualCorpusRetriever,
+                            authorized: Sequence[VersionedChunk]) -> Tuple[TableResolution, List[RetrievalHit]]:
+    """
+    Verified-cell lookup limited to documents already in the caller's authorized hits. Official PDFs are parsed
+    only after their bytes match the pinned SHA-256; demo markdown tables are parsed from authorized chunks only.
+    Tenant uploads have no verified table path and stay source-only.
+    """
+    wanted = named_table(query)
+    tables = []
+    for sid in sorted({h.source_id for h in hits}):
+        doc = retriever.registry.documents.get(sid)
+        doc_chunks = [c for c in authorized if c.source_id == sid]
+        if doc is None or not doc_chunks:
+            continue
+        if doc.namespace == "official" and doc.filename.lower().endswith(".pdf"):
+            pages = set()
+            for c in doc_chunks:
+                ids = {f"TABLE {m}" for m in _TABLE_ID_IN_TEXT_RE.findall(c.verbatim_text.upper())}
+                if ids and (wanted is None or wanted in ids):
+                    pages.add(c.page_number)
+            if pages:
+                per_page = load_pdf_tables(OFFICIAL_CORPUS_DIR / doc.filename, source_id=sid,
+                                           expected_sha256=doc.file_sha256, pages=pages)
+                tables.extend(t for ts in per_page.values() for t in ts)
+        elif doc.namespace == "demo":
+            for c in doc_chunks:
+                if "|" in c.verbatim_text:
+                    tables.extend(parse_markdown_tables(c.verbatim_text, table_id=f"MD:{c.section_heading}",
+                                                        source_id=sid, file_sha256=c.file_sha256))
+    resolution = resolve_table_query(query, tables)
+    support: List[RetrievalHit] = []
+    if resolution.status in ("resolved", "missing_value"):
+        for cell in resolution.cells:
+            value = normalize_for_search(cell.raw_value).lower()
+            for c in authorized:
+                if len(support) >= _MAX_SUPPORT_CHUNKS or c.source_id != cell.source_id:
+                    continue
+                if cell.page is not None and c.page_number != cell.page:
+                    continue
+                if cell.demo and f"MD:{c.section_heading}" != cell.table_id:
+                    continue
+                if any(s.chunk_id == c.chunk_id for s in support):
+                    continue
+                if value and value in normalize_for_search(c.verbatim_text).lower():
+                    support.append(_chunk_hit(c, rank=len(support) + 1))
+    return resolution, support
 
 
 def run_bounded_copilot_turn(
@@ -646,8 +757,22 @@ def run_bounded_copilot_turn(
     tools_ms = 0.0
     tool_calls_used = 0
 
+    nothing_found: Optional[Dict[str, Any]] = None  # a question about the ledger that the ledger cannot answer
     if db is not None and intent != "knowledge_retrieval" and tool_calls_used < MAX_TOOL_CALLS_PER_TURN:
-        if intent == "period_summary":
+        if intent == "emissions_change":
+            data, tr = tool_compare_emissions(db, principal, clean_q)
+            tool_traces.append(tr)
+            tools_ms += tr.latency_ms
+            tool_calls_used += 1
+            if "none" in data:
+                nothing_found = {"code": data["none"], **data["params"]}
+            for fact in data.get("facts", []):
+                tool_claims.append(AnswerClaim(
+                    claim_id=f"CLM-{len(tool_claims) + 1}", text=describe(fact["code"], fact["params"])[:1200], grounded=True,
+                    entailment_method="deterministic_tool_record", code=fact["code"], params=fact["params"],
+                    numeric_values=[str(v) for k, v in fact["params"].items() if k.endswith("_kg")],
+                    records=fact.get("records", [])))
+        elif intent == "period_summary":
             data, tr = tool_get_reporting_period_summary(db, principal, period_id=reporting_period_id)
             tool_traces.append(tr)
             tools_ms += tr.latency_ms
@@ -667,6 +792,9 @@ def run_bounded_copilot_turn(
                         grounded=True,
                         entailment_method="deterministic_tool_record",
                         limitation_note="Read-only ledger snapshot; verify in Carbon Ledger.",
+                        code="PERIOD_STATE" if calc else "PERIOD_NOT_CALCULATED",
+                        params={"period": p["name"], "status": p["status"], "revision": p["revision"], **({
+                            k: calc[k] for k in ("scope1_kg", "scope2_location_kg", "scope2_market_kg", "blocking")} if calc else {})},
                     )
                 )
         elif intent == "evidence_metadata":
@@ -674,19 +802,14 @@ def run_bounded_copilot_turn(
             tool_traces.append(tr)
             tools_ms += tr.latency_ms
             tool_calls_used += 1
-            tool_claims.append(
-                AnswerClaim(
-                    claim_id=f"CLM-{len(tool_claims) + 1}",
-                    text=(
-                        f"Authorized Evidence Vault metadata: {len(data['bills'])} uploaded bill(s) and "
-                        f"{len(data['tenant_documents'])} indexed tenant document(s) for your organization."
-                    ),
-                    citation_ids=[],
-                    grounded=True,
-                    entailment_method="deterministic_tool_record",
-                    limitation_note="Metadata only; review full bills in Evidence Vault.",
-                )
-            )
+            if data["total"]:
+                states = ", ".join(f"{n} {st}" for st, n in sorted(data["by_status"].items()))
+                tool_claims.append(AnswerClaim(
+                    claim_id=f"CLM-{len(tool_claims) + 1}", text=f"The evidence register holds {data['total']} document(s): {states}.",
+                    grounded=True, entailment_method="deterministic_tool_record", code="EVIDENCE_COUNT",
+                    params={"total": data["total"], "by_status": data["by_status"]},
+                    records=[{"kind": "evidence_document", "id": d["id"], "label": d["filename"], "status": d["status"]}
+                             for d in data["documents"][:8]]))
         elif intent == "disclosure_gaps":
             fw = "GRI" if "gri" in clean_q.lower() else ("CSRD_ESRS" if "csrd" in clean_q.lower() else ("TNFD" if "tnfd" in clean_q.lower() else "IFRS_S2"))
             data, tr = tool_get_disclosure_gaps(db, principal, period_id=reporting_period_id, framework=fw)
@@ -706,6 +829,9 @@ def run_bounded_copilot_turn(
                     grounded=True,
                     entailment_method="deterministic_tool_record",
                     limitation_note="Coverage is never a compliance determination.",
+                    code="DISCLOSURE_GAPS",
+                    params={"framework": data["framework"], "gaps": data.get("requirements_with_gaps", 0),
+                            "total": data.get("total_requirements", 0), "examples": [g["ref"] for g in data.get("gaps", [])[:5]]},
                 )
             )
         elif intent == "explain_calculation":
@@ -727,20 +853,28 @@ def run_bounded_copilot_turn(
                         grounded=True,
                         entailment_method="deterministic_tool_record",
                         limitation_note="Read directly from stored calculation run; Copilot never computes emissions.",
+                        code="CALCULATION_RUN",
+                        params={"run": run["run_id"][:8], "methodology": run["methodology_version"], "gwp_basis": run["gwp_basis"],
+                                "scope1_kg": run["scope1_kg"], "scope2_location_kg": run["scope2_location_kg"],
+                                "lines": len(data["lines"]), "blocking": run["blocking"]},
                     )
                 )
 
-    # 6. Authorized bounded retrieval (<= MAX_RETRIEVAL_ITERATIONS)
+        if not tool_claims and nothing_found is None:
+            nothing_found = {"code": "NO_LEDGER_RECORD"}
+
+    # 6. Authorized bounded retrieval (<= MAX_RETRIEVAL_ITERATIONS). A question about the organization's own records is
+    # answered from them alone: passages that merely share its words would look like evidence for the figures.
     hits: List[RetrievalHit] = []
+    extra_tenant_chunks: List[VersionedChunk] = []
     retrieval_ms = 0.0
     rerank_ms = 0.0
-    if retriever is not None and tool_calls_used < MAX_TOOL_CALLS_PER_TURN:
+    not_all_searched = False
+    from_ledger = bool(tool_claims) or nothing_found is not None
+    if retriever is not None and not from_ledger and tool_calls_used < MAX_TOOL_CALLS_PER_TURN:
         verify_tool_allowed("retrieve_source_passages", principal)
-        extra_tenant_chunks: List[VersionedChunk] = (
-            _load_sql_tenant_chunks(db, principal)
-            if (db is not None and "tenant_private" in ctx.allowed_namespaces)
-            else []
-        )
+        if db is not None and "tenant_private" in ctx.allowed_namespaces:
+            extra_tenant_chunks, not_all_searched = _load_sql_tenant_chunks(db, principal)
         subqueries = decompose_bounded_query(clean_q, max_subqueries=MAX_RETRIEVAL_ITERATIONS)
         merged: Dict[str, RetrievalHit] = {}
         for sq in subqueries[:MAX_RETRIEVAL_ITERATIONS]:
@@ -779,6 +913,16 @@ def run_bounded_copilot_turn(
         }
     )
 
+    # Phase 04B-R: verified-cell lookup and anchor scope, both limited to chunks this caller may see.
+    table_resolution: Optional[TableResolution] = None
+    support_hits: List[RetrievalHit] = []
+    anchor_in_scope = None
+    if retriever is not None and not from_ledger:
+        authorized = _authorized_scope_chunks(retriever, ctx, extra_tenant_chunks)
+        anchor_in_scope = _lazy_scope_lookup(authorized)
+        if enabled("TABLE_CELLS") and hits and has_numeric_intent(clean_q):
+            table_resolution, support_hits = _resolve_table_question(clean_q, hits, retriever, authorized)
+
     envelope = synthesize_advisory_envelope(
         query=clean_q,
         hits=hits,
@@ -793,6 +937,12 @@ def run_bounded_copilot_turn(
             tools_ms=round(tools_ms, 3),
         ),
         request_id=req_id,
+        table_resolution=table_resolution,
+        support_hits=support_hits,
+        anchor_in_scope=anchor_in_scope,
+        check_names=enabled("CHECK_ANCHORS"),
+        candidate_limit_reached=not_all_searched,
+        **({"forced_refusal": ("absent_evidence", _nothing_text(nothing_found)), "refusal_details": nothing_found} if nothing_found else {}),
     )
 
     total_ms = (time.perf_counter() - t_all0) * 1000.0
@@ -806,6 +956,12 @@ def run_bounded_copilot_turn(
         total_ms,
     )
     return envelope
+
+
+def _nothing_text(found: Dict[str, Any]) -> str:
+    if found["code"] == "NO_LEDGER_RECORD":
+        return "The ledger holds no record for this question yet. Nothing is inferred from other documents."
+    return describe(found["code"], found)
 
 
 def _audit_privacy_safe(
@@ -836,12 +992,16 @@ def build_copilot_readiness_state(
     *,
     embedding_info: Optional[Dict[str, Any]] = None,
     active_method: str = DEFAULT_ACTIVE_RETRIEVAL_METHOD,
+    retrieval_tier: str = "sparse",
+    retrieval_notice: Optional[str] = None,
 ) -> CopilotReadinessState:
     """Build honest, separated Copilot readiness payload for GET /api/esg/copilot/status."""
     _, coverage = inspect_official_manifest()
     emb = embedding_info or {"model_name": "intfloat/multilingual-e5-small", "is_fallback": True}
     return CopilotReadinessState(
         active_retrieval_method=active_method,
+        retrieval_tier=retrieval_tier,
+        retrieval_notice=retrieval_notice,
         embedding_model=str(emb.get("model_name") or "intfloat/multilingual-e5-small"),
         embedding_is_fallback=bool(emb.get("is_fallback", False)),
         allowed_tools=list(ALLOWED_COPILOT_TOOLS),
@@ -855,6 +1015,7 @@ def build_copilot_readiness_state(
         },
         generation_readiness={
             "deterministic_extractive_fallback": "EVALUATED_OFFLINE_DETERMINISTIC",
+            "verified_table_cells": "ADVISORY_REVIEW_REQUIRED (04B-R held-out gates not met; see phase-04b-recovery/04)",
             "external_llm_provider": "NOT_EVALUABLE (DISABLED_BY_DEFAULT_NO_PAID_API)",
             "mock_test_doubles": "WIRING_AND_SECURITY_ONLY",
         },
