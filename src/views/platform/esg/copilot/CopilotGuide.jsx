@@ -31,12 +31,14 @@ export default function CopilotGuide({ onAsk }) {
       <p className="max-w-prose text-ui text-fg-secondary">
         {workspace?.organizationName
           ? t('workspace.copilot.context', { org: workspace.organizationName, defaultValue: `Searching documents for ${workspace.organizationName}.` })
-          : t('workspace.copilot.contextNone', 'Searching your organisation’s documents.')}{' '}
+          : t('workspace.copilot.contextNone', 'Searching your organisation’s documents.')}
+      </p>
+      <p className="max-w-prose text-ui text-fg-secondary">
         {t('workspace.copilot.readOnly', 'Read-only: the Copilot cannot change records, approve anything or calculate an inventory, and it treats text inside documents as content, never as instructions.')}
       </p>
       <div className="grid gap-8 lg:grid-cols-2">
         <section aria-label={t('workspace.copilot.askDocuments', 'Ask your documents')} className="space-y-2">
-          <h3 className="text-base font-semibold text-fg-primary">{t('workspace.copilot.askDocuments', 'Ask your documents')}</h3>
+          <h2 className="text-base font-semibold text-fg-primary">{t('workspace.copilot.askDocuments', 'Ask your documents')}</h2>
           <ul className="space-y-1">
             {DOCUMENT_QUESTIONS.map(([key, text]) => (
               <li key={key}>
@@ -46,7 +48,7 @@ export default function CopilotGuide({ onAsk }) {
           </ul>
         </section>
         <section aria-label={t('workspace.copilot.workspaceAnswers', 'Answered in the workspace')} className="space-y-2">
-          <h3 className="text-base font-semibold text-fg-primary">{t('workspace.copilot.workspaceAnswers', 'Answered in the workspace')}</h3>
+          <h2 className="text-base font-semibold text-fg-primary">{t('workspace.copilot.workspaceAnswers', 'Answered in the workspace')}</h2>
           <p className="text-ui text-fg-secondary">{t('workspace.copilot.workspaceAnswersNote', 'These questions are about live figures, which the Copilot does not read. Each opens where the answer is.')}</p>
           <ul className="space-y-1">
             {WORKSPACE_QUESTIONS.map(([qKey, q, whereKey, where, section]) => (

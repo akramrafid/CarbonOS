@@ -74,7 +74,7 @@ export default function EvidenceAnswer({ answer }) {
     <section aria-label={P('answer')} data-evidence-answer className="space-y-5 border-t border-border-subtle pt-5" aria-live="polite">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
-          <h3 className="text-h3 font-bold text-fg-primary">{P(answer.insufficient_data ? 'insufficient' : answer.answer_mode === 'supported_synthesis' ? 'synthesis' : 'grounded')}</h3>
+          <h2 className="text-h3 font-bold text-fg-primary">{P(answer.insufficient_data ? 'insufficient' : answer.answer_mode === 'supported_synthesis' ? 'synthesis' : 'grounded')}</h2>
           <p className="break-words text-ui text-fg-secondary">{C('askLabel')}: {answer.query}</p>
           {refused && <p className="text-ui text-fg-primary">{C('refusalLabel')}: {REFUSALS.includes(answer.refusal_reason) ? P(`refusal.${answer.refusal_reason}`) : ''} <span lang="en" className="font-mono text-caption text-fg-secondary">({answer.refusal_reason})</span></p>}
         </div>
@@ -93,7 +93,7 @@ export default function EvidenceAnswer({ answer }) {
 
       {claims.length > 0 && (
         <section aria-label={C('claimsHeading')} className="space-y-2">
-          <h4 className={heading}>{C('claimsHeading')}</h4>
+          <h3 className={heading}>{C('claimsHeading')}</h3>
           <ul className="divide-y divide-border-subtle border-y border-border-subtle">
             {claims.map((claim, i) => (
               <li key={claim.claim_id || i} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2 text-ui text-fg-primary">
@@ -111,7 +111,7 @@ export default function EvidenceAnswer({ answer }) {
 
       {tools.length > 0 && (
         <section aria-label={C('toolsUsedHeading')} className="space-y-1">
-          <h4 className={heading}>{C('toolsUsedHeading')}</h4>
+          <h3 className={heading}>{C('toolsUsedHeading')}</h3>
           <ul className="space-y-1 text-ui text-fg-secondary">
             {tools.map((tool, i) => (
               <li key={`${tool.tool_name}-${i}`}>
@@ -125,7 +125,7 @@ export default function EvidenceAnswer({ answer }) {
 
       {citations.length > 0 && (
         <section aria-label={P('sources')} className="space-y-2">
-          <h4 className={heading}>{P('sources')}</h4>
+          <h3 className={heading}>{P('sources')}</h3>
           <ul className="space-y-4">
             {citations.map((citation, i) => {
               const id = citation.citation_id || `C${i + 1}`;

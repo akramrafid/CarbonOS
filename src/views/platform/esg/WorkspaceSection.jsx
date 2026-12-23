@@ -38,7 +38,7 @@ const MembersPanel = dynamic(() => import('./MembersPanel').then(panel), { loadi
 const PANELS = { overview: CommandCenter, setup: SetupPanel, factors: FactorsPanel, ledger: LedgerPanel, reports: ReportsPanel, scope3: Scope3Panel, compliance: ComplianceAndBoundariesPanel, metrics: MetricsPanel, copilot: EvidenceAssistantPanel, bills: BillAnalysisPanel, settings: SettingsPanel, audit: AuditPanel, members: MembersPanel };
 
 // The introduction of a section does not depend on its data, so it is in the page from the start.
-const INTRODUCTION = { compliance: 'disclosurePage.description', scope3: 's3.description', audit: 'auditPage.description', members: 'teamPage.membersDescription', bills: 'evidence.registerDescription' };
+const INTRODUCTION = { compliance: 'disclosurePage.description', scope3: 's3.description', audit: 'auditPage.description', members: 'teamPage.membersDescription', bills: 'evidence.registerDescription', copilot: 'copilot.readOnly' };
 
 /** A section while the session, periods and facilities are on their way. */
 export function SectionOpening({ section, label, isDemo }) {

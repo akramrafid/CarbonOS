@@ -123,7 +123,7 @@ export default function EvidenceAssistantPanel({ canWrite, isDemoWorkspace = fal
         {answers.length > 1 && (
           <section aria-label={P('history')} className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h3 className="text-base font-semibold text-fg-primary">{P('history')}</h3>
+              <h2 className="text-base font-semibold text-fg-primary">{P('history')}</h2>
               <Button size="sm" variant="ghost" disabled={query.busy} onClick={() => { setAnswers([]); setSelectedId(null); }}>{P('clear')}</Button>
             </div>
             <ol className="divide-y divide-border-subtle border-y border-border-subtle">
