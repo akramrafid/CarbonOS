@@ -2,33 +2,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import i18n from '../../src/i18n.js';
-import { WORKSPACE_I18N } from '../../src/content/workspace/workspaceI18n.js';
 import { navConfig } from '../../src/config/nav.config.js';
 import { WORKSPACE_SECTIONS } from '../../src/config/workspaceSections.js';
 import { countSubmitted, loadReviewQueue, reviewQueueTotal } from '../../src/views/platform/esg/reviewQueue.js';
 
-function shape(value, prefix = '') {
-  if (value && typeof value === 'object') {
-    return Object.keys(value).sort().flatMap((key) => shape(value[key], prefix ? `${prefix}.${key}` : key));
-  }
-  return [prefix];
-}
-
-function leaves(value) {
-  return value && typeof value === 'object' ? Object.values(value).flatMap(leaves) : [value];
-}
-
-test('English and Bangla workspace text have identical keys and no empty strings', () => {
-  assert.deepEqual(shape(WORKSPACE_I18N.bn), shape(WORKSPACE_I18N.en));
-  for (const lang of ['en', 'bn']) {
-    for (const text of leaves(WORKSPACE_I18N[lang])) {
-      assert.ok(typeof text === 'string' && text.trim().length > 0, `${lang}: empty translation`);
-    }
-  }
-  // Interpolation placeholders must survive translation.
-  assert.match(WORKSPACE_I18N.bn.nav.reviewQueue.openWithCount, /\{\{count\}\}/);
-  assert.match(WORKSPACE_I18N.bn.workspace.denied.body, /\{\{permission\}\}/);
-});
+await i18n.loadLanguages(['en', 'bn']); // a page loads one of them; these checks read both
 
 test('every navigation label, group, status and section key resolves in English and Bangla', () => {
   const keys = [

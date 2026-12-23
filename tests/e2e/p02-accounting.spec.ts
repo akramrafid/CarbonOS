@@ -183,7 +183,7 @@ test.describe("P02 accounting", () => {
     await details.click();
     await expect(ann.locator("[data-factor-used]")).toContainText("FY2024 (1)");
     await ann.getByRole("button", { name: "Show the effect" }).click();
-    await expect(ann.locator("[data-factor-impact=retire]")).toContainText("new blocking note(s)");
+    await expect(ann.locator("[data-factor-impact=retire]")).toContainText(/\d+ new blocking notes?/);
     await check(ann, "factor-details-en");
     await ann.getByLabel("Why it should no longer be used").fill("A newer publication exists");
     await ann.getByRole("button", { name: "Ask to retire" }).click();

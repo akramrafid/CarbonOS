@@ -5,9 +5,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { CAPABILITIES, CAPABILITY_STATUSES, getCapability } from '../../src/config/capabilities.js';
 import { RETIRED_ROUTES } from '../../src/config/retiredRoutes.js';
 import { normalizeLanguage, readLanguageCookie } from '../../src/lib/language.js';
-import { i18nFor } from '../../src/i18n.js';
+import i18n, { i18nFor } from '../../src/i18n.js';
 import { CROPS, suggestion } from '../../src/views/farmers-ai/crops.js';
 import { ATLAS_TEXT } from '../../src/features/carbon-monitoring/atlasText.js';
+
+await i18n.loadLanguages(['en', 'bn']); // a page loads one of them; these checks read both
 
 const BANGLA = /[ঀ-৿]/;
 const keys = (v, p = '') => (v && typeof v === 'object' ? Object.keys(v).sort().flatMap((k) => keys(v[k], `${p}.${k}`)) : [p]);
