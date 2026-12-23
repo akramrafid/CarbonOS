@@ -79,10 +79,15 @@ def read(data: bytes, is_pdf: bool, max_pages: int, force_ocr: bool = False) -> 
 
 def _main(kind: str, max_pages: str, force_ocr: str) -> None:
     from .bill_service import _document_json
-    from .ocr import ocr_image_to_document, ocr_pdf_to_document
+    try:  # a digital PDF is read without them
+        from .ocr import ocr_image_to_document, ocr_pdf_to_document
+    except ImportError:
+        ocr_image_to_document = ocr_pdf_to_document = None
     _limits()
     data, pages = sys.stdin.buffer.read(), int(max_pages)
     try:
+        if ocr_image_to_document is None and (kind == "image" or int(force_ocr)):
+            raise OCRUnavailable()
         if kind == "image":
             doc = ocr_image_to_document(data, max_pages=pages)
         elif int(force_ocr):
@@ -90,7 +95,7 @@ def _main(kind: str, max_pages: str, force_ocr: str) -> None:
         else:
             doc = bx.document_from_pdf(data, max_pages=pages)
         answer = _document_json(doc)
-    except OCRUnavailable:
+    except (OCRUnavailable, ImportError):
         answer = {"error": "OCR_UNAVAILABLE"}
     except MemoryError:
         answer = {"error": "READ_ABORTED"}
