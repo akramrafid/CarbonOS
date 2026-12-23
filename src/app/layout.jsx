@@ -4,7 +4,7 @@ import { Inter, Plus_Jakarta_Sans, JetBrains_Mono, Noto_Sans_Bengali } from 'nex
 import Providers from '../components/Providers';
 import { SITE_URL } from '../lib/site';
 import { LANGUAGE_COOKIE, normalizeLanguage } from '../lib/language';
-import { BRAND, BRAND_TITLE, BRAND_TITLE_TEMPLATE } from '../config/brand';
+import { BRAND, BRAND_TITLE, BRAND_TITLE_TEMPLATE, SOCIAL_IMAGE } from '../config/brand';
 import '../styles/tokens.css';
 import '../index.css';
 
@@ -37,13 +37,6 @@ const notoBengali = Noto_Sans_Bengali({
   display: 'swap',
   preload: false,
 });
-
-const SOCIAL_IMAGE = {
-  url: '/og/carbonos-og.png',
-  width: 1200,
-  height: 630,
-  alt: `${BRAND.productName} — ${BRAND.promise} Illustrated Earth centred on Bangladesh.`,
-};
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),

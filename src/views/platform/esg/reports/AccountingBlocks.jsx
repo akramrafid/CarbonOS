@@ -5,6 +5,7 @@
 import { useTranslation } from 'react-i18next';
 import { StatusChip } from '../../../../components/ui/StatusChip';
 import { CATEGORIES_BN, serviceName } from '../../../../content/workspace/serviceNames';
+import { formatMonths } from '../../../../lib/format';
 import { StatusBadge, Table, formatQuantity, formatTonnes } from '../ui';
 
 const mwh = (kwh) => formatQuantity(Number(kwh) / 1000);
@@ -19,6 +20,15 @@ export function describeUncertainty(unc, t) {
     return { main: t('workspace.unc.unknown'), unknown: true, detail: known && count ? t('workspace.unc.unknownDetail', { count, pct: unc.known_sources_pct }) : t('workspace.unc.unknownAll') };
   }
   return { main: t('workspace.unc.known', { pct: Number(unc.uncertainty_pct) }) };
+}
+
+/** The service words the detail of a note in English. The common one, months without a meter reading, is shown in the
+ *  language of the page; any other stays as it came, marked as English. */
+function IssueDetail({ detail }) {
+  const { t, i18n } = useTranslation();
+  const [, meter, gaps] = String(detail).match(/^Meter (.+): no record for (.+)$/) || [];
+  if (!gaps || meter === 'not named') return <span lang="en">{detail}</span>;
+  return t('workspace.energy.gap', { meter, dates: gaps.split(', ').map((gap) => formatMonths(...gap.split(' to '), i18n.language)).join(', ') });
 }
 
 export function Uncertainty({ value }) {
@@ -91,7 +101,7 @@ export function EnergyBalance({ energy, facilityName = {} }) {
           <ul className="space-y-1 text-ui text-fg-primary">
             {energy.issues.map((x, i) => (
               <li key={i} data-energy-issue={x.code}>{t(`workspace.exception.${x.code}`, x.code)}
-                <span className="block text-caption text-fg-secondary">{[facilityName[x.facility_id], t(`workspace.activity.${x.activity_type}`, x.activity_type)].filter(Boolean).join(' · ')} · <span lang="en">{x.detail}</span></span>
+                <span className="block text-caption text-fg-secondary">{[facilityName[x.facility_id], t(`workspace.activity.${x.activity_type}`, x.activity_type)].filter(Boolean).join(' · ')} · <IssueDetail detail={x.detail} /></span>
               </li>
             ))}
           </ul>

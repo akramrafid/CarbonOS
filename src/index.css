@@ -27,6 +27,8 @@ h1, h2 { letter-spacing: -0.02em; }
 
 :lang(bn) h1, :lang(bn) h2, :lang(bn) h3, :lang(bn) h4,
 h1:lang(bn), h2:lang(bn), h3:lang(bn), h4:lang(bn) { font-family: var(--font-bengali-stack); }
+/* Room for the signs above and below the letters, but not the 1.65 of running text (tokens.css). */
+h1:lang(bn), h2:lang(bn) { line-height: 1.35 !important; }
 
 select option {
   background-color: var(--color-bg-surface);

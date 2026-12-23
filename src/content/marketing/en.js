@@ -246,7 +246,7 @@ const en = {
   },
 
   solutions: {
-    eyebrow: 'Solutions',
+    contents: 'On this page',
     title: 'Workflows for the organisations CarbonOS is designed for.',
     lead:
       'Each section describes a concrete workflow. Every item carries its current status, including what has been withdrawn and what does not exist.',
@@ -336,7 +336,6 @@ const en = {
   },
 
   pilot: {
-    eyebrow: 'Pilot',
     title: 'Request a CarbonOS pilot',
     lead:
       'Tell us about one facility or project. This page builds a pilot brief you can send to the CarbonOS team.',

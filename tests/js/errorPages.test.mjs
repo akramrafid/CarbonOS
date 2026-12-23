@@ -24,15 +24,13 @@ test('ErrorBoundary: implements error catching, stack masking in prod, and recov
 // -------------------------------------------------------------
 // 2. 404 & 403 Routing and Component Contracts
 // -------------------------------------------------------------
-test('Routing: Next.js App Router registers 404 NotFound, 403 Forbidden, 401 Unauthorized, and OfflineBanner', () => {
+test('Routing: Next.js App Router registers 404 NotFound, 403 Forbidden and OfflineBanner', () => {
   const notFoundRoute = fs.readFileSync(path.join(ROOT, 'src/app/not-found.jsx'), 'utf-8');
   const forbiddenRoute = fs.readFileSync(path.join(ROOT, 'src/app/(marketing)/forbidden/page.jsx'), 'utf-8');
-  const unauthorizedRoute = fs.readFileSync(path.join(ROOT, 'src/app/(marketing)/unauthorized/page.jsx'), 'utf-8');
   const providersCode = fs.readFileSync(path.join(ROOT, 'src/components/Providers.jsx'), 'utf-8');
 
   assert.ok(notFoundRoute.includes('NotFound'), 'Must have global Next.js not-found.jsx rendering NotFound');
   assert.ok(forbiddenRoute.includes('Forbidden'), 'Must have /forbidden App Router page');
-  assert.ok(unauthorizedRoute.includes('Forbidden'), 'Must have /unauthorized App Router page');
   assert.ok(providersCode.includes('<OfflineBanner />'), 'Must include global OfflineBanner in Providers');
 });
 

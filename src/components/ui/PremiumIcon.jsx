@@ -135,49 +135,6 @@ export function IconWell({ as: Tag = 'div', children, size = 'md', tone = 'emera
   );
 }
 
-const STUDIO_ICON_SIZES = {
-  xs: { box: 'h-8 w-8 rounded-[9px]', px: 32 },
-  sm: { box: 'h-10 w-10 rounded-surface', px: 40 },
-  md: { box: 'h-12 w-12 rounded-[14px]', px: 48 },
-  lg: { box: 'h-16 w-16 rounded-surface', px: 64 },
-};
-
-/**
- * StudioIcon — Apple / Raycast-tier 3D obsidian, frosted emerald crystal & brushed champagne-gold
- * medallion icon backed by retina 256x256 WebP studio renders in `/icons/studio/`.
- */
-export function StudioIcon({
-  as: Tag = 'div',
-  name,
-  size = 'md',
-  priority = false,
-  className = '',
-  ...rest
-}) {
-  const spec = STUDIO_ICON_SIZES[size] || STUDIO_ICON_SIZES.md;
-  return (
-    <Tag
-      aria-hidden="true"
-      className={`relative inline-flex shrink-0 overflow-hidden bg-bg-canvas ring-1 ring-inset ring-white/15 shadow-[0_1px_2px_rgba(0,0,0,0.28),0_10px_24px_-8px_rgba(7,19,13,0.52)] transition-[transform,box-shadow,ring-color] duration-200 group-hover:-translate-y-0.5 group-hover:scale-[1.03] group-hover:shadow-[0_2px_6px_rgba(0,0,0,0.32),0_14px_30px_-8px_rgba(16,80,48,0.48)] ${spec.box} ${className}`.trim()}
-      {...rest}
-    >
-      <img
-        src={`/icons/studio/${name}.webp`}
-        alt=""
-        width={spec.px}
-        height={spec.px}
-        loading={priority ? 'eager' : 'lazy'}
-        decoding="async"
-        className="h-full w-full object-cover select-none pointer-events-none"
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-1px_0_rgba(0,0,0,0.45)]"
-      />
-    </Tag>
-  );
-}
-
 // Curated Phosphor-backed component exports (tree-shakeable per route)
 export const SolarArrowLeft = /*#__PURE__*/ createPathIcon(P_ArrowLeft_regular, 'SolarArrowLeft');
 export const SolarArrowRight = /*#__PURE__*/ createPathIcon(P_ArrowRight_regular, 'SolarArrowRight');

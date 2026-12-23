@@ -186,7 +186,6 @@ export default function PilotRequest() {
     <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-12 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-12">
       <div className="flex flex-col gap-8 lg:col-span-5">
         <div className="flex flex-col gap-4">
-          <p className="text-caption font-semibold text-fg-accent">{copy.eyebrow}</p>
           <h1 className="font-display text-[length:var(--type-h1)] font-extrabold leading-tight tracking-tight text-fg-primary">{copy.title}</h1>
           <p className="text-base leading-relaxed text-fg-secondary">{copy.lead}</p>
         </div>
@@ -234,7 +233,7 @@ export default function PilotRequest() {
       </div>
 
       <div className="lg:col-span-7">
-        <div className="rounded-surface border border-border-subtle bg-bg-surface p-6 shadow-[0_24px_60px_-40px_rgb(0_0_0/0.5)] sm:p-8">
+        <div className="rounded-surface border border-border-subtle bg-bg-surface p-6 sm:p-8">
           {brief ? (
             <BriefResult
               copy={copy}

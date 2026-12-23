@@ -1,9 +1,12 @@
 import { preconnect } from 'react-dom';
+import { workspaceMetadata } from '@/lib/pageMetadata';
 import { workspaceStart } from '@/lib/workspaceStart';
 import View from '@/views/platform/esg/EsgWorkspace';
 
 const API = process.env.NEXT_PUBLIC_FASTAPI_API_URL;
 const signInConfigured = Boolean(process.env.NEXT_PUBLIC_OIDC_ISSUER && process.env.NEXT_PUBLIC_OIDC_CLIENT_ID);
+
+export const generateMetadata = workspaceMetadata;
 
 // Rendered for each request (the root layout reads a cookie), so useSearchParams needs no Suspense boundary.
 export default function Page() {

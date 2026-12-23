@@ -1,14 +1,8 @@
 import PilotProposal from '@/components/marketing/pilot/PilotProposal';
+import { pageMetadata } from '@/lib/pageMetadata';
 
-const TITLE = 'A pilot for Bangladesh: our proposal';
-const DESCRIPTION = 'A proposal to test CarbonOS with a few factories. No government body has approved, funded or adopted it.';
-
-export const metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  alternates: { canonical: '/bangladesh-pilot' },
-  openGraph: { title: `${TITLE} | CarbonOS`, description: DESCRIPTION, url: '/bangladesh-pilot' },
-};
+export const generateMetadata = pageMetadata('/bangladesh-pilot',
+  'A proposal to test CarbonOS with a few factories. No government body has approved, funded or adopted it.');
 
 export default function Page() {
   return <PilotProposal />;

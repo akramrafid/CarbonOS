@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { I18nextProvider, useTranslation } from 'react-i18next';
 import { ThemeProvider } from '../context/ThemeContext';
 import ErrorBoundary from './ErrorBoundary';
@@ -29,9 +29,14 @@ function Presenting() {
   return <Presentation first={first} onEnd={() => { safeRemoveItem(PRESENTING_KEY, 'session'); setFirst(null); }} />;
 }
 
-function FormMessages() {
-  const { t } = useTranslation();
+/** What is not drawn by React: the browser's form messages, and the tab title, which the server writes. */
+function BrowserTexts({ language }) {
+  const { t, i18n } = useTranslation();
+  const router = useRouter();
+  const now = i18n.language;
+  const [shown, setShown] = useState(language);
   useEffect(() => translateFormMessages(t), [t]);
+  useEffect(() => { if (now !== shown) { setShown(now); router.refresh(); } }, [now, shown, router]);
   return null;
 }
 
@@ -48,7 +53,7 @@ export function Providers({ children, language = 'en' }) {
       <InLanguage language={first}>
         <ErrorBoundary>
           <ThemeProvider>
-            <FormMessages />
+            <BrowserTexts language={first} />
             <OfflineBanner />
             {children}
             <Suspense fallback={null}><Presenting /></Suspense>

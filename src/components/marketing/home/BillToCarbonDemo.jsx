@@ -128,7 +128,7 @@ export default function BillToCarbonDemo() {
                 type="button"
                 onClick={() => select(index - 1)}
                 disabled={index === 0}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-border-strong px-4 text-ui font-semibold text-fg-primary transition-colors hover:bg-fg-primary/5 disabled:cursor-not-allowed disabled:opacity-40 focus-ring-standard"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-control border border-border-strong px-4 text-ui font-semibold text-fg-primary transition-colors hover:bg-fg-primary/5 disabled:cursor-not-allowed disabled:opacity-40 focus-ring-standard"
               >
                 <SolarArrowLeft size={18} aria-hidden="true" />
                 {demo.prev}
@@ -141,7 +141,7 @@ export default function BillToCarbonDemo() {
                 type="button"
                 onClick={() => select(index + 1)}
                 disabled={index === TOTAL - 1}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-border-strong px-4 text-ui font-semibold text-fg-primary transition-colors hover:bg-fg-primary/5 disabled:cursor-not-allowed disabled:opacity-40 focus-ring-standard"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-control border border-border-strong px-4 text-ui font-semibold text-fg-primary transition-colors hover:bg-fg-primary/5 disabled:cursor-not-allowed disabled:opacity-40 focus-ring-standard"
               >
                 {demo.next}
                 <SolarArrowRight size={18} aria-hidden="true" />

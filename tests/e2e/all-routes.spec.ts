@@ -10,7 +10,7 @@ const ROUTES = [
   "/", "/how-it-works", "/technology", "/solutions", "/pilot", "/bangladesh-pilot",
   ...["solar-irrigation", "rice-methane", "clean-cookstoves", "waste-to-energy", "mangrove-carbon", "brick-kilns"].map((s) => `/sectors/${s}`),
   ...["about", "trust", "framework-docs", "api-docs", "careers", "privacy", "terms"].map((s) => `/company/${s}`),
-  "/carbon-monitoring", "/farmers-ai", Object.keys(RETIRED_ROUTES)[0], "/forbidden", "/unauthorized", "/no-such-page",
+  "/carbon-monitoring", "/farmers-ai", Object.keys(RETIRED_ROUTES)[0], "/forbidden", "/no-such-page",
   "/platform/esg?section=evidence&view=intake",
   ...WORKSPACE_SECTIONS.filter((s: any) => !s.planned && !s.path).map((s: any) => `/platform/esg?section=${s.id}`),
 ];

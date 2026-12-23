@@ -59,3 +59,13 @@ test('a broken rule of a form field has one plain message', async () => {
   assert.deepEqual(invalidText(field('rangeOverflow', { type: 'date', max: '2026-06-30' })), ['date']);
   assert.deepEqual(invalidText(field('patternMismatch', { type: 'text' })), ['other']);
 });
+
+// WebKit writes 11 where the server writes ১১ for 'bn': the page was then drawn twice (P03). Digits are Latin everywhere.
+test('numbers and dates never leave the digits to the browser', () => {
+  const files = readdirSync('src', { recursive: true }).map(String).filter((f) => /\.jsx?$/.test(f));
+  for (const file of files) {
+    const source = readFileSync(`src/${file}`, 'utf8');
+    for (const [call, locale] of source.matchAll(/toLocale\w*String\(([^,)]*)/g)) assert.equal(locale, "'en-US'", `${file}: ${call}`);
+    assert.doesNotMatch(source, /'bn-BD'/, `${file}: name the digits, bn-BD-u-nu-latn`);
+  }
+});

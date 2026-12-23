@@ -1,6 +1,7 @@
 import PublicPage from '@/components/marketing/PublicPage';
+import { pageMetadata } from '@/lib/pageMetadata';
 
-export const metadata = { title: 'Technology', alternates: { canonical: '/technology' } };
+export const generateMetadata = pageMetadata('/technology');
 
 export default function Page() {
   return <PublicPage page="technology" />;

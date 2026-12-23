@@ -4,100 +4,50 @@ import React from 'react';
 import { useMarketingCopy } from '../useMarketingCopy';
 import { CtaLink } from '../MarketingPrimitives';
 import { CapabilityStatus } from '../../ui/CapabilityStatus';
-import { StudioIcon } from '../../ui/PremiumIcon';
-
-const SOLUTION_STUDIO_ICONS = {
-  rmg: 'sector-fashion',
-  manufacturing: 'industrial-facility',
-  developers: 'solutions-forest',
-  agriculture: 'farmers-leaf',
-};
 
 /** /solutions: concrete workflows per audience, each line with its status from inference/capabilities.json. */
 export default function SolutionsView() {
   const { solutions } = useMarketingCopy();
-
   return (
-    <div className="w-full">
-      <header className="border-b border-border-subtle">
-        <div className="mx-auto flex max-w-7xl flex-col gap-5 px-5 py-12 sm:px-8 sm:py-16">
-          <p className="text-caption font-semibold text-fg-accent">{solutions.eyebrow}</p>
-          <h1 className="max-w-4xl font-display text-[clamp(2.25rem,5vw,4rem)] font-extrabold leading-[1.04] tracking-tight text-fg-primary text-balance">
-            {solutions.title}
-          </h1>
-          <p className="max-w-3xl text-base leading-relaxed text-fg-secondary sm:text-lg">{solutions.lead}</p>
-          <nav aria-label={solutions.eyebrow} className="pt-2">
-            <ul className="flex flex-wrap gap-2">
-              {solutions.sections.map((s) => (
-                <li key={s.id}>
-                  <a
-                    href={`#${s.id}`}
-                    className="inline-flex min-h-[44px] items-center rounded-full border border-border-strong px-4 text-ui font-semibold text-fg-primary hover:bg-fg-primary/5 focus-ring-standard"
-                  >
-                    {s.name}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
+    <div className="mx-auto w-full max-w-7xl px-5 pb-16 pt-12 sm:px-8 sm:pt-16">
+      <header className="grid gap-x-10 gap-y-6 lg:grid-cols-12">
+        <div className="lg:col-span-8">
+          <h1 className="font-display text-[length:var(--type-h1)] font-extrabold leading-tight tracking-tight text-fg-primary text-balance">{solutions.title}</h1>
+          <p className="mt-4 max-w-prose text-base leading-relaxed text-fg-secondary">{solutions.lead}</p>
         </div>
+        <nav aria-label={solutions.contents} className="lg:col-span-4">
+          <ul className="border-l border-border-strong pl-4 text-ui font-semibold">
+            {solutions.sections.map((s) => (
+              <li key={s.id}><a href={`#${s.id}`} className="inline-flex min-h-[44px] items-center text-accent underline-offset-4 hover:underline focus-ring-standard lg:min-h-[32px]">{s.name}</a></li>
+            ))}
+          </ul>
+        </nav>
       </header>
 
-      {solutions.sections.map((section, index) => {
-        const studioName = SOLUTION_STUDIO_ICONS[section.id] || 'farmers-leaf';
-        return (
-        <section
-          key={section.id}
-          id={section.id}
-          aria-labelledby={`solution-${section.id}`}
-          className={`group scroll-mt-20 border-b border-border-subtle py-12 sm:py-16 ${index % 2 ? 'bg-bg-muted' : 'bg-bg-canvas'}`}
-        >
-          <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-5 sm:px-8 lg:grid-cols-12">
-            <div className="flex flex-col gap-4 lg:col-span-5">
-              <div className="flex items-center gap-3.5">
-                <StudioIcon name={studioName} size="md" />
-                <p className="text-caption font-semibold text-fg-muted tabular-nums">{String(index + 1).padStart(2, '0')}</p>
-              </div>
-              <h2 id={`solution-${section.id}`} className="font-display text-[length:var(--type-h2)] font-bold leading-tight text-fg-primary">
-                {section.name}
-              </h2>
-              <p className="text-base leading-relaxed text-fg-secondary">{section.intro}</p>
-              <div className="pt-2">
-                <CtaLink href={section.route} variant="secondary" data-cta={`solution-${section.id}`}>
-                  {section.cta}
-                </CtaLink>
-              </div>
-            </div>
-            <div className="grid grid-cols-1 gap-10 lg:col-span-7 xl:grid-cols-2">
-              <div>
-                <h3 className="text-caption font-semibold text-fg-muted">{solutions.workflowLabel}</h3>
-                <ol className="mt-4 grid gap-4">
-                  {section.steps.map((step, i) => (
-                    <li key={step} className="grid grid-cols-[1.75rem_1fr] gap-3 text-ui leading-relaxed text-fg-primary">
-                      <span className="flex h-6 w-6 items-center justify-center rounded-full border border-border-strong font-mono text-caption font-semibold text-fg-secondary">
-                        {i + 1}
-                      </span>
-                      {step}
-                    </li>
-                  ))}
-                </ol>
-              </div>
-              <div>
-                <h3 className="text-caption font-semibold text-fg-muted">{solutions.supportLabel}</h3>
-                <ul className="mt-4 divide-y divide-border-subtle border-y border-border-subtle">
-                  {section.support.map((item) => (
-                    <li key={item.text} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-                      <span className="text-ui text-fg-primary">{item.text}</span>
-                      <CapabilityStatus id={item.capability} />
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
+      {solutions.sections.map((section) => (
+        <section key={section.id} id={section.id} aria-labelledby={`solution-${section.id}`}
+          className="mt-12 grid scroll-mt-20 grid-cols-1 gap-x-10 gap-y-8 border-t border-border-subtle pt-10 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <h2 id={`solution-${section.id}`} className="font-display text-2xl font-bold leading-tight text-fg-primary text-balance">{section.name}</h2>
+            <p className="mt-3 text-base leading-relaxed text-fg-secondary">{section.intro}</p>
+            <CtaLink href={section.route} variant="secondary" data-cta={`solution-${section.id}`} className="mt-5">{section.cta}</CtaLink>
+          </div>
+          <div className="lg:col-span-4">
+            <h3 className="text-ui font-semibold text-fg-primary">{solutions.workflowLabel}</h3>
+            <ol className="mt-3 list-decimal space-y-3 pl-5 text-ui leading-relaxed text-fg-secondary marker:text-fg-muted">
+              {section.steps.map((step) => <li key={step}>{step}</li>)}
+            </ol>
+          </div>
+          <div className="lg:col-span-4">
+            <h3 className="text-ui font-semibold text-fg-primary">{solutions.supportLabel}</h3>
+            <ul className="mt-3 divide-y divide-border-subtle border-y border-border-subtle">
+              {section.support.map((item) => (
+                <li key={item.text} className="py-3 text-ui text-fg-primary">{item.text}<span className="mt-1.5 block"><CapabilityStatus id={item.capability} /></span></li>
+              ))}
+            </ul>
           </div>
         </section>
-        );
-      })}
+      ))}
     </div>
   );
 }

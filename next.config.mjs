@@ -19,6 +19,7 @@ const nextConfig = {
       { source: '/carbon-registry', destination: '/platform/carbon-registry', permanent: false },
       { source: '/platform/saas', destination: '/platform/saas-dashboard', permanent: false },
       { source: '/demo-showcase', destination: '/platform/saas-dashboard', permanent: false },
+      { source: '/unauthorized', destination: '/forbidden', permanent: false },
       { source: '/farmers-ai/camera', destination: '/farmers-ai', permanent: false },
       { source: '/farmers-ai/result', destination: '/farmers-ai', permanent: false },
       { source: '/harvestguard/risk-analysis/:batchId', destination: '/harvestguard/risk-map', permanent: false },
