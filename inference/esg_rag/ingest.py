@@ -2,8 +2,10 @@ import os
 os.environ.setdefault("TRANSFORMERS_NO_TF", "1")
 os.environ.setdefault("USE_TF", "0")
 import hashlib
+import importlib.util
 import json
 import re
+import threading
 from typing import List, Dict, Any, Optional, NamedTuple
 from sqlalchemy.orm import Session
 from .config import (
@@ -24,6 +26,7 @@ _chroma_client = None
 _chroma_client_dir = None
 _embedding_model = None
 _embedding_model_target = None
+_embedding_model_lock = threading.Lock()  # one copy: it takes 1.6 GB, and requests run in several threads
 
 def get_chroma_client():
     global _chroma_client, _chroma_client_dir
@@ -43,12 +46,21 @@ def get_chroma_client():
             _chroma_client_dir = persist_dir
     return _chroma_client if _chroma_client is not False else None
 
-def get_embedding_model(model_name: Optional[str] = None):
-    global _embedding_model, _embedding_model_target
-    target = model_name or EMBEDDING_MODEL
+def _embedding_model_off() -> bool:
     fast_env = os.environ.get("ESG_FAST_EMBEDDING")
-    if fast_env == "1" or (fast_env is None and os.environ.get("RENDER", "").lower() == "true"):
+    return fast_env == "1" or (fast_env is None and os.environ.get("RENDER", "").lower() == "true")
+
+
+def get_embedding_model(model_name: Optional[str] = None):
+    target = model_name or EMBEDDING_MODEL
+    if _embedding_model_off():
         return None
+    with _embedding_model_lock:
+        return _load_embedding_model(target)
+
+
+def _load_embedding_model(target: str):
+    global _embedding_model, _embedding_model_target
     if _embedding_model is None or _embedding_model_target != target:
         _embedding_model_target = target
         try:
@@ -93,6 +105,17 @@ def get_embedding_info(model_name: Optional[str] = None) -> Dict[str, Any]:
         "is_fallback": True,
         "dimension": 384
     }
+
+
+def describe_embedding() -> Dict[str, Any]:
+    """Which search model answers would use, without loading it: a status request must not cost 1.6 GB and seconds."""
+    ready = bool(_embedding_model)
+    if _embedding_model is None and importlib.util.find_spec("sentence_transformers"):
+        from huggingface_hub import try_to_load_from_cache
+        ready = isinstance(try_to_load_from_cache(EMBEDDING_MODEL, "config.json"), str)
+    if ready and not _embedding_model_off():
+        return {"model_name": EMBEDDING_MODEL, "is_fallback": False}
+    return {"model_name": "deterministic-hash-vector-384", "is_fallback": True}
 
 
 def embedding_space() -> str:

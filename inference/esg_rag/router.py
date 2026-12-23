@@ -1,4 +1,5 @@
 import os
+import threading
 import time
 import datetime
 import hashlib
@@ -167,28 +168,26 @@ def esg_health_check():
 def get_copilot_status(principal: Principal = Depends(require("read"))):
     """Report Phase 04B Climate Copilot retrieval readiness, corpus coverage, and fixed read-only tool allow-list."""
     from .copilot_tools import build_copilot_readiness_state
-    from .ingest import get_embedding_info
-    try:
-        emb_info = get_embedding_info()
-    except Exception:
-        emb_info = {"model_name": "intfloat/multilingual-e5-small", "is_fallback": True}
-    state = build_copilot_readiness_state(embedding_info=emb_info)
+    from .ingest import describe_embedding
+    state = build_copilot_readiness_state(embedding_info=describe_embedding())
     return state.model_dump()
 
 
 _LAZY_COPILOT_RETRIEVER = None
 _LAZY_COPILOT_COVERAGE = None
+_LAZY_COPILOT_LOCK = threading.Lock()  # the first questions arrive in several threads; the index is built once
 
 
 def _get_lazy_copilot_retriever():
     global _LAZY_COPILOT_RETRIEVER, _LAZY_COPILOT_COVERAGE
-    if _LAZY_COPILOT_RETRIEVER is None:
-        from .bilingual_retrieval import BilingualCorpusRetriever
-        from .corpus_ingestion import build_default_registry
-        reg, cov = build_default_registry(include_official=True, include_demo=True)
-        use_dense = os.getenv("ESG_FAST_EMBEDDING", "").strip().lower() not in ("1", "true", "yes")
-        _LAZY_COPILOT_RETRIEVER = BilingualCorpusRetriever(reg, use_dense_model=use_dense)
-        _LAZY_COPILOT_COVERAGE = cov
+    with _LAZY_COPILOT_LOCK:
+        if _LAZY_COPILOT_RETRIEVER is None:
+            from .bilingual_retrieval import BilingualCorpusRetriever
+            from .corpus_ingestion import build_default_registry
+            reg, cov = build_default_registry(include_official=True, include_demo=True)
+            use_dense = os.getenv("ESG_FAST_EMBEDDING", "").strip().lower() not in ("1", "true", "yes")
+            _LAZY_COPILOT_RETRIEVER = BilingualCorpusRetriever(reg, use_dense_model=use_dense)
+            _LAZY_COPILOT_COVERAGE = cov
     return _LAZY_COPILOT_RETRIEVER, _LAZY_COPILOT_COVERAGE
 
 
