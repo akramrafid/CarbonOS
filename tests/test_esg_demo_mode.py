@@ -8,6 +8,7 @@ import io
 import os
 import sys
 import unittest
+from itertools import groupby
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -61,7 +62,10 @@ class TestEsgDemoMode(ESGApiTestCase):
         self.assertEqual(first["total"], everything["total"])
         self.assertNotEqual(read(sort="status")["items"][0]["status"], "APPROVED")
         by_quantity = read(sort="-quantity")["items"]
-        self.assertEqual([r["unit"] for r in by_quantity], sorted(r["unit"] for r in rows))
+        # Each unit once, in whatever alphabet the database sorts by, and the largest quantity first inside it.
+        groups = [(unit, [float(r["quantity"]) for r in group]) for unit, group in groupby(by_quantity, lambda r: r["unit"])]
+        self.assertEqual(sorted(unit for unit, _ in groups), sorted({r["unit"] for r in rows}))
+        self.assertTrue(all(values == sorted(values, reverse=True) for _, values in groups))
         pages = [r["id"] for offset in range(0, everything["total"], 50)
                  for r in read(sort="status", limit=50, offset=offset)["items"]]
         self.assertEqual(sorted(pages), sorted(r["id"] for r in rows))  # no record twice, none left out

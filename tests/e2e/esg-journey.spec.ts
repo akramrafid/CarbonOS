@@ -149,6 +149,7 @@ test("organization admin completes the Scope 2 journey to a locked, reproducible
   await mf.getByLabel("Evidence reference").fill("WASA bills 2025");
   await mf.getByRole("button", { name: "Save draft" }).click();
   await contrib.getByRole("button", { name: /^Submit: / }).click();
+  await expect(contrib.getByText("Sent for review.")).toBeVisible(); // stored, before the other person looks
   await openTab(admin, "Accounting & Factors", "E/S/G Metrics");
   await admin.getByRole("button", { name: /^Approve: / }).click();
   await expect(admin.getByText("Observation approved.")).toBeVisible();

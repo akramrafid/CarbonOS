@@ -6,7 +6,7 @@ import { PRESENTATION, STEPS } from "../../src/content/presentation.js";
 const bar = (page: Page) => page.locator("[data-presentation-step]");
 
 for (const lang of ["en", "bn"] as const) {
-  test(`every step opens its page and keeps the notice (${lang})`, async ({ page, baseURL }) => {
+  test(`every step opens its page and keeps the notice (${lang})`, async ({ page, baseURL, browserName }) => {
     test.setTimeout(120_000);
     const text = PRESENTATION[lang] as any;
     await page.context().addCookies([{ name: "carbonos-lang", value: lang, url: baseURL! }]);
@@ -34,7 +34,10 @@ for (const lang of ["en", "bn"] as const) {
     await bar(page).getByRole("button", { name: text.end }).click();
     await expect(bar(page)).toHaveCount(0);
     await expect(page.locator("[data-frame]:visible").first()).toBeVisible();
-    await page.reload();
+    // Playwright's WebKit 26.0 crashes on the second reload of any page that called history.pushState, also of a plain
+    // HTML page without our code (docs/carbonos-v4/p03/12_CROSS_BROWSER_VISUAL_QA.md), so there the page is opened again.
+    if (browserName === "webkit") await page.goto(page.url());
+    else await page.reload();
     await expect(page.locator("h1").first()).toBeVisible();
     await expect(bar(page)).toHaveCount(0);
   });

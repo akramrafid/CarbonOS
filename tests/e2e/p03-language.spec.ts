@@ -16,7 +16,7 @@ async function clickAt(page: Page, name: string | RegExp, otherwise?: Locator) {
   const box = await target.boundingBox();
   await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);
 }
-const lang = (page: Page) => page.evaluate(() => document.documentElement.lang);
+const lang = (page: Page) => page.locator("html").getAttribute("lang"); // waits when the page is just being replaced
 const open = async (page: Page, path = HOME) => {
   await page.goto(path);
   await expect(page.locator("[data-workspace-section], [data-page]").first()).toBeVisible({ timeout: 30_000 });
