@@ -12,7 +12,7 @@ The logo artwork reads "CarbonZero" and the product is called CarbonOS. That is 
 |---|---|---|
 | Colour | By role (canvas, surface, text, accent, status), dark and light. 74 pairs of text and background are calculated in a test; each has a contrast of at least 4.5:1 | [tokens.css](../../../src/styles/tokens.css), [check_contrast.mjs](../../../scripts/check_contrast.mjs) |
 | Type | Eight sizes, none below 12 px | [tailwind.config.js](../../../tailwind.config.js) |
-| Fonts | Plus Jakarta Sans for headlines, Inter for the interface, Noto Sans Bengali for Bangla. JetBrains Mono only for fingerprints and numbers of records | [layout.jsx](../../../src/app/layout.jsx) |
+| Fonts | Plus Jakarta Sans for headlines, Inter for the interface, Noto Sans Bengali for Bangla letters; Latin letters and digits are Inter in both languages. JetBrains Mono only for fingerprints and numbers of records | [layout.jsx](../../../src/app/layout.jsx), [tokens.css](../../../src/styles/tokens.css) |
 | Corners | 8 px for controls, 12 px for surfaces | tokens.css |
 | Motion | 120, 180, 240 and 360 ms. Only opacity and position move. Nothing repeats for ever | tokens.css |
 | Scopes | Orange, blue and green, always with the words Scope 1, 2, 3 beside them | tokens.css |

@@ -23,6 +23,7 @@
 7. Every page in both languages, both themes and seven widths: `all-routes.spec.ts` does it once the address is in its list.
 8. A test of a fast click uses a position on the screen. Playwright's own click hides covered buttons.
 9. Text that arrives later keeps its place from the start. The page must not move.
+10. No `router.refresh()` without an action of the visitor. If somebody leaves meanwhile, Next.js reopens the old page ([08](08_BILINGUAL_AND_WEBKIT_FIX.md)).
 
 ## Needed from the service
 

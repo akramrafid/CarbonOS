@@ -36,6 +36,6 @@ An applied change used to show "—" as its effect. It now shows the effect the 
 | Compliance | Requirements first, boundaries second, base year in its own view. Gaps have codes, so both languages can name them |
 | Metrics, supply chain | Shared table and filters. Scope 3 shows all 15 categories, with "no record" where there is none |
 | Evidence | The bill, the suggested values and their places side by side |
-| Audit trail | Readable sentences, 3,585 px instead of 16,024. The export keeps the original codes |
+| Audit trail | Readable sentences, 3,422 px instead of 16,024. The export keeps the original codes |
 | Team, settings | Roles and rights in words |
 | Copilot | Marked experimental; answers only from documents and says when it cannot |

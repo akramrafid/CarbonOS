@@ -19,7 +19,7 @@ There are no customers, savings, partners or approvals on the page, because ther
 
 | | Before | After |
 |---|---|---|
-| Height at 1440 px | 11,055 px | 6,793 px |
+| Height at 1440 px | 11,055 px | 6,691 px |
 | Height at 390 px | 18,900 px | See [12](12_CROSS_BROWSER_VISUAL_QA.md) |
 | Three-dimensional scene | None | None. The globe is a drawing of real coastlines (Natural Earth) and works without scripts |
 
