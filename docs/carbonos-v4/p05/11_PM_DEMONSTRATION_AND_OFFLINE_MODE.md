@@ -46,7 +46,7 @@ The fictional company has exactly 24 months for the spinning mill. So a forecast
 
 ## Rehearsals
 
-Laptop, every network connection blocked by the system, commit `e2ffb44`:
+Laptop, every network connection blocked by the system, commit `e2ffb44`; the documents part on `44139e1`, after its repair:
 
 | Part | Language, theme | Result | Time of one run |
 |---|---|---|---|
@@ -54,9 +54,11 @@ Laptop, every network connection blocked by the system, commit `e2ffb44`:
 | Climate | Bangla, light | **3 of 3** | 8.7–9.0 s |
 | Main walk | English, dark | **2 of 2** | 7.7–7.9 s |
 | Main walk | Bangla, light | **2 of 2** | 8.0 s |
-| Documents | Both | **2 of 2** | 12.4–12.5 s |
+| Documents | English, dark; Bangla, light | **3 of 3** each | 11.4–15.1 s |
 
 Records: [evidence/demo](evidence/demo/). The times are those of a script, not of a talk. In CI the climate part runs without a network in Chromium, Firefox and WebKit ([14](14_FULL_REGRESSION_AND_CI_EVIDENCE.md)).
+
+**One failure in CI, repaired.** In the documents part the link "Continue checking this bill" stood below the page picture and moved away while it loaded, so a click missed it. A presenter on a slow computer could have had the same. The link now stands next to "Back to documents" ([14](14_FULL_REGRESSION_AND_CI_EVIDENCE.md)).
 
 A wrong number of flags, a missing range, an estimate where a refusal belongs, a wrong total, an error in the console or a request to an outside address makes a run fail.
 

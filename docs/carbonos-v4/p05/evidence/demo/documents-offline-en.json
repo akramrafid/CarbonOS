@@ -1,5 +1,5 @@
 {
-  "commit": "e2ffb44",
+  "commit": "44139e1",
   "uncommitted_changes": false,
   "fixture": "53e836042f39",
   "dataset": {
@@ -15,7 +15,7 @@
   "browser": "chromium 141.0.7390.37",
   "language": "en",
   "theme": "dark",
-  "passed": 1,
+  "passed": 3,
   "runs": [
     {
       "run": 1,
@@ -23,47 +23,143 @@
       "steps": [
         {
           "name": "open-workspace",
-          "ms": 453
+          "ms": 2202
         },
         {
           "name": "1-upload-scan",
-          "ms": 1084
+          "ms": 1126
         },
         {
           "name": "2-read",
-          "ms": 4322
+          "ms": 3814
         },
         {
           "name": "3-evidence-of-each-value",
-          "ms": 440
+          "ms": 390
         },
         {
           "name": "4-people-decide",
-          "ms": 1145
+          "ms": 1018
         },
         {
           "name": "5-ledger",
-          "ms": 756
+          "ms": 725
         },
         {
           "name": "6-question",
-          "ms": 251
+          "ms": 1486
         },
         {
           "name": "7-source",
-          "ms": 198
+          "ms": 222
         },
         {
           "name": "8-refusal",
-          "ms": 269
+          "ms": 227
         },
         {
           "name": "reset",
-          "ms": 1832
+          "ms": 1813
         }
       ],
-      "started": "2026-12-23T21:33:34.472Z",
-      "seconds": 12.532
+      "started": "2026-12-23T22:49:35.069Z",
+      "seconds": 15.061
+    },
+    {
+      "run": 2,
+      "pass": true,
+      "steps": [
+        {
+          "name": "open-workspace",
+          "ms": 429
+        },
+        {
+          "name": "1-upload-scan",
+          "ms": 1065
+        },
+        {
+          "name": "2-read",
+          "ms": 3814
+        },
+        {
+          "name": "3-evidence-of-each-value",
+          "ms": 315
+        },
+        {
+          "name": "4-people-decide",
+          "ms": 1067
+        },
+        {
+          "name": "5-ledger",
+          "ms": 675
+        },
+        {
+          "name": "6-question",
+          "ms": 268
+        },
+        {
+          "name": "7-source",
+          "ms": 195
+        },
+        {
+          "name": "8-refusal",
+          "ms": 225
+        },
+        {
+          "name": "reset",
+          "ms": 1818
+        }
+      ],
+      "started": "2026-12-23T22:49:50.130Z",
+      "seconds": 11.602
+    },
+    {
+      "run": 3,
+      "pass": true,
+      "steps": [
+        {
+          "name": "open-workspace",
+          "ms": 448
+        },
+        {
+          "name": "1-upload-scan",
+          "ms": 1066
+        },
+        {
+          "name": "2-read",
+          "ms": 3817
+        },
+        {
+          "name": "3-evidence-of-each-value",
+          "ms": 293
+        },
+        {
+          "name": "4-people-decide",
+          "ms": 914
+        },
+        {
+          "name": "5-ledger",
+          "ms": 660
+        },
+        {
+          "name": "6-question",
+          "ms": 231
+        },
+        {
+          "name": "7-source",
+          "ms": 197
+        },
+        {
+          "name": "8-refusal",
+          "ms": 210
+        },
+        {
+          "name": "reset",
+          "ms": 1829
+        }
+      ],
+      "started": "2026-12-23T22:50:01.732Z",
+      "seconds": 11.41
     }
   ]
 }
