@@ -1,0 +1,11 @@
+commit d622b27, 2026-12-23T02:22:21Z, offline service on a laptop (SQLite), 20 people for 30 s
+memory at start: Footprint: 96 MB
+organisations    n=  461 median=     7 ms  p95=    32 ms  max=   102 ms
+periods          n=  461 median=    12 ms  p95=    44 ms  max=   117 ms
+coverage         n=  461 median=    48 ms  p95=   482 ms  max=   903 ms
+records (200)    n=  461 median=    44 ms  p95=   285 ms  max=   521 ms
+calculation      n=  461 median=    35 ms  p95=   199 ms  max=   323 ms
+scope 3          n=  461 median=    12 ms  p95=    54 ms  max=   205 ms
+all              n= 2766 median=    20 ms  p95=   261 ms  max=   903 ms
+errors 0 []
+memory after: Footprint: 130 MB
