@@ -49,7 +49,7 @@ _UNIT_PATTERNS: Tuple[Tuple[re.Pattern[str], str], ...] = (
 _DIMENSIONLESS_HEADER_RE = re.compile(r"\bgwp\b|oxidation\s+factor", re.I)
 _TOKEN_RE = re.compile(r"[a-z0-9]+(?:\.(?=\s|$))?")
 _ROW_STOP = {"and", "of", "the", "a", "an", "for", "in", "on", "with", "or"}
-_FOOTNOTE_TAIL_RE = re.compile(r"(?:\s*\d{1,2}(?:\s*,\s*\d{1,2})*|\s*[０-９]+|\s*\([a-z]\))$")
+_FOOTNOTE_TAIL_RE = re.compile(r"(?:\s*(?<![-\d])\d{1,2}(?:\s*,\s*\d{1,2})*|\s*[０-９]+|\s*\([a-z]\))$")
 
 
 # ----------------------------------------------------------------------------------------------
@@ -227,6 +227,7 @@ def _extract_page_tables(page, page_no: int, source_id: str, file_sha256: str) -
         ]
         headers: Dict[int, str] = {}
         units: Dict[int, Optional[str]] = {}
+        percent_note = "expressed as percent" in _norm(page.extract_text() or "")
         for j in numeric_cols:
             cx = centers.get(j)
             parts = [txt for b, txt in sorted(header_cells, key=lambda x: (x[0][1], x[0][0]))
@@ -235,6 +236,8 @@ def _extract_page_tables(page, page_no: int, source_id: str, file_sha256: str) -
             unit = _unit_from(headers[j]) or _unit_from(caption)
             if unit is None and _DIMENSIONLESS_HEADER_RE.search(headers[j]):
                 unit = ""
+            if unit is None and "confidence interval" in _norm(headers[j]) and percent_note:
+                unit = "%"  # the header has no unit; the note under the table states it
             units[j] = unit
         # Interval bounds (Lower/Upper/Minimum/Maximum) share the unit of the value they bound.
         for group in column_groups(numeric_cols, headers):
@@ -412,8 +415,8 @@ def _markdown_table(header, body, table_id, source_id, file_sha256) -> VerifiedT
 _TABLE_REF_RE = re.compile(r"(?:table|টেবিল|সারণি)\s*(\d+\.\d+)", re.I)
 # A value request names a measured quantity; "default methods" or a bare "lower"/"upper" does not.
 _NUMERIC_INTENT = (
-    "value", "factor", "ncv", "calorific", "carbon content", "efficiency", "uncertainty", "confidence", "interval",
-    "gwp", "how much", "কত", "মান", "ফ্যাক্টর", "ক্যালোরিফিক", "কনটেন্ট", "দক্ষতা", "অনিশ্চয়তা", "পরিসর",
+    "value", "factor", "ncv", "calorific", "carbon content", "efficienc", "uncertaint", "confidence", "interval",
+    "gwp", "how much", "কত", "ফ্যাক্টর", "ক্যালোরিফিক", "কনটেন্ট", "দক্ষতা", "অনিশ্চয়তা",
     "জিডব্লিউপি",
 )
 # Words describing what is asked or where, not which row: excluded when looking for a missing row entity.
@@ -435,7 +438,7 @@ _MEASURE_TERMS = {
     "carbon content": ("carbon content", "কার্বন কনটেন্ট"),
     "oxidation": ("oxidation", "অক্সিডেশন"),
     "emission factor": ("emission factor", "নির্গমন ফ্যাক্টর"),
-    "efficiency": ("efficiency", "দক্ষতা"),
+    "efficiency": ("efficienc", "দক্ষতা"),
     "confidence interval": ("confidence interval", "95%", "আস্থা ব্যবধান"),
     "surveys": ("survey", "সার্ভে", "জরিপ"),
     "extrapolation": ("extrapolation", "এক্সট্রাপোলেশন"),
@@ -479,10 +482,16 @@ def column_groups(numeric_cols: Sequence[int], headers: Dict[int, str]) -> List[
     return groups
 
 
+_EXPLAINS = re.compile(r"\bwhy\b|\bhow\s+(?!much|many)|\bdiffer\b|কেন|কীভাবে|কিভাবে|কী ঘটে")
+_HOW_MUCH = re.compile(r"\bhow\s+(?:much|many)\b|\bwhat\b[^?]*\b(?:value|factor|ncv|content|limit)s?\b|কত")
+
+
 def has_numeric_intent(query: str) -> bool:
     """The question asks for a value; a bare table reference ("Table 1.1 defines ...") is not enough."""
     q = f" {_norm(query)} "
-    return any(w in q for w in _NUMERIC_INTENT)
+    if _EXPLAINS.search(q) and not _HOW_MUCH.search(q):
+        return False  # "why do emission factors depend on the technology" asks for a reason, not for a factor
+    return any(w in q for w in _NUMERIC_INTENT) or re.search(r"(?<![ঀ-৿])মান(?![ঀ-৿])", q) is not None  # not অনুমান
 
 
 def named_table(query: str) -> Optional[str]:
@@ -495,7 +504,7 @@ def _query_tokens(query: str) -> set:
 
     toks = set(bilingual_tokenize(query, expand_glossary=True))
     toks |= set(re.findall(r"[a-z0-9]+", _norm(query)))
-    return toks
+    return toks | {part for t in toks for part in re.split(r"[-/]", t) if part}  # সাব-বিটুমিনাস -> sub-bituminous -> sub, bituminous
 
 
 def _row_key_tokens(label: str) -> List[str]:
@@ -560,8 +569,11 @@ def _row_score(table: VerifiedTable, r_index: int, qtoks: set, query: str = "") 
     key = _row_key_tokens(label)
     if not key or not all(_token_matches(t, qtoks) for t in key):
         return None
-    if query and _compound_conflict(query, f"{group} {label}"):
+    if query and _norm(_strip_footnote(label)) not in _norm(query) and _compound_conflict(query, f"{group} {label}"):
         return None
+    asked, under = _facets(query, _GAS_TERMS), _facets(group, _GAS_TERMS)
+    if asked and under and not asked & under:
+        return None  # "Austria" under CH4 does not answer a question about N2O
     group_hits = sum(1 for t in _row_key_tokens(group) if _token_matches(t, qtoks))
     return len(key) * 10 + group_hits
 
@@ -579,8 +591,10 @@ def _select_columns(table: VerifiedTable, query: str) -> Optional[List[int]]:
     wants_interval = any(w in q for w in _INTERVAL_WORDS)
     groups = column_groups(table.numeric_columns, table.headers)
     # A gas named as a row ("Methane" in a GWP table) is the row, not a column requirement.
-    row_text = " ".join(_norm(label) for _, label in table.rows)
+    row_text = " ".join(_norm(f"{group} {label}") for group, label in table.rows)  # Table 2.14 has CH4 and N2O as row groups
     gases = {g for g in gases if not any(term in row_text for term in _GAS_TERMS[g])}
+    if not any(_facets(h, _GAS_TERMS) for h in table.headers.values()):
+        gases -= _facets(table.caption, _GAS_TERMS)  # "CO2 EMISSION FACTORS" in the caption covers every column
     # A question about a gas or a measured quantity can only be answered by a column whose header names it.
     if gases:
         groups = [g for g in groups if _facets(table.headers[g[0]], _GAS_TERMS) & gases]
@@ -619,9 +633,12 @@ def resolve(query: str, tables: Sequence[VerifiedTable]) -> TableResolution:
                 candidates.append((s, t, r))
     if not candidates:
         missing = _missing_entities(query, tables) if named else []
-        if missing:
+        if 0 < len(missing) <= 3:  # more than three: the sentence is about the table, not about one row of it
             return TableResolution(status="unresolved", table=tables[0], reason="no row for the requested entity",
                                    missing_entities=missing)
+        broad = [] if named else _broad_name(query, tables, qtoks)
+        if broad:
+            return TableResolution(status="ambiguous", reason="the name covers several rows", candidates=broad[:8])
         partial = _partial_row_matches(tables, qtoks) if (named or _facets(query, _MEASURE_TERMS)) else []
         if len(partial) >= 2:
             return TableResolution(status="ambiguous", reason="several rows match the requested entity", candidates=partial[:8])
@@ -635,10 +652,18 @@ def resolve(query: str, tables: Sequence[VerifiedTable]) -> TableResolution:
     for group in best_by_table.values():
         top = max(c[0] for c in group)
         tops = [c for c in group if c[0] == top]
+        # "2-Stroke Lean Burn and 4-Stroke Lean Burn": rows named word for word go before rows that share their words.
+        literal = _rows_named_in_full(query, group)
+        several = len({c[1].rows[c[2]][1] for c in literal}) > 1
+        tops = literal if several else [c for c in tops if c in literal] or tops
         cols = _select_columns(tops[0][1], query)
         if cols:
             labels = sorted({c[1].rows[c[2]][1] for c in tops})
-            viable.append((top, _caption_affinity(tops[0][1], qtoks), tops[0][1], tops[0][2], cols, labels))
+            printed = {tuple((c.raw_value, c.unit) for c in row[1].row_cells(row[2]) if c.column_index in cols) for row in tops}
+            if len(labels) == 1 and len(printed) > 1:  # the same label under two headings ("Finland" for CH4 and for N2O)
+                labels = sorted({" / ".join(x for x in row[1].rows[row[2]] if x) for row in tops})
+            both = [c[2] for c in literal] if len({c[1].rows[c[2]][1] for c in literal}) == len(literal) > 1 else []
+            viable.append((top, _caption_affinity(tops[0][1], qtoks), tops[0][1], tops[0][2], cols, labels, both))
     if not viable:
         return TableResolution(status="unresolved", table=candidates[0][1], reason="the requested column is not determinable")
     best = max((v[0], v[1]) for v in viable)
@@ -658,15 +683,22 @@ def resolve(query: str, tables: Sequence[VerifiedTable]) -> TableResolution:
             cells0 = [c for c in t0.row_cells(r0) if c.column_index in cols0]
             if cells0 and not any(c.is_missing or c.kind == "text" or c.unit is None for c in cells0):
                 return TableResolution(status="resolved", table=t0, cells=cells0, reason=reason)
-    _, _, t, r, cols, labels = viable[0]
+    _, _, t, r, cols, labels, both = viable[0]
+    if both:
+        cells = [c for row in both for c in t.row_cells(row) if c.column_index in cols]
+        if cells and all(c.kind in ("point", "range") and c.unit is not None for c in cells):
+            return TableResolution(status="resolved", table=t, cells=cells, reason="several rows were named")
     if len(labels) > 1:
         return TableResolution(status="ambiguous", reason="several rows in the table match equally",
                                candidates=[f"{t.table_id}: {lab}" for lab in labels])
     cells = [c for c in t.row_cells(r) if c.column_index in cols]
     if not cells:
         return TableResolution(status="unresolved", table=t, reason="no cell at the requested row and column")
-    if all(c.is_missing for c in cells):
-        return TableResolution(status="missing_value", table=t, cells=cells,
+    # "What minimum and maximum": the asked cells decide, not the average that is always read with them.
+    bounds = _facets(query, _BOUND_TERMS) - {"average"}
+    asked = [c for c in cells if _bound_of(c.column_header) in bounds]
+    if all(c.is_missing for c in asked or cells):
+        return TableResolution(status="missing_value", table=t, cells=asked or cells,
                                reason="the source table reports no value for this row and column")
     present = [c for c in cells if not c.is_missing]
     if any(c.kind == "text" for c in present):
@@ -674,6 +706,35 @@ def resolve(query: str, tables: Sequence[VerifiedTable]) -> TableResolution:
     if any(c.unit is None for c in present):
         return TableResolution(status="unresolved", table=t, cells=present, reason="the unit is not stated in the table header")
     return TableResolution(status="resolved", table=t, cells=present)
+
+
+def _rows_named_in_full(query: str, group: Sequence[Tuple[int, VerifiedTable, int]]) -> List[Tuple[int, VerifiedTable, int]]:
+    """Rows whose whole label is in the question. A label inside a longer named one ("Coke" in "Petroleum Coke") does not count."""
+    q = f" {_norm(query)} "
+    named = {}
+    for c in group:
+        label = _norm(_strip_footnote(c[1].rows[c[2]][1]))
+        if label and re.search(rf"(?<![\w-]){re.escape(label)}(?![\w-])", q):
+            named.setdefault(label, []).append(c)
+    longest = [x for x in named if not any(x != y and x in y for y in named)]
+    return [c for x in longest for c in named[x]]
+
+
+_BROAD = {"coal", "coals", "oil", "oils", "gas", "gases", "wood", "waste", "wastes", "biomass", "boiler", "boilers", "engine",
+          "engines", "stove", "stoves", "coke", "kiln", "kilns", "fuel", "fuels"}
+
+
+def _broad_name(query: str, tables: Sequence[VerifiedTable], qtoks: set) -> List[str]:
+    """Rows to choose from when the question names only a family ("coal", "boilers") and asks for one value."""
+    if not _facets(query, _MEASURE_TERMS) and not _facets(query, _GAS_TERMS):
+        return []
+    # The glossary turns one Bangla word into several English ones; only the family words among them name a row.
+    asked = {t for t in qtoks if t in _BROAD} - {"fuel", "fuels"}
+    other = {t for t in re.findall(r"[a-z]{3,}", _norm(query))} - _BROAD - _QUESTION_VOCAB - {"apply", "applies", "gwp"}
+    if not asked or other:
+        return []
+    rows = {f"{t.table_id}: {label}" for t in tables for _g, label in t.rows if asked & set(_row_key_tokens(label))}
+    return sorted(rows) if len(rows) >= 2 else []
 
 
 def _partial_row_matches(tables: Sequence[VerifiedTable], qtoks: set) -> List[str]:

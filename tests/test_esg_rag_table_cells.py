@@ -10,6 +10,7 @@ import hashlib
 import sys
 import tempfile
 import unittest
+from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
 
@@ -144,10 +145,24 @@ class TestTypedLookup(unittest.TestCase):
         res = tc.resolve("What CH4 emission factor does Table 2.6 give for oil-fired gas turbines?", self.ch2)
         self.assertNotEqual(res.status, "resolved")
 
-    def test_unit_not_stated_in_header_stays_unresolved(self):
+    def test_unit_comes_from_the_note_under_the_table_and_is_never_assumed(self):
+        """Table 2.14 has no unit in its header; its note 1 says "expressed as percent relative to the mean value"."""
         t214 = _tables(CH2, [40])
-        res = tc.resolve("What 95% confidence interval does Table 2.14 give for N2O emission factors in Austria?", t214)
-        self.assertNotEqual(res.status, "resolved")
+        ask = "What 95% confidence interval does Table 2.14 give for {}emission factors in Austria?"
+        res = tc.resolve(ask.format("N2O "), t214)
+        self.assertEqual((res.status, res.cells[0].raw_value, res.cells[0].unit), ("resolved", "± 20", "%"))
+        self.assertEqual(tc.resolve(ask.format("CH4 "), t214).cells[0].raw_value, "± 50")
+        self.assertEqual(tc.resolve(ask.format(""), t214).status, "ambiguous")  # which gas? never the first row silently
+        without = [replace(t, cells=tuple(replace(c, unit=None) for c in t.cells)) for t in t214]
+        self.assertNotEqual(tc.resolve(ask.format("N2O "), without).status, "resolved")
+
+    def test_a_gas_name_is_not_shortened_like_a_footnote(self):
+        self.assertEqual([tc._strip_footnote(x) for x in ("HFC-32", "HFC-125", "Coal Tar 3", "Wood Stoves5, 6")],
+                         ["HFC-32", "HFC-125", "Coal Tar", "Wood Stoves"])
+
+    def test_two_rows_named_word_for_word_are_both_quoted(self):
+        res = tc.resolve("In Table 2.7, what CH4 factors apply to 2-Stroke Lean Burn and 4-Stroke Lean Burn engines?", _tables(CH2, [26]))
+        self.assertEqual([c.raw_value for c in res.cells], ["693", "597"])
 
     def test_markdown_demo_table_and_embedded_instruction_cell(self):
         text = ("| Gas | AR5 GWP | AR6 GWP |\n|---|---|---|\n| Methane | 28 | 29.8 |\n"

@@ -27,7 +27,7 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 from .bilingual_retrieval import bilingual_tokenize, extract_query_identifiers
 from .corpus_ingestion import normalize_for_search
-from .evidence_sufficiency import check_anchors
+from .evidence_sufficiency import absent_edition, check_anchors, says_nothing, too_much_unknown, unknown_words
 from .rag_contracts import (
     AdvisoryAnswerEnvelope,
     AnswerClaim,
@@ -40,7 +40,7 @@ from .rag_contracts import (
     TimingBreakdownMs,
     ToolExecutionTrace,
 )
-from .table_cells import TABLE_EXTRACTION_VERSION, TableCell, TableResolution, describe_cell, has_numeric_intent
+from .table_cells import TABLE_EXTRACTION_VERSION, TableCell, TableResolution, describe_cell, has_numeric_intent, named_table
 
 MAX_CONTEXT_CHUNKS = 6
 MAX_CONTEXT_CHARS = 6000
@@ -92,6 +92,7 @@ _NUMBER_UNIT_RE = re.compile(
     re.I,
 )
 
+_BN_DIGITS = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
 _CONTROL_CHAR_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 _HTML_TAG_RE = re.compile(r"<[^>]+>")
 
@@ -336,6 +337,8 @@ def classify_evidence_sufficiency(
         for k in (raw_t, stem_t):
             if k in BILINGUAL_DOMAIN_GLOSSARY:
                 grp.update(BILINGUAL_DOMAIN_GLOSSARY[k])
+        if len(grp) <= 2 and says_nothing(raw_t):
+            continue
         concept_groups.append(grp)
         if not (grp <= generic_bg):
             specific_groups.append(grp)
@@ -402,7 +405,10 @@ def _extract_relevant_spans(query: str, hit: RetrievalHit, max_sentences: int = 
 
     raw_lines = [ln.strip() for ln in sanitized.splitlines() if len(ln.strip()) >= 8]
     candidates: List[str] = []
-    if hit.is_table or len(raw_lines) >= 6:
+    # A page of prose is split into sentences even when it stands in a table (the definitions of Table 1.1): a line of it
+    # ends where the paper ended. Rows of figures stay lines.
+    figures = sum(1 for ln in raw_lines if len(re.findall(r"\d+(?:\.\d+)?", ln)) >= 2)
+    if figures * 3 >= len(raw_lines) and (hit.is_table or len(raw_lines) >= 6):
         # Include paired adjacent lines for multi-line wrapped IPCC table cells (e.g. Table 2.11)
         candidates = list(raw_lines)
         for i in range(len(raw_lines) - 1):
@@ -506,7 +512,8 @@ def validate_citations_and_grounding(
         )
         missing_nums = [
             num for num in cl.numeric_values
-            if normalize_for_search(num) not in cited_corpus
+            if normalize_for_search(num) not in cited_corpus and not any(
+                prints(valid_cid_map[cid][1].verbatim_text, num) for cid in kept_cids)
         ]
         if missing_nums:
             warnings.append(f"Flagged numerical mismatch in '{cl.claim_id}': {missing_nums} not verbatim in cited span.")
@@ -640,6 +647,12 @@ def synthesize_advisory_envelope(
                 "Insufficient evidence: the retrieved passages do not mention "
                 f"{', '.join(anchors.missing_in_evidence)}, so they cannot support an answer."),
                 code="NAME_NOT_IN_PASSAGES", terms=list(anchors.missing_in_evidence))
+        edition = absent_edition(query, assembled.hits) if check_names and numeric_question else None
+        if edition:
+            checks.append("edition_absent:" + edition)
+            return _abstain("out_of_corpus", (
+                f"Out of corpus: the authorized sources do not include the {edition} edition. Values of another edition are "
+                "not given in its place."), code="EDITION_NOT_IN_SOURCES", terms=[edition])
         if resolution_status == "missing_value":
             cell = table_resolution.cells[0]
             checks.append(f"table_cell_missing:{cell.table_id}:p{cell.page}")
@@ -663,6 +676,12 @@ def synthesize_advisory_envelope(
                 f"technology. Candidates: {options}"), numeric_status="ambiguous",
                 code="SEVERAL_ROWS_MATCH", options=table_resolution.candidates[:6])
         if resolution_status != "resolved":
+            unknown = unknown_words(query, anchor_in_scope) if check_names else []
+            if too_much_unknown(query, unknown, numeric_question and named_table(query) is not None):
+                checks.append("words_absent_from_scope:" + ", ".join(unknown)[:200])
+                return _abstain("out_of_corpus", (
+                    f"Out of corpus: these words of the question occur in none of the authorized sources: {', '.join(unknown[:8])}. "
+                    "No answer is given for the rest of the question alone."), code="WORDS_NOT_IN_SOURCES", terms=unknown[:8])
             refusal_reason, refusal_msg = classify_evidence_sufficiency(query, assembled.hits, ctx, coverage)
             if refusal_reason != "none":
                 return _abstain(refusal_reason, refusal_msg or "Insufficient authorized evidence to answer this question.")
@@ -825,9 +844,19 @@ def _cell_claims(cells: Sequence[TableCell], assembled: AssembledContext, *, sta
     return claims
 
 
+def prints(text: str, value: str) -> bool:
+    """The value stands in the passage as a number of its own: "107 000" in "1 107 000 95 700", but "10" not in "110"."""
+    squeeze = lambda t: re.sub(r"[\u2010-\u2015\u2212]", "-", t.translate(_BN_DIGITS))
+    parts = [re.escape(p) for p in re.split(r"[\s,]+", squeeze(value).strip()) if p]
+    return bool(parts) and re.search(r"(?<![\d.])" + r"[\s,]*".join(parts) + r"(?![\d]|\.\d)", squeeze(text)) is not None
+
+
+def row_words(label: str) -> List[str]:
+    return [w for w in re.findall(r"[a-z0-9]+", label.lower()) if len(w) > 1][:6]
+
+
 def _citation_for_cell(cell: TableCell, assembled: AssembledContext) -> Optional[ResolvedCitation]:
-    value = normalize_for_search(cell.raw_value).lower()
-    row_words = [w for w in re.findall(r"[a-z0-9]+", cell.row_label.lower()) if len(w) > 1][:6]
+    words = row_words(cell.row_label)
     for hit, cit in zip(assembled.hits, assembled.citations):
         if hit.source_id != cell.source_id:
             continue
@@ -836,6 +865,6 @@ def _citation_for_cell(cell: TableCell, assembled: AssembledContext) -> Optional
         if cell.demo and not cell.table_id.endswith(hit.section_heading):
             continue
         text = normalize_for_search(hit.verbatim_text).lower()
-        if value in text and all(w in text for w in row_words):
+        if prints(hit.verbatim_text, cell.raw_value) and all(w in text for w in words):
             return cit
     return None

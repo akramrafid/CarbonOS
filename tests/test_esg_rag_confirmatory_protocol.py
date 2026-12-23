@@ -101,10 +101,10 @@ class TestConfirmatoryProtocol(unittest.TestCase):
 class P04FrozenSet(unittest.TestCase):
     def test_the_p04_set_is_unchanged_since_it_was_frozen_and_shares_nothing_with_disclosed_sets(self):
         for split in ("confirmatory", "workspace"):
-            self.assertEqual(ev.split_sha256(split), ev.FROZEN_SPLIT_SHA256[split], split)
-        new = ev.load_items("confirmatory")
-        old = [i for i in ev.load_items() if i.split != "confirmatory"]
-        self.assertFalse({ev.norm_text(i.question) for i in new} & {ev.norm_text(i.question) for i in old})
+            self.assertEqual(rce.split_sha256(split), rce.FROZEN_SPLIT_SHA256[split], split)
+        new = rce.load_items("confirmatory")
+        old = [i for i in rce.load_items() if i.split != "confirmatory"]
+        self.assertFalse({rce.norm_text(i.question) for i in new} & {rce.norm_text(i.question) for i in old})
         cells = lambda items: {(t["table_id"], " ".join(t["row_terms"]), t["column_terms"][0]) for i in items for t in i.raw.get("numeric_targets", [])}
         self.assertFalse(cells(new) & cells(old))
 

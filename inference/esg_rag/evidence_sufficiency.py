@@ -52,6 +52,94 @@ _EN_JURISDICTIONS = {
 _FORMULA_SPLIT_RE = re.compile(r"\b(co|ch|n|so|sf|nh|hfc|h)\s+(\d)(o)?\b")
 
 
+# Everyday Bangla of a question: words that say how something is asked, not what it is about. Stems; endings are removed first.
+_BN_EVERYDAY = set("""
+উৎস খাত উপখাত কার্যকর ব্যবহার ব্যবহৃত ব্যবধান অন্তর্ভুক্ত গণনা অন্যান্য অন্য ব্যবস্থা বছর সাল মাস দিন দেওয়া দেয় দেখাও করতে হবে হতে কোনো নিম্ন উচ্চ
+সর্বনিম্ন সর্বোচ্চ ন্যূনতম পরিসর বোঝা বোঝায় কাজ উন্নত অনুন্নত সবচেয়ে বলা বলে বলতে অধীন রিপোর্ট প্রতিবেদন তালিকা তালিকাভুক্ত দুটি নির্দেশ
+নির্দেশিকা নিশ্চিত বাধ্যতামূলক নির্ধারিত ভিত্তিক ভিত্তি বনাম মোট বড় ছোট শতাংশ স্তর অংশ মধ্য মধ্যে প্রাথমিক কঠিন তরল মূলত মূল প্রধান প্রধানত কাকে
+বিভাগ প্রয়োজন উপযুক্ত সংজ্ঞায়িত সম্পর্কে অনুশীলন ভালো আলাদা পরীক্ষা ধরন কী ক্ষেত্র প্রযোজ্য শর্ত বাদ তুলনা পেতে পাওয়া যায় যাবে রেফারেন্স
+প্যারামিটার হিসেবে বিকল্প থাকলে থাকা না নেই শেষ ঘটে ভিন্ন ওপর উপর নির্ভর কথা নিয়ে নিয়ম অসুবিধা বাস্তব এক একই দেশ জাতীয় বেশি কম গড় সংগ্রহ কারণ কারণে
+আগে পরে নোট বৈশিষ্ট্য ভূমিকা নাম তারিখ ভাগ বিভক্ত প্রক্রিয়া প্রতি টন ইউনিট পরিমাণ সীমা মাত্রা হার কে কার কাদের কবে কতজন কতটি আমাদের আমার আপনি তা তার
+তাদের কোথা কীসের কেমন ধরনের বোঝানো উল্লেখ উল্লিখিত অনুসারে মতে দরকার নির্বাচন যাচাই তৈরি রাখা লেখা জন্যে সাথে সঙ্গে প্রকার নিয়মিত কারখানা
+অঞ্চল দায়িত্ব শক্তি অগ্রাধিকার জারি হালনাগাদ ছিল আছে করুন করেছে পেয়েছে হয় হলে পালন উদ্ভূত মধ্যবর্তী দৃঢ়ভাবে টাকা
+ডেমো টেবিলে সারণিতে তে এ কোন কিলোমিটার কনফিগারেশন ব্যবস্থার হিসাবে গ্রেড এনার্জি ইন্ডাস্ট্রিজ সেক্টর
+""".split())
+_EN_EVERYDAY = set("""about also because been before being both could each else have here into know like mean means more most must need
+only other over please same some such than them then there they those through tell show find explain describe define defined definition called
+known said says footnote footnotes cited want were your ours much many long often another between during after against within without should would state stated states
+""".split())
+# Acronyms whose sources write the words in lower case.
+_ACRONYMS = {"ECC": ("environmental clearance",), "EAC": ("energy attribute certificate",), "PPA": ("power purchase agreement",),
+             "GWP": ("global warming potential",), "NCV": ("net calorific value",), "EF": ("emission factor",)}
+_BN_WORD = re.compile(r"[ঀ-৿]+[0-9]*")
+
+
+def says_nothing(token: str) -> bool:
+    """An everyday Bangla word, which an English passage cannot be expected to contain."""
+    from .bilingual_retrieval import _BN_STOPWORDS, _strip_bn_suffix
+    from .corpus_ingestion import normalize_for_search
+    known = {normalize_for_search(w) for w in (*_BN_EVERYDAY, *_BN_STOPWORDS)}
+    return bool({token, _strip_bn_suffix(token)} & known)
+
+
+def unknown_words(query: str, in_scope: Optional[Callable[[str], bool]] = None) -> List[str]:
+    """Bangla words that no source can be checked for: not everyday, not in the glossary, and in none of the caller's
+    passages. The sources are mostly English, so without this a question about something else looked answered because the
+    rest of it ("factor", "table 1.4") matched. A Bangla name directly before its Latin form in brackets is explained by it."""
+    from .bilingual_retrieval import BILINGUAL_DOMAIN_GLOSSARY, _BN_STOPWORDS, _strip_bn_suffix
+    from .corpus_ingestion import normalize_for_search
+
+    q = normalize_for_search(query)
+    for m in list(re.finditer(r"\(\s*[A-Za-z][^)]*\)", q)):
+        words = list(_BN_WORD.finditer(q[:m.start()]))[-len(m.group(0).split()) - 1:]
+        for w in words:
+            q = q[:w.start()] + " " * (w.end() - w.start()) + q[w.end():]
+    if not _BN_CHARS.search(q):  # an English question: words that occur nowhere in the caller's sources
+        from .table_cells import _QUESTION_VOCAB
+        words = dict.fromkeys(w for w in re.findall(r"[a-z][a-z-]{3,}", q.lower()) if w not in _QUESTION_VOCAB | _STOP | _EN_EVERYDAY)
+        return [w for w in words if in_scope is not None and not in_scope(w) and not (w.endswith("ed") and in_scope(w[:-1]))]
+    known = {normalize_for_search(w) for w in (*_BN_EVERYDAY, *_BN_STOPWORDS)}
+    known |= {normalize_for_search(part) for key in BILINGUAL_DOMAIN_GLOSSARY for part in re.split(r"[ -]", key)}
+    gazetteer = " ".join(normalize_for_search(bn) for bn, _ in _BN_GAZETTEER)
+    out: List[str] = []
+    for m in _BN_WORD.finditer(q):
+        word = m.group(0)
+        forms = {word, _strip_bn_suffix(word), _strip_bn_suffix(_strip_bn_suffix(word))}
+        forms |= {f[: -len("ভিত্তিক")] for f in forms if f.endswith("ভিত্তিক")} | {f[:-3] + "ৎ" for f in forms if f.endswith("তের")}
+        forms |= {f[:-1] for f in forms if f.endswith("র") and len(f) > 3} | {f + "র" for f in forms}
+        if len(word) < 3 or forms & known or any(f in gazetteer for f in forms if len(f) > 3):
+            continue
+        if in_scope is not None and any(in_scope(f) for f in forms if len(f) >= 3):
+            continue
+        if word not in out:
+            out.append(word)
+    return out
+
+
+def too_much_unknown(query: str, unknown: Sequence[str], names_a_table: bool) -> bool:
+    """One unknown word is enough when a value of a named table is asked and no cell answers it: the word is the row. Any
+    other question is refused when at least two words, and a third of what it says, are unknown."""
+    content = [w for w in re.findall(r"[A-Za-z]{4,}|[ঀ-৿]{3,}", query)]
+    return bool(unknown) if names_a_table else len(unknown) >= 2 and len(unknown) * 3 >= len(content)
+
+
+_EDITION_WORDS = re.compile(r"guideline|edition|version|revised|refinement|supplement|নির্দেশিকা|সংস্করণ|রিফাইনমেন্ট|সংশোধিত", re.I)
+_COMPARES = re.compile(r"\b(?:since|relative|chang\w*|compar\w*|differ\w*|new|than|versus|vs)\b|তুলনা|পরিবর্তন|পার্থক্য|থেকে", re.I)
+
+
+def absent_edition(query: str, hits: Sequence[object]) -> Optional[str]:
+    """The edition year of a value question when no retrieved source is of that edition. A 2006 text that mentions the 1996
+    Guidelines does not hold the 1996 values."""
+    q = (query or "").translate(_BN_DIGITS)
+    if _COMPARES.search(q):
+        return None
+    for m in _YEAR_RE.finditer(q):
+        near = q[max(0, m.start() - 45): m.end() + 45]
+        if _EDITION_WORDS.search(near) and not any(m.group(1) in f"{getattr(h, 'edition', '')} {getattr(h, 'filename', '')}" for h in hits):
+            return m.group(1)
+    return None
+
+
 @dataclass(frozen=True)
 class AnchorCheck:
     anchors: Tuple[str, ...]
@@ -132,7 +220,12 @@ def query_anchors(query: str) -> List[str]:
 def _present(anchor: str, haystack: str, raw_haystack: str = "") -> bool:
     if anchor.isupper() and len(anchor) >= 2 and anchor.isalpha() and raw_haystack:
         # acronyms are case-specific: "FAR" is not the word "far", "EU" is not "eu" inside a word
-        return re.search(r"(?<![A-Za-z0-9])" + re.escape(anchor) + r"s?(?![A-Za-z])", raw_haystack) is not None
+        if re.search(r"(?<![A-Za-z0-9])" + re.escape(anchor) + r"s?(?![A-Za-z])", raw_haystack):
+            return True
+        # ECC is there when "Environmental Clearance Certificate" is
+        spelled = r"[ -]".join(rf"{c}[a-z]{{3,}}" for c in anchor)
+        return len(anchor) >= 3 and (re.search(rf"\b{spelled}", raw_haystack) is not None
+                                     or any(phrase in haystack for phrase in _ACRONYMS.get(anchor, ())))
     a = normalize(anchor)
     stem = a[:-1] if a.endswith("s") and len(a) > 3 else a
     # plural tolerant; a trailing footnote marker ("Pits4", "Combustor2") still counts as the word
@@ -153,9 +246,14 @@ def check_anchors(query: str, hits: Sequence[object], in_scope: Optional[Callabl
     anchors = query_anchors(query)
     hay, raw = evidence_haystack(hits)
     missing = [a for a in anchors if not _present(a, hay, raw)]
+    for m in re.finditer(r"[A-Z][a-z]+(?: [A-Z][a-z]+){2,4}", query or ""):  # "High Speed Diesel" is there when HSD is
+        if _present("".join(w[0] for w in m.group(0).split()), hay, raw):
+            missing = [a for a in missing if a not in m.group(0).split()]
     out_of_scope = [a for a in missing if in_scope is not None and not in_scope(a)]
+    from .table_cells import has_numeric_intent, named_table
+    value_asked = has_numeric_intent(query) and named_table(query) is None  # a figure of a named report or gas must come from a passage that names it
     hard = [a for a in missing if _kind(a) in ("year", "identifier", "jurisdiction")
-            or (_kind(a) == "acronym" and a in out_of_scope)]
+            or (_kind(a) == "acronym" and (value_asked or a in out_of_scope))]
     soft = [a for a in anchors if _kind(a) in ("name", "acronym")]
     soft_missing = [a for a in soft if a in missing]
     ratio = len(soft_missing) / len(soft) if soft else 0.0

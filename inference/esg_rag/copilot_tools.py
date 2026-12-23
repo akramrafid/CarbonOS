@@ -35,6 +35,8 @@ from .auth import Principal
 from .bilingual_retrieval import BilingualCorpusRetriever, _is_chunk_authorized, source_status
 from .copilot_compare import NoComparison, asks_for_change, compare, describe
 from .context_assembler import (
+    prints,
+    row_words,
     decompose_bounded_query,
     detect_policy_block,
     sanitize_untrusted_text,
@@ -627,7 +629,6 @@ def _resolve_table_question(query: str, hits: Sequence[RetrievalHit], retriever:
     support: List[RetrievalHit] = []
     if resolution.status in ("resolved", "missing_value"):
         for cell in resolution.cells:
-            value = normalize_for_search(cell.raw_value).lower()
             for c in authorized:
                 if len(support) >= _MAX_SUPPORT_CHUNKS or c.source_id != cell.source_id:
                     continue
@@ -637,7 +638,8 @@ def _resolve_table_question(query: str, hits: Sequence[RetrievalHit], retriever:
                     continue
                 if any(s.chunk_id == c.chunk_id for s in support):
                     continue
-                if value and value in normalize_for_search(c.verbatim_text).lower():
+                text = normalize_for_search(c.verbatim_text).lower()  # the row must be in it too: other rows print the same value
+                if prints(c.verbatim_text, cell.raw_value) and all(w in text for w in row_words(cell.row_label)):
                     support.append(_chunk_hit(c, rank=len(support) + 1))
     return resolution, support
 
