@@ -146,10 +146,10 @@ sys.path.insert(0, sys.argv[1])
 from esg_rag import router
 from esg_rag.auth import Principal
 from esg_rag.copilot_tools import run_bounded_copilot_turn
-state = router.get_copilot_status(principal=None)
+p = Principal(sub="u", organization_id="o", role="auditor", is_demo=False, is_platform_operator=False)
+state = router.get_copilot_status(principal=p)
 status_built_index = router._LAZY_COPILOT is not None
 retriever, coverage, method, notice, tier = router._get_lazy_copilot_retriever()
-p = Principal(sub="u", organization_id="o", role="auditor", is_demo=False, is_platform_operator=False)
 env = run_bounded_copilot_turn(query="What is the default NCV of Lignite in Table 1.2?", principal=p, db=None,
                                retriever=retriever, coverage=coverage, retrieval_method=method, official_only=True)
 print(json.dumps({"method": method, "tier": tier, "status_method": state["active_retrieval_method"],

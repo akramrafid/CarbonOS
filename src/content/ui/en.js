@@ -620,6 +620,11 @@ export default {
       yes: 'Yes', no: 'No', add: { entity: 'Add legal entity', facility: 'Add facility', period: 'Add period' }, save: 'Save', saved: 'Saved.',
     },
     copilotPage: {
+      references: {
+        title: 'Reference sources', kind: 'Kind', description: 'Published documents this system knows of. Only those marked “Can be cited” are read; for the others there is a record, not a text.',
+        tier: { official_public: 'Published by an authority', authorised_private: 'Copyrighted standard', synthetic_demo: 'Invented for the demonstration', experimental: 'Unchecked summary' },
+        status: { INDEXED: 'Can be cited', METADATA_ONLY: 'Record only', AWAITING_LICENSED_COPY: 'Needs a licensed copy', SUPERSEDED: 'Replaced by a newer edition', DEMO_ONLY: 'Demonstration only' },
+      },
       form: 'Ask about evidence', history: 'Recent answers', clear: 'Clear',
       historyNote: 'Up to 10 questions and answers stay on this page until you leave it or clear them. The service does not store what you ask; it logs only the kind of question, the tools used and the time.',
       corpus: {
@@ -872,7 +877,7 @@ export default {
       readOnlyBadge: 'Read-only advisory', periodContext: 'Active reporting period: {{period}}', corpusCoverageTitle: 'What the Copilot can read',
       corpusOfficialPartial: '{{present}} of {{expected}} official documents are loaded and match their published files. The others are missing.',
       corpusDemoOnly: 'Only demonstration summaries are loaded. No official document is.',
-      corpusOfficialComplete: 'All official documents are loaded and match their published files ({{present}} of {{expected}}).', missingOfficialLabel: 'Missing',
+      corpusOfficialComplete: 'All official documents are loaded and match their published files ({{present}} of {{expected}}).',
       generationFallbackBadge: 'Answers quote documents and stored records. No outside AI service is used', cancelSearch: 'Cancel search', searchCancelled: 'Search cancelled.',
       claimsHeading: 'Statements with their sources', toolsUsedHeading: 'Read-only tools used', editionConflictsHeading: 'Edition & source notices',
       workspaceLinkLabel: 'Open in workspace', badgeOfficial: 'Official IPCC PDF', badgeDemo: 'Demo summary',

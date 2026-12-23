@@ -604,6 +604,11 @@ export default {
       add: { entity: 'আইনি প্রতিষ্ঠান যোগ করুন', facility: 'স্থাপনা যোগ করুন', period: 'সময়কাল যোগ করুন' }, save: 'সংরক্ষণ করুন', saved: 'সংরক্ষিত হয়েছে।',
     },
     copilotPage: {
+      references: {
+        title: 'রেফারেন্স উৎস', kind: 'ধরন', description: 'যেসব প্রকাশিত নথির কথা এই সিস্টেম জানে। শুধু “উদ্ধৃত করা যায়” লেখা নথিগুলো পড়া হয়; বাকিগুলোর শুধু তথ্য আছে, লেখা নেই।',
+        tier: { official_public: 'কর্তৃপক্ষের প্রকাশিত', authorised_private: 'কপিরাইটযুক্ত মানদণ্ড', synthetic_demo: 'ডেমোর জন্য বানানো', experimental: 'যাচাই না করা সারসংক্ষেপ' },
+        status: { INDEXED: 'উদ্ধৃত করা যায়', METADATA_ONLY: 'শুধু তথ্য আছে', AWAITING_LICENSED_COPY: 'লাইসেন্স করা কপি লাগবে', SUPERSEDED: 'নতুন সংস্করণ এসেছে', DEMO_ONLY: 'শুধু ডেমোর জন্য' },
+      },
       form: 'প্রমাণ সম্পর্কে জিজ্ঞাসা করুন', history: 'সাম্প্রতিক উত্তর', clear: 'মুছুন',
       historyNote: 'পৃষ্ঠা ছাড়া বা মুছে ফেলার আগ পর্যন্ত সর্বোচ্চ 10টি প্রশ্ন ও উত্তর এখানে থাকে। আপনি কী জিজ্ঞাসা করেছেন তা সেবাটি সংরক্ষণ করে না; শুধু প্রশ্নের ধরন, ব্যবহৃত টুল ও সময় লগে থাকে।',
       corpus: {
@@ -844,7 +849,7 @@ export default {
       readOnlyBadge: 'শুধু পরামর্শ, কিছু বদলায় না', periodContext: 'সক্রিয় রিপোর্টিং সময়কাল: {{period}}', corpusCoverageTitle: 'কোপাইলট যা পড়তে পারে',
       corpusOfficialPartial: '{{expected}}টি মূল নথির মধ্যে {{present}}টি আছে এবং প্রকাশিত ফাইলের সঙ্গে মেলে। বাকিগুলো নেই।',
       corpusDemoOnly: 'শুধু ডেমো সারসংক্ষেপ আছে। কোনো মূল নথি নেই।', corpusOfficialComplete: 'সব মূল নথি আছে এবং প্রকাশিত ফাইলের সঙ্গে মেলে ({{expected}}টির মধ্যে {{present}}টি)।',
-      missingOfficialLabel: 'যা নেই', generationFallbackBadge: 'উত্তর নথি ও সংরক্ষিত রেকর্ড থেকে উদ্ধৃত। বাইরের কোনো AI সেবা ব্যবহার হয় না',
+      generationFallbackBadge: 'উত্তর নথি ও সংরক্ষিত রেকর্ড থেকে উদ্ধৃত। বাইরের কোনো AI সেবা ব্যবহার হয় না',
       cancelSearch: 'অনুসন্ধান বাতিল করুন', searchCancelled: 'অনুসন্ধান বাতিল করা হয়েছে।', claimsHeading: 'উৎসসহ বক্তব্য',
       toolsUsedHeading: 'ব্যবহৃত টুল (কিছু বদলায় না)', editionConflictsHeading: 'সংস্করণ ও উৎস সতর্কতা',
       workspaceLinkLabel: 'ওয়ার্কস্পেসে খুলুন', badgeOfficial: 'IPCC-র মূল PDF', badgeDemo: 'ডেমো সারসংক্ষেপ', badgeTenant: 'প্রতিষ্ঠানের নিজস্ব নথি',

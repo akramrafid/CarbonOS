@@ -312,8 +312,12 @@ def _unavailable_official_source(query: str, ctx: QueryContext, coverage: Corpus
     for missing_fname in coverage.official_missing_filenames:
         aliases = _MISSING_OFFICIAL_DOC_ALIASES.get(missing_fname, (missing_fname.lower(),))
         if missing_fname.lower() in q_lower or any(a in q_lower for a in aliases):
+            from .corpus_governance import entry_for, load
+            known = load()
+            newer = next((d for d in known if d["id"] == (entry_for(missing_fname, known) or {}).get("superseded_by")), None)
             return (f"Unavailable official source: '{missing_fname}' is AWAITING_OWNER_PDF and is not indexed in the "
-                    "official namespace. Demo summaries are not substituted.")
+                    "official namespace. Demo summaries are not substituted."
+                    + (f" It has also been replaced by: {newer['title']}, {newer['edition']}." if newer else ""))
     return None
 
 

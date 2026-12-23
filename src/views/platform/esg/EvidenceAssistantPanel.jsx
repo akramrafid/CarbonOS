@@ -94,7 +94,6 @@ export default function EvidenceAssistantPanel({ canWrite, isDemoWorkspace = fal
   };
 
   const coverage = copilotStatus.data?.corpus_coverage;
-  const missing = coverage?.official_missing_filenames || [];
   const complete = coverage?.is_official_complete || corpusStatus.data?.grounding_readiness === 'READY_OFFICIAL_CORPUS';
   const counts = coverage && { present: coverage.official_present_verified, expected: coverage.official_expected };
   const outcome = ({ response }) => P(outcomeKey(response));
@@ -149,11 +148,25 @@ export default function EvidenceAssistantPanel({ canWrite, isDemoWorkspace = fal
           <aside aria-label={C('corpusCoverageTitle')} data-copilot-corpus-status className={`max-w-prose space-y-1 border-l-2 py-1 pl-4 text-ui text-fg-secondary ${complete ? 'border-status-success' : 'border-status-warning'}`}>
             <p className="font-semibold text-fg-primary">{C('corpusCoverageTitle')}</p>
             <p>{coverage ? C(coverage.is_official_complete ? 'corpusOfficialComplete' : coverage.official_present_verified > 0 ? 'corpusOfficialPartial' : 'corpusDemoOnly', counts) : <span lang="en">{corpusStatus.data?.guidance}</span>}</p>
-            {missing.length > 0 && <p>{C('missingOfficialLabel')}: <span className="break-words">{missing.join(', ')}</span></p>}
             <p>{C('generationFallbackBadge')}. {corpusStatus.data && P('ownDocuments', { count: corpusStatus.data.tenant_documents_count })}</p>
           </aside>
         )}
       </section>
+
+      {copilotStatus.data?.sources && (
+        <Panel title={P('references.title')} description={P('references.description')}>
+          <Table caption={P('references.title')} rows={copilotStatus.data.sources} columns={[
+            { key: 'title', label: P('document'), render: (doc) => (
+              <span className="block max-w-prose break-words" lang="en">
+                {doc.source_url ? <a href={doc.source_url} target="_blank" rel="noreferrer" className="font-medium text-accent underline underline-offset-4">{doc.title}</a> : <span className="font-medium">{doc.title}</span>}
+                <span className="block text-caption text-fg-secondary">{doc.publisher}. {doc.edition}</span>
+              </span>
+            ) },
+            { key: 'tier', label: P('references.kind'), render: (doc) => P(`references.tier.${doc.tier}`) },
+            { key: 'status', label: t('workspace.common.status'), render: (doc) => <StatusChip tone={doc.citation_eligible ? 'success' : 'waiting'}>{P(`references.status.${doc.status}`)}</StatusChip> },
+          ]} />
+        </Panel>
+      )}
 
       <DocumentComparisonPanel documents={documents} />
 

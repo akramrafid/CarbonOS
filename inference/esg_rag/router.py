@@ -178,7 +178,9 @@ def get_copilot_status(principal: Principal = Depends(require("read"))):
     tier = _LAZY_COPILOT[4] if _LAZY_COPILOT else configured_retrieval_tier()
     method, notice = _LAZY_COPILOT[2:4] if _LAZY_COPILOT else (TIER_METHODS[tier], None)
     info = describe_embedding() if tier == "r2" else {"model_name": "not used (sparse tier)", "is_fallback": False}
-    return build_copilot_readiness_state(embedding_info=info, active_method=method, retrieval_tier=tier, retrieval_notice=notice).model_dump()
+    from .corpus_governance import public_list
+    return {**build_copilot_readiness_state(embedding_info=info, active_method=method, retrieval_tier=tier, retrieval_notice=notice).model_dump(),
+            "sources": public_list(bool(principal.is_demo))}
 
 
 _LAZY_COPILOT = None  # (retriever, coverage, method, notice, tier)
