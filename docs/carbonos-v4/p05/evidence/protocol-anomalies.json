@@ -1,0 +1,18 @@
+{
+ "written": "Before the rules were run on the public data. The part `frozen` is filled in after the choice and before the confirmation.",
+ "seed": 20261225,
+ "data": "UCI customers with at least 30 unbroken months; the same two halves as for the forecasts.",
+ "what_can_be_measured": "The data have no labels. (1) How many flags the unchanged data produce: an upper limit for false alarms, because some of them may be real events. (2) How many planted faults are found, and how many months later.",
+ "what_cannot": "Precision and recall on real faults of real factories: NOT EVALUATED.",
+ "faults": {
+  "spike_1.5": "one month times 1.5", "spike_1.25": "one month times 1.25", "drop_0.5": "one month times 0.5", "drop_0.75": "one month times 0.75",
+  "zero": "one month recorded as 0", "decimal_10": "one month times 10", "unit_1000": "one month divided by 1000",
+  "shift_1.3": "every month from then on times 1.3", "copied": "the figure of the month before"
+ },
+ "place": "For each customer and fault one month, drawn from the 19th month to the last but two.",
+ "found": "A flag of a fitting rule on that month that the unchanged series does not have. A shift counts if it is seen within three months, as a shift or as a single month.",
+ "grid": {"scales": [3, 4, 5], "share": [0.15, 0.2, 0.3]},
+ "choice": "The pair that finds the most of spike_1.5 and drop_0.5 together, among those with at most 0.5 statistical flags per customer and year on unchanged data. At a tie the one with fewer flags.",
+ "criteria": {"flags_per_customer_year_at_most": 0.75, "decimal_and_unit_found_pct_at_least": 95, "spike_and_drop_found_pct_at_least": 70},
+ "frozen": null
+}
