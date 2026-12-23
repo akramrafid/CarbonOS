@@ -59,10 +59,12 @@ Zeros: a measure that cannot be formed is left empty and never becomes 0. The 95
 ## Repeat it
 
 ```bash
-.venv/bin/python scripts/climate/evaluate.py repeat              # about 3 minutes; compares with the stored file
+.venv/bin/python scripts/climate/evaluate.py repeat              # one to three minutes; prints the result and stores nothing
 .venv/bin/python scripts/climate/evaluate_anomalies.py repeat
 .venv/bin/python scripts/climate/more_measures.py
 .venv/bin/python scripts/climate/month_changes.py
 ```
+
+The printed result has to be compared with the stored file. That was done on 24 December 2026: every number was equal, only the stage name and the running time differed ([14](14_FULL_REGRESSION_AND_CI_EVIDENCE.md)).
 
 The seeds are 20261224 and 20261225. The product itself uses no random numbers.

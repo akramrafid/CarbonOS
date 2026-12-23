@@ -53,7 +53,7 @@ Of the tests skipped on SQLite, 42 run on PostgreSQL. The other one is the real 
 
 ## Can the scientific results be reproduced?
 
-Both confirmations were run a second time with the stored code and data. Every number is the same as in the stored file; only the running time differs.
+Both confirmations were run a second time with the stored code and data. Every number is the same as in the stored file; only the stage name and the running time differ.
 
 | Command | Time |
 |---|---|
