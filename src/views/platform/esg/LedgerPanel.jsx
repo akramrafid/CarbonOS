@@ -78,7 +78,7 @@ export default function LedgerPanel({ me, can, types, periods, facilities, initi
         {r.unit_raw !== r.unit && <span className="block text-caption text-fg-muted">{L('entered')} {formatQuantity(r.quantity_raw)} {r.unit_raw}</span>}</span>) },
     { key: 'source', label: L('source'), render: (r) => (billIdOf(r)
       ? <Link href={sectionHref('evidence', { bill: billIdOf(r) })} className="text-accent underline underline-offset-4 decoration-accent/40 hover:decoration-accent">{L('openBill')}</Link>
-      : <span title={r.source_ref || undefined} className="block max-w-[15rem] text-fg-secondary sm:truncate 3xl:max-w-md">{hasEvidenceMetadata(r) ? r.source_ref || r.evidence_snippet || L('document') : L('noSource')}</span>) },
+      : <span title={r.source_ref || undefined} className="block max-w-[15rem] sm:max-w-[clamp(8rem,calc(100vw-77rem),15rem)] text-fg-secondary sm:truncate 3xl:max-w-md">{hasEvidenceMetadata(r) ? r.source_ref || r.evidence_snippet || L('document') : L('noSource')}</span>) },
     { key: 'status', label: t('workspace.common.status'), render: (r) => <><StatusBadge status={r.status} />{r.review_comment && <span className="block max-w-[16rem] text-caption text-fg-secondary">{r.review_comment}</span>}</> },
     { key: 'actions', label: L('actions'), hideLabel: true, align: 'right', render: (r) => (
       <div className="flex flex-wrap gap-2 sm:justify-end">

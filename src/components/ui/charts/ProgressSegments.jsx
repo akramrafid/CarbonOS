@@ -13,9 +13,9 @@ export function ProgressSegments({ title, unit, source, segments, none, renderLa
       <div aria-hidden="true" className="flex h-2.5 gap-0.5 overflow-hidden rounded-sm bg-bg-muted">
         {segments.map((s) => (s.count > 0 ? <span key={s.id} className={FILL[s.tone]} style={{ flexGrow: s.count }} /> : null))}
       </div>
-      <ul className="grid gap-x-6 gap-y-1 sm:grid-cols-2">
+      <ul className="grid grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] gap-x-6 gap-y-1">
         {segments.map((s) => (
-          <li key={s.id} data-segment={s.id} className="flex items-center justify-between gap-3 border-b border-border-subtle py-1.5 last:border-0 sm:last:border-b">
+          <li key={s.id} data-segment={s.id} className="flex items-center justify-between gap-2 border-b border-border-subtle py-1.5">
             <StatusChip tone={s.tone}>{renderLabel(s)}</StatusChip>
             <span className="text-ui font-semibold tabular-nums text-fg-primary">{s.count ?? <span className="font-normal text-fg-secondary">{none}</span>}</span>
           </li>
