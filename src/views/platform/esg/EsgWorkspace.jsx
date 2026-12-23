@@ -232,11 +232,14 @@ export default function EsgWorkspace() {
   };
 
   const handleResetDemo = async () => {
+    setRef({ types: null, periods: null, facilities: null }); // the new records have new ids, so the section starts again
     await action.run(async () => {
-      await resetDemoSession();
-      setRef({ types: null, periods: null, facilities: null }); // the new records have new ids, so the section starts again
-      await refreshAll();
-      await loadRef();
+      try {
+        await resetDemoSession();
+        await refreshAll();
+      } finally {
+        await loadRef();
+      }
     }, t('workspace.demoBanner.resetDone'));
   };
 

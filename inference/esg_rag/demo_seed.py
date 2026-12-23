@@ -89,18 +89,34 @@ def _dates(data: dict) -> dict:
 
 
 def seed_demo_organization(db, sub: str, org_id: str = None) -> dict:
-    """Load the fixture for one visitor. All or nothing: the services' commits become flushes until the end."""
+    """Load the fixture for one visitor. All or nothing: the services' commits become flushes until the end.
+
+    With org_id, the workspace is replaced in the same transaction. Everybody else sees the old content until the new
+    one is complete, and a load that fails leaves the old content and its files in place.
+    """
     fx = fixture()
     db.commit()
     db.commit = db.flush  # ponytail: instance override, so 400 service calls share one transaction
+    files = document_store.get_tenant_dir(org_id) if org_id else None
+    aside = files.with_name(f"{files.name}.replaced") if files else None
     try:
+        if org_id:
+            _delete_rows(db, org_id)
+            shutil.rmtree(aside, ignore_errors=True)
+            if files.is_dir():
+                files.rename(aside)
         summary = _seed(db, fx, sub, org_id)
-    except BaseException:
         del db.commit
+        db.commit()
+    except BaseException:
+        vars(db).pop("commit", None)
         db.rollback()
+        if files and aside.is_dir():
+            shutil.rmtree(files, ignore_errors=True)
+            aside.rename(files)
         raise
-    del db.commit
-    db.commit()
+    if aside:
+        shutil.rmtree(aside, ignore_errors=True)
     return summary
 
 
@@ -252,11 +268,11 @@ def state_sha256(db, org_id: str) -> str:
     return hashlib.sha256(json.dumps(rows, ensure_ascii=False).encode()).hexdigest()
 
 
-def clean_demo_organization(db, org_id: str, delete_org: bool = True) -> None:
-    """Delete everything a demonstration organization owns. The database itself refuses this for real organizations."""
+def _delete_rows(db, org_id: str) -> None:
+    """Everything a demonstration organization owns. The database itself refuses this for real organizations."""
     org = db.get(ESGOrganization, org_id)
     if org is None or not org.is_demo:
-        return
+        raise FixtureError("Only a demonstration workspace can be emptied")
     runs = select(CalculationRun.id).where(CalculationRun.organization_id == org_id)
     db.execute(CalculationLine.__table__.delete().where(CalculationLine.run_id.in_(runs)))
     documents = select(ESGDocument.id).where(ESGDocument.tenant_id == org_id)
@@ -268,8 +284,15 @@ def clean_demo_organization(db, org_id: str, delete_org: bool = True) -> None:
         if "tenant_id" in table.c:
             db.execute(table.delete().where(table.c.tenant_id == org_id))
     db.expire_all()
-    if delete_org:
-        db.delete(org)
+
+
+def clean_demo_organization(db, org_id: str) -> None:
+    """Remove a demonstration organization with its records and files. Does nothing to a real one."""
+    org = db.get(ESGOrganization, org_id)
+    if org is None or not org.is_demo:
+        return
+    _delete_rows(db, org_id)
+    db.delete(org)
     db.commit()
     shutil.rmtree(document_store.get_tenant_dir(org_id), ignore_errors=True)
 

@@ -174,6 +174,20 @@ class TestDemoFixture(ESGApiTestCase):
         self.demo, self.seed = again, again["seed_summary"]
         self.assert_totals("fy2526", "fy2526_start", calculate=False)
 
+    def test_a_reset_that_fails_keeps_the_workspace(self):
+        self.ok(self.upload_live(), 201)
+        db = self.Session()
+        self.addCleanup(db.close)
+        org = self.demo["tenant_id"]
+        before = demo_seed.state_sha256(db, org)
+        files = sorted(p.name for p in Path(demo_seed.document_store.get_tenant_dir(org)).rglob("*"))
+        with mock.patch.object(demo_seed.ledger, "lock_period", side_effect=RuntimeError("stop")), self.assertRaises(RuntimeError):
+            self.client.post(f"{API}/demo/reset", headers=self.as_("owner"))
+        db.expire_all()
+        self.assertEqual(demo_seed.state_sha256(db, org), before)
+        self.assertEqual(sorted(p.name for p in Path(demo_seed.document_store.get_tenant_dir(org)).rglob("*")), files)
+        self.ok(self.client.get(f"{API}/periods", headers=self.as_("owner")))  # still a member
+
     def test_locked_period_audit_trail_and_evidence(self):
         periods = {p["id"]: p for p in self.ok(self.client.get(f"{API}/periods", headers=self.as_("auditor")))["items"]}
         self.assertEqual(periods[self.seed["periods"]["fy2425"]]["status"], "LOCKED")

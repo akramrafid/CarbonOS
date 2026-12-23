@@ -208,7 +208,6 @@ def reset_demo_session(
     if not principal.is_demo:
         raise HTTPException(403, "Reset operation is restricted to demo workspaces.")
     with _one_workspace_at_a_time(db):
-        demo_seed.clean_demo_organization(db, principal.organization_id, delete_org=False)
         seeded = demo_seed.seed_demo_organization(db, sub=principal.sub, org_id=principal.organization_id)
     log.info("Reset demo workspace org=%s sub=%s", principal.organization_id, principal.sub)
     return _session_response(principal.sub, seeded)
