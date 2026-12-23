@@ -19,11 +19,12 @@
 2. No tool of the Copilot writes. Its list is fixed in code.
 3. A reading is a proposal. Two people stand between it and the ledger.
 4. If something is not found, say so. Never fill in a usual value.
-5. Two readings that agree are still no proof.
-6. A question set is frozen with its hash before it is run, and run once. **All three sets of P04 are used up.** A new claim needs a new set, best written by somebody else.
-7. After a change of a pinned PDF: `cd inference && python -m esg_rag.table_cells`.
-8. Refusals carry a code; the page words it in both languages.
-9. A new address with a record number goes into `test_esg_cross_tenant_sweep`.
+5. Two readings that agree are still no proof. A number from a scan is quoted only as a person left it.
+6. Test on a fresh installation and in the service image. The development laptop has packages that others lack.
+7. A question set is frozen with its hash before it is run, and run once. **All three sets of P04 are used up.** A new claim needs a new set, best written by somebody else.
+8. After a change of a pinned PDF: `cd inference && python -m esg_rag.table_cells`.
+9. Refusals carry a code; the page words it in both languages.
+10. A new address with a record number goes into `test_esg_cross_tenant_sweep`.
 
 ## Ready for P05 when
 

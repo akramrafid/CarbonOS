@@ -16,6 +16,8 @@ Times vary with what else the laptop does: an earlier run with two readers neede
 
 The upload does not wait for the reading. The page asks for the state again and shows what the service says.
 
+On a CI machine with four processors, inside the service image and with four readers at once, a page took 5.2 s (median) and 7.5 s (p95). Expect a small server to be two to three times slower than this laptop.
+
 ## Answers of the Copilot
 
 | | One reader | Two readers |

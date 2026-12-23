@@ -7,7 +7,7 @@ The walk of P03 is unchanged and needs nothing from P04 ([script](../p03/13_EXEC
 | # | Step | Say |
 |---|---|---|
 | 1 | Evidence vault, upload: the scan of a fictional Bangla bill (the file comes from the sample link on the page) | "This is a drawn bill of a fictional company. The reading happens now, on this laptop." |
-| 2 | Wait about four seconds. 158,400 kWh appears, marked as unsure | "The two readings disagreed, so the system asks a person." |
+| 2 | Wait about four seconds. 158,400 kWh appears, marked as unsure (with other versions of Tesseract it may be missing; then type it) | "The two readings disagreed, so the system asks a person." |
 | 3 | The amount could not be read. Type 1,900,800 BDT from the picture | "It does not guess." |
 | 4 | Try to approve it as the same person: refused. Change to Reviewer and approve | "Nobody approves their own work." |
 | 5 | The total has not changed | "A document is not yet an entry in the accounts. That needs its own approval." |
@@ -24,16 +24,18 @@ The scan is read by the same service as any upload. There is no stored answer an
 
 ## Rehearsals
 
-Laptop, every network connection blocked by the system, commit `f9f1b97`:
+Laptop, every network connection blocked by the system, commit `2a96e52`:
 
 | Part | Language, theme | Result | Time of one run |
 |---|---|---|---|
-| Main walk | English, dark | **5 of 5** | 9.5–10.6 s |
-| Main walk | Bangla, light | **5 of 5** | 9.1–10.9 s |
-| Extra part | English, dark | **3 of 3** | 11.7–18.3 s |
-| Extra part | Bangla, light | **3 of 3** | 11.9–15.7 s |
+| Main walk | English, dark | **5 of 5** | 10.8–13.8 s |
+| Main walk | Bangla, light | **5 of 5** | 9.2–12.0 s |
+| Extra part | English, dark | **3 of 3** | 14.1–17.4 s |
+| Extra part | Bangla, light | **3 of 3** | 16.8–20.3 s |
 
-Records: [evidence/demo](evidence/demo/). The times are those of a script, not of a talk. The main walk took 7.0–7.8 s in P03; the laptop was busier now, and the cause was not examined further.
+Records: [evidence/demo](evidence/demo/). The times are those of a script, not of a talk. The laptop was busy with other programs. Repeated once each on `5ed00b0` when it was quieter, the main walk took 7.4 and 7.8 s, as in P03, and the extra part 12.7 and 11.6 s. All passed.
+
+In CI the rehearsal failed at first in WebKit, the engine of Safari. When a page is left, WebKit reports each cancelled request as an error, and the script took that for an error of the page. It now ignores this one message, and only while a page is being left. Ten of ten WebKit runs on the laptop then passed.
 
 A wrong total, an error in the console or a request to an address outside the laptop makes a run fail. The totals are the same as in P02 and P03: 3,773.328 / 4,208.032 / 4,308.840 t.
 

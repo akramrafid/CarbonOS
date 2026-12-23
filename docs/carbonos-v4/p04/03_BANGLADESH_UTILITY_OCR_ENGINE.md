@@ -12,6 +12,8 @@
 
 Files: `bill_extract.py`, `ocr.py`, `ocr_preprocess.py`, `bill_text.py`, `bill_rules.py`, `bill_service.py` in `inference/esg_rag/`.
 
+The Tesseract version matters: see the server image in [04](04_OCR_DATASET_AND_EVALUATION.md). The service image uses 5.5.
+
 ## Issuers
 
 | Issuer | Profile | Checked on a real bill |
@@ -34,6 +36,7 @@ A field that is not found is listed as missing. No default is ever filled in.
 |---|---|
 | `1.234`: thousand or decimal? | Refused as ambiguous, unless the bill's own form proves one reading |
 | `03/04/2026`: March or April? | Refused, unless another date on the bill proves day first |
+| Bangla and Latin digits in one number | Refused |
 | Indian grouping `12,34,567` and Bangla digits | Read; wrong grouping is refused |
 | Reading difference × multiplier ≠ consumption | Finding |
 | Present reading lower than the previous one | Finding |

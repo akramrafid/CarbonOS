@@ -40,6 +40,18 @@ Citation numbers are given by the server. A number the server did not give does 
 
 A figure from the ledger carries **no** citation to a passage. It names the stored records and the calculation instead, so no text is shown as proof of a number it does not contain.
 
+## Numbers from a scan
+
+The text of a scanned bill contains misreadings. So its numbers are quoted only as a person left them:
+
+| On the scan | In an answer |
+|---|---|
+| Confirmed by a person | As printed |
+| Corrected by a person | "1,900,800 BDT [corrected by a person]" |
+| Rejected, or read but never checked | "[not checked]", or left out |
+
+For other scanned documents the reviewer approves the whole text; numbers read with a confidence below 0.75 are left out. Text from a digital PDF is quoted as it is.
+
 ## Documents that disagree
 
 Two approved documents with different figures for the same thing are both shown, with the difference. They are compared only if period, facility and printed account or meter are the same. The Copilot does not choose between them.

@@ -62,6 +62,8 @@ CarbonOS is not fully accepted, not ready for production and not assured by anyb
 
 - The five issuers in the tests are fictional, and one agent wrote both the pages and the reader.
 - Consumption printed in Bangla digits always needs a person.
+- Photographs of only a part of a bill were not measured.
+- A server finds slightly fewer fields than the laptop on which the result was measured (73 against 75 %).
 - The Copilot has no reading comprehension. It can quote a true sentence that does not answer the question.
 - Its official knowledge is two chapters of the IPCC guidelines. It cannot answer questions on Bangladesh law.
 - No values are proposed for renewable records, meter lists and supplier declarations.

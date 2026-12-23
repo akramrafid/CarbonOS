@@ -1,5 +1,5 @@
 {
-  "commit": "f9f1b97",
+  "commit": "2a96e52",
   "uncommitted_changes": false,
   "fixture": "53e836042f39",
   "dataset": {
@@ -23,63 +23,63 @@
       "steps": [
         {
           "name": "home",
-          "ms": 155
+          "ms": 174
         },
         {
           "name": "challenge",
-          "ms": 65
+          "ms": 145
         },
         {
           "name": "workspace",
-          "ms": 286
+          "ms": 662
         },
         {
           "name": "upload",
-          "ms": 2345
+          "ms": 2651
         },
         {
           "name": "check-values",
-          "ms": 676
+          "ms": 439
         },
         {
           "name": "send",
-          "ms": 140
+          "ms": 307
         },
         {
           "name": "own-record",
-          "ms": 18
+          "ms": 22
         },
         {
           "name": "approve",
-          "ms": 226
+          "ms": 270
         },
         {
           "name": "calculate",
-          "ms": 663
+          "ms": 741
         },
         {
           "name": "report",
-          "ms": 134
+          "ms": 107
         },
         {
           "name": "evidence",
-          "ms": 530
+          "ms": 590
         },
         {
           "name": "project-file",
-          "ms": 100
+          "ms": 71
         },
         {
           "name": "proposal",
-          "ms": 40
+          "ms": 35
         },
         {
           "name": "reset",
-          "ms": 2853
+          "ms": 3371
         }
       ],
-      "started": "2026-12-23T17:00:27.574Z",
-      "seconds": 10.729
+      "started": "2026-12-23T17:40:31.644Z",
+      "seconds": 12.024
     },
     {
       "run": 2,
@@ -87,63 +87,63 @@
       "steps": [
         {
           "name": "home",
-          "ms": 151
+          "ms": 203
         },
         {
           "name": "challenge",
-          "ms": 77
+          "ms": 148
         },
         {
           "name": "workspace",
-          "ms": 408
+          "ms": 351
         },
         {
           "name": "upload",
-          "ms": 2318
+          "ms": 2321
         },
         {
           "name": "check-values",
-          "ms": 728
+          "ms": 672
         },
         {
           "name": "send",
-          "ms": 168
+          "ms": 311
         },
         {
           "name": "own-record",
-          "ms": 23
+          "ms": 18
         },
         {
           "name": "approve",
-          "ms": 268
+          "ms": 262
         },
         {
           "name": "calculate",
-          "ms": 725
+          "ms": 694
         },
         {
           "name": "report",
-          "ms": 119
+          "ms": 173
         },
         {
           "name": "evidence",
-          "ms": 521
+          "ms": 557
         },
         {
           "name": "project-file",
-          "ms": 64
+          "ms": 120
         },
         {
           "name": "proposal",
-          "ms": 34
+          "ms": 23
         },
         {
           "name": "reset",
-          "ms": 2277
+          "ms": 3379
         }
       ],
-      "started": "2026-12-23T17:00:38.303Z",
-      "seconds": 10.338
+      "started": "2026-12-23T17:40:43.668Z",
+      "seconds": 11.768
     },
     {
       "run": 3,
@@ -151,63 +151,63 @@
       "steps": [
         {
           "name": "home",
-          "ms": 187
+          "ms": 198
         },
         {
           "name": "challenge",
-          "ms": 81
+          "ms": 108
         },
         {
           "name": "workspace",
-          "ms": 386
+          "ms": 413
         },
         {
           "name": "upload",
-          "ms": 2400
+          "ms": 3035
         },
         {
           "name": "check-values",
-          "ms": 626
+          "ms": 772
         },
         {
           "name": "send",
-          "ms": 154
+          "ms": 317
         },
         {
           "name": "own-record",
-          "ms": 23
+          "ms": 25
         },
         {
           "name": "approve",
-          "ms": 238
+          "ms": 257
         },
         {
           "name": "calculate",
-          "ms": 552
+          "ms": 771
         },
         {
           "name": "report",
-          "ms": 164
+          "ms": 141
         },
         {
           "name": "evidence",
-          "ms": 473
+          "ms": 648
         },
         {
           "name": "project-file",
-          "ms": 87
+          "ms": 106
         },
         {
           "name": "proposal",
-          "ms": 37
+          "ms": 39
         },
         {
           "name": "reset",
-          "ms": 3197
+          "ms": 2240
         }
       ],
-      "started": "2026-12-23T17:00:48.641Z",
-      "seconds": 10.914
+      "started": "2026-12-23T17:40:55.436Z",
+      "seconds": 11.644
     },
     {
       "run": 4,
@@ -215,63 +215,63 @@
       "steps": [
         {
           "name": "home",
-          "ms": 125
+          "ms": 164
         },
         {
           "name": "challenge",
-          "ms": 64
+          "ms": 71
         },
         {
           "name": "workspace",
-          "ms": 254
+          "ms": 341
         },
         {
           "name": "upload",
-          "ms": 2277
+          "ms": 2326
         },
         {
           "name": "check-values",
-          "ms": 505
+          "ms": 673
         },
         {
           "name": "send",
-          "ms": 135
+          "ms": 267
         },
         {
           "name": "own-record",
-          "ms": 24
+          "ms": 17
         },
         {
           "name": "approve",
-          "ms": 237
+          "ms": 256
         },
         {
           "name": "calculate",
-          "ms": 640
+          "ms": 600
         },
         {
           "name": "report",
-          "ms": 96
+          "ms": 130
         },
         {
           "name": "evidence",
-          "ms": 481
+          "ms": 532
         },
         {
           "name": "project-file",
-          "ms": 69
+          "ms": 87
         },
         {
           "name": "proposal",
-          "ms": 29
+          "ms": 35
         },
         {
           "name": "reset",
-          "ms": 2347
+          "ms": 1829
         }
       ],
-      "started": "2026-12-23T17:00:59.555Z",
-      "seconds": 9.515
+      "started": "2026-12-23T17:41:07.080Z",
+      "seconds": 9.546
     },
     {
       "run": 5,
@@ -279,63 +279,63 @@
       "steps": [
         {
           "name": "home",
-          "ms": 154
-        },
-        {
-          "name": "challenge",
-          "ms": 70
-        },
-        {
-          "name": "workspace",
-          "ms": 191
-        },
-        {
-          "name": "upload",
-          "ms": 1736
-        },
-        {
-          "name": "check-values",
-          "ms": 564
-        },
-        {
-          "name": "send",
           "ms": 136
         },
         {
+          "name": "challenge",
+          "ms": 63
+        },
+        {
+          "name": "workspace",
+          "ms": 303
+        },
+        {
+          "name": "upload",
+          "ms": 1710
+        },
+        {
+          "name": "check-values",
+          "ms": 563
+        },
+        {
+          "name": "send",
+          "ms": 150
+        },
+        {
           "name": "own-record",
-          "ms": 24
+          "ms": 28
         },
         {
           "name": "approve",
-          "ms": 241
+          "ms": 224
         },
         {
           "name": "calculate",
-          "ms": 591
+          "ms": 653
         },
         {
           "name": "report",
-          "ms": 149
+          "ms": 166
         },
         {
           "name": "evidence",
-          "ms": 540
+          "ms": 452
         },
         {
           "name": "project-file",
-          "ms": 67
+          "ms": 70
         },
         {
           "name": "proposal",
-          "ms": 32
+          "ms": 38
         },
         {
           "name": "reset",
-          "ms": 2186
+          "ms": 2215
         }
       ],
-      "started": "2026-12-23T17:01:09.070Z",
-      "seconds": 9.06
+      "started": "2026-12-23T17:41:16.626Z",
+      "seconds": 9.184
     }
   ]
 }

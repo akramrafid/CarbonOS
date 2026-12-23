@@ -51,6 +51,7 @@ Stable codes, no library text, no file path, no hint whether a foreign document 
 - **No outside penetration test.** All tests were written by the author of the code.
 - No real ClamAV was running.
 - On macOS the memory limit of the child process does not work; on Linux it does. The time limit works on both.
+- The program libraries of the reading process are part of the service's requirements since `3db0a5a`. Before that a fresh installation could not read any document. It failed closed: nothing was invented.
 - Passages are kept in the clear in the database; only the original file is encrypted.
 - The roles of the database on a real server are untested (open from P02).
 

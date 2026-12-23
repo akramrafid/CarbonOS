@@ -68,6 +68,24 @@ One wrong value remains there: 23673 was read as 29699 by **both** readings. Two
 
 One setting of the measuring program was changed on the development set: the word by which it recognises its own fictional issuers. This is not part of the product.
 
+## Does a server read the same?
+
+No, slightly less. The final result above was measured on a Mac with Tesseract 5.5.3. CI now builds the real service image and reads the development pages in it, on every push ([file](evidence/development-ocr-server-image.json)):
+
+| 105 development pages | Image before (Debian 12, Tesseract 5.3.0) | **Image now (Debian 13, 5.5.0)** | Mac (5.5.3) |
+|---|---|---|---|
+| Fields found | 62 % | **73 %** | 75 % |
+| Of these at 150 dpi fax quality | 18 % | **56 %** | 58 % |
+| Consumption accepted | 40 of 85 | **47 of 85** | 50 of 85 |
+| Wrong but accepted | 1 of 508 | **1 of 596** | 1 of 619 |
+| Invented | 0 of 20 | **0 of 20** | 0 of 20 |
+
+The one wrong value is the same 23673 on all three. CI fails if more than 1 % of the critical values are wrong without a flag. The final set was not run on the server image, because it is meant to be run once.
+
+After the final run one rule was added: a number in two scripts is refused (`3d2efba`). On the development pages it removed four wrong proposals and no correct one.
+
+A second change (`e28c8c9`) stops the reader from erasing the stems of large letters in a close photograph. The picture given to Tesseract was compared before and after for all 210 pages of the development and final sets: not one pixel differs, so the results above still hold. The test pages are all whole pages; **a photograph of only a part of a bill is not among them.**
+
 ## Leakage control
 
 - Pages used for improvement and for the result share no seed, value or file.

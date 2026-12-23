@@ -54,4 +54,9 @@ The one failure was a test that shared a request limiter with other tests. It is
 | A question about one bill could be answered from another bill | A true sentence as the answer to a different question | `fcd8584` |
 | Two factories' figures were reported as a contradiction | False alarm | `fcd8584` |
 | Half a number (`bb, 29,000`) was read as a number | Wrong value with high confidence | `0388b3e` |
+| **After a person corrected a misread number, the Copilot still quoted the misread one**, from an approved document | Wrong number with a citation. Found late, after the first push, while examining a failure on Linux. No question set covered it | `973931d` |
+| OpenCV was missing in the list of required packages | On a fresh installation no document could be read. The development laptop had the package from earlier work. Found by CI | `3db0a5a` |
+| A misread number in mixed Bangla and Latin digits was proposed as a value, marked as unsure | 39,700,800,801 BDT instead of 1,900,800 on Tesseract 5.3 | `3d2efba` |
+| A close photograph of a few words was read as nonsense: "Units consumed" became digits. The stems of large letters were erased as table lines, a step new in P04 | Nothing was accepted, because the words were unsure. Found by CI | `e28c8c9` |
+| A figure that could not be read was asked for twice on the page | Confusing | `2ab1118` |
 | The Copilot gave "1 kg/TJ" as the CH4 factor "for boilers", though the fuel was not named | Unsupported number. Found by the frozen question set | `c370a06`, `041ec0f` |

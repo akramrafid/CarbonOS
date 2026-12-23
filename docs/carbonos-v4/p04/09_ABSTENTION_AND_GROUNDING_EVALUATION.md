@@ -60,6 +60,12 @@ All three sets together:
 
 24 questions about figures, documents and changes: 23 of 24 in the first run. "Which evidence documents are waiting for review?" was searched in texts instead of the register. This is repaired; the same 24 now pass, which proves only the repair.
 
+## A fault the question sets did not find
+
+Until `973931d` the Copilot quoted the raw text of an approved scan. A bill amount had been read as "$9,00,b00 BOT", a person had corrected it to 1,900,800 BDT, and the Copilot still answered with the misread figure. All its question sets use digital documents, so none could show it. It is fixed and has its own tests. **This is one more reason for an independent evaluation:** the author of the questions had not thought of this case.
+
+After the fix all sets were run again on the new code. Their results did not change; they count as development data now.
+
 ## Attacks
 
 | Attack | Test | Result |
@@ -71,6 +77,7 @@ All three sets together:
 | Old edition, replaced document | `test_a_replaced_document_is_no_longer_quoted`, registry tests | Not quoted |
 | Wrong row, wrong gas, wrong unit | `test_esg_rag_table_cells` | Refused or asked back |
 | Mixed languages, ambiguous dates | The question sets, `test_dates` | As above |
+| A corrected or unchecked number of a scan | `test_a_misread_number_is_never_quoted_after_a_person_corrected_it` | The corrected value is quoted and marked |
 | Foreign bill instead of the named one | `test_a_question_about_one_bill_is_never_answered_from_another` | Refused |
 
 ## Leakage control

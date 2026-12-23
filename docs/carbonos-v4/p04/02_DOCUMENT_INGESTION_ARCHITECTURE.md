@@ -64,6 +64,7 @@ One function, `_move()`, changes the status. It changes the row only if the stat
 | Input | State |
 |---|---|
 | PDF with text, PDF from a scanner, mixed PDF | Read; up to 20 pages |
+| Missing OpenCV or Tesseract | A digital PDF is still read; for a scan the page says that text recognition is missing |
 | JPEG, PNG, WEBP, multi-page TIFF | Read; the turn stored by a phone is respected |
 | Pages turned by 90, 180 or 270 degrees, skewed by a few degrees | Read |
 | English, Bangla, mixed | Read. Fully Bangla numbers nearly always need a person: see [04](04_OCR_DATASET_AND_EVALUATION.md) |
