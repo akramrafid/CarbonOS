@@ -54,10 +54,10 @@ export function DemoSessionBanner({ user, busy, onPersonaChange, onReset }) {
       <div className="min-w-0 max-w-prose">
         <p className="flex flex-wrap items-center gap-x-3 text-ui">
           <StatusChip tone="waiting" className="!font-semibold">{k('title')}</StatusChip>
-          {/* Its line is kept while the session opens, so the page does not move when it is known. */}
+          {/* This and the version below keep their room while the session opens, so the page does not move. */}
           <span className={user ? 'text-fg-secondary' : 'invisible'} data-demo-runtime={user && (user.isOfflineDemo ? 'offline_local' : 'hosted')}>{k(user && !user.isOfflineDemo ? 'hosted' : 'offline')}</span>
         </p>
-        <p className="mt-0.5 text-caption text-fg-secondary">{k('body')}{' '}{k('dataset')} <span className="font-mono" data-demo-dataset={dataset?.sha256} title={dataset && `SHA-256 ${dataset.sha256}`}>{dataset?.version ?? '…'}</span>.</p>
+        <p className="mt-0.5 text-caption text-fg-secondary">{k('body')}{' '}{k('dataset')} <span className={dataset ? 'font-mono' : 'invisible font-mono'} data-demo-dataset={dataset?.sha256} title={dataset && `SHA-256 ${dataset.sha256}`}>{dataset?.version ?? '0.0.0'}</span>.</p>
       </div>
       <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 sm:w-auto" inert={!user}>
         <span className="text-caption text-fg-secondary">{k('persona')}</span>
