@@ -61,7 +61,15 @@
   ]
  },
  "if_a_criterion_fails": "The first or second: seasonal naive is shipped alone. The third: intervals are marked provisional.",
- "frozen": null,
+ "frozen": {
+  "written": "After the third selection run, before the confirmation.",
+  "candidate": "fading_growth_1_0.7",
+  "gate": "unless_lost",
+  "interval_method": "relative-smooth-last12",
+  "engine": "0dad3c82b66aa2a97a663fefe3896ec48a4815be9794ee363e3ef84078968b38",
+  "data": "094102fb9c53406bc72ab508c41f3a1705fa1489a27fb248145926a8b435335b",
+  "evaluation_script": "06e4432e4fe5ae55ef2566db263db98d38ce365b63c84131c31aef296914edff"
+ },
  "gates": [
   "won",
   "unless_lost"
