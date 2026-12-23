@@ -51,7 +51,7 @@ class TestEmbeddingMemory(ESGApiTestCase):
         """The first upload after a start loads the model for up to half a minute. SQLite has one writer at a time, and the
         web service one event loop: the work comes before the first INSERT and not on the loop."""
         written, seen = [], []
-        event.listen(self.engine, "before_cursor_execute",
+        event.listen(self.ServiceSession.kw["bind"], "before_cursor_execute",
                      lambda _c, _cur, sql, *_a: written.append(sql) if sql.startswith("INSERT INTO esg_rag_") else None)
 
         def slow(_text, *_a, **_k):
