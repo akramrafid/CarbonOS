@@ -2,6 +2,7 @@
 Which forecasting model may compete, and how good is the product's forecast on real consumption?
 
     python scripts/climate/evaluate.py select      models and interval methods, on the selection half only
+    python scripts/climate/evaluate.py select2     the same after amendment 1: only models that need one customer's history
     python scripts/climate/evaluate.py confirm     the frozen choice, once, on data nobody has looked at
     python scripts/climate/evaluate.py repeat      the confirmation again, to check that the stored result can be reproduced
 
@@ -101,7 +102,7 @@ def interval_run(job):
             out.append((k + 1, float(f["low"][k] <= actual <= f["high"][k]), (f["high"][k] - f["low"][k]) / (actual or np.nan),
                         float(f["model"] != cf.BASELINE), abs(f["values"][k] - actual), abs(f["alternatives"][cf.BASELINE][k] - actual),
                         abs(f["alternatives"].get(candidate, f["values"])[k] - actual)))
-    return np.array(out)
+    return np.array(out).reshape(-1, 7)
 
 
 def pool(fn, jobs):
@@ -153,25 +154,29 @@ def intervals(runs):
         kept = [r for r in rows_of if len(r)]
         cover = np.array([r[:, 1].mean() for r in kept])
         everything = np.concatenate(kept)
-        ratio = lambda i: float(np.exp(np.mean([np.log(max(r[:, i].sum() / r[:, 5].sum(), 1e-9)) for r in kept if r[:, 5].sum()])))
+        ratio = lambda i: np.array([np.log(max(r[:, i].sum() / r[:, 5].sum(), 1e-9)) for r in kept if r[:, 5].sum()])
         return {"customers": len(kept), "forecasts": len(everything), "coverage_pct": round(100 * float(cover.mean()), 1),
                 "coverage_95": [round(100 * q, 1) for q in boot(cover)], "pooled_coverage_pct": round(100 * float(everything[:, 1].mean()), 1),
                 "median_width_pct_of_actual": round(100 * float(np.nanmedian(everything[:, 2])), 1),
                 "candidate_used_pct": round(100 * float(everything[:, 3].mean()), 1),
-                "relative_mae_product": round(ratio(4), 4), "relative_mae_candidate_always": round(ratio(6), 4)}
+                "relative_mae_product": round(float(np.exp(ratio(4).mean())), 4),
+                "relative_mae_candidate_always": round(float(np.exp(ratio(6).mean())), 4),
+                "gate_minus_always": {"log_difference": round(float((ratio(4) - ratio(6)).mean()), 4),
+                                      "standard_error": round(float((ratio(4) - ratio(6)).std(ddof=1) / np.sqrt(len(ratio(4)))), 4)}}
     out = {"steps_1_to_6": summary([r[r[:, 0] <= 6] for r in runs])}
     out["by_step"] = {str(k): summary([r[r[:, 0] == k] for r in runs]) for k in cf.HORIZONS if any((r[:, 0] == k).any() for r in runs if len(r))}
     return out
 
 
-def select():
+def select(pooled=True):
     series = half(load("uci_customers_monthly_kwh.csv"), "selection")
     names = list(cf.MODELS)
     tables = dict(zip(series, pool(errors_of, [(y, names) for _, y in series.values()])))
-    for key, table in boosted(series).items():
-        tables[key]["gradient_boosting"] = table
+    if pooled:
+        for key, table in boosted(series).items():
+            tables[key]["gradient_boosting"] = table
     scored = scores(tables, series)
-    order = names + ["gradient_boosting"]
+    order = list(scored)
     best = min(order, key=lambda m: scored[m]["log"].mean())
     close = {}
     for m in order:  # paired by customer
@@ -195,6 +200,8 @@ def confirm():
                          ("eia_industrial_states", load("eia_industrial_sales_monthly_mwh.csv"))):
         ys = [y for _, y in series.values()]
         tables = dict(zip(series, pool(errors_of, [(y, [cf.BASELINE, "persistence", candidate]) for y in ys])))
+        for key, table in boosted(series).items():  # for comparison only
+            tables[key]["gradient_boosting"] = table
         out[name] = {"models": table_of(scores(tables, series)), "product": intervals(pool(interval_run, [(y, candidate, None) for y in ys]))}
     u = out["uci_confirmation"]
     m, c = u["models"][candidate], u["product"]["steps_1_to_6"]
@@ -211,8 +218,8 @@ if __name__ == "__main__":
         raise SystemExit("The confirmation has been run. Use `repeat` to reproduce it.")
     result = {"stage": stage, "protocol_sha256": sha(OUT / "protocol.json"), "engine_sha256": sha(ROOT / "inference/esg_rag/climate_forecast.py"),
               "data_manifest_sha256": sha(DATA / "manifest.json"), "numpy": np.__version__,
-              **(select() if stage == "select" else confirm()), "seconds": round(time.time() - started, 1)}
+              **(select(stage == "select") if stage.startswith("select") else confirm()), "seconds": round(time.time() - started, 1)}
     text = json.dumps(result, indent=1) + "\n"
     if stage != "repeat":
-        (OUT / {"select": "forecast-selection.json", "confirm": "forecast-confirmation.json"}[stage]).write_text(text)
+        (OUT / {"select": "forecast-selection.json", "select2": "forecast-selection-2.json", "confirm": "forecast-confirmation.json"}[stage]).write_text(text)
     print(text)

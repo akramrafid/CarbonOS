@@ -10,14 +10,43 @@
  "evaluation": "Rolling origin, expanding window. First origin after 24 months, then every month. Steps 1 to 12; steps 1 to 6 decide.",
  "score": "For each customer: mean absolute error over all origins and steps, divided by that of seasonal naive on the same months. Averaged over customers as a geometric mean.",
  "choice_of_the_candidate": "The simplest model, in the order of the list, whose distance to the best model is at most one standard error (paired by customer). If that is seasonal naive or a simpler model, there is no candidate.",
- "models": ["persistence", "seasonal_naive", "moving_average_3", "moving_average_12", "drift", "seasonal_growth_3", "seasonal_growth_6", "seasonal_growth_12", "exponential_smoothing", "seasonal_smoothing", "growth_and_smoothing", "ridge_harmonic", "robust_trend", "holt_winters", "gradient_boosting"],
+ "models": [
+  "persistence",
+  "seasonal_naive",
+  "moving_average_3",
+  "moving_average_12",
+  "drift",
+  "seasonal_growth_3",
+  "seasonal_growth_6",
+  "seasonal_growth_12",
+  "exponential_smoothing",
+  "seasonal_smoothing",
+  "growth_and_smoothing",
+  "ridge_harmonic",
+  "robust_trend",
+  "holt_winters",
+  "gradient_boosting"
+ ],
  "not_tried": "Neural networks: 24 to 48 values for each customer cannot support a claim for them.",
- "interval_methods": ["absolute", "relative"],
+ "interval_methods": [
+  "absolute",
+  "relative"
+ ],
  "choice_of_the_interval": "On the selection half: coverage nearest to 80 %; if both lie between 78 and 82 %, the narrower one.",
+ "amendment_1": {
+  "written": "After the first selection run, before the second, and before anybody looked at the confirmation half.",
+  "why": "The first run (forecast-selection.json) chose gradient boosting. The product cannot use it: it learns from the histories of many customers, which are kept apart from each other, and the only pooled data are Portuguese. No model on a customer's own history beat seasonal naive over steps 1 to 6, but recent change helped at step 1 and hurt at step 6.",
+  "change": "A second family is tried: seasonal naive times the recent growth, where the growth fades by a constant factor with every step (fading_growth_<months>_<fade>). Months 1, 2, 3; fade 0.5, 0.7, 0.85.",
+  "rule": "The product's candidate is chosen by the same rule, among models that need one customer's history only. Gradient boosting stays a research result and is scored on the confirmation half for comparison; it cannot be promoted.",
+  "gate": "On the selection half two ways of using the candidate are compared: always, or only where it clearly won on that customer's own past. The one with the lower error is frozen, unless the difference is within one standard error; then the second one, which is the more careful."
+ },
  "criteria": {
   "relative_mae_upper_95_below": 1.0,
   "mase_geometric_below": 1.0,
-  "coverage_pct": [75, 85]
+  "coverage_pct": [
+   75,
+   85
+  ]
  },
  "if_a_criterion_fails": "The first or second: seasonal naive is shipped alone. The third: intervals are marked provisional.",
  "frozen": null

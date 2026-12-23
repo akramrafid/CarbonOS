@@ -56,6 +56,16 @@ def seasonal_growth(k: int) -> Model:
     return model
 
 
+def fading_growth(k: int, fade: float) -> Model:
+    """The same month last year, times the growth of the last k months over a year before. The growth counts less with
+    every month further ahead: what was unusual lately says a lot about next month and little about next year."""
+    def model(y, h):
+        before = y[-SEASON - k:-SEASON].sum()
+        growth = y[-k:].sum() / before if before > 0 else 1.0
+        return seasonal_naive(y, h) * (1 + (growth - 1) * fade ** np.arange(1, h + 1))
+    return model
+
+
 def _smooth(y, alpha):
     """Level after exponential smoothing for each alpha, and the squared one-step errors after the first year."""
     level, sse = np.full(len(alpha), y[0]), np.zeros(len(alpha))
@@ -146,6 +156,7 @@ MODELS: Dict[str, dict] = {  # id -> function, months it needs. The order is the
     "seasonal_growth_3": {"fn": seasonal_growth(3), "needs": 15},
     "seasonal_growth_6": {"fn": seasonal_growth(6), "needs": 18},
     "seasonal_growth_12": {"fn": seasonal_growth(12), "needs": 24},
+    **{f"fading_growth_{k}_{fade}": {"fn": fading_growth(k, fade), "needs": 12 + k} for k in (1, 2, 3) for fade in (0.5, 0.7, 0.85)},
     "exponential_smoothing": {"fn": exponential_smoothing, "needs": 12},
     "seasonal_smoothing": {"fn": seasonal_smoothing, "needs": 24},
     "growth_and_smoothing": {"fn": average(seasonal_growth(3), exponential_smoothing), "needs": 15},
