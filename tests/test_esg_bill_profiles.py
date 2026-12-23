@@ -261,7 +261,7 @@ class BillApiTest(ESGApiTestCase):
         self.assertEqual(self.call("POST", "user-a", "/bill-profiles/load-repository").status_code, 403)
         self.add_member(self.org_a, "operator-1", "esg_admin")  # operators act through a membership, as for factors
         loaded = self.ok("POST", "operator-1", "/bill-profiles/load-repository", None)
-        self.assertEqual(loaded, {"parameters": 35, "profiles": 21})
+        self.assertEqual(loaded, {"parameters": 39, "profiles": 21})
         listed = self.ok("GET", "user-a", "/bill-profiles", params={"limit": 200})
         self.assertEqual({p["status"] for p in listed["items"]}, {"DRAFT"})
         self.assertEqual(self.bill()["status"], "UNKNOWN_PROFILE")  # DRAFT seeds are never matched automatically

@@ -17,7 +17,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 from . import bill_profiles as bp
 from . import bill_rules
-from .bill_text import BillParseError, normalise_token, parse_date, parse_number
+from .bill_text import AmbiguousNumber, BillParseError, day_first_unproven, normalise_token, parse_date, parse_number
 
 SOURCES = ("pdf_text", "ocr", "manual")
 CHAR_WIDTH, LINE_HEIGHT = 6.0, 14.0  # geometry of text-layout fixtures and manual entry, in points
@@ -230,6 +230,17 @@ def normalise(p: bp.Parameter, raw: str, unit: Optional[str] = None):
     return raw.strip(), None
 
 
+def _is_number(text: str) -> bool:
+    """A number, also one whose separators are ambiguous: it is taken as found and then shown as not read."""
+    try:
+        parse_number(text)
+    except AmbiguousNumber:
+        return True
+    except BillParseError:
+        return False
+    return True
+
+
 def _unit_at(line: _Line, j: int, p: bp.Parameter) -> Optional[str]:
     if j >= len(line.words):
         return None
@@ -258,11 +269,8 @@ def _take(line: _Line, after: int, p: bp.Parameter, take: str):
         return None
     if p.dtype in bp.NUMERIC:
         for j, w in enumerate(rest):
-            try:
-                parse_number(w.text)
-            except BillParseError:
-                continue
-            return w.text, [w], _unit_at(line, after + j + 1, p)
+            if _is_number(w.text):
+                return w.text, [w], _unit_at(line, after + j + 1, p)
         return None
     return rest[0].text, [rest[0]], None
 
@@ -361,13 +369,7 @@ class _Extraction:
             n += 1
             path = f"{ppath}/{t['group']}:{n}" if ppath else f"{t['group']}:{n}"
             self.add(label_key, path, band[0], line.words[:band[1]], None, line, value=band[0])
-            numbers = []
-            for j in range(band[1], len(line.words)):
-                try:
-                    parse_number(line.words[j].text)
-                    numbers.append(j)
-                except BillParseError:
-                    continue
+            numbers = [j for j in range(band[1], len(line.words)) if _is_number(line.words[j].text)]
             for key, j in zip(t["columns"], numbers):
                 self.add(key, path, line.words[j].text, [line.words[j]], _unit_at(line, j + 1, self.params[key]), line)
             for key, markers in t["flags"].items():
@@ -384,6 +386,8 @@ class _Extraction:
                     continue
                 try:
                     value = parse_number(w.text)
+                except AmbiguousNumber:
+                    value = None
                 except BillParseError:
                     continue
                 self.out.append(Extracted(None, "", line.text, value, None, line.page, w.bbox, self.doc.source,
@@ -472,6 +476,15 @@ def evaluate_bill(rows: Sequence[Extracted], profile: dict) -> Tuple[List[Extrac
     params, groups = profile_parameters(profile), profile["groups"]
     values = Values(rows, params, groups)
     derived_rows, findings = [], []
+
+    for r in rows:
+        if r.value is None and r.raw_text and r.status == "extracted":
+            findings.append(_finding("VALUE_NOT_READ", True, r.group_index,
+                                     f"{r.key}: found, but its number or date can be read in more than one way", r.key))
+    dates = [r.raw_text for r in rows if isinstance(r.value, dt.date)]
+    if day_first_unproven(dates):
+        findings.append(_finding("DATE_ORDER_ASSUMED", False, "", "The dates are read day first; no date on this "
+                                 "document shows which number is the day", "DATE_ORDER_ASSUMED"))
 
     for d in profile["derived"]:
         expr = bill_rules.compile_expression(d["expr"], params)

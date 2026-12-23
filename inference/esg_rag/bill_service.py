@@ -11,7 +11,7 @@ import hashlib
 from decimal import Decimal, localcontext
 from typing import Dict, List, Optional, Sequence
 
-from sqlalchemy import or_, update
+from sqlalchemy import and_, or_, update
 
 from . import bill_extract as bx
 from . import bill_profiles as bp
@@ -386,20 +386,39 @@ def _bill_period(rows) -> tuple:
 
 
 def _period_findings(db, principal, bill, rows) -> List[dict]:
-    """Overlap / gap against the other bills of the same profile and account."""
+    """Against the organization's other bills: the same bill number, an overlapping or missing period for the same
+    account, and one meter billed twice for the same days. The database finds the bills that share an identifier."""
     account, start, end = _bill_period(rows)
-    if not (account and isinstance(start, dt.date) and isinstance(end, dt.date)):
+    mine = {(r.key, r.value) for r in rows if r.key in ("account.number", "bill.number", "meter.serial") and r.value}
+    if not mine:
         return []
-    others = db.query(Bill).filter(Bill.organization_id == principal.organization_id, Bill.id != bill.id,
-                                   Bill.profile_key == bill.profile_key, Bill.status.in_(("EXTRACTED", "POSTED"))).all()
-    identity = (bill.profile_key, account)
-    series = [(identity, start, end)]
-    for other in others:
+    shared = db.query(BillValue).join(Bill, Bill.id == BillValue.bill_id).filter(
+        BillValue.organization_id == principal.organization_id, BillValue.bill_id != bill.id, BillValue.status.in_(LIVE),
+        Bill.status.in_(("EXTRACTED", "POSTED")),
+        or_(*(and_(BillValue.parameter_key == k, BillValue.value_text == _text(v)) for k, v in mine))).all()
+    others = {b.id: b for b in db.query(Bill).filter(Bill.id.in_({v.bill_id for v in shared}))} if shared else {}
+    same = lambda key: [others[i] for i in sorted({v.bill_id for v in shared if v.parameter_key == key})]
+    out = [bx._finding("DUPLICATE_BILL_NUMBER", True, "", f"bill {o.id} has the same bill number", "bill.number")
+           for o in same("bill.number") if o.profile_key == bill.profile_key]
+    if not (isinstance(start, dt.date) and isinstance(end, dt.date)):
+        return out
+
+    def period(other):
         profile = db.get(BillProfile, other.profile_id)
-        a, s, e = _bill_period(_extracted(_bill_rows(db, other), bx.profile_parameters(profile.definition)))
-        if a == account and isinstance(s, dt.date) and isinstance(e, dt.date):
-            series.append((identity, s, e))
-    return [f for f in bx.period_findings(series) if str(start) in f["detail"] or str(end) in f["detail"]]
+        _, s, e = _bill_period(_extracted(_bill_rows(db, other), bx.profile_parameters(profile.definition)))
+        return (s, e) if isinstance(s, dt.date) and isinstance(e, dt.date) else None
+
+    series, seen = [((bill.profile_key, account), start, end)], set()
+    for other in same("account.number"):
+        if other.profile_key == bill.profile_key and (span := period(other)):
+            seen.add(other.id)
+            series.append(((bill.profile_key, account), *span))
+    out += [f for f in bx.period_findings(series) if str(start) in f["detail"] or str(end) in f["detail"]]
+    for other in same("meter.serial"):
+        if other.id not in seen and (span := period(other)) and span[0] <= end and start <= span[1]:
+            out.append(bx._finding("METER_PERIOD_OVERLAP", True, "", f"bill {other.id} bills the same meter for "
+                                   f"{span[0]}..{span[1]}", "meter.serial"))
+    return out
 
 
 def _bill_profile_params(db, principal, bill) -> Dict[str, bp.Parameter]:

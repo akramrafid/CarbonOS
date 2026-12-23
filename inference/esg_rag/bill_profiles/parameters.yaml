@@ -17,6 +17,10 @@ parameters:
     labels: {en: Bill number, bn: বিল নম্বর}
     dtype: text
     role: identifier
+  - key: bill.issue_date
+    labels: {en: Issue date, bn: বিল ইস্যুর তারিখ}
+    dtype: date
+    role: period
   - key: period.start
     labels: {en: Billing period start, bn: বিলিং সময়ের শুরু}
     dtype: date
@@ -39,6 +43,27 @@ parameters:
     role: cost
   - key: cost.energy_charge
     labels: {en: Energy charge, bn: এনার্জি চার্জ}
+    dtype: decimal
+    dimension: "[currency]"
+    canonical_unit: BDT
+    allowed_units: [BDT, Tk]
+    role: cost
+  - key: cost.demand_charge
+    labels: {en: Demand charge, bn: ডিমান্ড চার্জ}
+    dtype: decimal
+    dimension: "[currency]"
+    canonical_unit: BDT
+    allowed_units: [BDT, Tk]
+    role: cost
+  - key: cost.vat
+    labels: {en: Value added tax, bn: মূল্য সংযোজন কর (ভ্যাট)}
+    dtype: decimal
+    dimension: "[currency]"
+    canonical_unit: BDT
+    allowed_units: [BDT, Tk]
+    role: cost
+  - key: cost.adjustment
+    labels: {en: Adjustment (arrears or credit), bn: সমন্বয় (বকেয়া বা জমা)}
     dtype: decimal
     dimension: "[currency]"
     canonical_unit: BDT
