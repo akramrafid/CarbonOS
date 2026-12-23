@@ -33,7 +33,7 @@ export function DataTable({ caption, columns, rows, rowKey = 'id', narrow = fals
           {rows.map((r) => (
             <tr key={r[rowKey]} role="row" {...rowProps?.(r)} className={`border-b border-border-subtle align-top last:border-0 hover:bg-bg-elevated/60 ${stack ? 'max-sm:block max-sm:py-2' : ''}`}>
               {columns.map((c, i) => (
-                <td key={c.key} role="cell" className={`px-3 py-2.5 text-fg-primary first:pl-4 last:pr-4 ${stack ? 'max-sm:flex max-sm:justify-between max-sm:gap-4 max-sm:px-4 max-sm:py-1' : ''} ${stack && (c.hideLabel || !c.label) ? 'max-sm:justify-end' : ''} ${cell(c, i)}`}>
+                <td key={c.key} role="cell" className={`px-3 py-2.5 text-fg-primary first:pl-4 last:pr-4 ${stack ? 'max-sm:flex max-sm:justify-between max-sm:gap-4 max-sm:px-4 max-sm:py-1' : ''} ${stack && (c.hideLabel || !c.label) ? 'max-sm:justify-end sm:py-1 sm:align-middle' : ''} ${cell(c, i)}`}>
                   {stack && c.label && !c.hideLabel && <span aria-hidden="true" className="shrink-0 text-caption text-fg-muted sm:hidden">{c.label}</span>}
                   <div className={stack ? 'min-w-0 max-sm:text-right' : ''}>{c.render ? c.render(r) : r[c.key] ?? '—'}</div>
                 </td>

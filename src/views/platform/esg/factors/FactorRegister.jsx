@@ -41,10 +41,10 @@ export function FactorTable({ factors, caption, canAdmin, me, busy, onApprove, o
   return (
     <Table caption={caption} rows={factors} columns={[
       { key: 'family', label: F('factor'), render: (f) => (
-        <>
+        <div className="sm:min-w-40">
           <Button variant="link" className="text-left" onClick={() => onOpen(f)} aria-label={F('detailsFor', { family: familyName(f), version: f.version })}>{familyName(f)} v{f.version}</Button>
           <span className="block text-caption text-fg-secondary">{t(`workspace.activity.${f.activity_type}`, f.activity_type)}, {f.factor_kind ? F(`form.kinds.${f.factor_kind}`) : 'Scope 1'}</span>
-        </>) },
+        </div>) },
       { key: 'kgco2e_per_unit', label: `${F('value')} (kgCO₂e)`, align: 'right', render: (f) => <span className="whitespace-nowrap tabular-nums"><span className="font-semibold">{Number(f.kgco2e_per_unit)}</span> /{f.unit}</span> },
       { key: 'uncertainty_pct', label: F('uncertainty'), align: 'right', render: (f) => <span className="whitespace-nowrap tabular-nums">{f.uncertainty_pct != null ? `±${Number(f.uncertainty_pct)}%` : F('uncertaintyUnknown')}</span> },
       { key: 'valid_from', label: F('effective'), render: (f) => <><span className="whitespace-nowrap">{validity(f)}</span><span className="block text-caption text-fg-secondary">{f.region}</span></> },
