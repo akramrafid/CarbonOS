@@ -236,7 +236,7 @@ jobs:
           for _ in $(seq 300); do curl -sf -o /dev/null http://127.0.0.1:3100/ && curl -sf -o /dev/null http://127.0.0.1:8100/readyz && break; sleep 1; done
           npx playwright test --project=${{ matrix.size }}-chromium
       - uses: actions/upload-artifact@v4
-        if: ${{ failure() }}
+        if: ${{ !cancelled() }}
         with:
           name: e2e-failures-${{ matrix.size }}
           retention-days: 14
