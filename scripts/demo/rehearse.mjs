@@ -4,6 +4,8 @@
 // --no-network refuses every request that leaves this computer, and fails the run if the page tried one.
 // --documents rehearses the optional extra segment instead: a scan of the fictional Bangla bill, from upload to a sourced
 // answer and a refusal. The reading service recognises the text while the audience waits; nothing is prepared.
+// --climate rehearses the optional part on forecasts and unusual records: an estimate with its range, the missing bill that
+// prevents one for the whole organisation, the same live bill as in the main walk, and what changes after its approval.
 // --video DIR records the run at a pace a person can follow, with version, data status and date on every frame (Plan C).
 // To take the network away from the service and the browser as well, start both under scripts/demo/no-network.sb (macOS).
 import fs from 'node:fs';
@@ -12,6 +14,8 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import playwright from '@playwright/test';
 import { WORKSPACE_I18N } from '../../src/content/workspace/workspaceI18n.js';
+import CLIMATE_EN from '../../src/content/ui/climate.en.js';
+import CLIMATE_BN from '../../src/content/ui/climate.bn.js';
 import { PILOT_PROPOSAL } from '../../src/content/marketing/pilotProposal.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -26,10 +30,12 @@ const SHOTS = arg('shots', null);
 const VIDEO = arg('video', null);
 const PACE = VIDEO ? Number(arg('pace', '4000')) : 0;
 const DOCUMENTS = process.argv.includes('--documents');
+const CLIMATE = process.argv.includes('--climate');
 const NO_NETWORK = process.argv.includes('--no-network');
 const COMMIT = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
 const T = WORKSPACE_I18N[LANG].workspace;
 const P = PILOT_PROPOSAL[LANG];
+const K = LANG === 'bn' ? CLIMATE_BN : CLIMATE_EN;
 const EXPECTED = JSON.parse(fs.readFileSync(path.join(FIXTURE, 'expected_totals.json'), 'utf8')).stages;
 const FIXTURE_ID = fs.readFileSync(path.join(FIXTURE, 'SHA256SUMS'), 'utf8').split('\n').find((l) => l.includes('fixture.json')).slice(0, 12);
 const shown = (kg) => `${(Number(kg) / 1000).toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} tCO₂e`;
@@ -208,25 +214,8 @@ async function rehearse(browser, run) {
     });
   };
 
-  try {
-    if (DOCUMENTS) { await documentSegment(); return finish(); }
-    await step('home', async () => {
-      await page.goto('/', { waitUntil: 'domcontentloaded' });
-      await page.locator('h1').first().waitFor();
-    });
-    await step('challenge', async () => {
-      await page.goto('/bangladesh-pilot');
-      check(await page.locator('#challenge a[href^="https://"]').count() === P.challenge.facts.length, 'a fact has no source');
-    });
-    await step('workspace', async () => {
-      await page.goto('/platform/esg');
-      const want = EXPECTED.fy2526_start;
-      const [s1, s2, s3] = [want.scope1_kg, want.scope2_location_kg, want.scope3_kg].map(Number);
-      const text = ((s1 + s2 + s3) / 1000).toLocaleString('en-US', { maximumFractionDigits: 3 });
-      await page.locator('[data-cc-total=ready]').filter({ hasText: text.split('.')[0] }).waitFor();
-      check(await page.locator('[data-demo-runtime]').count() > 0, 'the demonstration banner is missing');
-      await page.locator('[data-coverage="missing"][data-month="2026-02"]').waitFor(); // D-03
-    });
+  // The bill of June, from the file to a new calculation: the centre of the main walk and of the climate part.
+  const liveBill = async () => {
     await step('upload', async () => {
       await persona('contributor');
       await page.goto('/platform/esg?section=evidence&view=intake');
@@ -274,6 +263,84 @@ async function rehearse(browser, run) {
       await total('scope2-location').filter({ hasText: shown(want.scope2_location_kg) }).waitFor(); // D-06
       check((await total('scope1').innerText()).includes(shown(want.scope1_kg)), 'Scope 1 differs from the separate calculation');
     });
+  };
+
+  // The optional climate part (docs/carbonos-v4/p05/11_PM_DEMONSTRATION_AND_OFFLINE_MODE.md).
+  const climateSegment = async () => {
+    const forecast = (state) => page.locator(`[data-forecast="${state}"][aria-busy="false"]`);
+    const missingJune = page.locator('[data-alert="MISSING_MONTH"]').filter({ hasText: T.activity.electricity });
+    const checkNow = async () => { await button(K.alerts.check).click(); await page.locator('[data-timeline]').waitFor(); await settled(); };
+    await step('open-workspace', async () => {
+      await page.goto('/platform/esg');
+      await page.locator('[data-cc-total=ready]').waitFor();
+      await persona('contributor');
+    });
+    await step('1-estimate', async () => {
+      await page.goto('/platform/esg?section=climate');
+      await forecast('FORECAST').waitFor();
+      check((await page.locator('[data-estimate-range]').innerText()).includes('276'), 'the estimate has no range');
+      check((await page.locator('[data-limits]').innerText()).includes(K.limit.NOT_TESTED_ON_BANGLADESHI_FACTORIES), 'the page does not say that no factory in Bangladesh was tested');
+    });
+    await step('2-method', async () => {
+      await button(K.method).click();
+      await page.locator('[data-method-drawer]').getByText(K.drawer.FICTIONAL_DEMONSTRATION).waitFor();
+    });
+    await step('3-no-estimate-for-everything', async () => {
+      await page.keyboard.press('Escape');
+      await button(K.showWhole).click();
+      await forecast('DECLINED').locator('[data-reason="TOO_FEW_MONTHS_IN_PART"]').waitFor();
+      check(await page.locator('[data-estimate-value]').count() === 0, 'a refused forecast shows an estimate');
+    });
+    await step('4-unusual-records', async () => {
+      await page.goto('/platform/esg?section=climate&view=alerts');
+      await checkNow();
+      check(await page.locator('[data-alert]').count() === 3, 'the check did not give the three expected flags');
+    });
+    await step('5-one-flag', async () => {
+      await missingJune.getByRole('button').first().click();
+      await page.locator('[data-alert-why]').waitFor();
+    });
+    await page.keyboard.press('Escape');
+    await liveBill();
+    await step('6-estimate-for-everything', async () => {
+      await page.goto('/platform/esg?section=climate');
+      await forecast('FORECAST').waitFor();
+      check(await page.locator('[data-suggested]').count() === 0, 'the whole organisation still has no estimate of its own');
+    });
+    await step('7-flag-answered', async () => {
+      await page.goto('/platform/esg?section=climate&view=alerts');
+      await checkNow();
+      await missingJune.getByText(K.alerts.gone).waitFor();
+    });
+    await step('reset', async () => {
+      await page.goto('/platform/esg');
+      await button(T.demoBanner.reset).click();
+      await button(T.demoBanner.confirm).click();
+      await page.getByText(T.demoBanner.resetDone).waitFor();
+    });
+  };
+
+  try {
+    if (CLIMATE) { await climateSegment(); return finish(); }
+    if (DOCUMENTS) { await documentSegment(); return finish(); }
+    await step('home', async () => {
+      await page.goto('/', { waitUntil: 'domcontentloaded' });
+      await page.locator('h1').first().waitFor();
+    });
+    await step('challenge', async () => {
+      await page.goto('/bangladesh-pilot');
+      check(await page.locator('#challenge a[href^="https://"]').count() === P.challenge.facts.length, 'a fact has no source');
+    });
+    await step('workspace', async () => {
+      await page.goto('/platform/esg');
+      const want = EXPECTED.fy2526_start;
+      const [s1, s2, s3] = [want.scope1_kg, want.scope2_location_kg, want.scope3_kg].map(Number);
+      const text = ((s1 + s2 + s3) / 1000).toLocaleString('en-US', { maximumFractionDigits: 3 });
+      await page.locator('[data-cc-total=ready]').filter({ hasText: text.split('.')[0] }).waitFor();
+      check(await page.locator('[data-demo-runtime]').count() > 0, 'the demonstration banner is missing');
+      await page.locator('[data-coverage="missing"][data-month="2026-02"]').waitFor(); // D-03
+    });
+    await liveBill();
     await step('report', async () => {
       await button(T.reports.view).first().click();
       const report = page.locator('[data-report-document="open"]');
@@ -330,7 +397,7 @@ const record = {
   commit: COMMIT,
   uncommitted_changes: execFileSync('git', ['status', '--porcelain', '--', 'src', 'inference', 'scripts'], { cwd: ROOT, encoding: 'utf8' }).trim() !== '',
   fixture: FIXTURE_ID, dataset: status.dataset, runtime: status.runtime, network: NO_NETWORK ? 'refused' : 'allowed', presenter: 'automated browser, not a person',
-  segment: DOCUMENTS ? 'documents' : 'main', browser: `${BROWSER} ${browser.version()}`, language: LANG, theme: THEME, passed: results.filter((r) => r.pass).length, runs: results,
+  segment: CLIMATE ? 'climate' : DOCUMENTS ? 'documents' : 'main', browser: `${BROWSER} ${browser.version()}`, language: LANG, theme: THEME, passed: results.filter((r) => r.pass).length, runs: results,
 };
 if (arg('out', null)) fs.writeFileSync(arg('out'), `${JSON.stringify(record, null, 2)}\n`);
 process.exit(results.every((r) => r.pass) ? 0 : 1);
