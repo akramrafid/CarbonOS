@@ -621,7 +621,7 @@ export default {
     },
     copilotPage: {
       references: {
-        title: 'Reference sources', kind: 'Kind', description: 'Published documents this system knows of. Only those marked “Can be cited” are read; for the others there is a record, not a text.',
+        title: 'Reference sources', table: 'Documents, their kind and whether they can be cited', kind: 'Kind', description: 'Published documents this system knows of. Only those marked “Can be cited” are read; for the others there is a record, not a text.',
         tier: { official_public: 'Published by an authority', authorised_private: 'Copyrighted standard', synthetic_demo: 'Invented for the demonstration', experimental: 'Unchecked summary' },
         status: { INDEXED: 'Can be cited', METADATA_ONLY: 'Record only', AWAITING_LICENSED_COPY: 'Needs a licensed copy', SUPERSEDED: 'Replaced by a newer edition', DEMO_ONLY: 'Demonstration only' },
       },

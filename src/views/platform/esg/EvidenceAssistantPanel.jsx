@@ -155,9 +155,9 @@ export default function EvidenceAssistantPanel({ canWrite, isDemoWorkspace = fal
 
       {copilotStatus.data?.sources && (
         <Panel title={P('references.title')} description={P('references.description')}>
-          <Table caption={P('references.title')} rows={copilotStatus.data.sources} columns={[
+          <Table caption={P('references.table')} rows={copilotStatus.data.sources} columns={[
             { key: 'title', label: P('document'), render: (doc) => (
-              <span className="block max-w-prose break-words" lang="en">
+              <span className="block max-w-prose break-words" lang={/[ঀ-৿]/.test(doc.title) ? 'bn' : 'en'}>
                 {doc.source_url ? <a href={doc.source_url} target="_blank" rel="noreferrer" className="font-medium text-accent underline underline-offset-4">{doc.title}</a> : <span className="font-medium">{doc.title}</span>}
                 <span className="block text-caption text-fg-secondary">{doc.publisher}. {doc.edition}</span>
               </span>
