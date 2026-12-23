@@ -15,7 +15,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "inference"))
 from esg_harness import ESGApiTestCase  # noqa: E402
 from esg_rag.auth import Principal  # noqa: E402
 from esg_rag.grid_factor_service import promote_bd_grid_to_global_factor  # noqa: E402
-from esg_rag.ledger import DomainError, approve_factor, visible_factors  # noqa: E402
+from esg_rag.factor_service import approve_factor  # noqa: E402
+from esg_rag.ledger import DomainError, visible_factors  # noqa: E402
 
 
 def _build_output(status="DRAFT_REVIEWABLE", publisher="BPDB / Petrobangla", extra_doc="BPDB AR 2023-24 p.62"):

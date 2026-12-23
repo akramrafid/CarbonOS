@@ -317,7 +317,10 @@ class PhaseP2EsgInstitutionalTests(unittest.TestCase):
         self.assertEqual(len(snap_json["base_year"]["ownership_changes_not_assessed"]), 2)
         self.assertEqual(snap_json["totals_tco2e"]["scope3_status"], "INCLUDED")
         self.assertEqual(snap_json["totals_tco2e"]["scope3"], "32.000")
-        self.assertIsNotNone(snap_json["combined_uncertainty_scope123"]["combined_uncertainty_pct"])
+        # M-02: the Scope 3 record states no uncertainty, so the total of all scopes has none; the known part is a floor.
+        combined = snap_json["combined_uncertainty_scope123"]
+        self.assertEqual((combined["status"], combined["combined_uncertainty_pct"]), ("UNKNOWN", None))
+        self.assertGreater(float(combined["known_sources_pct"]), 0)
 
         gri = self.client.get(f"/api/esg/periods/{per_id}/disclosures/GRI", headers=self.h_owner).json()
         r302 = next(r for r in gri["requirements"] if r["ref"] == "GRI 302-1")
