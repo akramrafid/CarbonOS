@@ -14,6 +14,7 @@ from typing import Dict, List, Optional, Sequence
 from sqlalchemy import and_, or_, update
 
 from . import bill_extract as bx
+from .bill_extract import DEFAULT_OCR_CONFIDENCE_THRESHOLD, get_field_confidence_threshold  # noqa: F401 (used by tests and the reading evaluation)
 from . import bill_profiles as bp
 from . import bill_rules
 from . import ledger
@@ -37,32 +38,6 @@ ANALYSED = ("confirmed", "corrected", "entered", "derived")
 DIMENSIONS = ("organization", "facility", "meter", "band", "period")
 EMPTY_PROFILE = {"parameters": {}, "groups": {"bill": None}, "fields": [], "tables": [], "sections": {},
                  "rules": [], "derived": []}
-
-FIELD_CONFIDENCE_THRESHOLDS = {
-    "energy.kwh.total": 0.85,
-    "gas.volume.total": 0.85,
-    "invoice.amount.total": 0.85,
-    "account.number": 0.80,
-    "meter.serial": 0.80,
-    "period.start": 0.80,
-    "period.end": 0.80,
-    "customer.name": 0.70,
-    "customer.address": 0.65,
-}
-DEFAULT_OCR_CONFIDENCE_THRESHOLD = 0.75
-
-
-def get_field_confidence_threshold(field_key: str, profile: Optional[BillProfile] = None) -> float:
-    """Return required OCR confidence threshold for a field, allowing profile override."""
-    if profile and isinstance(profile.definition, dict):
-        for f in profile.definition.get("fields") or []:
-            if f.get("key") == field_key and "min_confidence" in f:
-                try:
-                    return float(f["min_confidence"])
-                except (ValueError, TypeError):
-                    pass
-    return FIELD_CONFIDENCE_THRESHOLDS.get(field_key, DEFAULT_OCR_CONFIDENCE_THRESHOLD)
-
 
 # --- shared ------------------------------------------------------------------------------------
 

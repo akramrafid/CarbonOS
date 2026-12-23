@@ -6,7 +6,9 @@ and word-level bounding box and confidence extraction.
 Customer documents are processed locally in memory only; never transmitted to an external service.
 """
 from typing import Dict, List, Optional, Sequence, Tuple
+from dataclasses import replace
 import os
+import re
 import time
 import shutil
 from PIL import Image, ImageOps
@@ -130,12 +132,53 @@ POOR_CONFIDENCE = 0.60
 MIN_CHARS = 20
 
 
-def _tesseract(image, lang: str, preprocess: bool, timeout: float) -> List[Word]:
+def _tesseract(image, lang: str, preprocess: bool, timeout: float, again: bool = False) -> List[Word]:
     import pytesseract
     pytesseract.pytesseract.tesseract_cmd = resolve_tesseract_cmd()
-    processed = preprocess_image_for_ocr(image)[0] if preprocess else image
+    processed = preprocess_image_for_ocr(image, apply_denoise=not again, apply_binarize=not again, even_greys=again)[0] if preprocess else image
     data = pytesseract.image_to_data(processed, lang=lang, output_type=pytesseract.Output.DICT, timeout=timeout)
     return _extract_scaled_words(data, processed.size, image.size)
+
+
+_BANGLA, _LATIN = re.compile(r"[\u0980-\u09FF]"), re.compile(r"[A-Za-z0-9]")
+_BANGLA_DIGIT = re.compile(r"[\u09E6-\u09EF]")
+UNSURE = 0.5  # below every field's threshold, so that a person is asked
+
+
+def _overlap(a: Word, b: Word) -> float:
+    """Share of the narrower word that lies in the other, when both stand on one line."""
+    (ax0, ay0, ax1, ay1), (bx0, by0, bx1, by1) = a.bbox, b.bbox
+    if min(ay1, by1) - max(ay0, by0) < 0.4 * min(ay1 - ay0, by1 - by0):
+        return 0.0
+    return max(0.0, min(ax1, bx1) - max(ax0, bx0)) / max(1.0, min(ax1 - ax0, bx1 - bx0))
+
+
+def second_look(words: List[Word], latin: List[Word], bangla: List[Word]) -> List[Word]:
+    """Compare every word with a digit in it with a second reading made for its script alone. Agreement keeps the word.
+    On a difference the word keeps the text that was read with more confidence, but counts as unsure. So does a word that
+    mixes both scripts, and a number that can be read in both: a Bangla ৪০ looks like a Latin 80."""
+    out = []
+    for w in words:
+        if not any(ch.isdigit() for ch in w.text):
+            out.append(w)
+            continue
+        has_bangla, has_latin = bool(_BANGLA.search(w.text)), bool(_LATIN.search(w.text))
+        others = [o for o in (bangla if has_bangla else latin) if _overlap(w, o) > 0.6]
+        said = "".join(o.text for o in others)
+        as_bangla = "".join(o.text for o in bangla if _overlap(w, o) > 0.6)
+        if has_bangla and has_latin or has_latin and w.text.strip(".,").isdigit() and _BANGLA_DIGIT.search(as_bangla):
+            out.append(replace(w, confidence=min(w.confidence or 0.0, UNSURE)))
+        elif _plain(said) == _plain(w.text):
+            out.append(w)
+        else:
+            sure = min((o.confidence or 0.0 for o in others), default=0.0)
+            better = len(others) == 1 and sure > (w.confidence or 0.0)
+            out.append(replace(w, text=said if better else w.text, confidence=min(w.confidence or 0.0, UNSURE)))
+    return out
+
+
+def _plain(text: str) -> str:
+    return text.strip(" .,:;|'\"")
 
 
 def _readable(words: List[Word]) -> int:
@@ -155,6 +198,12 @@ def read_image_page(image, number: int, lang: str = "ben+eng", preprocess: bool 
             words = _tesseract(image.rotate(-turn, expand=True), lang, preprocess, left())
             if _readable(words) > 1.5 * _readable(best) + MIN_CHARS:
                 best, rotation = words, turn
+    if lang == "ben+eng" and best:
+        turned = image.rotate(-rotation, expand=True) if rotation else image
+        digits = [w.text for w in best if any(ch.isdigit() for ch in w.text)]
+        latin = _tesseract(turned, "eng", preprocess, left(), True) if any(not _BANGLA.search(d) for d in digits) else []
+        bangla = _tesseract(turned, "ben", preprocess, left(), True) if digits and any(_BANGLA.search(w.text) for w in best) else []
+        best = second_look(best, latin, bangla)
     return Page(number, tuple(best), rotation, state="read" if best else "not_read")
 
 

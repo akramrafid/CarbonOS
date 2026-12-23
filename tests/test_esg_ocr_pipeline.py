@@ -37,7 +37,7 @@ from esg_rag.ocr import (
     resolve_tesseract_cmd
 )
 from esg_rag.bills import OCRUnavailable
-from esg_rag.bill_extract import Word, Document, Page
+from esg_rag.bill_extract import FIELD_CONFIDENCE_THRESHOLDS, Word, Document, Page
 from esg_rag.ocr_fallback import (
     is_vision_llm_enabled,
     verify_value_literal_grounding,
@@ -45,7 +45,6 @@ from esg_rag.ocr_fallback import (
 )
 from esg_rag.bill_service import (
     get_field_confidence_threshold,
-    FIELD_CONFIDENCE_THRESHOLDS,
     DEFAULT_OCR_CONFIDENCE_THRESHOLD,
     bill_gaps,
     create_bill,
@@ -208,7 +207,10 @@ class TestPerFieldConfidenceThresholds(ESGApiTestCase):
 
     def test_confidence_threshold_registry(self):
         self.assertEqual(get_field_confidence_threshold("energy.kwh.total"), 0.85)
-        self.assertEqual(get_field_confidence_threshold("gas.volume.total"), 0.85)
+        for key in ("gas.volume.corrected", "gas.volume.measured", "cost.total"):
+            self.assertEqual(get_field_confidence_threshold(key), 0.85)
+        params, _, _ = bp.repo_catalog()  # a threshold for a key that no bill has would never apply
+        self.assertLessEqual({k for k in FIELD_CONFIDENCE_THRESHOLDS if not k.startswith("customer.")}, set(params))
         self.assertEqual(get_field_confidence_threshold("account.number"), 0.80)
         self.assertEqual(get_field_confidence_threshold("customer.name"), 0.70)
         self.assertEqual(get_field_confidence_threshold("unknown.field"), DEFAULT_OCR_CONFIDENCE_THRESHOLD)

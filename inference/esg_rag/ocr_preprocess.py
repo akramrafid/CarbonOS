@@ -4,7 +4,8 @@ Prepares scanned and digital bill images for maximum character recognition accur
 1. High-resolution rendering / upscaling to ~300 DPI.
 2. Deskewing to align text lines horizontally.
 3. Denoising to eliminate scanner speckles without eroding character strokes or Bengali matras.
-4. Optimal binarization via Otsu's adaptive thresholding.
+4. Evening out the light, then one threshold for the page (Otsu).
+5. Erasing the lines of tables.
 """
 from typing import Tuple, Dict, Any, Optional
 import numpy as np
@@ -106,6 +107,26 @@ def denoise_image(gray: np.ndarray, ksize: int = 3) -> np.ndarray:
     return cv2.medianBlur(gray, ksize)
 
 
+def even_light(gray: np.ndarray) -> np.ndarray:
+    """Divide by the brightness of the paper, so that one threshold fits a page photographed in a shadow."""
+    small = cv2.resize(gray, None, fx=0.125, fy=0.125, interpolation=cv2.INTER_AREA)
+    paper = cv2.medianBlur(cv2.dilate(small, np.ones((7, 7), np.uint8)), 21)
+    paper = cv2.resize(paper, (gray.shape[1], gray.shape[0]), interpolation=cv2.INTER_LINEAR)
+    return cv2.divide(gray, np.maximum(paper, 1), scale=255)
+
+
+def without_table_lines(binary: np.ndarray) -> np.ndarray:
+    """Erase the ruling of a table. Tesseract otherwise takes a boxed table for a picture and reads none of it. Only runs
+    much longer than any letter are lines; the letters that touch one keep their strokes."""
+    ink = cv2.bitwise_not(binary)
+    lines = np.zeros_like(ink)
+    for size in ((max(120, ink.shape[1] // 18), 1), (1, max(90, ink.shape[0] // 24))):
+        lines |= cv2.morphologyEx(ink, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, size))
+    if not lines.any():
+        return binary
+    return cv2.bitwise_or(binary, cv2.dilate(lines, np.ones((3, 3), np.uint8)))
+
+
 def binarize_image(gray: np.ndarray) -> np.ndarray:
     """
     Binarize grayscale image using Otsu's thresholding.
@@ -118,14 +139,15 @@ def binarize_image(gray: np.ndarray) -> np.ndarray:
 def preprocess_image_for_ocr(image: Image.Image,
                              apply_deskew: bool = True,
                              apply_denoise: bool = True,
-                             apply_binarize: bool = True) -> Tuple[Image.Image, Dict[str, Any]]:
+                             apply_binarize: bool = True,
+                             even_greys: bool = False) -> Tuple[Image.Image, Dict[str, Any]]:
     """
     End-to-end preprocessing pipeline for Tesseract OCR.
     1. Scale to ~300 DPI equivalent if needed.
     2. Convert to grayscale.
     3. Deskew.
     4. Denoise.
-    5. Binarize (Otsu).
+    5. Even light, binarize (Otsu), erase table lines.
     Returns (processed_PIL_image, metadata_dict).
     """
     orig_size = image.size
@@ -150,9 +172,12 @@ def preprocess_image_for_ocr(image: Image.Image,
     if apply_denoise:
         gray = denoise_image(gray, ksize=3)
 
-    # Step 5: Binarize
+    # Step 5: Even out the light, binarize, erase table lines
     if apply_binarize:
-        binary = binarize_image(gray)
+        binary = without_table_lines(binarize_image(even_light(gray)))
+    elif even_greys:  # a second picture of the same page: its greys, without the table lines
+        binary = cv2.bitwise_or(even_light(gray), cv2.bitwise_xor(without_table_lines(ink := binarize_image(even_light(gray))), ink))
+        binary = cv2.GaussianBlur(cv2.resize(binary, None, fx=0.8, fy=0.8, interpolation=cv2.INTER_AREA), (3, 3), 0)
     else:
         binary = gray
 

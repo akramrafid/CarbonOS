@@ -164,15 +164,16 @@ def _lines(doc: Document) -> List[_Line]:
     out = []
     for page in doc.pages:
         current: List[Word] = []
-        top = None
-        for w in sorted(page.words, key=lambda w: (round(w.bbox[1], 1), w.bbox[0])):
+        at = None
+        # Words of one line share their middle, not their top: a Bangla word with a vowel sign above it starts higher.
+        middle = lambda w: (w.bbox[1] + w.bbox[3]) / 2
+        for w in sorted(page.words, key=lambda w: (round(middle(w), 1), w.bbox[0])):
             height = max(w.bbox[3] - w.bbox[1], 1.0)
-            if top is not None and abs(w.bbox[1] - top) > max(2.0, 0.5 * height):
+            if at is not None and abs(middle(w) - at) > max(2.0, 0.5 * height):
                 out.append(_Line(page.number, current))
                 current = []
-            if not current:
-                top = w.bbox[1]
             current.append(w)
+            at = sum(map(middle, current)) / len(current)
         if current:
             out.append(_Line(page.number, current))
     for line in out:
@@ -276,9 +277,39 @@ def _unit_at(line: _Line, j: int, p: bp.Parameter) -> Optional[str]:
     return None
 
 
-def _take(line: _Line, after: int, p: bp.Parameter, take: str):
-    """(raw text, value words, unit) after an anchor on this line, or None."""
-    rest = line.words[after:]
+FIELD_CONFIDENCE_THRESHOLDS = {
+    "energy.kwh.total": 0.85,
+    "gas.volume.corrected": 0.85,
+    "gas.volume.measured": 0.85,
+    "cost.total": 0.85,
+    "account.number": 0.80,
+    "meter.serial": 0.80,
+    "period.start": 0.80,
+    "period.end": 0.80,
+    "customer.name": 0.70,
+    "customer.address": 0.65,
+}
+DEFAULT_OCR_CONFIDENCE_THRESHOLD = 0.75
+
+
+def get_field_confidence_threshold(field_key: str, profile=None) -> float:
+    """Return required OCR confidence threshold for a field, allowing profile override."""
+    if profile and isinstance(profile.definition, dict):  # a BillProfile row
+        for f in profile.definition.get("fields") or []:
+            if f.get("key") == field_key and "min_confidence" in f:
+                try:
+                    return float(f["min_confidence"])
+                except (ValueError, TypeError):
+                    pass
+    return FIELD_CONFIDENCE_THRESHOLDS.get(field_key, DEFAULT_OCR_CONFIDENCE_THRESHOLD)
+
+
+IDENTIFIERS = ("account.number", "bill.number", "meter.serial")
+
+
+def _take(line: _Line, after: int, p: bp.Parameter, take: str, stop: Optional[int] = None, source: str = ""):
+    """(raw text, value words, unit) after an anchor on this line and before the next label on it, or None."""
+    rest = line.words[after:stop]
     if not rest:
         return None
     if take == "rest":
@@ -295,8 +326,14 @@ def _take(line: _Line, after: int, p: bp.Parameter, take: str):
     if p.dtype in bp.NUMERIC:
         for j, w in enumerate(rest):
             if _is_number(w.text):
+                if source == "ocr" and j and rest[j - 1].text.endswith(","):
+                    return f"{rest[j - 1].text} {w.text}", [rest[j - 1], w], None  # "bb," before "29,000", as below
                 return w.text, [w], _unit_at(line, after + j + 1, p)
+            if source == "ocr" and any(ch.isdigit() for ch in w.text):
+                return w.text, [w], None  # "208," before "198": part of a number. The rest alone would be another number
         return None
+    if p.key in IDENTIFIERS and not any(ch.isdigit() for ch in rest[0].text):
+        return None  # a word of the next label, not a number of an account, a bill or a meter
     return rest[0].text, [rest[0]], None
 
 
@@ -344,6 +381,12 @@ class _Extraction:
             for path, start, end in self.instances(p.group):
                 self.field(f, p, path, start, end)
 
+    def next_label(self, line: _Line, after: int) -> Optional[int]:
+        """Where the next label on this line begins. In a layout with two columns its value belongs to that label."""
+        labels = [a for f in self.profile["fields"] for h in f["hints"] for a in h["anchor"]]
+        hits = [hit[0] + after for a in labels if (hit := _find(line.tokens[after:], a))]
+        return min(hits, default=None)
+
     def field(self, f, p, path, start, end):
         for hint in f["hints"]:
             for i in range(start, end + 1):
@@ -360,7 +403,7 @@ class _Extraction:
                         if i + 1 > end:
                             continue
                         target, after = self.lines[i + 1], 0
-                    got = _take(target, after, p, hint["take"])
+                    got = _take(target, after, p, hint["take"], self.next_label(target, after), self.doc.source)
                     if got:
                         raw, words, unit = got
                         self.add(p.key, path, raw, words, unit or f.get("unit"), target)
