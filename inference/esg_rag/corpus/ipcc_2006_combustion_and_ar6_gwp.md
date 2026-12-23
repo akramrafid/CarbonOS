@@ -11,7 +11,7 @@ verbatim: false
 **Publisher**: Intergovernmental Panel on Climate Change (IPCC)  
 **Year**: 2006 / 2021  
 **Version**: 2006 Guidelines for National GHG Inventories (Vol. 2 Energy) & Sixth Assessment Report (AR6 WG1 Ch. 7)  
-**License**: United Nations Public Domain / IPCC Terms of Use  
+**License**: Summary written for this project by an AI agent. It gives no rights in the original documents.  
 **URL**: https://www.ipcc-nggip.iges.or.jp/public/2006gl/vol2.html  
 
 ## 1. IPCC 2006 Default Fuel Emission Factors (Vol. 2 Ch. 2 Table 2.2)

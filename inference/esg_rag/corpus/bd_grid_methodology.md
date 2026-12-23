@@ -15,7 +15,7 @@ verbatim: false
 **Publisher**: CarbonOS Research & Engineering Team (UNVERIFIED - agent-written)  
 **Year**: 2026  
 **Version**: Methodology Note v2.0 (factors/bd_grid) [UNVERIFIED - agent-written]  
-**License**: Creative Commons Attribution 4.0 International (CC-BY-4.0)  
+**License**: Summary written for this project by an AI agent. It gives no rights in the original documents.  
 **Region**: BD-NATIONAL (National Grid of Bangladesh)  
 
 ## 1. Background & Purpose [UNVERIFIED - agent-written]

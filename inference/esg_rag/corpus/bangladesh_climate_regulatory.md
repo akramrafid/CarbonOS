@@ -12,7 +12,7 @@ verbatim: false
 **Publisher**: Ministry of Environment, Forest and Climate Change (MoEFCC) & Bangladesh Energy Regulatory Commission (BERC)  
 **Year**: 2021 / 2023  
 **Version**: Environment Conservation Rules (ECR 2023), Updated NDC (2021), BERC Tariff Framework  
-**License**: Government of Bangladesh Official Gazette / Public Domain  
+**License**: Summary written for this project by an AI agent. It gives no rights in the original documents.  
 **URL**: http://doe.gov.bd / http://berc.org.bd  
 
 ## 1. Environment Conservation Rules, 2023 (ECR 2023)

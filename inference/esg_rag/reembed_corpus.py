@@ -35,7 +35,7 @@ DOC_CATALOG = [
             "publisher": "World Resources Institute (WRI) & WBCSD",
             "year": 2015,
             "version": "Corporate Standard / Scope 2 Guidance",
-            "license": "CC-BY-4.0",
+            "license": "Project summary; no rights in the originals",
             "region": "GLOBAL"
         }
     },
@@ -47,7 +47,7 @@ DOC_CATALOG = [
             "publisher": "Intergovernmental Panel on Climate Change (IPCC)",
             "year": 2021,
             "version": "2006 Guidelines Vol 2 / AR6 WG1 Ch 7",
-            "license": "United Nations Public Domain / IPCC Terms",
+            "license": "Project summary; no rights in the originals",
             "region": "GLOBAL"
         }
     },
@@ -59,7 +59,7 @@ DOC_CATALOG = [
             "publisher": "Ministry of Environment, Forest and Climate Change (MoEFCC) / BERC",
             "year": 2023,
             "version": "ECR 2023 (S.R.O. 53) / Updated NDC 2021",
-            "license": "Bangladesh Government Public Domain",
+            "license": "Project summary; no rights in the originals",
             "region": "BD-NATIONAL"
         }
     },
@@ -71,7 +71,7 @@ DOC_CATALOG = [
             "publisher": "CarbonOS Research & Engineering",
             "year": 2026,
             "version": "Methodology Note v2.0 (factors/bd_grid)",
-            "license": "CC-BY-4.0",
+            "license": "Project summary; no rights in the originals",
             "region": "BD-NATIONAL"
         }
     },
