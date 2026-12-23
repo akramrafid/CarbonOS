@@ -29,7 +29,7 @@
 
 | Role | Used by | May |
 |---|---|---|
-| `carbonos_admin` | Nobody, after the first start | Everything |
+| `carbonos_admin` | No service. Set-up and backups only | Everything |
 | `carbonos_migrator` | The `migrate` container, which ends when it is done | Create and change tables |
 | `carbonos_app` | The inference service | Read and write rows of the organisation it acts for. No schema change, no edit of the audit trail or of locked reports |
 | `carbonos_web` | The Django service | Its own database `carbonos_web`. It cannot open the ledger database |

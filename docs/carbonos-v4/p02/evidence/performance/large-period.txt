@@ -1,0 +1,13 @@
+One period with 10,000 approved records, PostgreSQL 16, script large_period.py. Median and maximum.
+1.4 = P01 (12e895f), 1.5 = P02 (f01de3f).
+carbonos-ghg-scope12-1.4 10000 records
+  calculate    median    2397 ms  max    2459 ms  (n=3)
+  read run     median    1013 ms  max    1102 ms  (n=3)
+  coverage     median     299 ms  max     303 ms  (n=5)
+  lock         median     940 ms  max     940 ms  (n=1)
+carbonos-ghg-scope12-1.5 10000 records
+  calculate    median    3162 ms  max    3635 ms  (n=3)
+  read run     median     505 ms  max     531 ms  (n=3)
+  coverage     median      14 ms  max      15 ms  (n=5)
+  lock         median    1380 ms  max    1380 ms  (n=1)
+Two earlier runs of 1.5 in the same quarter hour: calculate median 2577 ms and 2623 ms.

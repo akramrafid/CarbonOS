@@ -1,0 +1,22 @@
+20 people read one demonstration workspace for 30 s each, script docs/carbonos-v4/p01/evidence/performance/load.py.
+Same machine, SQLite, one after the other. P02 = commit 7ce8caa, P01 = commit 12e895f.
+== P02
+load averages: 7.11 17.54 23.99
+organisations    n=  522 median=     4 ms  p95=    25 ms  max=    69 ms
+periods          n=  522 median=     7 ms  p95=    39 ms  max=    78 ms
+coverage         n=  522 median=    15 ms  p95=   175 ms  max=   349 ms
+records (200)    n=  522 median=    18 ms  p95=   321 ms  max=   583 ms
+calculation      n=  522 median=    15 ms  p95=   215 ms  max=   372 ms
+scope 3          n=  522 median=     8 ms  p95=    37 ms  max=   111 ms
+all              n= 3132 median=    11 ms  p95=   119 ms  max=   583 ms
+errors 0 []
+== P01
+load averages: 6.50 16.38 23.35
+organisations    n=  489 median=     7 ms  p95=    38 ms  max=    79 ms
+periods          n=  489 median=    11 ms  p95=    46 ms  max=    83 ms
+coverage         n=  489 median=    36 ms  p95=   362 ms  max=  1144 ms
+records (200)    n=  489 median=    35 ms  p95=   202 ms  max=   579 ms
+calculation      n=  489 median=    33 ms  p95=   160 ms  max=   385 ms
+scope 3          n=  489 median=    12 ms  p95=    53 ms  max=   115 ms
+all              n= 2934 median=    18 ms  p95=   157 ms  max=  1144 ms
+errors 0 []
