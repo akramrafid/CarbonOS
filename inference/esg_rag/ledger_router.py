@@ -7,7 +7,7 @@ from decimal import Decimal
 from typing import Annotated, Dict, List, Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import PlainTextResponse, Response
 from pydantic import BaseModel, ConfigDict, Field, condecimal
 from sqlalchemy.orm import Session
 
@@ -558,11 +558,14 @@ def list_calculations(period_id: str, limit: int = Limit, offset: int = Offset, 
 @router.get("/calculations/{run_id}")
 def get_calculation(run_id: str, p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
     calc = run(ledger._get, db, CalculationRun, p, run_id)
-    lines = db.query(CalculationLine).filter(CalculationLine.run_id == calc.id).order_by(CalculationLine.id).all()
+    lines = db.query(*CalculationLine.__table__.columns).filter(CalculationLine.run_id == calc.id).order_by(CalculationLine.id).all()
     scope12 = calc.scope1_kg + calc.scope2_location_kg
     # A run older than methodology 1.5 does not contain Scope 3, so it has no total over all scopes.
-    total = None if calc.scope3 is None else format(scope12 + (calc.scope3_kg or 0), "f")
-    return {**out(calc), "total_scope1_2_location_kg": format(scope12, "f"), "total_location_based_kg": total, "lines": [out(l) for l in lines]}
+    total = None if calc.scope3 is None else scope12 + (calc.scope3_kg or 0)
+    # Written here: the framework would walk every nested value of every line once more before writing it.
+    return Response(ledger.canonical_json({
+        **ledger.row_dict(calc), "total_scope1_2_location_kg": scope12, "total_location_based_kg": total,
+        "lines": [dict(line._mapping) for line in lines]}), media_type="application/json")
 
 
 @router.post("/periods/{period_id}/lock", status_code=201)
