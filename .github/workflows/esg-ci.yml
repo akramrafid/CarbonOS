@@ -194,6 +194,22 @@ jobs:
       - run: npm run check:colors
       - run: npm run check:contrast
       - run: npm run build
+
+  e2e:
+    # One machine for each screen size: they do not depend on each other, and together they took 26 minutes.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        size: [desktop, tablet, mobile]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -201,18 +217,18 @@ jobs:
           cache-dependency-path: inference/requirements-esg.txt
       - run: pip install -r inference/requirements-esg.txt
       - run: npx playwright install --with-deps chromium
-      - name: E2E (production build + standalone ESG API, 3 screen sizes)
+      - name: E2E (production build + standalone ESG API)
         env:
           ESG_PYTHON: python
           BASE_URL: http://127.0.0.1:3100
         run: |
           tests/e2e/serve.sh > serve.log 2>&1 &
           for _ in $(seq 300); do curl -sf -o /dev/null http://127.0.0.1:3100/ && curl -sf -o /dev/null http://127.0.0.1:8100/readyz && break; sleep 1; done
-          npx playwright test
+          npx playwright test --project=${{ matrix.size }}-chromium
       - uses: actions/upload-artifact@v4
         if: ${{ failure() }}
         with:
-          name: e2e-failures
+          name: e2e-failures-${{ matrix.size }}
           retention-days: 14
           path: |
             test-results/
