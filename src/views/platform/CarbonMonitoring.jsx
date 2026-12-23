@@ -78,8 +78,9 @@ export default function CarbonMonitoring() {
 
   return (
     <div>
-      <PageHeader title={text.title} description={text.description}
-        actions={<StatusChip role="status" data-atlas-connection={connection} tone={CONNECTION_TONE[connection]} className="!whitespace-normal">{text.connection[connection]}</StatusChip>} />
+      <PageHeader title={text.title} description={text.description} />
+      {/* On a line of its own: its text is known only after a moment and must not push the title. */}
+      <p className="mb-5"><StatusChip role="status" data-atlas-connection={connection} tone={CONNECTION_TONE[connection]} className="!whitespace-normal">{text.connection[connection]}</StatusChip></p>
       <div className="grid gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_21rem] 3xl:grid-cols-[minmax(0,1fr)_28rem]">
         <div className="min-w-0">
           <MapCanvas className={`rounded-surface ${MAP_SIZE}`} mapRef={map} label={text.map} unsupported={text.unsupported} background={background === 'plain' ? theme : background}

@@ -203,7 +203,7 @@ test("signed-out visitor sees no workspace data", async ({ page }) => {
   const signedOutMarker = page.getByText(/^Sign in$|The accounting service is not available/);
   await expect(page.locator("[data-demo-runtime]").or(signedOutMarker)).toBeVisible({ timeout: 15_000 });
   if (await page.locator("[data-demo-runtime]").isVisible()) {
-    await expect(page.getByText("Demonstration only").first()).toBeVisible();
+    await expect(page.getByRole("complementary", { name: "Demo notice" }).getByText("Demonstration only")).toBeVisible();
     await account.click();
     await page.getByRole("button", { name: "Sign out" }).click();
   }

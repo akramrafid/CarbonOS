@@ -54,6 +54,8 @@ export function Inventory({ run, state, periods, runs, period, isDemo }) {
         <MetricValue data-cc-total={state} size="hero" value={total} unit={C('totalUnit')}
           missing={state === 'failed' ? C('totalNotShown') : state === 'loading' ? C('loading') : run ? C('notCalculated') : C('noRunYet')} />
         <p className="mt-2 max-w-prose text-ui text-fg-secondary">{C('totalBasis')}</p>
+        {/* While loading, the sentence about the range already has its room, unseen. */}
+        {state === 'loading' && <p aria-hidden="true" className="invisible mt-1 max-w-prose text-ui">{C('rangeUnknown', { count: 1 })}</p>}
         {run && total !== null && (
           <p className="mt-1 max-w-prose text-ui text-fg-primary" data-cc-range={unc?.status || 'none'}>
             {unc?.uncertainty_pct != null ? C('rangeKnown', { pct: Number(unc.uncertainty_pct) }) : unc?.unknown_sources?.length ? C('rangeUnknown', { count: unc.unknown_sources.length }) : null}

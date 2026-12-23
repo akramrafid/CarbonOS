@@ -79,6 +79,7 @@ html[data-presenting] section { scroll-margin-top: 1.5rem; }
 
 /* The rail's width before React runs (public/theme-init.js decides), so the page does not move sideways. */
 html[data-sidebar="rail"] aside[data-sidebar-pending] { width: 4.5rem; overflow: hidden; }
+html[data-sidebar="rail"] aside[data-sidebar-pending] > * { visibility: hidden; } /* the long names would jump to icons */
 
 /* Links inside the map credits must be recognisable without colour. */
 .maplibregl-map .maplibregl-ctrl-attrib a { text-decoration: underline; }
