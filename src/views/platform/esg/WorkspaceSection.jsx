@@ -6,6 +6,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { canOpenSection, sectionHref } from '../../../config/workspaceSections';
+import { CapabilityStatus } from '../../../components/ui/CapabilityStatus';
 import { LoadingState } from '../../../components/ui/States';
 import { Panel } from './ui';
 
@@ -48,6 +49,7 @@ export function SectionOpening({ section, label, isDemo }) {
   return (
     <>
       {INTRODUCTION[section.panel] && <p className="mb-5 max-w-prose text-ui text-fg-secondary">{t(`workspace.${INTRODUCTION[section.panel]}`)}</p>}
+      {section.panel === 'climate' && <CapabilityStatus id={section.capability} withNote className="mb-5" />}
       {section.panel !== 'overview' && <LoadingState label={label} rows={6} />}
       {Section && <Section opening isDemo={isDemo} />}
     </>
