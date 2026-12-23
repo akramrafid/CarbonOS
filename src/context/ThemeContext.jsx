@@ -1,8 +1,6 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
-import { flushSync } from 'react-dom';
-import { getPrefersReducedMotion } from '../lib/motion';
 
 const ThemeContext = createContext();
 
@@ -10,31 +8,7 @@ export const THEME_STORAGE_KEY = 'carbonos-theme';
 export const VALID_THEME_MODES = ['light', 'dark', 'system'];
 export const THEME_TRANSITION_MS = 200;
 
-function getSpreadOrigin(event) {
-  if (typeof window === 'undefined') return { x: 0, y: 0, radius: 0 };
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
-  let x = vw - 36;
-  let y = 32;
-
-  if (event?.currentTarget?.getBoundingClientRect) {
-    const rect = event.currentTarget.getBoundingClientRect();
-    if (rect.width > 0 && rect.height > 0) {
-      x = rect.left + rect.width / 2;
-      y = rect.top + rect.height / 2;
-    }
-  } else if (typeof event?.clientX === 'number' && typeof event?.clientY === 'number' && (event.clientX || event.clientY)) {
-    x = event.clientX;
-    y = event.clientY;
-  }
-
-  const radius = Math.hypot(Math.max(x, vw - x), Math.max(y, vh - y));
-  return { x, y, radius };
-}
-
 export function getSystemTheme() {
-  // [COMMENTED OUT FOR PERSONAL REFERENCE — defaulted OS-query fallback to dark; light-first follows prefers-color-scheme: dark]
-  // return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
   if (typeof window === 'undefined' || !window.matchMedia) return 'light';
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
@@ -79,6 +53,8 @@ export const ThemeProvider = ({ children }) => {
   const [systemTheme, setSystemTheme] = useState('light');
   const [hydrated, setHydrated] = useState(false);
   const transitionTimerRef = useRef(null);
+  const modeRef = useRef(mode); // the latest choice, also between two quick clicks
+  useEffect(() => { modeRef.current = mode; }, [mode]);
 
   const resolvedTheme = resolveThemeMode(mode, systemTheme);
 
@@ -156,92 +132,18 @@ export const ThemeProvider = ({ children }) => {
     };
   }, []);
 
-  const runWithVenomSpread = useCallback((applyUpdate, event) => {
-    if (typeof document === 'undefined' || getPrefersReducedMotion()) {
-      applyUpdate();
-      return;
-    }
-
-    const { x, y, radius } = getSpreadOrigin(event);
-
-    if (typeof document.startViewTransition === 'function') {
-      try {
-        const transition = document.startViewTransition(() => {
-          flushSync(() => {
-            applyUpdate();
-          });
-        });
-
-        transition.ready.then(() => {
-          document.documentElement.animate(
-            {
-              clipPath: [
-                `circle(0px at ${x}px ${y}px)`,
-                `circle(${radius}px at ${x}px ${y}px)`,
-              ],
-            },
-            {
-              duration: 620,
-              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-              pseudoElement: '::view-transition-new(root)',
-            }
-          );
-        }).catch(() => {});
-        return;
-      } catch {
-        // Fall through to CSS radial pulse fallback
-      }
-    }
-
+  // Colours fade for 200 ms and the page stays usable meanwhile. A view transition was used here before: its snapshot lay
+  // over the page for 620 ms and swallowed every click, e.g. on the language button (docs/carbonos-v4/p03, report 08).
+  const change = useCallback((pick) => {
+    const nextMode = pick(modeRef.current);
+    modeRef.current = nextMode;
     triggerThemeCrossfade();
-    applyUpdate();
-    const wave = document.createElement('div');
-    wave.className = 'venom-theme-overlay';
-    wave.style.setProperty('--venom-x', `${x}px`);
-    wave.style.setProperty('--venom-y', `${y}px`);
-    document.body.appendChild(wave);
-    window.setTimeout(() => wave.remove(), 540);
+    applyThemeToDom(nextMode, resolveThemeMode(nextMode, getSystemTheme()));
+    setModeState(nextMode);
   }, [triggerThemeCrossfade]);
 
-  const setTheme = useCallback(
-    (nextMode, event) => {
-      const normalized = VALID_THEME_MODES.includes(nextMode) ? nextMode : 'dark';
-      const nextResolved = resolveThemeMode(normalized, getSystemTheme());
-      runWithVenomSpread(() => {
-        applyThemeToDom(normalized, nextResolved);
-        setModeState(normalized);
-      }, event);
-    },
-    [runWithVenomSpread]
-  );
-
-  const toggleTheme = useCallback(
-    (event) => {
-      runWithVenomSpread(() => {
-        setModeState((prev) => {
-          const currentResolved = resolveThemeMode(prev, getSystemTheme());
-          const nextMode = currentResolved === 'dark' ? 'light' : 'dark';
-          applyThemeToDom(nextMode, nextMode);
-          return nextMode;
-        });
-      }, event);
-    },
-    [runWithVenomSpread]
-  );
-
-  const cycleTheme = useCallback(
-    (event) => {
-      runWithVenomSpread(() => {
-        setModeState((prev) => {
-          const nextMode = prev === 'dark' ? 'light' : prev === 'light' ? 'system' : 'dark';
-          const nextResolved = resolveThemeMode(nextMode, getSystemTheme());
-          applyThemeToDom(nextMode, nextResolved);
-          return nextMode;
-        });
-      }, event);
-    },
-    [runWithVenomSpread]
-  );
+  const setTheme = useCallback((nextMode) => change(() => (VALID_THEME_MODES.includes(nextMode) ? nextMode : 'dark')), [change]);
+  const toggleTheme = useCallback(() => change((prev) => (resolveThemeMode(prev, getSystemTheme()) === 'dark' ? 'light' : 'dark')), [change]);
 
   return (
     <ThemeContext.Provider
@@ -252,7 +154,6 @@ export const ThemeProvider = ({ children }) => {
         themeMode: mode,
         setTheme,
         toggleTheme,
-        cycleTheme,
         isDark: resolvedTheme === 'dark',
         isLight: resolvedTheme === 'light',
         isSystem: mode === 'system',

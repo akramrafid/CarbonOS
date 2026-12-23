@@ -1,7 +1,7 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { WORKSPACE_I18N, mergeTranslations } from './content/workspace/workspaceI18n.js';
-import { LANGUAGE_COOKIE, normalizeLanguage } from './lib/language.js';
+import { LANGUAGE_COOKIE, normalizeLanguage, readLanguageCookie } from './lib/language.js';
 
 const resources = {
   en: {
@@ -46,7 +46,9 @@ const resources = {
       // Names read aloud by screen readers, and the theme choices.
       a11y: {
         dashboardNav: 'Dashboard navigation',
-        mobileMenu: 'Mobile Navigation Menu',
+        skip: 'Skip to main content',
+        navigatedTo: 'Page opened: {{page}}',
+        mobileMenu: 'Menu',
         closeMenu: 'Close menu',
         mobileBottom: 'Mobile Bottom Navigation',
         breadcrumb: 'Breadcrumb',
@@ -154,7 +156,9 @@ const resources = {
       // Names read aloud by screen readers, and the theme choices.
       a11y: {
         dashboardNav: 'ড্যাশবোর্ড নেভিগেশন',
-        mobileMenu: 'মোবাইল মেনু',
+        skip: 'মূল লেখায় যান',
+        navigatedTo: 'পাতা খোলা হয়েছে: {{page}}',
+        mobileMenu: 'মেনু',
         closeMenu: 'মেনু বন্ধ করুন',
         mobileBottom: 'নিচের নেভিগেশন',
         breadcrumb: 'আপনি কোথায় আছেন',
@@ -241,6 +245,15 @@ if (!i18n.isInitialized) {
     document.documentElement.lang = language;
     document.cookie = `${LANGUAGE_COOKIE}=${language}; path=/; max-age=31536000; SameSite=Lax`;
   });
+  // A page that the browser kept (Back, Forward) or another tab may still be in the language chosen before.
+  if (typeof window !== 'undefined') {
+    const followChoice = () => {
+      const chosen = readLanguageCookie(document.cookie);
+      if (document.visibilityState === 'visible' && chosen && chosen !== i18n.language) i18n.changeLanguage(chosen);
+    };
+    window.addEventListener('pageshow', followChoice);
+    document.addEventListener('visibilitychange', followChoice);
+  }
 }
 
 /** One instance per request on the server (requests in different languages overlap); the shared one in the browser. */
