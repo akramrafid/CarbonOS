@@ -27,6 +27,52 @@ class TestEsgDemoMode(ESGApiTestCase):
         else:
             os.environ["ESG_ACCESS_MODE"] = self._old_access_mode
 
+    def test_ledger_filters_search_and_order_cover_the_whole_period(self):
+        """The filters above the ledger are answered by the service for every record, not for the page that is shown."""
+        session = self.client.post("/api/esg/demo/session").json()
+        headers = {"Authorization": f"Bearer {session['personas']['owner']['token']}"}
+
+        def read(**params):
+            res = self.client.get("/api/esg/activities", params={"limit": 200, **params}, headers=headers)
+            self.assertEqual(res.status_code, 200, res.text)
+            return res.json()
+
+        everything = read()
+        rows = everything["items"]
+        diesel = [r["id"] for r in rows if r["activity_type"] == "diesel"]
+        self.assertTrue(0 < len(diesel) < everything["total"])
+        self.assertEqual({r["id"] for r in read(activity_type="diesel")["items"]}, set(diesel))
+        self.assertEqual(read(activity_type="nonsense")["total"], 0)
+
+        meter = next(r["meter_ref"] for r in rows if r["meter_ref"])
+        found = read(q=meter.lower())
+        self.assertEqual({r["id"] for r in found["items"]},
+                         {r["id"] for r in rows if any(meter.lower() in str(r[k] or "").lower()
+                                                       for k in ("meter_ref", "source_ref", "evidence_snippet"))})
+        self.assertEqual(read(q="  ")["total"], everything["total"])
+        self.assertEqual(read(q="%%%")["total"], 0)  # typed characters, not a pattern
+
+        day = rows[len(rows) // 2]["activity_start"]
+        self.assertEqual({r["id"] for r in read(active_from=day, active_to=day)["items"]},
+                         {r["id"] for r in rows if r["activity_start"] <= day <= r["activity_end"]})
+
+        first = read(sort="-date", limit=1)
+        self.assertEqual(first["items"][0]["activity_start"], max(r["activity_start"] for r in rows))
+        self.assertEqual(first["total"], everything["total"])
+        self.assertNotEqual(read(sort="status")["items"][0]["status"], "APPROVED")
+        by_quantity = read(sort="-quantity")["items"]
+        self.assertEqual([r["unit"] for r in by_quantity], sorted(r["unit"] for r in rows))
+        pages = [r["id"] for offset in range(0, everything["total"], 50)
+                 for r in read(sort="status", limit=50, offset=offset)["items"]]
+        self.assertEqual(sorted(pages), sorted(r["id"] for r in rows))  # no record twice, none left out
+
+        self.assertEqual(self.client.get("/api/esg/activities", params={"sort": "id"}, headers=headers).status_code, 422)
+        other = self.client.post("/api/esg/demo/session").json()
+        self.assertNotEqual(other["tenant_id"], session["tenant_id"])
+        theirs = self.client.get("/api/esg/activities", params={"q": meter, "limit": 200},
+                                 headers={"Authorization": f"Bearer {other['personas']['owner']['token']}"}).json()
+        self.assertFalse({r["id"] for r in theirs["items"]} & {r["id"] for r in rows})  # search stays inside the tenant
+
     def test_demo_session_creation_and_seeding(self):
         """Zero-friction POST /api/esg/demo/session yields an isolated tenant with the fictional company."""
         res = self.client.post("/api/esg/demo/session")

@@ -9,6 +9,7 @@ from typing import Annotated, Dict, List, Literal, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import PlainTextResponse, Response
 from pydantic import BaseModel, ConfigDict, Field, condecimal
+from sqlalchemy import case, or_
 from sqlalchemy.orm import Session
 
 from . import audit_chain, base_year, base_year_service, factor_service, ledger, scope3
@@ -258,7 +259,8 @@ def run(fn, *args, **kwargs):
 def _list(db, model, principal, limit, offset, *filters, order=None):
     q = db.query(model).filter(model.organization_id == principal.organization_id, *filters)
     total = q.count()
-    rows = q.order_by(order if order is not None else model.id).limit(limit).offset(offset).all()
+    order = order if isinstance(order, tuple) else (model.id if order is None else order,)
+    rows = q.order_by(*order).limit(limit).offset(offset).all()
     return {"total": total, "items": [out(r) for r in rows]}
 
 
@@ -524,14 +526,31 @@ def reject_activity(rec_id: str, body: ReviewIn, p: Principal = Depends(require(
 
 @router.get("/activities")
 def list_activities(period_id: Optional[str] = None, facility_id: Optional[str] = None, status: Optional[str] = None,
+                    activity_type: Optional[str] = None, q: Optional[str] = Query(None, max_length=200),
+                    active_from: Optional[dt.date] = None, active_to: Optional[dt.date] = None,
+                    sort: Literal["date", "-date", "-quantity", "status"] = "date",
                     limit: int = Limit, offset: int = Offset, p: Principal = Depends(require("read")),
                     db: Session = Depends(get_db)):
+    """Filters, search and order apply to every record of the period, not to the page that is shown."""
+    a = ActivityRecord
     filters = [c for c in (
-        ActivityRecord.period_id == period_id if period_id else None,
-        ActivityRecord.facility_id == facility_id if facility_id else None,
-        ActivityRecord.status == status if status else None,
+        a.period_id == period_id if period_id else None,
+        a.facility_id == facility_id if facility_id else None,
+        a.status == status if status else None,
+        a.activity_type == activity_type if activity_type else None,
+        # What a record says about itself, as typed: "%" and "_" are ordinary characters here.
+        or_(*(col.icontains(q.strip(), autoescape=True) for col in (a.meter_ref, a.source_ref, a.evidence_snippet)))
+        if q and q.strip() else None,
+        a.activity_end >= active_from if active_from else None,
+        a.activity_start <= active_to if active_to else None,
     ) if c is not None]
-    return _list(db, ActivityRecord, p, limit, offset, *filters, order=ActivityRecord.activity_start)
+    order = {
+        "date": (a.activity_start,),
+        "-date": (a.activity_start.desc(),),
+        "-quantity": (a.unit, a.quantity.desc()),  # kWh and litres are never ranked against each other
+        "status": (case({"REJECTED": 0, "SUBMITTED": 1, "DRAFT": 2, "APPROVED": 3}, value=a.status, else_=4), a.activity_start),
+    }[sort]
+    return _list(db, a, p, limit, offset, *filters, order=(*order, a.id))
 
 
 # --- calculation, lock, report -------------------------------------------------------------
@@ -916,7 +935,15 @@ def get_base_year_policy(p: Principal = Depends(require("read")), db: Session = 
 @router.get("/base-year-policy/versions")
 def list_base_year_versions(limit: int = Limit, offset: int = Offset, p: Principal = Depends(require("read")),
                             db: Session = Depends(get_db)):
-    return _list(db, BaseYearPolicy, p, limit, offset, order=BaseYearPolicy.version.desc())
+    versions = _list(db, BaseYearPolicy, p, limit, offset, order=BaseYearPolicy.version.desc())
+    # The method of the locked report the figures started from; typed-in figures have none.
+    methods = dict(db.query(ReportSnapshot.id, CalculationRun.methodology_version).join(
+        CalculationRun, CalculationRun.id == ReportSnapshot.calculation_run_id).filter(
+        ReportSnapshot.organization_id == p.organization_id,
+        ReportSnapshot.id.in_([v["snapshot_id"] for v in versions["items"] if v["snapshot_id"]])).all())
+    for v in versions["items"]:
+        v["methodology_version"] = methods.get(v["snapshot_id"])
+    return versions
 
 
 @router.post("/base-year-policy/versions/{policy_id}/{decision}")

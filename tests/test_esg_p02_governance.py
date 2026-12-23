@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from sqlalchemy import text  # noqa: E402
 from sqlalchemy.exc import DBAPIError  # noqa: E402
 from test_esg_ledger import LedgerTestCase as _Base  # noqa: E402
+from esg_rag.accounting import METHODOLOGY_VERSION  # noqa: E402
 
 GOOD = {"scope1_tco2e": "100", "scope2_tco2e": "100"}
 
@@ -337,6 +338,8 @@ class BaseYearTest(P02Case):
         self.assertEqual(self.propose().status_code, 409)
         self.post("admin-a", f"/base-year-policy/versions/{row['id']}/approve")
         self.assertEqual(self.assessment()["status"], "NO_CHANGES")
+        shown = self.call("GET", "viewer-a", "/base-year-policy/versions", status=200).json()["items"][0]
+        self.assertEqual(shown["methodology_version"], METHODOLOGY_VERSION)  # taken from the locked report's calculation
 
     def test_acquisition_to_restated_base_year(self):
         """Base 1000 t. A plant with 200 t in the base year is bought: 200 / 1000 = 20 %, over 5 %. New base 1200 t."""
@@ -371,6 +374,7 @@ class BaseYearTest(P02Case):
         old = self.call("GET", "viewer-a", "/base-year-policy/versions", status=200).json()["items"]
         self.assertEqual([(v["version"], v["status"], D(v["base_year_scope1_tco2e"])) for v in old],
                          [(2, "APPROVED", 700), (1, "SUPERSEDED", 600)])
+        self.assertEqual({v["methodology_version"] for v in old}, {None})  # typed-in figures do not claim a method
         self.assertEqual(self.assessment()["status"], "NO_CHANGES")  # applied once, not again
 
     def test_small_changes_add_up_and_opposite_ones_do_not_hide(self):
