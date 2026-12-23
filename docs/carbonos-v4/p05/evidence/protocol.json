@@ -1,0 +1,24 @@
+{
+ "written": "Before any model was run on the public data. The part `frozen` is filled in after the selection and before the confirmation.",
+ "seed": 20261224,
+ "data": {
+  "manifest": "inference/esg_rag/eval_data/climate/manifest.json",
+  "min_months": 30,
+  "series": "The unbroken run of months that ends with the last month of the source, if it has at least min_months.",
+  "halves": "UCI customers: even SHA-256 of the name = selection, odd = confirmation. EIA states: confirmation only."
+ },
+ "evaluation": "Rolling origin, expanding window. First origin after 24 months, then every month. Steps 1 to 12; steps 1 to 6 decide.",
+ "score": "For each customer: mean absolute error over all origins and steps, divided by that of seasonal naive on the same months. Averaged over customers as a geometric mean.",
+ "choice_of_the_candidate": "The simplest model, in the order of the list, whose distance to the best model is at most one standard error (paired by customer). If that is seasonal naive or a simpler model, there is no candidate.",
+ "models": ["persistence", "seasonal_naive", "moving_average_3", "moving_average_12", "drift", "seasonal_growth_3", "seasonal_growth_6", "seasonal_growth_12", "exponential_smoothing", "seasonal_smoothing", "growth_and_smoothing", "ridge_harmonic", "robust_trend", "holt_winters", "gradient_boosting"],
+ "not_tried": "Neural networks: 24 to 48 values for each customer cannot support a claim for them.",
+ "interval_methods": ["absolute", "relative"],
+ "choice_of_the_interval": "On the selection half: coverage nearest to 80 %; if both lie between 78 and 82 %, the narrower one.",
+ "criteria": {
+  "relative_mae_upper_95_below": 1.0,
+  "mase_geometric_below": 1.0,
+  "coverage_pct": [75, 85]
+ },
+ "if_a_criterion_fails": "The first or second: seasonal naive is shipped alone. The third: intervals are marked provisional.",
+ "frozen": null
+}
