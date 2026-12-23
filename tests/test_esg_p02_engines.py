@@ -2,6 +2,7 @@
 cases that must fail or stay unknown. Pure: no database."""
 import ast
 import datetime as dt
+import hashlib
 import json
 import sys
 import unittest
@@ -520,10 +521,16 @@ class Replay(unittest.TestCase):
         return json.loads(json.loads(path.read_text(encoding="utf-8"))["content"])
 
     def test_old_reports_are_reproduced_by_their_own_rules(self):
-        for version in (3, 4):
+        frozen = {3: (7, "71fe4792e6d224dbd04d2143fda2e2155f98012b5347eeae55d265797300f81e"),
+                  4: (13, "f03f05b595b3afd636f26a630c07c715222b0aad3a4e28bff77c08459df85c52"),
+                  5: (31, "13b33bd497318ce3fca489f868bca1823e161b75607a56f1b5ee19f37487b2a5")}
+        for version, (checks, digest) in frozen.items():
+            path = ROOT / "tests" / "fixtures" / "esg" / f"locked_snapshot_v1_{version}.json"
+            content = json.loads(path.read_text(encoding="utf-8"))["content"]
+            self.assertEqual(hashlib.sha256(content.encode("utf-8")).hexdigest(), digest)  # never regenerate these files
             out = replay.replay(self.report(version))
             self.assertTrue(out["reproduced"], [c for c in out["checks"] if not c["match"]])
-            self.assertGreaterEqual(len(out["checks"]), 7)
+            self.assertEqual(len(out["checks"]), checks)
 
     def test_a_changed_figure_is_found(self):
         for change in (lambda r: r["totals_tco2e"].update(scope1="42.712"), lambda r: r["lines"][0].update(quantity="1"),
