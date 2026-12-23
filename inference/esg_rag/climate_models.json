@@ -1,0 +1,383 @@
+{
+ "registry_version": 1,
+ "classes": {
+  "baseline": "Reference every other model has to beat; always available",
+  "research_candidate": "Compared in the study, not used by the product",
+  "validated_internal_candidate": "Met the criteria fixed beforehand on public data, checked by the same team",
+  "demonstration": "Only for fictional data",
+  "approved_deployment": "Approved by the organization after an outside review of its accuracy on real data",
+  "retired": "No longer used"
+ },
+ "note": "No model has the class approved_deployment. A change of this file goes through review in Git.",
+ "forecasting": [
+  {
+   "id": "seasonal_naive",
+   "version": "1",
+   "family": "Same month of last year",
+   "class": "baseline",
+   "deployment_mode": "internal_and_demonstration",
+   "approved_for_deployment": false,
+   "parameters": {
+    "season": 12
+   },
+   "metrics": {
+    "uci_confirmation": {
+     "relative_mae": 1.0,
+     "relative_mae_95": [
+      1.0,
+      1.0
+     ],
+     "mase": 0.7454,
+     "relative_mae_by_step": {
+      "1": 1.0,
+      "3": 1.0,
+      "6": 1.0,
+      "12": 1.0
+     },
+     "series": 150
+    },
+    "eia_states": {
+     "relative_mae": 1.0,
+     "relative_mae_95": [
+      1.0,
+      1.0
+     ],
+     "mase": 1.3073,
+     "relative_mae_by_step": {
+      "1": 1.0,
+      "3": 1.0,
+      "6": 1.0,
+      "12": 1.0
+     },
+     "series": 51
+    }
+   },
+   "limitations": [
+    "NOT_TESTED_ON_BANGLADESHI_FACTORIES",
+    "NO_OUTSIDE_EVALUATOR",
+    "FUTURE_LIKE_THE_PAST"
+   ],
+   "supersedes": null,
+   "engine": "carbonos-forecast-1",
+   "engine_sha256": "0dad3c82b66aa2a97a663fefe3896ec48a4815be9794ee363e3ef84078968b38",
+   "features": "Monthly values of the series itself; no other input",
+   "seed": null,
+   "software": {
+    "numpy": "2.5.5"
+   },
+   "training": "None. Nothing is fitted outside the series that is forecast.",
+   "data_manifest": "inference/esg_rag/eval_data/climate/manifest.json",
+   "data_manifest_sha256": "094102fb9c53406bc72ab508c41f3a1705fa1489a27fb248145926a8b435335b",
+   "data": {
+    "uci_customers": "370 electricity customers in Portugal, 48 months (UCI, CC BY 4.0, doi 10.24432/C58C86)",
+    "eia_states": "Industrial electricity sales of 51 US states, 120 months (EIA, public domain)"
+   },
+   "evaluation_period": "Rolling origin over every month after the first year; one half of the customers for the choice, the other half once for confirmation",
+   "horizons": [
+    1,
+    3,
+    6,
+    12
+   ],
+   "interval": {
+    "coverage": 0.8,
+    "method": "relative-smooth-last12",
+    "status": "PROVISIONAL"
+   },
+   "gates": [
+    "At least 24 unbroken, complete, approved months (36 for twelve months ahead)",
+    "At least 5 past misses at each distance",
+    "The candidate is used only where its past error on this series was lower than that of the seasonal naive forecast"
+   ],
+   "evidence": [
+    "docs/carbonos-v4/p05/evidence/protocol.json",
+    "docs/carbonos-v4/p05/evidence/forecast-confirmation.json"
+   ]
+  },
+  {
+   "id": "fading_growth_1_0.7",
+   "version": "1",
+   "family": "Same month of last year, corrected by the newest yearly change, which fades by 0.7 with each month ahead",
+   "class": "validated_internal_candidate",
+   "deployment_mode": "internal_and_demonstration",
+   "approved_for_deployment": false,
+   "parameters": {
+    "months": 1,
+    "fade": 0.7
+   },
+   "metrics": {
+    "uci_confirmation": {
+     "relative_mae": 0.9152,
+     "relative_mae_95": [
+      0.8888,
+      0.9434
+     ],
+     "mase": 0.6822,
+     "relative_mae_by_step": {
+      "1": 0.7173,
+      "3": 0.9542,
+      "6": 0.9965,
+      "12": 1.0343
+     },
+     "series": 150
+    },
+    "eia_states": {
+     "relative_mae": 0.9207,
+     "relative_mae_95": [
+      0.8948,
+      0.948
+     ],
+     "mase": 1.2036,
+     "relative_mae_by_step": {
+      "1": 0.8401,
+      "3": 0.9128,
+      "6": 0.9757,
+      "12": 1.0036
+     },
+     "series": 51
+    }
+   },
+   "product_coverage": {
+    "uci_confirmation": {
+     "forecasts": 13776,
+     "coverage_pct": 83.0,
+     "coverage_95": [
+      81.0,
+      84.9
+     ],
+     "median_width_pct": 19.3
+    },
+    "eia_states": {
+     "forecasts": 28611,
+     "coverage_pct": 80.8,
+     "coverage_95": [
+      80.0,
+      81.6
+     ],
+     "median_width_pct": 15.8
+    }
+   },
+   "limitations": [
+    "NOT_TESTED_ON_BANGLADESHI_FACTORIES",
+    "NO_OUTSIDE_EVALUATOR",
+    "NO_GAIN_BEYOND_SIX_MONTHS",
+    "FUTURE_LIKE_THE_PAST"
+   ],
+   "supersedes": null,
+   "engine": "carbonos-forecast-1",
+   "engine_sha256": "0dad3c82b66aa2a97a663fefe3896ec48a4815be9794ee363e3ef84078968b38",
+   "features": "Monthly values of the series itself; no other input",
+   "seed": null,
+   "software": {
+    "numpy": "2.5.5"
+   },
+   "training": "None. Nothing is fitted outside the series that is forecast.",
+   "data_manifest": "inference/esg_rag/eval_data/climate/manifest.json",
+   "data_manifest_sha256": "094102fb9c53406bc72ab508c41f3a1705fa1489a27fb248145926a8b435335b",
+   "data": {
+    "uci_customers": "370 electricity customers in Portugal, 48 months (UCI, CC BY 4.0, doi 10.24432/C58C86)",
+    "eia_states": "Industrial electricity sales of 51 US states, 120 months (EIA, public domain)"
+   },
+   "evaluation_period": "Rolling origin over every month after the first year; one half of the customers for the choice, the other half once for confirmation",
+   "horizons": [
+    1,
+    3,
+    6,
+    12
+   ],
+   "interval": {
+    "coverage": 0.8,
+    "method": "relative-smooth-last12",
+    "status": "PROVISIONAL"
+   },
+   "gates": [
+    "At least 24 unbroken, complete, approved months (36 for twelve months ahead)",
+    "At least 5 past misses at each distance",
+    "The candidate is used only where its past error on this series was lower than that of the seasonal naive forecast"
+   ],
+   "evidence": [
+    "docs/carbonos-v4/p05/evidence/protocol.json",
+    "docs/carbonos-v4/p05/evidence/forecast-confirmation.json"
+   ]
+  },
+  {
+   "id": "gradient_boosting",
+   "version": "research",
+   "family": "Gradient-boosted trees over many customers",
+   "class": "research_candidate",
+   "deployment_mode": "none",
+   "approved_for_deployment": false,
+   "parameters": {
+    "random_state": 0
+   },
+   "metrics": {
+    "uci_confirmation": {
+     "relative_mae": 0.9439,
+     "relative_mae_95": [
+      0.9016,
+      0.9927
+     ],
+     "mase": 0.7036,
+     "relative_mae_by_step": {
+      "1": 0.7805,
+      "3": 0.9456,
+      "6": 1.1039,
+      "12": 1.1205
+     },
+     "series": 150
+    },
+    "eia_states": {
+     "relative_mae": 0.835,
+     "relative_mae_95": [
+      0.8022,
+      0.8727
+     ],
+     "mase": 1.0916,
+     "relative_mae_by_step": {
+      "1": 0.731,
+      "3": 0.8258,
+      "6": 0.9226,
+      "12": 1.0364
+     },
+     "series": 51
+    }
+   },
+   "why_not_used": "It needs the records of many customers at once and was not better than the simple candidate on the confirmation customers.",
+   "evidence": [
+    "docs/carbonos-v4/p05/evidence/protocol.json",
+    "docs/carbonos-v4/p05/evidence/forecast-confirmation.json"
+   ],
+   "supersedes": null
+  }
+ ],
+ "research_only": [
+  {
+   "id": "persistence",
+   "relative_mae_selection": 1.9154
+  },
+  {
+   "id": "moving_average_3",
+   "relative_mae_selection": 1.9599
+  },
+  {
+   "id": "moving_average_12",
+   "relative_mae_selection": 1.4738
+  },
+  {
+   "id": "drift",
+   "relative_mae_selection": 2.0933
+  },
+  {
+   "id": "seasonal_growth_3",
+   "relative_mae_selection": 1.0444
+  },
+  {
+   "id": "seasonal_growth_6",
+   "relative_mae_selection": 1.0352
+  },
+  {
+   "id": "seasonal_growth_12",
+   "relative_mae_selection": 1.0835
+  },
+  {
+   "id": "exponential_smoothing",
+   "relative_mae_selection": 1.8784
+  },
+  {
+   "id": "seasonal_smoothing",
+   "relative_mae_selection": 1.006
+  },
+  {
+   "id": "growth_and_smoothing",
+   "relative_mae_selection": 1.1868
+  },
+  {
+   "id": "ridge_harmonic",
+   "relative_mae_selection": 1.0599
+  },
+  {
+   "id": "robust_trend",
+   "relative_mae_selection": 1.0024
+  },
+  {
+   "id": "holt_winters",
+   "relative_mae_selection": 1.1345
+  },
+  {
+   "id": "fading_growth_1_0.5",
+   "relative_mae_selection": 0.9361
+  },
+  {
+   "id": "fading_growth_1_0.85",
+   "relative_mae_selection": 0.9483
+  },
+  {
+   "id": "fading_growth_2_0.5",
+   "relative_mae_selection": 0.9425
+  },
+  {
+   "id": "fading_growth_2_0.7",
+   "relative_mae_selection": 0.9224
+  },
+  {
+   "id": "fading_growth_2_0.85",
+   "relative_mae_selection": 0.9369
+  },
+  {
+   "id": "fading_growth_3_0.5",
+   "relative_mae_selection": 0.9445
+  },
+  {
+   "id": "fading_growth_3_0.7",
+   "relative_mae_selection": 0.9218
+  },
+  {
+   "id": "fading_growth_3_0.85",
+   "relative_mae_selection": 0.929
+  }
+ ],
+ "anomalies": [
+  {
+   "id": "carbonos-anomaly-1",
+   "version": "1",
+   "family": "Rules and robust statistics",
+   "class": "validated_internal_candidate",
+   "deployment_mode": "internal_and_demonstration",
+   "approved_for_deployment": false,
+   "rules_sha256": "6d905e7c64f6ea21b6af181f8971c1b92262ebed969ad3619a95c8a4e4475862",
+   "engine_sha256": "0dad3c82b66aa2a97a663fefe3896ec48a4815be9794ee363e3ef84078968b38",
+   "parameters": {
+    "limit_scales": 3.0,
+    "limit_share": 0.2,
+    "jump": 5.0,
+    "shift_months": 3
+   },
+   "metrics": {
+    "uci_confirmation": {
+     "customers": 150,
+     "flags_per_customer_year": 0.165,
+     "planted_found_pct": {
+      "spike_1.5": 87.2,
+      "spike_1.25": 63.9,
+      "drop_0.5": 93.2,
+      "drop_0.75": 71.4,
+      "zero": 95.9,
+      "decimal_10": 100.0,
+      "unit_1000": 100.0,
+      "shift_1.3": 78.8,
+      "copied": 100.0
+     }
+    }
+   },
+   "limitations": [
+    "REAL_WORLD_DETECTION_NOT_EVALUATED",
+    "NO_OUTSIDE_EVALUATOR"
+   ],
+   "evidence": [
+    "docs/carbonos-v4/p05/evidence/protocol-anomalies.json",
+    "docs/carbonos-v4/p05/evidence/anomaly-confirmation.json"
+   ],
+   "supersedes": null
+  }
+ ]
+}

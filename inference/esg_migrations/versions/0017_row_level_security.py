@@ -16,7 +16,8 @@ down_revision = '0016'
 branch_labels = None
 depends_on = None
 
-TABLES = [t for t in tenancy.PROTECTED if t != 'esg_evidence_document']  # that table comes with 0018
+LATER = ('esg_evidence_document', 'esg_climate_forecast', 'esg_climate_alert')  # these come with 0018 and 0019
+TABLES = [t for t in tenancy.PROTECTED if t not in LATER]
 
 
 def _run(statements):
