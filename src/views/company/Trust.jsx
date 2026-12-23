@@ -67,7 +67,7 @@ export default function Trust() {
       <H2 id="capabilities">{text.capabilities}</H2>
       {Object.entries(text.groups).map(([group, label]) => (
         <section key={group} aria-label={label} className="mt-6">
-          <h3 className="text-sm font-semibold text-fg-secondary">{label}</h3>
+          <h3 className="text-ui font-semibold text-fg-secondary">{label}</h3>
           <dl className="mt-2 divide-y divide-border-subtle border-y border-border-subtle">
             {CAPABILITIES.filter((c) => c.group === group).map((c) => {
               const { name, note } = getCapability(c.id, lang);
@@ -103,7 +103,7 @@ export default function Trust() {
       <ul className="mt-3 max-w-prose list-disc space-y-2 pl-5 text-base leading-relaxed text-fg-secondary">
         {text.data.map((line) => <li key={line}>{line}</li>)}
       </ul>
-      <p className="mt-8 flex flex-wrap gap-x-6 text-sm font-semibold">
+      <p className="mt-8 flex flex-wrap gap-x-6 text-ui font-semibold">
         {LINKS.map((href, i) => <Link key={href} href={href} className="inline-flex min-h-[44px] items-center text-accent underline underline-offset-4 focus-ring-standard">{text.links[i]}</Link>)}
       </p>
     </div>

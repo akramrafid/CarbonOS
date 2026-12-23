@@ -21,7 +21,7 @@ export default function SolutionsView() {
     <div className="w-full">
       <header className="border-b border-border-subtle">
         <div className="mx-auto flex max-w-7xl flex-col gap-5 px-5 py-12 sm:px-8 sm:py-16">
-          <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-fg-accent">{solutions.eyebrow}</p>
+          <p className="text-caption font-semibold text-fg-accent">{solutions.eyebrow}</p>
           <h1 className="max-w-4xl font-display text-[clamp(2.25rem,5vw,4rem)] font-extrabold leading-[1.04] tracking-tight text-fg-primary text-balance">
             {solutions.title}
           </h1>
@@ -32,7 +32,7 @@ export default function SolutionsView() {
                 <li key={s.id}>
                   <a
                     href={`#${s.id}`}
-                    className="inline-flex min-h-[44px] items-center rounded-full border border-border-strong px-4 text-sm font-semibold text-fg-primary hover:bg-fg-primary/5 focus-ring-standard"
+                    className="inline-flex min-h-[44px] items-center rounded-full border border-border-strong px-4 text-ui font-semibold text-fg-primary hover:bg-fg-primary/5 focus-ring-standard"
                   >
                     {s.name}
                   </a>
@@ -56,7 +56,7 @@ export default function SolutionsView() {
             <div className="flex flex-col gap-4 lg:col-span-5">
               <div className="flex items-center gap-3.5">
                 <StudioIcon name={studioName} size="md" />
-                <p className="font-mono text-xs font-semibold text-fg-muted tabular-nums">{String(index + 1).padStart(2, '0')}</p>
+                <p className="text-caption font-semibold text-fg-muted tabular-nums">{String(index + 1).padStart(2, '0')}</p>
               </div>
               <h2 id={`solution-${section.id}`} className="font-display text-[length:var(--type-h2)] font-bold leading-tight text-fg-primary">
                 {section.name}
@@ -70,11 +70,11 @@ export default function SolutionsView() {
             </div>
             <div className="grid grid-cols-1 gap-10 lg:col-span-7 xl:grid-cols-2">
               <div>
-                <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-fg-muted">{solutions.workflowLabel}</h3>
+                <h3 className="text-caption font-semibold text-fg-muted">{solutions.workflowLabel}</h3>
                 <ol className="mt-4 grid gap-4">
                   {section.steps.map((step, i) => (
-                    <li key={step} className="grid grid-cols-[1.75rem_1fr] gap-3 text-sm leading-relaxed text-fg-primary">
-                      <span className="flex h-6 w-6 items-center justify-center rounded-full border border-border-strong font-mono text-[11px] font-semibold text-fg-secondary">
+                    <li key={step} className="grid grid-cols-[1.75rem_1fr] gap-3 text-ui leading-relaxed text-fg-primary">
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full border border-border-strong font-mono text-caption font-semibold text-fg-secondary">
                         {i + 1}
                       </span>
                       {step}
@@ -83,11 +83,11 @@ export default function SolutionsView() {
                 </ol>
               </div>
               <div>
-                <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-fg-muted">{solutions.supportLabel}</h3>
+                <h3 className="text-caption font-semibold text-fg-muted">{solutions.supportLabel}</h3>
                 <ul className="mt-4 divide-y divide-border-subtle border-y border-border-subtle">
                   {section.support.map((item) => (
                     <li key={item.text} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-                      <span className="text-sm text-fg-primary">{item.text}</span>
+                      <span className="text-ui text-fg-primary">{item.text}</span>
                       <CapabilityStatus id={item.capability} />
                     </li>
                   ))}

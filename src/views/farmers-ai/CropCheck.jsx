@@ -64,23 +64,23 @@ export default function CropCheck() {
 
       <label className="mt-6 block text-base font-semibold text-fg-primary" htmlFor="crop">{text.crop}</label>
       <select id="crop" value={cropId} disabled={status === 'busy'} onChange={(e) => { setCropId(e.target.value); setState({ status: 'idle' }); }}
-        className="mt-2 min-h-[48px] w-full rounded-lg border border-border-strong bg-bg-surface px-3 text-base text-fg-primary focus-ring-standard">
+        className="mt-2 min-h-[48px] w-full rounded-control border border-border-strong bg-bg-surface px-3 text-base text-fg-primary focus-ring-standard">
         {CROPS.map((c) => <option key={c.id} value={c.id}>{c[lang]}</option>)}
       </select>
 
-      <label className={`mt-4 flex min-h-[56px] items-center justify-center rounded-lg bg-accent px-4 text-lg font-semibold text-fg-inverse focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent ${status === 'busy' ? 'opacity-60' : 'cursor-pointer'}`}>
+      <label className={`mt-4 flex min-h-[56px] items-center justify-center rounded-control bg-accent px-4 text-lg font-semibold text-fg-inverse focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent ${status === 'busy' ? 'opacity-60' : 'cursor-pointer'}`}>
         {photo ? text.another : text.photo}
         <input type="file" accept="image/*" capture="environment" className="sr-only" disabled={status === 'busy'} onChange={check} />
       </label>
-      <p className="mt-2 text-sm text-fg-secondary">{text.size}</p>
+      <p className="mt-2 text-ui text-fg-secondary">{text.size}</p>
 
-      {photo && <img src={photo} alt={text.alt} className="mt-6 aspect-video w-full rounded-lg bg-bg-muted object-contain" />}
+      {photo && <img src={photo} alt={text.alt} className="mt-6 aspect-video w-full rounded-control bg-bg-muted object-contain" />}
       <div role="status" aria-live="polite" className="mt-4" data-crop-result={status === 'done' ? (found ? 'suggestion' : 'not-identified') : status}>
         {status === 'busy' && <p className="text-base text-fg-secondary">{text.busy}</p>}
         {status === 'error' && <p className="text-base text-status-danger">{text.error}</p>}
         {status === 'done' && (
           <>
-            {found && !found.healthy && <p className="text-sm text-fg-secondary">{text.result}</p>}
+            {found && !found.healthy && <p className="text-ui text-fg-secondary">{text.result}</p>}
             <p className="text-2xl font-bold text-fg-primary">{found ? found[lang] : text.none}</p>
             <p className="mt-2 text-base leading-relaxed text-fg-secondary">
               {!found ? text.noneBody : found.healthy ? text.healthy : ''} {found && state.crop.id === 'rice' ? text.rice : ''}

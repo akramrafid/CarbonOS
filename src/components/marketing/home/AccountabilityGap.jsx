@@ -16,13 +16,13 @@ export default function AccountabilityGap() {
             <SectionIntro id="gap-title" eyebrow={gap.eyebrow} title={gap.title} lead={gap.lead} />
             <aside className="mt-10 border-l-2 border-accent pl-5">
               <h3 className="font-display text-lg font-bold text-fg-primary">{gap.whyTitle}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-fg-secondary">{gap.whyBody}</p>
+              <p className="mt-2 text-ui leading-relaxed text-fg-secondary">{gap.whyBody}</p>
             </aside>
           </div>
         </div>
 
         <ol className="lg:col-span-7">
-          <li aria-hidden="true" className="hidden grid-cols-[3rem_1fr_1fr] gap-6 border-b border-border-strong pb-3 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-fg-muted sm:grid">
+          <li aria-hidden="true" className="hidden grid-cols-[3rem_1fr_1fr] gap-6 border-b border-border-strong pb-3 text-caption font-semibold text-fg-muted sm:grid">
             <span />
             <span>{gap.breakLabel}</span>
             <span>{gap.answerLabel}</span>
@@ -32,16 +32,16 @@ export default function AccountabilityGap() {
               key={item.id}
               className="cos-reveal grid grid-cols-[2.5rem_1fr] gap-x-4 gap-y-3 border-b border-border-subtle py-7 sm:grid-cols-[3rem_1fr_1fr] sm:gap-6"
             >
-              <span className="font-mono text-sm font-semibold text-fg-accent tabular-nums">{String(index + 1).padStart(2, '0')}</span>
+              <span className="text-ui font-semibold text-fg-accent tabular-nums">{String(index + 1).padStart(2, '0')}</span>
               <div>
                 <h3 className="font-display text-lg font-bold leading-snug text-fg-primary">{item.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-fg-secondary">
+                <p className="mt-2 text-ui leading-relaxed text-fg-secondary">
                   <span className="sr-only">{gap.breakLabel}: </span>
                   {item.problem}
                 </p>
               </div>
-              <p className="col-start-2 border-l border-border-strong/60 pl-4 text-sm leading-relaxed text-fg-primary sm:col-start-auto sm:mt-[2.15rem]">
-                <span className="mb-1 block font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-fg-accent sm:hidden">
+              <p className="col-start-2 border-l border-border-strong/60 pl-4 text-ui leading-relaxed text-fg-primary sm:col-start-auto sm:mt-[2.15rem]">
+                <span className="mb-1 block text-caption font-semibold text-fg-accent sm:hidden">
                   {gap.answerLabel}
                 </span>
                 <span className="sr-only hidden sm:inline">{gap.answerLabel}: </span>

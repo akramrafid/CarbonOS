@@ -60,13 +60,13 @@ export default function ProductTour() {
                   aria-controls="tour-panel"
                   tabIndex={selected ? 0 : -1}
                   onClick={() => select(i)}
-                  className={`flex min-h-[48px] shrink-0 items-center gap-3 rounded-md px-3 text-left text-sm font-semibold transition-colors focus-ring-standard lg:border-l-2 lg:rounded-none lg:px-4 ${
+                  className={`flex min-h-[48px] shrink-0 items-center gap-3 rounded-md px-3 text-left text-ui font-semibold transition-colors focus-ring-standard lg:border-l-2 lg:rounded-none lg:px-4 ${
                     selected
                       ? 'bg-bg-surface text-fg-primary lg:border-accent lg:bg-transparent'
                       : 'text-fg-secondary hover:text-fg-primary lg:border-border-subtle'
                   }`}
                 >
-                  <span className="font-mono text-[11px] text-fg-muted tabular-nums">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="text-caption text-fg-muted tabular-nums">{String(i + 1).padStart(2, '0')}</span>
                   {item.label}
                 </button>
               );
@@ -75,15 +75,15 @@ export default function ProductTour() {
 
           <div role="tabpanel" id="tour-panel" aria-labelledby={`tour-tab-${tab.id}`} className="lg:col-span-8">
             <figure key={tab.id} className="cos-enter">
-              <div className="overflow-hidden rounded-lg border border-border-strong/50 bg-bg-surface shadow-[0_30px_80px_-40px_rgb(0_0_0/0.6)]">
+              <div className="overflow-hidden rounded-control border border-border-strong/50 bg-bg-surface shadow-[0_30px_80px_-40px_rgb(0_0_0/0.6)]">
                 <div className="flex items-center gap-3 border-b border-border-subtle px-4 py-2.5">
                   <span aria-hidden="true" className="flex gap-1.5">
                     <span className="h-2.5 w-2.5 rounded-full bg-border-strong/60" />
                     <span className="h-2.5 w-2.5 rounded-full bg-border-strong/60" />
                     <span className="h-2.5 w-2.5 rounded-full bg-border-strong/60" />
                   </span>
-                  <span className="truncate font-mono text-xs text-fg-muted">{shot.route}</span>
-                  <span className="ml-auto shrink-0 rounded border border-amber/60 bg-amber/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-fg-primary">
+                  <span className="truncate font-mono text-caption text-fg-muted">{shot.route}</span>
+                  <span className="ml-auto shrink-0 rounded border border-status-warning/60 bg-status-warning/10 px-1.5 py-0.5 text-caption font-semibold text-fg-primary">
                     {common.demoBadge}
                   </span>
                 </div>
@@ -93,7 +93,7 @@ export default function ProductTour() {
               <figcaption className="mt-5 grid gap-4 sm:grid-cols-[1fr_auto] sm:items-start">
                 <div>
                   <p className="text-base leading-relaxed text-fg-primary">{tab.body}</p>
-                  <p className="mt-2 text-xs text-fg-muted">
+                  <p className="mt-2 text-caption text-fg-muted">
                     {tour.captionPrefix} <span className="font-mono">{shot.route}</span> {tour.captionSuffix}
                   </p>
                 </div>

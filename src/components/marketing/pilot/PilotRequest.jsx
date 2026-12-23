@@ -25,7 +25,7 @@ import { getPilotContactEmail } from '../../../lib/site';
 
 const EMPTY = Object.fromEntries(PILOT_FIELDS.map((f) => [f, '']));
 const CONTROL =
-  'w-full rounded-lg border bg-bg-surface px-3 py-2.5 text-sm text-fg-primary placeholder:text-fg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent';
+  'w-full rounded-control border bg-bg-surface px-3 py-2.5 text-ui text-fg-primary placeholder:text-fg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent';
 const MULTILINE = new Set(['sites', 'goals']);
 const AUTOCOMPLETE = { name: 'name', email: 'email', organisation: 'organization', role: 'organization-title' };
 
@@ -63,13 +63,13 @@ function Field({ field, copy, value, error, onChange }) {
   }
   return (
     <div className={`flex flex-col gap-1.5 ${MULTILINE.has(field) ? 'sm:col-span-2' : ''}`}>
-      <label htmlFor={id} className="text-sm font-semibold text-fg-primary">
+      <label htmlFor={id} className="text-ui font-semibold text-fg-primary">
         {copy.fields[field]}{' '}
         <span className="font-normal text-fg-muted">({required ? copy.required : copy.optional})</span>
       </label>
       {control}
       {error && (
-        <p id={errorId} className="text-xs font-medium text-[color:var(--color-status-error)]">
+        <p id={errorId} className="text-caption font-medium text-[color:var(--color-status-error)]">
           {copy.errors[error]}
         </p>
       )}
@@ -106,7 +106,7 @@ function BriefResult({ copy, brief, contactEmail, onEdit }) {
       <h2 ref={headingRef} tabIndex={-1} className="font-display text-2xl font-bold text-fg-primary focus:outline-none">
         {copy.resultTitle}
       </h2>
-      <p className="text-sm leading-relaxed text-fg-secondary">{copy.resultBody}</p>
+      <p className="text-ui leading-relaxed text-fg-secondary">{copy.resultBody}</p>
       <label htmlFor="pilot-brief-text" className="sr-only">
         {copy.briefLabel}
       </label>
@@ -115,7 +115,7 @@ function BriefResult({ copy, brief, contactEmail, onEdit }) {
         readOnly
         value={brief}
         rows={12}
-        className={`${CONTROL} border-border-strong/70 font-mono text-xs leading-relaxed`}
+        className={`${CONTROL} border-border-strong/70 font-mono text-caption leading-relaxed`}
       />
       <div className="flex flex-wrap gap-2">
         <Button variant="secondary" leftIcon={<SolarCopy size={16} aria-hidden="true" />} onClick={handleCopy}>
@@ -127,7 +127,7 @@ function BriefResult({ copy, brief, contactEmail, onEdit }) {
         {contactEmail && (
           <a
             href={buildMailtoHref(contactEmail, 'CarbonOS pilot brief', brief)}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-border-strong px-4 text-sm font-semibold text-fg-primary hover:bg-fg-primary/5 focus-ring-standard"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-control border border-border-strong px-4 text-ui font-semibold text-fg-primary hover:bg-fg-primary/5 focus-ring-standard"
           >
             <SolarMail size={16} aria-hidden="true" />
             {copy.email}
@@ -137,7 +137,7 @@ function BriefResult({ copy, brief, contactEmail, onEdit }) {
           {copy.edit}
         </Button>
       </div>
-      <p aria-live="polite" className="min-h-[1.25rem] text-xs text-fg-secondary">
+      <p aria-live="polite" className="min-h-[1.25rem] text-caption text-fg-secondary">
         {copyState === 'copied' && copy.copied}
         {copyState === 'failed' && copy.copyFailed}
       </p>
@@ -186,7 +186,7 @@ export default function PilotRequest() {
     <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-12 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-12">
       <div className="flex flex-col gap-8 lg:col-span-5">
         <div className="flex flex-col gap-4">
-          <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-fg-accent">{copy.eyebrow}</p>
+          <p className="text-caption font-semibold text-fg-accent">{copy.eyebrow}</p>
           <h1 className="font-display text-[length:var(--type-h1)] font-extrabold leading-tight tracking-tight text-fg-primary">{copy.title}</h1>
           <p className="text-base leading-relaxed text-fg-secondary">{copy.lead}</p>
         </div>
@@ -194,7 +194,7 @@ export default function PilotRequest() {
           <h2 id="pilot-scope" className="font-display text-lg font-bold text-fg-primary">{copy.scopeTitle}</h2>
           <ul className="mt-3 grid gap-2">
             {copy.scope.map((item) => (
-              <li key={item} className="flex items-start gap-2.5 text-sm text-fg-secondary">
+              <li key={item} className="flex items-start gap-2.5 text-ui text-fg-secondary">
                 <SolarCheckCircle size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-fg-accent" />
                 {item}
               </li>
@@ -202,28 +202,28 @@ export default function PilotRequest() {
           </ul>
         </section>
         <section aria-labelledby="pilot-not" className="border-l-2 border-border-strong pl-4">
-          <h2 id="pilot-not" className="text-sm font-bold text-fg-primary">{copy.notTitle}</h2>
-          <ul className="mt-2 grid gap-1 text-sm text-fg-secondary">
+          <h2 id="pilot-not" className="text-ui font-bold text-fg-primary">{copy.notTitle}</h2>
+          <ul className="mt-2 grid gap-1 text-ui text-fg-secondary">
             {copy.not.map((item) => <li key={item}>{item}</li>)}
           </ul>
         </section>
         <section id="contact" aria-labelledby="pilot-contact" className="scroll-mt-24">
-          <h2 id="pilot-contact" className="text-sm font-bold text-fg-primary">{copy.contactTitle}</h2>
+          <h2 id="pilot-contact" className="text-ui font-bold text-fg-primary">{copy.contactTitle}</h2>
           {contactEmail ? (
-            <p className="mt-2 text-sm text-fg-secondary">
+            <p className="mt-2 text-ui text-fg-secondary">
               {copy.contactConfigured}{' '}
               <span className="font-mono text-fg-primary">{contactEmail}</span>
             </p>
           ) : (
-            <p className="mt-2 text-sm leading-relaxed text-fg-secondary" data-pilot-contact="unconfigured">{copy.contactUnconfigured}</p>
+            <p className="mt-2 text-ui leading-relaxed text-fg-secondary" data-pilot-contact="unconfigured">{copy.contactUnconfigured}</p>
           )}
         </section>
         <nav aria-labelledby="pilot-explore">
-          <h2 id="pilot-explore" className="text-sm font-bold text-fg-primary">{copy.exploreTitle}</h2>
+          <h2 id="pilot-explore" className="text-ui font-bold text-fg-primary">{copy.exploreTitle}</h2>
           <ul className="mt-2 grid gap-1">
             {copy.explore.map((link) => (
               <li key={link.href}>
-                <Link href={link.href} className="group inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-fg-accent focus-ring-standard">
+                <Link href={link.href} className="group inline-flex min-h-[44px] items-center gap-2 text-ui font-semibold text-fg-accent focus-ring-standard">
                   {link.label}
                   <SolarArrowRight size={16} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5" />
                 </Link>
@@ -234,7 +234,7 @@ export default function PilotRequest() {
       </div>
 
       <div className="lg:col-span-7">
-        <div className="rounded-xl border border-border-subtle bg-bg-surface p-6 shadow-[0_24px_60px_-40px_rgb(0_0_0/0.5)] sm:p-8">
+        <div className="rounded-surface border border-border-subtle bg-bg-surface p-6 shadow-[0_24px_60px_-40px_rgb(0_0_0/0.5)] sm:p-8">
           {brief ? (
             <BriefResult
               copy={copy}
@@ -251,7 +251,7 @@ export default function PilotRequest() {
                 {copy.formTitle}
               </h2>
               {errorFields.length > 0 && (
-                <div ref={summaryRef} tabIndex={-1} role="alert" className="rounded-md border border-[color:var(--color-status-error)] p-4 text-sm focus:outline-none">
+                <div ref={summaryRef} tabIndex={-1} role="alert" className="rounded-md border border-[color:var(--color-status-error)] p-4 text-ui focus:outline-none">
                   <p className="font-semibold text-fg-primary">{copy.errors.summary}</p>
                   <ul className="mt-2 list-disc pl-5">
                     {errorFields.map((f) => (
@@ -267,7 +267,7 @@ export default function PilotRequest() {
                   <Field key={field} field={field} copy={copy} value={values[field]} error={errors[field]} onChange={handleChange} />
                 ))}
               </div>
-              <p className="text-xs leading-relaxed text-fg-muted">{copy.privacy}</p>
+              <p className="text-caption leading-relaxed text-fg-muted">{copy.privacy}</p>
               <div>
                 <Button type="submit" variant="primary" size="lg">
                   {copy.submit}

@@ -35,8 +35,8 @@ export default function IndustryStrip() {
                 >
                   <StudioIcon as="span" name={studioName} size="md" />
                   <h3 className="font-display text-lg font-bold leading-snug text-fg-primary">{card.name}</h3>
-                  <p className="flex-1 text-sm leading-relaxed text-fg-secondary">{card.line}</p>
-                  <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-fg-accent">
+                  <p className="flex-1 text-ui leading-relaxed text-fg-secondary">{card.line}</p>
+                  <span className="inline-flex items-center gap-1.5 text-ui font-semibold text-fg-accent">
                     {industries.more}
                     <SolarArrowRight size={16} aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-0.5" />
                   </span>

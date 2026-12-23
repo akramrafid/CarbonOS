@@ -36,7 +36,7 @@ export default function ConversionBand() {
       <div aria-hidden="true" className="cos-methodology-grid pointer-events-none absolute inset-0 opacity-75" />
 
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="cos-conversion-stage cos-card-sheen relative overflow-hidden rounded-3xl border border-border-strong/45 bg-bg-surface/90 shadow-elevated">
+        <div className="cos-conversion-stage cos-card-sheen relative overflow-hidden rounded-surface border border-border-strong/45 bg-bg-surface/90 shadow-elevated">
           {/* Precision 1px top specular light beam */}
           <div aria-hidden="true" className="cos-monolith-beam pointer-events-none absolute inset-x-0 top-0 h-px" />
 
@@ -48,7 +48,7 @@ export default function ConversionBand() {
                   <StudioIcon name="carbon-ledger" size="sm" />
                   <div className="flex items-center gap-2.5">
                     <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" />
-                    <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-fg-accent">
+                    <p className="text-caption font-semibold text-fg-accent">
                       {conversion.eyebrow}
                     </p>
                   </div>
@@ -77,7 +77,7 @@ export default function ConversionBand() {
 
               {/* Quiet boundary note grounded in pilot.not */}
               {pilot?.not?.[0] && (
-                <div className="flex items-start gap-2.5 border-t border-border-subtle pt-5 text-xs leading-relaxed text-fg-muted">
+                <div className="flex items-start gap-2.5 border-t border-border-subtle pt-5 text-caption leading-relaxed text-fg-muted">
                   <SolarShieldCheck size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-fg-accent" />
                   <span>{`${pilot.not[0]} ${pilot.not[1] || ''}`.trim()}</span>
                 </div>
@@ -89,17 +89,17 @@ export default function ConversionBand() {
               {/* Upper: Concrete Pilot Scope */}
               <div className="flex-1 border-b border-border-subtle p-6 sm:p-8">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-fg-primary">
+                  <h3 className="text-caption font-semibold text-fg-primary">
                     {pilot.scopeTitle}
                   </h3>
-                  <span className="rounded-full border border-accent/35 bg-accent/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-fg-accent">
+                  <span className="rounded-full border border-accent/35 bg-accent/10 px-2.5 py-0.5 text-caption font-semibold tabular-nums text-fg-accent">
                     {String(pilot.scope.length).padStart(2, '0')}
                   </span>
                 </div>
 
                 <ul className="mt-5 space-y-3.5">
                   {pilot.scope.map((item) => (
-                    <li key={item} className="flex items-start gap-3 text-sm leading-relaxed text-fg-secondary">
+                    <li key={item} className="flex items-start gap-3 text-ui leading-relaxed text-fg-secondary">
                       <SolarCheckCircle
                         size={18}
                         aria-hidden="true"
@@ -119,12 +119,12 @@ export default function ConversionBand() {
                     <li key={link.href}>
                       <Link
                         href={link.href}
-                        className="focus-ring-standard group flex min-h-[52px] items-center justify-between gap-3 px-6 py-3.5 text-sm font-semibold text-fg-secondary transition-colors duration-200 hover:bg-bg-elevated/55 hover:text-fg-primary sm:px-8"
+                        className="focus-ring-standard group flex min-h-[52px] items-center justify-between gap-3 px-6 py-3.5 text-ui font-semibold text-fg-secondary transition-colors duration-200 hover:bg-bg-elevated/55 hover:text-fg-primary sm:px-8"
                       >
                         <span className="flex min-w-0 items-center gap-3">
                           <span
                             aria-hidden="true"
-                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border-subtle bg-bg-surface/90 text-fg-muted transition-colors duration-200 group-hover:border-accent/45 group-hover:text-fg-accent"
+                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control border border-border-subtle bg-bg-surface/90 text-fg-muted transition-colors duration-200 group-hover:border-accent/45 group-hover:text-fg-accent"
                           >
                             <Icon size={16} />
                           </span>

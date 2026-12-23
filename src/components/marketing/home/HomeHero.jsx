@@ -50,7 +50,7 @@ export default function HomeHero({ globe }) {
               {hero.secondaryCta}
             </CtaLink>
           </div>
-          <ul className="cos-rise cos-rise-2 grid gap-2 pt-2 text-sm text-fg-secondary">
+          <ul className="cos-rise cos-rise-2 grid gap-2 pt-2 text-ui text-fg-secondary">
             {hero.proofPoints.map((point) => (
               <li key={point} className="flex items-start gap-2.5">
                 <SolarCheckCircle size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-fg-accent" />
@@ -80,11 +80,11 @@ export default function HomeHero({ globe }) {
                 key={step.id}
                 className={`group relative flex items-center gap-3 py-4 pr-3 ${index === hero.rail.length - 1 ? 'col-span-2 sm:col-span-1' : ''}`}
               >
-                <span className="font-mono text-[11px] font-semibold text-fg-muted tabular-nums">{`0${index + 1}`}</span>
+                <span className="text-caption font-semibold text-fg-muted tabular-nums">{`0${index + 1}`}</span>
                 <StudioIcon name={studioName} size="sm" priority />
                 <span className="flex min-w-0 flex-col">
-                  <span className="text-sm font-semibold text-fg-primary">{step.label}</span>
-                  <span className="font-mono text-[11px] text-fg-muted">{step.meta}</span>
+                  <span className="text-ui font-semibold text-fg-primary">{step.label}</span>
+                  <span className="font-mono text-caption text-fg-muted">{step.meta}</span>
                 </span>
               </li>
             );

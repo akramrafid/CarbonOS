@@ -42,14 +42,14 @@ export default function APIDocs() {
         <ul className="mt-3 divide-y divide-border-subtle border-y border-border-subtle">
           {ROUTES.map(([method, path, permission], i) => (
             <li key={path} className="py-3">
-              <code className="break-all text-sm font-semibold text-fg-primary">{method} {path}</code>
-              <p className="mt-1 text-base text-fg-secondary">{text.purpose[i]} <span className="text-sm">({text.needs}: {permission ? <code>{permission}</code> : text.anyone})</span></p>
+              <code className="break-all text-ui font-semibold text-fg-primary">{method} {path}</code>
+              <p className="mt-1 text-base text-fg-secondary">{text.purpose[i]} <span className="text-ui">({text.needs}: {permission ? <code>{permission}</code> : text.anyone})</span></p>
             </li>
           ))}
         </ul>
       </PublicSection>
       <PublicSection title={text.example}>
-        <pre tabIndex={0} aria-label={text.example} className="mt-3 overflow-x-auto rounded-xl border border-border-subtle bg-bg-surface p-5 text-sm text-fg-secondary focus-ring-standard"><code>{QUERY_EXAMPLE}</code></pre>
+        <pre tabIndex={0} aria-label={text.example} className="mt-3 overflow-x-auto rounded-surface border border-border-subtle bg-bg-surface p-5 text-ui text-fg-secondary focus-ring-standard"><code>{QUERY_EXAMPLE}</code></pre>
       </PublicSection>
       <PublicLinks links={text.links} />
     </PublicShell>

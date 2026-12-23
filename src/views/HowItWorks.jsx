@@ -49,7 +49,7 @@ export default function HowItWorks() {
             <div>
               <h2 className="text-xl font-bold text-fg-primary">{title}</h2>
               <p className="mt-2 max-w-prose text-base leading-relaxed text-fg-secondary">{body}</p>
-              <p className="mt-2 text-sm font-semibold text-fg-primary">{result}</p>
+              <p className="mt-2 text-ui font-semibold text-fg-primary">{result}</p>
             </div>
           </li>
         ))}
@@ -58,8 +58,8 @@ export default function HowItWorks() {
       <ul className="mt-3 max-w-prose list-disc space-y-2 pl-5 text-base leading-relaxed text-fg-secondary">
         {text.not.map((line) => <li key={line}>{line}</li>)}
       </ul>
-      <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-semibold">
-        <Link href="/platform/esg" className="inline-flex min-h-[44px] items-center rounded-lg bg-accent px-4 text-fg-inverse focus-ring-standard">{text.demo}</Link>
+      <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-ui font-semibold">
+        <Link href="/platform/esg" className="inline-flex min-h-[44px] items-center rounded-control bg-accent px-4 text-fg-inverse focus-ring-standard">{text.demo}</Link>
         <Link href="/company/trust#capabilities" className="inline-flex min-h-[44px] items-center text-accent underline underline-offset-4 focus-ring-standard">{text.limits}</Link>
       </div>
     </div>

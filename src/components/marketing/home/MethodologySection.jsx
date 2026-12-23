@@ -75,20 +75,20 @@ export default function MethodologySection() {
             lead={methodology.lead}
           />
 
-          <div className="cos-card-sheen inline-flex shrink-0 items-center divide-x divide-border-subtle self-start rounded-2xl border border-border-subtle bg-bg-surface/90 shadow-sm lg:self-end">
+          <div className="cos-card-sheen inline-flex shrink-0 items-center divide-x divide-border-subtle self-start rounded-surface border border-border-subtle bg-bg-surface/90 shadow-sm lg:self-end">
             <div className="flex items-baseline gap-2.5 px-5 py-3">
-              <span className="font-mono text-lg font-bold tabular-nums text-fg-accent">
+              <span className="text-lg font-bold tabular-nums text-fg-accent">
                 {String(steps.length).padStart(2, '0')}
               </span>
-              <span className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-caption font-medium text-fg-muted">
                 {methodology.pipelineCountLabel}
               </span>
             </div>
             <div className="flex items-baseline gap-2.5 px-5 py-3">
-              <span className="font-mono text-lg font-bold tabular-nums text-fg-primary">
+              <span className="text-lg font-bold tabular-nums text-fg-primary">
                 {String(methodology.classes.length).padStart(2, '0')}
               </span>
-              <span className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-caption font-medium text-fg-muted">
                 {methodology.classesCountLabel}
               </span>
             </div>
@@ -96,15 +96,15 @@ export default function MethodologySection() {
         </div>
 
         {/* Band 1: Architectural 5-Stage Scientific Pipeline Track */}
-        <div className="cos-card-sheen mt-10 overflow-hidden rounded-2xl border border-border-subtle bg-bg-surface/95 shadow-card sm:mt-12">
+        <div className="cos-card-sheen mt-10 overflow-hidden rounded-surface border border-border-subtle bg-bg-surface/95 shadow-card sm:mt-12">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle bg-bg-elevated/45 px-5 py-3.5 sm:px-6">
             <div className="flex items-center gap-2.5">
               <span aria-hidden="true" className="h-2 w-2 rounded-full bg-accent" />
-              <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-fg-primary">
+              <h3 className="text-caption font-semibold text-fg-primary">
                 {methodology.pipelineLabel}
               </h3>
             </div>
-            <div className="flex items-center gap-3 font-mono text-[11px] text-fg-muted">
+            <div className="flex items-center gap-3 font-mono text-caption text-fg-muted">
               <span className="hidden sm:inline">{methodology.pipelineMeta}</span>
               <span className="rounded-full border border-border-subtle bg-bg-surface px-2.5 py-0.5 tabular-nums text-fg-accent">
                 {`${String(activeStep + 1).padStart(2, '0')} / ${String(steps.length).padStart(2, '0')}`}
@@ -152,7 +152,7 @@ export default function MethodologySection() {
                       </IconWell>
 
                       <span
-                        className={`inline-flex h-6 min-w-6 items-center justify-center rounded-full border px-2 font-mono text-[10px] font-bold tabular-nums transition-colors duration-200 ${
+                        className={`inline-flex h-6 min-w-6 items-center justify-center rounded-full border px-2 text-caption font-bold tabular-nums transition-colors duration-200 ${
                           isTerminal && isReached
                             ? 'border-accent bg-accent text-fg-inverse'
                             : isSelected
@@ -168,13 +168,13 @@ export default function MethodologySection() {
 
                     <div className="flex flex-col gap-1.5">
                       <span
-                        className={`font-display text-sm font-bold tracking-tight transition-colors duration-200 ${
+                        className={`font-display text-ui font-bold tracking-tight transition-colors duration-200 ${
                           isTerminal && isReached ? 'text-fg-accent' : 'text-fg-primary'
                         }`}
                       >
                         {step.name}
                       </span>
-                      <span className="text-xs leading-relaxed text-fg-secondary">{step.body}</span>
+                      <span className="text-caption leading-relaxed text-fg-secondary">{step.body}</span>
                     </div>
                   </button>
 
@@ -200,12 +200,12 @@ export default function MethodologySection() {
         {/* Band 2: Data Classes Spec Matrix (7 cols) + Governance & References Stack (5 cols) */}
         <div className="mt-8 grid grid-cols-1 gap-6 lg:mt-10 lg:grid-cols-12 lg:items-stretch lg:gap-8">
           {/* Left 7 Cols: Framed Provenance Taxonomy Ledger */}
-          <div className="cos-card-sheen flex flex-col overflow-hidden rounded-2xl border border-border-subtle bg-bg-surface/95 shadow-card lg:col-span-7">
+          <div className="cos-card-sheen flex flex-col overflow-hidden rounded-surface border border-border-subtle bg-bg-surface/95 shadow-card lg:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle bg-bg-elevated/45 px-5 py-3.5 sm:px-6">
-              <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-fg-primary">
+              <h3 className="text-caption font-semibold text-fg-primary">
                 {methodology.classesLabel}
               </h3>
-              <span className="font-mono text-[11px] text-fg-muted">{methodology.classesMeta}</span>
+              <span className="font-mono text-caption text-fg-muted">{methodology.classesMeta}</span>
             </div>
 
             <dl className="flex flex-1 flex-col divide-y divide-border-subtle">
@@ -247,11 +247,11 @@ export default function MethodologySection() {
 
                     {/* Class name + understated scope chip */}
                     <dt className="flex flex-col items-start gap-1.5">
-                      <span className="font-display text-sm font-bold leading-snug text-fg-primary">
+                      <span className="font-display text-ui font-bold leading-snug text-fg-primary">
                         {item.name}
                       </span>
                       <span
-                        className={`inline-flex items-center rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] ${
+                        className={`inline-flex items-center rounded-full border px-2 py-0.5 font-mono text-caption font-semibold uppercase tracking-[0.12em] ${
                           isExternal
                             ? 'border-border-strong/70 bg-bg-elevated/60 text-fg-secondary'
                             : 'cos-prov-chip'
@@ -262,7 +262,7 @@ export default function MethodologySection() {
                     </dt>
 
                     {/* Description */}
-                    <dd className="col-start-2 text-sm leading-relaxed text-fg-secondary sm:col-start-3">
+                    <dd className="col-start-2 text-ui leading-relaxed text-fg-secondary sm:col-start-3">
                       {item.body}
                     </dd>
                   </div>
@@ -274,7 +274,7 @@ export default function MethodologySection() {
           {/* Right 5 Cols: AI Role, Uncertainty & Boundaries, Technical Reference Directory */}
           <div className="flex flex-col gap-5 lg:col-span-5">
             {/* Card 1: Where AI fits */}
-            <article className="cos-card-sheen card-glow-hover group relative overflow-hidden rounded-2xl border border-border-subtle bg-bg-surface p-6 shadow-card">
+            <article className="cos-card-sheen card-glow-hover group relative overflow-hidden rounded-surface border border-border-subtle bg-bg-surface p-6 shadow-card">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3.5">
                   <StudioIcon name="ai-processor" size="md" />
@@ -282,34 +282,34 @@ export default function MethodologySection() {
                     <h3 className="font-display text-lg font-bold tracking-tight text-fg-primary">
                       {methodology.aiTitle}
                     </h3>
-                    <span className="mt-1 inline-flex items-center rounded-full border border-border-strong/60 bg-bg-elevated/70 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-fg-accent">
+                    <span className="mt-1 inline-flex items-center rounded-full border border-border-strong/60 bg-bg-elevated/70 px-2.5 py-0.5 text-caption font-semibold text-fg-accent">
                       {methodology.aiBadge}
                     </span>
                   </div>
                 </div>
               </div>
 
-              <p className="mt-4 text-sm leading-relaxed text-fg-secondary">{methodology.aiBody}</p>
+              <p className="mt-4 text-ui leading-relaxed text-fg-secondary">{methodology.aiBody}</p>
 
               <div className="mt-5 grid grid-cols-1 gap-3 border-t border-border-subtle pt-4 sm:grid-cols-2">
-                <div className="flex items-start gap-2 rounded-xl border border-border-subtle bg-bg-muted/60 p-3">
+                <div className="flex items-start gap-2 rounded-surface border border-border-subtle bg-bg-muted/60 p-3">
                   <SolarCheckCircle size={16} className="mt-0.5 text-fg-accent" />
                   <div className="min-w-0">
-                    <span className="block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-fg-muted">
+                    <span className="block text-caption font-semibold text-fg-muted">
                       {methodology.aiAllowedLabel}
                     </span>
-                    <span className="mt-0.5 block text-xs font-semibold text-fg-primary">
+                    <span className="mt-0.5 block text-caption font-semibold text-fg-primary">
                       {methodology.aiAllowedValue}
                     </span>
                   </div>
                 </div>
-                <div className="flex items-start gap-2 rounded-xl border border-border-subtle bg-bg-muted/60 p-3">
+                <div className="flex items-start gap-2 rounded-surface border border-border-subtle bg-bg-muted/60 p-3">
                   <SolarShieldWarning size={16} className="mt-0.5 text-fg-muted" />
                   <div className="min-w-0">
-                    <span className="block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-fg-muted">
+                    <span className="block text-caption font-semibold text-fg-muted">
                       {methodology.aiBlockedLabel}
                     </span>
-                    <span className="mt-0.5 block text-xs font-semibold text-fg-primary">
+                    <span className="mt-0.5 block text-caption font-semibold text-fg-primary">
                       {methodology.aiBlockedValue}
                     </span>
                   </div>
@@ -318,7 +318,7 @@ export default function MethodologySection() {
             </article>
 
             {/* Card 2: Uncertainty and boundaries */}
-            <article className="cos-card-sheen card-glow-hover group relative overflow-hidden rounded-2xl border border-border-subtle bg-bg-surface bg-gradient-aurora p-6 shadow-card">
+            <article className="cos-card-sheen card-glow-hover group relative overflow-hidden rounded-surface border border-border-subtle bg-bg-surface bg-gradient-aurora p-6 shadow-card">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3.5">
                   <StudioIcon name="uncertainty-calculator" size="md" />
@@ -326,31 +326,31 @@ export default function MethodologySection() {
                     <h3 className="font-display text-lg font-bold tracking-tight text-fg-primary">
                       {methodology.uncertaintyTitle}
                     </h3>
-                    <span className="mt-1 inline-flex items-center rounded-full border border-secondary-accent/40 bg-secondary-accent/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-fg-primary">
+                    <span className="mt-1 inline-flex items-center rounded-full border border-secondary-accent/40 bg-secondary-accent/10 px-2.5 py-0.5 text-caption font-semibold text-fg-primary">
                       {methodology.uncertaintyBadge}
                     </span>
                   </div>
                 </div>
               </div>
 
-              <p className="mt-4 text-sm leading-relaxed text-fg-secondary">
+              <p className="mt-4 text-ui leading-relaxed text-fg-secondary">
                 {methodology.uncertaintyBody}
               </p>
 
               <div className="mt-5 grid grid-cols-1 gap-3 border-t border-border-subtle pt-4 sm:grid-cols-2">
-                <div className="rounded-xl border border-border-subtle bg-bg-surface/75 p-3">
-                  <span className="block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-fg-muted">
+                <div className="rounded-surface border border-border-subtle bg-bg-surface/75 p-3">
+                  <span className="block text-caption font-semibold text-fg-muted">
                     {methodology.uncertaintyMethodLabel}
                   </span>
-                  <span className="mt-0.5 block text-xs font-semibold text-fg-primary">
+                  <span className="mt-0.5 block text-caption font-semibold text-fg-primary">
                     {methodology.uncertaintyMethodValue}
                   </span>
                 </div>
-                <div className="rounded-xl border border-border-subtle bg-bg-surface/75 p-3">
-                  <span className="block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-fg-muted">
+                <div className="rounded-surface border border-border-subtle bg-bg-surface/75 p-3">
+                  <span className="block text-caption font-semibold text-fg-muted">
                     {methodology.uncertaintyAssuranceLabel}
                   </span>
-                  <span className="mt-0.5 block text-xs font-semibold text-fg-primary">
+                  <span className="mt-0.5 block text-caption font-semibold text-fg-primary">
                     {methodology.uncertaintyAssuranceValue}
                   </span>
                 </div>
@@ -360,10 +360,10 @@ export default function MethodologySection() {
             {/* Card 3: Technical References Directory */}
             <nav
               aria-label={methodology.docsLabel}
-              className="cos-card-sheen mt-auto overflow-hidden rounded-2xl border border-border-subtle bg-bg-surface/95 shadow-card"
+              className="cos-card-sheen mt-auto overflow-hidden rounded-surface border border-border-subtle bg-bg-surface/95 shadow-card"
             >
               <div className="border-b border-border-subtle bg-bg-elevated/45 px-5 py-3">
-                <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-fg-muted">
+                <span className="text-caption font-semibold text-fg-muted">
                   {methodology.docsLabel}
                 </span>
               </div>
@@ -374,12 +374,12 @@ export default function MethodologySection() {
                     <li key={link.href}>
                       <Link
                         href={link.href}
-                        className="focus-ring-standard group flex min-h-[48px] items-center justify-between gap-3 px-5 py-3 text-sm font-semibold text-fg-primary transition-colors duration-200 hover:bg-bg-elevated/55 hover:text-fg-accent"
+                        className="focus-ring-standard group flex min-h-[48px] items-center justify-between gap-3 px-5 py-3 text-ui font-semibold text-fg-primary transition-colors duration-200 hover:bg-bg-elevated/55 hover:text-fg-accent"
                       >
                         <span className="flex min-w-0 items-center gap-3">
                           <span
                             aria-hidden="true"
-                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border-subtle bg-bg-muted/80 text-fg-muted transition-colors duration-200 group-hover:border-accent/40 group-hover:text-fg-accent"
+                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control border border-border-subtle bg-bg-muted/80 text-fg-muted transition-colors duration-200 group-hover:border-accent/40 group-hover:text-fg-accent"
                           >
                             <LinkIcon size={16} />
                           </span>

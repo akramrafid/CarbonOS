@@ -35,9 +35,9 @@ export default function PlatformPillars() {
               className="group cos-reveal grid grid-cols-1 gap-8 border-b border-border-subtle py-10 lg:grid-cols-12 lg:gap-10"
             >
               <div className="flex flex-col gap-4 lg:col-span-4">
-                <p className="font-mono text-xs font-semibold text-fg-muted tabular-nums">{String(index + 1).padStart(2, '0')}</p>
+                <p className="text-caption font-semibold text-fg-muted tabular-nums">{String(index + 1).padStart(2, '0')}</p>
                 <h3 className="font-display text-2xl font-bold text-fg-primary">{pillar.name}</h3>
-                <p className="text-sm leading-relaxed text-fg-secondary">{pillar.summary}</p>
+                <p className="text-ui leading-relaxed text-fg-secondary">{pillar.summary}</p>
                 <div className="pt-2">
                   <CtaLink href={pillar.route} variant="quiet" data-cta={`pillar-${pillar.id}`}>
                     {pillar.cta}
@@ -50,7 +50,7 @@ export default function PlatformPillars() {
               <ul className="flex flex-col divide-y divide-border-subtle lg:col-span-6">
                 {pillar.capabilities.map((capability) => (
                   <li key={capability.text} className="flex flex-col gap-2 py-3 first:pt-0 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
-                    <span className="text-sm leading-relaxed text-fg-primary">{capability.text}</span>
+                    <span className="text-ui leading-relaxed text-fg-primary">{capability.text}</span>
                     <CapabilityStatus id={capability.capability} />
                   </li>
                 ))}
@@ -59,7 +59,7 @@ export default function PlatformPillars() {
           ))}
         </ol>
 
-        <p className="mt-8 max-w-3xl text-xs leading-relaxed text-fg-muted">{platform.boundaryNote}</p>
+        <p className="mt-8 max-w-3xl text-caption leading-relaxed text-fg-muted">{platform.boundaryNote}</p>
       </div>
     </section>
   );

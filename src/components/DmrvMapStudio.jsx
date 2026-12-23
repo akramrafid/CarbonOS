@@ -589,7 +589,7 @@ export const DmrvMapStudio = ({
   };
 
   return (
-    <div className="relative rounded-3xl overflow-hidden border border-border-subtle h-[560px] z-10 select-none bg-bg-surface">
+    <div className="relative rounded-surface overflow-hidden border border-border-subtle h-[560px] z-10 select-none bg-bg-surface">
       <div ref={containerRef} role="application" aria-label={text.map} className="w-full h-full" />
 
       {/* WebGL Studio Controls Bar (Top Left) */}
@@ -598,7 +598,7 @@ export const DmrvMapStudio = ({
           type="button"
           aria-pressed={is3D}
           onClick={() => setIs3D((v) => !v)}
-          className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 border backdrop-blur-md transition-all cursor-pointer ${
+          className={`px-2.5 sm:px-3 py-1.5 rounded-surface text-caption font-bold flex items-center gap-1.5 border backdrop-blur-md transition-all cursor-pointer ${
             is3D
               ? 'bg-accent text-fg-inverse border-accent shadow-md'
               : 'bg-bg-surface/90 text-fg-primary border-border-subtle hover:border-accent/50'
@@ -612,9 +612,9 @@ export const DmrvMapStudio = ({
           type="button"
           aria-pressed={showCanopyGrid}
           onClick={() => setShowCanopyGrid((v) => !v)}
-          className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 border backdrop-blur-md transition-all cursor-pointer ${
+          className={`px-2.5 sm:px-3 py-1.5 rounded-surface text-caption font-bold flex items-center gap-1.5 border backdrop-blur-md transition-all cursor-pointer ${
             showCanopyGrid
-              ? 'bg-bg-surface/90 text-emerald border-emerald/40'
+              ? 'bg-bg-surface/90 text-accent border-accent/40'
               : 'bg-bg-surface/90 text-fg-muted border-border-subtle'
           }`}
         >
@@ -625,7 +625,7 @@ export const DmrvMapStudio = ({
         <button
           type="button"
           onClick={handleFitAoi}
-                    className="px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 bg-bg-surface/90 text-fg-secondary hover:text-fg-primary border border-border-subtle backdrop-blur-md transition-all cursor-pointer"
+                    className="px-2.5 py-1.5 rounded-surface text-caption font-bold flex items-center gap-1 bg-bg-surface/90 text-fg-secondary hover:text-fg-primary border border-border-subtle backdrop-blur-md transition-all cursor-pointer"
         >
           <Crosshair size={13} />
           <span>{text.fit}</span>
@@ -633,7 +633,7 @@ export const DmrvMapStudio = ({
       </div>
 
       {/* Basemap Quick Switcher Pills (Bottom Center-Left) */}
-      <div className="hidden sm:flex items-center gap-1 absolute bottom-12 left-3 z-20 bg-bg-surface/90 backdrop-blur-md border border-border-subtle rounded-xl p-1">
+      <div className="hidden sm:flex items-center gap-1 absolute bottom-12 left-3 z-20 bg-bg-surface/90 backdrop-blur-md border border-border-subtle rounded-surface p-1">
         {[
           { id: 'satellite', label: text.basemaps.satellite },
           { id: 'dark', label: text.basemaps.dark },
@@ -645,7 +645,7 @@ export const DmrvMapStudio = ({
             type="button"
             aria-pressed={normalizeBasemap(basemap) === b.id}
             onClick={() => setBasemap && setBasemap(b.id)}
-            className={`px-2 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+            className={`px-2 py-1 rounded-control text-caption font-bold transition-colors cursor-pointer ${
               normalizeBasemap(basemap) === b.id ? 'bg-accent text-fg-inverse' : 'text-fg-muted hover:text-fg-primary'
             }`}
           >
@@ -655,9 +655,9 @@ export const DmrvMapStudio = ({
       </div>
 
       {/* Lat/Lng/Zoom HUD (Bottom Left) */}
-      <div className="absolute bottom-3 left-3 bg-bg-surface/90 backdrop-blur-md border border-border-subtle px-3 py-1.5 rounded-lg text-xs text-fg-secondary font-mono z-20">
+      <div className="absolute bottom-3 left-3 bg-bg-surface/90 backdrop-blur-md border border-border-subtle px-3 py-1.5 rounded-control text-caption text-fg-secondary font-mono z-20">
         Lat: {hoverInfo.lat.toFixed(5)}, Lng: {hoverInfo.lng.toFixed(5)} · Z{hoverInfo.zoom.toFixed(1)}
-        {isDrawing && <span className="ml-2 text-amber font-bold">{text.drawing}</span>}
+        {isDrawing && <span className="ml-2 text-status-warning font-bold">{text.drawing}</span>}
       </div>
 
       {/* Map Loading overlay */}
@@ -669,9 +669,9 @@ export const DmrvMapStudio = ({
       )}
 
       {/* Dynamic Legend Overlay (Top Right) */}
-      <div className="absolute top-2.5 right-2.5 sm:top-4 sm:right-4 bg-bg-surface/95 backdrop-blur-md border border-border-subtle p-2.5 sm:p-3.5 rounded-2xl w-[158px] sm:w-[220px] z-20 space-y-2 shadow-xl">
+      <div className="absolute top-2.5 right-2.5 sm:top-4 sm:right-4 bg-bg-surface/95 backdrop-blur-md border border-border-subtle p-2.5 sm:p-3.5 rounded-surface w-[158px] sm:w-[220px] z-20 space-y-2 shadow-xl">
         <div className="flex items-center justify-between gap-2">
-          <h4 className="text-xs font-semibold text-fg-secondary">
+          <h4 className="text-caption font-semibold text-fg-secondary">
             {text.legend}
           </h4>
         </div>
@@ -681,7 +681,7 @@ export const DmrvMapStudio = ({
             className="w-3 h-20 rounded shadow-inner shrink-0"
             style={{ background: layerConfig?.[activeLayer]?.gradientCSS || 'linear-gradient(to top, var(--color-viz-earth), var(--color-viz-amber), var(--color-viz-lime), var(--color-accent-default))' }}
           />
-          <div className="flex flex-col justify-between h-20 text-xs text-fg-secondary font-mono">
+          <div className="flex flex-col justify-between h-20 text-caption text-fg-secondary font-mono">
             {(layerConfig?.[activeLayer]?.ticks || ['High (0.85)', 'Med (0.50)', 'Low (0.15)']).map((tick, i) => (
               <span key={i} className={i === 0 ? 'text-fg-primary font-semibold' : ''}>{tick}</span>
             ))}

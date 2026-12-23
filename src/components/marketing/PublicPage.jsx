@@ -9,7 +9,7 @@ import { PUBLIC_PAGES } from '../../content/marketing/publicPages';
 
 export function PublicLinks({ links }) {
   return (
-    <p className="mt-10 flex flex-wrap gap-x-6 text-sm font-semibold">
+    <p className="mt-10 flex flex-wrap gap-x-6 text-ui font-semibold">
       {links.map(([label, href]) => <Link key={href} href={href} className="inline-flex min-h-[44px] items-center text-accent underline underline-offset-4 focus-ring-standard">{label}</Link>)}
     </p>
   );

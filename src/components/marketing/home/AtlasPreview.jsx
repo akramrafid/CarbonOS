@@ -37,7 +37,7 @@ export default function AtlasPreview({ map }) {
               data-rivers-hidden={!layers.rivers}
               data-places-hidden={!layers.places}
               data-focus-hidden={!layers.focus}
-              className="relative mx-auto w-full max-w-[34rem] overflow-hidden rounded-lg border border-border-subtle"
+              className="relative mx-auto w-full max-w-[34rem] overflow-hidden rounded-control border border-border-subtle"
               style={{ aspectRatio: `${WIDTH} / ${HEIGHT}` }}
             >
               <div role="img" aria-label={atlas.mapLabel} aria-describedby="atlas-summary" className="absolute inset-0">
@@ -52,7 +52,7 @@ export default function AtlasPreview({ map }) {
                       <span className="block h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-fg-primary" />
                       {labelled && (
                         <span
-                          className={`absolute whitespace-nowrap font-mono text-[10px] font-medium text-fg-secondary sm:text-[11px] ${leftSide ? 'right-2' : 'left-2'}`}
+                          className={`absolute whitespace-nowrap font-mono text-caption font-medium text-fg-secondary sm:text-caption ${leftSide ? 'right-2' : 'left-2'}`}
                         >
                           {atlas.places[id]}
                         </span>
@@ -84,12 +84,12 @@ export default function AtlasPreview({ map }) {
               </div>
             </div>
             <p id="atlas-summary" className="sr-only">{atlas.srSummary}</p>
-            <p className="mx-auto mt-3 max-w-[34rem] text-[11px] text-fg-muted">{atlas.attribution}</p>
+            <p className="mx-auto mt-3 max-w-[34rem] text-caption text-fg-muted">{atlas.attribution}</p>
           </div>
 
           <div className="flex flex-col gap-8 lg:col-span-6 xl:col-span-5">
             <fieldset>
-              <legend className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-fg-muted">{atlas.focusLabel}</legend>
+              <legend className="text-caption font-semibold text-fg-muted">{atlas.focusLabel}</legend>
               <div className="mt-3 grid gap-2 sm:grid-cols-2">
                 {atlas.regions.map((r) => (
                   <label
@@ -107,8 +107,8 @@ export default function AtlasPreview({ map }) {
                       className="mt-1 accent-[var(--color-accent-default)]"
                     />
                     <span className="flex flex-col">
-                      <span className="text-sm font-semibold text-fg-primary">{r.name}</span>
-                      <span className="font-mono text-[11px] text-fg-muted">{r.kind}</span>
+                      <span className="text-ui font-semibold text-fg-primary">{r.name}</span>
+                      <span className="font-mono text-caption text-fg-muted">{r.kind}</span>
                     </span>
                   </label>
                 ))}
@@ -120,26 +120,26 @@ export default function AtlasPreview({ map }) {
                 <SolarMapPoint size={22} aria-hidden="true" className="text-fg-accent" />
                 {region.name}
               </h3>
-              <dl className="mt-3 grid gap-2 text-sm">
+              <dl className="mt-3 grid gap-2 text-ui">
                 <div>
-                  <dt className="font-mono text-[11px] uppercase tracking-wider text-fg-muted">{atlas.workflowLabel}</dt>
+                  <dt className="text-caption text-fg-muted">{atlas.workflowLabel}</dt>
                   <dd className="text-fg-secondary">{region.workflow}</dd>
                 </div>
                 <div>
-                  <dt className="font-mono text-[11px] uppercase tracking-wider text-fg-muted">{atlas.sourcesLabel}</dt>
+                  <dt className="text-caption text-fg-muted">{atlas.sourcesLabel}</dt>
                   <dd className="text-fg-secondary">{region.sources}</dd>
                 </div>
               </dl>
-              <p className="mt-3 text-xs text-fg-muted">{region.caution}</p>
+              <p className="mt-3 text-caption text-fg-muted">{region.caution}</p>
             </div>
 
             <fieldset>
-              <legend className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-fg-muted">{atlas.layersLabel}</legend>
+              <legend className="text-caption font-semibold text-fg-muted">{atlas.layersLabel}</legend>
               <div className="mt-3 flex flex-wrap gap-2">
                 {LAYER_KEYS.map((key) => (
                   <label
                     key={key}
-                    className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-border-subtle px-4 text-sm text-fg-primary has-[:checked]:border-secondary-accent has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent"
+                    className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-border-subtle px-4 text-ui text-fg-primary has-[:checked]:border-secondary-accent has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent"
                   >
                     <input
                       type="checkbox"
@@ -154,8 +154,8 @@ export default function AtlasPreview({ map }) {
             </fieldset>
 
             <div>
-              <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-fg-muted">{atlas.statusTitle}</h3>
-              <dl className="mt-3 divide-y divide-border-subtle border-y border-border-subtle text-sm" data-atlas-status="static-preview">
+              <h3 className="text-caption font-semibold text-fg-muted">{atlas.statusTitle}</h3>
+              <dl className="mt-3 divide-y divide-border-subtle border-y border-border-subtle text-ui" data-atlas-status="static-preview">
                 {[
                   ['connectivity', 'connectivityValue'],
                   ['observed', 'observedValue'],
@@ -174,7 +174,7 @@ export default function AtlasPreview({ map }) {
               <CtaLink href="/carbon-monitoring" variant="secondary" className="self-start" data-cta="atlas-open">
                 {atlas.cta}
               </CtaLink>
-              <p className="text-xs text-fg-muted">{atlas.ctaNote}</p>
+              <p className="text-caption text-fg-muted">{atlas.ctaNote}</p>
             </div>
           </div>
         </div>

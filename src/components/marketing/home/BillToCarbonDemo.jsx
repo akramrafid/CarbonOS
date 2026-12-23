@@ -5,7 +5,7 @@ import { SolarArrowLeft, SolarArrowRight, SolarShieldWarning } from '../../ui/Pr
 import { useMarketingCopy, fillTemplate } from '../useMarketingCopy';
 import { useRovingTabs } from '../useRovingTabs';
 import { SectionIntro, CtaLink } from '../MarketingPrimitives';
-import { DataProvenanceBadge } from '../../ui/DataProvenanceBadge';
+import { StatusChip } from '../../ui/StatusChip';
 import { buildBillDemo, digestDemoInvoice, BILL_DEMO_STAGES } from '../../../lib/marketing/billToCarbon';
 import DemoInvoice from './DemoInvoice';
 import DemoStageDetail from './DemoStageDetail';
@@ -49,7 +49,7 @@ export default function BillToCarbonDemo() {
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <SectionIntro id="demo-title" eyebrow={demo.eyebrow} title={demo.title} lead={demo.lead} />
-          <DataProvenanceBadge contract={data.provenance} label={common.demoBadge} size="md" className="self-start lg:self-end" />
+          <StatusChip tone="waiting" className="self-start lg:self-end">{common.demoBadge}</StatusChip>
         </div>
 
         <div className="mt-12">
@@ -78,22 +78,22 @@ export default function BillToCarbonDemo() {
                     selected ? 'border-accent' : done ? 'border-accent/45' : 'border-border-strong/50 hover:border-fg-muted'
                   }`}
                 >
-                  <span className={`font-mono text-[11px] font-semibold tabular-nums ${selected ? 'text-fg-accent' : 'text-fg-muted'}`}>
+                  <span className={`text-caption font-semibold tabular-nums ${selected ? 'text-fg-accent' : 'text-fg-muted'}`}>
                     {String(i + 1).padStart(2, '0')}
                   </span>
-                  <span className={`text-sm font-semibold leading-tight ${selected ? 'text-fg-primary' : 'text-fg-secondary group-hover:text-fg-primary'}`}>
+                  <span className={`text-ui font-semibold leading-tight ${selected ? 'text-fg-primary' : 'text-fg-secondary group-hover:text-fg-primary'}`}>
                     {demo.stages[item.id].label}
                   </span>
                 </button>
               );
             })}
           </div>
-          <p id="demo-keyboard-hint" className="mt-2 text-xs text-fg-muted">{demo.keyboardHint}</p>
+          <p id="demo-keyboard-hint" className="mt-2 text-caption text-fg-muted">{demo.keyboardHint}</p>
         </div>
 
         <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-5">
-            <p className="mb-3 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-fg-muted">{demo.documentLabel}</p>
+            <p className="mb-3 text-caption font-semibold text-fg-muted">{demo.documentLabel}</p>
             <DemoInvoice
               invoice={data.invoice}
               labels={demo.invoice}
@@ -112,10 +112,10 @@ export default function BillToCarbonDemo() {
             id="demo-panel"
             aria-labelledby={`demo-tab-${stage.id}`}
             tabIndex={0}
-            className="flex flex-col rounded-lg focus-ring-standard lg:col-span-7"
+            className="flex flex-col rounded-control focus-ring-standard lg:col-span-7"
           >
             <div key={stage.id} className="cos-enter flex flex-1 flex-col gap-4">
-              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-fg-accent">{counter}</p>
+              <p className="text-caption font-semibold text-fg-accent">{counter}</p>
               <h3 className="font-display text-2xl font-bold leading-tight text-fg-primary sm:text-3xl">{stageCopy.title}</h3>
               <p className="max-w-2xl text-base leading-relaxed text-fg-secondary">{stageCopy.body}</p>
               <div className="pt-2">
@@ -128,12 +128,12 @@ export default function BillToCarbonDemo() {
                 type="button"
                 onClick={() => select(index - 1)}
                 disabled={index === 0}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-border-strong px-4 text-sm font-semibold text-fg-primary transition-colors hover:bg-fg-primary/5 disabled:cursor-not-allowed disabled:opacity-40 focus-ring-standard"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-border-strong px-4 text-ui font-semibold text-fg-primary transition-colors hover:bg-fg-primary/5 disabled:cursor-not-allowed disabled:opacity-40 focus-ring-standard"
               >
                 <SolarArrowLeft size={18} aria-hidden="true" />
                 {demo.prev}
               </button>
-              <p aria-live="polite" className="font-mono text-xs text-fg-muted tabular-nums">
+              <p aria-live="polite" className="text-caption text-fg-muted tabular-nums">
                 {counter}
                 <span className="sr-only">: {stageCopy.title}</span>
               </p>
@@ -141,7 +141,7 @@ export default function BillToCarbonDemo() {
                 type="button"
                 onClick={() => select(index + 1)}
                 disabled={index === TOTAL - 1}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-border-strong px-4 text-sm font-semibold text-fg-primary transition-colors hover:bg-fg-primary/5 disabled:cursor-not-allowed disabled:opacity-40 focus-ring-standard"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-border-strong px-4 text-ui font-semibold text-fg-primary transition-colors hover:bg-fg-primary/5 disabled:cursor-not-allowed disabled:opacity-40 focus-ring-standard"
               >
                 {demo.next}
                 <SolarArrowRight size={18} aria-hidden="true" />
@@ -154,9 +154,9 @@ export default function BillToCarbonDemo() {
           <div className="flex items-start gap-3 lg:col-span-8">
             <SolarShieldWarning size={22} aria-hidden="true" className="mt-0.5 shrink-0 text-secondary-accent" />
             <div>
-              <h3 className="text-sm font-bold text-fg-primary">{demo.boundaryTitle}</h3>
-              <p className="mt-1 text-sm leading-relaxed text-fg-secondary">{demo.boundaryBody}</p>
-              <p className="mt-3 font-mono text-xs text-fg-muted" data-demo-result>
+              <h3 className="text-ui font-bold text-fg-primary">{demo.boundaryTitle}</h3>
+              <p className="mt-1 text-ui leading-relaxed text-fg-secondary">{demo.boundaryBody}</p>
+              <p className="mt-3 font-mono text-caption text-fg-muted" data-demo-result>
                 {fillTemplate(demo.resultSummary, { tonnes: data.totals.scope2LocationTonnes })}
               </p>
             </div>
