@@ -213,6 +213,7 @@ class SeriesTest(ClimateCase):
         self.calculate()
         out = self.declined("TOO_FEW_MONTHS_IN_PART", target="scope2_location")
         self.assertEqual([r["facility_id"] for r in out["reasons"]], [other])
+        self.assertEqual((out["suggested_facility_id"], out["available"]), (self.fac, ["electricity"]))
         self.assertEqual(self.forecast("scope2_location", facility_id=self.fac)["status"], "FORECAST")
 
     def test_a_correction_changes_the_past_tests_only_from_its_approval_on(self):
@@ -260,7 +261,7 @@ class SavedForecastTest(ClimateCase):
         shown = self.forecast()["data"]["sha256"]
         self.fill([5] * 24, meter_ref="M2")
         res = self.call("POST", "contrib-a", "/climate/forecasts", {**self.BODY, "data_sha256": shown}, 409)
-        self.assertEqual(res.headers["X-Error-Code"], "CHANGED_MEANWHILE")
+        self.assertEqual(res.headers["X-Error-Code"], "FORECAST_DATA_CHANGED")
         self.assertEqual(self.post("contrib-a", "/climate/forecasts", self.BODY, 201)["created"], True)
         res = self.call("POST", "contrib-a", "/climate/forecasts", {**self.BODY, "horizon": 12}, 409)
         self.assertEqual(res.headers["X-Error-Code"], "FORECAST_DECLINED")
@@ -342,12 +343,12 @@ class AlertTest(ClimateCase):
         alert, before = self.flagged(), self.ledger()
         self.assertEqual(self.alerts()[0]["status"], "DETECTED")
         self.assertEqual(self.step("contrib-a", alert, "acknowledge").json()["status"], "OPEN")
-        self.assertEqual(self.step("contrib-a", alert, "acknowledge", 409).headers["X-Error-Code"], "WRONG_STATUS")
+        self.assertEqual(self.step("contrib-a", alert, "acknowledge", 409).headers["X-Error-Code"], "ALERT_MOVED_ON")
         taken = self.step("contrib-a", alert, "investigate", assigned_to="auditor-a").json()
         self.assertEqual((taken["status"], taken["assigned_to"], taken["acknowledged_by"]), ("INVESTIGATING", "auditor-a", "contrib-a"))
-        self.assertEqual(self.step("contrib-a", alert, "comment", 422).headers["X-Error-Code"], "REASON_NEEDED")
+        self.assertEqual(self.step("contrib-a", alert, "comment", 422).headers["X-Error-Code"], "ALERT_REASON_NEEDED")
         self.step("contrib-a", alert, "comment", comment="Asked the utility for a copy of the bill")
-        self.assertEqual(self.step("auditor-a", alert, "resolve", 422).headers["X-Error-Code"], "REASON_NEEDED")
+        self.assertEqual(self.step("auditor-a", alert, "resolve", 422).headers["X-Error-Code"], "ALERT_REASON_NEEDED")
         done = self.step("auditor-a", alert, "resolve", comment="Decimal point; a correction was submitted").json()
         self.assertEqual((done["status"], done["closed_by"]), ("RESOLVED", "auditor-a"))
         self.step("auditor-a", alert, "reopen", comment="The correction was rejected")

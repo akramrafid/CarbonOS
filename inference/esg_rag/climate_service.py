@@ -93,8 +93,12 @@ def compute(db, principal, target: str, horizon: int, facility_id=None) -> dict:
                                        for k in MODELS[CANDIDATE]["metrics"]}},
         "limitations": h["limitations"] + [{"code": "FICTIONAL_DATA"}] * (origin == "FICTIONAL_DEMONSTRATION")
         + [{"code": c} for c in (model or MODELS[cf.BASELINE])["limitations"]],
-        "saved_id": None,
+        "available": h["available"], "suggested_facility_id": None, "saved_id": None,
     }
+    if not answer and not facility_id:  # a plant that has a complete history of its own, if there is one
+        stuck = {r["facility_id"] for r in reasons if "facility_id" in r}
+        ready = [p["facility_id"] for p in h["parts"] if p["facility_id"] not in stuck and p["usable_months"] >= cf.MIN_MONTHS]
+        out["suggested_facility_id"] = ready[0] if ready else None
     if answer:
         ahead = [str(cs.add_months(months[-1], i + 1)) for i in range(horizon)]
         other = answer["alternatives"]
@@ -124,10 +128,10 @@ def save(db, principal, target: str, horizon: int, facility_id=None, data_sha256
     if answer["status"] != "FORECAST":
         raise CodedError(409, "FORECAST_DECLINED", "There is no forecast to save: " + ", ".join(r["code"] for r in answer["reasons"]))
     if data_sha256 and data_sha256 != answer["data"]["sha256"]:
-        raise CodedError(409, "CHANGED_MEANWHILE", "Approved records changed since this forecast was shown; load it again")
+        raise CodedError(409, "FORECAST_DATA_CHANGED", "Approved records changed since this forecast was shown; load it again")
     if answer["saved_id"]:
         return _get(db, ClimateForecast, principal, answer["saved_id"]), False
-    content = {k: v for k, v in answer.items() if k != "saved_id"}
+    content = {k: v for k, v in answer.items() if k not in ("saved_id", "available", "suggested_facility_id")}
     row = ClimateForecast(
         organization_id=principal.organization_id, facility_id=facility_id, target=target, horizon=horizon,
         last_month=dt.date.fromisoformat(answer["data"]["last_month"]), model_id=answer["model"]["id"],

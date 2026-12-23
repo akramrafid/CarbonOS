@@ -227,9 +227,11 @@ def build(db, principal, target: str, facility_id: Optional[str] = None) -> dict
         _get(db, Facility, principal, facility_id)
     out = {"unit": None, "months": [], "values": None, "known": None, "history": [], "parts": [], "reasons": [], "limitations": [],
            "accounting_uncertainty": None, "records": [], "data_sha256": None}
+    everything = load(db, principal)
+    out["available"] = sorted({kind for _, kind in everything})
     if target == "scope3":
         return {**out, "reasons": [_why("SCOPE3_NOT_MONTHLY")]}
-    everything = {k: s for k, s in load(db, principal).items() if facility_id in (None, k[0])}
+    everything = {k: s for k, s in everything.items() if facility_id in (None, k[0])}
     newest = max((max(s.cells) for s in everything.values()), default=None)
     if target in SCOPES:
         scope, method = SCOPES[target]

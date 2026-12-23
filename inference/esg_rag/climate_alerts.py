@@ -219,13 +219,13 @@ def _step(db, principal, alert, to, **values):
     """The only way a status changes: from the status the person saw, once."""
     was = alert.status
     if to not in TRANSITIONS[was]:
-        raise CodedError(409, "WRONG_STATUS", f"An alert that is {was} cannot become {to}")
+        raise CodedError(409, "ALERT_MOVED_ON", f"An alert that is {was} cannot become {to}")
     changed = db.execute(update(ClimateAlert).where(ClimateAlert.id == alert.id, ClimateAlert.status == was,
                                                     ClimateAlert.organization_id == principal.organization_id)
                          .values(status=to, **values).execution_options(synchronize_session=False)).rowcount
     if changed != 1:
         db.rollback()
-        raise CodedError(409, "CHANGED_MEANWHILE", "Somebody else changed this alert; load it again")
+        raise CodedError(409, "ALERT_MOVED_ON", "Somebody else changed this alert; load it again")
     db.expire(alert)
     return was
 
@@ -240,7 +240,7 @@ def act(db, principal, alert_id: str, action: str, comment=None, evidence_docume
     alert = _get(db, ClimateAlert, principal, alert_id)
     note = (comment or "").strip()
     if action in ("comment", "resolve", "dismiss", "reopen") and not note:
-        raise CodedError(422, "REASON_NEEDED", "Write down why")
+        raise CodedError(422, "ALERT_REASON_NEEDED", "Write down why")
     if action == "comment":
         _event(db, principal, alert, "comment", note, evidence_document_id)
     elif action == "acknowledge":

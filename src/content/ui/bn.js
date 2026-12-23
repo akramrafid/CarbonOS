@@ -96,6 +96,7 @@ export default {
       periodsSummary: 'প্রতিটি সময়কালের হিসাব, লক করা স্ন্যাপশট, পুনর্বিবরণী ও রপ্তানি।', compliance: 'কমপ্লায়েন্স হাব',
       complianceSummary: 'প্রকাশের শর্ত, প্রমাণের ব্যাপ্তি এবং প্রতিষ্ঠানের সীমানা।', metrics: 'ESG মেট্রিক্স',
       metricsSummary: 'পর্যালোচনাসহ পরিবেশ, সামাজিক ও সুশাসন-সংক্রান্ত পর্যবেক্ষণ।', copilot: 'ক্লাইমেট কোপাইলট',
+      climate: 'ক্লাইমেট ইন্টেলিজেন্স', climateSummary: 'অনুমোদিত তথ্য থেকে পূর্বাভাস ও অস্বাভাবিক রেকর্ড, প্রতিটির সীমা ও সীমাবদ্ধতাসহ।',
       copilotSummary: 'আপনার নথি ও রেকর্ড থেকে উৎসসহ উত্তর। কিছু বদলায় না।', supplyChain: 'সাপ্লাই চেইন (Scope 3)',
       supplyChainSummary: 'বিভাগ অনুযায়ী পর্যালোচনাসহ Scope 3 মূল্য-শৃঙ্খল রেকর্ড।', organization: 'প্রতিষ্ঠান ও স্থাপনা',
       organizationSummary: 'আইনি সত্তা, স্থাপনা, মালিকানা ও রিপোর্টিং সময়কাল।', team: 'টিম ও অনুমতি', teamSummary: 'সদস্য, ভূমিকা ও আমন্ত্রণ।', audit: 'অডিট ট্রেইল',
@@ -397,6 +398,10 @@ export default {
       offlineBody: 'এর বদলে কোনো সংখ্যা দেখানো হয়নি, আর আপনার সংরক্ষিত কিছু হারায়নি। সংযোগ দেখে আবার চেষ্টা করুন।',
     },
     errors: {
+      ALERT_MOVED_ON: 'এই সতর্কতার অবস্থা এখন বদলে গেছে। আবার খুলে দেখুন কী বদলেছে।', ALERT_REASON_NEEDED: 'কেন, তা মন্তব্যে লিখুন।',
+      NOT_A_MEMBER: 'শুধু এই প্রতিষ্ঠানের সদস্য সতর্কতার খোঁজ নিতে পারেন।', FORECAST_DECLINED: 'এই পছন্দে রাখার মতো কোনো পূর্বাভাস নেই।',
+      FORECAST_DATA_CHANGED: 'এই মান দেখানোর পরে অনুমোদিত রেকর্ড বদলেছে। আবার লোড করে তারপর রাখুন।', UNKNOWN_HORIZON: 'পূর্বাভাস 1, 3, 6 বা 12 মাস সামনে পর্যন্ত হয়।',
+      MODEL_VERSION_MISMATCH: 'পূর্বাভাস বন্ধ আছে: সার্ভারের প্রোগ্রামটি পরীক্ষা করা সংস্করণ নয়।',
       WRONG_STATUS: 'নথিটির অবস্থা এখন বদলে গেছে। পাতাটি আবার লোড করে দেখুন।', CHANGED_MEANWHILE: 'একই সময়ে অন্য কেউ এই নথি বদলেছেন। পাতাটি আবার লোড করে দেখুন।',
       FACILITY_NEEDED: 'বিলটি কোন স্থাপনার, তা বাছাই করুন।', PERIOD_REVERSED: 'সময়কাল শুরুর আগেই শেষ হয়েছে।', NEWER_VERSION_EXISTS: 'এই নথির নতুন সংস্করণ আগেই আছে।',
       NOT_YOUR_DRAFT: 'যিনি এই আপলোড শুরু করেছেন, শুধু তিনিই ফাইল যোগ করতে পারেন।',
@@ -425,6 +430,7 @@ export default {
     },
     audit: {
       entity: {
+        climate_alert: 'অস্বাভাবিক রেকর্ড', climate_alerts: 'রেকর্ড', climate_forecast: 'পূর্বাভাস',
         evidence_document: 'নথি',
         activity: 'কার্যক্রমের রেকর্ড', bill: 'বিল', bill_value: 'বিলের মান', bill_parameter: 'বিলের প্যারামিটার', bill_document: 'বিলের নথি', bill_profile: 'বিলের ছক',
         scope3: 'Scope 3 রেকর্ড', metric: 'ESG মেট্রিক', factor: 'নিঃসরণ ফ্যাক্টর', calculation: 'হিসাব', equipment: 'যন্ত্রপাতি', equipment_event: 'যন্ত্রপাতির ঘটনা',
@@ -433,6 +439,7 @@ export default {
         base_year_change: 'ভিত্তিবছরের পরিবর্তন', base_year_policy: 'ভিত্তিবছর', base_year_restatement: 'ভিত্তিবছরের পুনর্হিসাব',
       },
       verb: {
+        check: 'অস্বাভাবিক মাসের জন্য পরীক্ষা করা হয়েছে', acknowledge: 'দেখা হয়েছে', investigate: 'খোঁজ চলছে', comment: 'মন্তব্য যোগ', resolve: 'মীমাংসিত', dismiss: 'বাতিল', reopen: 'আবার খোলা',
         draft: 'শুরু', uploaded: 'আপলোড', processing: 'পড়া শুরু', extracted: 'পড়া শেষ', needs_review: 'পর্যালোচনার জন্য প্রস্তুত', approved: 'অনুমোদিত',
         rejected: 'প্রত্যাখ্যাত', archived: 'আর্কাইভ করা',
         create: 'তৈরি', submit: 'পর্যালোচনার জন্য জমা', approve: 'অনুমোদিত', reject: 'প্রত্যাখ্যাত', confirm: 'নিশ্চিত', post: 'লেজারে যোগ', retain: 'সংরক্ষিত',
