@@ -5,7 +5,7 @@ export const E2E_JWT_SECRET = "e2e-only-secret-not-for-production-0123456789";
 const EXECUTABLE_PATH = process.env.CHROMIUM_EXEC_PATH || undefined;
 // Phase 03 QA workflow: Firefox and WebKit run a representative subset (WebKit is not Safari).
 const CROSS_BROWSER = process.env.QA_CROSS_BROWSER === "1";
-const CROSS_BROWSER_SPECS = /(phase03-workspace|p02-accounting|phase01a-smoke|esg-demo-session|esg-demo-failures|bill-intake-wizard|phase03r-evidence-preview|p03-[a-z-]+)\.spec\.ts$/;
+const CROSS_BROWSER_SPECS = /(phase03-workspace|p02-accounting|phase01a-smoke|esg-demo-session|esg-demo-failures|bill-intake-wizard|phase03r-evidence-preview|p0[34]-[a-z-]+)\.spec\.ts$/;
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -32,7 +32,8 @@ export default defineConfig({
       env: { NEXT_PUBLIC_FASTAPI_API_URL: "http://127.0.0.1:8100", NEXT_PUBLIC_E2E_TEST_HOOK: "true" },
     },
     {
-      command: `${JSON.stringify(process.env.ESG_PYTHON ?? "python")} -m uvicorn esg_app:app --host 127.0.0.1 --port 8100`,
+      // The document reader next to the API, as in a deployment.
+      command: `${JSON.stringify(process.env.ESG_PYTHON ?? "python")} -m esg_rag.document_worker & exec ${JSON.stringify(process.env.ESG_PYTHON ?? "python")} -m uvicorn esg_app:app --host 127.0.0.1 --port 8100`,
       cwd: "inference",
       url: "http://127.0.0.1:8100/readyz",
       reuseExistingServer: !process.env.CI,

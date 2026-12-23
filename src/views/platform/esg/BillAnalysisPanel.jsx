@@ -1,4 +1,4 @@
-// Source documents, guided bill intake and bill analysis. The open tab and bill are in the URL (?view=, ?bill=), so a
+// Source documents, guided bill intake and bill analysis. The open tab and bill are in the URL (?view=, ?bill=, ?doc=), so a
 // reload or a link from the ledger returns to the same place.
 import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -19,7 +19,7 @@ export default function BillAnalysisPanel({ facilities = [], periods = [], isDem
   const views = canWrite ? ['documents', 'intake', 'analysis'] : ['documents', 'analysis'];
   const mode = views.includes(params.get('view')) ? params.get('view') : 'documents';
   const bill = params.get('bill');
-  const show = (view, billId = null) => router.replace(sectionHref('evidence', { view: view === 'documents' ? null : view, bill: billId }), { scroll: false });
+  const show = (view, billId = null, doc = null) => router.replace(sectionHref('evidence', { view: view === 'documents' ? null : view, bill: billId, doc }), { scroll: false });
   const [query, setQuery] = useState(null);
   const definitions = useEsgData('/api/esg/bill-parameters?status=APPROVED&limit=200');
   const result = useEsgData(query ? `/api/esg/bill-analysis?${new URLSearchParams(query)}` : null);
@@ -41,8 +41,8 @@ export default function BillAnalysisPanel({ facilities = [], periods = [], isDem
       <Tabs label={t('workspace.evidence.title')} tabs={views.map((id) => ({ id, label: t(`workspace.intake.tabs.${id}`) }))} activeTab={mode} onChange={(view) => show(view)} />
       <div>
       {mode === 'documents' ? (
-        <EvidenceVault facilities={facilities} canWrite={canWrite} canReview={canReview} onUpload={() => show('intake')}
-          openId={bill} onOpen={(id) => show('documents', id)} />
+        <EvidenceVault facilities={facilities} canWrite={canWrite} canReview={canReview} onGuided={() => show('intake')}
+          billId={bill} documentId={params.get('doc')} page={Number(params.get('page')) || 1} onOpen={({ bill: billId, doc }) => show('documents', billId, doc)} />
       ) : mode === 'intake' ? (
         <BillIntakeWizard facilities={facilities} periods={periods} isDemoWorkspace={isDemoWorkspace}
           billId={bill} onBill={(id) => show('intake', id)} />

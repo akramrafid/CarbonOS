@@ -15,7 +15,7 @@ const STYLE = {
 const ON_PAPER = { verified: 'rgb(21 101 52)', awaiting: 'rgb(180 83 9)', rejected: 'rgb(82 82 91)', selected: 'rgb(0 0 0)' };
 const SPACE = 2.5; // between the characters and the frame, in page units
 
-export default function SourceRegionMap({ values, page, pages, onPageChange, selectedId, onSelect, backdrop = null, highlightRegion = null }) {
+export default function SourceRegionMap({ values, page, pages, onPageChange, selectedId, onSelect, backdrop = null, highlightRegion = null, plain = false }) {
   const { t } = useTranslation();
   const outline = regionsForPage(values, page);
   const { regions } = outline;
@@ -25,13 +25,13 @@ export default function SourceRegionMap({ values, page, pages, onPageChange, sel
   const width = backdrop ? backdrop.width : Math.max(outline.width, activeHighlight ? activeHighlight[2] : 0);
   const height = backdrop ? backdrop.height : Math.max(outline.height, activeHighlight ? activeHighlight[3] : 0);
   const pageOptions = backdrop ? Array.from({ length: backdrop.pageCount }, (_, i) => i + 1) : pages;
-  const label = backdrop
+  const label = plain ? `${t('workspace.evidence.documentPane')}, ${t('workspace.evidence.page')} ${page}` : backdrop
     ? t('workspace.evidence.pageImageLabel', { page, count: regions.length, defaultValue: `Page ${page} of the original document, ${regions.length} source regions marked` })
     : t('workspace.evidence.regionMapLabel', { count: regions.length, defaultValue: `${regions.length} source regions on this page` });
   return (
     <figure className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2 text-caption text-fg-secondary">
-        <figcaption className="">{t('workspace.evidence.regionMap', 'Source regions')} · {t('workspace.evidence.page', 'page')} {page}</figcaption>
+        <figcaption>{plain ? '' : `${t('workspace.evidence.regionMap')} · `}{t('workspace.evidence.page')} {page}</figcaption>
         {pageOptions.length > 1 && (
           <label className="flex items-center gap-2">
             <span>{t('workspace.evidence.page', 'page')}</span>
@@ -83,11 +83,11 @@ export default function SourceRegionMap({ values, page, pages, onPageChange, sel
           )}
         </svg>
       </div>
-      <p className="flex flex-wrap gap-x-4 gap-y-1 text-caption text-fg-secondary">
+      {!plain && <p className="flex flex-wrap gap-x-4 gap-y-1 text-caption text-fg-secondary">
         <span><span aria-hidden="true" className="mr-1 inline-block h-2.5 w-2.5 rounded-sm border border-accent bg-accent/25" />{t('workspace.evidence.legendVerified', 'Confirmed by a person')}</span>
         <span><span aria-hidden="true" className="mr-1 inline-block h-2.5 w-2.5 rounded-sm border border-dashed border-status-warning" />{t('workspace.evidence.legendAwaiting', 'Awaiting review')}</span>
         <span><span aria-hidden="true" className="mr-1 inline-block h-2.5 w-2.5 rounded-sm border border-dashed border-border-strong" />{t('workspace.evidence.legendRejected', 'Rejected')}</span>
-      </p>
+      </p>}
     </figure>
   );
 }

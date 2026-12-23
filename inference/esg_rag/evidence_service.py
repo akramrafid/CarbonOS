@@ -411,7 +411,8 @@ def detail(db, principal, doc_id: str) -> dict:
                                                  EvidenceDocument.organization_id == principal.organization_id,
                                                  EvidenceDocument.status.notin_(("REJECTED", "ARCHIVED"))).scalar()
     events = db.query(AuditEvent).filter(AuditEvent.organization_id == principal.organization_id,
-                                         AuditEvent.entity_type == "evidence_document", AuditEvent.entity_id == doc.id) \
+                                         AuditEvent.entity_type == "evidence_document", AuditEvent.entity_id == doc.id,
+                                         AuditEvent.action != "evidence_document.read") \
         .order_by(AuditEvent.id).limit(100).all()
     return {"document": doc, "text": [] if doc.bill_id else _pages(db, doc), "newer_version_id": newer,
             "approval_blockers": problems(db, principal, doc) if doc.status == "NEEDS_REVIEW" else [],

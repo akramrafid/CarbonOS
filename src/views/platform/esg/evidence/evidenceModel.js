@@ -79,3 +79,26 @@ export const documentName = (bill) => String(bill?.filename || bill?.id || '').r
 
 /** The bill a ledger record was read from, or null when it did not come from one. */
 export const billIdOf = (record) => String(record?.source_ref || '').match(/^bill ([0-9a-f-]{36}) /)?.[1] || null;
+
+export const BILL_TYPES = ['electricity_bill', 'gas_bill', 'fuel_record', 'refrigerant_record'];
+export const DOCUMENT_TYPES = [...BILL_TYPES, 'renewable_record', 'meter_reading', 'supplier_declaration', 'factor_source', 'environmental_compliance', 'other'];
+export const DOCUMENT_STATUSES = ['DRAFT', 'UPLOADED', 'PROCESSING', 'NEEDS_REVIEW', 'APPROVED', 'REJECTED', 'SUPERSEDED', 'ARCHIVED'];
+
+export const isBeingRead = (doc) => ['UPLOADED', 'PROCESSING'].includes(doc?.status);
+
+/** The way of one document, from the service's own status and blockers: upload, read, check values (bills), decide. */
+export function documentSteps(doc, blockers = []) {
+  const { status } = doc;
+  const guided = doc.origin !== 'upload';
+  const unread = (doc.findings || []).some((f) => f.blocking);
+  const waits = blockers.includes('VALUES_NOT_CHECKED') || blockers.includes('BLOCKING_FINDINGS');
+  const read = status === 'UPLOADED' ? ['todo', 'queued'] : status === 'PROCESSING' ? ['current', 'reading'] : status === 'DRAFT' || !doc.sha256 ? ['todo'] : unread ? ['blocked', 'unread'] : ['done'];
+  const past = !['DRAFT', 'UPLOADED', 'PROCESSING'].includes(status);
+  const check = !past ? ['todo'] : status === 'NEEDS_REVIEW' ? (waits ? ['current', 'checkOpen'] : ['done']) : ['done'];
+  const decided = {
+    NEEDS_REVIEW: waits ? ['todo'] : ['current', guided ? 'decideGuided' : 'decide'], APPROVED: ['done', 'approved'], REJECTED: ['blocked', 'rejected'],
+    SUPERSEDED: ['done', 'superseded'], ARCHIVED: ['unknown', 'archived'],
+  }[status] || ['todo'];
+  return [['upload', status === 'DRAFT' ? ['current'] : ['done']], ['read', read], ...(BILL_TYPES.includes(doc.document_type) ? [['check', check]] : []), ['decide', decided]]
+    .map(([id, [state, detail]]) => ({ id, state, detail }));
+}

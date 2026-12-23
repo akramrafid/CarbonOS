@@ -47,7 +47,9 @@ def list_documents(status: Optional[Status] = None, document_type: Optional[Docu
     filters = [column == value for column, value in ((EvidenceDocument.status, status), (EvidenceDocument.document_type, document_type),
                                                      (EvidenceDocument.facility_id, facility_id)) if value]
     listing = _list(db, EvidenceDocument, p, limit, offset, *filters, order=(EvidenceDocument.created_at.desc(), EvidenceDocument.id))
-    return {**listing, "items": [{**d, "pages": None} for d in listing["items"]]}
+    bills = [d["bill_id"] for d in listing["items"] if d["bill_id"]]
+    posted = dict(db.query(Bill.id, Bill.posted_at).filter(Bill.organization_id == p.organization_id, Bill.id.in_(bills)).all())
+    return {**listing, "items": [{**d, "pages": None, "posted_at": posted.get(d["bill_id"])} for d in listing["items"]]}
 
 
 @router.post("/evidence-documents", status_code=201)

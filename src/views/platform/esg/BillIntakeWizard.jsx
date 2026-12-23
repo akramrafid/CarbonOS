@@ -10,8 +10,9 @@ import { Button, Input, Notice, Panel, Select, StatusBadge, formatQuantity, keep
 import { esgDownloadBlob, esgFetch, esgSend } from '../../../lib/esgApi';
 import { getStoredDemoSession } from '../../../lib/esgAuth';
 import { sectionHref } from '../../../config/workspaceSections';
+import { Finding } from './evidence/Finding';
 import SourceRegionMap from './evidence/SourceRegionMap';
-import { PreviewStatus, usePagePreview } from './evidence/DocumentReview';
+import { PreviewStatus, usePagePreview } from './evidence/pagePreview';
 import { documentName, linkedActivityRecords, pagesWithBoxes, valueReviewState } from './evidence/evidenceModel';
 
 const SHOWN = new Set(['extracted', 'confirmed', 'corrected', 'entered', 'rejected']);
@@ -140,7 +141,7 @@ function CheckStep({ bill, gaps, definitions, onChanged, onNext, onRestart }) {
   const selected = values.find((v) => v.id === selectedId);
   const [page, setPage] = useState(1);
   const shownPage = Number(selected?.page) || page;
-  const preview = usePagePreview(bill.id, shownPage);
+  const preview = usePagePreview(`/api/esg/bills/${bill.id}/document`, shownPage);
   const labelOf = (key, labels = definitions[key]?.labels) => labels?.[i18n.language] || labels?.en || key;
   const missing = gaps?.missing_required || [];
   const problems = (bill.findings || []).filter((f) => f.blocking);
@@ -194,7 +195,7 @@ function CheckStep({ bill, gaps, definitions, onChanged, onNext, onRestart }) {
           {problems.length > 0 && (
             <div role="alert" className="space-y-1 text-ui text-status-danger">
               <p className="font-semibold">{t('workspace.intake.problems')}</p>
-              <ul className="list-disc pl-5">{problems.map((f, i) => <li key={i}>{f.detail || f.code}</li>)}</ul>
+              <ul className="space-y-1">{problems.map((f, i) => <Finding key={i} finding={f} />)}</ul>
             </div>
           )}
           <MainButton onClick={onNext} disabled={blocked || action.busy}>{t('workspace.intake.toSend')}</MainButton>

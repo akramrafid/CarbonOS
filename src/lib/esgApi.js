@@ -20,11 +20,12 @@ export const hasEsgToken = () => Boolean(session.token);
 
 // `fromService`: the message is the service's own explanation. Otherwise the interface words the status itself.
 export class EsgApiError extends Error {
-  constructor(status, message, retryAfter = null, fromService = false) {
+  constructor(status, message, retryAfter = null, fromService = false, code = null) {
     super(message);
     this.status = status;
     this.retryAfter = retryAfter;
     this.fromService = fromService;
+    this.code = code; // the service's stable name for this refusal; the interface words it (workspace.errors)
   }
 }
 
@@ -88,7 +89,7 @@ async function request(path, { headers = {}, ...options } = {}) {
       429: retryAfter ? `Too many requests. Please retry in ${retryAfter} seconds.` : 'Too many requests. Please retry shortly.',
       503: 'ESG service is temporarily unavailable. Please retry shortly.',
     }[res.status] || `ESG request failed (${res.status}).`;
-    throw new EsgApiError(res.status, detail || fallback, retryAfter, Boolean(detail));
+    throw new EsgApiError(res.status, detail || fallback, retryAfter, Boolean(detail), res.headers?.get?.('X-Error-Code') || null);
   }
   return res;
 }

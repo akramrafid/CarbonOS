@@ -303,7 +303,8 @@ def list_bills(facility_id: Optional[str] = None, status: Optional[str] = None, 
 
 @router.get("/bills/{bill_id}")
 def get_bill(bill_id: str, p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
-    return _bill_out(run(bill_service.bill_detail, db, p, bill_id))
+    record = db.query(EvidenceDocument.id).filter_by(organization_id=p.organization_id, bill_id=bill_id).scalar()
+    return {**_bill_out(run(bill_service.bill_detail, db, p, bill_id)), "evidence_document_id": record}
 
 
 @router.get("/bills/{bill_id}/gaps")

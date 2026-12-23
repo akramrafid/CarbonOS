@@ -15,7 +15,7 @@ export { formatQuantity, formatTonnes } from '../../../lib/format';
 /** What went wrong, in the reader's language. The service explains its own refusals in English; Bangla readers see that said. */
 export function errorText(e) {
   const E = (key, options) => i18n.t(`workspace.errors.${key}`, options);
-  if (e?.code) return E(e.code);
+  if (e?.code && i18n.exists(`workspace.errors.${e.code}`)) return E(e.code);
   if (e?.status === 0) return i18n.t('workspace.common.unreachable');
   if (e?.fromService && e.message) return i18n.language === 'bn' ? E('fromService', { message: e.message }) : e.message;
   return [401, 403, 429, 503].includes(e?.status) ? E(String(e.status)) : E('other', { status: e?.status || '' });
@@ -100,6 +100,7 @@ export function Loading({ state, empty, tall = false, children }) {
 // Demo accounts are named by their job; any other account keeps the subject the identity provider gave it.
 export function personName(sub, t) {
   if (!sub) return '—';
+  if (sub === 'system:document-reader') return t('workspace.person.reader');
   if (!String(sub).startsWith('demo-')) return sub;
   const role = String(sub).match(/-(contributor|reviewer|auditor|steward)$/)?.[1] || 'owner';
   return t(`workspace.person.${role}`);
@@ -113,7 +114,7 @@ export function auditText(action, t) {
 
 const STATUS_TONE = {
   APPROVED: 'success', LOCKED: 'success', PUBLISHED: 'success', POSTED: 'success', CALCULATED: 'success', APPLIED: 'success',
-  SUBMITTED: 'waiting', IN_REVIEW: 'waiting', EXTRACTED: 'waiting', PENDING: 'waiting', PARTIAL: 'waiting',
+  SUBMITTED: 'waiting', UPLOADED: 'waiting', PROCESSING: 'waiting', NEEDS_REVIEW: 'waiting', IN_REVIEW: 'waiting', EXTRACTED: 'waiting', PENDING: 'waiting', PARTIAL: 'waiting',
   REJECTED: 'danger', MISSING_DATA: 'danger', UNKNOWN_PROFILE: 'danger',
 };
 
