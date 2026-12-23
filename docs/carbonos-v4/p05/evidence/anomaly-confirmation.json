@@ -1,0 +1,76 @@
+{
+ "stage": "confirm",
+ "protocol_sha256": "0f386b5cfdecfed1f5b4e61e1bdde7c5c536aa3972105270f32a3ca0d56734a7",
+ "customers": 150,
+ "judged_customer_years": 297.6,
+ "flags_on_unchanged_data": {
+  "UNEXPECTED_HIGH": 24,
+  "UNEXPECTED_LOW": 9,
+  "LEVEL_SHIFT": 16,
+  "SCALE_JUMP": 26,
+  "REPEATED_VALUE": 0
+ },
+ "statistical_flags_per_customer_year": 0.165,
+ "customers_without_statistical_flag_pct": 84.7,
+ "planted": {
+  "spike_1.5": {
+   "tried": 149,
+   "found": 130,
+   "found_pct": 87.2,
+   "median_delay_months": 0.0
+  },
+  "spike_1.25": {
+   "tried": 147,
+   "found": 94,
+   "found_pct": 63.9,
+   "median_delay_months": 0.0
+  },
+  "drop_0.5": {
+   "tried": 148,
+   "found": 138,
+   "found_pct": 93.2,
+   "median_delay_months": 0.0
+  },
+  "drop_0.75": {
+   "tried": 147,
+   "found": 105,
+   "found_pct": 71.4,
+   "median_delay_months": 0.0
+  },
+  "zero": {
+   "tried": 145,
+   "found": 139,
+   "found_pct": 95.9,
+   "median_delay_months": 0.0
+  },
+  "decimal_10": {
+   "tried": 149,
+   "found": 149,
+   "found_pct": 100.0,
+   "median_delay_months": 0.0
+  },
+  "unit_1000": {
+   "tried": 149,
+   "found": 149,
+   "found_pct": 100.0,
+   "median_delay_months": 0.0
+  },
+  "shift_1.3": {
+   "tried": 146,
+   "found": 115,
+   "found_pct": 78.8,
+   "median_delay_months": 0.0
+  },
+  "copied": {
+   "tried": 150,
+   "found": 150,
+   "found_pct": 100.0,
+   "median_delay_months": 0.0
+  }
+ },
+ "criteria": {
+  "flags": true,
+  "decimal_and_unit": true,
+  "spike_and_drop": true
+ }
+}
