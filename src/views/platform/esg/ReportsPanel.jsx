@@ -46,7 +46,7 @@ function Steps({ period, run, snapshots }) {
   return (
     <Panel title={P('stepsTitle')}>
       <StepFlow columns label={P('stepsTitle')} steps={periodSteps({ period, counts, coverage: coverage.data, run, snapshots }).map((s) => ({
-        ...s, title: P(`steps.${s.id}`), action: actions[s.id]?.(s) || null,
+        ...s, title: P(`steps.${s.id}`), action: actions[s.id]?.(s) || null, roomy: ['review', 'evidence', 'approvals'].includes(s.id),
         detail: P(`detail.${s.id}.${s.reason || (s.state === 'current' ? 'todo' : s.state)}`, { count: s.count, revision: period.revision, defaultValue: '' }),
       }))} />
     </Panel>
