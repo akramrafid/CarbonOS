@@ -84,7 +84,7 @@ async function check(page: Page, name: string) {
 }
 
 test.describe("P02 accounting", () => {
-  test.beforeEach(({}, info) => { test.skip(info.project.name !== "desktop-chromium", "Sets its own screen sizes"); });
+  test.beforeEach(({}, info) => { test.skip(!info.project.name.startsWith("desktop-"), "Sets its own screen sizes"); });
 
   test("a calculation shows shared, unknown and energy figures as the service calculated them", async ({ browser, request }) => {
     test.setTimeout(150_000);
