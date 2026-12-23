@@ -205,6 +205,34 @@ jobs:
       - run: npm run check:contrast
       - run: npm run build
 
+  server-image:
+    # The image a server would run: its Tesseract and its packages are not those of a developer's computer. It reads the
+    # drawn development pages. They say nothing about real bills; they show whether this system reads differently.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -q -f inference/Dockerfile.esg -t carbonos-esg .
+      - name: Read 105 drawn pages inside the image
+        run: |
+          mkdir -m 777 out
+          docker run --rm -v "$PWD/out:/out" -v "$PWD/public:/app/public:ro" carbonos-esg python -W ignore -m esg_rag.doc_eval_pixels --split development --workers 4 --out /out/development-ocr-server-image.json
+      - name: No page fails, nothing is invented, and at most 1 % of the critical values are wrong without a flag
+        run: |
+          python3 - <<'CHECK'
+          import json
+          o = json.load(open("out/development-ocr-server-image.json"))["overall"]
+          assert o["failed_to_read"]["k"] == 0, o["failed_to_read"]
+          assert o["invented_where_nothing_is_legible"]["k"] == 0, o["invented_where_nothing_is_legible"]
+          assert o["critical_wrong_but_accepted"]["n"] >= 200 and o["critical_wrong_but_accepted"]["rate"] <= 0.01, o["critical_wrong_but_accepted"]
+          CHECK
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: reading-in-the-server-image
+          retention-days: 90
+          path: out/
+
   e2e:
     # One machine for each screen size: they do not depend on each other, and together they took 26 minutes.
     runs-on: ubuntu-24.04
