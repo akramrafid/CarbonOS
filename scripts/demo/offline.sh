@@ -47,11 +47,12 @@ signal() { for p in "${pids[@]}"; do kill "-$1" -- "-$p" 2>/dev/null || true; do
 stop() { trap - EXIT INT TERM; signal TERM; for _ in $(seq 20); do busy "$API_PORT" || busy "$WEB_PORT" || return 0; sleep 0.2; done; signal KILL; }
 trap stop EXIT; trap 'exit 0' INT TERM
 
-( cd inference && exec env DATABASE_URL="sqlite:///$DATA/esg.db" ESG_AUTH_JWT_SECRET="$(cat "$DATA/session.key")" \
+service() { ( cd inference && exec env DATABASE_URL="sqlite:///$DATA/esg.db" ESG_AUTH_JWT_SECRET="$(cat "$DATA/session.key")" \
     ESG_ACCESS_MODE=isolated_demo ESG_DEMO_PREPARE_NEXT=true ESG_DEMO_RUNTIME=offline_local ESG_DEMO_SESSION_RATE_LIMIT=120 \
     ESG_RETAIN_SOURCE_DOCUMENTS=true ESG_UPLOADS_DIR="$DATA/uploads" CHROMA_PERSIST_DIR="$DATA/index" \
     GEMINI_API_KEY= HF_HUB_OFFLINE=1 TRANSFORMERS_NO_TF=1 USE_TF=0 ALLOWED_ORIGINS="$WEB,http://localhost:$WEB_PORT" \
-    "$PY" -m uvicorn esg_app:app --host 127.0.0.1 --port "$API_PORT" ) > "$DATA/api.log" 2>&1 & pids+=($!)
+    "$PY" -m "${@:2}" ) > "$DATA/$1.log" 2>&1 & pids+=($!); }
+service api uvicorn esg_app:app --host 127.0.0.1 --port "$API_PORT"
 NEXT_TELEMETRY_DISABLED=1 node node_modules/next/dist/bin/next start -H 127.0.0.1 -p "$WEB_PORT" > "$DATA/web.log" 2>&1 & pids+=($!)
 
 ready() { "$PY" -c 'import sys,urllib.request as u; o=u.build_opener(u.ProxyHandler({})); sys.exit(o.open(sys.argv[1],timeout=2).status!=200)' "$1" 2>/dev/null; }
@@ -59,6 +60,7 @@ for url in "$API/readyz" "$WEB/"; do
   for _ in $(seq 60); do ready "$url" && continue 2; sleep 0.5; done
   say "Did not start: $url. Logs: $DATA/api.log and $DATA/web.log"; exit 1
 done
+service reader esg_rag.document_worker  # reads uploaded documents, in a process of its own
 say "Ready: $WEB/platform/esg"
 say "Runs only on this computer. Stop with Ctrl+C. Logs: $DATA"
 wait -n 2>/dev/null || wait
