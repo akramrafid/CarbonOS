@@ -22,7 +22,7 @@ from . import climate_forecast as cf
 
 RULES_VERSION = "carbonos-anomaly-1"
 MODEL = "fading_growth_1_0.7"
-LIMIT_SCALES = 4.0
+LIMIT_SCALES = 3.0
 LIMIT_SHARE = 0.20
 SHIFT_MONTHS = 3
 JUMP = 5.0  # times the usual size: a misplaced decimal point, or MWh written as kWh
