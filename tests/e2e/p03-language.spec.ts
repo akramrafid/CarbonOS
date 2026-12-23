@@ -92,3 +92,30 @@ test("language: another open tab follows when somebody returns to it", async ({ 
   await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange"))); // headless tabs never hide
   await expect.poll(() => lang(page)).toBe("bn");
 });
+
+test("language: a link followed right after the change is not lost, and the tab title follows without a new page", async ({ page }) => {
+  // Requests of the page to its own server for page parts take a moment, as they do outside a laptop.
+  await page.route("**/*", async (route) => {
+    if (route.request().headers().rsc) await new Promise((done) => setTimeout(done, 400));
+    await route.continue().catch(() => undefined);
+  });
+  await open(page, "/platform/esg?section=ledger");
+  await expect(page).toHaveTitle("Carbon Ledger | CarbonOS");
+  await clickAt(page, BANGLA);
+  await expect(page).toHaveTitle(/^[\u0980-\u09ff].* \| CarbonOS$/);
+  await page.evaluate(() => { window.location.href = "/solutions"; });
+  await expect(page).toHaveURL(/\/solutions$/);
+  await page.waitForLoadState();
+  await expect(page).toHaveURL(/\/solutions$/);
+  await expect(page).toHaveTitle("সমাধান | CarbonOS");
+  // Moving on inside the site keeps the title in the chosen language, also back to a page first seen in the other one.
+  await page.getByRole("button", { name: ENGLISH }).first().click();
+  await expect(page).toHaveTitle("Solutions | CarbonOS");
+  await page.locator('footer a[href="/company/about"]').click();
+  await expect(page).toHaveTitle("About | CarbonOS");
+  await page.getByRole("button", { name: BANGLA }).first().click();
+  await expect(page).toHaveTitle("আমাদের সম্পর্কে | CarbonOS");
+  await page.goBack();
+  await expect(page).toHaveURL(/\/solutions$/);
+  await expect(page).toHaveTitle("সমাধান | CarbonOS");
+});

@@ -2,12 +2,15 @@
 
 import { Suspense, useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { I18nextProvider, useTranslation } from 'react-i18next';
 import { ThemeProvider } from '../context/ThemeContext';
 import ErrorBoundary from './ErrorBoundary';
 import OfflineBanner from './OfflineBanner';
 import { i18nFor } from '../i18n';
+import { BRAND_TITLE_TEMPLATE } from '../config/brand';
+import { resolveSection, WORKSPACE_PATH } from '../config/workspaceSections';
+import { PAGE_TITLES } from '../content/pageTitles';
 import { translateFormMessages } from '../lib/formMessages';
 import { PRESENTING_KEY } from '../lib/presenting';
 import { safeGetItem, safeRemoveItem } from '../lib/safeStorage';
@@ -29,14 +32,22 @@ function Presenting() {
   return <Presentation first={first} onEnd={() => { safeRemoveItem(PRESENTING_KEY, 'session'); setFirst(null); }} />;
 }
 
-/** What is not drawn by React: the browser's form messages, and the tab title, which the server writes. */
-function BrowserTexts({ language }) {
+/**
+ * What is not drawn by React: the browser's form messages, and the tab title after a change of language. The server
+ * writes the title of a page it sends. Asking it again (router.refresh) lost the way of a visitor who changed the
+ * language and at once followed a link: Firefox and Safari's engine cancel the request, and Next.js then reopens the old page.
+ */
+function BrowserTexts() {
   const { t, i18n } = useTranslation();
-  const router = useRouter();
-  const now = i18n.language;
-  const [shown, setShown] = useState(language);
+  const path = usePathname();
+  const section = useSearchParams().get('section');
+  const bangla = i18n.language === 'bn';
   useEffect(() => translateFormMessages(t), [t]);
-  useEffect(() => { if (now !== shown) { setShown(now); router.refresh(); } }, [now, shown, router]);
+  useEffect(() => {
+    const names = PAGE_TITLES[path] ?? (PAGE_TITLES.retired.some((name) => document.title.startsWith(name)) ? PAGE_TITLES.retired : null);
+    const title = path === WORKSPACE_PATH ? t(resolveSection(section).labelKey) : names?.[bangla ? 1 : 0];
+    if (title) document.title = BRAND_TITLE_TEMPLATE.replace('%s', title);
+  }, [t, bangla, path, section]);
   return null;
 }
 
@@ -53,10 +64,9 @@ export function Providers({ children, language = 'en' }) {
       <InLanguage language={first}>
         <ErrorBoundary>
           <ThemeProvider>
-            <BrowserTexts language={first} />
             <OfflineBanner />
             {children}
-            <Suspense fallback={null}><Presenting /></Suspense>
+            <Suspense fallback={null}><BrowserTexts /><Presenting /></Suspense>
           </ThemeProvider>
         </ErrorBoundary>
       </InLanguage>
