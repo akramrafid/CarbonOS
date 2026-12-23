@@ -50,7 +50,7 @@ def upgrade(url: str = DATABASE_URL):
 
     cfg = Config()
     cfg.set_main_option("script_location", str(Path(__file__).resolve().parent.parent / "carbon_migrations"))
-    cfg.set_main_option("sqlalchemy.url", str(url))
+    cfg.set_main_option("sqlalchemy.url", str(url).replace("%", "%%"))  # % starts a reference in this file format
     command.upgrade(cfg, "head")
 
 

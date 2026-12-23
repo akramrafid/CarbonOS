@@ -8,6 +8,7 @@ Two metadata sets share one engine:
   outside tests, so schema changes are reviewed and reproducible.
 """
 import os
+import sys
 
 from sqlalchemy import inspect, text
 from sqlalchemy.orm import declarative_base, sessionmaker
@@ -56,9 +57,13 @@ def _may_migrate(connection) -> bool:
                                         "WHERE oid = 'esg_alembic_version'::regclass")).scalar())
 
 
-def migrate(app_role: str = None):
-    """Create or upgrade the tables, then give the service's role exactly the rights it needs."""
+def migrate(app_role: str = None, dmrv: bool = False):
+    """Create or upgrade the tables, then give the service's role exactly the rights it needs. `dmrv` adds the satellite
+    tables, which only the full service (main.py) uses: rows, no schema change, and no row-level security."""
     from . import models as _models, tenancy  # noqa: F401
+    if dmrv:
+        from carbon_monitoring import database as carbon, models as _carbon_models  # noqa: F401
+        carbon.upgrade(engine.url.render_as_string(hide_password=False))
     Base.metadata.create_all(bind=engine)
     upgrade()
     if engine.dialect.name != "postgresql":
@@ -66,7 +71,7 @@ def migrate(app_role: str = None):
     role = app_role or os.getenv("ESG_APP_DB_ROLE", tenancy.APP_ROLE)
     with engine.begin() as connection:
         if connection.execute(text("SELECT 1 FROM pg_roles WHERE rolname = :r"), {"r": role}).scalar():
-            for sql in tenancy.grant_ddl(role):
+            for sql in tenancy.grant_ddl(role) + (tenancy.dmrv_grant_ddl(Base.metadata.tables, role) if dmrv else []):
                 connection.execute(text(sql))
 
 
@@ -97,5 +102,5 @@ def get_db():
 
 if __name__ == "__main__":  # DATABASE_URL names the migration role: scripts/db/create_roles.sql
     from esg_rag.database import migrate as _migrate  # the imported module, not this __main__ copy
-    _migrate()
+    _migrate(dmrv="--with-dmrv" in sys.argv[1:])
     print("ESG schema is up to date")

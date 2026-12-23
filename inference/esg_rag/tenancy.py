@@ -138,6 +138,16 @@ def grant_ddl(role: str = APP_ROLE):
     return out
 
 
+def dmrv_grant_ddl(tables, role: str = APP_ROLE):
+    """Row rights on the satellite tables for the full service, which serves both. They have no row-level security."""
+    names = sorted(set(tables) - set(PROTECTED + READ_ONLY))
+    return [f"GRANT SELECT, INSERT, UPDATE, DELETE ON {', '.join(names)} TO {role}", f"GRANT SELECT ON carbon_alembic_version TO {role}",
+            "DO $$ DECLARE s text; BEGIN FOR s IN SELECT pg_get_serial_sequence(quote_ident(table_name), column_name) "
+            "FROM information_schema.columns WHERE table_schema = 'public' AND table_name = ANY (ARRAY["
+            + ", ".join(f"'{n}'" for n in names) + "]) LOOP IF s IS NOT NULL THEN EXECUTE 'GRANT USAGE ON SEQUENCE ' || s || "
+            f"' TO {role}'; END IF; END LOOP; END $$"]
+
+
 # --- start-up checks -----------------------------------------------------------------------------
 
 def runtime_role_problems(connection) -> list:
