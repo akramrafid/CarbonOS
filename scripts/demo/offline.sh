@@ -39,8 +39,12 @@ mkdir -p "$DATA"; chmod 700 "$DATA"
 # Kept between starts, so a restarted service still accepts the session that is open in the browser.
 [ -s "$DATA/session.key" ] || (umask 077; "$PY" -c 'import secrets; print(secrets.token_hex(32))' > "$DATA/session.key")
 
+# Each service gets its own process group: the web server runs in a child process, which stayed behind on port 3000
+# when only its parent was stopped, and the next start then failed.
+set -m
 pids=()
-stop() { trap - EXIT INT TERM; for p in "${pids[@]}"; do kill "$p" 2>/dev/null || true; done; wait 2>/dev/null || true; }
+signal() { for p in "${pids[@]}"; do kill "-$1" -- "-$p" 2>/dev/null || true; done; }
+stop() { trap - EXIT INT TERM; signal TERM; for _ in $(seq 20); do busy "$API_PORT" || busy "$WEB_PORT" || return 0; sleep 0.2; done; signal KILL; }
 trap stop EXIT; trap 'exit 0' INT TERM
 
 ( cd inference && exec env DATABASE_URL="sqlite:///$DATA/esg.db" ESG_AUTH_JWT_SECRET="$(cat "$DATA/session.key")" \
