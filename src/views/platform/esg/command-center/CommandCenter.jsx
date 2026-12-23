@@ -114,7 +114,7 @@ export default function CommandCenter({ periods, facilities, isDemoWorkspace, pe
   return (
     <div data-command-center>
       <FilterBar label={C('contextTitle')} className="mb-5"
-        end={run && <Button className="3xl:hidden" onClick={() => setEvidenceOpen(true)}>{C('howCalculated')}</Button>}>
+        end={<Button className="3xl:hidden" disabled={!run} onClick={() => setEvidenceOpen(true)}>{C('howCalculated')}</Button>}>
         <Select label={C('period')} value={activePeriodId} onChange={(e) => { setPeriodId(e.target.value); keepInAddress('period', e.target.value); }}
           options={periodList.map((p) => [p.id, `${p.name} (${t(`workspace.status.${p.status}`, p.status)})`])} />
         <Select label={C('facilityFilter')} value={facilityId} onChange={(e) => { setFacilityId(e.target.value); keepInAddress('facility', e.target.value); }}

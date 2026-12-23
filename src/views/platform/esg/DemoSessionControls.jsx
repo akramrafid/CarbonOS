@@ -40,13 +40,13 @@ export const ESG_PERMS = {
 };
 
 /** One strip that says what this data is and lets a visitor act as each role. Without `user` the workspace is still
- *  opening: the notice is already true, the controls need the session. */
+ *  opening: the notice is already true, and the controls hold their place until the session is there. */
 export function DemoSessionBanner({ user, busy, onPersonaChange, onReset }) {
   const { t } = useTranslation();
   const [asking, setAsking] = useState(false);
   const k = (key) => t(`workspace.demoBanner.${key}`);
   const dataset = user?.demoSession?.dataset;
-  const personas = ['contributor', 'reviewer', 'owner', 'auditor'].filter((id) => user?.demoSession?.personas?.[id]);
+  const personas = ['contributor', 'reviewer', 'owner', 'auditor'].filter((id) => !user || user.demoSession?.personas?.[id]);
   return (
     <aside aria-label={k('label')} className="mb-5 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-b border-border-subtle pb-4">
       <div className="min-w-0 max-w-prose">
@@ -54,15 +54,13 @@ export function DemoSessionBanner({ user, busy, onPersonaChange, onReset }) {
           <StatusChip tone="waiting" className="!font-semibold">{k('title')}</StatusChip>
           {user && <span className="text-fg-secondary" data-demo-runtime={user.isOfflineDemo ? 'offline_local' : 'hosted'}>{k(user.isOfflineDemo ? 'offline' : 'hosted')}</span>}
         </p>
-        <p className="mt-0.5 text-caption text-fg-secondary">{k('body')}{dataset && <> {k('dataset')} <span className="font-mono" data-demo-dataset={dataset.sha256} title={`SHA-256 ${dataset.sha256}`}>{dataset.version}</span>.</>}</p>
+        <p className="mt-0.5 text-caption text-fg-secondary">{k('body')}{' '}{k('dataset')} <span className="font-mono" data-demo-dataset={dataset?.sha256} title={dataset && `SHA-256 ${dataset.sha256}`}>{dataset?.version ?? '…'}</span>.</p>
       </div>
-      {user && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="text-caption text-fg-secondary">{k('persona')}</span>
-          <Tabs label={k('persona')} size="sm" tabs={personas.map((id) => ({ id, label: k(id) }))} activeTab={user.activePersona || 'owner'} onChange={onPersonaChange} />
-          <Button variant="ghost" size="sm" onClick={() => setAsking(true)} disabled={busy}>{k('reset')}</Button>
-        </div>
-      )}
+      <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 sm:w-auto" inert={!user}>
+        <span className="text-caption text-fg-secondary">{k('persona')}</span>
+        <Tabs label={k('persona')} size="sm" className="max-sm:order-last max-sm:w-full" tabs={personas.map((id) => ({ id, label: k(id) }))} activeTab={user?.activePersona || 'owner'} onChange={onPersonaChange} />
+        <Button variant="ghost" size="sm" className="max-sm:ml-auto" onClick={() => setAsking(true)} disabled={busy || !user}>{k('reset')}</Button>
+      </div>
       {asking && (
         <Dialog title={k('confirmQuestion')} onClose={() => setAsking(false)} footer={(
           <>

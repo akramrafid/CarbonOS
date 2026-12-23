@@ -13,6 +13,9 @@ body {
   overflow-x: clip;
 }
 
+/* Hidden text for screen readers is positioned; without this it escapes a scrolling table and widens the whole page. */
+.overflow-x-auto { position: relative; }
+
 /* A dark frame inside a light page (navigation rail, home hero) takes its own colours. */
 [data-theme] { color: var(--color-fg-primary); }
 
