@@ -53,14 +53,14 @@ export const METRICS_BN = {
 };
 
 export const CATEGORIES_BN = {
-  cat_1_purchased_goods: 'শ্রেণি ১: কেনা পণ্য ও সেবা', cat_2_capital_goods: 'শ্রেণি ২: মূলধনি পণ্য',
-  cat_3_fuel_energy_related: 'শ্রেণি ৩: জ্বালানি-সংক্রান্ত কার্যক্রম (Scope 1 বা 2-এ নেই)',
-  cat_4_upstream_transport: 'শ্রেণি ৪: সরবরাহ পর্যায়ের পরিবহন ও বিতরণ', cat_5_waste_generated: 'শ্রেণি ৫: কার্যক্রমে উৎপন্ন বর্জ্য',
-  cat_6_business_travel: 'শ্রেণি ৬: ব্যবসায়িক ভ্রমণ', cat_7_employee_commuting: 'শ্রেণি ৭: কর্মীদের যাতায়াত',
-  cat_8_upstream_leased_assets: 'শ্রেণি ৮: ভাড়া নেওয়া সম্পদ', cat_9_downstream_transport: 'শ্রেণি ৯: বিক্রির পরের পরিবহন ও বিতরণ',
-  cat_10_processing_sold_products: 'শ্রেণি ১০: বিক্রি করা পণ্যের প্রক্রিয়াকরণ', cat_11_use_sold_products: 'শ্রেণি ১১: বিক্রি করা পণ্যের ব্যবহার',
-  cat_12_eol_sold_products: 'শ্রেণি ১২: ব্যবহার শেষে বিক্রি করা পণ্যের ব্যবস্থাপনা', cat_13_downstream_leased_assets: 'শ্রেণি ১৩: ভাড়া দেওয়া সম্পদ',
-  cat_14_franchises: 'শ্রেণি ১৪: ফ্র্যাঞ্চাইজি', cat_15_investments: 'শ্রেণি ১৫: বিনিয়োগ',
+  cat_1_purchased_goods: 'বিভাগ 1: কেনা পণ্য ও সেবা', cat_2_capital_goods: 'বিভাগ 2: মূলধনি পণ্য',
+  cat_3_fuel_energy_related: 'বিভাগ 3: জ্বালানি-সংক্রান্ত কার্যক্রম (Scope 1 বা 2-এ নেই)',
+  cat_4_upstream_transport: 'বিভাগ 4: সরবরাহ পর্যায়ের পরিবহন ও বিতরণ', cat_5_waste_generated: 'বিভাগ 5: কার্যক্রমে উৎপন্ন বর্জ্য',
+  cat_6_business_travel: 'বিভাগ 6: ব্যবসায়িক ভ্রমণ', cat_7_employee_commuting: 'বিভাগ 7: কর্মীদের যাতায়াত',
+  cat_8_upstream_leased_assets: 'বিভাগ 8: ভাড়া নেওয়া সম্পদ', cat_9_downstream_transport: 'বিভাগ 9: বিক্রির পরের পরিবহন ও বিতরণ',
+  cat_10_processing_sold_products: 'বিভাগ 10: বিক্রি করা পণ্যের প্রক্রিয়াকরণ', cat_11_use_sold_products: 'বিভাগ 11: বিক্রি করা পণ্যের ব্যবহার',
+  cat_12_eol_sold_products: 'বিভাগ 12: ব্যবহার শেষে বিক্রি করা পণ্যের ব্যবস্থাপনা', cat_13_downstream_leased_assets: 'বিভাগ 13: ভাড়া দেওয়া সম্পদ',
+  cat_14_franchises: 'বিভাগ 14: ফ্র্যাঞ্চাইজি', cat_15_investments: 'বিভাগ 15: বিনিয়োগ',
 };
 
 /** The Bangla name in Bangla, else the service's own. */

@@ -66,6 +66,7 @@ test('numbers and dates never leave the digits to the browser', () => {
   for (const file of files) {
     const source = readFileSync(`src/${file}`, 'utf8');
     for (const [call, locale] of source.matchAll(/toLocale\w*String\(([^,)]*)/g)) assert.equal(locale, "'en-US'", `${file}: ${call}`);
+    assert.doesNotMatch(source, /[০-৯]/, `${file}: a Bangla digit beside figures in Latin digits (GLOSSARY_EN_BN.md)`);
     assert.doesNotMatch(source, /'bn-BD'/, `${file}: name the digits, bn-BD-u-nu-latn`);
   }
 });

@@ -78,8 +78,8 @@ test.describe("Phase 04B Climate Copilot grounded RAG & read-only governance", (
 
     const panel = page.locator("[data-copilot-panel]");
     await expect(panel).toBeVisible({ timeout: 60_000 });
-    await expect(panel.locator("[data-copilot-governance-bar]")).toContainText(/READ-ONLY ADVISORY/i);
-    await expect(panel.locator("[data-copilot-corpus-status]")).toContainText(/2\/6/);
+    await expect(panel.locator("[data-copilot-governance-bar]")).toContainText(/Read-only advisory/);
+    await expect(panel.locator("[data-copilot-corpus-status]")).toContainText(/2 of 6/);
     await expect(panel.locator("[data-copilot-corpus-status]")).toContainText("ECR_2023_Gazette_Official.pdf");
 
     // 1. Ask grounded question against tenant document

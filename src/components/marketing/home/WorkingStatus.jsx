@@ -34,7 +34,7 @@ export default function WorkingStatus({ capabilities }) {
             return (
               <div key={group.id} data-status-group={group.id} className="border-t-2 border-border-strong pt-4">
                 <h3 className="flex items-baseline justify-between gap-4">
-                  <StatusChip tone={TONE[group.id]}><span className="font-display text-lg font-bold">{group.name}</span></StatusChip>
+                  <StatusChip tone={TONE[group.id]} className="!whitespace-normal"><span className="font-display text-lg font-bold">{group.name}</span></StatusChip>
                   <span className="text-ui tabular-nums text-fg-secondary">{members.length}</span>
                 </h3>
                 <ul className="mt-3 text-ui leading-relaxed text-fg-secondary">

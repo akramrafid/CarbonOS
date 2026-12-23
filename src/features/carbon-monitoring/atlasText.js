@@ -95,7 +95,7 @@ export const ATLAS_TEXT = {
       badBoundary: 'ফাইলটি সীমানা হিসেবে পড়া যায়নি। একটি পলিগনসহ GeoJSON বা KML দিন।',
     },
     result: 'ফলাফল', earlier: 'আগের বিশ্লেষণ', noHistory: 'এখনো কোনো বিশ্লেষণ চাওয়া হয়নি।',
-    columns: { figure: 'বিষয়', value: 'মান ও ৯০% সীমা' },
+    columns: { figure: 'বিষয়', value: 'মান ও 90% সীমা' },
     figures: {
       ndvi: ['সবুজতা (NDVI)', 'পুরো এলাকার গড়'],
       evi: ['গাছের আচ্ছাদনের সবুজতা (EVI)', 'বিন্দুর চারপাশের গড়'],
