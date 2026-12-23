@@ -6,10 +6,10 @@ A series is an array of consecutive calendar months, oldest first, without gaps:
 * A model is a function (history, steps) -> forecast. It gets nothing but the history, so it cannot look ahead.
 * rolling_origin() repeats the past: it stands at the end of every month in turn, uses only what was known then, and
   compares the forecast with what came. Every error figure and every interval in the product comes from it.
-* The interval is a split-conformal one: the size of past misses at the same distance. With n past misses the smallest
-  interval that covers 80 % is the ceil(0.8 (n + 1))-th smallest miss. It assumes that the future is like the past.
-* The more complex model is used for a series only if it clearly beat the seasonal naive forecast on that series
-  (decide()). Otherwise the seasonal naive forecast is the answer.
+* The interval comes from the size of past misses at the same distance, as in split-conformal prediction: with n past
+  misses it reaches to the 0.8 (n + 1)-th smallest one. It assumes that the future is like the past.
+* The candidate model is dropped for a series on which its own past error was not lower than that of the seasonal
+  naive forecast (decide()). Then the seasonal naive forecast is the answer.
 
 Which model may compete was decided once on public data: docs/carbonos-v4/p05/04 and climate_models.json.
 """
@@ -26,7 +26,7 @@ HORIZONS = (1, 3, 6, 12)
 COVERAGE = 0.80
 MIN_MISSES = 5        # past misses at a distance, below which no interval and no forecast is given for it
 MIN_COMPARED = 6      # origins on which two models were compared, below which the simple one stays
-SIGN_LEVEL = 0.10     # chance of a comparison this good between two equal models
+SIGN_LEVEL = 0.10     # chance of a comparison this good between two equal models; only for the stricter gate
 Model = Callable[[np.ndarray, int], np.ndarray]
 
 
@@ -186,14 +186,18 @@ def rolling_origin(y: np.ndarray, model: str, steps: int, first: int, known: Opt
     return out
 
 
-def misses_to_interval(misses: np.ndarray, coverage: float = COVERAGE) -> np.ndarray:
-    """Half-width, in the unit of the misses, for each step; NaN where there are too few past misses. Never narrower further ahead."""
+def misses_to_interval(misses: np.ndarray, coverage: float = COVERAGE, smooth: bool = True, last: Optional[int] = SEASON) -> np.ndarray:
+    """Half-width, in the unit of the misses, for each step; NaN where there are too few past misses. Never narrower
+    further ahead. `last`: only the latest misses count, so that the interval follows a customer that became steadier.
+    `smooth`: between two misses the width is interpolated instead of rounded up to the larger one."""
     out = np.full(misses.shape[1], np.nan)
     for k in range(misses.shape[1]):
-        e = np.sort(np.abs(misses[:, k][~np.isnan(misses[:, k])]))
-        rank = math.ceil((len(e) + 1) * coverage)
+        e = np.abs(misses[:, k][~np.isnan(misses[:, k])])
+        e = np.sort(e[-last:] if last else e)
+        rank = (len(e) + 1) * coverage
         if len(e) >= MIN_MISSES and rank <= len(e):
-            out[k] = e[rank - 1]
+            low = e[math.floor(rank) - 1]
+            out[k] = low + (rank % 1) * (e[math.ceil(rank) - 1] - low) if smooth else e[math.ceil(rank) - 1]
     return np.where(np.isnan(out), np.nan, np.fmax.accumulate(out))
 
 
@@ -233,8 +237,9 @@ def sign_test(wins: int, n: int) -> float:
     return sum(math.comb(n, k) for k in range(wins, n + 1)) / 2 ** n
 
 
-def decide(candidate: np.ndarray, baseline: np.ndarray) -> dict:
-    """May the candidate replace the seasonal naive forecast? Both error tables must have the same origins."""
+def decide(candidate: np.ndarray, baseline: np.ndarray, gate: str = "unless_lost") -> dict:
+    """May the candidate replace the seasonal naive forecast on this series? Both error tables have the same origins.
+    `unless_lost`: yes, unless its past error here was not lower. `won`: only if the sign test is clear as well."""
     both = ~np.isnan(candidate) & ~np.isnan(baseline)
     a, b = (np.where(both, np.abs(x), np.nan) for x in (candidate, baseline))
     rows = both.any(axis=1)
@@ -245,8 +250,8 @@ def decide(candidate: np.ndarray, baseline: np.ndarray) -> dict:
     wins, total = int((mean_a < mean_b).sum()), float(np.nansum(b))
     relative = float(np.nansum(a)) / total if total > 0 else None
     p = sign_test(wins, n)
-    better = relative is not None and relative < 1 and p <= SIGN_LEVEL
-    return {"use_candidate": better, "reason": "CLEARLY_BETTER" if better else "NOT_CLEARLY_BETTER", "origins": n, "wins": wins,
+    better = relative is not None and relative < 1 and (gate == "unless_lost" or p <= SIGN_LEVEL)
+    return {"use_candidate": better, "reason": "LOWER_PAST_ERROR" if better else "NO_LOWER_PAST_ERROR", "origins": n, "wins": wins,
             "relative_mae": relative, "p": p}
 
 
@@ -261,17 +266,20 @@ def longest_horizon(months: int) -> int:
 
 def _half_width(y, first, table, values, method):
     """Interval half-widths for the forecast values, from absolute misses or from misses as a share of what was forecast."""
-    if method == "absolute":
-        return misses_to_interval(table)
+    kind, rank, span = method.split("-")
+    width = lambda t: misses_to_interval(t, smooth=rank == "smooth", last=SEASON if span == "last12" else None)
+    if kind == "absolute":
+        return width(table)
     actual = np.full(table.shape, np.nan)
     for row, t in enumerate(range(first, len(y))):
-        actual[row, :len(y) - t] = y[t:t + table.shape[1]]
+        ahead = min(table.shape[1], len(y) - t)
+        actual[row, :ahead] = y[t:t + ahead]
     said = actual + table
-    return misses_to_interval(np.divide(table, said, out=np.full(table.shape, np.nan), where=said > 0)) * values
+    return width(np.divide(table, said, out=np.full(table.shape, np.nan), where=said > 0)) * values
 
 
 def forecast(y: np.ndarray, steps: int, candidate: Optional[str], known: Optional[Callable[[int], np.ndarray]] = None,
-             method: str = "absolute") -> dict:
+             method: str = "relative-smooth-last12", gate: str = "unless_lost") -> dict:
     """Seasonal naive, or the candidate where it clearly won on this series, with 80 % intervals from past misses."""
     y = np.asarray(y, float)
     if steps > longest_horizon(len(y)):
@@ -281,8 +289,8 @@ def forecast(y: np.ndarray, steps: int, candidate: Optional[str], known: Optiona
     if candidate:
         first = MODELS[candidate]["needs"]
         tables[candidate] = (first, rolling_origin(y, candidate, steps, first, known))
-        choice = decide(tables[candidate][1], tables[BASELINE][1][first - SEASON:])
-        if choice["use_candidate"] and np.isnan(misses_to_interval(tables[candidate][1])).any():
+        choice = decide(tables[candidate][1], tables[BASELINE][1][first - SEASON:], gate)
+        if choice["use_candidate"] and np.isnan(misses_to_interval(tables[candidate][1])).any():  # too few misses this far ahead
             choice = {**choice, "use_candidate": False, "reason": "NO_INTERVAL"}
     used = candidate if choice["use_candidate"] else BASELINE
     values = predict(used, y, steps)

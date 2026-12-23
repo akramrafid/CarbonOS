@@ -3,6 +3,7 @@ Which forecasting model may compete, and how good is the product's forecast on r
 
     python scripts/climate/evaluate.py select      models and interval methods, on the selection half only
     python scripts/climate/evaluate.py select2     the same after amendment 1: only models that need one customer's history
+    python scripts/climate/evaluate.py select3     after amendment 2: how the candidate is used, and its intervals
     python scripts/climate/evaluate.py confirm     the frozen choice, once, on data nobody has looked at
     python scripts/climate/evaluate.py repeat      the confirmation again, to check that the stored result can be reproduced
 
@@ -92,11 +93,11 @@ def boosted(series):
 def interval_run(job):
     """The product as it is: at every month from 24 on, the whole service decision with nothing but the past.
     Returns rows (step, covered, width / actual, model used, |error|, |error of seasonal naive|)."""
-    y, candidate, method = job
+    y, candidate, options = job
     out = []
     for t in range(cf.MIN_MONTHS, len(y)):
         steps = min(cf.longest_horizon(t), len(y) - t)
-        f = cf.forecast(y[:t], cf.longest_horizon(t), candidate, **({"method": method} if method else {}))
+        f = cf.forecast(y[:t], cf.longest_horizon(t), candidate, **options)
         for k in range(steps):
             actual = y[t + k]
             out.append((k + 1, float(f["low"][k] <= actual <= f["high"][k]), (f["high"][k] - f["low"][k]) / (actual or np.nan),
@@ -184,10 +185,21 @@ def select(pooled=True):
         close[m] = {"behind_best": round(float(d.mean()), 4), "standard_error": round(float(d.std(ddof=1) / np.sqrt(len(d))), 4)}
     chosen = next(m for m in order if close[m]["behind_best"] <= close[m]["standard_error"])
     result = {"customers": len(series), "models": table_of(scored), "distance_to_best": close, "best": best, "chosen": chosen}
-    if chosen in cf.MODELS and chosen != cf.BASELINE:
-        ys = [y for _, y in series.values()]
-        result["intervals"] = {m: intervals(pool(interval_run, [(y, chosen, m) for y in ys])) for m in PROTOCOL["interval_methods"]}
     return result
+
+
+def select_use():
+    ys = [y for _, y in half(load("uci_customers_monthly_kwh.csv"), "selection").values()]
+    candidate = json.loads((OUT / "forecast-selection-2.json").read_text())["chosen"]
+    run = lambda **options: intervals(pool(interval_run, [(y, candidate, options) for y in ys]))
+    gates = {g: run(gate=g) for g in PROTOCOL["gates"]}
+    gate = min(gates, key=lambda g: gates[g]["steps_1_to_6"]["relative_mae_product"])
+    methods = {m: run(gate=gate, method=m) for m in PROTOCOL["interval_methods"]}
+    cover = {m: methods[m]["steps_1_to_6"] for m in methods}
+    near = [m for m in methods if 78 <= cover[m]["coverage_pct"] <= 82]
+    method = (min(near, key=lambda m: cover[m]["median_width_pct_of_actual"]) if near
+              else min(methods, key=lambda m: abs(cover[m]["coverage_pct"] - 80)))
+    return {"candidate": candidate, "gates": gates, "gate": gate, "interval_methods": methods, "interval_method": method}
 
 
 def confirm():
@@ -202,7 +214,7 @@ def confirm():
         tables = dict(zip(series, pool(errors_of, [(y, [cf.BASELINE, "persistence", candidate]) for y in ys])))
         for key, table in boosted(series).items():  # for comparison only
             tables[key]["gradient_boosting"] = table
-        out[name] = {"models": table_of(scores(tables, series)), "product": intervals(pool(interval_run, [(y, candidate, None) for y in ys]))}
+        out[name] = {"models": table_of(scores(tables, series)), "product": intervals(pool(interval_run, [(y, candidate, {}) for y in ys]))}
     u = out["uci_confirmation"]
     m, c = u["models"][candidate], u["product"]["steps_1_to_6"]
     limits = PROTOCOL["criteria"]
@@ -218,8 +230,8 @@ if __name__ == "__main__":
         raise SystemExit("The confirmation has been run. Use `repeat` to reproduce it.")
     result = {"stage": stage, "protocol_sha256": sha(OUT / "protocol.json"), "engine_sha256": sha(ROOT / "inference/esg_rag/climate_forecast.py"),
               "data_manifest_sha256": sha(DATA / "manifest.json"), "numpy": np.__version__,
-              **(select(stage == "select") if stage.startswith("select") else confirm()), "seconds": round(time.time() - started, 1)}
+              **(select_use() if stage == "select3" else select(stage == "select") if stage.startswith("select") else confirm()), "seconds": round(time.time() - started, 1)}
     text = json.dumps(result, indent=1) + "\n"
     if stage != "repeat":
-        (OUT / {"select": "forecast-selection.json", "select2": "forecast-selection-2.json", "confirm": "forecast-confirmation.json"}[stage]).write_text(text)
+        (OUT / {"select": "forecast-selection.json", "select2": "forecast-selection-2.json", "select3": "forecast-selection-3.json", "confirm": "forecast-confirmation.json"}[stage]).write_text(text)
     print(text)
