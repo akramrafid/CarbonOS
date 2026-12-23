@@ -245,6 +245,8 @@ def chunk_text(pages: List[Dict[str, Any]], chunk_size: int = CHUNK_SIZE, overla
                 })
                 chunk_idx += 1
 
+            if end >= text_len:  # the page is complete; going back by the overlap would repeat its last lines
+                break
             start = end - overlap if (end - overlap) > start else end
 
     return chunks
