@@ -587,7 +587,7 @@ class ReferenceEndpointsTest(LedgerTestCase):
         latest = self.call("GET", "viewer-a", f"/periods/{self.period}/calculations/latest", status=200).json()
         self.assertEqual(latest, self.call("GET", "viewer-a", f"/calculations/{second['id']}", status=200).json())
         self.assertTrue(latest["lines"])
-        self.assertIsNone(self.call("GET", "user-b", f"/periods/{self.period}/calculations/latest", status=200).json())
+        self.call("GET", "user-b", f"/periods/{self.period}/calculations/latest", status=404)
 
 
 class LedgerIsolationTest(LedgerTestCase):

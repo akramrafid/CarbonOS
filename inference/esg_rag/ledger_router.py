@@ -577,6 +577,7 @@ def list_calculations(period_id: str, limit: int = Limit, offset: int = Offset, 
 @router.get("/periods/{period_id}/calculations/latest")
 def latest_calculation(period_id: str, p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
     """The newest run of a period with its lines, or null: one answer for the screens that open with it."""
+    run(ledger._get, db, ReportingPeriod, p, period_id)  # 404 for a period of another organisation
     calc = (db.query(CalculationRun).filter_by(organization_id=p.organization_id, period_id=period_id)
             .order_by(CalculationRun.created_at.desc()).first())
     return _with_lines(db, calc) if calc else None
