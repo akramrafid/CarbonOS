@@ -219,11 +219,16 @@ def _move(db, principal, f, status, action, data=None, **values):
     audit(db, principal, action, "emission_factor", f.id, data)
 
 
+def _covers(new, old):
+    """`new` is a later version of the same factor and leaves `old` no date of its own."""
+    return (new.family == old.family and new.version > old.version and new.unit == old.unit and new.gwp_basis == old.gwp_basis
+            and all(getattr(new, k) == getattr(old, k) for k in FAMILY_KEYS) and new.valid_from <= old.valid_from
+            and (new.valid_to is None or (old.valid_to is not None and old.valid_to <= new.valid_to)))
+
+
 def _replaced_by(f, rows):
-    """Approved older versions whose dates the new one covers completely. Others stay approved for the dates it leaves out."""
-    return [o for o in rows if o.id != f.id and o.family == f.family and o.version < f.version and o.status == "APPROVED"
-            and o.unit == f.unit and o.gwp_basis == f.gwp_basis and all(getattr(o, k) == getattr(f, k) for k in FAMILY_KEYS)
-            and f.valid_from <= o.valid_from and (f.valid_to is None or (o.valid_to is not None and o.valid_to <= f.valid_to))]
+    """Approved older versions that the new one covers completely. Others stay approved for the dates it leaves out."""
+    return [o for o in rows if o.status == "APPROVED" and _covers(f, o)]
 
 
 def approve_factor(db, principal, factor_id, comment=None):
@@ -233,7 +238,11 @@ def approve_factor(db, principal, factor_id, comment=None):
     _assert_independent_reviewer(db, principal, f.created_by, noun="factor", check_org_lineage=f.organization_id is not None)
     if f.status != "DRAFT":
         raise DomainError(409, "Only DRAFT factors can be approved")
-    old = _replaced_by(f, db.query(EmissionFactor).filter(EmissionFactor.family == f.family).all())
+    family = db.query(EmissionFactor).filter(EmissionFactor.family == f.family).all()
+    newer = next((o for o in family if o.status in ("APPROVED", "RETIRED") and _covers(o, f)), None)
+    if newer:  # it would show as approved and never be used
+        raise DomainError(409, f"Version {newer.version} already replaces this draft for all its dates; enter a new version")
+    old = _replaced_by(f, family)
     _move(db, principal, f, "APPROVED", "factor.approve", {"supersedes": [o.id for o in old], "comment": comment},
           approved_by=principal.sub, approved_at=_now(), reviewed_by=principal.sub, review_comment=comment)
     for o in old:
