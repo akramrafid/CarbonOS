@@ -1031,7 +1031,7 @@ def build_copilot_readiness_state(
         },
         production_readiness="BLOCKED",
         production_blockers=[
-            "4/6 official regulatory PDFs AWAITING_OWNER_PDF (Bangladesh_Updated_NDC_2021.pdf, ECR_2023_Gazette_Official.pdf, GHG_Protocol_Corporate_Standard.pdf, GHG_Protocol_Scope2_Guidance.pdf)",
+            "No regulation, NDC or GHG Protocol standard is indexed: 4/6 official PDFs AWAITING_OWNER_PDF (see corpus/registry.json)",
             "External LLM generation disabled / NOT_EVALUABLE without authorized provider terms",
             "Real Bangladesh utility bills (0 samples), Bangladesh grid primary sources + second approver, hosting memory, WORM storage, a running malware scanner, database roles on a real server",
         ],
