@@ -11,7 +11,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(__file__))
-from esg_harness import ESGApiTestCase  # noqa: E402
+from esg_harness import ESGApiTestCase, pdf_page  # noqa: E402
 
 from sqlalchemy import select  # noqa: E402
 from esg_rag import demo, document_store  # noqa: E402
@@ -26,7 +26,7 @@ SOURCE = {
     "instrument_id": "esg_contractual_instrument", "factor_id": "esg_emission_factor", "period_id": "esg_reporting_period",
     "run_id": "esg_calculation_run", "request_id": "esg_period_restatement_request", "snapshot_id": "esg_report_snapshot",
     "obs_id": "esg_metric_observation", "facility_id": "esg_facility", "ownership_id": "esg_facility_ownership",
-    "bill_id": "esg_bill", "value_id": "esg_bill_value", "member_id": "esg_membership", "inv_id": "esg_invitation",
+    "bill_id": "esg_bill", "evidence_id": "esg_evidence_document", "supersedes_id": "esg_evidence_document", "value_id": "esg_bill_value", "member_id": "esg_membership", "inv_id": "esg_invitation",
     "legal_entity_id": "esg_legal_entity", "parameter_id": "esg_bill_parameter", "profile_id": "esg_bill_profile",
 }
 BY_ROUTE = {("rec_id", "activities"): "esg_activity_record", ("rec_id", "scope3-records"): "esg_scope3_record",
@@ -157,7 +157,9 @@ class TestCrossTenantSweep(ESGApiTestCase):
                     continue
                 answers = []
                 for person in ("owner", "reviewer"):
-                    res = self.client.request(method.upper(), url, params={**choices, **query}, json=body, headers=self.as_(self.other, person))
+                    files = {"file": ("sweep.pdf", pdf_page("Sweep"))} if "multipart/form-data" in content else None
+                    res = self.client.request(method.upper(), url, params={**choices, **query}, json=body, files=files,
+                                              headers=self.as_(self.other, person))
                     tried += 1
                     empty = res.status_code == 200 and (res.json() == [] or (res.json() or {}).get("items") == [])
                     answers.append("empty list" if empty else res.status_code)

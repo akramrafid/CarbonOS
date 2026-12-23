@@ -829,6 +829,8 @@ router.include_router(_ledger_router)
 # Dynamic bill parameters: profiles, bills, long-form values, analysis.
 from .bill_router import router as _bill_router  # noqa: E402
 router.include_router(_bill_router)
+from .evidence_router import router as _evidence_router  # noqa: E402
+router.include_router(_evidence_router)
 
 from .members import router as _members_router  # noqa: E402
 router.include_router(_members_router)

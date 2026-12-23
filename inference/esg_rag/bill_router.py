@@ -14,14 +14,16 @@ from sqlalchemy.orm import Session
 from . import bill_extract as bx
 from . import bill_service
 from . import doc_extraction_adapters as doc_intel
+from . import document_reader
 from . import document_store
+from . import malware_scan
 from . import document_preview
 from .bills import OCRUnavailable
 from .auth import Principal, require, require_admin_or_platform_operator, require_platform_operator
 from .ratelimit import limited
 from .database import get_db
 from .demo import enforce_demo_upload_limits
-from .ledger_models import ActivityRecord, Bill, BillParameter, BillProfile, ReportingPeriod
+from .ledger_models import ActivityRecord, Bill, BillParameter, BillProfile, EvidenceDocument, ReportingPeriod
 from .ledger_router import Limit, Offset, _list, out, run
 
 router = APIRouter(tags=["ESG Bills"])
@@ -73,6 +75,53 @@ def _download_type(data: bytes) -> tuple:
         if data.startswith(magic):
             return extension, media_type
     return ".bin", "application/octet-stream"
+
+
+def scanned(data: bytes) -> str:
+    """CLEAN or NOT_SCANNED. Infected files, and files that a required scanner did not answer for, go no further."""
+    try:
+        return malware_scan.scan(data)
+    except malware_scan.ScanRefused as e:
+        if e.code == "MALWARE_FOUND":
+            raise HTTPException(422, "The malware scanner refused this file", headers={"X-Error-Code": e.code})
+        raise HTTPException(503, "Uploads are closed: no malware scanner answers", headers={"X-Error-Code": e.code})
+
+
+def _preview_response(content: bytes, page: int, source: str, document: Optional[dict]) -> Response:
+    stored = (document or {}).get("pages") or []
+    rotation = stored[page - 1].get("rotation", 0) if page <= len(stored) else 0
+    try:
+        preview = document_preview.render_page(content, page, source, rotation)
+    except document_preview.PageNotFound:
+        raise HTTPException(404, "No such page in this document")
+    except document_preview.PreviewUnavailable:
+        raise HTTPException(422, "This document cannot be previewed; download the original instead")
+    except document_preview.PreviewBusy:
+        raise HTTPException(503, "The preview renderer is busy; retry shortly", headers={"Retry-After": "5"})
+    return Response(
+        content=preview.png,
+        media_type="image/png",
+        headers={
+            "X-Page-Count": str(preview.page_count),
+            "X-Coord-Width": f"{preview.coord_width:.2f}",
+            "X-Coord-Height": f"{preview.coord_height:.2f}",
+            "Content-Security-Policy": "default-src 'none'; sandbox",
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "private, no-store",
+        },
+    )
+
+
+def _original_response(content: bytes, filename: Optional[str]) -> Response:
+    extension, media_type = _download_type(content)
+    stem = os.path.splitext(_safe_download_name(filename, "document"))[0] or "document"
+    return Response(content=content, media_type=media_type, headers={
+        "X-Content-SHA256": hashlib.sha256(content).hexdigest(),
+        "Content-Disposition": f'attachment; filename="{stem[:100]}{extension}"',
+        "Content-Security-Policy": "sandbox",
+        "X-Content-Type-Options": "nosniff",
+        "Cache-Control": "private, no-store",
+    })
 
 
 def _extract_validated_sha256(bill: Bill) -> str:
@@ -208,14 +257,16 @@ def upload_bill(facility_id: str = Form(...), file: UploadFile = File(...), ocr:
     if not _validate_upload_signature(data):
         raise HTTPException(415, "Unsupported file format: only PDF, PNG, JPEG, TIFF, or WEBP utility bills are accepted")
     enforce_demo_upload_limits(db, p, len(data))
+    scan_status = scanned(data)
     is_pdf = data[:5] == b"%PDF-"
     try:
-        doc = (bx.document_from_image(data) if (ocr or not is_pdf)
-               else bx.document_from_pdf(data, max_pages=bill_service.MAX_PAGES))
+        doc = document_reader.read(data, is_pdf, bill_service.MAX_PAGES, force_ocr=ocr)
+    except document_reader.ReaderBusy:
+        raise HTTPException(503, "Other documents are being read; retry shortly", headers={"Retry-After": "10", "X-Error-Code": "READER_BUSY"})
     except OCRUnavailable as e:
         raise HTTPException(422, f"OCR unavailable: {e}. Scanned bills require Tesseract (ben+eng). Please enter values manually via the intake wizard.")
-    except Exception as e:  # unreadable, too large, or Tesseract missing or timed out: say so, keep nothing
-        raise HTTPException(422, f"Could not read the document locally ({type(e).__name__})")
+    except document_reader.ReadFailed as e:  # say so, keep nothing
+        raise HTTPException(422, "Could not read the document locally", headers={"X-Error-Code": e.code})
     file_sha256 = hashlib.sha256(data).hexdigest()
     # [COMMENTED OUT FOR PERSONAL REFERENCE — 12-char prefix matching risked spurious duplicate collisions]
     # prefix = file_sha256[:12]
@@ -231,8 +282,11 @@ def upload_bill(facility_id: str = Form(...), file: UploadFile = File(...), ocr:
         raise HTTPException(409, f"Duplicate bill: file already uploaded for this tenant as bill {existing.id}")
     safe_base = _safe_download_name(file.filename, "bill.pdf")
     name = f"{file_sha256}_{safe_base}"[:255]
-    bill = run(bill_service.create_bill, db, p, facility_id, doc, name)
-    if document_store.is_retention_enabled():
+    kept = document_store.is_retention_enabled()
+    bill = run(bill_service.create_bill, db, p, facility_id, doc, name, evidence={
+        "origin": "guided_intake", "scan_status": scan_status, "media_type": _download_type(data)[1], "size_bytes": len(data),
+        "file_status": "RETAINED" if kept else "NOT_RETAINED"})
+    if kept:
         document_store.save_document(p.organization_id, data, file_sha256)
         run(bill_service.log_document_retention, db, p, bill.id, file_sha256)
     return _bill_out(run(bill_service.bill_detail, db, p, bill.id))
@@ -306,23 +360,8 @@ def get_bill_document(bill_id: str, p: Principal = Depends(require("read")), db:
     content = document_store.read_document(p.organization_id, file_sha256)
     if not content:
         raise HTTPException(404, "Source document not retained or deleted")
-    actual_sha = hashlib.sha256(content).hexdigest()
-    run(bill_service.log_document_read, db, p, bill.id, actual_sha)
-    extension, media_type = _download_type(content)
-    stem = os.path.splitext(_safe_download_name(bill.filename, "bill"))[0] or "bill"
-    safe_name = f"{stem[:100]}{extension}"
-    return Response(
-        content=content,
-        media_type=media_type,
-        headers={
-            "X-Content-SHA256": actual_sha,
-            # "Content-Disposition": f'inline; filename="{bill.filename or "bill.pdf"}"'  # [COMMENTED OUT FOR PERSONAL REFERENCE — unsanitized inline filename risked header injection & active rendering]
-            "Content-Disposition": f'attachment; filename="{safe_name}"',
-            "Content-Security-Policy": "sandbox",
-            "X-Content-Type-Options": "nosniff",
-            "Cache-Control": "private, no-store",
-        }
-    )
+    run(bill_service.log_document_read, db, p, bill.id, hashlib.sha256(content).hexdigest())
+    return _original_response(content, _safe_download_name(bill.filename, "bill"))
 
 
 @router.get("/bills/{bill_id}/document/pages/{page}")
@@ -335,29 +374,9 @@ def get_bill_document_page(bill_id: str, page: int = PathParam(..., ge=1, le=bil
     content = document_store.read_document(p.organization_id, file_sha256)
     if not content:
         raise HTTPException(404, "Source document not retained or deleted")
-    try:
-        stored = (bill.document or {}).get("pages") or []
-        rotation = stored[page - 1].get("rotation", 0) if page <= len(stored) else 0
-        preview = document_preview.render_page(content, page, bill.source, rotation)
-    except document_preview.PageNotFound:
-        raise HTTPException(404, "No such page in this document")
-    except document_preview.PreviewUnavailable:
-        raise HTTPException(422, "This document cannot be previewed; download the original instead")
-    except document_preview.PreviewBusy:
-        raise HTTPException(503, "The preview renderer is busy; retry shortly", headers={"Retry-After": "5"})
+    response = _preview_response(content, page, bill.source, bill.document)
     run(bill_service.log_document_read, db, p, bill.id, hashlib.sha256(content).hexdigest())
-    return Response(
-        content=preview.png,
-        media_type="image/png",
-        headers={
-            "X-Page-Count": str(preview.page_count),
-            "X-Coord-Width": f"{preview.coord_width:.2f}",
-            "X-Coord-Height": f"{preview.coord_height:.2f}",
-            "Content-Security-Policy": "default-src 'none'; sandbox",
-            "X-Content-Type-Options": "nosniff",
-            "Cache-Control": "private, no-store",
-        },
-    )
+    return response
 
 
 @router.delete("/bills/{bill_id}/document", status_code=200)
@@ -387,6 +406,8 @@ def delete_bill_document(bill_id: str, p: Principal = Depends(require("write")),
     deleted = document_store.delete_document(p.organization_id, file_sha256)
     if not deleted:
         raise HTTPException(404, "Source document not found or already deleted")
+    db.query(EvidenceDocument).filter(EvidenceDocument.organization_id == p.organization_id, EvidenceDocument.sha256 ==
+                                      file_sha256).update({"file_status": "DELETED"})
     run(bill_service.log_document_delete, db, p, bill.id, file_sha256)
     return {"deleted": True, "sha256": file_sha256}
 

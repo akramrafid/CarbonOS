@@ -18,10 +18,10 @@ from pathlib import Path
 import yaml
 from sqlalchemy import select
 
-from . import bill_extract, bill_profiles, bill_service, document_store, esg_metrics, factor_service, ledger, tenancy
+from . import bill_extract, bill_profiles, bill_service, document_store, esg_metrics, evidence_service, factor_service, ledger, tenancy
 from .auth import Principal
 from .database import Base, EsgBase
-from .ledger_models import (ActivityRecord, Bill, BillParameter, BillProfile,
+from .ledger_models import (ActivityRecord, Bill, BillParameter, BillProfile, EvidenceDocument,
                             Scope3Record)
 from .models import ESGChunk, ESGDocument, ESGMembership, ESGOrganization, generate_uuid
 
@@ -211,7 +211,9 @@ def _seed(db, fx: dict, sub: str, org_id) -> dict:
             continue
         content, document = _bill_document(b["file"])
         digest = hashlib.sha256(content).hexdigest()
-        bill = bill_service.create_bill(db, contributor, facilities[b["facility"]], document, f"{digest}_{b['file']}")
+        bill = bill_service.create_bill(db, contributor, facilities[b["facility"]], document, f"{digest}_{b['file']}", evidence={
+            "origin": "demo_dataset", "media_type": "application/pdf", "size_bytes": len(content),
+            "file_status": "RETAINED" if document_store.is_retention_enabled() else "NOT_RETAINED"})
         if document_store.is_retention_enabled():
             document_store.save_document(org.id, content, digest)
             bill_service.log_document_retention(db, contributor, bill.id, digest)
@@ -220,6 +222,8 @@ def _seed(db, fx: dict, sub: str, org_id) -> dict:
                 bill_service.review_value(db, contributor, v.id, "confirm")
         for rec in bill_service.post_bill(db, contributor, bill.id, period_of(dt.date.fromisoformat(f"{b['month']}-01")).id):
             finish(rec, "APPROVED")
+        evidence_service.decide(db, reviewer, db.scalar(select(EvidenceDocument.id).where(EvidenceDocument.bill_id == bill.id)),
+                                "approve", None)
 
     for s in fx["scope3"]:
         data = {k: v for k, v in s.items() if k not in ("period", "facility", "state")}

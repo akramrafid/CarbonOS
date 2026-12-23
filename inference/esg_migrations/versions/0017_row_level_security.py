@@ -16,6 +16,8 @@ down_revision = '0016'
 branch_labels = None
 depends_on = None
 
+TABLES = [t for t in tenancy.PROTECTED if t != 'esg_evidence_document']  # that table comes with 0018
+
 
 def _run(statements):
     for sql in statements:
@@ -24,9 +26,9 @@ def _run(statements):
 
 def upgrade():
     if op.get_bind().dialect.name == 'postgresql':
-        _run(tenancy.policy_ddl())
+        _run(tenancy.policy_ddl(TABLES))
 
 
 def downgrade():
     if op.get_bind().dialect.name == 'postgresql':
-        _run(tenancy.drop_policy_ddl())
+        _run(tenancy.drop_policy_ddl(TABLES))

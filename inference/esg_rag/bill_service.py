@@ -19,6 +19,7 @@ from . import bill_rules
 from . import ledger
 from .ledger import DomainError, _get, _jsonable, _need, audit
 from . import document_store
+from . import evidence_service
 
 from . import accounting, uncertainty
 
@@ -291,8 +292,11 @@ def check_upload(db, principal, facility_id: str) -> None:
 
 
 def create_bill(db, principal, facility_id: str, doc: bx.Document, filename: Optional[str] = None,
-                profile_id: Optional[str] = None) -> Bill:
-    """Store the document's words, detect the profile among APPROVED versions (or use the one a person chose),
+                profile_id: Optional[str] = None, evidence: Optional[dict] = {"origin": "manual_entry"},
+                created_by: Optional[str] = None) -> Bill:
+    """evidence: how the source document came in, for its record. None when the caller keeps that record and commits.
+
+    Store the document's words, detect the profile among APPROVED versions (or use the one a person chose),
     extract long-form values and validate them. No profile → UNKNOWN_PROFILE, all numbers kept as candidates."""
     _need(principal, "write")
     _get(db, Facility, principal, facility_id)
@@ -302,14 +306,16 @@ def create_bill(db, principal, facility_id: str, doc: bx.Document, filename: Opt
     bill = Bill(organization_id=principal.organization_id, facility_id=facility_id, status="UNKNOWN_PROFILE",
                 source=doc.source, filename=(filename or "")[:255] or None,
                 document_sha256=hashlib.sha256(bp.canonical_json(document).encode()).hexdigest(),
-                document=document, findings=[], created_by=principal.sub)
+                document=document, findings=[], created_by=created_by or principal.sub)
     db.add(bill)
     db.flush()
     _read(db, principal, bill, doc, profile_id)
     audit(db, principal, "bill.create", "bill", bill.id, {"status": bill.status, "profile_key": bill.profile_key,
                                                           "profile_version": bill.profile_version,
                                                           "document_sha256": bill.document_sha256})
-    db.commit()
+    if evidence is not None:
+        evidence_service.register_bill(db, principal, bill, doc, **evidence)
+        db.commit()
     return bill
 
 
@@ -801,6 +807,7 @@ def post_bill(db, principal, bill_id: str, period_id: str) -> List:
     blocking = sorted({f["code"] for f in bill.findings if f["blocking"]})
     if blocking:
         raise DomainError(409, f"The bill has blocking findings: {', '.join(blocking)}")
+    evidence_service.may_post(db, principal, bill)
     values = _bill_rows(db, bill)
     pending = [v for v in values if v.status == "extracted"]
     if pending:

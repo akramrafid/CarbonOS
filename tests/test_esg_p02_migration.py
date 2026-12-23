@@ -162,6 +162,40 @@ class SqliteMigrationTest(unittest.TestCase):
             found = [d for d in compare_metadata(context, EsgBase.metadata) if not self.known(d)]
         self.assertEqual(found, [])
 
+    def test_0018_gives_every_stored_bill_a_document_and_decides_nothing(self):
+        command.upgrade(alembic_config(self.url), "0017")
+        meta = sa.MetaData()
+        meta.reflect(self.engine)
+        now = dt.datetime(2026, 5, 31, 12, tzinfo=dt.timezone.utc)
+        org, facility = self.execute_one("SELECT organization_id, id FROM esg_facility LIMIT 1")
+        with self.engine.begin() as c:
+            for n, name in enumerate((f"{'a' * 64}_may.pdf", "typed in")):
+                bill = {"id": f"bill-{n}", "organization_id": org, "facility_id": facility, "filename": name, "document": {"pages": []},
+                        "document_sha256": "b" * 64, "source": "manual" if n else "pdf_text", "status": "POSTED", "findings": [],
+                        "created_by": "clerk", "created_at": now}
+                c.execute(meta.tables["esg_bill"].insert(), {k: v for k, v in bill.items() if k in meta.tables["esg_bill"].c})
+        before = rows(self.engine)
+        self.migrate()
+        self.assertEqual(rows(self.engine, {t: names for t, (names, _) in before.items()}), before)
+        with self.engine.connect() as c:
+            found = c.execute(sa.text("SELECT bill_id, filename, sha256, origin, status, reviewed_by, uploaded_by "
+                                      "FROM esg_evidence_document WHERE bill_id LIKE 'bill-%' ORDER BY bill_id")).all()
+            self.assertEqual(c.execute(sa.text("SELECT count(*) FROM esg_evidence_document")).scalar(),
+                             c.execute(sa.text("SELECT count(*) FROM esg_bill")).scalar())
+        self.assertEqual([tuple(r) for r in found], [
+            ("bill-0", "may.pdf", "a" * 64, "guided_intake", "NEEDS_REVIEW", None, "clerk"),
+            ("bill-1", "typed in", "b" * 64, "manual_entry", "NEEDS_REVIEW", None, "clerk")])
+        self.execute("UPDATE esg_evidence_document SET bill_id = NULL WHERE bill_id = 'bill-0'")
+        with self.assertRaisesRegex(RuntimeError, "without a bill"):
+            command.downgrade(alembic_config(self.url), "0017")
+        self.execute("UPDATE esg_evidence_document SET bill_id = 'bill-0' WHERE bill_id IS NULL")
+        command.downgrade(alembic_config(self.url), "0017")
+        self.assertEqual(rows(self.engine), before)
+
+    def execute_one(self, sql):
+        with self.engine.connect() as c:
+            return c.execute(sa.text(sql)).first()
+
     def known(self, diff):
         """SQLite keeps the old, unnamed run_id key next to the new one that also holds the organization: it adds nothing
         and forbids nothing more, and dropping an unnamed key there means rewriting the table's definition by hand."""

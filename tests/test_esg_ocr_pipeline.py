@@ -171,7 +171,7 @@ class TestTesseractEnvironmentAndFailFast(ESGApiTestCase):
         img.save(buf, format="PNG")
         buf.seek(0)
 
-        with patch("esg_rag.ocr.resolve_tesseract_cmd", return_value=None):
+        with patch("esg_rag.document_reader.read", side_effect=OCRUnavailable("no Tesseract")):  # it runs in another process
             res = self.client.post(
                 f"{API}/bills/upload",
                 headers=auth("user-a"),

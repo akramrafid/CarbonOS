@@ -71,6 +71,20 @@ class _Line:
 
 # --- documents ----------------------------------------------------------------------------------
 
+UNMAPPED = "\ufffd"  # a glyph on the page for which the PDF's font names no letter
+DAMAGED_SHARE = 0.05
+
+
+def _text(raw) -> str:
+    """Such a glyph arrives as NUL, which PostgreSQL cannot store; it is kept as the standard mark for "unknown"."""
+    return str(raw).replace("\x00", UNMAPPED)
+
+
+def damaged(page: Page) -> bool:
+    """The text layer lost letters (usual for Bangla from a browser): figures may be fine, the wording cannot be quoted."""
+    return bool(page.words) and sum(UNMAPPED in w.text for w in page.words) > DAMAGED_SHARE * len(page.words)
+
+
 def document_from_layout(spec: dict) -> Document:
     """Pages of text lines (fixtures, manual entry) or of pre-extracted words with boxes (local OCR / Docling)."""
     source = spec.get("source", "manual")
@@ -81,13 +95,13 @@ def document_from_layout(spec: dict) -> Document:
         words = []
         for w in page.get("words") or []:
             conf = w.get("confidence")
-            words.append(Word(str(w["text"]), tuple(float(c) for c in w["bbox"]),
+            words.append(Word(_text(w["text"]), tuple(float(c) for c in w["bbox"]),
                               float(conf) if conf is not None else None))
         for row, line in enumerate(page.get("lines") or []):
             col = 0
             for part in str(line).split(" "):
                 if part:
-                    words.append(Word(part, (col * CHAR_WIDTH, row * LINE_HEIGHT, (col + len(part)) * CHAR_WIDTH,
+                    words.append(Word(_text(part), (col * CHAR_WIDTH, row * LINE_HEIGHT, (col + len(part)) * CHAR_WIDTH,
                                              row * LINE_HEIGHT + 10)))
                 col += len(part) + 1
         pages.append(Page(n, tuple(words), int(page.get("rotation") or 0), str(page.get("state") or "read")))
@@ -123,7 +137,7 @@ def document_from_pdf(source, max_pages: Optional[int] = None, auto_ocr: bool = 
         if max_pages is not None and len(pdf.pages) > max_pages:
             raise ValueError(f"A bill may have at most {max_pages} pages")
         for n, page in enumerate(pdf.pages, start=1):
-            words = [Word(w["text"], (float(w["x0"]), float(w["top"]), float(w["x1"]), float(w["bottom"])))
+            words = [Word(_text(w["text"]), (float(w["x0"]), float(w["top"]), float(w["x1"]), float(w["bottom"])))
                      for w in page.extract_words(keep_blank_chars=False)]
             drawn = bool(page.images or page.curves or page.lines or page.rects)
             if not words and drawn:
