@@ -324,6 +324,8 @@ def ingest_document(
 
     pages = extract_text_from_file(path, filename)
     chunk_data = chunk_text(pages)
+    # Before the first write: loading the model can take half a minute, and on SQLite everybody else's writes would wait.
+    space, vectors = embedding_space(), [compute_embedding(c["content"]) for c in chunk_data]
 
     # Create document record
     doc_rec = ESGDocument(
@@ -359,7 +361,7 @@ def ingest_document(
     metadatas = []
     documents = []
 
-    for c in chunk_data:
+    for c, vec in zip(chunk_data, vectors):
         chunk_rec = ESGChunk(
             document_id=doc_rec.id,
             chunk_index=c["chunk_index"],
@@ -370,13 +372,12 @@ def ingest_document(
         )
         db.add(chunk_rec)
 
-        vec = compute_embedding(c["content"])
         chunk_id = f"{doc_rec.id}_{c['chunk_index']}"
         ids.append(chunk_id)
         embeddings.append(vec)
         documents.append(c["content"])
         meta_entry = {
-            "embedding_space": embedding_space(),
+            "embedding_space": space,
             "doc_id": doc_rec.id,
             "tenant_id": tenant_id,
             "filename": filename,

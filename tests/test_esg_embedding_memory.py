@@ -1,4 +1,6 @@
-"""The search model takes 1.6 GB. Opening a page must not load it, and simultaneous questions share one copy."""
+"""The search model takes 1.6 GB. Opening a page must not load it, simultaneous questions share one copy, and nobody waits
+while it loads."""
+import asyncio
 import os
 import sys
 import threading
@@ -8,6 +10,8 @@ import unittest
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(__file__))
+from sqlalchemy import event  # noqa: E402
+
 from esg_harness import ESGApiTestCase, auth  # noqa: E402
 from esg_rag import ingest  # noqa: E402
 
@@ -42,6 +46,31 @@ class TestEmbeddingMemory(ESGApiTestCase):
             for t in threads:
                 t.join()
         self.assertEqual(len(loads), 1)
+
+    def test_loading_holds_neither_the_database_nor_the_service(self):
+        """The first upload after a start loads the model for up to half a minute. SQLite has one writer at a time, and the
+        web service one event loop: the work comes before the first INSERT and not on the loop."""
+        written, seen = [], []
+        event.listen(self.engine, "before_cursor_execute",
+                     lambda _c, _cur, sql, *_a: written.append(sql) if sql.startswith("INSERT INTO esg_rag_") else None)
+
+        def slow(_text, *_a, **_k):
+            try:
+                asyncio.get_running_loop()
+                on_loop = True
+            except RuntimeError:
+                on_loop = False
+            seen.append((len(written), on_loop))
+            return [0.0] * 384
+
+        body = b"Diesel: 1200 L\n"
+        for path, name in (("/api/esg/ingest", "a.txt"), ("/api/esg/extract-footprint", "b.txt")):
+            written.clear(), seen.clear()
+            with mock.patch.object(ingest, "compute_embedding", slow), mock.patch.object(ingest, "embedding_space", lambda: "test"):
+                res = self.client.post(path, files={"file": (name, body + name.encode(), "text/plain")}, headers=auth("user-a"))
+            self.assertEqual(res.status_code, 200, res.text)
+            self.assertEqual(set(seen), {(0, False)}, path)
+            self.assertTrue(written)
 
     def test_simultaneous_questions_build_one_index(self):
         from esg_rag import bilingual_retrieval, corpus_ingestion, router

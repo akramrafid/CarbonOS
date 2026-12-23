@@ -530,7 +530,7 @@ async def extract_footprint(
         content_bytes = await _read_upload(file)
         enforce_demo_upload_limits(db, principal, len(content_bytes))
         # Ingest document into the caller's tenant corpus so it's searchable via RAG
-        result = _ingest(db, content_bytes, file.filename, CORPUS_TENANT_DOCS, tenant_id)
+        result = await run_in_threadpool(_ingest, db, content_bytes, file.filename, CORPUS_TENANT_DOCS, tenant_id)
         target_filename = result.document.filename
         document_id = result.document.id
         doc_text = "\n".join([f"[Page {p['page']}] {p['text']}" for p in result.pages])
@@ -599,7 +599,7 @@ async def ingest_file(
     enforce_demo_upload_limits(db, principal, len(content))
     from .bill_router import scanned
     await run_in_threadpool(scanned, content)
-    doc, _pages, duplicate = _ingest(db, content, file.filename, corpus, tenant_id)
+    doc, _pages, duplicate = await run_in_threadpool(_ingest, db, content, file.filename, corpus, tenant_id)
 
     return IngestResponse(
         document_id=doc.id,
