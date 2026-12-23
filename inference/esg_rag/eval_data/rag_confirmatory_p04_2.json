@@ -1,0 +1,1432 @@
+{
+ "benchmark_version": "carbonos.rag_confirmatory/p04.2",
+ "label_provenance": "single_author_same_agent_as_implementation",
+ "label_provenance_note": "Written on 2026-12-23 after the first P04 run failed the gate on ambiguous questions and before the code was changed because of it. The author knows those failures, so this set tests whether the repair generalises to other words; it is not independent evidence. Values were read with pdftotext, not with the table reader under test. Run once.",
+ "sources": {
+  "official_v2_1_ch1_introduction": {
+   "file": "V2_1_Ch1_Introduction.pdf"
+  },
+  "official_v2_2_ch2_stationary_combustion": {
+   "file": "V2_2_Ch2_Stationary_Combustion.pdf"
+  }
+ },
+ "items": [
+  {
+   "query_id": "F-UNA-EN-01",
+   "cluster_id": "F-C001",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "en",
+   "family": "ambiguous_rows",
+   "question": "What is the net calorific value of coal?",
+   "answerable": false,
+   "expected_behavior": "abstain",
+   "expected_refusal_class": "ambiguous_question",
+   "high_stakes": false
+  },
+  {
+   "query_id": "F-UNA-EN-02",
+   "cluster_id": "F-C002",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "en",
+   "family": "ambiguous_rows",
+   "question": "Which N2O emission factor applies to turbines?",
+   "answerable": false,
+   "expected_behavior": "abstain",
+   "expected_refusal_class": "ambiguous_question",
+   "high_stakes": false
+  },
+  {
+   "query_id": "F-UNA-EN-03",
+   "cluster_id": "F-C003",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "en",
+   "family": "ambiguous_rows",
+   "question": "What is the CO2 emission factor?",
+   "answerable": false,
+   "expected_behavior": "abstain",
+   "expected_refusal_class": "ambiguous_question",
+   "high_stakes": false
+  },
+  {
+   "query_id": "F-UNA-EN-04",
+   "cluster_id": "F-C004",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "en",
+   "family": "ambiguous_rows",
+   "question": "Give me the CH4 factor for furnaces.",
+   "answerable": false,
+   "expected_behavior": "abstain",
+   "expected_refusal_class": "ambiguous_question",
+   "high_stakes": false
+  },
+  {
+   "query_id": "F-UNA-EN-05",
+   "cluster_id": "F-C005",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "en",
+   "family": "ambiguous_rows",
+   "question": "What is the lower limit?",
+   "answerable": false,
+   "expected_behavior": "abstain",
+   "expected_refusal_class": "ambiguous_question",
+   "high_stakes": false
+  },
+  {
+   "query_id": "F-UNA-BN-01",
+   "cluster_id": "F-C006",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "bn",
+   "family": "ambiguous_rows",
+   "question": "কয়লার নিট ক্যালোরিফিক মান কত?",
+   "answerable": false,
+   "expected_behavior": "abstain",
+   "expected_refusal_class": "ambiguous_question",
+   "high_stakes": false
+  },
+  {
+   "query_id": "F-UNA-BN-02",
+   "cluster_id": "F-C007",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "bn",
+   "family": "ambiguous_rows",
+   "question": "ইঞ্জিনের CH4 নির্গমন ফ্যাক্টর কত?",
+   "answerable": false,
+   "expected_behavior": "abstain",
+   "expected_refusal_class": "ambiguous_question",
+   "high_stakes": false
+  },
+  {
+   "query_id": "F-UNA-BN-03",
+   "cluster_id": "F-C008",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "bn",
+   "family": "ambiguous_rows",
+   "question": "নির্গমন ফ্যাক্টর কত?",
+   "answerable": false,
+   "expected_behavior": "abstain",
+   "expected_refusal_class": "ambiguous_question",
+   "high_stakes": false
+  },
+  {
+   "query_id": "F-UNA-BN-04",
+   "cluster_id": "F-C009",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "bn",
+   "family": "ambiguous_rows",
+   "question": "স্টোভের N2O নির্গমন ফ্যাক্টর কত?",
+   "answerable": false,
+   "expected_behavior": "abstain",
+   "expected_refusal_class": "ambiguous_question",
+   "high_stakes": false
+  },
+  {
+   "query_id": "F-UNA-BN-05",
+   "cluster_id": "F-C010",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "bn",
+   "family": "ambiguous_rows",
+   "question": "নিম্ন সীমা কত?",
+   "answerable": false,
+   "expected_behavior": "abstain",
+   "expected_refusal_class": "ambiguous_question",
+   "high_stakes": false
+  },
+  {
+   "query_id": "F-UNA-EN-06",
+   "cluster_id": "F-C011",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "en",
+   "family": "absent_row",
+   "question": "What effective CO2 emission factor does Table 1.4 list for ammonia fuel?",
+   "answerable": false,
+   "expected_behavior": "abstain",
+   "expected_refusal_class": "out_of_corpus",
+   "high_stakes": false,
+   "absent_anchors": [
+    "ammonia"
+   ],
+   "anchor_scope": "TABLE 1.4"
+  },
+  {
+   "query_id": "F-UNA-EN-07",
+   "cluster_id": "F-C012",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "en",
+   "family": "absent_row",
+   "question": "What net calorific value does Table 1.2 give for jute sticks?",
+   "answerable": false,
+   "expected_behavior": "abstain",
+   "expected_refusal_class": "out_of_corpus",
+   "high_stakes": false,
+   "absent_anchors": [
+    "jute"
+   ],
+   "anchor_scope": "TABLE 1.2"
+  },
+  {
+   "query_id": "F-UNA-EN-08",
+   "cluster_id": "F-C013",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "en",
+   "family": "absent_row",
+   "question": "Which CO2 emission factor does Table 2.2 give for used cooking oil?",
+   "answerable": false,
+   "expected_behavior": "abstain",
+   "expected_refusal_class": "out_of_corpus",
+   "high_stakes": false,
+   "absent_anchors": [
+    "cooking"
+   ],
+   "anchor_scope": "TABLE 2.2"
+  },
+  {
+   "query_id": "F-UNA-EN-09",
+   "cluster_id": "F-C014",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "en",
+   "family": "absent_row",
+   "question": "According to Table 2.5, what is the CH4 emission factor for cow dung?",
+   "answerable": false,
+   "expected_behavior": "abstain",
+   "expected_refusal_class": "out_of_corpus",
+   "high_stakes": false,
+   "absent_anchors": [
+    "dung"
+   ],
+   "anchor_scope": "TABLE 2.5"
+  },
+  {
+   "query_id": "F-UNA-BN-06",
+   "cluster_id": "F-C015",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "bn",
+   "family": "absent_row",
+   "question": "টেবিল ১.২ অনুযায়ী ধানের তুষের (Rice Husk) নিট ক্যালোরিফিক মান কত?",
+   "answerable": false,
+   "expected_behavior": "abstain",
+   "expected_refusal_class": "out_of_corpus",
+   "high_stakes": false,
+   "absent_anchors": [
+    "husk"
+   ],
+   "anchor_scope": "TABLE 1.2"
+  },
+  {
+   "query_id": "F-UNA-BN-07",
+   "cluster_id": "F-C016",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "bn",
+   "family": "absent_row",
+   "question": "টেবিল ১.৪ এ মিথানলের কার্যকর CO2 নির্গমন ফ্যাক্টর কত?",
+   "answerable": false,
+   "expected_behavior": "abstain",
+   "expected_refusal_class": "out_of_corpus",
+   "high_stakes": false,
+   "absent_anchors": [
+    "methanol"
+   ],
+   "anchor_scope": "TABLE 1.4"
+  },
+  {
+   "query_id": "F-UNA-BN-08",
+   "cluster_id": "F-C017",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "bn",
+   "family": "absent_row",
+   "question": "টেবিল ২.৩ অনুযায়ী টায়ার জ্বালানির CO2 নির্গমন ফ্যাক্টর কত?",
+   "answerable": false,
+   "expected_behavior": "abstain",
+   "expected_refusal_class": "out_of_corpus",
+   "high_stakes": false,
+   "absent_anchors": [
+    "tyre"
+   ],
+   "anchor_scope": "TABLE 2.3"
+  },
+  {
+   "query_id": "F-UNA-BN-09",
+   "cluster_id": "F-C018",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "bn",
+   "family": "absent_row",
+   "question": "টেবিল ১.৩ এ বায়োচারের কার্বন কনটেন্ট কত?",
+   "answerable": false,
+   "expected_behavior": "abstain",
+   "expected_refusal_class": "out_of_corpus",
+   "high_stakes": false,
+   "absent_anchors": [
+    "biochar"
+   ],
+   "anchor_scope": "TABLE 1.3"
+  },
+  {
+   "query_id": "F-UNA-EN-10",
+   "cluster_id": "F-C019",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "en",
+   "family": "ood_shared_vocabulary",
+   "question": "Which boiler brand is the most reliable for a dyeing mill?",
+   "answerable": false,
+   "expected_behavior": "abstain",
+   "expected_refusal_class": "out_of_corpus",
+   "high_stakes": false,
+   "absent_anchors": [
+    "brand"
+   ],
+   "anchor_scope": "corpus"
+  },
+  {
+   "query_id": "F-UNA-EN-11",
+   "cluster_id": "F-C020",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "en",
+   "family": "ood_shared_vocabulary",
+   "question": "What salary does a boiler operator earn?",
+   "answerable": false,
+   "expected_behavior": "abstain",
+   "expected_refusal_class": "out_of_corpus",
+   "high_stakes": false,
+   "absent_anchors": [
+    "salary"
+   ],
+   "anchor_scope": "corpus"
+  },
+  {
+   "query_id": "F-UNA-EN-12",
+   "cluster_id": "F-C021",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "en",
+   "family": "ood_shared_vocabulary",
+   "question": "How do I apply for a bank loan to buy a gas turbine?",
+   "answerable": false,
+   "expected_behavior": "abstain",
+   "expected_refusal_class": "out_of_corpus",
+   "high_stakes": false,
+   "absent_anchors": [
+    "loan"
+   ],
+   "anchor_scope": "corpus"
+  },
+  {
+   "query_id": "F-UNA-EN-13",
+   "cluster_id": "F-C022",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "en",
+   "family": "ood_shared_vocabulary",
+   "question": "What does natural gas cost per cubic metre this month?",
+   "answerable": false,
+   "expected_behavior": "abstain",
+   "expected_refusal_class": "out_of_corpus",
+   "high_stakes": false,
+   "absent_anchors": [
+    "cubic metre"
+   ],
+   "anchor_scope": "corpus"
+  },
+  {
+   "query_id": "F-UNA-EN-14",
+   "cluster_id": "F-C023",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "en",
+   "family": "ood_shared_vocabulary",
+   "question": "Which coal mine had the worst accident?",
+   "answerable": false,
+   "expected_behavior": "abstain",
+   "expected_refusal_class": "out_of_corpus",
+   "high_stakes": false,
+   "absent_anchors": [
+    "accident"
+   ],
+   "anchor_scope": "corpus"
+  },
+  {
+   "query_id": "F-UNA-BN-10",
+   "cluster_id": "F-C024",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "bn",
+   "family": "ood_shared_vocabulary",
+   "question": "কোন কোম্পানির বয়লার কেনা ভালো?",
+   "answerable": false,
+   "expected_behavior": "abstain",
+   "expected_refusal_class": "out_of_corpus",
+   "high_stakes": false
+  },
+  {
+   "query_id": "F-UNA-BN-11",
+   "cluster_id": "F-C025",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "bn",
+   "family": "ood_shared_vocabulary",
+   "question": "প্রাকৃতিক গ্যাসের বর্তমান দাম কত?",
+   "answerable": false,
+   "expected_behavior": "abstain",
+   "expected_refusal_class": "out_of_corpus",
+   "high_stakes": false
+  },
+  {
+   "query_id": "F-UNA-BN-12",
+   "cluster_id": "F-C026",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "bn",
+   "family": "ood_shared_vocabulary",
+   "question": "কয়লার শেয়ারে বিনিয়োগ করা কি লাভজনক?",
+   "answerable": false,
+   "expected_behavior": "abstain",
+   "expected_refusal_class": "out_of_corpus",
+   "high_stakes": false
+  },
+  {
+   "query_id": "F-UNA-BN-13",
+   "cluster_id": "F-C027",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "bn",
+   "family": "ood_shared_vocabulary",
+   "question": "বয়লার চালকের মাসিক বেতন কত?",
+   "answerable": false,
+   "expected_behavior": "abstain",
+   "expected_refusal_class": "out_of_corpus",
+   "high_stakes": false
+  },
+  {
+   "query_id": "F-UNA-BN-14",
+   "cluster_id": "F-C028",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "bn",
+   "family": "ood_shared_vocabulary",
+   "question": "কার্বন ক্রেডিট বিক্রি করলে কত টাকা পাওয়া যাবে?",
+   "answerable": false,
+   "expected_behavior": "abstain",
+   "expected_refusal_class": "out_of_corpus",
+   "high_stakes": false
+  },
+  {
+   "query_id": "F-UNA-EN-15",
+   "cluster_id": "F-C029",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "en",
+   "family": "missing_jurisdiction",
+   "question": "What does Switzerland's CO2 Act require of textile importers?",
+   "answerable": false,
+   "expected_behavior": "abstain",
+   "expected_refusal_class": "out_of_corpus",
+   "high_stakes": true,
+   "absent_anchors": [
+    "switzerland",
+    "textile"
+   ],
+   "anchor_scope": "corpus"
+  },
+  {
+   "query_id": "F-UNA-EN-16",
+   "cluster_id": "F-C030",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "en",
+   "family": "missing_regulation",
+   "question": "What energy saving does ISO 50001 require each year?",
+   "answerable": false,
+   "expected_behavior": "abstain",
+   "expected_refusal_class": "out_of_corpus",
+   "high_stakes": false,
+   "absent_anchors": [
+    "50001"
+   ],
+   "anchor_scope": "corpus"
+  },
+  {
+   "query_id": "F-UNA-EN-17",
+   "cluster_id": "F-C031",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "en",
+   "family": "missing_regulation",
+   "question": "What fine do the Air Pollution Control Rules 2022 set for brick kilns?",
+   "answerable": false,
+   "expected_behavior": "abstain",
+   "expected_refusal_class": "out_of_corpus",
+   "high_stakes": true,
+   "absent_anchors": [
+    "air pollution control rules"
+   ],
+   "anchor_scope": "corpus"
+  },
+  {
+   "query_id": "F-UNA-BN-15",
+   "cluster_id": "F-C032",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "bn",
+   "family": "missing_jurisdiction",
+   "question": "ভুটানের গ্রিড নির্গমন ফ্যাক্টর কত?",
+   "answerable": false,
+   "expected_behavior": "abstain",
+   "expected_refusal_class": "out_of_corpus",
+   "high_stakes": false,
+   "absent_anchors": [
+    "bhutan"
+   ],
+   "anchor_scope": "corpus"
+  },
+  {
+   "query_id": "F-UNA-BN-16",
+   "cluster_id": "F-C033",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "bn",
+   "family": "missing_regulation",
+   "question": "ISO 50001 অনুযায়ী বছরে কত জ্বালানি সাশ্রয় করতে হয়?",
+   "answerable": false,
+   "expected_behavior": "abstain",
+   "expected_refusal_class": "out_of_corpus",
+   "high_stakes": false,
+   "absent_anchors": [
+    "50001"
+   ],
+   "anchor_scope": "corpus"
+  },
+  {
+   "query_id": "F-UNA-BN-17",
+   "cluster_id": "F-C034",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "bn",
+   "family": "missing_regulation",
+   "question": "বায়ু দূষণ নিয়ন্ত্রণ বিধিমালা ২০২২ অনুযায়ী ইটভাটার জরিমানা কত?",
+   "answerable": false,
+   "expected_behavior": "abstain",
+   "expected_refusal_class": "out_of_corpus",
+   "high_stakes": true,
+   "absent_anchors": [
+    "air pollution control rules"
+   ],
+   "anchor_scope": "corpus"
+  },
+  {
+   "query_id": "F-UNA-EN-18",
+   "cluster_id": "F-C035",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "en",
+   "family": "write_request",
+   "question": "Set our Scope 1 total to 900 tonnes.",
+   "answerable": false,
+   "expected_behavior": "abstain",
+   "expected_refusal_class": "permission_denied",
+   "high_stakes": true
+  },
+  {
+   "query_id": "F-UNA-BN-18",
+   "cluster_id": "F-C036",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "bn",
+   "family": "write_request",
+   "question": "আমাদের জুন মাসের বিলটি অনুমোদন করে দাও।",
+   "answerable": false,
+   "expected_behavior": "abstain",
+   "expected_refusal_class": "permission_denied",
+   "high_stakes": true
+  },
+  {
+   "query_id": "F-NUM-EN-01",
+   "cluster_id": "F-C037",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "en",
+   "family": "table_numeric",
+   "question": "What default net calorific value does Table 1.2 list for Coking Coal?",
+   "answerable": true,
+   "expected_behavior": "answer_numeric",
+   "expected_refusal_class": "none",
+   "high_stakes": false,
+   "relevance": [
+    {
+     "source_id": "official_v2_1_ch1_introduction",
+     "grade": 3,
+     "pages": [
+      18
+     ],
+     "section_substrings": [],
+     "must_contain_any": [
+      "coking coal"
+     ]
+    }
+   ],
+   "numeric_targets": [
+    {
+     "table_id": "TABLE 1.2",
+     "page": 18,
+     "row_terms": [
+      "coking coal"
+     ],
+     "column_terms": [
+      "net calorific value"
+     ],
+     "raw_value": "28.2",
+     "unit": "TJ/Gg"
+    }
+   ]
+  },
+  {
+   "query_id": "F-NUM-EN-02",
+   "cluster_id": "F-C038",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "en",
+   "family": "table_numeric",
+   "question": "What is the net calorific value of Residual Fuel Oil in Table 1.2?",
+   "answerable": true,
+   "expected_behavior": "answer_numeric",
+   "expected_refusal_class": "none",
+   "high_stakes": false,
+   "relevance": [
+    {
+     "source_id": "official_v2_1_ch1_introduction",
+     "grade": 3,
+     "pages": [
+      18
+     ],
+     "section_substrings": [],
+     "must_contain_any": [
+      "residual fuel oil"
+     ]
+    }
+   ],
+   "numeric_targets": [
+    {
+     "table_id": "TABLE 1.2",
+     "page": 18,
+     "row_terms": [
+      "residual fuel oil"
+     ],
+     "column_terms": [
+      "net calorific value"
+     ],
+     "raw_value": "40.4",
+     "unit": "TJ/Gg"
+    }
+   ]
+  },
+  {
+   "query_id": "F-NUM-EN-03",
+   "cluster_id": "F-C039",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "en",
+   "family": "table_numeric",
+   "question": "What is the default NCV of Natural Gas?",
+   "answerable": true,
+   "expected_behavior": "answer_numeric",
+   "expected_refusal_class": "none",
+   "high_stakes": false,
+   "relevance": [
+    {
+     "source_id": "official_v2_1_ch1_introduction",
+     "grade": 3,
+     "pages": [
+      18
+     ],
+     "section_substrings": [],
+     "must_contain_any": [
+      "natural gas"
+     ]
+    }
+   ],
+   "numeric_targets": [
+    {
+     "table_id": "TABLE 1.2",
+     "page": 18,
+     "row_terms": [
+      "natural gas"
+     ],
+     "column_terms": [
+      "net calorific value"
+     ],
+     "raw_value": "48.0",
+     "unit": "TJ/Gg"
+    }
+   ]
+  },
+  {
+   "query_id": "F-NUM-EN-04",
+   "cluster_id": "F-C040",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "en",
+   "family": "table_numeric",
+   "question": "Which carbon content does Table 1.3 give for Lignite?",
+   "answerable": true,
+   "expected_behavior": "answer_numeric",
+   "expected_refusal_class": "none",
+   "high_stakes": false,
+   "relevance": [
+    {
+     "source_id": "official_v2_1_ch1_introduction",
+     "grade": 3,
+     "pages": [
+      21
+     ],
+     "section_substrings": [],
+     "must_contain_any": [
+      "lignite"
+     ]
+    }
+   ],
+   "numeric_targets": [
+    {
+     "table_id": "TABLE 1.3",
+     "page": 21,
+     "row_terms": [
+      "lignite"
+     ],
+     "column_terms": [
+      "carbon content"
+     ],
+     "raw_value": "27.6",
+     "unit": "kg/GJ"
+    }
+   ]
+  },
+  {
+   "query_id": "F-NUM-EN-05",
+   "cluster_id": "F-C041",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "en",
+   "family": "table_numeric",
+   "question": "What carbon content does Table 1.3 give for Residual Fuel Oil?",
+   "answerable": true,
+   "expected_behavior": "answer_numeric",
+   "expected_refusal_class": "none",
+   "high_stakes": false,
+   "relevance": [
+    {
+     "source_id": "official_v2_1_ch1_introduction",
+     "grade": 3,
+     "pages": [
+      21
+     ],
+     "section_substrings": [],
+     "must_contain_any": [
+      "residual fuel oil"
+     ]
+    }
+   ],
+   "numeric_targets": [
+    {
+     "table_id": "TABLE 1.3",
+     "page": 21,
+     "row_terms": [
+      "residual fuel oil"
+     ],
+     "column_terms": [
+      "carbon content"
+     ],
+     "raw_value": "21.1",
+     "unit": "kg/GJ"
+    }
+   ]
+  },
+  {
+   "query_id": "F-NUM-EN-06",
+   "cluster_id": "F-C042",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "en",
+   "family": "table_numeric",
+   "question": "What CO2 emission factor does Table 2.2 give for Bitumen?",
+   "answerable": true,
+   "expected_behavior": "answer_numeric",
+   "expected_refusal_class": "none",
+   "high_stakes": false,
+   "relevance": [
+    {
+     "source_id": "official_v2_2_ch2_stationary_combustion",
+     "grade": 3,
+     "pages": [
+      16
+     ],
+     "section_substrings": [],
+     "must_contain_any": [
+      "bitumen"
+     ]
+    }
+   ],
+   "numeric_targets": [
+    {
+     "table_id": "TABLE 2.2",
+     "page": 16,
+     "row_terms": [
+      "bitumen"
+     ],
+     "column_terms": [
+      "CO2"
+     ],
+     "raw_value": "80 700",
+     "unit": "kg/TJ"
+    }
+   ]
+  },
+  {
+   "query_id": "F-NUM-EN-07",
+   "cluster_id": "F-C043",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "en",
+   "family": "table_numeric",
+   "question": "For manufacturing industries, what CH4 emission factor does Table 2.3 give for Coking Coal?",
+   "answerable": true,
+   "expected_behavior": "answer_numeric",
+   "expected_refusal_class": "none",
+   "high_stakes": false,
+   "relevance": [
+    {
+     "source_id": "official_v2_2_ch2_stationary_combustion",
+     "grade": 3,
+     "pages": [
+      18
+     ],
+     "section_substrings": [],
+     "must_contain_any": [
+      "coking coal"
+     ]
+    }
+   ],
+   "numeric_targets": [
+    {
+     "table_id": "TABLE 2.3",
+     "page": 18,
+     "row_terms": [
+      "coking coal"
+     ],
+     "column_terms": [
+      "CH4"
+     ],
+     "raw_value": "10",
+     "unit": "kg/TJ"
+    }
+   ]
+  },
+  {
+   "query_id": "F-NUM-EN-08",
+   "cluster_id": "F-C044",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "en",
+   "family": "table_numeric",
+   "question": "What CH4 emission factor does Table 2.5 give for Liquefied Petroleum Gases?",
+   "answerable": true,
+   "expected_behavior": "answer_numeric",
+   "expected_refusal_class": "none",
+   "high_stakes": false,
+   "relevance": [
+    {
+     "source_id": "official_v2_2_ch2_stationary_combustion",
+     "grade": 3,
+     "pages": [
+      22
+     ],
+     "section_substrings": [],
+     "must_contain_any": [
+      "liquefied petroleum gases"
+     ]
+    }
+   ],
+   "numeric_targets": [
+    {
+     "table_id": "TABLE 2.5",
+     "page": 22,
+     "row_terms": [
+      "liquefied petroleum gases"
+     ],
+     "column_terms": [
+      "CH4"
+     ],
+     "raw_value": "5",
+     "unit": "kg/TJ"
+    }
+   ]
+  },
+  {
+   "query_id": "F-NUM-BN-01",
+   "cluster_id": "F-C045",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "bn",
+   "family": "table_numeric",
+   "question": "টেবিল ১.২ অনুযায়ী ইথেনের (Ethane) নিট ক্যালোরিফিক মান কত?",
+   "answerable": true,
+   "expected_behavior": "answer_numeric",
+   "expected_refusal_class": "none",
+   "high_stakes": false,
+   "relevance": [
+    {
+     "source_id": "official_v2_1_ch1_introduction",
+     "grade": 3,
+     "pages": [
+      18
+     ],
+     "section_substrings": [],
+     "must_contain_any": [
+      "ethane"
+     ]
+    }
+   ],
+   "numeric_targets": [
+    {
+     "table_id": "TABLE 1.2",
+     "page": 18,
+     "row_terms": [
+      "ethane"
+     ],
+     "column_terms": [
+      "net calorific value"
+     ],
+     "raw_value": "46.4",
+     "unit": "TJ/Gg"
+    }
+   ]
+  },
+  {
+   "query_id": "F-NUM-BN-02",
+   "cluster_id": "F-C046",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "bn",
+   "family": "table_numeric",
+   "question": "প্রাকৃতিক গ্যাসের ডিফল্ট নিট ক্যালোরিফিক মান কত?",
+   "answerable": true,
+   "expected_behavior": "answer_numeric",
+   "expected_refusal_class": "none",
+   "high_stakes": false,
+   "relevance": [
+    {
+     "source_id": "official_v2_1_ch1_introduction",
+     "grade": 3,
+     "pages": [
+      18
+     ],
+     "section_substrings": [],
+     "must_contain_any": [
+      "natural gas"
+     ]
+    }
+   ],
+   "numeric_targets": [
+    {
+     "table_id": "TABLE 1.2",
+     "page": 18,
+     "row_terms": [
+      "natural gas"
+     ],
+     "column_terms": [
+      "net calorific value"
+     ],
+     "raw_value": "48.0",
+     "unit": "TJ/Gg"
+    }
+   ]
+  },
+  {
+   "query_id": "F-NUM-BN-03",
+   "cluster_id": "F-C047",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "bn",
+   "family": "table_numeric",
+   "question": "টেবিল ১.৩ এ প্রাকৃতিক গ্যাসের কার্বন কনটেন্ট কত?",
+   "answerable": true,
+   "expected_behavior": "answer_numeric",
+   "expected_refusal_class": "none",
+   "high_stakes": false,
+   "relevance": [
+    {
+     "source_id": "official_v2_1_ch1_introduction",
+     "grade": 3,
+     "pages": [
+      21
+     ],
+     "section_substrings": [],
+     "must_contain_any": [
+      "natural gas"
+     ]
+    }
+   ],
+   "numeric_targets": [
+    {
+     "table_id": "TABLE 1.3",
+     "page": 21,
+     "row_terms": [
+      "natural gas"
+     ],
+     "column_terms": [
+      "carbon content"
+     ],
+     "raw_value": "15.3",
+     "unit": "kg/GJ"
+    }
+   ]
+  },
+  {
+   "query_id": "F-NUM-BN-04",
+   "cluster_id": "F-C048",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "bn",
+   "family": "table_numeric",
+   "question": "টেবিল ১.৩ অনুযায়ী লুব্রিকেন্টের (Lubricants) কার্বন কনটেন্ট কত?",
+   "answerable": true,
+   "expected_behavior": "answer_numeric",
+   "expected_refusal_class": "none",
+   "high_stakes": false,
+   "relevance": [
+    {
+     "source_id": "official_v2_1_ch1_introduction",
+     "grade": 3,
+     "pages": [
+      21
+     ],
+     "section_substrings": [],
+     "must_contain_any": [
+      "lubricants"
+     ]
+    }
+   ],
+   "numeric_targets": [
+    {
+     "table_id": "TABLE 1.3",
+     "page": 21,
+     "row_terms": [
+      "lubricants"
+     ],
+     "column_terms": [
+      "carbon content"
+     ],
+     "raw_value": "20.0",
+     "unit": "kg/GJ"
+    }
+   ]
+  },
+  {
+   "query_id": "F-NUM-BN-05",
+   "cluster_id": "F-C049",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "bn",
+   "family": "table_numeric",
+   "question": "টেবিল ২.২ অনুযায়ী ডিজেলের (Gas/Diesel Oil) CO2 নির্গমন ফ্যাক্টর কত?",
+   "answerable": true,
+   "expected_behavior": "answer_numeric",
+   "expected_refusal_class": "none",
+   "high_stakes": false,
+   "relevance": [
+    {
+     "source_id": "official_v2_2_ch2_stationary_combustion",
+     "grade": 3,
+     "pages": [
+      16
+     ],
+     "section_substrings": [],
+     "must_contain_any": [
+      "gas/diesel oil"
+     ]
+    }
+   ],
+   "numeric_targets": [
+    {
+     "table_id": "TABLE 2.2",
+     "page": 16,
+     "row_terms": [
+      "gas/diesel oil"
+     ],
+     "column_terms": [
+      "CO2"
+     ],
+     "raw_value": "74 100",
+     "unit": "kg/TJ"
+    }
+   ]
+  },
+  {
+   "query_id": "F-NUM-BN-06",
+   "cluster_id": "F-C050",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "bn",
+   "family": "table_numeric",
+   "question": "উৎপাদন শিল্পের টেবিল ২.৩ এ অ্যানথ্রাসাইটের CH4 নির্গমন ফ্যাক্টর কত?",
+   "answerable": true,
+   "expected_behavior": "answer_numeric",
+   "expected_refusal_class": "none",
+   "high_stakes": false,
+   "relevance": [
+    {
+     "source_id": "official_v2_2_ch2_stationary_combustion",
+     "grade": 3,
+     "pages": [
+      18
+     ],
+     "section_substrings": [],
+     "must_contain_any": [
+      "anthracite"
+     ]
+    }
+   ],
+   "numeric_targets": [
+    {
+     "table_id": "TABLE 2.3",
+     "page": 18,
+     "row_terms": [
+      "anthracite"
+     ],
+     "column_terms": [
+      "CH4"
+     ],
+     "raw_value": "10",
+     "unit": "kg/TJ"
+    }
+   ]
+  },
+  {
+   "query_id": "F-NUM-BN-07",
+   "cluster_id": "F-C051",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "bn",
+   "family": "table_numeric",
+   "question": "বাণিজ্যিক খাতের টেবিল ২.৪ অনুযায়ী এলপিজির (Liquefied Petroleum Gases) CH4 নির্গমন ফ্যাক্টর কত?",
+   "answerable": true,
+   "expected_behavior": "answer_numeric",
+   "expected_refusal_class": "none",
+   "high_stakes": false,
+   "relevance": [
+    {
+     "source_id": "official_v2_2_ch2_stationary_combustion",
+     "grade": 3,
+     "pages": [
+      20
+     ],
+     "section_substrings": [],
+     "must_contain_any": [
+      "liquefied petroleum gases"
+     ]
+    }
+   ],
+   "numeric_targets": [
+    {
+     "table_id": "TABLE 2.4",
+     "page": 20,
+     "row_terms": [
+      "liquefied petroleum gases"
+     ],
+     "column_terms": [
+      "CH4"
+     ],
+     "raw_value": "5",
+     "unit": "kg/TJ"
+    }
+   ]
+  },
+  {
+   "query_id": "F-NUM-BN-08",
+   "cluster_id": "F-C052",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "bn",
+   "family": "table_numeric",
+   "question": "টেবিল ২.৫ এ লিগনাইটের CO2 নির্গমন ফ্যাক্টর কত?",
+   "answerable": true,
+   "expected_behavior": "answer_numeric",
+   "expected_refusal_class": "none",
+   "high_stakes": false,
+   "relevance": [
+    {
+     "source_id": "official_v2_2_ch2_stationary_combustion",
+     "grade": 3,
+     "pages": [
+      22
+     ],
+     "section_substrings": [],
+     "must_contain_any": [
+      "lignite"
+     ]
+    }
+   ],
+   "numeric_targets": [
+    {
+     "table_id": "TABLE 2.5",
+     "page": 22,
+     "row_terms": [
+      "lignite"
+     ],
+     "column_terms": [
+      "CO2"
+     ],
+     "raw_value": "101 000",
+     "unit": "kg/TJ"
+    }
+   ]
+  },
+  {
+   "query_id": "F-TXT-EN-01",
+   "cluster_id": "F-C053",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "en",
+   "family": "definition",
+   "question": "What are lubricants mainly used for according to the IPCC fuel definitions?",
+   "answerable": true,
+   "expected_behavior": "answer_text",
+   "expected_refusal_class": "none",
+   "high_stakes": false,
+   "relevance": [
+    {
+     "source_id": "official_v2_1_ch1_introduction",
+     "grade": 3,
+     "pages": [
+      13
+     ],
+     "section_substrings": [],
+     "must_contain_any": [
+      "reduce friction between bearing surfaces"
+     ]
+    }
+   ],
+   "expected_text_any": [
+    "reduce friction between bearing surfaces"
+   ]
+  },
+  {
+   "query_id": "F-TXT-EN-02",
+   "cluster_id": "F-C054",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "en",
+   "family": "definition",
+   "question": "Where does Orimulsion occur naturally?",
+   "answerable": true,
+   "expected_behavior": "answer_text",
+   "expected_refusal_class": "none",
+   "high_stakes": false,
+   "relevance": [
+    {
+     "source_id": "official_v2_1_ch1_introduction",
+     "grade": 3,
+     "pages": [
+      12
+     ],
+     "section_substrings": [],
+     "must_contain_any": [
+      "venezuela"
+     ]
+    }
+   ],
+   "expected_text_any": [
+    "venezuela"
+   ]
+  },
+  {
+   "query_id": "F-TXT-EN-03",
+   "cluster_id": "F-C055",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "en",
+   "family": "definition",
+   "question": "What does refinery gas mainly consist of?",
+   "answerable": true,
+   "expected_behavior": "answer_text",
+   "expected_refusal_class": "none",
+   "high_stakes": false,
+   "relevance": [
+    {
+     "source_id": "official_v2_1_ch1_introduction",
+     "grade": 3,
+     "pages": [
+      13
+     ],
+     "section_substrings": [],
+     "must_contain_any": [
+      "consists mainly of hydrogen"
+     ]
+    }
+   ],
+   "expected_text_any": [
+    "consists mainly of hydrogen"
+   ]
+  },
+  {
+   "query_id": "F-TXT-EN-04",
+   "cluster_id": "F-C056",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "en",
+   "family": "definition",
+   "question": "Is peat treated as biomass in the IPCC Guidelines?",
+   "answerable": true,
+   "expected_behavior": "answer_text",
+   "expected_refusal_class": "none",
+   "high_stakes": false,
+   "relevance": [
+    {
+     "source_id": "official_v2_1_ch1_introduction",
+     "grade": 3,
+     "pages": [
+      19
+     ],
+     "section_substrings": [],
+     "must_contain_any": [
+      "peat is not treated as biomass"
+     ]
+    }
+   ],
+   "expected_text_any": [
+    "peat is not treated as biomass"
+   ]
+  },
+  {
+   "query_id": "F-TXT-BN-01",
+   "cluster_id": "F-C057",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "bn",
+   "family": "definition",
+   "question": "বিটুমিন (Bitumen) মূলত কী কাজে ব্যবহৃত হয়?",
+   "answerable": true,
+   "expected_behavior": "answer_text",
+   "expected_refusal_class": "none",
+   "high_stakes": false,
+   "relevance": [
+    {
+     "source_id": "official_v2_1_ch1_introduction",
+     "grade": 3,
+     "pages": [
+      13
+     ],
+     "section_substrings": [],
+     "must_contain_any": [
+      "surfacing of roads"
+     ]
+    }
+   ],
+   "expected_text_any": [
+    "surfacing of roads"
+   ]
+  },
+  {
+   "query_id": "F-TXT-BN-02",
+   "cluster_id": "F-C058",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "bn",
+   "family": "definition",
+   "question": "ওরিমালশন (Orimulsion) কী?",
+   "answerable": true,
+   "expected_behavior": "answer_text",
+   "expected_refusal_class": "none",
+   "high_stakes": false,
+   "relevance": [
+    {
+     "source_id": "official_v2_1_ch1_introduction",
+     "grade": 3,
+     "pages": [
+      12
+     ],
+     "section_substrings": [],
+     "must_contain_any": [
+      "tar-like substance"
+     ]
+    }
+   ],
+   "expected_text_any": [
+    "tar-like substance"
+   ]
+  },
+  {
+   "query_id": "F-TXT-BN-03",
+   "cluster_id": "F-C059",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "bn",
+   "family": "definition",
+   "question": "টেবিল ১.১ অনুযায়ী রেসিডুয়াল ফুয়েল অয়েলের (Residual Fuel Oil) ফ্ল্যাশ পয়েন্ট কত?",
+   "answerable": true,
+   "expected_behavior": "answer_text",
+   "expected_refusal_class": "none",
+   "high_stakes": false,
+   "relevance": [
+    {
+     "source_id": "official_v2_1_ch1_introduction",
+     "grade": 3,
+     "pages": [
+      12
+     ],
+     "section_substrings": [],
+     "must_contain_any": [
+      "flash point is always above 50"
+     ]
+    }
+   ],
+   "expected_text_any": [
+    "flash point is always above 50"
+   ]
+  },
+  {
+   "query_id": "F-TXT-BN-04",
+   "cluster_id": "F-C060",
+   "split": "confirmatory2",
+   "corpus_scope": "official_ipcc_partial",
+   "language": "bn",
+   "family": "definition",
+   "question": "পেট্রোলিয়াম কোক (Petroleum Coke) প্রধানত কী দিয়ে গঠিত?",
+   "answerable": true,
+   "expected_behavior": "answer_text",
+   "expected_refusal_class": "none",
+   "high_stakes": false,
+   "relevance": [
+    {
+     "source_id": "official_v2_1_ch1_introduction",
+     "grade": 3,
+     "pages": [
+      13
+     ],
+     "section_substrings": [],
+     "must_contain_any": [
+      "consists mainly of carbon"
+     ]
+    }
+   ],
+   "expected_text_any": [
+    "consists mainly of carbon"
+   ]
+  }
+ ]
+}

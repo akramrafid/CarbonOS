@@ -34,7 +34,7 @@ from .corpus_ingestion import DEMO_CORPUS_DIR, OFFICIAL_CORPUS_DIR
 from .rag_eval_dataset import EvalItem, RelevanceCriterion, get_split_items
 
 DATASET_PATH = Path(__file__).resolve().parent / "eval_data" / "rag_confirmatory_04br.json"
-P04_PATH = DATASET_PATH.with_name("rag_confirmatory_p04.json")
+P04_PATHS = {"confirmatory": DATASET_PATH.with_name("rag_confirmatory_p04.json"), "confirmatory2": DATASET_PATH.with_name("rag_confirmatory_p04_2.json")}
 PROTOCOL_VERSION = "carbonos.rag_confirmatory_protocol/04br.1"
 BOOTSTRAP_SEED = 20261217
 BOOTSTRAP_RESAMPLES = 2000
@@ -119,14 +119,15 @@ class ConfirmatoryItem:
 # ----------------------------------------------------------------------------------------------
 # Dataset loading and hashing
 # ----------------------------------------------------------------------------------------------
-@lru_cache(maxsize=2)
+@lru_cache(maxsize=4)
 def _load_dataset(split: str = "heldout") -> Dict[str, Any]:
-    """The 04B-R splits are disclosed: development and regression data. The P04 split was frozen before P04 tuning."""
-    return json.loads((P04_PATH if split == "confirmatory" else DATASET_PATH).read_text(encoding="utf-8"))
+    """The 04B-R splits are disclosed: development and regression data. The P04 split was frozen before P04 tuning; the
+    second one after its run had failed and before the repair."""
+    return json.loads(P04_PATHS.get(split, DATASET_PATH).read_text(encoding="utf-8"))
 
 
 def load_items(split: Optional[str] = None) -> List[ConfirmatoryItem]:
-    items = [ConfirmatoryItem(it) for part in ("heldout", "confirmatory") for it in _load_dataset(part)["items"]]
+    items = [ConfirmatoryItem(it) for part in ("heldout", *P04_PATHS) for it in _load_dataset(part)["items"]]
     return [it for it in items if split is None or it.split == split]
 
 
@@ -617,7 +618,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="CarbonOS Phase 04B-R frozen confirmatory evaluation")
     parser.add_argument("--verify-labels", action="store_true")
     parser.add_argument("--inventory", action="store_true")
-    parser.add_argument("--split", choices=["dev", "heldout", "confirmatory"])
+    parser.add_argument("--split", choices=["dev", "heldout", *P04_PATHS])
     parser.add_argument("--method", default="candidate_r2_cpu_bilingual_rerank")
     parser.add_argument("--retrieval", nargs="*", help="Retrieval methods to score with graded relevance")
     parser.add_argument("--hash-only", action="store_true", help="Deterministic hash embeddings (no dense model)")
@@ -626,7 +627,7 @@ def main() -> int:
 
     report: Dict[str, Any] = {}
     if args.inventory:
-        report["inventory"] = {s: split_inventory(s) for s in ("dev", "heldout", "confirmatory")}
+        report["inventory"] = {s: split_inventory(s) for s in ("dev", "heldout", *P04_PATHS)}
         report["contamination"] = contamination_report()
     if args.verify_labels:
         report["label_verification"] = verify_labels()
