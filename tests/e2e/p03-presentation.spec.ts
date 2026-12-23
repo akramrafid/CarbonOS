@@ -2,6 +2,7 @@
 // survives a link on the page and a reload. In both languages, on a projector and on a small laptop.
 import { test, expect, type Page } from "@playwright/test";
 import { PRESENTATION, STEPS } from "../../src/content/presentation.js";
+import { PRESENTING_KEY } from "../../src/lib/presenting.js";
 
 const bar = (page: Page) => page.locator("[data-presentation-step]");
 
@@ -34,10 +35,12 @@ for (const lang of ["en", "bn"] as const) {
     await bar(page).getByRole("button", { name: text.end }).click();
     await expect(bar(page)).toHaveCount(0);
     await expect(page.locator("[data-frame]:visible").first()).toBeVisible();
-    // Playwright's WebKit 26.0 crashes on the second reload of any page that called history.pushState, also of a plain
-    // HTML page without our code (docs/carbonos-v4/p03/12_CROSS_BROWSER_VISUAL_QA.md), so there the page is opened again.
-    if (browserName === "webkit") await page.goto(page.url());
-    else await page.reload();
+    // What a reload reads: nothing may be left of the presentation.
+    expect(await page.evaluate((key) => sessionStorage.getItem(key), PRESENTING_KEY)).toBeNull();
+    // Playwright's WebKit 26.0 crashes on any further page load after pushState and one reload, also on a plain HTML
+    // page without our code (docs/carbonos-v4/p03/12_CROSS_BROWSER_VISUAL_QA.md). So the second reload is left out there.
+    if (browserName === "webkit") return;
+    await page.reload();
     await expect(page.locator("h1").first()).toBeVisible();
     await expect(bar(page)).toHaveCount(0);
   });
