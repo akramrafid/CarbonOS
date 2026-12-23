@@ -876,7 +876,10 @@ def calculate(activities: List[Activity], facilities: Dict[str, Facility], facto
             res.excluded.append({"activity_id": a.id, "facility_id": fac.id,
                                  "reason": f"{a.refrigerant} is a Montreal Protocol gas: reported separately"})
             return
-        sources = [activity_source(a, t * value * share, f"|{name}")  # six separate measurements
+        # Four separate weighings. The charge at the start and at the end is one nameplate register read twice, so the
+        # error of a unit that stays in service cancels.
+        # ponytail: swapping one unit for another of equal charge cancels too; needs the charge per unit to tell apart.
+        sources = [activity_source(a, t * value * share, "|equipment_charge" if name.startswith("equipment") else f"|{name}")
                    for name, t in zip(MASS_BALANCE_TERMS, mb.signed_terms()) if t]
         gwp_bases.add(basis)
         res.scope1_kg += record(a, fac, "1", "direct", Line(

@@ -175,8 +175,9 @@ Each line stores its error sources and their effect `e = line emissions x half-w
 This is first-order propagation (JCGM 100:2008, Eq. 13 to 16). Without shared sources it is IPCC 2006 Vol. 1 Ch. 3,
 Approach 1. Twelve bills that share a factor with 10 % give 10 %, not 10/sqrt(12) = 2.9 %. A source without a stated
 half-width makes the total `UNKNOWN`; the known part is shown as a floor. The central total never changes. Above 100 %
-the interval is log-normal, because emissions cannot be negative (IPCC 2006 Vol. 1 section 3.7.3). GWP values, unit
-conversions and reporting shares are taken as exact. For asymmetric IPCC ranges the larger half-range is used
+the interval is log-normal, because emissions cannot be negative (IPCC 2006 Vol. 1 section 3.7.3). For refrigerants the four stock
+terms are separate weighings; the nameplate charge of equipment is one source, so it cancels for a unit in service all
+period. GWP values, unit conversions and reporting shares are taken as exact. For asymmetric IPCC ranges the larger half-range is used
 (Vol. 1 p. 3.29). Monte Carlo checks this method and does not produce results.
 
 **Primary sources read for these values** (downloaded 2026-11-01 over verified HTTPS):

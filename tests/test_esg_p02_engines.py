@@ -97,6 +97,13 @@ class IndependentReference(unittest.TestCase):
         mb = acc.MassBalance(D(100), D(80), D(30), D(10))
         res = run([act(kind="refrigerant", q="0", refrigerant="HFC-134a", mass_balance=mb, uncertainty_pct=D(2))], [])
         self.near("U08-refrigerant-balance", "u95_pct", res.uncertainty["scope1"]["uncertainty_pct"])
+        # Found by scripts/demo/independent_totals.py: 120 kg that stay in the chillers add no error; 10 kg filled in do.
+        def with_charge(start, end):
+            mb = acc.MassBalance(D(100), D(80), D(30), D(10), D(start), D(end))
+            return run([act(kind="refrigerant", q="0", refrigerant="HFC-134a", mass_balance=mb, uncertainty_pct=D(2))],
+                       []).uncertainty["scope1"]["uncertainty_pct"]
+        self.near("U08-refrigerant-balance", "u95_pct", with_charge(120, 120))
+        self.assertAlmostEqual(float(with_charge(120, 130)), 2 * (100**2 + 80**2 + 30**2 + 10**2 + 10**2) ** 0.5 / 30, delta=0.0051)
 
     def test_large_uncertainty_and_its_interval(self):
         res = run([act(uncertainty_pct=D(30))], [factor(pct="100")])

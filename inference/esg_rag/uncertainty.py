@@ -24,6 +24,7 @@ ASSUMPTIONS = (
     "Lines that use the same factor family, heating-value certificate or activity record share that error in full.",
     "Different activity records, different factor families and the gases of one factor are independent, unless an "
     "approved factor states a correlation.",
+    "The nameplate charge of refrigeration equipment is one source: for a unit in service all period it cancels.",
     "Global warming potentials, unit conversions and reporting shares are taken as exact.",
     "A half-width above 100 % is shown as a log-normal interval, because emissions cannot be negative.",
 )

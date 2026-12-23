@@ -26,7 +26,11 @@
    "scope2_location_kg": "4214112.000000",
    "scope2_market_kg": "4214112.000000",
    "scope3_kg": "4179300.000000",
-   "solar_kwh": "242200.000000"
+   "solar_kwh": "242200.000000",
+   "uncertainty_pct": {
+    "scope1": "4.2163",
+    "scope2_location": "15.0068"
+   }
   },
   "fy2526_start": {
    "by_activity": {
@@ -52,7 +56,11 @@
    "scope2_location_kg": "4208032.000000",
    "scope2_market_kg": "4208032.000000",
    "scope3_kg": "4308840.000000",
-   "solar_kwh": "239100.000000"
+   "solar_kwh": "239100.000000",
+   "uncertainty_pct": {
+    "scope1": "4.2347",
+    "scope2_location": "15.0070"
+   }
   },
   "fy2526_after_live_bill": {
    "by_activity": {
@@ -78,7 +86,11 @@
    "scope2_location_kg": "4309408.000000",
    "scope2_market_kg": "4309408.000000",
    "scope3_kg": "4308840.000000",
-   "solar_kwh": "239100.000000"
+   "solar_kwh": "239100.000000",
+   "uncertainty_pct": {
+    "scope1": "4.2347",
+    "scope2_location": "15.0068"
+   }
   },
   "fy2526_all_pending_approved": {
    "by_activity": {
@@ -104,7 +116,11 @@
    "scope2_location_kg": "4309408.000000",
    "scope2_market_kg": "4309408.000000",
    "scope3_kg": "4308840.000000",
-   "solar_kwh": "239100.000000"
+   "solar_kwh": "239100.000000",
+   "uncertainty_pct": {
+    "scope1": "4.2096",
+    "scope2_location": "15.0068"
+   }
   }
  }
 }
