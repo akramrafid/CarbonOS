@@ -79,6 +79,10 @@ class DisclosureTest(MetricHelpers):
         self.assertEqual(scope1["status"], "MISSING_DATA")
         self.assertIn("No locked GHG inventory for this period", scope1["missing"])
         self.assertEqual(self.row(report, "GRI 305-3")["missing"], ["No locked GHG inventory for this period"])
+        for requirement in report["requirements"]:  # every gap has a code, so an interface can say it in its own language
+            self.assertEqual([g["text"] for g in requirement["gaps"]], requirement["missing"])
+        self.assertEqual(self.row(report, "GRI 305-3")["gaps"][0]["code"], "NO_LOCKED_INVENTORY")
+        self.assertTrue(all(g["metric"] for r in report["requirements"] for g in r["gaps"] if g["code"] == "METRIC_MISSING"))
         self.assertNotIn("compliant", str(report).lower().replace("not a compliance determination", ""))
         csv_text = self.call("GET", "viewer-a", f"/periods/{self.period}/disclosures/GRI?format=csv", status=200).text
         self.assertIn("GRI 305-1,Direct (Scope 1) GHG emissions,MISSING_DATA", csv_text)
