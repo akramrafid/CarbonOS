@@ -182,6 +182,26 @@ def _is_unit(token: str) -> bool:
     return all(p in _UNIT_ATOMS or re.fullmatch(r"\d+", p or "0") for p in parts)
 
 
+_CODE_RE = re.compile(r"(?<![A-Za-z0-9])[A-Za-z0-9]+(?:[-/][A-Za-z0-9]+)*(?![A-Za-z0-9])")
+_NOT_A_CODE = re.compile(r"(?:hfc|pfc|hcfc|cfc|hfo|hfe|r|fy)[-\d].*|\d{1,4}([-/])\d{1,2}(?:\1\d{1,4})?", re.I)  # gases, financial years, dates
+
+
+def record_codes(query: str) -> List[str]:
+    """Numbers that name one bill, account or meter (DEMO-E-2202-2606, 7700-2202, RI202506558): at least three digits beside
+    a year and a letter, or seven digits with a hyphen. A plain number is a value, 100-200 a range and a year a year."""
+    out = []
+    for m in _CODE_RE.finditer((query or "").translate(_BN_DIGITS)):
+        code = m.group(0)
+        digits = sum(c.isdigit() for c in re.sub(r"(?<!\d)(?:19|20)\d\d(?!\d)", "", code))
+        if digits >= (3 if re.search("[A-Za-z]", code) else 7) and not code.isdigit() and not _NOT_A_CODE.fullmatch(code) and not _is_unit(code) and not re.fullmatch(r"\d+[A-Za-z]{1,4}\d?", code):
+            out.append(code)
+    return out
+
+
+def has_code(text: str, code: str) -> bool:
+    return re.search(r"(?<![a-z0-9])" + re.sub(r"\\?[-/]", "[-/ ]?", re.escape(normalize(code))) + r"(?![a-z0-9])", normalize(text)) is not None
+
+
 def query_anchors(query: str) -> List[str]:
     """Anchor terms the evidence must contain (deduplicated, in query order)."""
     q = (query or "").translate(_BN_DIGITS)
@@ -192,6 +212,9 @@ def query_anchors(query: str) -> List[str]:
         if term and term.lower() not in {a.lower() for a in anchors}:
             anchors.append(term)
 
+    for code in record_codes(q):
+        add(code)
+        q = q.replace(code, " " * len(code))
     for m in _YEAR_RE.finditer(q):
         add(m.group(1))
     # Latin tokens; slash/hyphen compounds are matched as separate words ("Bituminous/Sub-bituminous").

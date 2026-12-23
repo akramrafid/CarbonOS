@@ -248,10 +248,12 @@ def reset_demo_session(
 
 
 @router.get("/sample-bill")
-def sample_bill(principal: Principal = Depends(require("read"))):
-    """The fictional bill the visitor uploads. Marked as a demonstration on the page itself."""
+def sample_bill(scan: bool = False, principal: Principal = Depends(require("read"))):
+    """The fictional bill the visitor uploads, as a file with text or as a scan. The page itself says it is not real."""
     if not principal.is_demo:
         raise HTTPException(403, "The sample bill is only for demo workspaces.")
     name = demo_seed.live_bill()["file"]
-    return Response((demo_seed.FIXTURE_DIR / "bills" / name).read_bytes(), media_type="application/pdf",
+    if scan:
+        name = name.replace(".pdf", "-scan.jpg")
+    return Response((demo_seed.FIXTURE_DIR / "bills" / name).read_bytes(), media_type="image/jpeg" if scan else "application/pdf",
                     headers={"Content-Disposition": f'attachment; filename="{name}"', "X-Content-Type-Options": "nosniff"})

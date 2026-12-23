@@ -387,7 +387,7 @@ def _remember(db, doc: EvidenceDocument) -> None:
     row = ESGDocument(tenant_id=doc.organization_id, corpus=CORPUS_TENANT_DOCS, filename=doc.filename or "document",
                       file_type="evidence", file_size=doc.size_bytes or 0, checksum=doc.sha256, chunk_count=len(chunks),
                       meta_info={"evidence_document_id": doc.id, "source_status": "TENANT_APPROVED", "version": doc.version, "document_type": doc.document_type,
-                                 "period_start": str(doc.period_start or ""), "period_end": str(doc.period_end or "")})
+                                 "facility_id": doc.facility_id, "period_start": str(doc.period_start or ""), "period_end": str(doc.period_end or "")})
     db.add(row)
     db.flush()
     db.add_all(ESGChunk(document_id=row.id, chunk_index=c["chunk_index"], content=c["content"], token_count=c["token_count"],

@@ -27,7 +27,7 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 from .bilingual_retrieval import bilingual_tokenize, extract_query_identifiers
 from .corpus_ingestion import normalize_for_search
-from .evidence_sufficiency import absent_edition, check_anchors, says_nothing, too_much_unknown, unknown_words
+from .evidence_sufficiency import absent_edition, check_anchors, record_codes, says_nothing, too_much_unknown, unknown_words
 from .rag_contracts import (
     AdvisoryAnswerEnvelope,
     AnswerClaim,
@@ -253,14 +253,21 @@ def assemble_bounded_context(
     )
 
 
+# The account, customer or meter that a bill is about, as printed on it.
+_SUBJECT_RE = re.compile(r"(?:account|customer|consumer|meter|হিসাব|গ্রাহক|মিটার)\s*(?:no|number|id|নং|নম্বর)[.\s:#]+((?=[a-z/-]*\d)[a-z0-9][a-z0-9/-]*)", re.I)
+
+
 def _documents_that_disagree(hits: Sequence[RetrievalHit], citations: Sequence[ResolvedCitation]) -> List[Dict[str, Any]]:
-    """Lines of different approved documents for the same period that carry the same words and unit but another number.
+    """Lines of different approved documents for the same period, facility and account that carry the same words and unit but
+    another number. Two factories, or two meters, are expected to have different figures.
     Nothing is chosen between them: both values are shown. Numbers without a unit (bill or meter numbers) are left out."""
-    stated: Dict[Tuple[Optional[str], str], Dict[str, Tuple[str, str, ResolvedCitation]]] = {}
+    stated: Dict[Tuple[Any, str], Dict[str, Tuple[str, str, ResolvedCitation]]] = {}
     for h, cit in zip(hits, citations):
         if h.namespace != "tenant_private" or not h.evidence_document_id:
             continue
-        for line in h.verbatim_text.translate(_BN_DIGITS).splitlines():
+        text = h.verbatim_text.translate(_BN_DIGITS)
+        subject = (h.effective_date, h.facility_id, tuple(sorted({m.lower() for m in _SUBJECT_RE.findall(text)})))
+        for line in text.splitlines():
             found = [m for m in _NUMBER_UNIT_RE.finditer(line) if m.group(2)]
             if len(found) != 1:
                 continue
@@ -269,9 +276,9 @@ def _documents_that_disagree(hits: Sequence[RetrievalHit], citations: Sequence[R
             label = re.sub(r"[\s:.\-]+", " ", line[:m.start()] + line[m.end():]).strip().lower()
             if len(label) >= 4:
                 value = m.group(1).replace(",", "").replace(" ", "")
-                stated.setdefault((h.effective_date, f"{label} [{unit}]"), {}).setdefault(h.evidence_document_id, (value, m.group(0).strip(), cit))
+                stated.setdefault((subject, f"{label} [{unit}]"), {}).setdefault(h.evidence_document_id, (value, m.group(0).strip(), cit))
     out = []
-    for (_period, label), by_document in stated.items():
+    for (_subject, label), by_document in stated.items():
         if len({value for value, *_ in by_document.values()}) > 1:
             out.append({"label": sanitize_untrusted_text(label.rsplit(" [", 1)[0])[0][:160],
                         "values": [{"value": shown, "citation_id": cit.citation_id, "source": cit.source}
@@ -418,6 +425,8 @@ def _extract_relevant_spans(query: str, hit: RetrievalHit, max_sentences: int = 
     from .bilingual_retrieval import BILINGUAL_DOMAIN_GLOSSARY, _strip_bn_suffix
 
     sanitized, _ = sanitize_untrusted_text(hit.verbatim_text)
+    for code in record_codes(query):  # it chose the document already; the other words say which line of it is asked
+        query = query.replace(code, " ")
     q_toks = set(bilingual_tokenize(query, expand_glossary=True))
     q_idents = extract_query_identifiers(query)
 
@@ -479,6 +488,10 @@ def _extract_relevant_spans(query: str, hit: RetrievalHit, max_sentences: int = 
         if len(picked) >= limit:
             break
         clipped = text[:420] + ("..." if len(text) > 420 else "")
+        label = next((i for i, existing in enumerate(picked) if existing in clipped and not re.search(r"\d", existing)), None)
+        if label is not None and re.search(r"\d", clipped) and has_numeric_intent(query):
+            picked[label] = clipped  # a label alone does not answer "how much"; its figure is on the next line
+            continue
         if any(clipped in existing or existing in clipped for existing in picked):
             continue
         picked.append(clipped)

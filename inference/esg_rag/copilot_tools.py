@@ -52,7 +52,7 @@ from .corpus_ingestion import (
     normalize_for_search,
     sha256_text,
 )
-from .evidence_sufficiency import scope_lookup
+from .evidence_sufficiency import has_code, record_codes, scope_lookup
 from .table_cells import TableResolution, has_numeric_intent, load_pdf_tables, named_table, parse_markdown_tables
 from .table_cells import resolve as resolve_table_query
 from .rag_contracts import (
@@ -539,6 +539,7 @@ def _load_sql_tenant_chunks(db: Session, principal: Principal) -> Tuple[List[Ver
                 license_ref="TENANT_PRIVATE",
                 parser_version=PARSER_VERSION,
                 evidence_document_id=meta.get("evidence_document_id"),
+                facility_id=meta.get("facility_id"),
             )
         )
     return out, len(rows) > MAX_TENANT_PASSAGES
@@ -594,6 +595,7 @@ def _chunk_hit(ch: VersionedChunk, rank: int) -> RetrievalHit:
         license_ref=ch.license_ref,
         source_status=source_status(ch), score=0.0, rank=rank, is_table=ch.is_table,
         evidence_document_id=ch.evidence_document_id,
+        facility_id=ch.facility_id,
     )
 
 
@@ -894,7 +896,10 @@ def run_bounded_copilot_turn(
                 prev = merged.get(h.chunk_id)
                 if prev is None or h.score > prev.score:
                     merged[h.chunk_id] = h
-        hits = sorted(merged.values(), key=lambda x: x.score, reverse=True)[:top_k]
+        hits = sorted(merged.values(), key=lambda x: x.score, reverse=True)
+        if codes := record_codes(clean_q):  # one bill or meter is asked: passages about another one are no answer
+            hits = [h for h in hits if any(has_code(h.verbatim_text, code) for code in codes)]
+        hits = hits[:top_k]
         tool_traces.append(
             ToolExecutionTrace(
                 tool_name="retrieve_source_passages",

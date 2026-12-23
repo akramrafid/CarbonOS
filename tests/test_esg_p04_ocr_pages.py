@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 import esg_harness  # noqa: E402,F401
 from PIL import Image  # noqa: E402
 from esg_rag import bill_extract as bx  # noqa: E402
-from esg_rag import demo_seed, document_preview, ocr, ocr_eval  # noqa: E402
+from esg_rag import demo_seed, doc_eval_pixels as pixels, document_preview, ocr  # noqa: E402
 
 BILL = (demo_seed.FIXTURE_DIR / "bills" / "electricity-dyeing-2026-06-bn.pdf").read_bytes()
 NEEDS_OCR = unittest.skipUnless(ocr.is_ocr_available() or os.environ.get("ESG_REQUIRE_OCR"), "Tesseract ben+eng is not installed")
@@ -89,11 +89,11 @@ class Pages(unittest.TestCase):
 
 @NEEDS_OCR
 class DamagedPages(unittest.TestCase):
-    """The defects the pixel evaluation found (esg_rag/ocr_eval.py)."""
+    """The defects the pixel evaluation found (esg_rag/doc_eval_pixels.py)."""
     def values(self, **wanted):
-        doc = next(d for d in ocr_eval.documents("development") if all(d[k] == v for k, v in wanted.items()))
-        page = ocr.read_image_page(Image.open(io.BytesIO(ocr_eval.render(doc)[0])), 1)
-        rows = bx.extract(bx.Document((page,), "ocr"), dict(ocr_eval.profiles())[doc["issuer"]])
+        doc = next(d for d in pixels.documents("development") if all(d[k] == v for k, v in wanted.items()))
+        page = ocr.read_image_page(Image.open(io.BytesIO(pixels.render(doc)[0])), 1)
+        rows = bx.extract(bx.Document((page,), "ocr"), dict(pixels.profiles())[doc["issuer"]])
         return doc["values"], {r.key: str(r.value) for r in rows if r.value is not None}
 
     def test_a_table_with_lines_and_a_photo_in_uneven_light_are_read(self):
@@ -125,7 +125,7 @@ class Doubt(unittest.TestCase):
         for text in line:
             words.append(bx.Word(text, (x, 0, x + 40, 20), 0.95))
             x += 50
-        rows = bx.extract(bx.Document((bx.Page(1, tuple(words)),), "ocr"), dict(ocr_eval.profiles())["synthetic-river-power"])
+        rows = bx.extract(bx.Document((bx.Page(1, tuple(words)),), "ocr"), dict(pixels.profiles())["synthetic-river-power"])
         return {r.key: r.value for r in rows if r.value is not None}
 
     def test_a_value_is_never_taken_from_the_next_label_or_from_half_a_number(self):

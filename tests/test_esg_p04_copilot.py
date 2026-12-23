@@ -170,6 +170,18 @@ class TenantDocuments(Documents):
         self.assertEqual(len({v["citation_id"] for v in conflict["values"]}), 2)
         self.assertIn("No value is chosen", answer["answer"])
 
+    def test_a_question_about_one_bill_is_never_answered_from_another(self):
+        for account, used in (("7001-1101", "434,600"), ("7001-2202", "158,400")):
+            self.approve("FICTIONAL GRID", f"Account No {account}", f"Bill No FG-{account}-2606", f"Total Energy {used} kWh")
+        answer = self.ask("What is the total energy on bill FG-7001-2202-2606?")
+        self.assertIn("158,400 kWh", answer["answer"])
+        self.assertNotIn("434,600", json.dumps(answer))
+        self.assertEqual(self.ask("What is the total energy of the fictional grid bills?")["source_conflicts"], [])  # two accounts, two figures
+        for unknown in ("What is the total energy on bill FG-7001-3303-2606?", "FG-7001-3303-2606 বিলে মোট বিদ্যুৎ কত?"):
+            answer = self.ask(unknown)
+            self.assertEqual((answer["insufficient_data"], answer["refusal_details"]["code"]), (True, "NAME_NOT_IN_SOURCES"))
+            self.assertIn("FG-7001-3303-2606", answer["refusal_details"]["terms"])
+
     def test_a_replaced_document_is_no_longer_quoted(self):
         first = self.approve("SUPPLIER DECLARATION Meghna Zipper", "Recycled polyester share: 40 percent of zipper tape")
         self.approve("SUPPLIER DECLARATION Meghna Zipper", "Recycled polyester share: 55 percent of zipper tape", supersedes_id=first)
@@ -225,6 +237,11 @@ class SmallRules(unittest.TestCase):
                            ("মার্চ ২০২৬ থেকে এপ্রিল ২০২৬", [(2026, 3), (2026, 4)]), ("২০২৫ সালের নভেম্বর ও ২০২৬ সালের জানুয়ারি", [(2025, 11), (2026, 1)]),
                            ("ডিসেম্বর", [(None, 12)]), ("we may change", [])):
             self.assertEqual(cc.named_months(text), want, text)
+
+    def test_which_words_are_the_number_of_a_record(self):
+        for text, codes in (("bill DEMO-E-2202-2606?", ["DEMO-E-2202-2606"]), ("মিটার ৭৭০০-২২০২", ["7700-2202"]), ("RI202506558", ["RI202506558"]),
+                            ("FY2025-26, 2024-2025, 2026-06-30, ০১-০৬-২০২৬", []), ("HFC-43-10mee, R-1234yf, 100-200 kWh, 1000kWh, ECR-2023", [])):
+            self.assertEqual(es.record_codes(text), codes, text)
 
     def test_a_value_is_found_only_as_a_number_of_its_own(self):
         self.assertTrue(ca.prints("1 107 000 95 700", "107 000"))

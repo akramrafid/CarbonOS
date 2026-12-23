@@ -786,6 +786,7 @@ class BilingualCorpusRetriever:
                     rank=rank_num,
                     is_table=ch.is_table,
                     evidence_document_id=ch.evidence_document_id,
+                    facility_id=ch.facility_id,
                 )
             )
 

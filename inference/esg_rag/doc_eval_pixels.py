@@ -1,8 +1,8 @@
 """
 P04: how well scanned bills are read, measured from pixels.
 
-    python -m esg_rag.ocr_eval --split development --out report.json
-    python -m esg_rag.ocr_eval --real tests/fixtures/real_samples --out report.json     # consented real bills, when they exist
+    python -m esg_rag.doc_eval_pixels --split development --out report.json
+    python -m esg_rag.doc_eval_pixels --real tests/fixtures/real_samples --out report.json     # consented real bills, when they exist
 
 Every page is drawn here (five fictional issuers, English, Bangla and Bangla with Latin digits), damaged the way scans and
 phone pictures are, and then read by the path an upload takes: the reading process, Tesseract, the layout profile and the

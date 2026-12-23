@@ -129,6 +129,7 @@ class VersionedChunk(BaseModel):
     parser_version: str = Field(..., min_length=1, max_length=60)
     is_table: bool = False
     evidence_document_id: Optional[str] = Field(None, max_length=36)  # the approved source document it was read from
+    facility_id: Optional[str] = Field(None, max_length=36)
     superseded: bool = False
     supersession_id: Optional[str] = Field(None, max_length=120)
 
@@ -194,6 +195,7 @@ class RetrievalHit(BaseModel):
     rank: int = Field(..., ge=1)
     is_table: bool = False
     evidence_document_id: Optional[str] = Field(None, max_length=36)
+    facility_id: Optional[str] = Field(None, max_length=36)
 
 
 class ResolvedCitation(BaseModel):
