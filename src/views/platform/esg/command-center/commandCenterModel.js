@@ -103,6 +103,16 @@ export function workQueue({ counts, factorDrafts = null, exceptions = [], hasRun
 }
 
 /**
+ * Whether the total may be shown. It adds the calculation run and the Scope 3 records, so it needs both, completely:
+ * a sum of only the parts that arrived would look like a lower total.
+ */
+export function inventoryState({ runState, scope3 }) {
+  if (runState === 'failed' || scope3.error) return 'failed';
+  if (runState !== 'ready' || !scope3.data) return 'loading';
+  return (scope3.data.total ?? 0) > (scope3.data.items?.length ?? 0) ? 'failed' : 'ready';
+}
+
+/**
  * Reporting readiness as a checklist. Deliberately no score or percentage: each item is done, to do, blocked or
  * unknown, with where to act. It prepares a report; it does not determine compliance.
  */
@@ -112,11 +122,11 @@ export function readinessChecklist({ period, inventory, counts, disclosure, snap
   return [
     {
       id: 'activityApproved',
-      state: !counts || counts.total === 0 ? 'todo' : pending === 0 ? 'done' : 'todo',
+      state: !counts ? 'unknown' : counts.total === 0 ? 'todo' : pending === 0 ? 'done' : 'todo',
       count: counts ? pending : null,
       href: sectionHref('ledger'),
     },
-    { id: 'calculated', state: inventory?.hasRun ? 'done' : 'todo', href: sectionHref('periods') },
+    { id: 'calculated', state: !inventory ? 'unknown' : inventory.hasRun ? 'done' : 'todo', href: sectionHref('periods') },
     {
       id: 'noBlocking',
       state: !inventory?.hasRun ? 'unknown' : blocking === 0 ? 'done' : 'blocked',
@@ -131,7 +141,7 @@ export function readinessChecklist({ period, inventory, counts, disclosure, snap
       href: sectionHref('compliance'),
     },
     { id: 'locked', state: period?.status === 'LOCKED' ? 'done' : 'todo', href: sectionHref('periods') },
-    { id: 'snapshot', state: snapshotCount > 0 ? 'done' : 'todo', count: snapshotCount ?? null, href: sectionHref('periods') },
+    { id: 'snapshot', state: snapshotCount == null ? 'unknown' : snapshotCount > 0 ? 'done' : 'todo', count: snapshotCount ?? null, href: sectionHref('periods') },
   ];
 }
 

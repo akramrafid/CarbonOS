@@ -64,6 +64,8 @@ const SECTION_BN = {
 
 const CC_EN = {
   notRecorded: 'not recorded',
+  notLoaded: 'This could not be loaded. Reload the page to try again.',
+  totalNotShown: 'Total not shown: part of the data could not be read',
   trendHint: 'Point at or focus a year to read its value and uncertainty.',
   notCalculated: 'Not calculated',
   loading: 'Loading…',
@@ -137,6 +139,8 @@ const CC_EN = {
 
 const CC_BN = {
   notRecorded: 'লেখা নেই',
+  notLoaded: 'এটি লোড করা যায়নি। আবার চেষ্টা করতে পাতাটি রিলোড করুন।',
+  totalNotShown: 'মোট দেখানো হচ্ছে না: তথ্যের একটি অংশ পড়া যায়নি',
   trendHint: 'মান ও অনিশ্চয়তা দেখতে একটি বছরে নির্দেশ করুন বা ফোকাস দিন।',
   notCalculated: 'হিসাব করা হয়নি',
   loading: 'লোড হচ্ছে…',

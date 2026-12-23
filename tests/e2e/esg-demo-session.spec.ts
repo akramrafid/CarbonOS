@@ -21,7 +21,7 @@ test.describe("ESG demonstration session", () => {
 
   test("a session that ends says so, shows no figures, and continues in the same workspace", async ({ page }) => {
     await page.goto("/platform/esg");
-    await expect(page.locator("[data-cc-total]").first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator("[data-cc-total=ready]")).toBeVisible({ timeout: 15_000 });
     const workspaceId = () => page.evaluate((key) => JSON.parse(sessionStorage.getItem(key)!).tenant_id, KEY);
     const before = await workspaceId();
 
@@ -32,7 +32,7 @@ test.describe("ESG demonstration session", () => {
     await expect(page.getByRole("table")).toHaveCount(0);
 
     await page.getByRole("button", { name: "Continue", exact: true }).click();
-    await expect(page.locator("[data-cc-total]").first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator("[data-cc-total=ready]")).toBeVisible({ timeout: 15_000 });
     expect(await workspaceId()).toBe(before);
   });
 

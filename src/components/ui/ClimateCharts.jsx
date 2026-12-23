@@ -13,8 +13,9 @@ import { DataProvenanceBadge } from './DataProvenanceBadge';
  * Stacked composition of the recorded scopes. A scope without a value is listed as not recorded, never drawn as zero.
  * The exact values belong in the table beside it, so the legend carries only name and share.
  */
-export function ScopeBreakdownBar({ title, scopes = [], unit = 'tCO₂e' }) {
+export function ScopeBreakdownBar({ title, scopes = [], unit = 'tCO₂e', pending = false }) {
   const { t } = useTranslation();
+  const none = pending ? '—' : t('workspace.cc.notRecorded'); // not read yet is not the same as not recorded
   const valid = scopes.filter((s) => isValidNumeric(s.value) && Number(s.value) > 0);
   const total = valid.reduce((acc, s) => acc + Number(s.value), 0);
   const share = (s) => `${((Number(s.value) / total) * 100).toFixed(1)}%`;
@@ -23,7 +24,7 @@ export function ScopeBreakdownBar({ title, scopes = [], unit = 'tCO₂e' }) {
     <figure className="space-y-3">
       <figcaption className="text-sm font-semibold text-fg-primary">{title}</figcaption>
       <div className="flex h-4 w-full gap-0.5 overflow-hidden rounded" role="img"
-        aria-label={`${title}: ${valid.map((s) => `${s.label} ${formatEmissions(s.value, { unit }).text}`).join(', ') || t('workspace.cc.notRecorded')}`}>
+        aria-label={`${title}: ${valid.map((s) => `${s.label} ${formatEmissions(s.value, { unit }).text}`).join(', ') || none}`}>
         {valid.length === 0 && <div className="h-full w-full bg-bg-muted" />}
         {valid.map((s) => (
           <div key={s.id} data-scope={s.id} className="h-full" style={{ width: share(s), backgroundColor: color(s) }} title={`${s.label}: ${formatEmissions(s.value, { unit }).text} (${share(s)})`} />
@@ -34,7 +35,7 @@ export function ScopeBreakdownBar({ title, scopes = [], unit = 'tCO₂e' }) {
           <li key={s.id} className="flex items-center gap-2">
             <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ backgroundColor: color(s) }} />
             <span>{s.label}</span>
-            <span className="tabular-nums text-fg-primary">{isValidNumeric(s.value) && total > 0 ? share(s) : t('workspace.cc.notRecorded')}</span>
+            <span className="tabular-nums text-fg-primary">{isValidNumeric(s.value) && total > 0 ? share(s) : none}</span>
           </li>
         ))}
       </ul>

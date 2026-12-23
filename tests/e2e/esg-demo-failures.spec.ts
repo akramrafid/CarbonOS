@@ -68,12 +68,25 @@ test("F-04: on a slow mobile network the first workspace figures appear within 8
   await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 150, downloadThroughput: 1.6e6 / 8, uploadThroughput: 750e3 / 8 });
   const start = Date.now();
   await page.goto("/platform/esg", { waitUntil: "commit" });
-  await expect(page.locator("[data-cc-total]").first()).toBeVisible({ timeout: 40_000 });
+  await expect(page.locator("[data-cc-total=ready]")).toBeVisible({ timeout: 40_000 });
   const ms = Date.now() - start;
   test.info().annotations.push({ type: "first figures (ms)", description: String(ms) });
   console.log(`F-04 first figures: ${ms} ms`);
   expect(ms).toBeLessThan(8_000);
 });
+
+for (const [part, address] of [["calculation", "**/api/esg/calculations/*"], ["Scope 3 records", "**/api/esg/scope3-records?period_id=*"]]) {
+  test(`when the ${part} cannot be read, no total is shown instead of a lower one`, async ({ page }) => {
+    await page.route(address, (route) => route.fulfill({ status: 503, json: { detail: "The service is busy" } }));
+    await page.goto("/platform/esg");
+    await expect(page.locator("[data-cc-total=failed]")).toHaveText("Total not shown: part of the data could not be read", { timeout: 30_000 });
+    await expect(page.locator("[data-command-center]")).not.toContainText("100.0%");
+    await expect(page.locator("[data-command-center]")).not.toContainText("no calculation run for this period yet");
+    await page.unroute(address);
+    await page.reload();
+    await expect(page.locator("[data-cc-total=ready]")).toContainText("tCO₂e", { timeout: 30_000 });
+  });
+}
 
 test("F-06: a reload keeps the place, the choices, the language and the theme", async ({ page }) => {
   test.setTimeout(60_000);
@@ -108,5 +121,5 @@ test("F-08: with the service down from the start there is an error and no demons
   expect(await page.locator("main").innerText()).not.toMatch(/Shapla|tCO₂e|kWh/);
   await page.unroute(API);
   await page.getByRole("button", { name: "Try again" }).click();
-  await expect(page.locator("[data-cc-total]").first()).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator("[data-cc-total=ready]")).toBeVisible({ timeout: 15_000 });
 });

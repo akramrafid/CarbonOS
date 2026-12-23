@@ -17,18 +17,21 @@ export function keepInAddress(key, value) {
 }
 
 export function useEsgData(path) {
-  const [state, setState] = useState({ data: null, error: null, loading: Boolean(path) });
+  const [state, setState] = useState({ path, data: null, error: null, loading: Boolean(path) });
   const reload = useCallback(async () => {
     if (!path) return;
-    setState((s) => ({ ...s, loading: true, error: null }));
+    // An answer to an earlier address is dropped: figures of one period never appear under another.
+    const settle = (next) => setState((s) => (s.path === path ? { path, loading: false, ...next } : s));
+    setState((s) => ({ path, data: s.path === path ? s.data : null, loading: true, error: null }));
     try {
-      setState({ data: await esgGet(path), error: null, loading: false });
+      const data = await esgGet(path);
+      settle({ data, error: null });
     } catch (e) {
-      setState({ data: null, error: errorText(e), loading: false });
+      settle({ data: null, error: errorText(e) });
     }
   }, [path]);
   useEffect(() => { reload(); }, [reload]);
-  return { ...state, reload };
+  return state.path === path ? { ...state, reload } : { data: null, error: null, loading: Boolean(path), reload };
 }
 
 // Runs an async action, exposing busy/error/message for the form that triggered it.

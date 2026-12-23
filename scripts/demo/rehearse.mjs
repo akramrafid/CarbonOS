@@ -95,7 +95,7 @@ async function rehearse(browser, run) {
       const want = EXPECTED.fy2526_start;
       const [s1, s2, s3] = [want.scope1_kg, want.scope2_location_kg, want.scope3_kg].map(Number);
       const text = ((s1 + s2 + s3) / 1000).toLocaleString('en-US', { maximumFractionDigits: 3 });
-      await page.locator('[data-cc-total]').filter({ hasText: text.split('.')[0] }).waitFor();
+      await page.locator('[data-cc-total=ready]').filter({ hasText: text.split('.')[0] }).waitFor();
       check(await page.locator('[data-demo-runtime]').count() > 0, 'the demonstration banner is missing');
       await page.locator('[data-coverage="missing"][data-month="2026-02"]').waitFor(); // D-03
     });
