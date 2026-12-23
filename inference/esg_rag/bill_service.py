@@ -442,7 +442,7 @@ def review_value(db, principal, value_id: int, action: str, value: Optional[str]
     if action == "confirm":
         if v.value_text is None:
             raise DomainError(422, "Nothing was read for this value: correct it with the value printed on the bill")
-        v.status = "confirmed"
+        v.status = "corrected" if v.extracted_value_text not in (None, v.value_text) else "confirmed"  # what was read stays wrong
     elif action == "correct":
         if not (value or "").strip():
             raise DomainError(422, "A correction needs the value printed on the bill")
@@ -455,7 +455,7 @@ def review_value(db, principal, value_id: int, action: str, value: Optional[str]
         except (bx.BillParseError, ValueError, ArithmeticError, TypeError, AttributeError) as e:
             raise DomainError(422, f"{p.key}: {e}")
         if v.extracted_value_text is None:
-            v.extracted_value_text = v.value_text
+            v.extracted_value_text = v.value_text or ""  # "" = nothing was read
         v.value_text, v.unit, v.status = _text(normalised), canonical, "corrected"
     elif action == "reject":
         v.status = "rejected"

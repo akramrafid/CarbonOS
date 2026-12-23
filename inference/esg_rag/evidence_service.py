@@ -10,6 +10,8 @@ import datetime as dt
 import hashlib
 import os
 import re
+from dataclasses import replace
+from decimal import Decimal
 from typing import List, Optional
 
 from sqlalchemy import func, select, update
@@ -370,11 +372,38 @@ def may_post(db, principal, bill: Bill) -> None:
 
 # --- the Copilot's sources --------------------------------------------------------------------------
 
-def _pages(db, doc: EvidenceDocument) -> List[dict]:
+def _as_checked(db, doc: EvidenceDocument, read: bx.Document) -> bx.Document:
+    """What may be quoted of a page that was read from a picture: a number counts only as a person left it. On a bill that
+    is a confirmed or corrected value; elsewhere the reviewer had the whole text, and only doubtful numbers are left out."""
+    if read.source != "ocr":
+        return read
+    rows = db.query(BillValue).filter(BillValue.organization_id == doc.organization_id, BillValue.bill_id == doc.bill_id, BillValue.bbox.isnot(None),
+                                      BillValue.status.in_(("confirmed", "corrected", "rejected"))).order_by(BillValue.id).all() if doc.bill_id else []
+    written = set()
+
+    def quote(page: int, w: bx.Word) -> Optional[bx.Word]:
+        x, y = (w.bbox[0] + w.bbox[2]) / 2, (w.bbox[1] + w.bbox[3]) / 2
+        value = next((v for v in rows if v.page == page and v.bbox[0] <= x <= v.bbox[2] and v.bbox[1] <= y <= v.bbox[3]), None)
+        if value is None:
+            doubtful = w.confidence is not None and (bool(doc.bill_id) or w.confidence < bx.DEFAULT_OCR_CONFIDENCE_THRESHOLD)
+            return replace(w, text="[not checked]") if doubtful and any(c.isdigit() for c in w.text) else w
+        if value.status == "confirmed":
+            return w
+        if value.status == "rejected" or value.id in written:
+            return None
+        written.add(value.id)
+        number = re.fullmatch(r"-?\d+(\.\d+)?", value.value_text or "") and value.unit
+        return replace(w, text=f"{Decimal(value.value_text):,} {value.unit} [corrected by a person]" if number else f"{value.value_text} [corrected by a person]")
+    return replace(read, pages=tuple(replace(p, words=tuple(q for q in (quote(p.number, w) for w in p.words) if q)) for p in read.pages))
+
+
+def _pages(db, doc: EvidenceDocument, to_quote: bool = False) -> List[dict]:
     stored = doc.pages or (db.query(Bill.document).filter(Bill.id == doc.bill_id).scalar() if doc.bill_id else None) or {}
     if not stored.get("pages"):
         return []
     read = bx.document_from_layout(stored)
+    if to_quote:
+        read = _as_checked(db, doc, read)
     lines = bx._lines(read)
     return [{"page": p.number, "state": p.state, "damaged": bx.damaged(p),
              "text": "\n".join(l.text for l in lines if l.page == p.number)} for p in read.pages]
@@ -383,7 +412,7 @@ def _pages(db, doc: EvidenceDocument) -> List[dict]:
 def _remember(db, doc: EvidenceDocument) -> None:
     """Only an approved document becomes a source for answers, and only inside its own organization."""
     from .ingest import chunk_text
-    chunks = chunk_text([p for p in _pages(db, doc) if p["text"].strip() and not p["damaged"]])
+    chunks = chunk_text([p for p in _pages(db, doc, to_quote=True) if p["text"].strip() and not p["damaged"]])
     row = ESGDocument(tenant_id=doc.organization_id, corpus=CORPUS_TENANT_DOCS, filename=doc.filename or "document",
                       file_type="evidence", file_size=doc.size_bytes or 0, checksum=doc.sha256, chunk_count=len(chunks),
                       meta_info={"evidence_document_id": doc.id, "source_status": "TENANT_APPROVED", "version": doc.version, "document_type": doc.document_type,

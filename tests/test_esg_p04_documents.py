@@ -9,6 +9,7 @@ import tempfile
 import threading
 import unittest
 from pathlib import Path
+from dataclasses import replace
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -182,6 +183,42 @@ class Documents(ESGApiTestCase):
             self.ok("auditor-a", f"evidence-documents/{doc_id}/approve", {})
             with self.Session() as db:
                 self.assertEqual(db.query(ESGChunk).count(), 1)  # the first document's; the damaged one adds nothing
+
+    def scan(self, words, lines, kind):
+        """The file is read as if from a picture: every word has the confidence given in `words`, or 0.9."""
+        real = document_reader.read
+
+        def read(data, is_pdf, pages, force_ocr=False):
+            doc = real(data, is_pdf, pages)
+            return bx.Document(tuple(replace(p, words=tuple(replace(w, confidence=words.get(w.text, 0.9)) for w in p.words)) for p in doc.pages), "ocr")
+        with mock.patch.object(document_reader, "read", read):
+            doc_id = self.upload(*lines, kind=kind)
+            self.work()
+        return doc_id
+
+    def quoted(self):
+        with self.Session() as db:
+            return "\n".join(c for (c,) in db.query(ESGChunk.content).order_by(ESGChunk.id))
+
+    def test_a_misread_number_is_never_quoted_after_a_person_corrected_it(self):
+        doc_id = self.scan({}, (*BILL, "Tariff code 4711"), "electricity_bill")
+        values = self.ok("clerk", f"bills/{self.get(doc_id)['document']['bill_id']}")["values"]
+        for v in values:
+            if v["parameter_key"] == "energy.kwh.total":
+                self.ok("clerk", f"bill-values/{v['id']}/correct", {"value": "1300", "unit": "kWh", "comment": "Misread"})
+                self.assertEqual(self.ok("clerk", f"bill-values/{v['id']}/confirm", {})["status"], "corrected")  # still not what was read
+            elif v["status"] == "extracted":
+                self.ok("clerk", f"bill-values/{v['id']}/confirm", {})
+        self.ok("auditor-a", f"evidence-documents/{doc_id}/approve", {})
+        text = self.quoted()
+        self.assertIn("1,300 kWh [corrected by a person]", text)
+        self.assertNotRegex(text, r"1,?200")
+        self.assertIn("Tariff code [not checked]", text)  # read, but no person confirmed it
+
+    def test_a_doubtful_number_of_a_scanned_declaration_is_not_quoted(self):
+        doc_id = self.scan({"40": 0.4}, ("SUPPLIER DECLARATION", "Recycled share 40 percent of 900 tonnes"), "supplier_declaration")
+        self.ok("auditor-a", f"evidence-documents/{doc_id}/approve", {})
+        self.assertIn("Recycled share [not checked] percent of 900 tonnes", self.quoted())
 
     def test_a_reader_that_dies_loses_nothing_and_two_readers_never_take_one_file(self):
         doc_id = self.upload(*BILL)
