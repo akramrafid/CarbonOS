@@ -49,3 +49,13 @@ test('a language is loaded before the switch is announced', async () => {
   assert.match(i18nFor('bn').t('workspace.factors.usedRuns', { count: 1 }), /টি হিসাব$/);
   assert.equal(i18nFor('bn').t('workspace.common.unit'), bn.workspace.common.unit); // the server's instance for one request
 });
+
+test('a broken rule of a form field has one plain message', async () => {
+  const { invalidText } = await import('../../src/lib/formMessages.js');
+  const field = (rule, more) => ({ validity: { [rule]: true }, ...more });
+  assert.deepEqual(invalidText(field('valueMissing', { type: 'text' })), ['required']);
+  assert.deepEqual(invalidText(field('valueMissing', { type: 'file' })), ['file']);
+  assert.deepEqual(invalidText(field('rangeUnderflow', { type: 'number', min: '0' })), ['min', { limit: '0' }]);
+  assert.deepEqual(invalidText(field('rangeOverflow', { type: 'date', max: '2026-06-30' })), ['date']);
+  assert.deepEqual(invalidText(field('patternMismatch', { type: 'text' })), ['other']);
+});

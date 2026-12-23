@@ -120,6 +120,11 @@ export default {
     common: {
       loading: 'Loading…', unreachable: 'The accounting service cannot be reached. Nothing was changed or estimated. Check the connection and try again.',
       period: 'Reporting period', facility: 'Facility', activity: 'Activity', status: 'Status', unit: 'Unit', cancel: 'Cancel', previous: 'Previous page', next: 'Next page',
+      form: {
+        chooseFile: 'Choose a file', noFile: 'No file chosen', required: 'Fill in this field.', choose: 'Choose one of the options.', tick: 'Tick this box to continue.', file: 'Choose a file first.',
+        number: 'Enter a number.', email: 'Enter a complete email address.', url: 'Enter a complete web address that starts with https://.', min: 'Enter {{limit}} or more.', max: 'Enter {{limit}} or less.',
+        date: 'Choose a complete date within the allowed days.', other: 'This is not in the expected form. The note below the field describes it.',
+      },
       showing: 'Showing {{from}}–{{to}} of {{total}} records.', rowKeys: 'With the keyboard, ↑ and ↓ move between rows.',
     },
     coverage: {

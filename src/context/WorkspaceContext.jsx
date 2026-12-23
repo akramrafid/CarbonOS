@@ -28,17 +28,16 @@ export function WorkspaceProvider({ children }) {
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;
 }
 
-/** The current workspace snapshot, or null when no workspace is loaded (signed out, or another page). */
+/** The workspace that was opened in this frame, or null (signed out, or none opened yet). */
 export function useWorkspace() {
   return useContext(WorkspaceContext).workspace;
 }
 
-/** Publish a snapshot while the calling component is mounted; cleared on unmount. */
+/** Publish a snapshot. It stays when the visitor goes to another page of the frame, where the session is still open. */
 export function usePublishWorkspace(snapshot) {
   const { publish } = useContext(WorkspaceContext);
   const key = snapshot ? JSON.stringify(snapshot) : '';
   useEffect(() => {
     publish(key ? JSON.parse(key) : null);
   }, [key, publish]);
-  useEffect(() => () => publish(null), [publish]);
 }

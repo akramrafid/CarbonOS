@@ -3,11 +3,12 @@
 import { Suspense, useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useSearchParams } from 'next/navigation';
-import { I18nextProvider } from 'react-i18next';
+import { I18nextProvider, useTranslation } from 'react-i18next';
 import { ThemeProvider } from '../context/ThemeContext';
 import ErrorBoundary from './ErrorBoundary';
 import OfflineBanner from './OfflineBanner';
 import { i18nFor } from '../i18n';
+import { translateFormMessages } from '../lib/formMessages';
 import { PRESENTING_KEY } from '../lib/presenting';
 import { safeGetItem, safeRemoveItem } from '../lib/safeStorage';
 
@@ -28,6 +29,12 @@ function Presenting() {
   return <Presentation first={first} onEnd={() => { safeRemoveItem(PRESENTING_KEY, 'session'); setFirst(null); }} />;
 }
 
+function FormMessages() {
+  const { t } = useTranslation();
+  useEffect(() => translateFormMessages(t), [t]);
+  return null;
+}
+
 function InLanguage({ language, children }) {
   const [i18n] = useState(() => i18nFor(language));
   return <I18nextProvider i18n={i18n}>{children}</I18nextProvider>;
@@ -41,6 +48,7 @@ export function Providers({ children, language = 'en' }) {
       <InLanguage language={first}>
         <ErrorBoundary>
           <ThemeProvider>
+            <FormMessages />
             <OfflineBanner />
             {children}
             <Suspense fallback={null}><Presenting /></Suspense>
