@@ -48,7 +48,16 @@ async function rehearse(browser, run) {
   const page = await context.newPage();
   await page.addInitScript((theme) => { try { localStorage.setItem('carbonos-theme', theme); } catch { /* storage off */ } }, THEME);
   // WebKit reports a page that Next.js was loading in advance, and gave up when the visitor moved on, as an error.
-  page.on('pageerror', (e) => { if (!/[?&]_rsc=\S* due to access control checks/.test(e.message)) problems.push(`page error: ${e.message}`); });
+  // Between "leave this page" and the new page, WebKit reports each request that the old page still starts as an access
+  // error. Only then is that message ignored; at any other moment it fails the run.
+  let leaving = false;
+  const goto = page.goto.bind(page);
+  page.goto = async (...to) => { leaving = true; try { return await goto(...to); } finally { leaving = false; } };
+  page.on('framenavigated', (frame) => { if (frame === page.mainFrame()) leaving = false; });
+  page.on('pageerror', (e) => {
+    const cancelled = / due to access control checks/.test(e.message) && (leaving || /[?&]_rsc=/.test(e.message));
+    if (!cancelled) problems.push(`page error: ${e.message}`);
+  });
   page.on('console', (m) => { if (m.type() === 'error') problems.push(`console: ${m.text().slice(0, 200)}`); });
   // Leaving a page while it still loads cancels its requests, and WebKit reports each one as a page error.
   const open = new Set();
