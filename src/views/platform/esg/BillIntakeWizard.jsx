@@ -144,7 +144,8 @@ function CheckStep({ bill, gaps, definitions, onChanged, onNext, onRestart }) {
   const shownPage = Number(selected?.page) || page;
   const preview = usePagePreview(`/api/esg/bills/${bill.id}/document`, shownPage);
   const labelOf = (key, labels = definitions[key]?.labels) => labels?.[i18n.language] || labels?.en || key;
-  const missing = gaps?.missing_required || [];
+  // A required value that stands on the page but could not be read already has its row, with a place to type it.
+  const missing = (gaps?.missing_required || []).filter((m) => !waiting.some((v) => v.parameter_key === m.field));
   const unsure = new Set((gaps?.low_confidence || []).map((f) => f.field));
   const problems = (bill.findings || []).filter((f) => f.blocking);
   const blocked = waiting.length > 0 || missing.length > 0 || problems.length > 0;
