@@ -1,86 +1,72 @@
-// Pure derivations for the Command Center. Everything here re-arranges values the API already returned:
-// no emissions are calculated in the browser, missing values stay null, and nothing is scored.
+// Arranges what the service returned for the Command Center. Nothing is calculated here: every figure is the service's
+// own kilogram value, a missing value stays null, and nothing is scored. Counts of records are the only additions.
 import { hasEvidenceMetadata } from '../../../../lib/ledgerEvidence.js';
-import { normalizeStatus, toFiniteNumber } from '../overviewHelpers.js';
+import { toFiniteNumber } from '../../../../lib/format.js';
+import { normalizeStatus } from '../overviewHelpers.js';
 import { sectionHref } from '../../../../config/workspaceSections.js';
 
-const KG_PER_TONNE = 1000;
-export const UNATTRIBUTED_FACILITY = '__unattributed__';
+/** The service's key for Scope 3 records that belong to no single facility. */
+export const ORGANISATION_ROW = 'organization';
 export const TREND_PERIOD_LIMIT = 8;
 
-const tonnes = (kg, fallbackTonnes) => {
-  const k = toFiniteNumber(kg);
-  if (k !== null) return k / KG_PER_TONNE;
-  return toFiniteNumber(fallbackTonnes);
-};
-
-/**
- * Per-facility Scope 1 and Scope 2 (location-based) from the calculation run.
- * A facility with no calculated lines is reported as null ("no calculated lines"), not zero, and lines without a
- * facility go to an explicit "not attributed" row instead of being credited to any facility.
- */
-export function facilityContribution(facilities = [], run = null) {
-  const list = Array.isArray(facilities) ? facilities : [];
-  const rows = new Map(list.map((f) => [f.id, {
-    id: f.id, name: f.name || f.id, gridRegion: f.grid_region || null, scope1: null, scope2: null, total: null,
-  }]));
-  if (!run) return { hasRun: false, rows: [...rows.values()], attributedTotal: null };
-
-  const add = (facilityId, scope1, scope2) => {
-    const id = facilityId || UNATTRIBUTED_FACILITY;
-    if (!rows.has(id)) {
-      rows.set(id, { id, name: id === UNATTRIBUTED_FACILITY ? null : id, gridRegion: null, scope1: null, scope2: null, total: null });
-    }
-    const row = rows.get(id);
-    if (scope1 !== null) row.scope1 = (row.scope1 ?? 0) + scope1;
-    if (scope2 !== null) row.scope2 = (row.scope2 ?? 0) + scope2;
-    row.total = row.scope1 === null && row.scope2 === null ? null : (row.scope1 ?? 0) + (row.scope2 ?? 0);
-  };
-
-  if (run.by_facility && typeof run.by_facility === 'object' && Object.keys(run.by_facility).length) {
-    Object.entries(run.by_facility).forEach(([facilityId, v]) => {
-      add(facilityId, tonnes(v?.scope1_kg, v?.scope1_tco2e), tonnes(v?.scope2_location_kg, v?.scope2_tco2e));
+/** One row per period, newest first, from each period's latest calculation. A period without one stays empty. */
+export function periodRows(periods = [], runs = {}) {
+  return [...(Array.isArray(periods) ? periods : [])]
+    .sort((a, b) => String(b.start_date || '').localeCompare(String(a.start_date || '')))
+    .slice(0, TREND_PERIOD_LIMIT)
+    .map((p) => {
+      const run = runs[p.id] || null;
+      return {
+        id: p.id,
+        label: p.name || p.id,
+        status: p.status || null,
+        values: { scope1: toFiniteNumber(run?.scope1_kg), scope2: toFiniteNumber(run?.scope2_location_kg), scope3: toFiniteNumber(run?.scope3?.total_kg) },
+        total: toFiniteNumber(run?.total_location_based_kg),
+      };
     });
-  } else if (Array.isArray(run.lines)) {
-    run.lines.forEach((line) => {
-      const t = tonnes(line.emissions_kg, line.co2e_tonnes);
-      if (t === null) return;
-      const scope = String(line.scope ?? '');
-      if (scope === '1') add(line.facility_id, t, null);
-      else if (scope === '2') add(line.facility_id, null, t);
-    });
-  }
-
-  const sorted = [...rows.values()].sort((a, b) => (b.total ?? -1) - (a.total ?? -1));
-  const attributedTotal = sorted.reduce((sum, r) => (r.total === null ? sum : sum + r.total), 0);
-  return {
-    hasRun: true,
-    attributedTotal,
-    rows: sorted.map((r) => ({ ...r, share: r.total !== null && attributedTotal > 0 ? r.total / attributedTotal : null })),
-  };
 }
 
-/** Counts of activity records by workflow status (superseded records are history, not current data). */
-export function activityStatusCounts(activities = []) {
-  const counts = { APPROVED: 0, SUBMITTED: 0, DRAFT: 0, REJECTED: 0, SUPERSEDED: 0, total: 0 };
-  (Array.isArray(activities) ? activities : []).forEach((a) => {
-    const s = normalizeStatus(a.status);
-    if (s in counts) counts[s] += 1;
-    if (s !== 'SUPERSEDED') counts.total += 1;
+/** One row per facility as the service attributes the emissions, and one for what belongs to no single facility. */
+export function facilityRows(facilities = [], run = null) {
+  if (!run) return [];
+  const names = new Map((Array.isArray(facilities) ? facilities : []).map((f) => [f.id, f.name || f.id]));
+  const scope3 = run.scope3?.by_facility_kg || {};
+  const ids = new Set([...names.keys(), ...Object.keys(run.by_facility || {}), ...Object.keys(scope3)]);
+  return [...ids].map((id) => ({
+    id,
+    label: id === ORGANISATION_ROW ? null : names.get(id) || id,
+    values: {
+      scope1: toFiniteNumber(run.by_facility?.[id]?.scope1_kg),
+      scope2: toFiniteNumber(run.by_facility?.[id]?.scope2_location_kg),
+      scope3: toFiniteNumber(scope3[id]),
+    },
+  }));
+}
+
+/** Each figure with the interval the service states for it, or `unknown` when it states none. */
+export function uncertaintyRows(run) {
+  if (!run) return [];
+  return [
+    ['scope1', run.scope1_kg, run.uncertainty?.scope1],
+    ['scope2', run.scope2_location_kg, run.uncertainty?.scope2_location],
+    ['scope3', run.scope3?.total_kg, run.scope3?.uncertainty],
+    ['total', run.total_location_based_kg, run.combined_uncertainty],
+  ].map(([id, value, unc]) => {
+    const low = toFiniteNumber(unc?.interval?.low_kg);
+    const high = toFiniteNumber(unc?.interval?.high_kg);
+    return { id, value: toFiniteNumber(value), low, high, unknown: low === null || high === null, uncertainty: unc || null };
   });
-  return counts;
+}
+
+/** Which factor versions the calculation used. */
+export function factorsUsed(run) {
+  return new Set((run?.lines || []).map((line) => line.factor_id).filter(Boolean)).size;
 }
 
 /** How many current activity records carry any reference to their source evidence. */
 export function evidenceCoverage(activities = []) {
   const current = (Array.isArray(activities) ? activities : []).filter((a) => normalizeStatus(a.status) !== 'SUPERSEDED');
-  const withReference = current.filter(hasEvidenceMetadata).length;
-  return {
-    total: current.length,
-    withReference,
-    withoutReference: current.length - withReference,
-    share: current.length ? withReference / current.length : null,
-  };
+  return { total: current.length, withReference: current.filter(hasEvidenceMetadata).length };
 }
 
 /**
@@ -133,25 +119,4 @@ export function readinessChecklist({ period, inventory, counts, disclosure, snap
     { id: 'locked', state: period?.status === 'LOCKED' ? 'done' : 'todo', href: sectionHref('periods') },
     { id: 'snapshot', state: snapshotCount == null ? 'unknown' : snapshotCount > 0 ? 'done' : 'todo', count: snapshotCount ?? null, href: sectionHref('periods') },
   ];
-}
-
-/**
- * Scope 1 + Scope 2 (location-based) per period from each period's latest calculation run, oldest first.
- * Periods without a run stay null so the chart shows a gap. No change or "reduction" is derived: comparing periods
- * needs a recalculated base year, which this view does not have.
- */
-export function trendSeries(periods = [], runsByPeriod = {}) {
-  return [...(Array.isArray(periods) ? periods : [])]
-    .sort((a, b) => String(a.start_date || '').localeCompare(String(b.start_date || '')))
-    .slice(-TREND_PERIOD_LIMIT)
-    .map((p) => {
-      const run = runsByPeriod[p.id] || null;
-      return {
-        periodId: p.id,
-        label: p.name || p.id,
-        value: tonnes(run?.total_scope1_2_location_kg),
-        runId: run?.id || null,
-        status: p.status || null,
-      };
-    });
 }

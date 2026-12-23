@@ -4,11 +4,10 @@
 // never drawn as zero, and colour is never the only signal.
 import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Notice, useEsgData } from '../ui';
-import { SectionCard } from './CommandCenterParts';
+import { Loading, Panel, useEsgData } from '../ui';
 
 const CELL = {
-  approved: ['✓', 'text-accent'], pending: ['…', 'text-status-warning'], partial: ['◐', 'text-status-warning'],
+  approved: ['✓', 'text-status-success'], pending: ['…', 'text-status-warning'], partial: ['◐', 'text-status-warning'],
   rejected: ['✕', 'text-status-danger'], missing: ['!', 'font-bold text-status-danger'], not_due: ['–', 'text-fg-muted'],
 };
 
@@ -23,17 +22,16 @@ export default function CoverageTable({ periodId, facilities, facilityId }) {
   const groups = [...new Set(series.map((s) => s.facility_id))];
 
   return (
-    <SectionCard title={t('workspace.coverage.title')} description={t('workspace.coverage.description')} className="lg:col-span-12">
-      {coverage.error && <Notice error={coverage.error} />}
-      {coverage.loading && !coverage.data && <p role="status" className="min-h-64 text-sm text-fg-secondary">{t('workspace.common.loading')}</p>}
-      {coverage.data && series.length === 0 && <p className="text-sm text-fg-secondary">{t('workspace.ledgerPage.none')}</p>}
+    <Panel title={t('workspace.coverage.title')} description={t('workspace.coverage.description')}>
+      {(coverage.error || !coverage.data) && <Loading state={coverage} tall />}
+      {coverage.data && series.length === 0 && <p className="text-ui text-fg-secondary">{t('workspace.ledgerPage.none')}</p>}
       {series.length > 0 && (
         <div className="space-y-3">
-          <p className="text-sm font-medium text-fg-primary" data-coverage-gaps={gaps}>{gaps ? t('workspace.coverage.missingCount', { count: gaps }) : t('workspace.coverage.complete')}</p>
-          <div className="overflow-x-auto rounded-lg border border-border-subtle focus-ring-standard" role="region" tabIndex={0} aria-label={t('workspace.coverage.scroll')}>
-            <table className="w-full min-w-[760px] text-sm">
+          <p className="text-ui font-medium text-fg-primary" data-coverage-gaps={gaps}>{gaps ? t('workspace.coverage.missingCount', { count: gaps }) : t('workspace.coverage.complete')}</p>
+          <div className="overflow-x-auto rounded-surface border border-border-subtle bg-bg-surface" role="region" tabIndex={0} aria-label={t('workspace.coverage.scroll')}>
+            <table className="w-full min-w-[680px] text-ui">
               <caption className="sr-only">{t('workspace.coverage.title')}</caption>
-              <thead className="text-xs text-fg-secondary">
+              <thead className="text-caption text-fg-secondary">
                 <tr>
                   <th scope="col" className="sticky left-0 bg-bg-surface px-3 py-2 text-left font-medium">{t('workspace.coverage.source')}</th>
                   {months.map((m) => <th key={m} scope="col" className="px-1 py-2 text-center font-medium"><abbr title={monthName(m, 'long')} className="no-underline">{monthName(m, 'short')}</abbr></th>)}
@@ -59,11 +57,11 @@ export default function CoverageTable({ periodId, facilities, facilityId }) {
               </tbody>
             </table>
           </div>
-          <ul className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-fg-secondary">
+          <ul className="flex flex-wrap gap-x-5 gap-y-1 text-caption text-fg-secondary">
             {Object.entries(CELL).map(([id, [mark, cls]]) => <li key={id}><span aria-hidden="true" className={`mr-1.5 ${cls}`}>{mark}</span>{t(`workspace.coverage.${id}`)}</li>)}
           </ul>
         </div>
       )}
-    </SectionCard>
+    </Panel>
   );
 }

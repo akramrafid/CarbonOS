@@ -3,52 +3,45 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { extractRunScopeTotals } from '../../src/views/platform/esg/overviewHelpers.js';
 import {
-  UNATTRIBUTED_FACILITY,
-  activityStatusCounts,
+  ORGANISATION_ROW,
   evidenceCoverage,
-  facilityContribution,
+  facilityRows,
   readinessChecklist,
-  trendSeries,
+  periodRows,
+  uncertaintyRows,
   workQueue,
 } from '../../src/views/platform/esg/command-center/commandCenterModel.js';
 
 const facilities = [{ id: 'f1', name: 'Plant A' }, { id: 'f2', name: 'Plant B' }];
 
-test('facility contribution: facilities without lines stay null and unattributed lines are never credited', () => {
+test('facilities: the figures are the service’s, a facility without one stays empty, Scope 3 of the organisation has its own row', () => {
   const run = {
-    lines: [
-      { scope: '1', facility_id: 'f1', emissions_kg: '2000' },
-      { scope: '2', facility_id: 'f1', emissions_kg: '1000' },
-      { scope: '2', facility_id: null, emissions_kg: '500' },
-    ],
+    by_facility: { f1: { scope1_kg: '2000', scope2_location_kg: '1000' } },
+    scope3: { by_facility_kg: { f1: '300', [ORGANISATION_ROW]: '500' } },
   };
-  const { rows, attributedTotal } = facilityContribution(facilities, run);
-  const byId = Object.fromEntries(rows.map((r) => [r.id, r]));
-  assert.equal(byId.f1.total, 3);
-  assert.equal(byId.f2.total, null, 'no calculated lines is not zero emissions');
-  assert.equal(byId[UNATTRIBUTED_FACILITY].total, 0.5);
-  assert.equal(attributedTotal, 3.5);
-  assert.equal(byId.f2.share, null);
+  const byId = Object.fromEntries(facilityRows(facilities, run).map((r) => [r.id, r.values]));
+  assert.deepEqual(byId.f1, { scope1: 2000, scope2: 1000, scope3: 300 });
+  assert.deepEqual(byId.f2, { scope1: null, scope2: null, scope3: null }, 'nothing calculated is not zero emissions');
+  assert.deepEqual(byId[ORGANISATION_ROW], { scope1: null, scope2: null, scope3: 500 });
+  assert.ok(facilityRows(facilities, run).every((r) => !('total' in r) && !('share' in r)), 'the browser adds nothing up');
+  assert.deepEqual(facilityRows(facilities, null), []);
 });
 
-test('facility contribution without a run reports nothing calculated', () => {
-  const result = facilityContribution(facilities, null);
-  assert.equal(result.hasRun, false);
-  assert.ok(result.rows.every((r) => r.total === null));
+test('uncertainty: an interval only where the service states one', () => {
+  const rows = uncertaintyRows({
+    scope1_kg: '100', scope2_location_kg: '50', total_location_based_kg: '150',
+    uncertainty: { scope1: { status: 'KNOWN', interval: { low_kg: '90', high_kg: '110' } }, scope2_location: { status: 'UNKNOWN', interval: null } },
+    combined_uncertainty: { status: 'UNKNOWN', interval: null },
+  });
+  assert.deepEqual(rows.map((r) => [r.id, r.value, r.low, r.high, r.unknown]), [
+    ['scope1', 100, 90, 110, false], ['scope2', 50, null, null, true], ['scope3', null, null, null, true], ['total', 150, null, null, true],
+  ]);
 });
 
-test('status counts and evidence coverage ignore superseded history', () => {
-  const activities = [
-    { status: 'APPROVED', source_ref: 'INV-1' },
-    { status: 'SUBMITTED', evidence_snippet: 'kWh 32,500' },
-    { status: 'DRAFT' },
-    { status: 'SUPERSEDED', source_ref: 'INV-0' },
-  ];
-  const counts = activityStatusCounts(activities);
-  assert.equal(counts.total, 3);
-  assert.equal(counts.SUBMITTED, 1);
-  assert.deepEqual(evidenceCoverage(activities), { total: 3, withReference: 2, withoutReference: 1, share: 2 / 3 });
-  assert.equal(evidenceCoverage([]).share, null);
+test('evidence coverage ignores superseded history', () => {
+  assert.deepEqual(evidenceCoverage([
+    { status: 'APPROVED', source_ref: 'INV-1' }, { status: 'SUBMITTED', evidence_snippet: 'kWh 32,500' }, { status: 'DRAFT' }, { status: 'SUPERSEDED', source_ref: 'INV-0' },
+  ]), { total: 3, withReference: 2 });
 });
 
 test('work queue links each item to where it is done, and is unknown without a calculation', () => {
@@ -91,14 +84,12 @@ test('totals are the ones the service calculated: nothing is added up here, and 
   assert.equal(extractRunScopeTotals(null).totalTonnes, null);
 });
 
-test('trend keeps periods without a run as gaps and derives no change between periods', () => {
-  const periods = [
-    { id: 'p2', name: 'FY2025', start_date: '2025-01-01' },
-    { id: 'p1', name: 'FY2024', start_date: '2024-01-01' },
-  ];
-  const series = trendSeries(periods, { p2: { id: 'r2', scope1_kg: '1000', scope2_location_kg: '2000', total_scope1_2_location_kg: '3000' } });
-  assert.deepEqual(series.map((p) => p.label), ['FY2024', 'FY2025']);
-  assert.equal(series[0].value, null);
-  assert.equal(series[1].value, 3);
-  assert.ok(series.every((p) => !('change' in p) && !('reduction' in p)));
+test('periods: newest first, a period without a calculation stays empty, and no change is derived', () => {
+  const periods = [{ id: 'p1', name: 'FY2024', start_date: '2024-01-01' }, { id: 'p2', name: 'FY2025', start_date: '2025-01-01' }];
+  const rows = periodRows(periods, { p2: { id: 'r2', scope1_kg: '1000', scope2_location_kg: '2000', scope3: { total_kg: null }, total_location_based_kg: null } });
+  assert.deepEqual(rows.map((r) => r.label), ['FY2025', 'FY2024']);
+  assert.deepEqual(rows[0].values, { scope1: 1000, scope2: 2000, scope3: null });
+  assert.equal(rows[0].total, null, 'the browser does not add up a total the service did not state');
+  assert.deepEqual(rows[1].values, { scope1: null, scope2: null, scope3: null });
+  assert.ok(rows.every((r) => !('change' in r) && !('reduction' in r)));
 });
