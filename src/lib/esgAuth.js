@@ -34,6 +34,9 @@ export function saveDemoSession(sessionData) {
   safeSetItem(DEMO_SESSION_KEY, JSON.stringify(sessionData), 'session');
 }
 
+/** `code` names the interface's own wording (workspace.errors.*); the message is for the log. */
+const sessionError = (status, code, message) => Object.assign(new Error(message), { status, code });
+
 /** The service rejected the session: keep it only so that openDemoSession can renew it. */
 export function expireStoredDemoSession() {
   const s = getStoredDemoSession();
@@ -53,7 +56,7 @@ export async function openDemoSession() {
       saveDemoSession(renewed);
       return renewed;
     }
-    if (!res) throw Object.assign(new Error('Unable to reach the ESG backend service.'), { status: 0 }); // keep it for the next try
+    if (!res) throw sessionError(0, null, 'Unable to reach the ESG backend service.'); // keep it for the next try
     clearStoredDemoSession();
   }
   return requestDemoSession();
@@ -71,10 +74,7 @@ export async function requestDemoSession() {
     process.env.NEXT_PUBLIC_FASTAPI_API_URL || process.env.NEXT_PUBLIC_E2E_TEST_HOOK === 'true'
   );
   if (!hasExplicitBackend) {
-    /** @type {Error & { status?: number }} */
-    const unconfigured = new Error('No ESG service is configured for this site.');
-    unconfigured.status = 0;
-    throw unconfigured;
+    throw sessionError(0, 'unconfigured', 'No ESG service is configured for this site.');
   }
   if (pendingDemoSession) {
     return pendingDemoSession;
@@ -94,10 +94,7 @@ export async function requestDemoSession() {
         if (timeout) clearTimeout(timeout);
       });
     } catch {
-      /** @type {Error & { status?: number, retryAfter?: string | null }} */
-      const netErr = new Error('Unable to reach the ESG backend service.');
-      netErr.status = 0;
-      throw netErr;
+      throw sessionError(0, null, 'Unable to reach the ESG backend service.');
     }
 
     if (!res.ok) {
@@ -109,26 +106,17 @@ export async function requestDemoSession() {
       } catch {
         /* non-JSON response */
       }
-      const fallbackMsg = res.status === 403
-        ? 'Demo sessions are disabled on this deployment.'
-        : res.status === 429
-          ? (retryAfter ? `Too many demo sessions requested. Retry in ${retryAfter}s.` : 'Too many demo sessions requested. Please wait and retry.')
-          : res.status === 503
-            ? 'Demo workspace service is temporarily unavailable. Please retry shortly.'
-            : `Unable to start demo session (HTTP ${res.status}).`;
-      /** @type {Error & { status?: number, retryAfter?: string | null }} */
-      const err = new Error(detail || fallbackMsg);
-      err.status = res.status;
-      err.retryAfter = retryAfter;
-      throw err;
+      const [code, message] = {
+        403: ['demoDisabled', 'Demo sessions are disabled on this deployment.'],
+        429: ['demoBusy', retryAfter ? `Too many demo sessions requested. Retry in ${retryAfter}s.` : 'Too many demo sessions requested. Please wait and retry.'],
+        503: ['demoUnavailable', 'Demo workspace service is temporarily unavailable. Please retry shortly.'],
+      }[res.status] || ['demoFailed', `Unable to start demo session (HTTP ${res.status}).`];
+      throw Object.assign(sessionError(res.status, code, detail || message), { retryAfter });
     }
 
     const data = await res.json();
     if (!data || typeof data.access_token !== 'string' || !data.access_token.trim() || typeof data.tenant_id !== 'string' || !data.tenant_id.trim()) {
-      /** @type {Error & { status?: number }} */
-      const malformedErr = new Error('Malformed demo session payload received from ESG backend.');
-      malformedErr.status = 502;
-      throw malformedErr;
+      throw sessionError(502, 'demoFailed', 'Malformed demo session payload received from ESG backend.');
     }
 
     const sessionData = {
@@ -306,7 +294,7 @@ export async function signOut() {
 export const completeSignIn = async () => {
   const m = await getManager();
   if (!m) {
-    return Promise.reject(new Error('OIDC authentication is not configured for this environment.'));
+    return Promise.reject(sessionError(503, 'signInUnconfigured', 'OIDC authentication is not configured for this environment.'));
   }
   return m.signinRedirectCallback();
 };

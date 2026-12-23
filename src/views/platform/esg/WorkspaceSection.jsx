@@ -12,7 +12,7 @@ import { Panel } from './ui';
 // the workspace's mobile LCP waits on every byte of JavaScript fetched before the session can render).
 function SectionLoading() {
   const { t } = useTranslation();
-  return <p role="status" className="text-sm text-fg-secondary">{t('workspace.loadingData', 'Loading workspace data…')}</p>;
+  return <p role="status" className="text-ui text-fg-secondary">{t('workspace.loadingData', 'Loading workspace data…')}</p>;
 }
 const loading = SectionLoading;
 const CommandCenter = dynamic(() => import('./command-center/CommandCenter'), { loading });
@@ -24,11 +24,10 @@ const ReportsPanel = dynamic(() => import('./ReportsPanel'), { loading });
 const Scope3Panel = dynamic(() => import('./Scope3Panel'), { loading });
 const ComplianceAndBoundariesPanel = dynamic(() => import('./ComplianceAndBoundariesPanel'), { loading });
 const MetricsPanel = dynamic(() => import('./MetricsPanel'), { loading });
-const DisclosuresPanel = dynamic(() => import('./DisclosuresPanel'), { loading });
 const BillAnalysisPanel = dynamic(() => import('./BillAnalysisPanel'), { loading });
 const SettingsPanel = dynamic(() => import('./SettingsPanel'), { loading });
-const AuditPanel = dynamic(() => import('./PeoplePanel').then((m) => m.AuditPanel), { loading });
-const MembersPanel = dynamic(() => import('./PeoplePanel').then((m) => m.MembersPanel), { loading });
+const AuditPanel = dynamic(() => import('./AuditPanel'), { loading });
+const MembersPanel = dynamic(() => import('./MembersPanel'), { loading });
 
 export default function WorkspaceSection({ section, org, me, perms, refData, isDemoWorkspace, initialFilters, onPeriodsChanged, onSignOut }) {
   const { t } = useTranslation();
@@ -38,13 +37,13 @@ export default function WorkspaceSection({ section, org, me, perms, refData, isD
   if (!canOpenSection(section, perms)) {
     return (
       <Panel title={t('workspace.denied.title', 'Not available for your role')}>
-        <p className="text-sm text-fg-secondary">
+        <p className="text-ui text-fg-secondary">
           {t('workspace.denied.body', {
             permission: section.requires,
             defaultValue: `This section needs the “${section.requires}” permission, which your role does not have. Ask an administrator of this organisation if you need access.`,
           })}
         </p>
-        <Link href={sectionHref('settings')} className="inline-flex min-h-[44px] items-center text-sm font-semibold text-accent underline underline-offset-2">
+        <Link href={sectionHref('settings')} className="inline-flex min-h-[44px] items-center text-ui font-semibold text-accent underline underline-offset-2">
           {t('workspace.denied.seeAccess', 'See what your role allows')}
         </Link>
       </Panel>
@@ -65,12 +64,7 @@ export default function WorkspaceSection({ section, org, me, perms, refData, isD
     case 'reports':
       return <ReportsPanel org={org} initialPeriod={initialFilters?.period} me={me?.sub} can={can} periods={periods} facilities={facilities} onPeriodsChanged={onPeriodsChanged} />;
     case 'compliance':
-      return (
-        <div className="space-y-6">
-          <DisclosuresPanel me={me?.sub} can={can} periods={periods} />
-          <ComplianceAndBoundariesPanel me={me?.sub} can={can} periods={periods} facilities={facilities} />
-        </div>
-      );
+      return <ComplianceAndBoundariesPanel me={me?.sub} can={can} periods={periods} facilities={facilities} />;
     case 'metrics':
       return <MetricsPanel me={me?.sub} can={can} periods={periods} facilities={facilities} />;
     case 'bills':
@@ -78,7 +72,7 @@ export default function WorkspaceSection({ section, org, me, perms, refData, isD
     case 'copilot':
       return <EvidenceAssistantPanel canWrite={can.write} isDemoWorkspace={isDemoWorkspace} />;
     case 'members':
-      return <MembersPanel />;
+      return <MembersPanel me={me?.sub} />;
     case 'audit':
       return <AuditPanel />;
     case 'settings':

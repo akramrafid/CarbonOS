@@ -30,18 +30,18 @@ export default function SourceRegionMap({ values, page, pages, onPageChange, sel
     : t('workspace.evidence.regionMapLabel', { count: regions.length, defaultValue: `${regions.length} source regions on this page` });
   return (
     <figure className="space-y-2">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-fg-secondary">
-        <figcaption className="font-mono uppercase tracking-wider">{t('workspace.evidence.regionMap', 'Source regions')} · {t('workspace.evidence.page', 'page')} {page}</figcaption>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-caption text-fg-secondary">
+        <figcaption className="">{t('workspace.evidence.regionMap', 'Source regions')} · {t('workspace.evidence.page', 'page')} {page}</figcaption>
         {pageOptions.length > 1 && (
           <label className="flex items-center gap-2">
             <span>{t('workspace.evidence.page', 'page')}</span>
-            <select value={page} onChange={(e) => onPageChange(Number(e.target.value))} className="rounded border border-border-subtle bg-bg-canvas px-2 py-1 text-xs text-fg-primary">
+            <select value={page} onChange={(e) => onPageChange(Number(e.target.value))} className="rounded border border-border-subtle bg-bg-canvas px-2 py-1 text-caption text-fg-primary">
               {pageOptions.map((p) => <option key={p} value={p}>{p}</option>)}
             </select>
           </label>
         )}
       </div>
-      <div className="relative overflow-hidden rounded-lg border border-border-subtle bg-bg-canvas" style={{ aspectRatio: `${width} / ${height}` }}>
+      <div className="relative overflow-hidden rounded-control border border-border-subtle bg-bg-canvas" style={{ aspectRatio: `${width} / ${height}` }}>
         <svg viewBox={`0 0 ${width} ${height}`} className="h-full w-full" role="img" aria-label={label} data-page-image={backdrop ? page : undefined}>
           {backdrop && <image href={backdrop.url} x="0" y="0" width={width} height={height} preserveAspectRatio="none" />}
           {regions.map((r) => {
@@ -83,7 +83,7 @@ export default function SourceRegionMap({ values, page, pages, onPageChange, sel
           )}
         </svg>
       </div>
-      <p className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-fg-secondary">
+      <p className="flex flex-wrap gap-x-4 gap-y-1 text-caption text-fg-secondary">
         <span><span aria-hidden="true" className="mr-1 inline-block h-2.5 w-2.5 rounded-sm border border-accent bg-accent/25" />{t('workspace.evidence.legendVerified', 'Confirmed by a person')}</span>
         <span><span aria-hidden="true" className="mr-1 inline-block h-2.5 w-2.5 rounded-sm border border-dashed border-status-warning" />{t('workspace.evidence.legendAwaiting', 'Awaiting review')}</span>
         <span><span aria-hidden="true" className="mr-1 inline-block h-2.5 w-2.5 rounded-sm border border-dashed border-border-strong" />{t('workspace.evidence.legendRejected', 'Rejected')}</span>

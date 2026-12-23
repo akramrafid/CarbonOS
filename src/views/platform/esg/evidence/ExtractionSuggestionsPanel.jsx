@@ -74,7 +74,7 @@ export default function ExtractionSuggestionsPanel({
     >
       <div className="space-y-4" data-extraction-suggestions={billId}>
         {suggestions.loading && !data && (
-          <p role="status" className="text-sm text-fg-secondary">
+          <p role="status" className="text-ui text-fg-secondary">
             {t('workspace.evidence.loadingSuggestions', 'Loading extraction suggestions…')}
           </p>
         )}
@@ -82,7 +82,7 @@ export default function ExtractionSuggestionsPanel({
 
         {data && (
           <>
-            <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border-subtle bg-bg-canvas px-3 py-2 text-xs text-fg-secondary">
+            <div className="flex flex-wrap items-center gap-2 rounded-control border border-border-subtle bg-bg-canvas px-3 py-2 text-caption text-fg-secondary">
               <span className="font-semibold text-fg-primary" data-suggestion-status={data.status}>
                 {t('workspace.evidence.extractionStatus', 'Status')}: {data.status}
               </span>
@@ -99,7 +99,7 @@ export default function ExtractionSuggestionsPanel({
             </div>
 
             {Array.isArray(data.warnings) && data.warnings.length > 0 && (
-              <ul className="space-y-1 rounded-lg border border-status-warning bg-bg-canvas px-3 py-2 text-xs text-fg-secondary">
+              <ul className="space-y-1 rounded-control border border-status-warning bg-bg-canvas px-3 py-2 text-caption text-fg-secondary">
                 {data.warnings.map((w, idx) => (
                   <li key={idx}>{w}</li>
                 ))}
@@ -107,7 +107,7 @@ export default function ExtractionSuggestionsPanel({
             )}
 
             {data.status === 'unavailable' || data.status === 'failed' ? (
-              <p className="rounded-lg border border-dashed border-border-subtle p-3 text-sm text-fg-secondary" data-suggestions-unavailable>
+              <p className="rounded-control border border-dashed border-border-subtle p-3 text-ui text-fg-secondary" data-suggestions-unavailable>
                 {t(
                   'workspace.evidence.suggestionsUnavailable',
                   'Automated suggestions are unavailable for this document. Continue using the verified manual review workflow above.',
@@ -122,7 +122,7 @@ export default function ExtractionSuggestionsPanel({
                     key: 'parameter_key',
                     label: t('workspace.evidence.parameter', 'Parameter'),
                     render: (f) => (
-                      <span className="font-mono text-xs text-fg-primary">
+                      <span className="font-mono text-caption text-fg-primary">
                         {f.parameter_key}
                         {f.group_index ? <span className="block text-fg-muted">{f.group_index}</span> : null}
                       </span>
@@ -134,7 +134,7 @@ export default function ExtractionSuggestionsPanel({
                     render: (f) => {
                       const pair = FIELD_STATE_KEYS[f.state] || FIELD_STATE_KEYS.abstained;
                       return (
-                        <div className="text-xs">
+                        <div className="text-caption">
                           <span className="font-medium text-fg-primary" data-proposal-state={f.state}>
                             {t(pair[0], pair[1])}
                           </span>
@@ -154,7 +154,7 @@ export default function ExtractionSuggestionsPanel({
                     key: 'value',
                     label: t('workspace.evidence.value', 'Value'),
                     render: (f) => (
-                      <span className="font-mono text-xs tabular-nums text-fg-primary">
+                      <span className="text-caption tabular-nums text-fg-primary">
                         {f.value ?? '—'} {f.value && f.unit ? f.unit : ''}
                       </span>
                     ),
@@ -162,14 +162,14 @@ export default function ExtractionSuggestionsPanel({
                   {
                     key: 'raw_text',
                     label: t('workspace.evidence.found', 'Found in document'),
-                    render: (f) => <q className="text-xs text-fg-secondary">{f.raw_text || '—'}</q>,
+                    render: (f) => <q className="text-caption text-fg-secondary">{f.raw_text || '—'}</q>,
                   },
                   {
                     key: 'model_confidence',
                     label: t('workspace.evidence.modelConfidence', 'Model confidence'),
                     render: (f) => {
                       const pct = formatSuggestionConfidence(f.model_confidence);
-                      return <span className="font-mono text-xs">{pct === null ? '—' : `${pct}%`}</span>;
+                      return <span className="font-mono text-caption">{pct === null ? '—' : `${pct}%`}</span>;
                     },
                   },
                   {
@@ -205,8 +205,8 @@ export default function ExtractionSuggestionsPanel({
             )}
 
             {draft && (
-              <div className="space-y-3 rounded-xl border border-border-subtle bg-bg-canvas p-3" data-suggestion-entry-form>
-                <p className="text-xs font-medium text-fg-primary">
+              <div className="space-y-3 rounded-surface border border-border-subtle bg-bg-canvas p-3" data-suggestion-entry-form>
+                <p className="text-caption font-medium text-fg-primary">
                   {t('workspace.evidence.confirmManualEntry', 'Review and confirm before recording')}:{' '}
                   <span className="font-mono">{draft.parameter_key}</span>
                 </p>
@@ -243,7 +243,7 @@ export default function ExtractionSuggestionsPanel({
         )}
 
         {engines.length > 0 && (
-          <div className="rounded-lg border border-border-subtle bg-bg-canvas p-3 text-xs text-fg-secondary" data-engine-readiness>
+          <div className="rounded-control border border-border-subtle bg-bg-canvas p-3 text-caption text-fg-secondary" data-engine-readiness>
             <p className="font-semibold text-fg-primary">
               {t('workspace.evidence.engineReadinessTitle', 'Local engine availability & evaluation scope')}
             </p>

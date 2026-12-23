@@ -7,13 +7,14 @@ import dynamic from 'next/dynamic';
 import { useTranslation } from 'react-i18next';
 import { Button, Loading, Panel, Select, StatusBadge, Table, personName, useEsgData } from '../ui';
 import { documentName } from './evidenceModel';
+import { formatMoment } from '../../../../lib/format';
 
 const DocumentReview = dynamic(() => import('./DocumentReview'), { ssr: false });
 
 const PAGE = 25;
 
 export default function EvidenceVault({ facilities = [], canWrite, canReview, onUpload, openId = null, onOpen }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [filters, setFilters] = useState({ facility: '', status: '' });
   const [offset, setOffset] = useState(0);
   const facilityName = Object.fromEntries(facilities.map((f) => [f.id, f.name]));
@@ -57,8 +58,8 @@ export default function EvidenceVault({ facilities = [], canWrite, canReview, on
           { key: 'filename', label: t('workspace.evidence.document', 'Document'), render: (b) => <span className="break-all">{documentName(b)}</span> },
           { key: 'facility_id', label: t('workspace.evidence.facility', 'Facility'), render: (b) => facilityName[b.facility_id] || b.facility_id },
           { key: 'status', label: t('workspace.evidence.status', 'Status'), render: (b) => <StatusBadge status={b.status} /> },
-          { key: 'created_at', label: t('workspace.evidence.uploaded', 'Uploaded'), render: (b) => <span className="text-xs">{String(b.created_at).slice(0, 10)}, {personName(b.created_by, t)}</span> },
-          { key: 'posted_at', label: t('workspace.evidence.posted', 'Posted to ledger'), render: (b) => (b.posted_at ? <span className="text-xs">{String(b.posted_at).slice(0, 10)}</span> : <span className="text-xs text-fg-muted">{t('workspace.evidence.notYet', 'Not yet')}</span>) },
+          { key: 'created_at', label: t('workspace.evidence.uploaded', 'Uploaded'), render: (b) => <span className="text-caption">{formatMoment(b.created_at, i18n.language, 'day')}, {personName(b.created_by, t)}</span> },
+          { key: 'posted_at', label: t('workspace.evidence.posted', 'Posted to ledger'), render: (b) => (b.posted_at ? <span className="text-caption">{formatMoment(b.posted_at, i18n.language, 'day')}</span> : <span className="text-caption text-fg-muted">{t('workspace.evidence.notYet', 'Not yet')}</span>) },
           { key: 'open', label: '', render: (b) => (
             <Button variant="link" size="sm" onClick={() => onOpen(b.id)} aria-label={t('workspace.evidence.openFor', { name: documentName(b), defaultValue: `Review ${documentName(b)}` })}>
               {t('workspace.evidence.open', 'Review')}
@@ -66,7 +67,7 @@ export default function EvidenceVault({ facilities = [], canWrite, canReview, on
           ) },
         ]} />
         {total > PAGE && (
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-3 text-xs text-fg-secondary">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-3 text-caption text-fg-secondary">
             <span>{t('workspace.evidence.showing', { from: offset + 1, to: Math.min(offset + rows.length, total), total, defaultValue: `Showing ${offset + 1}–${Math.min(offset + rows.length, total)} of ${total}` })}</span>
             <div className="flex gap-2">
               <Button variant="secondary" size="sm" disabled={offset === 0} onClick={() => setOffset((o) => Math.max(0, o - PAGE))}>{t('workspace.evidence.previous', 'Previous page')}</Button>

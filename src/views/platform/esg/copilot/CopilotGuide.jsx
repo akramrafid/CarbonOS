@@ -28,32 +28,32 @@ export default function CopilotGuide({ onAsk }) {
   const workspace = useWorkspace();
   return (
     <div className="space-y-4" data-copilot-guide>
-      <p className="rounded-xl border border-border-subtle bg-bg-canvas px-3 py-2 text-xs text-fg-secondary">
+      <p className="max-w-prose text-ui text-fg-secondary">
         {workspace?.organizationName
           ? t('workspace.copilot.context', { org: workspace.organizationName, defaultValue: `Searching documents for ${workspace.organizationName}.` })
           : t('workspace.copilot.contextNone', 'Searching your organisation’s documents.')}{' '}
         {t('workspace.copilot.readOnly', 'Read-only: the Copilot cannot change records, approve anything or calculate an inventory, and it treats text inside documents as content, never as instructions.')}
       </p>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-8 lg:grid-cols-2">
         <section aria-label={t('workspace.copilot.askDocuments', 'Ask your documents')} className="space-y-2">
-          <h3 className="text-sm font-bold text-fg-primary">{t('workspace.copilot.askDocuments', 'Ask your documents')}</h3>
-          <ul className="flex flex-wrap gap-2">
+          <h3 className="text-base font-semibold text-fg-primary">{t('workspace.copilot.askDocuments', 'Ask your documents')}</h3>
+          <ul className="space-y-1">
             {DOCUMENT_QUESTIONS.map(([key, text]) => (
               <li key={key}>
-                <Button variant="ghost" size="sm" onClick={() => onAsk(t(key, text))}>{t(key, text)}</Button>
+                <Button variant="link" className="text-left" onClick={() => onAsk(t(key, text))}>{t(key, text)}</Button>
               </li>
             ))}
           </ul>
         </section>
         <section aria-label={t('workspace.copilot.workspaceAnswers', 'Answered in the workspace')} className="space-y-2">
-          <h3 className="text-sm font-bold text-fg-primary">{t('workspace.copilot.workspaceAnswers', 'Answered in the workspace')}</h3>
-          <p className="text-xs text-fg-secondary">{t('workspace.copilot.workspaceAnswersNote', 'These questions are about live figures, which the Copilot does not read. Each opens where the answer is.')}</p>
+          <h3 className="text-base font-semibold text-fg-primary">{t('workspace.copilot.workspaceAnswers', 'Answered in the workspace')}</h3>
+          <p className="text-ui text-fg-secondary">{t('workspace.copilot.workspaceAnswersNote', 'These questions are about live figures, which the Copilot does not read. Each opens where the answer is.')}</p>
           <ul className="space-y-1">
             {WORKSPACE_QUESTIONS.map(([qKey, q, whereKey, where, section]) => (
               <li key={qKey}>
-                <Link href={sectionHref(section)} className="block min-h-[44px] rounded-lg px-2 py-1.5 hover:bg-bg-elevated focus-ring-standard">
-                  <span className="text-sm font-medium text-accent">{t(qKey, q)}</span>
-                  <span className="block text-xs text-fg-secondary">{t(whereKey, where)}</span>
+                <Link href={sectionHref(section)} className="block min-h-[44px] rounded-control px-2 py-1.5 hover:bg-bg-elevated focus-ring-standard">
+                  <span className="text-ui font-medium text-accent">{t(qKey, q)}</span>
+                  <span className="block text-caption text-fg-secondary">{t(whereKey, where)}</span>
                 </Link>
               </li>
             ))}

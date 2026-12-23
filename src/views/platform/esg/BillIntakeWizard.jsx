@@ -16,7 +16,7 @@ import { documentName, linkedActivityRecords, pagesWithBoxes, valueReviewState }
 
 const SHOWN = new Set(['extracted', 'confirmed', 'corrected', 'entered', 'rejected']);
 const STEPS = ['upload', 'check', 'send'];
-const box = 'rounded-xl border border-border-subtle bg-bg-canvas p-3 sm:p-4';
+const box = 'rounded-surface border border-border-subtle bg-bg-canvas p-3 sm:p-4';
 
 // The one main action of the step on screen.
 const MainButton = (props) => <Button variant="primary" {...props} />;
@@ -25,7 +25,7 @@ function Steps({ current }) {
   const { t } = useTranslation();
   const at = STEPS.indexOf(current);
   return (
-    <ol aria-label={t('workspace.intake.stepList')} className="flex flex-wrap gap-x-6 gap-y-2 text-sm" data-intake-step={current}>
+    <ol aria-label={t('workspace.intake.stepList')} className="flex flex-wrap gap-x-6 gap-y-2 text-ui" data-intake-step={current}>
       {STEPS.map((id, i) => (
         <li key={id} aria-current={i === at ? 'step' : undefined}
           className={i === at ? 'font-semibold text-fg-primary underline decoration-accent decoration-2 underline-offset-8' : 'text-fg-secondary'}>
@@ -64,15 +64,15 @@ function UploadStep({ facilities, isDemoWorkspace, onUploaded }) {
       {liveBill && (
         <div className={`${box} space-y-2`}>
           <Button type="button" variant="secondary" onClick={pickSample} disabled={sampleAction.busy || action.busy}>{t('workspace.intake.sample')}</Button>
-          <p className="text-sm text-fg-secondary">{t('workspace.intake.sampleNote')}</p>
-          {sample && <p role="status" className="break-all text-sm font-medium text-fg-primary">{t('workspace.intake.sampleReady', { name: sample.name })}</p>}
+          <p className="text-ui text-fg-secondary">{t('workspace.intake.sampleNote')}</p>
+          {sample && <p role="status" className="break-all text-ui font-medium text-fg-primary">{t('workspace.intake.sampleReady', { name: sample.name })}</p>}
         </div>
       )}
       <Select label={t('workspace.common.facility')} name="facility_id" required value={facility} onChange={(e) => setFacility(e.target.value)}
         options={facilities.map((f) => [f.id, f.name])} />
       <Input label={t(isDemoWorkspace ? 'workspace.intake.demoFile' : 'workspace.intake.file')} name="file" type="file" required={!sample}
         accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,.webp" onChange={() => setSample(null)} />
-      <label className="flex min-h-6 items-center gap-2 text-sm text-fg-secondary">
+      <label className="flex min-h-6 items-center gap-2 text-ui text-fg-secondary">
         <input type="checkbox" name="ocr" value="true" className="h-4 w-4" /> {t('workspace.intake.scanned')}
       </label>
       <MainButton type="submit" disabled={action.busy}>{t(action.busy ? 'workspace.intake.uploading' : 'workspace.intake.upload')}</MainButton>
@@ -107,14 +107,14 @@ function ValueRow({ value, definition, label, selected, busy, onSelect, onReview
   return (
     <li className={`${box} space-y-2 ${selected ? 'outline outline-2 outline-accent' : ''}`} data-value={value.parameter_key} data-state={state}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h4 className="text-sm font-semibold text-fg-primary">{label}</h4>
+        <h4 className="text-ui font-semibold text-fg-primary">{label}</h4>
         {state !== 'awaiting' && (
-          <span className="text-xs text-fg-secondary">{t(state === 'rejected' ? 'workspace.intake.left' : status === 'confirmed' ? 'workspace.intake.checked' : 'workspace.intake.changed')}</span>
+          <span className="text-caption text-fg-secondary">{t(state === 'rejected' ? 'workspace.intake.left' : status === 'confirmed' ? 'workspace.intake.checked' : 'workspace.intake.changed')}</span>
         )}
       </div>
-      <dl className="grid grid-cols-2 gap-2 text-sm">
-        <div><dt className="text-xs text-fg-secondary">{t('workspace.intake.printed')}</dt><dd className="break-words text-fg-primary">{value.raw_text || '—'}</dd></div>
-        <div><dt className="text-xs text-fg-secondary">{t('workspace.intake.read')}</dt><dd className="break-words text-base font-semibold tabular-nums text-fg-primary">{readable ? `${value.unit ? formatQuantity(value.value_text) : value.value_text} ${value.unit || ''}` : t('workspace.intake.notRead')}</dd></div>
+      <dl className="grid grid-cols-2 gap-2 text-ui">
+        <div><dt className="text-caption text-fg-secondary">{t('workspace.intake.printed')}</dt><dd className="break-words text-fg-primary">{value.raw_text || '—'}</dd></div>
+        <div><dt className="text-caption text-fg-secondary">{t('workspace.intake.read')}</dt><dd className="break-words text-base font-semibold tabular-nums text-fg-primary">{readable ? `${value.unit ? formatQuantity(value.value_text) : value.value_text} ${value.unit || ''}` : t('workspace.intake.notRead')}</dd></div>
       </dl>
       {editing || (!readable && state === 'awaiting') ? (
         <ValueForm definition={definition} initial={value} busy={busy} onSave={(v, unit) => review('correct', { value: v, unit })} onCancel={readable ? () => setEditing(false) : null} />
@@ -167,7 +167,7 @@ function CheckStep({ bill, gaps, definitions, onChanged, onNext, onRestart }) {
   }
   return (
     <div className="space-y-4">
-      <p role="status" className="text-sm text-fg-secondary" data-intake-progress>{t('workspace.intake.progress', { done: values.length - waiting.length, total: values.length })}</p>
+      <p role="status" className="text-ui text-fg-secondary" data-intake-progress>{t('workspace.intake.progress', { done: values.length - waiting.length, total: values.length })}</p>
       <Notice error={action.error} />
       <div className="grid gap-6 xl:grid-cols-2">
         <section aria-label={t('workspace.intake.page')} className="min-w-0 space-y-2 xl:sticky xl:top-20 xl:self-start">
@@ -184,15 +184,15 @@ function CheckStep({ bill, gaps, definitions, onChanged, onNext, onRestart }) {
             ))}
             {missing.map((m) => (
               <li key={m.field} className={`${box} space-y-2`} data-missing={m.field}>
-                <h4 className="text-sm font-semibold text-fg-primary">{labelOf(m.field, m.label)}</h4>
-                <p className="text-sm text-status-danger">{t('workspace.intake.missing')}. <span className="text-fg-secondary">{t('workspace.intake.missingHelp')}</span></p>
+                <h4 className="text-ui font-semibold text-fg-primary">{labelOf(m.field, m.label)}</h4>
+                <p className="text-ui text-status-danger">{t('workspace.intake.missing')}. <span className="text-fg-secondary">{t('workspace.intake.missingHelp')}</span></p>
                 <ValueForm definition={{ ...definitions[m.field], dtype: m.type, allowed_units: m.allowed_units }} busy={action.busy}
                   onSave={(value, unit) => save(() => esgSend('POST', `/api/esg/bills/${bill.id}/values`, { parameter_key: m.field, value, unit }))} />
               </li>
             ))}
           </ul>
           {problems.length > 0 && (
-            <div role="alert" className="space-y-1 text-sm text-status-danger">
+            <div role="alert" className="space-y-1 text-ui text-status-danger">
               <p className="font-semibold">{t('workspace.intake.problems')}</p>
               <ul className="list-disc pl-5">{problems.map((f, i) => <li key={i}>{f.detail || f.code}</li>)}</ul>
             </div>
@@ -238,18 +238,18 @@ function SendStep({ bill, periods, onBack, onSent }) {
             {t(estimate.busy ? 'workspace.intake.previewBusy' : 'workspace.intake.previewRun')}
           </Button>
         )}
-        {preview && lines.length === 0 && <p className="text-sm text-fg-secondary">{t('workspace.intake.previewNoFactor')}</p>}
+        {preview && lines.length === 0 && <p className="text-ui text-fg-secondary">{t('workspace.intake.previewNoFactor')}</p>}
         {lines.map((l, i) => (
-          <div key={i} className="space-y-1 text-sm">
+          <div key={i} className="space-y-1 text-ui">
             <p className="text-lg font-semibold tabular-nums text-fg-primary">
               {formatQuantity(l.emissions_kg)} kg CO₂e{' '}
-              <span className="text-sm font-normal text-fg-secondary">{t(`workspace.activity.${l.activity_type}`)}, {t('workspace.ledgerPage.scope', { scope: l.scope })}, {l.uncertainty_pct != null ? t('workspace.intake.uncertainty', { pct: Number(l.uncertainty_pct) }) : t('workspace.intake.uncertaintyUnknown')}</span>
+              <span className="text-ui font-normal text-fg-secondary">{t(`workspace.activity.${l.activity_type}`)}, {t('workspace.ledgerPage.scope', { scope: l.scope })}, {l.uncertainty_pct != null ? t('workspace.intake.uncertainty', { pct: Number(l.uncertainty_pct) }) : t('workspace.intake.uncertaintyUnknown')}</span>
             </p>
-            <p className="break-words font-mono text-xs text-fg-secondary">{l.formula}</p>
-            <p className="text-xs text-fg-secondary">{t('workspace.ledgerPage.factorSource')}: {preview.factor_citations?.find((c) => c.factor_id === l.factor_id)?.source_publisher || '—'}</p>
+            <p className="break-words font-mono text-caption text-fg-secondary">{l.formula}</p>
+            <p className="text-caption text-fg-secondary">{t('workspace.ledgerPage.factorSource')}: {preview.factor_citations?.find((c) => c.factor_id === l.factor_id)?.source_publisher || '—'}</p>
           </div>
         ))}
-        <p className="text-sm text-fg-secondary">{t('workspace.intake.previewNote')}</p>
+        <p className="text-ui text-fg-secondary">{t('workspace.intake.previewNote')}</p>
       </section>
       <div className="flex flex-wrap gap-2">
         <MainButton onClick={send} disabled={action.busy || !periodId}>{t(action.busy ? 'workspace.intake.sending' : 'workspace.intake.send')}</MainButton>
@@ -272,15 +272,15 @@ function SentStep({ bill, onRestart }) {
     await action.run(async () => { for (const d of drafts) await esgSend('POST', `/api/esg/activities/${d.id}/submit`); });
     await activities.reload();
   };
-  if (!ready) return activities.error ? <Notice error={activities.error} /> : <p role="status" className="text-sm text-fg-secondary">{t('workspace.common.loading')}</p>;
+  if (!ready) return activities.error ? <Notice error={activities.error} /> : <p role="status" className="text-ui text-fg-secondary">{t('workspace.common.loading')}</p>;
   return (
     <div className="max-w-2xl space-y-4" data-intake-sent>
       <h3 ref={heading} tabIndex={-1} className="text-lg font-semibold text-fg-primary focus:outline-none">{t(drafts.length ? 'workspace.intake.unsentTitle' : 'workspace.intake.sentTitle')}</h3>
-      <p className="text-sm text-fg-secondary">{t(drafts.length ? 'workspace.intake.unsentBody' : 'workspace.intake.sentBody')}</p>
+      <p className="text-ui text-fg-secondary">{t(drafts.length ? 'workspace.intake.unsentBody' : 'workspace.intake.sentBody')}</p>
       <Notice error={action.error} />
       <ul className="space-y-2">
         {records.map((r) => (
-          <li key={r.id} className={`${box} flex flex-wrap items-center justify-between gap-2 text-sm`}>
+          <li key={r.id} className={`${box} flex flex-wrap items-center justify-between gap-2 text-ui`}>
             <span className="text-fg-primary">{t(`workspace.activity.${r.activity_type}`)}: <span className="tabular-nums">{formatQuantity(r.quantity)} {r.unit}</span>, {r.activity_start} – {r.activity_end}</span>
             <StatusBadge status={r.status} />
           </li>
@@ -288,7 +288,7 @@ function SentStep({ bill, onRestart }) {
       </ul>
       <div className="flex flex-wrap items-center gap-3">
         {drafts.length > 0 && <MainButton onClick={submit} disabled={action.busy}>{t('workspace.intake.sendDraft')}</MainButton>}
-        <Link href={sectionHref('ledger', { status: 'SUBMITTED' })} className="text-sm font-medium text-accent underline underline-offset-4">{t('workspace.intake.openLedger')}</Link>
+        <Link href={sectionHref('ledger', { status: 'SUBMITTED' })} className="text-ui font-medium text-accent underline underline-offset-4">{t('workspace.intake.openLedger')}</Link>
         <Button variant="secondary" onClick={onRestart}>{t('workspace.intake.another')}</Button>
       </div>
     </div>
@@ -309,12 +309,12 @@ function OpenBill({ billId, periods, onRestart }) {
   if (error) {
     return <div className="space-y-3"><Notice error={error} /><Button variant="secondary" onClick={() => { reload(); parameters.reload(); }}>{t('workspace.intake.reload')}</Button> <Button variant="ghost" onClick={onRestart}>{t('workspace.intake.another')}</Button></div>;
   }
-  if (!bill.data || !gaps.data || !parameters.data) return <p role="status" className="text-sm text-fg-secondary">{t('workspace.common.loading')}</p>;
+  if (!bill.data || !gaps.data || !parameters.data) return <p role="status" className="text-ui text-fg-secondary">{t('workspace.common.loading')}</p>;
   const posted = bill.data.status === 'POSTED';
   return (
     <>
       <Steps current={posted || sending ? 'send' : 'check'} />
-      <p className="break-all text-sm text-fg-secondary">{documentName(bill.data)}</p>
+      <p className="break-all text-ui text-fg-secondary">{documentName(bill.data)}</p>
       {posted ? <SentStep bill={bill.data} onRestart={onRestart} />
         : sending ? <SendStep bill={bill.data} periods={periods} onBack={() => show(false)} onSent={reload} />
           : <CheckStep bill={bill.data} gaps={gaps.data} definitions={definitions} onChanged={reload} onNext={() => show(true)} onRestart={onRestart} />}
