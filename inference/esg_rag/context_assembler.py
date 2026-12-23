@@ -27,7 +27,7 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 from .bilingual_retrieval import bilingual_tokenize, extract_query_identifiers
 from .corpus_ingestion import normalize_for_search
-from .evidence_sufficiency import absent_edition, check_anchors, record_codes, says_nothing, too_much_unknown, unknown_words
+from .evidence_sufficiency import absent_edition, check_anchors, content_words, off_topic, record_codes, says_nothing, too_much_unknown, unknown_words
 from .rag_contracts import (
     AdvisoryAnswerEnvelope,
     AnswerClaim,
@@ -716,6 +716,11 @@ def synthesize_advisory_envelope(
                 f"{where} in the authorized sources has no row for {', '.join(table_resolution.missing_entities)}. "
                 "No value is given or inferred from neighbouring rows."),
                 code="ROW_NOT_IN_TABLE", table=where, terms=list(table_resolution.missing_entities))
+        if check_names and numeric_question and resolution_status == "unresolved" and not content_words(query):
+            checks.append("nothing_named")
+            return _abstain("ambiguous_question", (
+                "Ambiguous question: it names a kind of value, but no fuel, technology or source. Please say which one, and the table "
+                "if you know it."), numeric_status="ambiguous", code="NOTHING_NAMED")
         if resolution_status == "ambiguous":
             checks.append("table_lookup_ambiguous")
             options = "; ".join(table_resolution.candidates[:6])
@@ -730,6 +735,11 @@ def synthesize_advisory_envelope(
                 return _abstain("out_of_corpus", (
                     f"Out of corpus: these words of the question occur in none of the authorized sources: {', '.join(unknown[:8])}. "
                     "No answer is given for the rest of the question alone."), code="WORDS_NOT_IN_SOURCES", terms=unknown[:8])
+            if check_names and off_topic(query, assembled.hits):
+                checks.append("no_passage_on_the_question")
+                return _abstain("out_of_corpus", (
+                    "Out of corpus: some words of the question occur in the authorized sources, but no passage is about the question "
+                    "as a whole. No answer is put together from separate passages."), code="NO_PASSAGE_ON_QUESTION")
             refusal_reason, refusal_msg = classify_evidence_sufficiency(query, assembled.hits, ctx, coverage)
             if refusal_reason != "none":
                 return _abstain(refusal_reason, refusal_msg or "Insufficient authorized evidence to answer this question.")

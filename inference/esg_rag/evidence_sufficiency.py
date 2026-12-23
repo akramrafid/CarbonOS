@@ -82,6 +82,14 @@ def says_nothing(token: str) -> bool:
     return bool({token, _strip_bn_suffix(token)} & known)
 
 
+def _without_explained_names(q: str) -> str:
+    """The question without Bangla names that stand directly before their Latin form in brackets."""
+    for m in list(re.finditer(r"\(\s*[A-Za-z][^)]*\)", q)):
+        for w in list(_BN_WORD.finditer(q[:m.start()]))[-len(m.group(0).split()) - 1:]:
+            q = q[:w.start()] + " " * (w.end() - w.start()) + q[w.end():]
+    return q
+
+
 def unknown_words(query: str, in_scope: Optional[Callable[[str], bool]] = None) -> List[str]:
     """Bangla words that no source can be checked for: not everyday, not in the glossary, and in none of the caller's
     passages. The sources are mostly English, so without this a question about something else looked answered because the
@@ -89,11 +97,7 @@ def unknown_words(query: str, in_scope: Optional[Callable[[str], bool]] = None) 
     from .bilingual_retrieval import BILINGUAL_DOMAIN_GLOSSARY, _BN_STOPWORDS, _strip_bn_suffix
     from .corpus_ingestion import normalize_for_search
 
-    q = normalize_for_search(query)
-    for m in list(re.finditer(r"\(\s*[A-Za-z][^)]*\)", q)):
-        words = list(_BN_WORD.finditer(q[:m.start()]))[-len(m.group(0).split()) - 1:]
-        for w in words:
-            q = q[:w.start()] + " " * (w.end() - w.start()) + q[w.end():]
+    q = _without_explained_names(normalize_for_search(query))
     if not _BN_CHARS.search(q):  # an English question: words that occur nowhere in the caller's sources
         from .table_cells import _QUESTION_VOCAB
         words = dict.fromkeys(w for w in re.findall(r"[a-z][a-z-]{3,}", q.lower()) if w not in _QUESTION_VOCAB | _STOP | _EN_EVERYDAY)
@@ -114,6 +118,40 @@ def unknown_words(query: str, in_scope: Optional[Callable[[str], bool]] = None) 
         if word not in out:
             out.append(word)
     return out
+
+
+def content_words(query: str) -> List[Tuple[str, frozenset]]:
+    """What a question is about: its words without everyday ones and without the words for a value ("default emission factor"),
+    each with the forms and English terms it can have in a source."""
+    from .bilingual_retrieval import BILINGUAL_DOMAIN_GLOSSARY, _strip_bn_suffix
+    from .corpus_ingestion import normalize_for_search
+    from .table_cells import _QUESTION_VOCAB
+    general = _STOP | _EN_EVERYDAY | _QUESTION_VOCAB
+    out = []
+    text = _without_explained_names(normalize_for_search(query)).lower()
+    for word in dict.fromkeys(re.findall(r"[ঀ-৿]+|[a-z][a-z0-9]*", text)):
+        stem = _strip_bn_suffix(word)
+        terms = {*BILINGUAL_DOMAIN_GLOSSARY.get(word, ()), *BILINGUAL_DOMAIN_GLOSSARY.get(stem, ())}
+        if len(word) < 3 or word in general or _is_unit(word) or says_nothing(word) or (terms and terms <= general):
+            continue
+        out.append((word, frozenset({word, stem, *terms})))
+    return out
+
+
+def off_topic(query: str, hits: Sequence[object]) -> bool:
+    """No single passage holds half of what the question is about. "Which energy company's stock should we buy to hedge fuel
+    prices" finds stock in one passage and prices in another; together they are still no answer. A Bangla word without an
+    English term cannot be found in an English source; `unknown_words` judges those."""
+    from .bilingual_retrieval import bilingual_tokenize
+    asked = [(w, forms) for w, forms in content_words(query) if any(re.match(r"[a-z]", f) for f in forms)]
+    if not asked or not hits:
+        return False
+    best = 0
+    for h in hits:
+        words = set(bilingual_tokenize(evidence_haystack([h])[1], expand_glossary=False))
+        words |= {w[:-1] for w in words if w.endswith("s")} | {f"{w}s" for w in words}
+        best = max(best, sum(1 for _, forms in asked if forms & words))
+    return best * 2 < len(asked)
 
 
 def too_much_unknown(query: str, unknown: Sequence[str], names_a_table: bool) -> bool:

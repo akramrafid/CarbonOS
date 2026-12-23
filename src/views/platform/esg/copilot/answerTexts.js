@@ -9,7 +9,7 @@ export const FACTS = ['MONTH_NOT_RECORDED', 'TOTAL_CHANGE', 'SERIES_CHANGE', 'MO
   'PERIOD_PROVISIONAL', 'CAUSE_NOT_RECORDED', 'PERIOD_STATE', 'PERIOD_NOT_CALCULATED', 'EVIDENCE_COUNT', 'DISCLOSURE_GAPS', 'CALCULATION_RUN'];
 export const REASONS = ['NAME_NOT_IN_SOURCES', 'NAME_NOT_IN_PASSAGES', 'EDITION_NOT_IN_SOURCES', 'WORDS_NOT_IN_SOURCES', 'CELL_WITHOUT_VALUE',
   'ROW_NOT_IN_TABLE', 'SEVERAL_ROWS_MATCH', 'NO_CALCULATION', 'NO_MONTHLY_RECORDS', 'MONTH_WITHOUT_RECORD', 'ONE_PERIOD_ONLY', 'SCOPE3_NOT_BY_MONTH',
-  'NO_LEDGER_RECORD'];
+  'NO_LEDGER_RECORD', 'NOTHING_NAMED', 'NO_PASSAGE_ON_QUESTION'];
 const NOTICES = [['Edition transition', 'ipccEdition'], ['GWP edition', 'gwpEdition'], ['Grid factor', 'gridFactor'], ['Regulatory supersession', 'ecrEdition'], ['Mixed corpus', 'mixedSources']];
 
 /** "2026-04" as "Apr 2026"; the name of a reporting period stays as it is. */

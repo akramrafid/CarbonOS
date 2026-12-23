@@ -64,6 +64,15 @@ class TestGroundingSecurity04BR(unittest.TestCase):
         return run_bounded_copilot_turn(query=query, principal=principal, db=db, retriever=self.retriever,
                                         coverage=self.coverage, retrieval_method=METHOD, official_only=official_only)
 
+    def test_a_value_question_that_leaves_its_subject_open_gets_no_value(self):
+        """Found by the first confirmatory run of P04: the same number under several fuels was given as the answer."""
+        for question, code in (("What is the default CH4 emission factor for boilers?", None), ("What is the default value?", "NOTHING_NAMED"),
+                               ("ডিফল্ট মান কত?", "NOTHING_NAMED"), ("টেবিল ১.৪ অনুযায়ী হাইড্রোজেনের ডিফল্ট CO2 নির্গমন ফ্যাক্টর কত?", "ROW_NOT_IN_TABLE")):
+            env = self._ask(self.official, question)
+            self.assertTrue(env.insufficient_data, f"{question}: {env.answer}")
+            if code:
+                self.assertEqual((env.refusal_details or {}).get("code"), code, question)
+
     def test_verified_cell_answer_cites_the_official_row(self):
         env = self._ask(self.official, "What is the default NCV of Lignite in Table 1.2?")
         cells = [c.table_cell for c in env.claims if c.entailment_method == "verified_table_cell"]

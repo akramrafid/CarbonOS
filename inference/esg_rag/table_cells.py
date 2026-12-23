@@ -545,6 +545,12 @@ def _missing_entities(query: str, tables: Sequence[VerifiedTable]) -> List[str]:
             stem = part[:6]
             if not any(v.startswith(stem) for v in vocab) and part not in missing:
                 missing.append(part)
+    if not words or not re.search(r"\([^)]*[A-Za-z]", query):  # Bangla names, unless the English one is given in brackets
+        from .evidence_sufficiency import content_words
+        for word, forms in content_words(query):
+            english = [f for f in forms if re.match(r"[a-z]", f)]
+            if re.match(r"[ঀ-৿]", word) and not any(v.startswith(e[:6]) for e in english for v in vocab):
+                missing.append(word)
     return missing
 
 
@@ -631,6 +637,12 @@ def resolve(query: str, tables: Sequence[VerifiedTable]) -> TableResolution:
             s = _row_score(t, r, qtoks, query)
             if s is not None:
                 candidates.append((s, t, r))
+    if not named:  # "CH4 emission factor for boilers": the row "Boilers" stands under each fuel, and no fuel was named
+        only_family = candidates and all(set(_row_key_tokens(t.rows[r][1])) <= _BROAD and not (
+            t.rows[r][0] and all(_token_matches(g, qtoks) for g in _row_key_tokens(t.rows[r][0]))) for _, t, r in candidates)
+        broad = _broad_name(query, tables, qtoks) if only_family else []
+        if broad:
+            return TableResolution(status="ambiguous", reason="the name covers several rows", candidates=broad[:8])
     if not candidates:
         missing = _missing_entities(query, tables) if named else []
         if 0 < len(missing) <= 3:  # more than three: the sentence is about the table, not about one row of it

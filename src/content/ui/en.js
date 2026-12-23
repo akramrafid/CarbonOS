@@ -650,6 +650,8 @@ export default {
       },
       refusalCode: 'Code for support',
       reason: {
+        NOTHING_NAMED: 'The question names a kind of value, but no fuel, technology or document. Say which one is meant, and the table if you know it.',
+        NO_PASSAGE_ON_QUESTION: 'Some words of the question appear in the sources, but no passage is about the question as a whole.',
         NAME_NOT_IN_SOURCES: 'None of the sources you may read mentions {{terms}}.', NAME_NOT_IN_PASSAGES: 'The passages found do not mention {{terms}}, so they cannot support an answer.',
         EDITION_NOT_IN_SOURCES: 'The {{terms}} edition is not among the loaded sources. Values of another edition are not given in its place.',
         WORDS_NOT_IN_SOURCES: 'These words of your question occur in none of the sources: {{terms}}.',

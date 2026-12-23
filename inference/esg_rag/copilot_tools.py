@@ -118,7 +118,8 @@ _PERIOD_INTENT_RE = re.compile(
     re.I,
 )
 _EVIDENCE_INTENT_RE = re.compile(
-    r"\b(?:list\s+(?:my\s+|our\s+)?(?:evidence|bills|documents)|uploaded\s+bills|evidence\s+vault|bill\s+review\s+status)\b|"
+    r"\b(?:list\s+(?:my\s+|our\s+)?(?:evidence|bills|documents)|uploaded\s+bills|evidence\s+vault|bill\s+review\s+status|"
+    r"(?:evidence|bills?|documents?|files?)\s+(?:(?:is|are|still)\s+)*(?:waiting|pending|awaiting|unreviewed|not\s+(?:yet\s+)?(?:reviewed|approved)))\b|"
     + norm(r"(?:আপলোড\s+করা\s+(?:বিল|নথি)|প্রমাণ\s+নথি|ডকুমেন্ট\s+তালিকা|নথির\s+তালিকা|এভিডেন্স\s+ভল্ট|প্রমাণ\s+ভল্ট)"),
     re.I,
 )

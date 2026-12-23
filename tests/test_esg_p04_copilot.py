@@ -260,6 +260,22 @@ class SmallRules(unittest.TestCase):
         self.assertEqual(es.check_anchors("Which rule covers ECC renewal?", [hit], nowhere).missing_in_evidence, ())
         self.assertEqual(es.check_anchors("Which rule covers CBAM renewal?", [hit], nowhere).reason, "out_of_corpus")
 
+    def test_separate_passages_are_not_put_together_to_an_answer(self):
+        def passage(text):
+            return mock.Mock(edition="", filename="", section_heading="", jurisdiction="", verbatim_text=text)
+        apart = [passage("Fuel stock changes are recorded by the energy company"), passage("Prices of coal")]
+        self.assertTrue(es.off_topic("Which shipping insurer's stock hedges freight prices?", apart))
+        self.assertFalse(es.off_topic("Who records fuel stock changes?", apart))
+        # A Bangla word without an English term cannot be found in an English source and does not count here.
+        self.assertFalse(es.off_topic("প্যাটেন্ট ফুয়েল (Patent Fuel) তৈরিতে কী যোগ করা হয়?", [passage("Patent fuel: a binding agent is added")]))
+        self.assertEqual(es.content_words("What is the default emission factor?"), [])
+        self.assertEqual(es.content_words("ডিফল্ট মান কত?"), [])
+
+    def test_which_documents_wait_is_asked_of_the_register(self):
+        for text in ("Which evidence documents are waiting for review?", "bills not yet approved", "Which files are still pending?"):
+            self.assertEqual(copilot_tools._classify_intent(text), "evidence_metadata", text)
+        self.assertEqual(copilot_tools._classify_intent("Which documents does ECR 2023 require?"), "knowledge_retrieval")
+
     def test_the_switches_are_reported(self):
         self.assertEqual(copilot_tools.build_copilot_readiness_state().generation_readiness["verified_table_cells"], "ADVISORY_REVIEW_REQUIRED")
         with mock.patch.dict(os.environ, {"ESG_COPILOT_TABLE_CELLS": "false"}):
