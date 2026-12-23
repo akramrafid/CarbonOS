@@ -19,6 +19,7 @@ caller's QueryContext authorizes can be cited.
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 import threading
 from dataclasses import dataclass, field, replace
@@ -332,6 +333,33 @@ def _flag_inconsistent_intervals(cells: List[TableCell], numeric_cols: Sequence[
                     cells[idx] = replace(cells[idx], kind="text")
 
 
+STORED_TABLES = Path(__file__).resolve().parent / "corpus" / "official" / "tables.json"
+
+
+def _pack(t: VerifiedTable) -> dict:
+    """Without what the reader of the file knows already: source, hash and page."""
+    return {"id": t.table_id, "caption": t.caption, "numeric": t.numeric_columns, "headers": sorted(t.headers.items()), "units": sorted(t.units.items()),
+            "rows": t.rows, "cells": [[c.row_index, c.row_group, c.row_label, c.column_index, c.column_header, c.raw_value, c.kind, c.qualifier,
+                                       None if c.value is None else str(c.value), c.unit, c.bbox] for c in t.cells]}
+
+
+def _unpack(d: dict, page: int, source_id: str, sha256: str) -> VerifiedTable:
+    cells = tuple(TableCell(d["id"], source_id, sha256, page, *c[:8], None if c[8] is None else Decimal(c[8]), c[9], tuple(c[10]) if c[10] else None)
+                  for c in d["cells"])
+    return VerifiedTable(d["id"], d["caption"], source_id, sha256, page, tuple(d["numeric"]), dict(map(tuple, d["headers"])),
+                         dict(map(tuple, d["units"])), tuple(map(tuple, d["rows"])), cells)
+
+
+def _stored_pages(sha256: str) -> Dict[str, list]:
+    """Tables read from the pinned file earlier, by `python -m esg_rag.table_cells`; a test compares them with a new reading.
+    Reading them from the PDF takes seconds, and the person who asks first would wait for it."""
+    try:
+        stored = json.loads(STORED_TABLES.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return stored["files"].get(sha256, {}) if stored.get("version") == TABLE_EXTRACTION_VERSION else {}
+
+
 def load_pdf_tables(path: Path, *, source_id: str, expected_sha256: str, pages: Iterable[int]) -> Dict[int, List[VerifiedTable]]:
     """Verified tables for the requested pages of a pinned PDF. Fails closed (no tables) when the bytes differ."""
     wanted = sorted(set(pages))
@@ -342,6 +370,10 @@ def load_pdf_tables(path: Path, *, source_id: str, expected_sha256: str, pages: 
             data = path.read_bytes()
             if hashlib.sha256(data).hexdigest() != expected_sha256:
                 return {}
+            stored = _stored_pages(expected_sha256)
+            cached.update({p: [_unpack(t, p, source_id, expected_sha256) for t in stored[str(p)]] for p in todo if str(p) in stored})
+            todo = [p for p in todo if p not in cached]
+        if todo:
             import pdfplumber  # lazy: only needed when a numeric question reaches an official table
 
             try:
@@ -805,3 +837,18 @@ def describe_cell(cell: TableCell) -> str:
 
 def number_tokens(raw: str) -> List[str]:
     return re.findall(r"\d+(?:[  ]\d{3})*(?:\.\d+)?", raw)
+
+
+def store_tables() -> dict:
+    import pdfplumber
+    files = {}
+    for doc in json.loads((STORED_TABLES.parent / "manifest.json").read_text(encoding="utf-8"))["documents"]:
+        path = STORED_TABLES.parent / doc["filename"]
+        if doc["sha256"] and path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == doc["sha256"]:
+            with pdfplumber.open(str(path)) as pdf:
+                files[doc["sha256"]] = {str(n): [_pack(t) for t in _extract_page_tables(page, n, "", doc["sha256"])] for n, page in enumerate(pdf.pages, 1)}
+    return {"version": TABLE_EXTRACTION_VERSION, "files": files}
+
+
+if __name__ == "__main__":
+    STORED_TABLES.write_text(json.dumps(store_tables(), ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")

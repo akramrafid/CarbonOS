@@ -7,9 +7,11 @@ used here; regression cases come from the disclosed Phase 04B test split and the
 from __future__ import annotations
 
 import hashlib
+import json
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
@@ -84,6 +86,15 @@ class TestPdfTableExtraction(unittest.TestCase):
         t26 = _tables(CH2, [25])[0]
         self.assertTrue(all("Liquid Fuels" not in h for h in t26.headers.values()))
         self.assertIn(("Natural Gas", "Combined Cycle"), t26.rows)
+
+    def test_the_stored_tables_are_what_the_pinned_files_say(self):
+        """Refresh with `cd inference && python -m esg_rag.table_cells` when the reading of tables changes."""
+        fresh = tc.store_tables()
+        self.assertEqual(json.loads(json.dumps(fresh)), json.loads(tc.STORED_TABLES.read_text(encoding="utf-8")))
+        self.assertEqual(set(fresh["files"]), {CH1[2], CH2[2]})
+        stored = _tables(CH2, [16, 25])
+        with mock.patch.object(tc, "_CACHE", {}), mock.patch.object(tc, "STORED_TABLES", Path("nowhere.json")):
+            self.assertEqual(_tables(CH2, [16, 25]), stored)  # the same objects, types included
 
     def test_hash_mismatch_and_malformed_pdf_fail_closed(self):
         fname, sid, _ = CH1
