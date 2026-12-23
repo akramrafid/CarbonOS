@@ -102,7 +102,7 @@ test('Phase 6 Route Chunk Prefetch Registry: covers all routes and supports hove
   assert.ok(prefetchCode.includes('requestIdleCallback'), 'Must schedule viewport prefetch in idle time');
 });
 
-test('Phase 6 No Blank Flash, 150ms Progress Bar, and Layout-Matched Skeleton', () => {
+test('Phase 6 No Blank Flash and 150ms Progress Bar', () => {
   const outletCode = fs.readFileSync(
     path.join(ROOT, 'src/components/layout/RouteTransitionOutlet.jsx'),
     'utf-8'
@@ -110,7 +110,7 @@ test('Phase 6 No Blank Flash, 150ms Progress Bar, and Layout-Matched Skeleton', 
   assert.ok(outletCode.includes('useTransition'), 'RouteTransitionOutlet must use React useTransition');
   assert.ok(outletCode.includes('startTransition'), 'RouteTransitionOutlet must wrap route updates in startTransition');
   assert.ok(outletCode.includes('<TopProgressBar'), 'RouteTransitionOutlet must render TopProgressBar');
-  assert.ok(outletCode.includes('<PageSkeleton'), 'RouteTransitionOutlet must use PageSkeleton as Suspense fallback');
+  assert.ok(!outletCode.includes('<Suspense'), 'A Suspense boundary here makes the server send a placeholder before the page');
 
   const progressCode = fs.readFileSync(
     path.join(ROOT, 'src/components/layout/TopProgressBar.jsx'),
@@ -121,15 +121,6 @@ test('Phase 6 No Blank Flash, 150ms Progress Bar, and Layout-Matched Skeleton', 
     'TopProgressBar must wait 150ms before showing'
   );
   assert.ok(progressCode.includes('role="progressbar"'), 'TopProgressBar must have accessible progressbar role');
-
-  const skeletonCode = fs.readFileSync(
-    path.join(ROOT, 'src/components/layout/PageSkeleton.jsx'),
-    'utf-8'
-  );
-  assert.ok(
-    skeletonCode.includes("mode === 'marketing'"),
-    'PageSkeleton must support marketing and dashboard layout shapes'
-  );
 });
 
 test('Phase 6 Scroll Restoration, Heading Focus, Aria-Live Announcement, and Shared-Element LayoutId', () => {

@@ -24,7 +24,7 @@ export function MarketingLayout({ children }) {
       <Navbar />
       <main className="flex-1 min-h-screen w-full flex flex-col min-w-0" id="main-content">
         <ErrorBoundary>
-          <RouteTransitionOutlet mode="marketing">{children}</RouteTransitionOutlet>
+          <RouteTransitionOutlet>{children}</RouteTransitionOutlet>
         </ErrorBoundary>
       </main>
       <Footer />

@@ -43,7 +43,9 @@ for (const route of ROUTES) {
           if (m.type() === "error" && !(route === "/no-such-page" && m.text().includes("404")) && !/^https?:\/\/(?!127\.0\.0\.1)/.test(m.location().url)) found.push(`${at}: console ${m.text().slice(0, 200)}`);
         });
         const response = await page.goto(route, { waitUntil: "load" });
-        const sent = (await response!.text()).match(/<html[^>]*\blang="(\w+)"/)?.[1];
+        const html = await response!.text();
+        if (html.match(/data-route-path[\s\S]*?<\/main>/)?.[0].includes('<template id="B:')) found.push(`${at}: the server sent a placeholder instead of the page`);
+        const sent = html.match(/<html[^>]*\blang="(\w+)"/)?.[1];
         if (sent !== lang) found.push(`${at}: the server sent lang="${sent}"`);
         await expect(page.locator("h1").first()).toBeVisible({ timeout: 15_000 });
         if (route.startsWith("/platform/esg")) await expect(page.locator("[data-workspace-section]")).toBeVisible({ timeout: 20_000 });

@@ -120,7 +120,7 @@ export function DashboardLayout({ children }) {
             <DashboardLayoutContext.Provider value={true}>
               <RouteStatusBanner pathname={pathname} />
               <ErrorBoundary>
-                <RouteTransitionOutlet mode="dashboard">{children}</RouteTransitionOutlet>
+                <RouteTransitionOutlet>{children}</RouteTransitionOutlet>
               </ErrorBoundary>
             </DashboardLayoutContext.Provider>
           </main>

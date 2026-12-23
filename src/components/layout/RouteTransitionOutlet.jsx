@@ -1,7 +1,6 @@
 'use client';
 
 import React, {
-  Suspense,
   useState,
   useEffect,
   useRef,
@@ -16,7 +15,6 @@ import {
 import { useRoutePrefetcher } from '../../lib/routePrefetch';
 import { findNavItemByRoute } from '../../config/nav.config';
 import TopProgressBar from './TopProgressBar';
-import PageSkeleton from './PageSkeleton';
 
 const SCROLL_STORAGE_KEY = 'carbonos-scroll-positions';
 const MAX_SCROLL_ENTRIES = 30;
@@ -84,7 +82,7 @@ function formatFallbackTitle(pathname = '/') {
 /**
  * Inner lifecycle helper rendered inside `<m.div key={displayedLocation.pathname}>`
  * so its effect runs ONLY after `AnimatePresence mode="wait"` finishes exiting the previous
- * route and `<Suspense>` mounts the new route's DOM.
+ * route and the new route's DOM is mounted.
  */
 function RouteMountEffect({
   displayedLocation,
@@ -169,12 +167,11 @@ function RouteMountEffect({
  * - Only the content outlet transitions; the persistent shell stays mounted.
  * - Uses Framer Motion `AnimatePresence` (never combined with native View Transitions).
  * - Exit ~120ms, Enter ~220ms, 8px direction-aware vertical translate (fade-only under prefers-reduced-motion).
- * - Wraps route updates in `startTransition` to prevent blank flashes, paired with `TopProgressBar` (>150ms)
- *   and layout-matching `PageSkeleton`.
+ * - Wraps route updates in `startTransition` to prevent blank flashes, paired with `TopProgressBar` (>150ms).
  * - Scrolls to top on new routes (`PUSH`/`REPLACE`) and restores scroll position on `POP` (Back/Forward).
  * - Moves focus to the page's primary `<h1>` and announces route changes via `aria-live="polite"`.
  */
-export function RouteTransitionOutlet({ mode = 'dashboard', children }) {
+export function RouteTransitionOutlet({ children }) {
   const pathname = usePathname() || '/';
   const prefersReducedMotion = useReducedMotion();
   const [isPending, startTransition] = useTransition();
@@ -281,17 +278,17 @@ export function RouteTransitionOutlet({ mode = 'dashboard', children }) {
             data-route-path={displayedLocation.pathname}
             data-route-direction={direction}
           >
-            <Suspense fallback={<PageSkeleton mode={mode} />}>
-              <RouteMountEffect
-                displayedLocation={displayedLocation}
-                navigationType={navigationType}
-                containerRef={containerRef}
-                isInitialMountRef={isInitialMountRef}
-                isRestoringScrollRef={isRestoringScrollRef}
-                onAnnounce={setAnnouncement}
-              />
-              {displayedChildren}
-            </Suspense>
+            {/* No Suspense here: the server then sent a placeholder first and the page in a hidden part, and an update
+                before the swap showed a blank page. A transition keeps the last page until the next one is ready. */}
+            <RouteMountEffect
+              displayedLocation={displayedLocation}
+              navigationType={navigationType}
+              containerRef={containerRef}
+              isInitialMountRef={isInitialMountRef}
+              isRestoringScrollRef={isRestoringScrollRef}
+              onAnnounce={setAnnouncement}
+            />
+            {displayedChildren}
           </m.div>
         </AnimatePresence>
       </div>

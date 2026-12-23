@@ -7,7 +7,7 @@ const View = dynamic(
   () => import('@/views/platform/esg/EsgWorkspace').then((m) => m.EsgCallback),
   {
     ssr: false,
-    loading: () => <PageSkeleton mode="dashboard" />,
+    loading: () => <PageSkeleton />,
   }
 );
 
