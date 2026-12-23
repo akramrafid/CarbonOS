@@ -33,7 +33,7 @@ python3.12 -m venv .venv
 scripts/demo/offline.sh
 ```
 
-Then open <http://127.0.0.1:3000/platform/esg>. This starts the web app and the ESG service on your computer and creates the fictional company. After the first build it needs no network.
+Then open <http://127.0.0.1:3000/platform/esg>. This starts the web app and the ESG service on your computer and creates the fictional company. After the first build it needs no network. To read scanned bills, also install Tesseract with the Bangla language (`ben`).
 
 | Command | Use |
 |---|---|
@@ -50,6 +50,7 @@ For development, run `npm run dev` and, in `inference/`, `uvicorn esg_app:app --
 | Web app | `src/` | Next.js 16, React 19. English and Bangla. Shows figures, never calculates official ones |
 | ESG service | `inference/esg_app.py`, `inference/esg_rag/` | FastAPI. The only source of ledger figures. PostgreSQL, or SQLite on one computer |
 | Research tools | `inference/main.py`, `inference/carbon_monitoring/` | Satellite, forest and crop models. Heavy, and separate from the ESG service |
+| Document reader | `python -m esg_rag.document_worker` in `inference/` | Reads uploaded files in a process of its own. `offline.sh` and Compose start it |
 | Farmer service | `backend/` | Django. Farmer accounts and saved crop photos |
 | Demonstration data | `inference/esg_rag/demo_fixture/` | Versioned and checksummed, with totals from a separate calculation |
 | Development workflow | `orchestrator/`, `agents/` | See [AGENTS.md](AGENTS.md) |
@@ -67,7 +68,7 @@ CI also runs the tests on PostgreSQL, mutation tests of the calculation, a secre
 ## Documents
 
 - [Accounting method](docs/esg/ACCOUNTING_METHODOLOGY.md)
-- [Current phase report](docs/carbonos-v4/p01/00_EXECUTIVE_SUMMARY.md)
-- [Full audit that this phase answers](docs/carbonos-v4/p00/01_FULL_SYSTEM_AUDIT.md)
+- Phase reports: [P04 documents and Copilot](docs/carbonos-v4/p04/00_EXECUTIVE_SUMMARY.md) (conditional pass), [P03 interface](docs/carbonos-v4/p03/00_EXECUTIVE_SUMMARY.md) (conditional pass), [P02 accounting](docs/carbonos-v4/p02/00_EXECUTIVE_SUMMARY.md) (conditional pass), [P01 security and claims](docs/carbonos-v4/p01/00_EXECUTIVE_SUMMARY.md) (**blocked** on actions of the owner)
+- [Full audit that these phases answer](docs/carbonos-v4/p00/01_FULL_SYSTEM_AUDIT.md)
 
 `PRODUCT.md`, `PROJECT_REVIEW.md` and `plan.md` are historical and contain claims that were never true.
