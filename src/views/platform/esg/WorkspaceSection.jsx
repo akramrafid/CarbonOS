@@ -68,7 +68,7 @@ export default function WorkspaceSection({ section, org, me, perms, refData, isD
       return (
         <div className="space-y-6">
           <DisclosuresPanel me={me?.sub} can={can} periods={periods} />
-          <ComplianceAndBoundariesPanel can={can} periods={periods} facilities={facilities} />
+          <ComplianceAndBoundariesPanel me={me?.sub} can={can} periods={periods} facilities={facilities} />
         </div>
       );
     case 'metrics':

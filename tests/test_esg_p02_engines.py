@@ -340,6 +340,9 @@ class EnergyBalance(unittest.TestCase):
         self.assertEqual(self.balance(rows, facs=facs)["electricity"]["used_kwh"], D(1000))
         self.assertEqual(self.balance(rows, "equity_share", facs)["electricity"]["used_kwh"], D(1250))
         self.assertEqual(self.balance([])["status"], "NO_DATA")
+        # A flow without a record is told apart from a recorded zero.
+        self.assertEqual(self.balance([])["electricity_recorded"], [])
+        self.assertEqual(self.balance(rows, facs=facs)["electricity_recorded"], ["purchased_kwh"])
         with self.assertRaises(ValueError):
             self.balance([], "bogus")
 

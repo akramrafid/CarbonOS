@@ -243,7 +243,7 @@ function SendStep({ bill, periods, onBack, onSent }) {
           <div key={i} className="space-y-1 text-sm">
             <p className="text-lg font-semibold tabular-nums text-fg-primary">
               {formatQuantity(l.emissions_kg)} kg CO₂e{' '}
-              <span className="text-sm font-normal text-fg-secondary">{t(`workspace.activity.${l.activity_type}`)}, {t('workspace.ledgerPage.scope', { scope: l.scope })}{l.uncertainty_pct ? `, ${t('workspace.intake.uncertainty', { pct: l.uncertainty_pct })}` : ''}</span>
+              <span className="text-sm font-normal text-fg-secondary">{t(`workspace.activity.${l.activity_type}`)}, {t('workspace.ledgerPage.scope', { scope: l.scope })}, {l.uncertainty_pct != null ? t('workspace.intake.uncertainty', { pct: Number(l.uncertainty_pct) }) : t('workspace.intake.uncertaintyUnknown')}</span>
             </p>
             <p className="break-words font-mono text-xs text-fg-secondary">{l.formula}</p>
             <p className="text-xs text-fg-secondary">{t('workspace.ledgerPage.factorSource')}: {preview.factor_citations?.find((c) => c.factor_id === l.factor_id)?.source_publisher || '—'}</p>

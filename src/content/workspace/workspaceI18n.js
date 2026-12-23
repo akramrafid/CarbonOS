@@ -2,7 +2,12 @@
 // Bangla with identical key structure. Merged into the app's i18n resources by src/i18n.js.
 // Product names, framework names and units stay in Latin script so they match the ledger and reports.
 
+import { ACCOUNTING_BN, ACCOUNTING_EN } from './accountingTexts.js';
 import { TASKS_BN, TASKS_EN } from './taskTexts.js';
+
+// Both files may add texts to one group (a status, an activity, an exception).
+const withAccounting = (tasks, accounting) => Object.fromEntries(
+  Object.keys({ ...tasks, ...accounting }).map((group) => [group, { ...tasks[group], ...accounting[group] }]));
 
 const SECTION_EN = {
   overview: 'Command Center',
@@ -813,10 +818,10 @@ export const WORKSPACE_I18N = {
         cancel: 'Cancel',
       },
       sections: SECTION_EN,
-      ...TASKS_EN,
+      ...withAccounting(TASKS_EN, ACCOUNTING_EN),
       cc: CC_EN,
       ledger: LEDGER_EN,
-      factors: FACTORS_EN,
+      factors: { ...FACTORS_EN, ...ACCOUNTING_EN.factors },
       evidence: EVIDENCE_EN,
       copilot: COPILOT_EN,
       compliance: COMPLIANCE_EN,
@@ -960,10 +965,10 @@ export const WORKSPACE_I18N = {
         cancel: 'বাতিল',
       },
       sections: SECTION_BN,
-      ...TASKS_BN,
+      ...withAccounting(TASKS_BN, ACCOUNTING_BN),
       cc: CC_BN,
       ledger: LEDGER_BN,
-      factors: FACTORS_BN,
+      factors: { ...FACTORS_BN, ...ACCOUNTING_BN.factors },
       evidence: EVIDENCE_BN,
       copilot: COPILOT_BN,
       compliance: COMPLIANCE_BN,

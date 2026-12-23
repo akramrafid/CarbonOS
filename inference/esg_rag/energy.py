@@ -187,11 +187,12 @@ def balance(activities: List[acc.Activity], facilities: Dict[str, acc.Facility],
                                 "storage_net_kwh": k["storage_charge_kwh"] - k["storage_discharge_kwh"]},
                 "gj": g, "energy": energy}
 
-    def figures(t: Dict[str, object], missing: List[str]) -> Dict[str, object]:
+    def figures(t: Dict[str, object], missing: List[str], recorded: Dict[str, Decimal]) -> Dict[str, object]:
         k = t["electricity"]
         known = t["energy"]
         return {
             "electricity": {name: _q(v) for name, v in k.items()},
+            "electricity_recorded": sorted(recorded),  # a flow that is not here has no record: its 0 is not a reading
             **{name: _q(v) for name, v in t["gj"].items()},
             "electricity_purchased_gj": _q(k["purchased_kwh"] * GJ_PER_KWH),
             "onsite_renewable_generation_gj": _q(k["onsite_renewable_kwh"] * GJ_PER_KWH),
@@ -239,7 +240,7 @@ def balance(activities: List[acc.Activity], facilities: Dict[str, acc.Facility],
         return INCONSISTENT if INCONSISTENT in found else INCOMPLETE if INCOMPLETE in found else COMPLETE
 
     e = total(all_k, all_g)
-    out = figures(e, [r for rows in unknown.values() for r in rows])
+    out = figures(e, [r for rows in unknown.values() for r in rows], all_k)
     k = out["electricity"]
     return {
         "version": VERSION, "standard": STANDARD, "status": status() if inside else "NO_DATA",
@@ -247,7 +248,7 @@ def balance(activities: List[acc.Activity], facilities: Dict[str, acc.Facility],
         **out,
         "equation": (f"{k['purchased_kwh']} bought + {k['onsite_renewable_kwh']} on-site renewable + "
                      f"{k['captive_output_kwh']} own generators - {k['export_kwh']} exported = {k['used_kwh']} kWh used"),
-        "by_facility": [{"facility_id": fid, "status": status(fid), **figures(t, unknown[fid])}
+        "by_facility": [{"facility_id": fid, "status": status(fid), **figures(t, unknown[fid], kwh[fid])}
                         for fid, t in totals.items()],
         "generators": losses,
         "attributes": [{"instrument_id": i.id, "facility_id": i.facility_id, "type": i.instrument_type, "ref": i.ref,

@@ -6,13 +6,14 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { esgGet } from '../../../../lib/esgApi';
 import { Button, Notice, Panel, Table, formatQuantity, formatTonnes, personName, useEsgData } from '../ui';
+import { BaseYearState, EnergyBalance, Scope3Categories, Uncertainty, UncertaintyNote } from './AccountingBlocks';
 import { billIdOf } from '../evidence/evidenceModel';
 import LedgerRecordDrawer from '../ledger/LedgerRecordDrawer';
 
 const tonnes = (kg) => (kg === null || kg === undefined ? null : Number(kg) / 1000);
 
 /** An open period's run in the shape of a locked report. Unit conversion only. */
-export function runAsReport(run, { org, period, facilities, scope3Tonnes }) {
+export function runAsReport(run, { org, period, facilities }) {
   return {
     organization: org,
     period,
@@ -24,9 +25,12 @@ export function runAsReport(run, { org, period, facilities, scope3Tonnes }) {
     totals_tco2e: {
       scope1: tonnes(run.scope1_kg), scope2_location_based: tonnes(run.scope2_location_kg), scope2_market_based: tonnes(run.scope2_market_kg),
       scope2_market_based_status: (run.exceptions || []).some((x) => x.code === 'MARKET_FALLBACK_GRID_AVERAGE') ? 'GRID_AVERAGE_FALLBACK' : null,
-      scope3: scope3Tonnes,
+      scope3: tonnes(run.scope3?.total_kg),
     },
     uncertainty: run.uncertainty,
+    scope3: run.scope3,
+    energy_consumption: run.energy,
+    base_year: run.base_year,
     by_facility: Object.entries(run.by_facility || {}).map(([id, v]) => ({
       facility_id: id, facility_name: facilities[id] || null,
       scope1_tco2e: tonnes(v.scope1_kg), scope2_location_tco2e: tonnes(v.scope2_location_kg),
@@ -76,8 +80,8 @@ export default function ReportDocument({ report, sha256, canReview, onClose }) {
   const totalRows = [
     ['scope1', totals.scope1, report.uncertainty?.scope1], ['scope2Location', totals.scope2_location_based, report.uncertainty?.scope2_location],
     ['scope2Market', totals.scope2_market_based, report.uncertainty?.scope2_market],
-    ['scope3', totals.scope3, report.scope3_uncertainty_pct ? { uncertainty_pct: report.scope3_uncertainty_pct } : null],
-  ].map(([id, value, unc]) => ({ id, value, unc: unc?.uncertainty_pct }));
+    ['scope3', totals.scope3, report.scope3?.uncertainty || (report.scope3_uncertainty_pct ? { uncertainty_pct: report.scope3_uncertainty_pct } : null)],
+  ].map(([id, value, unc]) => ({ id, value, unc: value === null || value === undefined ? null : unc }));
   const amount = (v) => (v === null || v === undefined ? t('workspace.reports.notReported') : formatTonnes(Number(v) * 1000));
   const heading = (key) => <h3 className="text-base font-semibold text-fg-primary">{t(`workspace.report.${key}`)}</h3>;
 
@@ -96,9 +100,9 @@ export default function ReportDocument({ report, sha256, canReview, onClose }) {
         <Table caption={t('workspace.report.totals')} rows={totalRows} columns={[
           { key: 'id', label: t('workspace.report.measure'), render: (r) => t(`workspace.reports.${r.id}`) },
           { key: 'value', label: t('workspace.report.emissions'), render: (r) => <span className="font-semibold tabular-nums" data-report-total={r.id}>{amount(r.value)}</span> },
-          { key: 'unc', label: t('workspace.report.uncertainty'), render: (r) => (r.unc ? `±${r.unc}%` : '—') },
+          { key: 'unc', label: t('workspace.report.uncertainty'), render: (r) => <Uncertainty value={r.unc} /> },
         ]} />
-        <p className="text-xs text-fg-secondary">{t('workspace.common.uncertaintyNote')}</p>
+        <UncertaintyNote uncertainty={report.uncertainty} />
 
         {heading('byFacility')}
         <Table caption={t('workspace.report.byFacility')} rowKey="facility_id" rows={report.by_facility} columns={[
@@ -107,6 +111,10 @@ export default function ReportDocument({ report, sha256, canReview, onClose }) {
           { key: 'scope1', label: t('workspace.reports.scope1'), render: (f) => amount(f.scope1_tco2e ?? f.scope1_kg) },
           { key: 'scope2', label: t('workspace.reports.scope2Location'), render: (f) => amount(f.scope2_location_tco2e ?? f.scope2_location_kg) },
         ]} />
+
+        {report.energy_consumption && <>{heading('energy')}<EnergyBalance energy={report.energy_consumption} facilityName={facilityName} /></>}
+        {report.scope3?.categories && <>{heading('scope3')}<Scope3Categories scope3={report.scope3} /></>}
+        {report.base_year && <>{heading('baseYear')}<BaseYearState value={report.base_year} /></>}
 
         {heading('missing')}
         {gaps.length === 0 ? <p className="text-sm text-fg-secondary">{coverage.data ? t('workspace.report.none') : t('workspace.common.loading')}</p> : (
@@ -119,10 +127,10 @@ export default function ReportDocument({ report, sha256, canReview, onClose }) {
 
         {heading('factors')}
         <Table caption={t('workspace.report.factors')} rows={factors} columns={[
-          { key: 'activity_type', label: t('workspace.report.source'), render: (f) => t(`workspace.activity.${f.activity_type}`) },
+          { key: 'activity_type', label: t('workspace.report.source'), render: (f) => t(`workspace.activity.${f.activity_type}`, f.activity_type) },
           { key: 'kgco2e_per_unit', label: t('workspace.report.factorValue'), render: (f) => <span className="tabular-nums">{Number(f.kgco2e_per_unit)} kg CO₂e/{f.unit}, v{f.version}</span> },
           { key: 'source_publisher', label: t('workspace.report.document'), render: (f) => <span>{f.source_publisher}{f.source_document ? <span className="block text-xs text-fg-secondary">{f.source_document}</span> : null}</span> },
-          { key: 'uncertainty_pct', label: t('workspace.report.uncertainty'), render: (f) => (f.uncertainty_pct ? `±${Number(f.uncertainty_pct)}%` : '—') },
+          { key: 'uncertainty_pct', label: t('workspace.report.uncertainty'), render: (f) => (f.uncertainty_pct != null ? `±${Number(f.uncertainty_pct)}%` : t('workspace.unc.unknown')) },
         ]} />
 
         {heading('linesByFacility')}
@@ -132,11 +140,12 @@ export default function ReportDocument({ report, sha256, canReview, onClose }) {
           { key: 'dates', label: t('workspace.report.dates'), render: (l) => (l.record ? <span className="whitespace-nowrap">{l.record.activity_start} – {l.record.activity_end}</span> : '—') },
           { key: 'quantity', label: t('workspace.report.quantity'), render: (l) => <span className="whitespace-nowrap tabular-nums">{formatQuantity(l.quantity)} {l.unit}</span> },
           { key: 'emissions_kg', label: t('workspace.report.emissions'), render: (l) => <span className="whitespace-nowrap tabular-nums">{formatQuantity(l.emissions_kg)} kg CO₂e</span> },
-          { key: 'evidence', label: t('workspace.report.evidence'), render: (l) => (l.record ? (
-            <Button variant="link" size="sm" className="!justify-start text-left" onClick={() => setRecord(l.record)} aria-label={t('workspace.report.openRecord', { facility: facilityName[l.facility_id], activity: activityOf(l), from: l.record.activity_start })}>
-              {billIdOf(l.record) ? t('workspace.report.fromBill') : l.record.source_ref || t('workspace.ledgerPage.noSource')}
-            </Button>
-          ) : '—') },
+          { key: 'evidence', label: t('workspace.report.evidence'), render: (l) => {
+            if (!l.record) return '—';
+            const text = billIdOf(l.record) ? t('workspace.report.fromBill') : l.record.source_ref || t('workspace.ledgerPage.noSource');
+            const open = t('workspace.report.openRecord', { facility: facilityName[l.facility_id], activity: activityOf(l), from: l.record.activity_start });
+            return <Button variant="link" size="sm" className="!justify-start text-left" onClick={() => setRecord(l.record)} aria-label={`${text}. ${open}`}>{text}</Button>;
+          } },
         ]} />
 
         {heading('limitations')}

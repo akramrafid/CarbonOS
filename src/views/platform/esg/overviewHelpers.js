@@ -26,59 +26,21 @@ function kgToTonnes(kgValue, fallbackTonnes = null) {
 }
 
 /**
- * Extract deterministic GHG inventory totals from a CalculationRun and approved Scope 3 records.
- * Returns null values (never placeholders) when no calculation run or approved Scope 3 data exists.
+ * GHG inventory totals of a calculation run. The service adds them up; the browser converts kg to tonnes.
+ * A run made before methodology 1.5 has no Scope 3 and no overall total: both stay null until it is calculated again.
  */
-export function extractRunScopeTotals(run, scope3Records = []) {
-  const listScope3 = Array.isArray(scope3Records) ? scope3Records : [];
-  const approvedScope3 = listScope3.filter((r) => normalizeStatus(r.status) === 'APPROVED');
-
-  let scope3Tonnes = null;
-  if (approvedScope3.length > 0) {
-    scope3Tonnes = approvedScope3.reduce((sum, r) => {
-      const t = kgToTonnes(r.emissions_kg, r.co2e_tonnes);
-      return sum + (t || 0);
-    }, 0);
-  }
-
+export function extractRunScopeTotals(run) {
   if (!run) {
     return {
-      hasRun: false,
-      runId: null,
-      scope1Tonnes: null,
-      scope2LocationTonnes: null,
-      scope2MarketTonnes: null,
-      scope3Tonnes,
-      scope3ApprovedCount: approvedScope3.length,
-      scope3TotalCount: listScope3.length,
-      totalTonnes: scope3Tonnes,
-      uncertainty: null,
-      boundaryMethod: null,
-      methodologyVersion: null,
-      gwpBasis: null,
-      inputSha256: null,
-      createdBy: null,
-      createdAt: null,
-      periodRevision: null,
-      blockingExceptions: [],
-      warningExceptions: [],
-      memo: {},
-      excluded: [],
+      hasRun: false, runId: null, scope1Tonnes: null, scope2LocationTonnes: null, scope2MarketTonnes: null, scope3Tonnes: null,
+      totalTonnes: null, uncertainty: null, boundaryMethod: null, methodologyVersion: null, gwpBasis: null, inputSha256: null,
+      createdBy: null, createdAt: null, periodRevision: null, blockingExceptions: [], warningExceptions: [], memo: {}, excluded: [],
     };
   }
 
   const scope1Tonnes = kgToTonnes(run.scope1_kg, run.summary?.scope1_tco2e);
   const scope2LocationTonnes = kgToTonnes(run.scope2_location_kg, run.summary?.scope2_tco2e);
-  const scope2MarketTonnes = run.scope2_market_kg != null
-    ? kgToTonnes(run.scope2_market_kg)
-    : toFiniteNumber(run.summary?.scope2_market_tco2e);
-
-  if (scope3Tonnes === null && run.summary?.scope3_tco2e != null && listScope3.length === 0) {
-    scope3Tonnes = toFiniteNumber(run.summary.scope3_tco2e);
-  }
-
-  const parts = [scope1Tonnes, scope2LocationTonnes, scope3Tonnes].filter((v) => v !== null);
-  const totalTonnes = parts.length > 0 ? parts.reduce((a, b) => a + b, 0) : null;
+  const scope2MarketTonnes = kgToTonnes(run.scope2_market_kg, run.summary?.scope2_market_tco2e);
 
   const exceptions = Array.isArray(run.exceptions) ? run.exceptions : [];
   return {
@@ -87,11 +49,9 @@ export function extractRunScopeTotals(run, scope3Records = []) {
     scope1Tonnes,
     scope2LocationTonnes,
     scope2MarketTonnes,
-    scope3Tonnes,
-    scope3ApprovedCount: approvedScope3.length,
-    scope3TotalCount: listScope3.length,
-    totalTonnes,
-    uncertainty: run.uncertainty || null,
+    scope3Tonnes: kgToTonnes(run.scope3?.total_kg),
+    totalTonnes: kgToTonnes(run.total_location_based_kg),
+    uncertainty: run.uncertainty ? { ...run.uncertainty, scope3: run.scope3?.uncertainty || null, total: run.combined_uncertainty || null } : null,
     boundaryMethod: run.boundary_method || null,
     methodologyVersion: run.methodology_version || null,
     gwpBasis: run.gwp_basis || null,

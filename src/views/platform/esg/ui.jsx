@@ -113,10 +113,10 @@ export function Select({ label, hint, error, options, ...props }) {
 
 export { UniversalButton as Button };
 
-export function Table({ caption, columns, rows, rowKey = 'id' }) {
+export function Table({ caption, columns, rows, rowKey = 'id', narrow = false }) {
   return (
     <div role="region" aria-label={caption} tabIndex={0} className="overflow-x-auto rounded-lg border border-border-subtle focus-ring-standard">
-      <table className="w-full min-w-[600px] text-left text-sm">
+      <table className={`w-full text-left text-sm ${narrow ? '' : 'min-w-[600px]'}`}>
         <caption className="sr-only">{caption}</caption>
         <thead className="bg-bg-elevated/70 font-mono text-[11px] uppercase tracking-wider text-fg-secondary">
           <tr>{columns.map((c) => <th key={c.key} scope="col" className="px-3 py-2">{c.label}</th>)}</tr>
@@ -155,6 +155,8 @@ export function StatusBadge({ status }) {
     REJECTED: 'bg-red-500/15 text-red-700 dark:text-red-300', SUPERSEDED: 'bg-bg-muted text-fg-muted line-through', RETIRED: 'bg-bg-muted text-fg-muted',
     PUBLISHED: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300', IN_REVIEW: 'bg-amber-500/15 text-amber-800 dark:text-amber-300', MISSING_DATA: 'bg-red-500/15 text-red-700 dark:text-red-300',
     POSTED: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300', EXTRACTED: 'bg-amber-500/15 text-amber-800 dark:text-amber-300', UNKNOWN_PROFILE: 'bg-red-500/15 text-red-700 dark:text-red-300',
+    CALCULATED: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300', APPLIED: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+    PENDING: 'bg-amber-500/15 text-amber-800 dark:text-amber-300', PARTIAL: 'bg-amber-500/15 text-amber-800 dark:text-amber-300',
     NOT_STARTED: 'bg-bg-muted text-fg-secondary', NOT_APPLICABLE: 'bg-bg-muted text-fg-muted',
   }[status] || 'bg-bg-muted text-fg-secondary';
   return <span data-status={status} className={`inline-block whitespace-nowrap rounded px-2 py-0.5 text-xs font-medium ${tone}`}>{t(`workspace.status.${status}`, status)}</span>;

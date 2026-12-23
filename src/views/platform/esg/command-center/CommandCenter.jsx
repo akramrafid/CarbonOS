@@ -15,7 +15,7 @@ import { sectionHref } from '../../../../config/workspaceSections';
 import { latestRun } from '../calculationRuns';
 import CoverageTable from './CoverageTable';
 import {
-  TREND_PERIOD_LIMIT, evidenceCoverage, facilityContribution, inventoryState, readinessChecklist, trendSeries, workQueue,
+  TREND_PERIOD_LIMIT, evidenceCoverage, facilityContribution, readinessChecklist, trendSeries, workQueue,
 } from './commandCenterModel';
 import {
   EvidenceCoverage, FacilityContribution, InventoryHero, ReadinessChecklist, TextLink, TrendPanel, WorkQueue,
@@ -92,7 +92,6 @@ export default function CommandCenter({ periods, facilities, isDemoWorkspace, pe
   const runs = useRunsByPeriod(trendIds, period?.status);
   const activity = useActivitySummary(activePeriodId, facilityId);
   const factorDrafts = useEsgData('/api/esg/factors?status=DRAFT&limit=1');
-  const scope3 = useEsgData(activePeriodId ? `/api/esg/scope3-records?period_id=${activePeriodId}&limit=200` : null);
   const frameworks = useEsgData('/api/esg/disclosure-frameworks');
   const snapshots = useEsgData(activePeriodId ? `/api/esg/periods/${activePeriodId}/snapshots` : null);
   const fwList = Array.isArray(frameworks.data) ? frameworks.data : (frameworks.data?.items || []);
@@ -108,9 +107,8 @@ export default function CommandCenter({ periods, facilities, isDemoWorkspace, pe
   }
 
   const run = runs.runs[activePeriodId] ?? null;
-  const inventory = extractRunScopeTotals(run, scope3.data?.items || []);
+  const inventory = extractRunScopeTotals(run);
   const runState = activePeriodId in runs.runs ? 'ready' : runs.error ? 'failed' : 'loading';
-  const totalState = inventoryState({ runState, scope3 });
   const contribution = facilityContribution(facilities, run);
   const page = activity.page;
   const capped = Boolean(page && typeof page.total === 'number' && page.total > (page.items?.length ?? 0));
@@ -138,7 +136,7 @@ export default function CommandCenter({ periods, facilities, isDemoWorkspace, pe
 
   return (
     <div className="space-y-6" data-command-center>
-      <Notice error={runs.error || scope3.error || activity.error} />
+      <Notice error={runs.error || activity.error} />
 
       <section aria-label={t('workspace.cc.contextTitle', 'Period and facility')} className="flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-border-subtle bg-bg-surface p-4">
         <div className="flex flex-wrap items-end gap-3">
@@ -175,7 +173,7 @@ export default function CommandCenter({ periods, facilities, isDemoWorkspace, pe
       </section>
 
       <div className="grid gap-6 lg:grid-cols-12">
-        <InventoryHero inventory={inventory} period={period} state={totalState} />
+        <InventoryHero inventory={inventory} period={period} state={runState} />
         <ReadinessChecklist items={readiness} />
         <CoverageTable periodId={activePeriodId} facilities={facilities} facilityId={facilityId} />
         <WorkQueue items={queue} permissions={permissions} />

@@ -153,7 +153,7 @@ async function rehearse(browser, run) {
       check((await report.innerText()).includes(T.report.demo), 'the report is not marked as a demonstration');
     });
     await step('evidence', async () => { // D-07
-      await page.locator('[data-report-document]').getByRole('button', { name: T.report.openRecord.replace('{{facility}}', 'Shapla Dyeing Unit (fictional)').replace('{{activity}}', T.activity.electricity).replace('{{from}}', '2026-06-01'), exact: true }).click();
+      await page.locator('[data-report-document]').getByRole('button', { name: T.report.openRecord.replace('{{facility}}', 'Shapla Dyeing Unit (fictional)').replace('{{activity}}', T.activity.electricity).replace('{{from}}', '2026-06-01') }).click();
       const record = page.locator('[data-ledger-record]');
       await record.getByText(T.person.contributor).first().waitFor();
       await record.getByText(T.person.reviewer).first().waitFor();

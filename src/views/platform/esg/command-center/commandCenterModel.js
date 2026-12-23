@@ -1,7 +1,7 @@
 // Pure derivations for the Command Center. Everything here re-arranges values the API already returned:
 // no emissions are calculated in the browser, missing values stay null, and nothing is scored.
 import { hasEvidenceMetadata } from '../../../../lib/ledgerEvidence.js';
-import { extractRunScopeTotals, normalizeStatus, toFiniteNumber } from '../overviewHelpers.js';
+import { normalizeStatus, toFiniteNumber } from '../overviewHelpers.js';
 import { sectionHref } from '../../../../config/workspaceSections.js';
 
 const KG_PER_TONNE = 1000;
@@ -103,16 +103,6 @@ export function workQueue({ counts, factorDrafts = null, exceptions = [], hasRun
 }
 
 /**
- * Whether the total may be shown. It adds the calculation run and the Scope 3 records, so it needs both, completely:
- * a sum of only the parts that arrived would look like a lower total.
- */
-export function inventoryState({ runState, scope3 }) {
-  if (runState === 'failed' || scope3.error) return 'failed';
-  if (runState !== 'ready' || !scope3.data) return 'loading';
-  return (scope3.data.total ?? 0) > (scope3.data.items?.length ?? 0) ? 'failed' : 'ready';
-}
-
-/**
  * Reporting readiness as a checklist. Deliberately no score or percentage: each item is done, to do, blocked or
  * unknown, with where to act. It prepares a report; it does not determine compliance.
  */
@@ -156,12 +146,10 @@ export function trendSeries(periods = [], runsByPeriod = {}) {
     .slice(-TREND_PERIOD_LIMIT)
     .map((p) => {
       const run = runsByPeriod[p.id] || null;
-      const totals = run ? extractRunScopeTotals(run, []) : null;
-      const parts = totals ? [totals.scope1Tonnes, totals.scope2LocationTonnes].filter((v) => v !== null) : [];
       return {
         periodId: p.id,
         label: p.name || p.id,
-        value: parts.length ? parts.reduce((s, v) => s + v, 0) : null,
+        value: tonnes(run?.total_scope1_2_location_kg),
         runId: run?.id || null,
         status: p.status || null,
       };
