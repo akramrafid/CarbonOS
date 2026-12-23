@@ -27,8 +27,13 @@ for (const route of ROUTES) {
         await context.addInitScript((value) => {
           localStorage.setItem("carbonos-theme", value);
           (window as any).__cls = 0;
+          (window as any).__moved = [];
           new PerformanceObserver((list) => {
-            for (const e of list.getEntries() as any[]) if (!e.hadRecentInput) (window as any).__cls += e.value;
+            for (const e of list.getEntries() as any[]) if (!e.hadRecentInput) {
+              (window as any).__cls += e.value;
+              // What moved, so that a failure on another computer can be understood from its message.
+              if (e.value > 0.02) (window as any).__moved.push(`${e.value.toFixed(3)} at ${Math.round(e.startTime)} ms: ${e.sources.map((x: any) => `${x.node?.nodeName}.${String(x.node?.className ?? "").slice(0, 40)} y${Math.round(x.previousRect.y)}→${Math.round(x.currentRect.y)} h${Math.round(x.previousRect.height)}→${Math.round(x.currentRect.height)}`).join("; ")}`);
+            }
           }).observe({ type: "layout-shift", buffered: true });
         }, theme);
         const page = await context.newPage();
@@ -44,12 +49,12 @@ for (const route of ROUTES) {
         if (route.startsWith("/platform/esg")) await expect(page.locator("[data-workspace-section]")).toBeVisible({ timeout: 20_000 });
         await page.waitForTimeout(700);
         const state = await page.evaluate(() => ({
-          lang: document.documentElement.lang, cls: (window as any).__cls as number,
+          lang: document.documentElement.lang, cls: (window as any).__cls as number, moved: (window as any).__moved as string[],
           overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         }));
         if (state.lang !== lang) found.push(`${at}: the page changed to lang="${state.lang}"`);
         if (state.overflow > 1) found.push(`${at}: ${state.overflow}px wider than the screen`);
-        if (state.cls > 0.1) found.push(`${at}: layout shift ${state.cls.toFixed(3)}`);
+        if (state.cls > 0.1) found.push(`${at}: layout shift ${state.cls.toFixed(3)} (${state.moved.join(" | ")})`);
         const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
         for (const v of violations) found.push(`${at}: ${v.id} (${v.impact}) ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`);
         await context.close();

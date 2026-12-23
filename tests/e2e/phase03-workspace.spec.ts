@@ -4,7 +4,7 @@ import { test, expect, type Page } from "@playwright/test";
 
 async function openWorkspace(page: Page, query = "") {
   await page.goto(`/platform/esg${query}`);
-  await expect(page.getByRole("complementary", { name: "Demo notice" }).getByText("Demonstration only")).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator("[data-demo-runtime]")).toBeVisible({ timeout: 30_000 }); // shown once the workspace is open
 }
 
 test.describe("Phase 03 enterprise workspace", () => {
