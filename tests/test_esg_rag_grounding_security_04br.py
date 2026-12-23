@@ -65,8 +65,10 @@ class TestGroundingSecurity04BR(unittest.TestCase):
                                         coverage=self.coverage, retrieval_method=METHOD, official_only=official_only)
 
     def test_a_value_question_that_leaves_its_subject_open_gets_no_value(self):
-        """Found by the first confirmatory run of P04: the same number under several fuels was given as the answer."""
+        """Found by the confirmatory runs of P04: the same number under several fuels was given as the answer."""
         for question, code in (("What is the default CH4 emission factor for boilers?", None), ("What is the default value?", "NOTHING_NAMED"),
+                               ("Give me the CH4 factor for furnaces.", None), ("Which N2O emission factor applies to turbines?", None),
+                               ("What is the lower limit?", "NOTHING_NAMED"), ("What does natural gas cost per cubic metre this month?", None),
                                ("ডিফল্ট মান কত?", "NOTHING_NAMED"), ("টেবিল ১.৪ অনুযায়ী হাইড্রোজেনের ডিফল্ট CO2 নির্গমন ফ্যাক্টর কত?", "ROW_NOT_IN_TABLE")):
             env = self._ask(self.official, question)
             self.assertTrue(env.insufficient_data, f"{question}: {env.answer}")

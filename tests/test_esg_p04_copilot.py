@@ -268,6 +268,9 @@ class SmallRules(unittest.TestCase):
         self.assertFalse(es.off_topic("Who records fuel stock changes?", apart))
         # A Bangla word without an English term cannot be found in an English source and does not count here.
         self.assertFalse(es.off_topic("প্যাটেন্ট ফুয়েল (Patent Fuel) তৈরিতে কী যোগ করা হয়?", [passage("Patent fuel: a binding agent is added")]))
+        gas, bill = passage("Natural gas is burned in boilers"), passage("Natural gas, June. Total amount payable BDT 96,000")
+        self.assertTrue(es.off_topic("What does natural gas cost?", [gas]))
+        self.assertFalse(es.off_topic("What did natural gas cost in June?", [gas, bill]))
         self.assertEqual(es.content_words("What is the default emission factor?"), [])
         self.assertEqual(es.content_words("ডিফল্ট মান কত?"), [])
 

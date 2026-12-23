@@ -494,6 +494,11 @@ def has_numeric_intent(query: str) -> bool:
     return any(w in q for w in _NUMERIC_INTENT) or re.search(r"(?<![ঀ-৿])মান(?![ঀ-৿])", q) is not None  # not অনুমান
 
 
+def asks_how_much(query: str) -> bool:
+    """Also "what is the lower limit", which names no quantity a table is searched for."""
+    return has_numeric_intent(query) or _HOW_MUCH.search(_norm(query)) is not None
+
+
 def named_table(query: str) -> Optional[str]:
     m = _TABLE_REF_RE.search(_norm(query))
     return f"TABLE {m.group(1)}" if m else None
@@ -637,18 +642,16 @@ def resolve(query: str, tables: Sequence[VerifiedTable]) -> TableResolution:
             s = _row_score(t, r, qtoks, query)
             if s is not None:
                 candidates.append((s, t, r))
-    if not named:  # "CH4 emission factor for boilers": the row "Boilers" stands under each fuel, and no fuel was named
-        only_family = candidates and all(set(_row_key_tokens(t.rows[r][1])) <= _BROAD and not (
-            t.rows[r][0] and all(_token_matches(g, qtoks) for g in _row_key_tokens(t.rows[r][0]))) for _, t, r in candidates)
-        broad = _broad_name(query, tables, qtoks) if only_family else []
-        if broad:
-            return TableResolution(status="ambiguous", reason="the name covers several rows", candidates=broad[:8])
+    # "CH4 emission factor for boilers": in the tables by technology a row stands under each fuel, and no fuel was named.
+    if not named and candidates and all(_fuel_left_open(t, r, qtoks) for _, t, r in candidates):
+        return TableResolution(status="ambiguous", reason="the name covers several rows",
+                               candidates=sorted({f"{t.table_id}: {' / '.join(x for x in t.rows[r] if x)}" for _, t, r in candidates})[:8])
     if not candidates:
         missing = _missing_entities(query, tables) if named else []
         if 0 < len(missing) <= 3:  # more than three: the sentence is about the table, not about one row of it
             return TableResolution(status="unresolved", table=tables[0], reason="no row for the requested entity",
                                    missing_entities=missing)
-        broad = [] if named else _broad_name(query, tables, qtoks)
+        broad = [] if named else _part_of_names(query, tables, qtoks)
         if broad:
             return TableResolution(status="ambiguous", reason="the name covers several rows", candidates=broad[:8])
         partial = _partial_row_matches(tables, qtoks) if (named or _facets(query, _MEASURE_TERMS)) else []
@@ -734,6 +737,29 @@ def _rows_named_in_full(query: str, group: Sequence[Tuple[int, VerifiedTable, in
 
 _BROAD = {"coal", "coals", "oil", "oils", "gas", "gases", "wood", "waste", "wastes", "biomass", "boiler", "boilers", "engine",
           "engines", "stove", "stoves", "coke", "kiln", "kilns", "fuel", "fuels"}
+
+
+_FUEL_NAME = re.compile(r"(?<![a-z])(?:gas|coal|oil|wood|fuel|peat|lignite|anthracite|bitumin|coke|diesel|kerosene|propane|butane|naphtha|waste|biomass)")
+
+
+def _fuel_left_open(t: VerifiedTable, r: int, qtoks: set) -> bool:
+    """A row of a table by technology ("... SOURCE EMISSION FACTORS") whose fuel is only in its heading, and not in the question."""
+    group, label = t.rows[r]
+    return bool(group and "source emission" in _norm(t.caption) and not _FUEL_NAME.search(_norm(label))
+                and not all(_token_matches(g, qtoks) for g in _row_key_tokens(group) if g not in ("fuel", "fuels")))
+
+
+def _part_of_names(query: str, tables: Sequence[VerifiedTable], qtoks: set) -> List[str]:
+    """Rows to choose from when a value is asked and all the question names is a part of row names ("turbines")."""
+    from .evidence_sufficiency import content_words
+    broad = _broad_name(query, tables, qtoks)
+    asked = [forms for _w, forms in content_words(query)]
+    if broad or not asked or not (_facets(query, _MEASURE_TERMS) or _facets(query, _GAS_TERMS)):
+        return broad
+    rows = {f"{t.table_id}: {label}": set(_row_key_tokens(label)) for t in tables for _g, label in t.rows}
+    if not all(any(any(_token_matches(tok, forms) for tok in key) for key in rows.values()) for forms in asked):
+        return []
+    return sorted(name for name, key in rows.items() if any(any(_token_matches(tok, forms) for tok in key) for forms in asked))
 
 
 def _broad_name(query: str, tables: Sequence[VerifiedTable], qtoks: set) -> List[str]:

@@ -138,14 +138,25 @@ def content_words(query: str) -> List[Tuple[str, frozenset]]:
     return out
 
 
+_MONEY = re.compile(r"\b(?:pric|cost|cheap|expensive|buy|purchas|salar|wage)|(?<![ঀ-৿])(?:দাম|মূল্য(?!া)|খরচ|কেনা|কিনব|বেতন|মজুরি)", re.I)
+_AMOUNT = re.compile(r"\b(?:taka|tk|bdt|usd|total amount|amount payable)\b|৳|টাকা", re.I)  # a bill states these
+
+
 def off_topic(query: str, hits: Sequence[object]) -> bool:
     """No single passage holds half of what the question is about. "Which energy company's stock should we buy to hedge fuel
     prices" finds stock in one passage and prices in another; together they are still no answer. A Bangla word without an
-    English term cannot be found in an English source; `unknown_words` judges those."""
+    English term cannot be found in an English source; `unknown_words` judges those. When a price, a cost or what to buy is
+    asked, only a passage that speaks of money counts: "what does natural gas cost" is no question about natural gas."""
     from .bilingual_retrieval import bilingual_tokenize
+    from .corpus_ingestion import normalize_for_search
+    money = _MONEY.search(normalize_for_search(query))
     asked = [(w, forms) for w, forms in content_words(query) if any(re.match(r"[a-z]", f) for f in forms)]
-    if not asked or not hits:
+    if not (asked or money) or not hits:
         return False
+    if money:
+        hits = [h for h in hits if _MONEY.search(evidence_haystack([h])[1]) or _AMOUNT.search(evidence_haystack([h])[1])]
+        if not hits:
+            return True
     best = 0
     for h in hits:
         words = set(bilingual_tokenize(evidence_haystack([h])[1], expand_glossary=False))

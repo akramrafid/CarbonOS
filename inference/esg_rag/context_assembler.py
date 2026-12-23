@@ -40,7 +40,7 @@ from .rag_contracts import (
     TimingBreakdownMs,
     ToolExecutionTrace,
 )
-from .table_cells import TABLE_EXTRACTION_VERSION, TableCell, TableResolution, describe_cell, has_numeric_intent, named_table
+from .table_cells import TABLE_EXTRACTION_VERSION, TableCell, TableResolution, asks_how_much, describe_cell, has_numeric_intent, named_table
 
 MAX_CONTEXT_CHUNKS = 6
 MAX_CONTEXT_CHARS = 6000
@@ -716,7 +716,7 @@ def synthesize_advisory_envelope(
                 f"{where} in the authorized sources has no row for {', '.join(table_resolution.missing_entities)}. "
                 "No value is given or inferred from neighbouring rows."),
                 code="ROW_NOT_IN_TABLE", table=where, terms=list(table_resolution.missing_entities))
-        if check_names and numeric_question and resolution_status == "unresolved" and not content_words(query):
+        if check_names and asks_how_much(query) and resolution_status in ("unresolved", "not_numeric") and not content_words(query):
             checks.append("nothing_named")
             return _abstain("ambiguous_question", (
                 "Ambiguous question: it names a kind of value, but no fuel, technology or source. Please say which one, and the table "
