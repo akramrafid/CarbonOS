@@ -11,7 +11,7 @@ service() { ( cd inference && exec env DATABASE_URL="sqlite:///$DATA/e2e.sqlite3
     ESG_ACCESS_MODE=isolated_demo ESG_DEMO_PREPARE_NEXT=true ESG_DEMO_SESSION_RATE_LIMIT=1000 ESG_RETAIN_SOURCE_DOCUMENTS=true ESG_UPLOADS_DIR="$DATA/uploads" \
     CHROMA_PERSIST_DIR="$DATA/index" GEMINI_API_KEY= HF_HUB_OFFLINE=1 TRANSFORMERS_NO_TF=1 USE_TF=0 \
     ALLOWED_ORIGINS=http://127.0.0.1:3100 "$PY" -m "$@" ) & }
-service uvicorn esg_app:app --host 127.0.0.1 --port 8100
+service uvicorn esg_app:app --host 127.0.0.1 --port 8100 --timeout-keep-alive 75  # with the default of 5 s a kept connection is sometimes closed just as it is used again
 service esg_rag.document_worker  # reads uploaded documents; it waits until the tables exist
 export NEXT_DIST_DIR=.next-e2e NEXT_PUBLIC_FASTAPI_API_URL=http://127.0.0.1:8100 NEXT_PUBLIC_E2E_TEST_HOOK=true NEXT_TELEMETRY_DISABLED=1
 npx --no-install next build

@@ -33,7 +33,7 @@ export default defineConfig({
     },
     {
       // The document reader next to the API, as in a deployment.
-      command: `${JSON.stringify(process.env.ESG_PYTHON ?? "python")} -m esg_rag.document_worker & exec ${JSON.stringify(process.env.ESG_PYTHON ?? "python")} -m uvicorn esg_app:app --host 127.0.0.1 --port 8100`,
+      command: `${JSON.stringify(process.env.ESG_PYTHON ?? "python")} -m esg_rag.document_worker & exec ${JSON.stringify(process.env.ESG_PYTHON ?? "python")} -m uvicorn esg_app:app --host 127.0.0.1 --port 8100 --timeout-keep-alive 75`,
       cwd: "inference",
       url: "http://127.0.0.1:8100/readyz",
       reuseExistingServer: !process.env.CI,

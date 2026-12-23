@@ -52,7 +52,7 @@ service() { ( cd inference && exec env DATABASE_URL="sqlite:///$DATA/esg.db" ESG
     ESG_RETAIN_SOURCE_DOCUMENTS=true ESG_UPLOADS_DIR="$DATA/uploads" CHROMA_PERSIST_DIR="$DATA/index" \
     GEMINI_API_KEY= HF_HUB_OFFLINE=1 TRANSFORMERS_NO_TF=1 USE_TF=0 ALLOWED_ORIGINS="$WEB,http://localhost:$WEB_PORT" \
     "$PY" -m "${@:2}" ) > "$DATA/$1.log" 2>&1 & pids+=($!); }
-service api uvicorn esg_app:app --host 127.0.0.1 --port "$API_PORT"
+service api uvicorn esg_app:app --host 127.0.0.1 --port "$API_PORT" --timeout-keep-alive 75
 NEXT_TELEMETRY_DISABLED=1 node node_modules/next/dist/bin/next start -H 127.0.0.1 -p "$WEB_PORT" > "$DATA/web.log" 2>&1 & pids+=($!)
 
 ready() { "$PY" -c 'import sys,urllib.request as u; o=u.build_opener(u.ProxyHandler({})); sys.exit(o.open(sys.argv[1],timeout=2).status!=200)' "$1" 2>/dev/null; }
