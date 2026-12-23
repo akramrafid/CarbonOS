@@ -18,7 +18,7 @@ from dataclasses import replace
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Optional
 
-from sqlalchemy import func, or_, update
+from sqlalchemy import func, insert, or_, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -1281,8 +1281,9 @@ def calculate_period(db, principal, period_id):
     )
     db.add(run)
     db.flush()
-    db.add_all([CalculationLine(run_id=run.id, organization_id=principal.organization_id,
-                                **{**line.__dict__, "details": _jsonable(line.details)}) for line in result.lines])
+    if result.lines:
+        db.execute(insert(CalculationLine), [{**line.__dict__, "details": _jsonable(line.details), "run_id": run.id,
+                                              "organization_id": principal.organization_id} for line in result.lines])
     audit(db, principal, "calculation.run", "calculation_run", run.id,
           {"period_id": period.id, "blocking": run.blocking, "input_sha256": run.input_sha256})
     db.commit()
