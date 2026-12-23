@@ -15,7 +15,7 @@ from PIL import Image, UnidentifiedImageError  # noqa: E402
 from esg_rag import bill_extract as bx  # noqa: E402
 from esg_rag import bill_profiles as bp  # noqa: E402
 from esg_rag.bill_rules import EvalError, RuleError, compile_expression, evaluate, render, scope_lookup  # noqa: E402
-from esg_rag.bill_text import BillParseError, parse_date, parse_number  # noqa: E402
+from esg_rag.bill_text import AmbiguousNumber, BillParseError, parse_date, parse_number  # noqa: E402
 
 # Seven levels of nine aliases each: about 4.8 million nodes once expanded, from a few hundred bytes.
 BOMB = "\n".join(["a: &a [x, x, x, x, x, x, x, x, x]"]
@@ -72,6 +72,11 @@ class EvaluatorErrorsTest(unittest.TestCase):
 
 
 class BillTextTest(unittest.TestCase):
+    def test_a_number_in_two_scripts_is_refused(self):
+        for text in ("৩৯৭০০৮০০801", "1৫8,400"):  # read from a scan of ১৯,০০,৮০০
+            self.assertRaises(AmbiguousNumber, parse_number, text)
+        self.assertEqual(parse_number("১৫৮,৪০০"), 158400)
+
     def test_impossible_dates_and_overlong_numbers_are_parse_errors(self):
         for text in ("31-02-2025", "32-07-2025", "15-13-2025", "01-01-0000", "৩১-০২-২০২৫"):
             with self.subTest(text=text), self.assertRaises(BillParseError):

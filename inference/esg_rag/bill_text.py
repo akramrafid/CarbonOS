@@ -45,6 +45,8 @@ _NUMBER = re.compile(r"-?(\d+|\d{1,3}(,\d{3})+|\d{1,2}(,\d{2})*,\d{3})(\.\d+)?")
 def parse_number(text: str) -> Decimal:
     """'১,২৩,৪৫৬.৫' or '123,456.5' → Decimal('123456.5'). Indian digit grouping is accepted. A comma anywhere else
     ('12,40', '1.234,56') could be a decimal comma, a misread dot or a lost digit, so it is refused, not removed."""
+    if re.search("[০-৯]", text) and re.search("[0-9]", text):
+        raise AmbiguousNumber(f"{text[:40]!r} mixes Bangla and Latin digits: no bill prints a number like that")
     s = re.sub(r"(?<=\d)[ \u00a0](?=\d)", ",", to_ascii_digits(text).strip())
     if not _NUMBER.fullmatch(s):
         if re.fullmatch(r"-?\d[\d.,]*\d", s):
