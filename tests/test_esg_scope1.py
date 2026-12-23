@@ -14,10 +14,11 @@ from decimal import Decimal as D
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "inference"))
 from esg_rag.accounting import (  # noqa: E402
-    Activity, Facility, Factor, GasComponent, HeatingValue, MassBalance, UnitError, calculate, combine_product,
-    combine_sum, heating_value_mj_per_m3,
+    Activity, Facility, Factor, GasComponent, HeatingValue, MassBalance, UnitError, calculate,
+    heating_value_mj_per_m3,
 )
 from esg_rag import gwp  # noqa: E402
+from esg_rag.replay import combine_product, combine_sum  # noqa: E402
 
 JAN1 = dt.date(2025, 1, 1)
 FAC = {"f1": Facility("f1", "BD", True, True, D(100))}
@@ -273,7 +274,7 @@ class DataQualityAndUncertaintyTest(unittest.TestCase):
     def test_total_uncertainty_is_eq_3_2(self):
         acts = [act("d1", "diesel", "1000", "L"), act("d2", "diesel", "1000", "L", meter_ref="m2")]
         r = calculate(acts, FAC, [DIESEL], "operational_control")
-        self.assertEqual(r.uncertainty["scope1"]["uncertainty_pct"], D("3.81"))  # sqrt(29)/sqrt(2)
+        self.assertEqual(r.uncertainty["scope1"]["uncertainty_pct"], D("5.20"))  # sqrt(2^2/2 + 5^2): one factor for both. Up to 1.4: 3.81
         self.assertEqual(r.uncertainty["scope1"]["coverage_pct"], D("100.00"))
 
     def test_gas_level_factor_uncertainty_combines_gases(self):

@@ -1,12 +1,7 @@
 """
-Comprehensive deterministic unit tests for extended GHG Protocol / GRI 302-1 / IPCC 2006
-functions in inference/esg_rag/accounting.py:
-- energy_consumption_summary (GRI 302-1)
-- calculate_scope3 (GHG Protocol Scope 3 Cat 1–15)
-- time_weighted_inclusion_share (GHG Protocol Ch. 5 dated ownership)
-- evaluate_base_year_recalculation (GHG Protocol Ch. 5 significance test)
-- combine_scope123_uncertainty (IPCC 2006 Approach 1 quadrature)
-- Boundary & exception branches in normalize, _generator_checks, uncertainty_summary, calculate
+Deterministic unit tests: energy.balance over every kind of record, the ownership share of methodology 1.3
+(replay.time_weighted_inclusion_share) and the exception branches of accounting.normalize and calculate.
+The Scope 3, base-year and uncertainty engines of methodology 1.5 are in test_esg_p02_engines.py.
 """
 import datetime as dt
 import os
@@ -22,17 +17,14 @@ from esg_rag.accounting import (  # noqa: E402
     FacilityOwnershipPeriod,
     Factor,
     HeatingValue,
-    Scope3Activity,
     UnitError,
     calculate,
-    calculate_scope3,
-    combine_scope123_uncertainty,
-    combine_sum,
-    energy_consumption_summary,
-    evaluate_base_year_recalculation,
     normalize,
-    time_weighted_inclusion_share,
 )
+from esg_rag import energy  # noqa: E402
+from esg_rag.replay import time_weighted_inclusion_share  # noqa: E402
+
+START, END = dt.date(2025, 1, 1), dt.date(2025, 1, 31)
 
 
 def _act(
@@ -79,10 +71,10 @@ def _factor(id, activity_type, unit, value, method="direct", region="BD", gwp="A
     )
 
 
-class EnergyConsumptionSummaryTest(unittest.TestCase):
+class EnergyBalanceTest(unittest.TestCase):
     def test_unknown_boundary_method_raises(self):
-        with self.assertRaisesRegex(ValueError, "Unknown boundary_method 'bogus'"):
-            energy_consumption_summary([], {}, "bogus")
+        with self.assertRaisesRegex(ValueError, "Unknown boundary method 'bogus'"):
+            energy.balance([], {}, "bogus", START, END)
 
     def test_all_energy_buckets_and_equity_share(self):
         facs = {
@@ -112,7 +104,7 @@ class EnergyConsumptionSummaryTest(unittest.TestCase):
             _act("solar", facility_id="f1", activity_type="onsite_renewable_generation", quantity="5000"),
             _act("export", facility_id="f1", activity_type="electricity_export", quantity="2000"),
         ]
-        res = energy_consumption_summary(acts, facs, "equity_share")
+        res = energy.balance(acts, facs, "equity_share", START, END)
         # gas-cert: 1000 * 1.05 * 40 * 0.9 / 1000 = 37.800
         # diesel: 1000 * 36.335 / 1000 = 36.335
         # petrol (50%): 100 * 33.0035 / 1000 = 3.30035
@@ -123,9 +115,9 @@ class EnergyConsumptionSummaryTest(unittest.TestCase):
         expected_ren = D("18.720")
         expected_elec = D("36.000")
         expected_steam = D("25.000")
-        expected_total_gj = expected_non_ren + expected_ren + expected_elec + expected_steam
+        expected_total_gj = expected_non_ren + expected_ren + expected_elec + expected_steam + D("18") - D("7.2")
 
-        self.assertEqual(res["standard"], "GRI 302-1 (Net Calorific Value basis)")
+        self.assertEqual(res["standard"], "GRI 302-1 (net calorific value basis)")
         self.assertIn("IPCC 2006", res["source_citation"])
         self.assertEqual(res["non_renewable_fuel_gj"], expected_non_ren.quantize(D("0.001")))
         self.assertEqual(res["renewable_biomass_gj"], D("18.720"))
@@ -133,31 +125,10 @@ class EnergyConsumptionSummaryTest(unittest.TestCase):
         self.assertEqual(res["steam_purchased_gj"], D("25.000"))
         self.assertEqual(res["total_energy_gj"], expected_total_gj.quantize(D("0.001")))
         self.assertEqual(res["total_energy_mwh"], (expected_total_gj / D("3.6")).quantize(D("0.001")))
-        # Memo items reported separately, excluded from total_energy_gj
+        # GRI 302-1: own solar electricity counts, sold electricity does not (up to 1.4 both were left out)
         self.assertEqual(res["onsite_renewable_generation_gj"], D("18.000"))
         self.assertEqual(res["electricity_export_gj"], D("7.200"))
         self.assertFalse(res["uses_default_gas_ncv"])
-
-    def test_gas_default_ncv_flags_true_both_when_missing_and_when_default_hv(self):
-        facs = {"f1": _fac("f1")}
-        # Missing heating_value -> uses DEFAULT_GAS_NCV_MJ_PER_M3 (38.0)
-        res_none = energy_consumption_summary(
-            [_act("g1", activity_type="natural_gas", quantity="1000", volume_correction=D("1.1"))],
-            facs,
-            "operational_control",
-        )
-        self.assertEqual(res_none["non_renewable_fuel_gj"], D("41.800"))
-        self.assertTrue(res_none["uses_default_gas_ncv"])
-
-        # Explicit default heating_value
-        default_hv = HeatingValue(D("40"), D("0.9"), "15 C", "DEFAULT", is_default=True)
-        res_def = energy_consumption_summary(
-            [_act("g2", activity_type="natural_gas", quantity="1000", heating_value=default_hv)],
-            facs,
-            "operational_control",
-        )
-        self.assertEqual(res_def["non_renewable_fuel_gj"], D("36.000"))
-        self.assertTrue(res_def["uses_default_gas_ncv"])
 
 
 class TimeWeightedOwnershipTest(unittest.TestCase):
@@ -208,104 +179,6 @@ class TimeWeightedOwnershipTest(unittest.TestCase):
             time_weighted_inclusion_share(fac, "equity_share", dt.date(2025, 4, 1), dt.date(2025, 4, 30), overlapping),
             D("1"),
         )
-
-
-class BaseYearRecalculationTest(unittest.TestCase):
-    def test_above_at_and_below_threshold(self):
-        # Exactly at 5.00% threshold -> triggered
-        at_thresh = evaluate_base_year_recalculation(D("1000"), D("50"), "Plant acquisition")
-        self.assertTrue(at_thresh["recalculation_required"])
-        self.assertEqual(at_thresh["status"], "BASE_YEAR_SIGNIFICANT_STRUCTURAL_CHANGE")
-        self.assertEqual(at_thresh["pct_change"], D("5.00"))
-        self.assertEqual(at_thresh["recalculated_base_year_tco2e"], D("1050.000"))
-        self.assertEqual(at_thresh["original_base_year_tco2e"], D("1000"))
-        self.assertEqual(at_thresh["structural_change_delta_tco2e"], D("50"))
-        self.assertEqual(at_thresh["significance_threshold_pct"], D("5.0"))
-        self.assertEqual(at_thresh["reason"], "Plant acquisition")
-        self.assertIn("Ch. 5", at_thresh["standard"])
-
-        # Below threshold (4.99%) -> not triggered, base unchanged
-        below = evaluate_base_year_recalculation(D("1000"), D("49.9"), "Minor tweak")
-        self.assertFalse(below["recalculation_required"])
-        self.assertEqual(below["status"], "BELOW_SIGNIFICANCE_THRESHOLD")
-        self.assertEqual(below["pct_change"], D("4.99"))
-        self.assertEqual(below["recalculated_base_year_tco2e"], D("1000"))
-
-        # Negative delta (divestment) uses abs(delta)
-        divest = evaluate_base_year_recalculation(D("1000"), D("-100"), "Divestment", significance_threshold_pct=D("8.0"))
-        self.assertTrue(divest["recalculation_required"])
-        self.assertEqual(divest["pct_change"], D("10.00"))
-        self.assertEqual(divest["recalculated_base_year_tco2e"], D("900.000"))
-
-    def test_zero_base_year_handling(self):
-        nonzero = evaluate_base_year_recalculation(D("0"), D("12.5"), "Initial inventory")
-        self.assertEqual(nonzero["pct_change"], D("100"))
-        self.assertTrue(nonzero["recalculation_required"])
-        self.assertEqual(nonzero["recalculated_base_year_tco2e"], D("12.500"))
-
-        zero = evaluate_base_year_recalculation(D("0"), D("0"), "No change")
-        self.assertEqual(zero["pct_change"], D("0"))
-        self.assertFalse(zero["recalculation_required"])
-        self.assertEqual(zero["recalculated_base_year_tco2e"], D("0"))
-
-
-class Scope3AndCombinedUncertaintyTest(unittest.TestCase):
-    def test_empty_scope3_returns_zeroes_and_none_uncertainty(self):
-        res = calculate_scope3([])
-        self.assertEqual(res["total_kg"], D("0"))
-        self.assertEqual(res["total_tco2e"], D("0.000"))
-        self.assertEqual(res["by_category_kg"], {})
-        self.assertEqual(res["by_category_tco2e"], {})
-        self.assertEqual(res["by_method_kg"], {})
-        self.assertEqual(res["supplier_specific_share_pct"], D("0.00"))
-        self.assertIsNone(res["uncertainty_pct"])
-        self.assertFalse(res["blocking"])
-        self.assertEqual(res["exceptions"], [])
-
-    def test_scope3_categories_methods_uncertainty_and_exceptions(self):
-        records = [
-            Scope3Activity("r2", "cat_4_upstream_transport", "average_data", D("500"), "t-km", D("0.2"), "DEFRA 2024"),
-            Scope3Activity("r1", "cat_1_purchased_goods", "supplier_specific", D("100"), "kg", D("3.0"), "Supplier EPD", uncertainty_pct=D("8")),
-            Scope3Activity("r0", "cat_6_business_travel", "spend_based", D("0"), "USD", D("1.0"), "EEIO"),
-            Scope3Activity("bad-cat", "cat_99_bogus", "spend_based", D("10"), "USD", D("1.0"), "Src"),
-            Scope3Activity("bad-method", "cat_1_purchased_goods", "guessed", D("10"), "kg", D("1.0"), "Src"),
-            Scope3Activity("no-factor", "cat_1_purchased_goods", "hybrid", D("10"), "kg", None, "Src"),
-            Scope3Activity("no-source", "cat_1_purchased_goods", "hybrid", D("10"), "kg", D("1.0"), "   "),
-        ]
-        res = calculate_scope3(records)
-        # r1 = 300 kg (supplier_specific, u=8%), r2 = 100 kg (average_data, default u=35%), r0 = 0 kg
-        self.assertEqual(res["total_kg"], D("400.000000"))
-        self.assertEqual(res["total_tco2e"], D("0.400"))
-        self.assertEqual(res["by_category_kg"], {"cat_1_purchased_goods": D("300.000000"), "cat_4_upstream_transport": D("100.000000")})
-        self.assertEqual(res["by_category_tco2e"], {"cat_1_purchased_goods": D("0.300"), "cat_4_upstream_transport": D("0.100")})
-        self.assertEqual(res["by_method_kg"], {"supplier_specific": D("300.000000"), "average_data": D("100.000000")})
-        self.assertEqual(res["supplier_specific_share_pct"], D("75.00"))
-        expected_u = combine_sum([(D("300"), D("8")), (D("100"), D("35")), (D("0"), D("50"))]).quantize(D("0.01"))
-        self.assertEqual(res["uncertainty_pct"], expected_u)
-        self.assertTrue(res["blocking"])
-        codes = {e["record_id"]: e["code"] for e in res["exceptions"]}
-        self.assertEqual(codes, {
-            "bad-cat": "UNKNOWN_SCOPE3_CATEGORY",
-            "bad-method": "UNKNOWN_SCOPE3_METHOD",
-            "no-factor": "MISSING_SCOPE3_FACTOR",
-            "no-source": "MISSING_SCOPE3_FACTOR",
-        })
-        self.assertTrue(all(e["blocking"] for e in res["exceptions"]))
-
-    def test_combine_scope123_uncertainty_variants(self):
-        full = combine_scope123_uncertainty(D("100"), D("10"), D("200"), D("5"), D("300"), D("20"))
-        expected = combine_sum([(D("100"), D("10")), (D("200"), D("5")), (D("300"), D("20"))]).quantize(D("0.01"))
-        self.assertEqual(full["combined_uncertainty_pct"], expected)
-        self.assertEqual(full["scopes_included"], ["scope1", "scope2_location", "scope3"])
-        self.assertIn("Quadrature", full["approach"])
-
-        partial = combine_scope123_uncertainty(D("0"), D("10"), D("200"), None, D("300"), D("20"))
-        self.assertEqual(partial["combined_uncertainty_pct"], D("20.00"))
-        self.assertEqual(partial["scopes_included"], ["scope3"])
-
-        empty = combine_scope123_uncertainty(D("0"), None, D("0"), None, D("0"), None)
-        self.assertIsNone(empty["combined_uncertainty_pct"])
-        self.assertEqual(empty["scopes_included"], [])
 
 
 class AccountingEdgeAndBoundaryTest(unittest.TestCase):

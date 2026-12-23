@@ -6,7 +6,7 @@ import unittest
 from decimal import Decimal as D
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "inference"))
-from esg_rag import accounting as acc  # noqa: E402
+from esg_rag import accounting as acc, energy  # noqa: E402
 
 
 def span(start, end=None, control=True, pct="100", financial=None, facility="F"):
@@ -71,7 +71,7 @@ class InclusionShareTest(unittest.TestCase):
         a = acc.Activity(id="A", facility_id="F", activity_type="electricity", quantity=D(1000), unit="kWh",
                          period_start=dt.date(2025, 1, 1), period_end=dt.date(2025, 1, 31), factor_id=None)
         def total(*spans):
-            s = acc.energy_consumption_summary([a], {"F": self.fac}, "equity_share", spans)
+            s = energy.balance([a], {"F": self.fac}, "equity_share", dt.date(2025, 1, 1), dt.date(2025, 1, 31), spans)
             return D(str(s["total_energy_mwh"]))
         self.assertEqual(total(span("2025-01-01", pct="60")) / total(), D("0.6"))
         self.assertEqual(total(span("2025-02-01")), 0)
