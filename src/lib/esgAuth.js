@@ -3,7 +3,7 @@
 // When unauthenticated or unconfigured, an ephemeral demo session is provisioned
 // without login/password prompts via the backend (/api/esg/demo/session), strictly
 // preserving tenant isolation and segregation of duties.
-import { clearEsgSession, setEsgSession } from './esgApi.js';
+import { clearEsgSession, setEsgSession, started } from './esgApi.js';
 import { clearAllUserStorage, safeGetItem, safeRemoveItem, safeSetItem } from './safeStorage.js';
 
 const issuer = process.env.NEXT_PUBLIC_OIDC_ISSUER;
@@ -87,10 +87,12 @@ export async function requestDemoSession() {
       // The service lets new visitors queue for up to 30 s (demo.py); giving up sooner would call a busy service unreachable.
       const timeout = controller ? setTimeout(() => controller.abort(), 40000) : null;
       // No body and no custom headers: a CORS "simple" request, so the browser skips a preflight round trip.
-      res = await fetch(`${API_BASE}/api/esg/demo/session`, {
+      const asked = started.session;
+      delete started.session;
+      res = await (asked || fetch(`${API_BASE}/api/esg/demo/session`, {
         method: 'POST',
         signal: controller?.signal,
-      }).finally(() => {
+      })).finally(() => {
         if (timeout) clearTimeout(timeout);
       });
     } catch {
@@ -115,6 +117,7 @@ export async function requestDemoSession() {
     }
 
     const data = await res.json();
+    await started.ready; // the reference data is on its way too
     if (!data || typeof data.access_token !== 'string' || !data.access_token.trim() || typeof data.tenant_id !== 'string' || !data.tenant_id.trim()) {
       throw sessionError(502, 'demoFailed', 'Malformed demo session payload received from ESG backend.');
     }

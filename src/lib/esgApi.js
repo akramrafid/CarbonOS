@@ -29,6 +29,20 @@ export class EsgApiError extends Error {
 }
 
 /**
+ * What src/lib/workspaceStart.js asked for before this code had arrived.
+ * @type {{ session?: Promise<Response>, ready?: Promise<void>, answers?: Record<string, Promise<Response>> }}
+ */
+export const started = typeof window === 'undefined' ? {} : (/** @type {any} */ (window).__workspaceStart ??= {});
+
+/** Each early answer is used once. */
+function earlyAnswer(path) {
+  const key = `${session.token}${session.organizationId}${path}`;
+  const answer = started.answers?.[key];
+  if (answer) delete started.answers[key];
+  return answer?.catch(() => null);
+}
+
+/**
  * @param {string} path
  * @param {RequestInit & { headers?: Record<string, string> }} [init]
  */
@@ -39,7 +53,7 @@ async function request(path, { headers = {}, ...options } = {}) {
 
   let res;
   try {
-    res = await fetch(`${BASE_URL}${path}`, {
+    res = (!options.method && await earlyAnswer(path)) || await fetch(`${BASE_URL}${path}`, {
       ...options,
       headers: {
         ...headers,

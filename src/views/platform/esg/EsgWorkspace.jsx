@@ -10,7 +10,7 @@ import i18n from '../../../i18n';
 import { resolveSection } from '../../../config/workspaceSections';
 import { usePublishWorkspace } from '../../../context/WorkspaceContext';
 import { loadReviewQueue } from './reviewQueue';
-import WorkspaceSection from './WorkspaceSection';
+import WorkspaceSection, { SectionCode } from './WorkspaceSection';
 import { esgGet, esgSend, clearEsgSession, hasEsgToken, setEsgSession } from '../../../lib/esgApi';
 import {
   authConfigured,
@@ -182,8 +182,8 @@ export default function EsgWorkspace() {
   useEffect(() => {
     if (!orgId || !refReady || !hasEsgToken()) return undefined;
     let live = true;
-    loadReviewQueue(esgGet).then((queue) => { if (live) setReviewQueue(queue); });
-    return () => { live = false; };
+    const later = setTimeout(() => loadReviewQueue(esgGet).then((queue) => { if (live) setReviewQueue(queue); }), 700); // the section's own figures come first
+    return () => { live = false; clearTimeout(later); };
   }, [orgId, refReady, section.id]);
 
   const activeOrg = orgs?.find((o) => o.id === orgId) || null;
@@ -273,7 +273,7 @@ export default function EsgWorkspace() {
   };
 
   if (user === undefined) {
-    return shell(<LoadingState label={t('workspace.shell.opening')} rows={6} />);
+    return shell(<><LoadingState label={t('workspace.shell.opening')} rows={6} /><SectionCode section={section} /></>);
   }
 
   if (!user) {

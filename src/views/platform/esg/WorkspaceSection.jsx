@@ -15,19 +15,29 @@ function SectionLoading() {
   return <p role="status" className="text-ui text-fg-secondary">{t('workspace.loadingData', 'Loading workspace data…')}</p>;
 }
 const loading = SectionLoading;
-const CommandCenter = dynamic(() => import('./command-center/CommandCenter'), { loading });
-const EvidenceAssistantPanel = dynamic(() => import('./EvidenceAssistantPanel'), { loading });
-const SetupPanel = dynamic(() => import('./SetupPanel'), { loading });
-const FactorsPanel = dynamic(() => import('./FactorsPanel'), { loading });
-const LedgerPanel = dynamic(() => import('./LedgerPanel'), { loading });
-const ReportsPanel = dynamic(() => import('./ReportsPanel'), { loading });
-const Scope3Panel = dynamic(() => import('./Scope3Panel'), { loading });
-const ComplianceAndBoundariesPanel = dynamic(() => import('./ComplianceAndBoundariesPanel'), { loading });
-const MetricsPanel = dynamic(() => import('./MetricsPanel'), { loading });
-const BillAnalysisPanel = dynamic(() => import('./BillAnalysisPanel'), { loading });
-const SettingsPanel = dynamic(() => import('./SettingsPanel'), { loading });
-const AuditPanel = dynamic(() => import('./AuditPanel'), { loading });
-const MembersPanel = dynamic(() => import('./MembersPanel'), { loading });
+// `codeOnly` renders nothing: it makes the server name the section's script in the page, so it is downloaded with the
+// others and not after the session (SectionCode below).
+const panel = (module) => ({ default: ({ codeOnly, ...props }) => (codeOnly ? null : <module.default {...props} />) });
+const CommandCenter = dynamic(() => import('./command-center/CommandCenter').then(panel), { loading });
+const EvidenceAssistantPanel = dynamic(() => import('./EvidenceAssistantPanel').then(panel), { loading });
+const SetupPanel = dynamic(() => import('./SetupPanel').then(panel), { loading });
+const FactorsPanel = dynamic(() => import('./FactorsPanel').then(panel), { loading });
+const LedgerPanel = dynamic(() => import('./LedgerPanel').then(panel), { loading });
+const ReportsPanel = dynamic(() => import('./ReportsPanel').then(panel), { loading });
+const Scope3Panel = dynamic(() => import('./Scope3Panel').then(panel), { loading });
+const ComplianceAndBoundariesPanel = dynamic(() => import('./ComplianceAndBoundariesPanel').then(panel), { loading });
+const MetricsPanel = dynamic(() => import('./MetricsPanel').then(panel), { loading });
+const BillAnalysisPanel = dynamic(() => import('./BillAnalysisPanel').then(panel), { loading });
+const SettingsPanel = dynamic(() => import('./SettingsPanel').then(panel), { loading });
+const AuditPanel = dynamic(() => import('./AuditPanel').then(panel), { loading });
+const MembersPanel = dynamic(() => import('./MembersPanel').then(panel), { loading });
+
+const PANELS = { overview: CommandCenter, setup: SetupPanel, factors: FactorsPanel, ledger: LedgerPanel, reports: ReportsPanel, scope3: Scope3Panel, compliance: ComplianceAndBoundariesPanel, metrics: MetricsPanel, copilot: EvidenceAssistantPanel, bills: BillAnalysisPanel, settings: SettingsPanel, audit: AuditPanel, members: MembersPanel };
+
+export function SectionCode({ section }) {
+  const Panel = PANELS[section.panel];
+  return Panel ? <Panel codeOnly /> : null;
+}
 
 export default function WorkspaceSection({ section, org, me, perms, refData, isDemoWorkspace, initialFilters, onPeriodsChanged, onSignOut }) {
   const { t } = useTranslation();
