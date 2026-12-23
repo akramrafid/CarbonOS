@@ -266,7 +266,9 @@ def approve_definition(db, principal, model, row_id: str):
 
 def _document_json(doc: bx.Document) -> dict:
     return {"source": doc.source, "pages": [{"words": [{"text": w.text, "bbox": list(w.bbox), "confidence": w.confidence}
-                                                       for w in page.words]} for page in doc.pages]}
+                                                       for w in page.words],
+                                             **({"rotation": page.rotation} if page.rotation else {}),
+                                             **({"state": page.state} if page.state != "read" else {})} for page in doc.pages]}
 
 
 def _approved_profiles(db, principal) -> List[BillProfile]:
@@ -345,12 +347,18 @@ def _extracted(values: Sequence[BillValue], params) -> List[bx.Extracted]:
             for v in values if v.status in LIVE and v.parameter_key in params]
 
 
+def _unread_pages(bill: Bill) -> List[dict]:
+    pages = [str(n) for n, p in enumerate((bill.document or {}).get("pages") or [], start=1) if p.get("state") == "not_read"]
+    return [{"code": "PAGE_NOT_READ", "blocking": False, "group_index": "", "rule": "PAGE_NOT_READ",
+             "detail": f"No text could be read on page {', '.join(pages)}: look at it in the original"}] if pages else []
+
+
 def _refresh(db, principal, bill: Bill):
     """Recompute derived values (updated in place) and findings from the bill's current values."""
     profile = db.get(BillProfile, bill.profile_id) if bill.profile_id else None
     if profile is None:
         bill.findings = [{"code": bill.status, "blocking": True, "group_index": "", "rule": bill.status,
-                          "detail": "No approved profile matches this document: a person must assign one"}]
+                          "detail": "No approved profile matches this document: a person must assign one"}] + _unread_pages(bill)
         return
     values = _bill_rows(db, bill)
     params = bx.profile_parameters(profile.definition)
@@ -375,7 +383,7 @@ def _refresh(db, principal, bill: Bill):
                          "detail": f"{profile.profile_key} v{profile.version} is {profile.status}: values can be "
                                    "reviewed, but the bill cannot be posted to the ledger until a second person "
                                    "approves the profile"})
-    findings += _period_findings(db, principal, bill, rows)
+    findings += _period_findings(db, principal, bill, rows) + _unread_pages(bill)
     bill.findings = _jsonable(findings)
 
 

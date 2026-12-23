@@ -34,6 +34,8 @@ class Word:
 class Page:
     number: int
     words: Tuple[Word, ...]
+    rotation: int = 0  # clockwise turn that made the page upright; the boxes are in the turned page
+    state: str = "read"  # read / blank / not_read (has content, but no text could be taken from it)
 
 
 @dataclass(frozen=True)
@@ -88,7 +90,7 @@ def document_from_layout(spec: dict) -> Document:
                     words.append(Word(part, (col * CHAR_WIDTH, row * LINE_HEIGHT, (col + len(part)) * CHAR_WIDTH,
                                              row * LINE_HEIGHT + 10)))
                 col += len(part) + 1
-        pages.append(Page(n, tuple(words)))
+        pages.append(Page(n, tuple(words), int(page.get("rotation") or 0), str(page.get("state") or "read")))
     if not pages:
         raise ValueError("A document needs at least one page")
     return Document(tuple(pages), source)
@@ -108,25 +110,34 @@ def _source(source):
     return io.BytesIO(source) if isinstance(source, (bytes, bytearray)) else source
 
 
+OCR_SCALE = 300.0 / 72.0  # OCR boxes are pixels at 300 DPI, text-layer boxes are points at 72
+
+
 def document_from_pdf(source, max_pages: Optional[int] = None, auto_ocr: bool = True,
                       lang: str = "ben+eng") -> Document:
-    """Text layer of a PDF via pdfplumber, locally. Pages without text are scans: OCR them instead."""
+    """Text layer of a PDF via pdfplumber, locally. Each page without text is a scan and is read by OCR; a page that
+    could not be read is marked, never left out silently."""
     import pdfplumber
-    pages = []
+    pages, scans = [], []
     with pdfplumber.open(_source(source)) as pdf:
         if max_pages is not None and len(pdf.pages) > max_pages:
             raise ValueError(f"A bill may have at most {max_pages} pages")
-        total_words = 0
         for n, page in enumerate(pdf.pages, start=1):
             words = [Word(w["text"], (float(w["x0"]), float(w["top"]), float(w["x1"]), float(w["bottom"])))
                      for w in page.extract_words(keep_blank_chars=False)]
-            total_words += len(words)
-            pages.append(Page(n, tuple(words)))
-        if total_words == 0 and auto_ocr:
-            from .ocr import is_ocr_available, ocr_pdf_to_document
-            if is_ocr_available():
-                return ocr_pdf_to_document(source, lang=lang, max_pages=max_pages, preprocess=True)
-    return Document(tuple(pages), "pdf_text")
+            drawn = bool(page.images or page.curves or page.lines or page.rects)
+            if not words and drawn:
+                scans.append(n)
+            pages.append(Page(n, tuple(words), state="read" if words else "not_read" if drawn else "blank"))
+            page.close()  # pdfplumber keeps every parsed page otherwise
+    if not (scans and auto_ocr):
+        return Document(tuple(pages), "pdf_text")
+    from .ocr import is_ocr_available, ocr_pdf_pages
+    if not is_ocr_available():
+        return Document(tuple(pages), "pdf_text")
+    read = ocr_pdf_pages(source, scans, lang, max_pages)
+    scaled = lambda p: replace(p, words=tuple(replace(w, bbox=tuple(c * OCR_SCALE for c in w.bbox)) for w in p.words))
+    return Document(tuple(read.get(p.number) or scaled(p) for p in pages), "ocr")
 
 
 def document_from_image(source, lang: str = "ben+eng", preprocess: bool = True) -> Document:

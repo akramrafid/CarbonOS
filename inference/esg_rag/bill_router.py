@@ -336,7 +336,9 @@ def get_bill_document_page(bill_id: str, page: int = PathParam(..., ge=1, le=bil
     if not content:
         raise HTTPException(404, "Source document not retained or deleted")
     try:
-        preview = document_preview.render_page(content, page, bill.source)
+        stored = (bill.document or {}).get("pages") or []
+        rotation = stored[page - 1].get("rotation", 0) if page <= len(stored) else 0
+        preview = document_preview.render_page(content, page, bill.source, rotation)
     except document_preview.PageNotFound:
         raise HTTPException(404, "No such page in this document")
     except document_preview.PreviewUnavailable:
