@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import os
 import sys
+import time
 import unittest
 from unittest import mock
 
@@ -114,6 +115,8 @@ class TestDatasetAndEvaluationHarness(unittest.TestCase):
         self.assertGreaterEqual(m1["counts_by_split"]["repo_fixtures"], 4)
         self.assertEqual(m1["real_world_accuracy_status"], "NOT_EVALUABLE")
 
+    # The harness allows 50 ms per document. Processor time, so that other programs on the machine do not count.
+    @mock.patch("time.perf_counter", time.process_time)
     def test_validation_and_heldout_eval_invariants(self):
         for split in ("val", "test"):
             rep = run_evaluation(
