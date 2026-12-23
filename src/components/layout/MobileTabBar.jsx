@@ -1,11 +1,10 @@
 'use client';
 
-import React, { Suspense } from 'react';
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-import { SolarMenu } from '../ui/PremiumIcon';
-import { PremiumIcon } from '../ui/PremiumIcon';
+import { SolarMenu, PremiumIcon } from '../ui/PremiumIcon';
 import { navConfig, isNavItemActive } from '../../config/nav.config';
 import { WithActiveSection } from './navParts';
 
@@ -28,7 +27,8 @@ export function MobileTabBar({ onOpenDrawer }) {
   return (
     <nav
       aria-label={t('a11y.mobileBottom')}
-      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-bg-surface/95 backdrop-blur-md border-t border-border-subtle flex items-center justify-around px-2 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom,0.5rem))] shrink-0"
+      data-theme="dark"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-bg-canvas border-t border-border-subtle flex items-center justify-around px-2 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom,0.5rem))] shrink-0"
     >
       <Suspense fallback={<Tabs pathname={pathname} sectionId={null} />}>
         <WithActiveSection>{(sectionId) => <Tabs pathname={pathname} sectionId={sectionId} />}</WithActiveSection>
@@ -37,13 +37,13 @@ export function MobileTabBar({ onOpenDrawer }) {
       <button
         type="button"
         onClick={onOpenDrawer}
-        aria-label={t('nav.openMore', 'Open more navigation')}
-        className="flex flex-col items-center justify-center flex-1 py-1 px-1 rounded-xl min-h-[48px] text-[10px] font-medium text-fg-muted hover:text-fg-primary transition-colors focus-ring-standard"
+        aria-label={t('nav.openMore')}
+        className="flex flex-col items-center justify-center flex-1 py-1 px-1 rounded-control min-h-[48px] text-caption font-medium text-fg-muted hover:text-fg-primary transition-colors"
       >
-        <div className="p-1 rounded-lg">
+        <div className="p-1 rounded-control">
           <SolarMenu className="w-5 h-5" aria-hidden="true" />
         </div>
-        <span className="truncate mt-0.5">{t('nav.more', 'More')}</span>
+        <span className="truncate mt-0.5">{t('nav.more')}</span>
       </button>
     </nav>
   );
@@ -60,11 +60,11 @@ function Tabs({ pathname, sectionId }) {
         href={item.route}
         prefetch={false}
         aria-current={isActive ? 'page' : undefined}
-        className={`flex flex-col items-center justify-center flex-1 py-1 px-1 rounded-xl min-h-[48px] text-[10px] font-medium transition-colors focus-ring-standard ${
-          isActive ? 'text-accent font-semibold' : 'text-fg-muted hover:text-fg-primary'
+        className={`flex flex-col items-center justify-center flex-1 py-1 px-1 rounded-control min-h-[48px] text-caption font-medium transition-colors ${
+          isActive ? 'font-semibold text-fg-primary' : 'text-fg-muted hover:text-fg-primary'
         }`}
       >
-        <div className={`p-1 rounded-lg ${isActive ? 'bg-accent/15' : ''}`}>
+        <div className={`p-1 rounded-control ${isActive ? 'text-accent' : ''}`}>
           <PremiumIcon name={item.icon} className="w-5 h-5" />
         </div>
         <span className="truncate mt-0.5">{t(labelKey, fallback)}</span>

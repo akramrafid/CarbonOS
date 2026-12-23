@@ -8,7 +8,7 @@ const ROOT = path.resolve('.');
 // -------------------------------------------------------------
 // 1. ErrorBoundary Contract
 // -------------------------------------------------------------
-test('ErrorBoundary: implements error catching, stack masking in prod, and dual-theme recovery UI', () => {
+test('ErrorBoundary: implements error catching, stack masking in prod, and recovery in both languages', () => {
   const filePath = path.join(ROOT, 'src/components/ErrorBoundary.jsx');
   const code = fs.readFileSync(filePath, 'utf-8');
 
@@ -18,7 +18,7 @@ test('ErrorBoundary: implements error catching, stack masking in prod, and dual-
   assert.ok(code.includes('handleCopyDetails') || code.includes('Diagnostics'), 'Must provide diagnostic export/copy');
   assert.ok(code.includes('import.meta.env?.PROD') || code.includes('isProd'), 'Must sanitize error messages in production');
   assert.ok(code.includes('role="alert"'), 'Must have role="alert" for screen readers');
-  assert.ok(code.includes('isLight'), 'Must support dual-theme styling');
+  assert.doesNotMatch(code, /isLight/, 'colours come from tokens, not from a second set of classes');
 });
 
 // -------------------------------------------------------------

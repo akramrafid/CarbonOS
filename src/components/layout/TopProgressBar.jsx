@@ -1,14 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { PAGE_TRANSITION_TIMING } from '../../lib/motion';
 import { subscribeRouteLoading } from '../../lib/routePrefetch';
 
-/**
- * TopProgressBar (Phase 6)
- * Slim top progress bar that appears ONLY if a route transition or chunk load
- * takes longer than 150ms (`PAGE_TRANSITION_TIMING.progressDelayMs`).
- */
-export function TopProgressBar({ isPending = false }) {
+const SHOW_AFTER_MS = 150; // a quick change of page never flashes a bar
+
+/** A slim bar at the top while the code of the next page is downloading. */
+export function TopProgressBar() {
   const { t } = useTranslation();
   const [chunkBusy, setChunkBusy] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -18,7 +15,7 @@ export function TopProgressBar({ isPending = false }) {
     return subscribeRouteLoading(setChunkBusy);
   }, []);
 
-  const active = isPending || chunkBusy;
+  const active = chunkBusy;
 
   useEffect(() => {
     let delayTimer = null;
@@ -31,7 +28,7 @@ export function TopProgressBar({ isPending = false }) {
         stepTimer = setInterval(() => {
           setProgress((prev) => (prev < 88 ? prev + Math.max(2, (90 - prev) * 0.18) : prev));
         }, 120);
-      }, PAGE_TRANSITION_TIMING.progressDelayMs);
+      }, SHOW_AFTER_MS);
     } else if (visible) {
       setProgress(100);
       delayTimer = setTimeout(() => {
@@ -60,7 +57,6 @@ export function TopProgressBar({ isPending = false }) {
       className="fixed top-0 left-0 right-0 h-0.5 z-[9999] pointer-events-none overflow-hidden bg-transparent"
     >
       <div
-        /* [COMMENTED OUT FOR PERSONAL REFERENCE — animated layout width replaced with GPU scaleX transform] */
         className="h-full w-full origin-left bg-accent transition-transform duration-150 ease-out motion-reduce:transition-none"
         style={{ transform: `scaleX(${Math.max(0, Math.min(100, progress)) / 100})` }}
       />

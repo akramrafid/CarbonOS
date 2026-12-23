@@ -127,7 +127,7 @@ const BrandLogo = ({
 
       {showBdBadge && (
         <span
-          className={`font-mono text-[9px] font-bold px-1.5 py-0.5 rounded tracking-widest uppercase leading-none shrink-0 whitespace-nowrap border ${
+          className={`font-mono text-caption font-bold px-1.5 py-0.5 rounded tracking-widest uppercase leading-none shrink-0 whitespace-nowrap border ${
             isLightEdition
               ? 'bg-accent/10 border-accent/25 text-accent'
               : 'bg-accent/15 border-accent/30 text-accent'

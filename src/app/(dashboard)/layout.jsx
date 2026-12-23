@@ -1,6 +1,6 @@
 import React from 'react';
-import DashboardLayout from '../../components/layout/DashboardLayout';
+import AppShell from '../../components/layout/AppShell';
 
 export default function DashboardGroupLayout({ children }) {
-  return <DashboardLayout>{children}</DashboardLayout>;
+  return <AppShell>{children}</AppShell>;
 }

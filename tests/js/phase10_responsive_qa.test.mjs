@@ -61,8 +61,8 @@ test('Phase 10.5: Persistent layout shells guard against horizontal page overflo
   assert.match(marketingLayout, /overflow-x-clip/, 'MarketingLayout must enforce overflow-x-clip');
   assert.match(marketingLayout, /min-w-0/, 'MarketingLayout must enforce min-w-0');
 
-  const dashboardLayout = fs.readFileSync(path.resolve('src/components/layout/DashboardLayout.jsx'), 'utf8');
-  assert.match(dashboardLayout, /overflow-x-clip/, 'DashboardLayout must enforce overflow-x-clip');
-  assert.match(dashboardLayout, /min-w-0/, 'DashboardLayout must enforce min-w-0');
+  const dashboardLayout = fs.readFileSync(path.resolve('src/components/layout/AppShell.jsx'), 'utf8');
+  assert.match(dashboardLayout, /overflow-x-clip/, 'AppShell must enforce overflow-x-clip');
+  assert.match(dashboardLayout, /min-w-0/, 'AppShell must enforce min-w-0');
 });
 
