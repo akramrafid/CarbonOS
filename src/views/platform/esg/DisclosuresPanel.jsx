@@ -22,7 +22,7 @@ function Support({ of: q }) {
   }
   const evidence = Object.entries(q.evidence || {}).map(([key, value]) => {
     if (Array.isArray(value)) return D('values', { metric: metric(key, key.replace(/_/g, ' ')), count: value.length });
-    if (FIGURES[key]) return D('figure', { label: t(`workspace.reports.${FIGURES[key]}`), value: formatQuantity(value) });
+    if (FIGURES[key]) return D('figure', { label: t(`workspace.reports.${FIGURES[key]}`), value: formatQuantity(value, 3) });
     if (key === 'energy_consumption') return D('energy');
     return key === 'ghg_snapshot' ? D('locked', { revision: value.revision }) : null;
   }).filter(Boolean);

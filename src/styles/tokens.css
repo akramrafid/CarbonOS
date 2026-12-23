@@ -38,7 +38,7 @@
   --primitive-delta-700: #256D67;
 
   /* Navigation rail */
-  --sidebar-expanded: 15.5rem;   /* 248px */
+  --sidebar-expanded: 17rem;     /* 272px: the longest name and its status fit on one line */
   --sidebar-collapsed: 4.5rem;   /* 72px */
 
   /* Border Radius Scale */

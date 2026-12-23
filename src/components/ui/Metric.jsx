@@ -11,7 +11,8 @@ export function MetricValue({ label, value, unit, missing, size = 'base', note, 
       {label && <p className="text-ui text-fg-secondary">{label}</p>}
       <p className={`font-display font-bold tabular-nums text-fg-primary ${absent ? 'text-h3 text-fg-secondary' : SIZE[size]}`}>
         {absent ? missing : value}
-        {!absent && unit && <span className="ml-1.5 whitespace-nowrap font-sans text-ui font-medium tracking-normal text-fg-secondary">{unit}</span>}
+        {!absent && unit && ' ' /* also between the two when they are read aloud or copied */}
+        {!absent && unit && <span className="ml-0.5 whitespace-nowrap font-sans text-ui font-medium tracking-normal text-fg-secondary">{unit}</span>}
       </p>
       {note && <div className="mt-1 text-ui text-fg-secondary">{note}</div>}
     </Tag>

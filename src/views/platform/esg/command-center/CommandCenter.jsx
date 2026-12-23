@@ -111,7 +111,7 @@ export default function CommandCenter({ periods, facilities, isDemoWorkspace, pe
   const readiness = readinessChecklist({
     period, inventory: runState === 'ready' ? inventory : null, counts: activity.counts, disclosure: summarizeDisclosureCoverage(disclosureReport.data), snapshotCount,
   });
-  const evidence = <RunEvidence run={run} period={period} isDemo={isDemoWorkspace} />;
+  const evidence = <RunEvidence run={run} state={runState} period={period} isDemo={isDemoWorkspace} />;
 
   return (
     <div data-command-center>

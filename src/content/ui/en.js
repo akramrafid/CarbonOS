@@ -47,7 +47,7 @@ export default {
   a11y: {
     dashboardNav: 'Dashboard navigation', skip: 'Skip to main content', navigatedTo: 'Page opened: {{page}}', mobileMenu: 'Menu', mobileBottom: 'Mobile Bottom Navigation',
     breadcrumb: 'Breadcrumb', loadingPage: 'Page loading', loadingWorkspace: 'Loading workspace view', navResults: 'Navigation results', closeDrawer: 'Close drawer',
-    themeMode: 'Color theme mode', theme: '{{name}} theme', siteFooter: 'Site footer', footerNav: 'Footer navigation', primaryNav: 'Primary navigation',
+    themeMode: 'Color theme mode', theme: '{{name}} theme', light: 'Light', dark: 'Dark', system: 'System', siteFooter: 'Site footer', footerNav: 'Footer navigation', primaryNav: 'Primary navigation',
   },
   footer: {
     ctaBadge: 'CARBON ACCOUNTING FOR BANGLADESH', ctaTitle: 'See a factory’s emissions, from bill to report',
@@ -82,7 +82,7 @@ export default {
       title: 'EU rules: CBAM and deforestation', body: 'CarbonOS does not produce a file or a compliance statement for either rule.',
     },
     demoBanner: {
-      label: 'Demo notice', title: 'Demonstration only', offline: 'Running offline on this device', hosted: 'Hosted demonstration', dataset: 'Dataset',
+      label: 'Demo notice', present: 'Present', title: 'Demonstration only', offline: 'Running offline on this device', hosted: 'Hosted demonstration', dataset: 'Dataset',
       body: 'Shapla Textiles is fictional. Its bills, factories and grid factor are invented. The calculation is real, and nothing here is assured.', persona: 'Acting as',
       contributor: 'Contributor', reviewer: 'Reviewer', owner: 'Administrator', auditor: 'Auditor', resetDone: 'The demonstration data is back to its starting state.',
       reset: 'Reset demo data', confirmQuestion: 'Reset demo workspace?',
@@ -444,7 +444,7 @@ export default {
       factorsLine_one: '{{count}} factor version, with a source and an approver.', factorsLine_other: '{{count}} factor versions, each with a source and an approver.', factorsOpen: 'Open Emission Factors', activityTitle: 'Latest activity',
       activityOpen: 'Open Audit Trail', activityNone: 'Nothing has been recorded yet.', run: 'Calculation', method: 'Method', gwp: 'Warming potentials',
       inputs: 'Fingerprint of the inputs', calculatedBy: 'Calculated by', calculatedAt: 'Calculated on', dataset: 'Data', datasetDemo: 'Fictional company (demonstration)',
-      datasetLive: 'Approved records of this organisation', assurance: 'Assurance', present: 'Present', notLoaded: 'This could not be loaded. Reload the page to try again.',
+      datasetLive: 'Approved records of this organisation', assurance: 'Assurance', notLoaded: 'This could not be loaded. Reload the page to try again.',
       totalNotShown: 'Total not shown: part of the data could not be read', notCalculated: 'Not calculated', loading: 'Loading…', inventoryTitle: 'Gross inventory',
       noRunYet: 'no calculation run for this period yet', scope1: 'Scope 1', scope2Location: 'Scope 2 (location-based)', scope3Approved: 'Scope 3 (approved records)',
       uncertainty: 'Uncertainty (95%)', state: { done: 'Done', todo: 'To do', blocked: 'Blocked', unknown: 'Not known yet' },

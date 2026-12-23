@@ -90,7 +90,7 @@ test('Phase 5 Honesty & Copy Audit: no invented contacts, social links, or fake 
 test('the footer shows each configured link once, with language and theme', () => {
   const code = fs.readFileSync(path.join(ROOT, 'src/components/Footer.jsx'), 'utf-8');
   assert.match(code, /columns\.map/);
-  assert.match(code, /changeLanguage/);
+  assert.match(code, /chooseLanguage/);
   assert.match(code, /<ThemeToggle/);
   assert.match(code, /new Date\(\)\.getFullYear\(\)/);
   assert.match(code, /min-h-\[44px\]/);

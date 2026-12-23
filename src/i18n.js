@@ -16,13 +16,11 @@ if (!i18n.isInitialized) {
     fallbackLng: false, // both files have the same keys (tests/js/uiTexts.test.mjs)
     initAsync: false, // a language that is already here is used at once, also in the first render
     interpolation: { escapeValue: false }, // React escapes
+    saveMissing: true, // reports a missing text where the tests look for errors, instead of only showing its key
+    missingKeyHandler: (_languages, _namespace, key) => console.error(`No text for ${key}`),
   });
-  // Remember the choice for the server, which renders the next page in it, and keep <html lang> in step.
   i18n.on('languageChanged', (lng) => {
-    if (typeof document === 'undefined') return;
-    const language = normalizeLanguage(lng);
-    document.documentElement.lang = language;
-    document.cookie = `${LANGUAGE_COOKIE}=${language}; path=/; max-age=31536000; SameSite=Lax`;
+    if (typeof document !== 'undefined') document.documentElement.lang = normalizeLanguage(lng);
   });
   if (typeof window !== 'undefined') {
     // A page that the browser kept (Back, Forward) or another tab may still be in the language chosen before.
@@ -39,6 +37,15 @@ if (!i18n.isInitialized) {
 
 /** The texts of one language, given to i18next before anything is rendered in it. */
 export const addTexts = (language, texts) => i18n.addResourceBundle(language, 'translation', texts);
+
+/**
+ * The reader's choice of a language. It is remembered before the texts are fetched: a link followed at once must open
+ * in the chosen language too. The server renders the next page from this cookie.
+ */
+export function chooseLanguage(language) {
+  document.cookie = `${LANGUAGE_COOKIE}=${normalizeLanguage(language)}; path=/; max-age=31536000; SameSite=Lax`;
+  return i18n.changeLanguage(language);
+}
 
 /** One instance per request on the server (requests in different languages overlap); the shared one in the browser. */
 export function i18nFor(language) {

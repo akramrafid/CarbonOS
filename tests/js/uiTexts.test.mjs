@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import en from '../../src/content/ui/en.js';
 import bn from '../../src/content/ui/bn.js';
 import i18n, { i18nFor } from '../../src/i18n.js';
@@ -22,6 +23,18 @@ test('English and Bangla have exactly the same keys, none of them empty, with th
     assert.ok(String(text).trim() && String(bangla[key]).trim(), key);
     assert.deepEqual(names(bangla[key]), names(text), key);
   }
+});
+
+test('every text the source asks for by its full key exists', () => {
+  const exists = (key) => {
+    const path = key.split('.');
+    const parent = path.slice(0, -1).reduce((at, part) => at?.[part], en);
+    return parent != null && (path.at(-1) in parent || `${path.at(-1)}_other` in parent);
+  };
+  const missing = readdirSync('src', { recursive: true }).filter((f) => /\.jsx?$/.test(f) && !f.startsWith('content')).flatMap((f) => (
+    [...readFileSync(`src/${f}`, 'utf8').matchAll(/['"]((?:nav|a11y|workspace|footer|common)\.[\w.]+)['"]/g)].map((m) => m[1]).filter((key) => !exists(key)).map((key) => `${f}: ${key}`)
+  ));
+  assert.deepEqual(missing, []); // keys put together at run time are reported as an error in the browser (src/i18n.js)
 });
 
 test('a language is loaded before the switch is announced', async () => {

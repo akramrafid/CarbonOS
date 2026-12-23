@@ -48,7 +48,7 @@ export default {
   a11y: {
     dashboardNav: 'ড্যাশবোর্ড নেভিগেশন', skip: 'মূল লেখায় যান', navigatedTo: 'পাতা খোলা হয়েছে: {{page}}', mobileMenu: 'মেনু', mobileBottom: 'নিচের নেভিগেশন',
     breadcrumb: 'আপনি কোথায় আছেন', loadingPage: 'পাতা লোড হচ্ছে', loadingWorkspace: 'ওয়ার্কস্পেস লোড হচ্ছে', navResults: 'খোঁজার ফল', closeDrawer: 'প্যানেল বন্ধ করুন',
-    themeMode: 'রঙের থিম', theme: '{{name}} থিম', siteFooter: 'সাইটের ফুটার', footerNav: 'ফুটার নেভিগেশন', primaryNav: 'প্রধান নেভিগেশন',
+    themeMode: 'রঙের থিম', theme: '{{name}} থিম', light: 'হালকা', dark: 'গাঢ়', system: 'ডিভাইসের মতো', siteFooter: 'সাইটের ফুটার', footerNav: 'ফুটার নেভিগেশন', primaryNav: 'প্রধান নেভিগেশন',
   },
   footer: {
     ctaBadge: 'বাংলাদেশের জন্য কার্বন হিসাব', ctaTitle: 'বিল থেকে প্রতিবেদন: একটি কারখানার নিঃসরণ দেখুন',
@@ -82,7 +82,7 @@ export default {
       title: 'ইইউ নিয়ম: CBAM ও বন উজাড়', body: 'এই দুই নিয়মের কোনোটির জন্য CarbonOS ফাইল বা সম্মতিপত্র তৈরি করে না।',
     },
     demoBanner: {
-      label: 'ডেমো বিজ্ঞপ্তি', title: 'শুধু প্রদর্শনীর জন্য', offline: 'এই ডিভাইসে অফলাইনে চলছে', hosted: 'হোস্ট করা প্রদর্শনী', dataset: 'ডেটাসেট',
+      label: 'ডেমো বিজ্ঞপ্তি', present: 'উপস্থাপনা', title: 'শুধু প্রদর্শনীর জন্য', offline: 'এই ডিভাইসে অফলাইনে চলছে', hosted: 'হোস্ট করা প্রদর্শনী', dataset: 'ডেটাসেট',
       body: 'শাপলা টেক্সটাইলস কাল্পনিক প্রতিষ্ঠান। এর বিল, কারখানা ও গ্রিড ফ্যাক্টর বানানো। হিসাবটি আসল, তবে এখানকার কিছুই নিরীক্ষিত নয়।', persona: 'এখন যে ভূমিকায়',
       contributor: 'তথ্যদাতা', reviewer: 'পর্যালোচক', owner: 'প্রশাসক', auditor: 'নিরীক্ষক', resetDone: 'প্রদর্শনীর ডেটা শুরুর অবস্থায় ফিরে গেছে।',
       reset: 'ডেমো ডেটা রিসেট করুন', confirmQuestion: 'ডেমো ওয়ার্কস্পেস রিসেট করবেন?',
@@ -434,7 +434,7 @@ export default {
       factorsLine: '{{count}}টি ফ্যাক্টর সংস্করণ, প্রতিটির উৎস ও অনুমোদনকারী আছে।', factorsOpen: 'নিঃসরণ ফ্যাক্টর খুলুন', activityTitle: 'সাম্প্রতিক কাজ',
       activityOpen: 'অডিট ট্রেইল খুলুন', activityNone: 'এখনো কিছু লিপিবদ্ধ হয়নি।', run: 'হিসাব', method: 'পদ্ধতি', gwp: 'উষ্ণায়ন ক্ষমতা', inputs: 'ইনপুটের ফিঙ্গারপ্রিন্ট',
       calculatedBy: 'হিসাব করেছেন', calculatedAt: 'হিসাবের তারিখ', dataset: 'ডেটা', datasetDemo: 'কাল্পনিক প্রতিষ্ঠান (প্রদর্শনী)',
-      datasetLive: 'এই প্রতিষ্ঠানের অনুমোদিত রেকর্ড', assurance: 'নিশ্চয়তা', present: 'উপস্থাপনা', notLoaded: 'এটি লোড করা যায়নি। আবার চেষ্টা করতে পাতাটি রিলোড করুন।',
+      datasetLive: 'এই প্রতিষ্ঠানের অনুমোদিত রেকর্ড', assurance: 'নিশ্চয়তা', notLoaded: 'এটি লোড করা যায়নি। আবার চেষ্টা করতে পাতাটি রিলোড করুন।',
       totalNotShown: 'মোট দেখানো হচ্ছে না: তথ্যের একটি অংশ পড়া যায়নি', notCalculated: 'হিসাব করা হয়নি', loading: 'লোড হচ্ছে…', inventoryTitle: 'মোট নিঃসরণ হিসাব',
       noRunYet: 'এই সময়কালের জন্য এখনো কোনো হিসাব চালানো হয়নি', scope1: 'Scope 1', scope2Location: 'Scope 2 (অবস্থান-ভিত্তিক)', scope3Approved: 'Scope 3 (অনুমোদিত রেকর্ড)',
       uncertainty: 'অনিশ্চয়তা (৯৫%)', state: { done: 'সম্পন্ন', todo: 'বাকি', blocked: 'আটকে আছে', unknown: 'এখনো জানা নেই' },

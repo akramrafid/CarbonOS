@@ -205,9 +205,10 @@ export function LatestActivity() {
 }
 
 /** Everything needed to repeat the calculation: method, inputs, who ran it, which factors. */
-export function RunEvidence({ run, period, isDemo }) {
+export function RunEvidence({ run, state, period, isDemo }) {
   const { t, i18n } = useTranslation();
   const C = useCc();
+  if (state !== 'ready') return <Waiting state={state} />;
   if (!run) return <p className="text-ui text-fg-secondary">{C('noRunYet')}</p>;
   return (
     <div className="space-y-5" data-run-evidence={run.id}>

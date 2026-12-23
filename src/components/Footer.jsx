@@ -4,6 +4,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
+import { chooseLanguage } from '../i18n';
 import BrandLogo from './BrandLogo';
 import { ThemeToggle } from './ui/ThemeToggle';
 import { footerConfig } from '../config/footer.config';
@@ -15,7 +16,7 @@ export default function Footer() {
   const english = i18n.language !== 'bn';
   const showCta = usePathname() !== '/'; // the homepage ends with its own invitation
   return (
-    <footer data-theme="dark" id="footer-section" aria-label={t('a11y.siteFooter')} className="border-t border-border-subtle bg-bg-canvas text-fg-primary">
+    <footer data-frame data-theme="dark" id="footer-section" aria-label={t('a11y.siteFooter')} className="border-t border-border-subtle bg-bg-canvas text-fg-primary">
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         {showCta && (
           <div className="flex flex-col gap-6 border-b border-border-subtle py-12 lg:flex-row lg:items-end lg:justify-between">
@@ -46,7 +47,7 @@ export default function Footer() {
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border-subtle py-5 text-ui text-fg-muted">
           <p>&copy; {new Date().getFullYear()} {t(brand.copyrightEntityKey)}. {t('footer.rights')}</p>
           <div className="flex flex-wrap items-center gap-3">
-            <button type="button" onClick={() => i18n.changeLanguage(english ? 'bn' : 'en')} lang={english ? 'bn' : 'en'}
+            <button type="button" onClick={() => chooseLanguage(english ? 'bn' : 'en')} lang={english ? 'bn' : 'en'}
               className={`min-h-[44px] min-w-[44px] rounded-control px-3 text-fg-secondary hover:text-fg-primary ${english ? 'lang-toggle-bn' : ''}`}>{english ? 'বাংলা' : 'English'}</button>
             <ThemeToggle />
           </div>

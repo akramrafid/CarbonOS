@@ -52,7 +52,7 @@ export default function LedgerPanel({ me, can, types, periods, facilities, initi
   const hasFilters = Object.values(filters).some(Boolean);
   const change = (next) => { setFilters((current) => ({ ...current, ...next })); setOffset(0); };
   const search = (value) => { clearTimeout(typing.current); typing.current = setTimeout(() => change({ q: value }), 300); };
-  const name = (r) => `${activityName(r.activity_type)}, ${r.activity_start}`;
+  const name = (r) => `${activityName(r.activity_type)}, ${formatMonths(r.activity_start, r.activity_end, i18n.language)}`;
 
   const transition = async (record, verb, body) => {
     if (!(await action.run(() => esgSend('POST', `/api/esg/activities/${record.id}/${verb}`, body), L(`done.${verb}`)))) return false;

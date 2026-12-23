@@ -1,6 +1,6 @@
 'use client';
 
-// The workspace's navigation: full (248 px) or folded to icons with tooltips (72 px). Items the signed-in role cannot
+// The workspace's navigation: full (272 px) or folded to icons with tooltips (72 px). Items the signed-in role cannot
 // open are hidden (the API still enforces access); the current item follows the route and `?section=`.
 import { Suspense, memo, useEffect, useRef } from 'react';
 import Link from 'next/link';
@@ -21,7 +21,7 @@ export const NavigationRail = memo(function NavigationRail({ collapsed, pending 
   const { t } = useTranslation();
   const fold = t(collapsed ? 'nav.expandSidebar' : 'nav.collapseSidebar');
   return (
-    <aside aria-label={t('a11y.dashboardNav')} data-theme="dark" data-sidebar-pending={pending || undefined}
+    <aside aria-label={t('a11y.dashboardNav')} data-frame data-theme="dark" data-sidebar-pending={pending || undefined}
       className={`sticky top-0 z-40 hidden h-screen min-w-0 shrink-0 select-none flex-col border-r border-border-subtle bg-bg-canvas md:flex ${pending ? '' : 'transition-[width] duration-standard motion-reduce:transition-none'} ${collapsed ? 'w-rail-slim' : 'w-rail'}`}>
       <Link href="/" aria-label={BRAND.homeLabel} className={`flex h-14 shrink-0 items-center rounded-control ${collapsed ? 'justify-center' : 'px-5'}`}>
         <BrandLogo variant={collapsed ? 'mark-dark' : 'dark'} heightClass={collapsed ? 'h-7' : 'h-8'} loading="lazy" />

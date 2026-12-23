@@ -19,7 +19,9 @@ const loading = SectionLoading;
 // `opening` renders what the panel can show before the session (its `Opening`, if it has one). It also makes the server
 // name the section's script in the page, so that is downloaded with the others and not after the session.
 const panel = (module) => ({ default: ({ opening, ...props }) => (opening ? module.Opening && <module.Opening {...props} /> : <module.default {...props} />) });
-const CommandCenter = dynamic(() => import('./command-center/CommandCenter').then(panel), { loading });
+// Without a loading text there is no Suspense boundary around it, so the server sends the overview's layout in its place in the
+// page instead of behind a placeholder.
+const CommandCenter = dynamic(() => import('./command-center/CommandCenter').then(panel));
 const EvidenceAssistantPanel = dynamic(() => import('./EvidenceAssistantPanel').then(panel), { loading });
 const SetupPanel = dynamic(() => import('./SetupPanel').then(panel), { loading });
 const FactorsPanel = dynamic(() => import('./FactorsPanel').then(panel), { loading });

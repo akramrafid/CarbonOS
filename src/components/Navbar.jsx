@@ -6,13 +6,14 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
+import { chooseLanguage } from '../i18n';
 import { SolarChevronDown, SolarMenu, SolarMoon, SolarSun } from './ui/PremiumIcon';
 import { useTheme } from '../context/ThemeContext';
 import { BRAND } from '../config/brand';
 import BrandLogo from './BrandLogo';
 import { Dialog } from './ui/Dialog';
 
-const LINKS = [['demo', '/#demo'], ['solutions', '/solutions'], ['methodology', '/#methodology'], ['trust', '/company/trust']];
+const LINKS = [['demo', '/#demo'], ['solutions', '/solutions'], ['methodology', '/company/framework-docs'], ['trust', '/company/trust']];
 const PLATFORM = [
   ['coreWorkspace', [['carbonLedger', 'descCarbonLedger', '/platform/esg'], ['esgIntake', 'descEsgIntake', '/platform/esg?section=evidence'], ['reports', 'descReports', '/platform/esg?section=periods']]],
   ['fieldAndSystem', [['biomassHeatmap', 'descBiomassHeatmap', '/carbon-monitoring'], ['cropCheck', 'descCropCheck', '/farmers-ai'], ['howItWorks', 'descHowItWorks', '/how-it-works'], ['technology', 'descTechnology', '/technology']]],
@@ -47,7 +48,7 @@ export default function Navbar() {
   ));
 
   return (
-    <header data-theme="dark" data-component="public-header" className="sticky top-0 z-50 w-full border-b border-border-subtle bg-bg-canvas text-fg-primary">
+    <header data-frame data-theme="dark" data-component="public-header" className="sticky top-0 z-50 w-full border-b border-border-subtle bg-bg-canvas text-fg-primary">
       <nav aria-label={t('a11y.primaryNav')} className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <Link href="/" aria-label={BRAND.homeLabel} className="flex min-h-[44px] shrink-0 items-center"><BrandLogo variant="dark" heightClass="h-8" /></Link>
         <ul className="hidden items-center gap-1 lg:flex">
@@ -60,7 +61,7 @@ export default function Navbar() {
           <div className="grid grid-cols-2 gap-4">{modules((e) => e.currentTarget.closest('[popover]')?.hidePopover())}</div>
         </div>
         <div className="flex shrink-0 items-center">
-          <button type="button" onClick={() => i18n.changeLanguage(english ? 'bn' : 'en')} lang={english ? 'bn' : 'en'} aria-label={english ? 'বাংলায় দেখুন' : 'EN: View in English'}
+          <button type="button" onClick={() => chooseLanguage(english ? 'bn' : 'en')} lang={english ? 'bn' : 'en'} aria-label={english ? 'বাংলায় দেখুন' : 'EN: View in English'}
             className={`${target} px-2 text-ui font-medium ${english ? 'lang-toggle-bn' : ''}`}>{english ? 'বাংলা' : 'EN'}</button>
           <button type="button" id="theme-toggle-btn" onClick={toggleTheme} aria-label={themeLabel} title={themeLabel} className={target}>
             {theme === 'dark' ? <SolarSun className="h-[18px] w-[18px]" /> : <SolarMoon className="h-[18px] w-[18px]" />}

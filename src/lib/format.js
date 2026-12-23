@@ -9,10 +9,10 @@ export function toFiniteNumber(value) {
 
 const grouped = (number, minimum, maximum) => number.toLocaleString('en-US', { minimumFractionDigits: minimum, maximumFractionDigits: maximum });
 
-/** Quantities: up to three decimals, no padding zeros. */
-export function formatQuantity(value) {
+/** Quantities: up to three decimals, no padding zeros unless `decimals` asks for them. */
+export function formatQuantity(value, decimals = 0) {
   const number = toFiniteNumber(value);
-  return number === null ? value || '—' : grouped(number, 0, 3);
+  return number === null ? value || '—' : grouped(number, decimals, 3);
 }
 
 /** Tonnes from the service's kilograms. Tables keep three decimals so columns line up; headlines take fewer. */

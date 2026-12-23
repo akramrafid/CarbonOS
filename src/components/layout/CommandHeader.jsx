@@ -7,6 +7,7 @@ import { Fragment, Suspense } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
+import { chooseLanguage } from '../../i18n';
 import { SolarBell, SolarChevronRight, SolarMenu, SolarMoon, SolarSearch, SolarSun, SolarUsers } from '../ui/PremiumIcon';
 import { sectionHref } from '../../config/workspaceSections';
 import { getBreadcrumbs } from '../../config/nav.config';
@@ -41,7 +42,7 @@ export function CommandHeader({ onOpenMenu, onOpenPalette }) {
   const themeLabel = t(theme === 'dark' ? 'nav.toLight' : 'nav.toDark');
   const english = i18n.language === 'en';
   return (
-    <header data-theme="dark" className="sticky top-0 z-40 flex h-14 min-w-0 items-center justify-between gap-2 border-b border-border-subtle bg-bg-canvas px-2 sm:px-4 xl:px-6">
+    <header data-frame data-theme="dark" className="sticky top-0 z-40 flex h-14 min-w-0 items-center justify-between gap-2 border-b border-border-subtle bg-bg-canvas px-2 sm:px-4 xl:px-6">
       <div className="flex min-w-0 items-center gap-1">
         <button type="button" onClick={onOpenMenu} aria-label={t('nav.openMenu')} className={`${iconButton} md:hidden`}><SolarMenu className="h-5 w-5" /></button>
         <Link href="/" aria-label={BRAND.homeLabel} className="flex min-h-[44px] items-center px-1 md:hidden"><BrandLogo variant="mark-dark" heightClass="h-6" loading="lazy" /></Link>
@@ -51,14 +52,14 @@ export function CommandHeader({ onOpenMenu, onOpenPalette }) {
       </div>
       <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
         {workspace && <div className="mr-3 hidden xl:block"><DataStatus workspace={workspace} /></div>}
-        <button type="button" onClick={onOpenPalette} aria-label={t('nav.search')} title={t('nav.searchPlaceholder')}
+        <button type="button" onClick={onOpenPalette} aria-keyshortcuts="Meta+K Control+K" title={t('nav.searchPlaceholder')}
           className="flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-control text-fg-secondary hover:bg-bg-elevated hover:text-fg-primary lg:min-h-[36px] lg:w-56 lg:justify-start lg:border lg:border-border-subtle lg:bg-bg-surface lg:px-3">
           <SolarSearch className="h-4 w-4" aria-hidden="true" />
-          <span className="hidden text-ui lg:inline">{t('nav.search')}</span>
+          <span className="sr-only text-ui lg:not-sr-only">{t('nav.search')}</span>
           <kbd aria-hidden="true" className="ml-auto hidden rounded px-1.5 text-caption lg:inline">⌘K</kbd>
         </button>
         <ReviewQueue workspace={workspace} />
-        <button type="button" onClick={() => i18n.changeLanguage(english ? 'bn' : 'en')} lang={english ? 'bn' : 'en'} aria-label={english ? 'বাংলায় দেখুন' : 'EN: View in English'}
+        <button type="button" onClick={() => chooseLanguage(english ? 'bn' : 'en')} lang={english ? 'bn' : 'en'} aria-label={english ? 'বাংলায় দেখুন' : 'EN: View in English'}
           className={`${iconButton} px-2 text-ui font-medium ${english ? 'lang-toggle-bn' : ''}`}>{english ? 'বাংলা' : 'EN'}</button>
         <button type="button" onClick={toggleTheme} aria-label={themeLabel} title={themeLabel} className={`${iconButton} max-sm:hidden`}>
           {theme === 'dark' ? <SolarSun className="h-[18px] w-[18px]" /> : <SolarMoon className="h-[18px] w-[18px]" />}

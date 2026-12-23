@@ -5,6 +5,7 @@
 // and the API enforces every permission regardless of what this page shows).
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
+import { chooseLanguage } from '../../../i18n';
 import { Button, Panel, Table, personName } from './ui';
 import { ThemeToggle } from '../../../components/ui/ThemeToggle';
 import { StatusChip } from '../../../components/ui/StatusChip';
@@ -50,7 +51,7 @@ export default function SettingsPanel({ me, org, permissions, isDemo, onSignOut 
                     lang={code}
                     variant={language === code ? 'secondary' : 'ghost'}
                     aria-pressed={language === code}
-                    onClick={() => i18n.changeLanguage(code)}
+                    onClick={() => chooseLanguage(code)}
                   >
                     {name}
                   </Button>
