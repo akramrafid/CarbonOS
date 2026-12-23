@@ -6,6 +6,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { canOpenSection, sectionHref } from '../../../config/workspaceSections';
+import { LoadingState } from '../../../components/ui/States';
 import { Panel } from './ui';
 
 // Each section is its own chunk, so a section URL loads only the panel it shows instead of all thirteen (Phase 03-R:
@@ -15,9 +16,9 @@ function SectionLoading() {
   return <p role="status" className="text-ui text-fg-secondary">{t('workspace.loadingData', 'Loading workspace data…')}</p>;
 }
 const loading = SectionLoading;
-// `codeOnly` renders nothing: it makes the server name the section's script in the page, so it is downloaded with the
-// others and not after the session (SectionCode below).
-const panel = (module) => ({ default: ({ codeOnly, ...props }) => (codeOnly ? null : <module.default {...props} />) });
+// `opening` renders what the panel can show before the session (its `Opening`, if it has one). It also makes the server
+// name the section's script in the page, so that is downloaded with the others and not after the session.
+const panel = (module) => ({ default: ({ opening, ...props }) => (opening ? module.Opening && <module.Opening {...props} /> : <module.default {...props} />) });
 const CommandCenter = dynamic(() => import('./command-center/CommandCenter').then(panel), { loading });
 const EvidenceAssistantPanel = dynamic(() => import('./EvidenceAssistantPanel').then(panel), { loading });
 const SetupPanel = dynamic(() => import('./SetupPanel').then(panel), { loading });
@@ -34,9 +35,20 @@ const MembersPanel = dynamic(() => import('./MembersPanel').then(panel), { loadi
 
 const PANELS = { overview: CommandCenter, setup: SetupPanel, factors: FactorsPanel, ledger: LedgerPanel, reports: ReportsPanel, scope3: Scope3Panel, compliance: ComplianceAndBoundariesPanel, metrics: MetricsPanel, copilot: EvidenceAssistantPanel, bills: BillAnalysisPanel, settings: SettingsPanel, audit: AuditPanel, members: MembersPanel };
 
-export function SectionCode({ section }) {
-  const Panel = PANELS[section.panel];
-  return Panel ? <Panel codeOnly /> : null;
+// The introduction of a section does not depend on its data, so it is in the page from the start.
+const INTRODUCTION = { compliance: 'disclosurePage.description', scope3: 's3.description', audit: 'auditPage.description', members: 'teamPage.membersDescription', bills: 'evidence.registerDescription' };
+
+/** A section while the session, periods and facilities are on their way. */
+export function SectionOpening({ section, label, isDemo }) {
+  const { t } = useTranslation();
+  const Section = PANELS[section.panel];
+  return (
+    <>
+      {INTRODUCTION[section.panel] && <p className="mb-5 max-w-prose text-ui text-fg-secondary">{t(`workspace.${INTRODUCTION[section.panel]}`)}</p>}
+      {section.panel !== 'overview' && <LoadingState label={label} rows={6} />}
+      {Section && <Section opening isDemo={isDemo} />}
+    </>
+  );
 }
 
 export default function WorkspaceSection({ section, org, me, perms, refData, isDemoWorkspace, initialFilters, onPeriodsChanged, onSignOut }) {

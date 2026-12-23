@@ -10,7 +10,7 @@ import i18n from '../../../i18n';
 import { resolveSection } from '../../../config/workspaceSections';
 import { usePublishWorkspace } from '../../../context/WorkspaceContext';
 import { loadReviewQueue } from './reviewQueue';
-import WorkspaceSection, { SectionCode } from './WorkspaceSection';
+import WorkspaceSection, { SectionOpening } from './WorkspaceSection';
 import { esgGet, esgSend, clearEsgSession, hasEsgToken, setEsgSession } from '../../../lib/esgApi';
 import {
   authConfigured,
@@ -273,7 +273,7 @@ export default function EsgWorkspace() {
   };
 
   if (user === undefined) {
-    return shell(<><LoadingState label={t('workspace.shell.opening')} rows={6} /><SectionCode section={section} /></>);
+    return shell(<SectionOpening section={section} label={t('workspace.shell.opening')} isDemo={isDemo} />);
   }
 
   if (!user) {
@@ -301,7 +301,7 @@ export default function EsgWorkspace() {
   }
 
   const org = orgs?.find((o) => o.id === orgId);
-  if (!org) return shell(<LoadingState label={t('workspace.shell.openingOrgs')} rows={6} />);
+  if (!org) return shell(<SectionOpening section={section} label={t('workspace.shell.openingOrgs')} isDemo={isDemo} />);
   const perms = ESG_PERMS[org.role] || [];
   const isDemoWorkspace = Boolean(user?.isDemo || org.is_demo);
   // Filters handed over in the URL, e.g. the review queue's ?status=SUBMITTED.
@@ -311,7 +311,7 @@ export default function EsgWorkspace() {
     <div key={orgId + section.id + sectionQuery} className="min-w-0" data-workspace-section={section.id}>
       {/* Panels pick their default period when they mount, so mount them only once periods and facilities have
           loaded (a deep link can arrive before they have). */}
-      {ref.periods === null || ref.facilities === null ? <LoadingState label={t('workspace.loadingData')} rows={6} /> : (
+      {ref.periods === null || ref.facilities === null ? <SectionOpening section={section} label={t('workspace.loadingData')} isDemo={isDemo} /> : (
         <WorkspaceSection
           section={section}
           org={org}

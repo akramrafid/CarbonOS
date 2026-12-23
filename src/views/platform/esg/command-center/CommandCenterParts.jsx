@@ -46,16 +46,16 @@ export function Inventory({ run, state, periods, runs, period, isDemo }) {
   return (
     <section data-theme="dark" aria-label={C('inventoryTitle')} className="min-w-0 rounded-surface border border-border-subtle bg-bg-surface p-5 text-fg-primary sm:p-7">
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
-        <h2 className="font-sans text-ui font-medium tracking-normal text-fg-secondary">{C('totalLabel')}: {period?.name}</h2>
+        <h2 className="font-sans text-ui font-medium tracking-normal text-fg-secondary">{C('totalLabel')}{period && `: ${period.name}`}</h2>
         <StatusChip tone={isDemo ? 'waiting' : 'success'}>{C(isDemo ? 'provDemo' : 'provCalculated')}</StatusChip>
       </div>
       <div className="mt-2 min-h-[8.5rem]">
         <MetricValue data-cc-total={state} size="hero" value={total} unit={C('totalUnit')}
           missing={state === 'failed' ? C('totalNotShown') : state === 'loading' ? C('loading') : run ? C('notCalculated') : C('noRunYet')} />
+        <p className="mt-2 max-w-prose text-ui text-fg-secondary">{C('totalBasis')}</p>
         {run && total !== null && (
-          <p className="mt-2 max-w-prose text-ui text-fg-secondary" data-cc-range={unc?.status || 'none'}>
-            {C('totalBasis')}{' '}
-            <span className="text-fg-primary">{unc?.uncertainty_pct != null ? C('rangeKnown', { pct: Number(unc.uncertainty_pct) }) : unc?.unknown_sources?.length ? C('rangeUnknown', { count: unc.unknown_sources.length }) : null}</span>
+          <p className="mt-1 max-w-prose text-ui text-fg-primary" data-cc-range={unc?.status || 'none'}>
+            {unc?.uncertainty_pct != null ? C('rangeKnown', { pct: Number(unc.uncertainty_pct) }) : unc?.unknown_sources?.length ? C('rangeUnknown', { count: unc.unknown_sources.length }) : null}
           </p>
         )}
         <p className="mt-1 text-ui text-fg-muted">{C('notAssured')}</p>
@@ -68,6 +68,11 @@ export function Inventory({ run, state, periods, runs, period, isDemo }) {
       </div>
     </section>
   );
+}
+
+/** The Command Center before the session: the same canvas, saying what the total will contain, without a figure. */
+export function Opening({ isDemo }) {
+  return <div className="pt-[8.5rem] sm:pt-20"><Inventory run={null} state="loading" periods={[]} runs={{ runs: {}, loading: true }} period={null} isDemo={isDemo} /></div>;
 }
 
 const QUEUE_ORDER = { issue: 'danger', action: 'waiting', neutral: 'neutral' };

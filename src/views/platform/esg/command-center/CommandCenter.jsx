@@ -15,7 +15,7 @@ import { sectionHref } from '../../../../config/workspaceSections';
 import { latestRun } from '../calculationRuns';
 import CoverageTable from './CoverageTable';
 import { TREND_PERIOD_LIMIT, evidenceCoverage, readinessChecklist, workQueue } from './commandCenterModel';
-import { Facilities, Inventory, LatestActivity, Readiness, Records, RunEvidence, Scope3Availability, TextLink, Uncertainties, WorkQueue } from './CommandCenterParts';
+import { Facilities, Inventory, LatestActivity, Opening, Readiness, Records, RunEvidence, Scope3Availability, TextLink, Uncertainties, WorkQueue } from './CommandCenterParts';
 
 const ACTIVITY_PAGE = 200;
 const STATUSES = ['SUBMITTED', 'DRAFT', 'REJECTED', 'APPROVED'];
@@ -59,6 +59,8 @@ function useActivitySummary(periodId, facilityId) {
   }, [periodId, facilityId, key]);
   return state.key === key ? state : NO_ACTIVITY; // never the counts of the period shown before
 }
+
+export { Opening };
 
 export default function CommandCenter({ periods, facilities, isDemoWorkspace, permissions = [] }) {
   const { t } = useTranslation();
