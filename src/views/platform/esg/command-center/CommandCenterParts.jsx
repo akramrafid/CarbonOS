@@ -42,6 +42,7 @@ export function Inventory({ run, state, periods, runs, period, isDemo }) {
   const unc = run?.combined_uncertainty;
   const rows = periodRows(periods, runs.runs).map((r) => ({
     ...r, note: [t(`workspace.status.${r.status}`, r.status), r.id === period?.id ? C('selectedPeriod') : null].filter(Boolean).join(' · '),
+    none: r.id in runs.runs ? undefined : C('notRead'), // a failed request is not a missing record
   }));
   return (
     <section data-theme="dark" aria-label={C('inventoryTitle')} className="min-w-0 rounded-surface border border-border-subtle bg-bg-surface p-5 text-fg-primary sm:p-7">

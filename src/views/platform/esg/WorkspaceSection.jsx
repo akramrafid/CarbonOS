@@ -63,8 +63,7 @@ export default function WorkspaceSection({ section, org, me, perms, refData, isD
       <Panel title={t('workspace.denied.title', 'Not available for your role')}>
         <p className="text-ui text-fg-secondary">
           {t('workspace.denied.body', {
-            permission: section.requires,
-            defaultValue: `This section needs the “${section.requires}” permission, which your role does not have. Ask an administrator of this organisation if you need access.`,
+            permission: t(`workspace.settings.perm.${section.requires}`),
           })}
         </p>
         <Link href={sectionHref('settings')} className="inline-flex min-h-[44px] items-center text-ui font-semibold text-accent underline underline-offset-2">

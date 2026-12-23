@@ -11,7 +11,7 @@ import { billIdOf } from '../evidence/evidenceModel';
 import { hasEvidenceMetadata } from '../../../../lib/ledgerEvidence';
 import { sectionHref } from '../../../../config/workspaceSections';
 import { latestRun, lineageForRecord } from '../calculationRuns';
-import { formatMoment } from '../../../../lib/format';
+import { formatDates, formatMoment } from '../../../../lib/format';
 
 function useLatestRun(periodId) {
   const [state, setState] = useState({ loading: true, run: null, error: null });
@@ -107,7 +107,7 @@ export default function LedgerRecordDrawer({ record, facilityName, canReview, on
     <EvidenceDrawer
       onClose={onClose}
       title={`${t(`workspace.activity.${record.activity_type}`)}, ${facilityName || record.facility_id}`}
-      subtitle={`${record.activity_start} – ${record.activity_end}`}
+      subtitle={formatDates(record.activity_start, record.activity_end, i18n.language)}
     >
       <div className="space-y-5" data-ledger-record={record.id}>
         <FactList>

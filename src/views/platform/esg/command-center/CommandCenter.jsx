@@ -122,7 +122,7 @@ export default function CommandCenter({ periods, facilities, isDemoWorkspace, pe
         <Select label={C('facilityFilter')} value={facilityId} onChange={(e) => { setFacilityId(e.target.value); keepInAddress('facility', e.target.value); }}
           options={[['', C('allFacilities')], ...(facilities || []).map((f) => [f.id, f.name])]} />
       </FilterBar>
-      <Notice error={runs.error || activity.error} />
+      <div className="mb-5 empty:hidden"><Notice error={runs.error || activity.error} /></div>
 
       <div className="grid gap-8 xl:grid-cols-12">
         <div className="min-w-0 space-y-8 xl:col-span-8 3xl:col-span-6">

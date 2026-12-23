@@ -23,7 +23,7 @@ import {
   signOut,
   switchDemoPersona,
 } from '../../../lib/esgAuth';
-import { Button, Input, Notice, Panel, Select, errorText, useAction } from './ui';
+import { Button, Failure, Input, Notice, Panel, Select, errorText, useAction } from './ui';
 import { LoadingState } from '../../../components/ui/States';
 import { DemoSessionBanner, DisconnectedWorkspacePanel, ESG_PERMS } from './DemoSessionControls';
 import { PageHeader } from '../../../components/ui/PageHeader';
@@ -31,6 +31,7 @@ import { PageHeader } from '../../../components/ui/PageHeader';
 const ORG_KEY = 'carbonos.esg.org';
 
 const INVITE_KEY = 'carbonos.esg.invite';
+const NOT_READ = { types: null, periods: null, facilities: null, error: null };
 
 function safeStorage(fn) {
   try { return fn(); } catch { return null; }
@@ -41,7 +42,7 @@ export default function EsgWorkspace() {
   const [me, setMe] = useState(null);
   const [orgs, setOrgs] = useState(null);
   const [orgId, setOrgId] = useState(null);
-  const [ref, setRef] = useState({ types: null, periods: null, facilities: null });
+  const [ref, setRef] = useState(NOT_READ);
   const [reviewQueue, setReviewQueue] = useState(null);
   const action = useAction();
   const { t } = useTranslation();
@@ -81,7 +82,7 @@ export default function EsgWorkspace() {
         handleExpiredSession();
         return;
       }
-      setLoadError(errorText(e));
+      setLoadError(e);
       return;
     }
     setOrgs(list);
@@ -114,7 +115,7 @@ export default function EsgWorkspace() {
       handleExpiredSession();
       return false;
     }
-    if (failure) setLoadError(errorText(failure));
+    if (failure) setLoadError(failure);
     return true;
   }, [handleExpiredSession, loadOrgs]);
 
@@ -168,10 +169,14 @@ export default function EsgWorkspace() {
 
   const loadRef = useCallback(async () => {
     if (!orgId) return;
-    const [types, periods, facilities] = await Promise.all([
+    // A list that could not be read is not an empty list: it keeps what was read before, or stays unread.
+    const [types, periods, facilities] = await Promise.allSettled([
       esgGet('/api/esg/activity-types'), esgGet('/api/esg/periods?limit=200'), esgGet('/api/esg/facilities?limit=200'),
-    ].map((p) => p.catch(() => null)));
-    setRef({ types, periods: periods?.items || [], facilities: facilities?.items || [] });
+    ]);
+    setRef((before) => ({
+      types: types.value ?? before.types, periods: periods.value?.items ?? before.periods, facilities: facilities.value?.items ?? before.facilities,
+      error: periods.reason || facilities.reason || null,
+    }));
   }, [orgId]);
   // Refresh shared reference data on every section change so new facilities/periods appear everywhere.
   useEffect(() => { loadRef(); }, [loadRef, section.id]);
@@ -195,7 +200,7 @@ export default function EsgWorkspace() {
     permissions: activePerms,
     isDemo: Boolean(user?.isDemo || activeOrg.is_demo),
     isOfflineDemo: Boolean(user?.isOfflineDemo),
-    connection: loadError ? 'unreachable' : 'connected',
+    connection: loadError || ref.error ? 'unreachable' : 'connected',
     reviewQueue,
   } : null);
 
@@ -204,7 +209,7 @@ export default function EsgWorkspace() {
     safeStorage(() => localStorage.setItem(ORG_KEY, id));
     setOrgId(id);
     setReviewQueue(null);
-    setRef({ types: null, periods: null, facilities: null });
+    setRef(NOT_READ);
   };
 
   const createOrg = async (e) => {
@@ -221,12 +226,12 @@ export default function EsgWorkspace() {
       await refreshAll();
       await loadRef();
     } catch (err) {
-      setLoadError(errorText(err));
+      setLoadError(err);
     }
   };
 
   const handleResetDemo = async () => {
-    setRef({ types: null, periods: null, facilities: null }); // the new records have new ids, so the section starts again
+    setRef(NOT_READ); // the new records have new ids, so the section starts again
     await action.run(async () => {
       try {
         await resetDemoSession();
@@ -235,6 +240,15 @@ export default function EsgWorkspace() {
         await loadRef();
       }
     }, t('workspace.demoBanner.resetDone'));
+  };
+
+  // What stops this section from opening at all; anything else that failed is a notice above it.
+  const unread = activeOrg ? !refReady && ref.error : loadError;
+  const retry = async () => {
+    setLoadError(null);
+    setRef(NOT_READ);
+    await refreshAll();
+    await loadRef();
   };
 
   const isDemo = Boolean(user?.isDemo || activeOrg?.is_demo) || (user === undefined && !authConfigured);
@@ -246,7 +260,7 @@ export default function EsgWorkspace() {
         description={t(`${section.labelKey}Summary`, section.summary)}
         actions={orgs?.length > 1 && <Select label={t('workspace.shell.organization')} value={orgId || ''} onChange={(e) => switchOrg(e.target.value)} options={orgs.map((o) => [o.id, o.name])} />}
       />
-      <Notice error={action.error || loadError} message={action.message} />
+      <div className="mb-5 empty:hidden"><Notice error={action.error || (loadError && !unread && errorText(loadError))} message={action.message} /></div>
       {pendingInvite && (
         <aside aria-label={t('workspace.shell.inviteLabel')} className="mb-5 flex flex-wrap items-center justify-between gap-3 border-l-2 border-status-success bg-status-success/10 px-4 py-3 text-ui">
           <span className="font-medium text-fg-primary">{t('workspace.shell.inviteBody')}</span>
@@ -301,6 +315,7 @@ export default function EsgWorkspace() {
   }
 
   const org = orgs?.find((o) => o.id === orgId);
+  if (unread) return shell(<Failure error={unread} onRetry={retry} />);
   if (!org) return shell(<SectionOpening section={section} label={t('workspace.shell.openingOrgs')} isDemo={isDemo} />);
   const perms = ESG_PERMS[org.role] || [];
   const isDemoWorkspace = Boolean(user?.isDemo || org.is_demo);
@@ -311,7 +326,7 @@ export default function EsgWorkspace() {
     <div key={orgId + section.id + sectionQuery} className="min-w-0" data-workspace-section={section.id}>
       {/* Panels pick their default period when they mount, so mount them only once periods and facilities have
           loaded (a deep link can arrive before they have). */}
-      {ref.periods === null || ref.facilities === null ? <SectionOpening section={section} label={t('workspace.loadingData')} isDemo={isDemo} /> : (
+      {!refReady ? <SectionOpening section={section} label={t('workspace.loadingData')} isDemo={isDemo} /> : (
         <WorkspaceSection
           section={section}
           org={org}

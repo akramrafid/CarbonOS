@@ -82,6 +82,10 @@ for (const [part, address] of [["calculation", "**/api/esg/periods/*/calculation
     await page.goto("/platform/esg");
     await expect(page.locator("[data-cc-total=failed]")).toHaveText("Total not shown: part of the data could not be read", { timeout: 30_000 });
     await expect(page.locator("[data-command-center]")).not.toContainText("100.0%");
+    // Every period says that it was not loaded; none claims that nothing was recorded.
+    const periods = page.getByRole("table", { name: /By reporting period/ });
+    await expect(periods.locator("[data-chart-row]").first()).toContainText("not loaded");
+    await expect(periods).not.toContainText("no record");
     await expect(page.locator("[data-command-center]")).not.toContainText("no calculation run for this period yet");
     await page.unroute(address);
     await page.reload();
@@ -120,6 +124,20 @@ test("F-08: with the service down from the start there is an error and no demons
   await expect(page.getByRole("table")).toHaveCount(0);
   await expect(page.locator("[data-cc-total]")).toHaveCount(0);
   expect(await page.locator("main").innerText()).not.toMatch(/Shapla|tCO₂e|kWh/);
+  await page.unroute(API);
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.locator("[data-cc-total=ready]")).toBeVisible({ timeout: 15_000 });
+});
+
+test("F-09: an open workspace that loses the service says so; it never claims that nothing was set up", async ({ page }) => {
+  await page.goto("/platform/esg");
+  await expect(page.locator("[data-cc-total=ready]")).toBeVisible({ timeout: 30_000 });
+  await page.route(API, (route) => route.abort("connectionrefused"));
+  await page.reload();
+  await expect(page.locator("[data-state-view=offline]")).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("alert").filter({ hasText: /cannot be reached/ })).toHaveCount(1); // one message, not two
+  await expect(page.getByText("No reporting period yet")).toHaveCount(0);
+  await expect(page.locator("[data-cc-total=ready]")).toHaveCount(0);
   await page.unroute(API);
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.locator("[data-cc-total=ready]")).toBeVisible({ timeout: 15_000 });

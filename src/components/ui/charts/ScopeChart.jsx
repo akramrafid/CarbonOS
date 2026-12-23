@@ -17,8 +17,8 @@ export function ScopeKey({ id, children }) {
 
 /**
  * scopes: [{ id: 'scope1' | 'scope2' | 'scope3', label }]
- * rows:   [{ id, label, note?, values: { scope1: number | null, … }, total?: number | null }]
- * format: (value) => string; `none` is the wording for a value nobody recorded.
+ * rows:   [{ id, label, note?, values: { scope1: number | null, … }, total?: number | null, none? }]
+ * format: (value) => string; `none` is the wording for a value nobody recorded; a row can have its own.
  */
 export function ScopeChart({ title, unit, period, source, rowLabel, totalLabel, barLabel, scopes, rows, format, none, synthetic, ...rest }) {
   const drawn = (row) => scopes.map((s) => Math.max(0, row.values[s.id] ?? 0));
@@ -51,13 +51,13 @@ export function ScopeChart({ title, unit, period, source, rowLabel, totalLabel, 
               {scopes.map((s) => (
                 <td key={s.id} role="cell" className="flex justify-between gap-2 tabular-nums text-fg-primary max-md:col-span-2 md:table-cell md:py-3 md:pl-3 md:text-right">
                   <span aria-hidden="true" className="text-fg-secondary md:hidden"><ScopeKey id={s.id}>{s.label}</ScopeKey></span>
-                  {row.values[s.id] === null || row.values[s.id] === undefined ? <span className="whitespace-nowrap text-fg-secondary">{none}</span> : format(row.values[s.id])}
+                  {row.values[s.id] === null || row.values[s.id] === undefined ? <span className="whitespace-nowrap text-fg-secondary">{row.none || none}</span> : format(row.values[s.id])}
                 </td>
               ))}
               {totalLabel && (
                 <td role="cell" className="flex justify-between gap-2 font-semibold tabular-nums text-fg-primary max-md:col-span-2 md:table-cell md:py-3 md:pl-3 md:text-right">
                   <span aria-hidden="true" className="font-normal text-fg-secondary md:hidden">{totalLabel}</span>
-                  {row.total === null || row.total === undefined ? <span className="whitespace-nowrap font-normal text-fg-secondary">{none}</span> : format(row.total)}
+                  {row.total === null || row.total === undefined ? <span className="whitespace-nowrap font-normal text-fg-secondary">{row.none || none}</span> : format(row.total)}
                 </td>
               )}
             </tr>

@@ -54,7 +54,8 @@ export function DemoSessionBanner({ user, busy, onPersonaChange, onReset }) {
       <div className="min-w-0 max-w-prose">
         <p className="flex flex-wrap items-center gap-x-3 text-ui">
           <StatusChip tone="waiting" className="!font-semibold">{k('title')}</StatusChip>
-          {user && <span className="text-fg-secondary" data-demo-runtime={user.isOfflineDemo ? 'offline_local' : 'hosted'}>{k(user.isOfflineDemo ? 'offline' : 'hosted')}</span>}
+          {/* Its line is kept while the session opens, so the page does not move when it is known. */}
+          <span className={user ? 'text-fg-secondary' : 'invisible'} data-demo-runtime={user && (user.isOfflineDemo ? 'offline_local' : 'hosted')}>{k(user && !user.isOfflineDemo ? 'hosted' : 'offline')}</span>
         </p>
         <p className="mt-0.5 text-caption text-fg-secondary">{k('body')}{' '}{k('dataset')} <span className="font-mono" data-demo-dataset={dataset?.sha256} title={dataset && `SHA-256 ${dataset.sha256}`}>{dataset?.version ?? '…'}</span>.</p>
       </div>

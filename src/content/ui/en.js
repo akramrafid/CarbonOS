@@ -442,7 +442,7 @@ export default {
       periodsNote: 'No change between periods is stated. Comparing years needs an approved base year.', selectedPeriod: 'Selected', scopesTitle: 'Emissions by scope',
       source: 'Source: calculation {{run}}, method {{method}}.', sourceEach: 'Source: the latest calculation of each period.', synthetic: 'Illustration: fictional company.',
       scopeShort: { scope1: 'Scope 1', scope2: 'Scope 2', scope3: 'Scope 3' }, basis: 'Scope 2 is location-based; Scope 3 holds approved records only.', total: 'Total',
-      noRecord: 'no record', barLabel: 'Bar', facilitiesTitle: 'By facility', facilitiesNote: 'Scope 3 records that belong to no single facility are in their own row.',
+      noRecord: 'no record', notRead: 'not loaded', barLabel: 'Bar', facilitiesTitle: 'By facility', facilitiesNote: 'Scope 3 records that belong to no single facility are in their own row.',
       organisationRow: 'Whole organisation', rangesTitle: 'Uncertainty',
       rangesDescription: 'The band is the 95 % interval. A dashed line means that at least one source states no uncertainty.', recordsTitle: 'Records and approval',
       recordsUnit: 'activity records', recordsNote: 'Only approved records are part of a calculation.', evidenceLine: '{{with}} of {{total}} records name a source document.',

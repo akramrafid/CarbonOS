@@ -85,6 +85,9 @@ export function Notice({ error, message }) {
   return null;
 }
 
+/** A request that failed, in place of what it was to bring. */
+export const Failure = ({ error, onRetry }) => (error?.status === 0 ? <OfflineState onRetry={onRetry} /> : <ErrorState message={errorText(error)} onRetry={onRetry} />);
+
 /** `tall` keeps room for a long table, so that what follows it does not jump when the records arrive. */
 export function Loading({ state, empty, tall = false, children }) {
   if (state.loading && !state.data) return <LoadingState rows={tall ? 10 : 3} />;
