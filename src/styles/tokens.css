@@ -316,9 +316,6 @@
   font-display: swap;
 }
 
-.lang-toggle-bn {
-  font-family: 'Noto Sans Bengali Toggle', var(--font-ui);
-}
 
 :lang(bn),
 [lang="bn"],
@@ -326,6 +323,12 @@
   font-family: var(--font-bengali-stack);
   letter-spacing: normal !important;
   line-height: 1.65 !important;
+}
+
+/* The one Bangla word on an English page, in a font of 2 KB. It must win over [lang="bn"] above, or that word alone
+   downloads the whole 106 KB Bangla font before the first figures. */
+[lang].lang-toggle-bn {
+  font-family: 'Noto Sans Bengali Toggle', var(--font-ui);
 }
 
 /* --------------------------------------------------------------------------
