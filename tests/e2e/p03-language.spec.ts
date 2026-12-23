@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 // The language somebody chooses must take effect at once and stay chosen. F-06 (P02) failed now and then because a theme
 // change covered the page with a 620 ms snapshot that swallowed the next click. These tests click by position, without
@@ -9,8 +9,11 @@ const BANGLA = "বাংলায় দেখুন";
 const ENGLISH = /View in English/;
 const HOME = "/platform/esg?section=settings";
 
-async function clickAt(page: Page, name: string | RegExp) {
-  const box = await page.getByRole("button", { name }).first().boundingBox();
+async function clickAt(page: Page, name: string | RegExp, otherwise?: Locator) {
+  const button = page.getByRole("button", { name }).first();
+  const target = otherwise && !(await button.isVisible()) ? otherwise : button;
+  await target.scrollIntoViewIfNeeded();
+  const box = await target.boundingBox();
   await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);
 }
 const lang = (page: Page) => page.evaluate(() => document.documentElement.lang);
@@ -23,7 +26,7 @@ for (const wait of [0, 40, 150, 300, 500]) {
   test(`language: a click ${wait} ms after a theme change is not lost, and survives a reload`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: "light" });
     await open(page);
-    await clickAt(page, "Use dark theme");
+    await clickAt(page, "Use dark theme", page.locator("main").getByRole("radio").nth(1)); // a phone has the choice on this page only
     if (wait) await page.waitForTimeout(wait);
     await clickAt(page, BANGLA);
     await expect.poll(() => lang(page), { timeout: 1_000 }).toBe("bn");

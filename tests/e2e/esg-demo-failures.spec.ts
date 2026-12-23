@@ -22,6 +22,15 @@ async function confirmAll(page: Page) {
   }
 }
 
+/** The button in the header; a phone has the choice in the account menu. */
+async function useDark(page: Page) {
+  const button = page.getByRole("button", { name: "Use dark theme" });
+  if (await button.isVisible()) return button.click();
+  await page.locator("[popovertarget=account-menu]").click();
+  await page.locator("#account-menu").getByRole("radio").nth(1).click();
+  await page.keyboard.press("Escape");
+}
+
 const theme = (page: Page) => page.evaluate(() => document.documentElement.classList.contains("dark"));
 
 test("F-02: the service stops while a bill is checked; a plain message within 2 s, and the retry works", async ({ page }) => {
@@ -53,7 +62,7 @@ test("F-03: a service that needs 10 s leaves the page usable and gets one submis
   const send = page.getByRole("button", { name: "Add to the ledger and send for review" });
   await send.dblclick();
   await expect(page.getByRole("button", { name: "Sending…" })).toBeDisabled();
-  await page.getByRole("button", { name: "Use dark theme" }).click(); // the rest of the page still answers
+  await useDark(page); // the rest of the page still answers
   await expect.poll(() => theme(page)).toBe(true);
   await expect(page.locator('[data-intake-sent] [data-status="SUBMITTED"]')).toHaveCount(1, { timeout: 20_000 });
   expect(posts).toBe(1);
@@ -96,7 +105,7 @@ for (const [part, address] of [["calculation", "**/api/esg/periods/*/calculation
 test("F-06: a reload keeps the place, the choices, the language and the theme", async ({ page }) => {
   test.setTimeout(60_000);
   await page.goto("/platform/esg");
-  await page.getByRole("button", { name: "Use dark theme" }).click();
+  await useDark(page);
   await page.getByRole("button", { name: "বাংলায় দেখুন" }).click();
   await page.getByLabel("প্রতিষ্ঠান বা কারখানা").or(page.getByRole("combobox").nth(1)).first().selectOption({ label: "Shapla Dyeing Unit (fictional)" });
   await page.getByRole("combobox").first().selectOption({ index: 1 });

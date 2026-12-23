@@ -12,7 +12,9 @@ for (const lang of ["en", "bn"] as const) {
     await page.context().addCookies([{ name: "carbonos-lang", value: lang, url: baseURL! }]);
     await page.goto("/platform/esg");
     await expect(page.locator("[data-cc-total=ready]")).toBeVisible({ timeout: 30_000 });
-    await page.getByRole("button", { name: lang === "en" ? "Present" : "উপস্থাপনা", exact: true }).click();
+    const present = page.getByRole("button", { name: lang === "en" ? "Present" : "উপস্থাপনা", exact: true });
+    if (await present.isVisible()) await present.click();
+    else await page.goto("/?present=1"); // a phone does not offer it, but the address works there too
     for (const [i, step] of STEPS.entries()) {
       await expect(bar(page)).toHaveAttribute("data-presentation-step", step.id);
       await expect(page).toHaveURL(new URL(step.href, baseURL!).href);
