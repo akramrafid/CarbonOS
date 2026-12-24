@@ -22,7 +22,7 @@ export default {
     land_cover: 'ESA WorldCover, a published map of 2021. Its accuracy at this place was not measured.',
   },
   map: 'Map of {{site}}', mapHint: 'Arrow keys move the map, + and − zoom. The button below reads the middle of the map.', unsupported: 'This device cannot draw the map. The same picture is shown without it.', backgroundPlain: 'Background: plain', backgroundPicture: 'Background: satellite',
-  background: 'The land around the site is an undated background by Esri. It is not evidence.', backgroundMissing: 'The background could not be loaded. The stored images do not need it.', light: 'Picture without map', lightNote: 'Uses less memory and data.', withMap: 'Back to the map',
+  background: 'The land around the site is an undated background by Esri. It is not evidence.', backgroundOff: 'No background is loaded: it would tell an outside company roughly where you look.', backgroundMissing: 'The background could not be loaded. The stored images do not need it.', light: 'Picture without map', lightNote: 'Uses less memory and data.', withMap: 'Back to the map',
   opacity: 'Strength of the layer', loadingLayer: 'Loading the picture…', pictureAlt: '{{layer}} on {{date}}', showEvidence: 'About this image', legend: 'Legend',
   table: 'Table: {{name}}',
   time: { label: 'Date of the image', previous: 'Earlier image', next: 'Later image', of: '{{date}}, {{source}}, {{share}} % usable', only: 'Stored images only. Between them nothing is known.', failed: 'Too cloudy for figures' },

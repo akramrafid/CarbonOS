@@ -25,7 +25,7 @@ const axe = async (page: Page, scope: string) => {
   expect(found.violations.map((v) => `${v.id}: ${v.nodes[0].html}`)).toEqual([]);
 };
 const noSidewaysScroll = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-const answerOf = (page: Page, part: string) => page.waitForResponse((r) => r.url().includes(part) && r.ok());
+const answerOf = (page: Page, part: string | RegExp) => page.waitForResponse((r) => (typeof part === "string" ? r.url().includes(part) : part.test(r.url())) && r.ok()); // the figures, not the picture beside them
 
 test("ten steps: from a genuine image to an honest answer about credits", async ({ page }) => {
   test.setTimeout(240_000);
@@ -80,7 +80,7 @@ test("ten steps: from a genuine image to an honest answer about credits", async 
   await expect(result.locator('[data-class="LOSS"]')).toContainText(String(Math.round(change.hectares.LOSS)));
   await expect(result).toContainText("The image does not show why a place changed");
   const second = page.getByLabel("Second later image");
-  const again = answerOf(page, "confirm_id=");
+  const again = answerOf(page, /\/change\?.*confirm_id=/);
   await second.selectOption({ index: 1 });
   const confirmed = await (await again).json();
   expect(confirmed.hectares.LOSS).toBeLessThan(change.hectares.LOSS);
@@ -154,7 +154,7 @@ test("a field record waits on the device without a connection and is sent once",
   await expect(drawer.locator("[data-field-facts]")).toContainText("Sundri");
   await drawer.locator("[data-decide]").getByLabel("Reason").fill("Please read");
   await drawer.locator("[data-decide]").getByRole("button").click();
-  await expect(drawer.locator("[data-decide]")).toHaveCount(0);
+  await expect(drawer.locator("[data-decide]")).toHaveCount(0, { timeout: 30_000 });
   await page.keyboard.press("Escape");
   await as(page, "Reviewer");
   await expect(page.locator("[data-field-form]")).toHaveCount(0);
@@ -162,10 +162,11 @@ test("a field record waits on the device without a connection and is sent once",
   await expect(drawer.locator("[data-decide] select option")).toHaveText(["Looked at by a second person", "Rejected"]);
   await drawer.locator("[data-decide]").getByLabel("Reason").fill("Compared with the photo");
   await drawer.locator("[data-decide]").getByRole("button").click();
-  await expect(drawer).toContainText("Compared with the photo");
+  await expect(drawer).toContainText("Compared with the photo", { timeout: 30_000 }); // SQLite: one writer at a time, other workers write too
 });
 
 test("a site is registered from typed corners; without consent the service refuses", async ({ page }) => {
+  let asked = 0;
   await open(page);
   await as(page, "Contributor");
   await page.getByRole("button", { name: "Register a site" }).click();
@@ -182,6 +183,18 @@ test("a site is registered from typed corners; without consent the service refus
   await form.getByLabel("Label for the landholder").fill("Farmer 7");
   await form.getByRole("button", { name: "Register the site" }).click();
   await expect(page.locator("[data-site]")).toContainText(/2[89] ha/, { timeout: 30_000 });
+  // An outside company learns nothing about a private site: its background is loaded only when somebody asks for it.
+  page.on("request", (r) => { if (r.url().includes("arcgisonline")) asked += 1; });
+  await page.reload();
+  await page.getByLabel("Site", { exact: true }).selectOption({ label: "Test block" });
+  asked = 0;
+  await page.reload();
+  await expect(page.locator("[data-site]")).toContainText(/2[89] ha/, { timeout: 60_000 });
+  await expect(page.locator('[data-atlas-map="map"] canvas')).toBeVisible({ timeout: 30_000 });
+  await page.waitForLoadState("networkidle");
+  expect(asked).toBe(0);
+  await page.getByRole("button", { name: "Background: plain" }).click();
+  await expect.poll(() => asked).toBeGreaterThan(0);
   await noSidewaysScroll(page);
 });
 

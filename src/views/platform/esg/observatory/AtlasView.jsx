@@ -20,12 +20,16 @@ const MODES = ['picture', 'compare', 'change'];
 const NOBODY = [];
 
 export default function AtlasView({ site, overview, can, me, onEvidence }) {
-  const { G } = useObservatoryTexts();
+  const { G, siteName } = useObservatoryTexts();
   const scenes = useEsgData(`${GEO}/sites/${site.site_id}/scenes`);
   if (scenes.error || !scenes.data) return <Loading state={scenes} empty=""><LoadingState rows={8} /></Loading>;
   return scenes.data.some((s) => s.source !== 'worldcover')
     ? <Atlas {...{ site, overview, can, me, onEvidence }} scenes={scenes.data} reload={scenes.reload} />
-    : <Panel title={G('add.title')}><AddImages site={site} overview={overview} can={can} onDone={scenes.reload} /></Panel>;
+    : (
+      <div className="space-y-8">
+        <AtlasMap geometry={site.content.geometry} name={siteName(site)} canAsk={overview.live} outside={overview.live && site.content.visibility === 'PUBLIC_AREA'} />
+        <Panel title={G('add.title')} description={G('add.note')}><AddImages site={site} overview={overview} can={can} onDone={scenes.reload} /></Panel>
+      </div>);
 }
 
 function Atlas({ site, scenes, overview, can, me, reload, onEvidence }) {
@@ -43,7 +47,7 @@ function Atlas({ site, scenes, overview, can, me, reload, onEvidence }) {
   const [index, setIndex] = useState('ndvi');
   const [split, setSplit] = useState(0.5);
   const [strength, setStrength] = useState(1);
-  const [light, setLight] = useState(false);
+  const [light, setLight] = useState(() => navigator.connection?.saveData === true); // somebody who saves data gets the image without the map program
   const [about, setAbout] = useState(null);
   const [place, setPlace] = useState(null);
   const map = useRef(null);
@@ -109,7 +113,7 @@ function Atlas({ site, scenes, overview, can, me, reload, onEvidence }) {
         <Tabs label={G('mode.label')} activeTab={mode} onChange={changeMode} tabs={MODES.map((id) => ({ id, label: G(`mode.${id}`) }))} />
         <div className="grid gap-x-8 gap-y-5 lg:grid-cols-[minmax(0,1fr)_20rem] 3xl:grid-cols-[minmax(0,1fr)_27rem]">
           <div className="min-w-0 space-y-3" aria-busy={Boolean(first.loading || second.loading)}>
-            <AtlasMap geometry={site.content.geometry} images={images} field={markers} place={place} alt={alt} name={siteName(site)} mapRef={map} onPick={read} light={light} setLight={setLight} shown={shown} />
+            <AtlasMap geometry={site.content.geometry} images={images} field={markers} place={place} alt={alt} name={siteName(site)} mapRef={map} onPick={read} light={light} setLight={setLight} shown={shown} canAsk={overview.live} outside={overview.live && site.content.visibility === 'PUBLIC_AREA'} />
             <p role="status" className="sr-only">{shown ? alt : G('loadingLayer')}</p>
             {error && <Notice error={error} />}
             {mode === 'picture' && !isCover && <TimeLine scenes={dated} chosen={sceneId} onChoose={setSceneId} />}

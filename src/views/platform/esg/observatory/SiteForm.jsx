@@ -59,7 +59,7 @@ export default function SiteForm({ overview, onDone, onCancel }) {
     <Panel title={G('form.siteTitle')} description={G('form.siteNote')} actions={onCancel && <Button variant="ghost" onClick={onCancel}>{G('view.atlas')}</Button>}>
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]" data-site-form>
         <div className="min-w-0 space-y-3">
-          <AtlasMap geometry={file && !file.crs ? file.geometry : corners.length > 2 ? ring(corners) : null} drawing={corners} name={G('form.outline')} mapRef={map} onPick={add} bounds={bounds} />
+          <AtlasMap geometry={file && !file.crs ? file.geometry : corners.length > 2 ? ring(corners) : null} drawing={corners} name={G('form.outline')} mapRef={map} onPick={add} bounds={bounds} canAsk={overview.live} outside={overview.live} />
           <p className="text-ui text-fg-secondary">{G('form.draw')} <strong className="text-fg-primary">{G('form.corners', { count: file ? boundsCount(file.geometry) : corners.length })}</strong></p>
           <div className="flex flex-wrap gap-2">
             <Button size="sm" onClick={() => { const c = map.current?.getCenter(); if (c) add(c.lat, c.lng); }}>{G('form.addMiddle')}</Button>

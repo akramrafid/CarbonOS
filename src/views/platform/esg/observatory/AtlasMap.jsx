@@ -4,7 +4,6 @@
 // anybody who wants to save memory and data.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { useTheme } from '../../../../context/ThemeContext';
 import { Button } from '../ui';
 import { getVizPalette } from '../../../../lib/themeColors';
 import { boundsOf } from './observatoryModel';
@@ -29,11 +28,13 @@ function mapLayers() {
   ];
 }
 
-/** images: [{ id, canvas, corners, stamp, opacity }], `alt` says in words what they show. */
-export function AtlasMap({ geometry, images = [], field = [], place = null, drawing = null, alt = '', name, onPick, mapRef, bounds, shown, light, setLight }) {
+/**
+ * images: [{ id, canvas, corners, stamp, opacity }], `alt` says in words what they show. The background comes from an outside company, which
+ * learns roughly where somebody looks: `outside` loads it at once, otherwise a person asks for it, and without `canAsk` it is never loaded.
+ */
+export function AtlasMap({ geometry, images = [], field = [], place = null, drawing = null, alt = '', name, onPick, mapRef, bounds, shown, light, setLight, outside = false, canAsk = true }) {
   const { G } = useObservatoryTexts();
-  const { theme } = useTheme();
-  const [plain, setPlain] = useState(false);
+  const [plain, setPlain] = useState(!outside);
   const [pictures, setPictures] = useState('shown');
   const [state, setState] = useState('loading');
   const layers = useMemo(() => mapLayers(), []);
@@ -46,12 +47,12 @@ export function AtlasMap({ geometry, images = [], field = [], place = null, draw
   return (
     <div className="space-y-2" data-atlas-map={flat ? 'light' : 'map'} data-layer-shown={shown || undefined}>
       {flat ? <Flat images={images} alt={alt} /> : (
-        <MapCanvas className={`rounded-surface ${SIZE}`} mapRef={mapRef} label={G('map', { site: name })} unsupported={G('unsupported')} background={plain ? theme : 'satellite'}
+        <MapCanvas className={`rounded-surface ${SIZE}`} mapRef={mapRef} label={G('map', { site: name })} unsupported={G('unsupported')} background={plain ? 'none' : 'satellite'}
           data={data} layers={layers} images={images} bounds={box} crosshair={Boolean(onPick)} onPictures={setPictures} onState={setState} onPick={onPick} />)}
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <p className="max-w-prose text-caption text-fg-secondary">{state === 'unsupported' ? G('unsupported') : flat ? G('lightNote') : `${G(pictures === 'missing' ? 'backgroundMissing' : 'background')} ${G('mapHint')}`}</p>
+        <p className="max-w-prose text-caption text-fg-secondary">{state === 'unsupported' ? G('unsupported') : flat ? G('lightNote') : `${G(plain ? 'backgroundOff' : pictures === 'missing' ? 'backgroundMissing' : 'background')} ${G('mapHint')}`}</p>
         <div className="flex flex-wrap gap-1">
-          {!flat && <Button size="sm" variant="ghost" aria-pressed={plain} onClick={() => setPlain(!plain)}>{G(plain ? 'backgroundPlain' : 'backgroundPicture')}</Button>}
+          {!flat && canAsk && <Button size="sm" variant="ghost" aria-pressed={plain} onClick={() => setPlain(!plain)}>{G(plain ? 'backgroundPlain' : 'backgroundPicture')}</Button>}
           {setLight && state !== 'unsupported' && <Button size="sm" variant="ghost" data-light-toggle onClick={() => setLight(!light)}>{G(light ? 'withMap' : 'light')}</Button>}
         </div>
       </div>

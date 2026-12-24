@@ -15,9 +15,7 @@ const picture = (service, attribution, maxzoom = 16) => ({
 });
 const BACKGROUNDS = {
   satellite: [picture('World_Imagery', 'Esri World Imagery', 18), picture('Reference/World_Boundaries_and_Places', 'Labels: Esri', 18)],
-  terrain: [picture('World_Topo_Map', 'Esri World Topographic Map', 17)],
-  dark: [picture('Canvas/World_Dark_Gray_Base', 'Esri Dark Gray Canvas'), picture('Canvas/World_Dark_Gray_Reference', 'Labels: Esri')],
-  light: [picture('Canvas/World_Light_Gray_Base', 'Esri Light Gray Canvas'), picture('Canvas/World_Light_Gray_Reference', 'Labels: Esri')],
+  none: [], // nothing is asked of the outside service
 };
 const EMPTY = { type: 'FeatureCollection', features: [] };
 const NO_IMAGES = [];

@@ -10,6 +10,8 @@
 // tonne costs, one changed assumption, how savings would be measured, and the labelled document.
 // --compliance rehearses the optional part on requirements and suppliers: what applies, what is missing, a request that a supplier
 // answers from its own organization, a decision, and a draft package that starts with what is unresolved.
+// --observatory rehearses the optional part on satellite images: a genuine stored image and its origin, a second date, what changed,
+// what cannot be seen, field evidence, the steps to a credit, and a monitoring summary that is worked out again.
 // --video DIR records the run at a pace a person can follow, with version, data status and date on every frame (Plan C).
 // To take the network away from the service and the browser as well, start both under scripts/demo/no-network.sb (macOS).
 import fs from 'node:fs';
@@ -24,6 +26,8 @@ import STUDIO_EN from '../../src/content/ui/studio.en.js';
 import STUDIO_BN from '../../src/content/ui/studio.bn.js';
 import COMPLIANCE_EN from '../../src/content/ui/compliance.en.js';
 import COMPLIANCE_BN from '../../src/content/ui/compliance.bn.js';
+import OBSERVATORY_EN from '../../src/content/ui/observatory.en.js';
+import OBSERVATORY_BN from '../../src/content/ui/observatory.bn.js';
 import { PILOT_PROPOSAL } from '../../src/content/marketing/pilotProposal.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -41,6 +45,7 @@ const DOCUMENTS = process.argv.includes('--documents');
 const CLIMATE = process.argv.includes('--climate');
 const STUDIO = process.argv.includes('--studio');
 const COMPLIANCE = process.argv.includes('--compliance');
+const OBSERVATORY = process.argv.includes('--observatory');
 const NO_NETWORK = process.argv.includes('--no-network');
 const COMMIT = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
 const T = WORKSPACE_I18N[LANG].workspace;
@@ -48,6 +53,7 @@ const P = PILOT_PROPOSAL[LANG];
 const K = LANG === 'bn' ? CLIMATE_BN : CLIMATE_EN;
 const D = LANG === 'bn' ? STUDIO_BN : STUDIO_EN;
 const Q = LANG === 'bn' ? COMPLIANCE_BN : COMPLIANCE_EN;
+const G = LANG === 'bn' ? OBSERVATORY_BN : OBSERVATORY_EN;
 const EXPECTED = JSON.parse(fs.readFileSync(path.join(FIXTURE, 'expected_totals.json'), 'utf8')).stages;
 const FIXTURE_ID = fs.readFileSync(path.join(FIXTURE, 'SHA256SUMS'), 'utf8').split('\n').find((l) => l.includes('fixture.json')).slice(0, 12);
 const shown = (kg) => `${(Number(kg) / 1000).toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} tCO₂e`;
@@ -402,6 +408,74 @@ async function rehearse(browser, run) {
   };
 
   // The optional part on requirements and suppliers (docs/carbonos-v4/p07/17_PM_DEMONSTRATION.md).
+  // The ten steps of the satellite segment (docs/carbonos-v4/p08/18_PM_EXECUTIVE_DEMONSTRATION.md).
+  const observatorySegment = async () => {
+    const hub = page.locator('[data-workspace-section="observatory"]');
+    const open = (name) => hub.getByRole('tab', { name, exact: true }).click();
+    const layer = (kind) => page.locator(`[data-layer-shown^="${kind}"]`).waitFor();
+    const drawer = page.locator('dialog[open]');
+    await step('1-genuine-image', async () => {
+      await page.goto('/platform/esg?section=observatory');
+      await layer('picture');
+      check((await hub.locator('[data-observatory-notice]').innerText()).includes(G.demo), 'the page does not say what is fictional and what is genuine');
+      await persona('contributor');
+      await layer('picture');
+    });
+    await step('2-its-origin', async () => {
+      await button(G.showEvidence, hub).click();
+      check((await drawer.innerText()).includes('S2A_45QYE_20260209_1_L2A'), 'the image does not name its scene');
+      await button(G.scene.check, drawer).click();
+      await drawer.locator('[data-check="SAME"]').waitFor();
+    });
+    await step('3-the-area', async () => {
+      await page.keyboard.press('Escape');
+      check((await hub.locator('[data-site]').innerText()).includes('1,648'), 'the area is not the one of the service');
+    });
+    await step('4-second-date', async () => { await open(G.mode.compare); await layer('compare'); });
+    await step('5-what-changed', async () => {
+      await open(G.mode.change);
+      await layer('change');
+      const again = page.waitForResponse((r) => r.url().includes('confirm_id=') && r.url().includes('/change?') && r.ok());
+      await hub.getByLabel(G.change.confirm).selectOption({ index: 1 });
+      const { hectares, status: state } = await (await again).json();
+      check(state === 'CALCULATED' && Math.abs(Object.values(hectares).reduce((a, b) => a + b, 0) - 1648) < 1, 'the classes do not add up to the site');
+      await hub.locator('[data-class="NOT_CONFIRMED"]').waitFor();
+      await button(G.change.save, hub).click();
+      await button(G.view.evidence, hub).waitFor();
+    });
+    await step('6-what-cannot-be-seen', async () => {
+      await open(G.mode.picture);
+      await hub.getByRole('slider', { name: G.time.label }).focus();
+      await page.keyboard.press('End');
+      await page.keyboard.press('ArrowLeft');
+      await page.keyboard.press('ArrowLeft');
+      await hub.locator('[data-shown-date="2024-07-14"]').waitFor();
+      check((await hub.locator('[data-time-line]').innerText()).includes(G.time.failed), 'the cloudy date is not marked');
+      await hub.getByLabel(G.layer.label, { exact: true }).selectOption('quality');
+      await page.locator('[data-layer-shown*="name=quality"]').waitFor();
+    });
+    await step('7-field-evidence', async () => {
+      await open(G.view.field);
+      check(await hub.locator('[data-missing-evidence] [data-need]').count() > 5, 'the missing evidence is not listed');
+    });
+    await step('8-green-is-not-carbon', async () => {
+      await open(G.view.evidence);
+      await hub.locator('[data-gate="NOT_CREDITABLE"]').waitFor();
+      await hub.locator('[data-step="TESTED_BIOMASS_MODEL"][data-step-state="MISSING"], [data-step-state="MISSING"]').first().waitFor();
+    });
+    await step('9-summary', async () => {
+      await button(G.report.make, hub).click();
+      await hub.locator('[data-report="1"]').getByRole('button').first().click();
+      await button(G.check.action, drawer).click();
+      await drawer.locator('[data-check="SAME"]').waitFor();
+      await page.keyboard.press('Escape');
+    });
+    await step('10-what-is-needed', async () => {
+      await hub.locator('[data-gate]').scrollIntoViewIfNeeded();
+      check(await hub.locator('[data-step]').count() === 13, 'the list of steps is not complete');
+    });
+  };
+
   const complianceSegment = async () => {
     const hub = page.locator('[data-workspace-section="compliance"]');
     const go = async (group, id) => {
@@ -504,6 +578,7 @@ async function rehearse(browser, run) {
   };
 
   try {
+    if (OBSERVATORY) { await observatorySegment(); return finish(); }
     if (COMPLIANCE) { await complianceSegment(); return finish(); }
     if (STUDIO) { await studioSegment(); return finish(); }
     if (CLIMATE) { await climateSegment(); return finish(); }
@@ -582,7 +657,7 @@ const record = {
   commit: COMMIT,
   uncommitted_changes: execFileSync('git', ['status', '--porcelain', '--', 'src', 'inference', 'scripts'], { cwd: ROOT, encoding: 'utf8' }).trim() !== '',
   fixture: FIXTURE_ID, dataset: status.dataset, runtime: status.runtime, network: NO_NETWORK ? 'refused' : 'allowed', presenter: 'automated browser, not a person',
-  segment: COMPLIANCE ? 'compliance' : STUDIO ? 'studio' : CLIMATE ? 'climate' : DOCUMENTS ? 'documents' : 'main', browser: `${BROWSER} ${browser.version()}`, language: LANG, theme: THEME, passed: results.filter((r) => r.pass).length, runs: results,
+  segment: OBSERVATORY ? 'observatory' : COMPLIANCE ? 'compliance' : STUDIO ? 'studio' : CLIMATE ? 'climate' : DOCUMENTS ? 'documents' : 'main', browser: `${BROWSER} ${browser.version()}`, language: LANG, theme: THEME, passed: results.filter((r) => r.pass).length, runs: results,
 };
 if (arg('out', null)) fs.writeFileSync(arg('out'), `${JSON.stringify(record, null, 2)}\n`);
 process.exit(results.every((r) => r.pass) ? 0 : 1);
