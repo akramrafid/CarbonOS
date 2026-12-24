@@ -1,0 +1,33 @@
+{
+  "title": "Change map, fourth test: mangrove at two more places",
+  "written": "2026-12-25",
+  "written_before": "any image of the areas below was read. The mangrove area of the third test turned out to be open sea, so that test says nothing about mangrove",
+  "changed": "Nothing. Version 1.2 is tested as it is",
+  "areas": {
+    "mangrove_a": {
+      "west": 89.35,
+      "south": 22.12,
+      "east": 89.38,
+      "north": 22.15,
+      "what": "Sundarbans, 89 percent mangrove on ESA WorldCover 2021"
+    },
+    "mangrove_b": {
+      "west": 89.7,
+      "south": 22.02,
+      "east": 89.73,
+      "north": 22.05,
+      "what": "Sundarbans, 86 percent mangrove on ESA WorldCover 2021"
+    }
+  },
+  "forest_areas": [
+    "mangrove_a",
+    "mangrove_b"
+  ],
+  "imagery": "As in protocol.json",
+  "pairs": "As in protocol.json",
+  "method": "geo-raster-1.1 and geo-raster-1.2 on the same pairs",
+  "measured": "As in protocol.json, and the share of the area that the added test leaves out in each first scene",
+  "planted": "As in protocol.json, in the forest areas",
+  "seed": 20261228,
+  "reading": "Stated on the page of methods as it is. No further change is made to the method because of this test"
+}

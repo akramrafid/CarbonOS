@@ -1,8 +1,8 @@
 """
-Negative control of the change map (plans: docs/carbonos-v4/p08/evidence/change/protocol.json, protocol2.json and protocol3.json).
+Negative control of the change map (plans: docs/carbonos-v4/p08/evidence/change/protocol.json, protocol2.json, protocol3.json and protocol4.json).
 
-    python scripts/geo/change_control.py fetch FOLDER [2|3]    reads the image pairs (network)
-    python scripts/geo/change_control.py test FOLDER [2|3]     compares them and writes the result beside the plan
+    python scripts/geo/change_control.py fetch FOLDER [2|3|4]    reads the image pairs (network)
+    python scripts/geo/change_control.py test FOLDER [2|3|4]     compares them and writes the result beside the plan
 """
 import datetime as dt
 import json
@@ -94,7 +94,7 @@ def plant(first, second, rng):
 
 
 def test(folder):
-    out = {v: run(folder, v) for v in (("geo-raster-1.1", "geo-raster-1.2") if NUMBER == "3" else ("geo-raster-1.0", "geo-raster-1.1"))}
+    out = {v: run(folder, v) for v in (("geo-raster-1.1", "geo-raster-1.2") if NUMBER in ("3", "4") else ("geo-raster-1.0", "geo-raster-1.1"))}
     (PLAN.parent / f"result{NUMBER}.json").write_text(json.dumps(out, indent=1) + "\n")
     print(json.dumps({m: {k: o[k] for k in ("areas", "planted_squares_simulated")} for m, o in out.items()}))
 
@@ -126,6 +126,7 @@ def run(folder, version):
                     found.setdefault(f"{n * 10} m", []).append(float((c[r:r + n, q:q + n] == gr.LOSS).mean()) >= 0.5)
             rows.append(row)
     ok = [r for r in rows if "refused" not in r and r["threshold"]]
+    rows = json.loads(json.dumps(rows).replace("NaN", "null"))
     summary = {a: {"pairs": len(v), "marked_median_pct": round(float(np.median(v)), 3), "marked_highest_pct": max(v), "warned": sum(r["warned"] for r in ok if r["area"] == a), "highest_without_warning_pct": max([r["marked_sum_pct"] for r in ok if r["area"] == a and not r["warned"]], default=None),
                    "water_moved_highest_pct": max(round(r["marked_pct"]["TO_WATER"] + r["marked_pct"]["TO_LAND"], 3) for r in ok if r["area"] == a),
                    "confirmed_highest_pct": max([r["confirmed_sum_pct"] for r in ok if r["area"] == a and "confirmed_sum_pct" in r], default=None)}

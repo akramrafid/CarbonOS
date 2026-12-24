@@ -14,6 +14,7 @@ import json
 import threading
 from collections import OrderedDict
 from functools import lru_cache
+from types import SimpleNamespace
 from pathlib import Path
 
 import numpy as np
@@ -286,8 +287,8 @@ def _quality(site, polygon, scene) -> dict:
     return {"valid_share": (ha["VALID"] + ha["WATER"]) / site.content["area_ha"], "hectares": ha}
 
 
-def store_scene(db, principal, site_id, scene, file_sha256=None) -> GeoRecord:
-    """Keeps a scene that was read from an archive. The same scene is stored once for a site."""
+def store_scene(db, principal, site_id, scene, file_sha256=None, q=None) -> GeoRecord:
+    """Keeps a scene that was read from an archive. The same scene is stored once for a site. `q` is its quality if already known."""
     site, polygon = _open_site(db, principal, site_id)
     key = f"{site_id}/{scene.meta['item_id']}"[:120]
     old = _rows(db, principal, kind="SCENE", record_key=key).order_by(GeoRecord.version.desc()).first()
@@ -299,7 +300,7 @@ def store_scene(db, principal, site_id, scene, file_sha256=None) -> GeoRecord:
         data = gr.pack(scene)
         file_sha256 = hashlib.sha256(data).hexdigest()
         document_store.save_document(principal.organization_id, data, file_sha256, waiting=True)
-    q = _quality(site, polygon, scene)
+    q = q or _quality(site, polygon, scene)
     cover = scene.meta["sensor"] == "worldcover"
     content = {"meta": {k: v for k, v in scene.meta.items() if k not in ("format",)}, "scene_sha256": scene.meta["sha256"], "site_fingerprint": site.content["fingerprint"], "quality": q, "method": gr.METHOD,
                "stage": "RECEIVED" if cover else "QUALITY_PASSED" if q["valid_share"] >= MIN_VALID else "QUALITY_FAILED"}
@@ -666,11 +667,22 @@ def export(db, principal, record_id, fmt) -> tuple:
 
 # --- demonstration -----------------------------------------------------------------------------------------
 
+@lru_cache(maxsize=1)
+def _demo_scenes(area_ha) -> list:
+    """Description, file hash and quality of each packaged scene: the same for every demonstration workspace, so worked out once."""
+    polygon, out = gs.read(package()["area"]), []
+    site = SimpleNamespace(content={"area_ha": area_ha})
+    for sha256, path in package()["paths"].items():
+        scene = gr.unpack(path.read_bytes())
+        out.append((gr.Scene(scene.meta, {}), sha256, _quality(site, polygon, scene)))
+    return out
+
+
 def seed_demo(db, contributor, reviewer) -> str:
     """The public example coast with its packaged images. Nobody's land, no project, no field records."""
     p = package()
     site = save_site(db, contributor, {"name": p["title"], "name_bn": p["title_bn"], "ecosystem": "MANGROVE", "visibility": "PUBLIC_AREA", "purpose": p["notice"], "holder": None, "consent": False, "methodology": None, "geometry": p["area"]})
-    for f in p["files"]:
-        store_scene(db, contributor, site.record_key, gr.unpack(p["paths"][f["sha256"]].read_bytes()), f["sha256"])
+    for scene, sha256, q in _demo_scenes(site.content["area_ha"]):
+        store_scene(db, contributor, site.record_key, scene, sha256, q)
     review(db, reviewer, site.id, "REVIEWED", "Outline checked against the image of the coast")
     return site.record_key
