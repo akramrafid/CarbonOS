@@ -407,9 +407,12 @@ class LedgerIsNeverTouched(ClimateCase):
 
     def test_the_ledger_does_not_know_the_climate_engine(self):
         package = Path(climate_alerts.__file__).parent
-        users = sorted(p.name for p in package.glob("*.py") if not p.name.startswith("climate_")
+        users = sorted(p.name for p in package.glob("*.py") if not p.name.startswith(("climate_", "decarb_"))
                        and re.search(r"climate_(series|service|alerts|anomalies|forecast|tables|router)|esg_climate", p.read_text(encoding="utf-8")))
         self.assertEqual(users, ["router.py", "tenancy.py"])
+        # The Decarbonization Studio (P06) reads the base year through climate_series. Forecasts and alerts are no input of a plan.
+        studio = {m for p in package.glob("decarb_*.py") for m in re.findall(r"climate_\w+", p.read_text(encoding="utf-8"))}
+        self.assertEqual(studio, {"climate_series", "climate_tables"})
 
 
 if __name__ == "__main__":

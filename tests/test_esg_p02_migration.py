@@ -207,6 +207,31 @@ class SqliteMigrationTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "cannot hold them"):
             command.downgrade(alembic_config(self.url), "0018")
 
+    def test_0020_adds_two_append_only_tables_and_keeps_saved_plans(self):
+        command.upgrade(alembic_config(self.url), "0019")
+        before = rows(self.engine)
+        self.migrate()
+        self.assertEqual(rows(self.engine, {t: names for t, (names, _) in before.items()}), before)
+        org, period = self.execute_one("SELECT organization_id, id FROM esg_reporting_period LIMIT 1")
+        scenario = ("INSERT INTO esg_decarb_scenario (id, organization_id, plan_key, version, name, period_id, data_class, data_origin, scenario_sha256, "
+                    "result_sha256, content, content_sha256, created_by, created_at) VALUES "
+                    f"('{{}}', '{org}', 'k', {{}}, 'n', '{period}', '{{}}', 'APPROVED_RECORDS', 's', 'r', '{{{{}}}}', 'c', 'x', '2026-01-01')")
+        self.execute(scenario.format("s1", 1, "PLANNING_ONLY"))
+        for bad in (("s2", 1, "PLANNING_ONLY"), ("s2", 2, "VERIFIED"), ("s2", 0, "PLANNING_ONLY")):
+            with self.assertRaises(sa.exc.IntegrityError):
+                self.execute(scenario.format(*bad))
+        review = ("INSERT INTO esg_decarb_review (id, organization_id, scenario_id, decision, comment, prepared_by, reviewed_by, reviewed_at) VALUES "
+                  f"('r', '{org}', 's1', 'ASSUMPTIONS_CHECKED', 'c', 'x', '{{}}', '2026-01-01')")
+        with self.assertRaises(sa.exc.IntegrityError):
+            self.execute(review.format("x"))  # the person who saved it
+        self.execute(review.format("y"))
+        for table in ("esg_decarb_scenario", "esg_decarb_review"):
+            for sql in (f"UPDATE {table} SET organization_id = organization_id", f"DELETE FROM {table}"):
+                with self.assertRaisesRegex(sa.exc.DBAPIError, "append-only"):
+                    self.execute(sql)
+        with self.assertRaisesRegex(RuntimeError, "cannot hold them"):
+            command.downgrade(alembic_config(self.url), "0019")
+
     def execute_one(self, sql):
         with self.engine.connect() as c:
             return c.execute(sa.text(sql)).first()

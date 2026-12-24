@@ -168,13 +168,13 @@ class P01LedgerTest(_Base):
 
     def triggers(self, create=True):
         name = self.engine.dialect.name
-        later = "esg_climate_forecast"  # since 0019; its triggers use the function of 0015
-        parts, on = (("no_update", "no_delete"), "") if name == "sqlite" else (("append_only", "no_truncate"), f" ON {later}")
+        later = ("esg_climate_forecast", "esg_decarb_scenario", "esg_decarb_review")  # since 0019 and 0020; triggers use the function of 0015
+        parts = ("no_update", "no_delete") if name == "sqlite" else ("append_only", "no_truncate")
         with self.engine.begin() as c:
-            drop = [f"DROP TRIGGER IF EXISTS trg_{later}_{x}{on}" for x in parts] + audit_chain.drop_ledger_trigger_ddl(name) \
+            drop = [f"DROP TRIGGER IF EXISTS trg_{t}_{x}" + ("" if name == "sqlite" else f" ON {t}") for t in later for x in parts] + audit_chain.drop_ledger_trigger_ddl(name) \
                 + audit_chain.drop_trigger_ddl(name)
             for s in drop + (audit_chain.trigger_ddl(name) + audit_chain.ledger_trigger_ddl(name)
-                             + audit_chain.append_only_ddl(name, later) if create else []):
+                             + [d for t in later for d in audit_chain.append_only_ddl(name, t)] if create else []):
                 c.exec_driver_sql(s.replace("%", "%%") if name == "postgresql" else s)
 
     def raw(self, *sql, guarded=True):
