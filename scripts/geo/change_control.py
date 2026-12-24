@@ -1,0 +1,133 @@
+"""
+Negative control of the change map (plan: docs/carbonos-v4/p08/evidence/change/protocol.json).
+
+    python scripts/geo/change_control.py fetch FOLDER    reads the image pairs (network)
+    python scripts/geo/change_control.py test FOLDER     compares them and writes result.json beside the plan
+"""
+import datetime as dt
+import json
+import pathlib
+import sys
+from concurrent.futures import ThreadPoolExecutor
+
+import numpy as np
+import shapely
+
+ROOT = pathlib.Path(__file__).parents[2]
+sys.path.insert(0, str(ROOT / "inference"))
+from esg_rag import geo_raster as gr, geo_sources as src  # noqa: E402
+
+PLAN = ROOT / "docs/carbonos-v4/p08/evidence/change/protocol.json"
+plan = json.loads(PLAN.read_text())
+BARE = {"blue": 0.08, "green": 0.11, "red": 0.15, "nir": 0.22, "nir08": 0.22, "swir16": 0.32, "swir22": 0.26}
+
+
+def pairs(area):
+    """[[first, second, third or nothing]] of item ids, the latest winter first."""
+    a = plan["areas"][area]
+    out = []
+    for year in range(2025, 2017, -1):
+        found = sorted(src.search(shapely.box(a["west"], a["south"], a["east"], a["north"]), "sentinel-2", dt.date(year, 12, 1), dt.date(year + 1, 3, 31), 10), key=lambda f: f["datetime"])
+        day = [dt.date.fromisoformat(f["datetime"][:10]) for f in found]
+        hit = next(((i, j) for i in range(len(day)) for j in range(i + 1, len(day)) if 5 <= (day[j] - day[i]).days <= 15), None)
+        if hit:
+            out.append([found[i]["item_id"] for i in (*hit, hit[1] + 1) if i < len(found)])
+        if len(out) == 6:
+            break
+    return out
+
+
+def fetch(folder):
+    folder.mkdir(parents=True, exist_ok=True)
+    jobs = {}
+    for area, a in plan["areas"].items():
+        for p in pairs(area):
+            jobs.setdefault(area, []).append(p)
+    (folder / "pairs.json").write_text(json.dumps(jobs))
+    def one(job):
+        area, item = job
+        a, target = plan["areas"][area], folder / f"{area}_{item}.npz"
+        if not target.exists():
+            try:
+                target.write_bytes(gr.pack(src.fetch(shapely.box(a["west"], a["south"], a["east"], a["north"]), "sentinel-2", item)))
+            except (src.SourceProblem, ValueError) as e:
+                print(area, item, e, flush=True)
+    with ThreadPoolExecutor(6) as pool:
+        list(pool.map(one, sorted({(area, i) for area, ps in jobs.items() for p in ps for i in p})))
+
+
+def compare(a, b):
+    k = a.ratio
+    wet = [gr.upscale(gr.water(s), k) for s in (a, b)]
+    return gr.change(gr.index(a, "ndvi"), gr.index(b, "ndvi"), *wet)
+
+
+def shares(classes):
+    seen = classes != gr.UNKNOWN
+    return {gr.CHANGE_NAMES[c]: round(100 * float((classes[seen] == c).mean()), 3) for c in (gr.LOSS, gr.GAIN, gr.TO_WATER, gr.TO_LAND)}
+
+
+def plant(first, second, rng):
+    """The later scene with squares of bare ground: (scene, [(row, column, pixels)])."""
+    v = np.minimum(np.nan_to_num(gr.index(first, "ndvi")), np.nan_to_num(gr.index(second, "ndvi")))
+    bands, places, taken = {n: b.copy() for n, b in second.bands.items()}, [], np.zeros(v.shape, bool)
+    for size in (2, 3, 5, 10):
+        left = 10
+        for _ in range(4000):
+            r, c = (int(rng.integers(4, n - 16)) for n in v.shape)
+            around = (slice(r - 4, r + size + 4), slice(c - 4, c + size + 4))
+            if left and v[r:r + size, c:c + size].min() >= 0.6 and not taken[around].any():
+                taken[r:r + size, c:c + size] = True
+                places.append((r, c, size))
+                left -= 1
+    for name, value in BARE.items():
+        dn = round((value - second.meta["offset"]) / second.meta["scale"])
+        if name in gr.FINE:
+            bands[name][taken] = dn
+        else:  # a 20 m pixel holds the part of it that was cleared
+            part = gr.average(taken.astype(float), second.ratio)
+            bands[name] = np.round(bands[name] * (1 - part) + dn * part).astype(bands[name].dtype)
+    return gr.Scene(second.meta, bands), places
+
+
+def test(folder):
+    rng = np.random.default_rng(plan["seed"])
+    rows, found = [], {}
+    for area, ps in json.loads((folder / "pairs.json").read_text()).items():
+        for p in ps:
+            files = [folder / f"{area}_{i}.npz" for i in p]
+            if not all(f.exists() for f in files[:2]):
+                continue
+            s = [gr.unpack(f.read_bytes()) for f in files if f.exists()]
+            if len({json.dumps(x.meta["grid"], sort_keys=True) for x in s[:2]}) > 1:
+                rows.append({"area": area, "scenes": p, "refused": "GRIDS_DIFFER"})
+                continue
+            one = compare(s[0], s[1])
+            row = {"area": area, "scenes": p, "days": (dt.date.fromisoformat(s[1].meta["datetime"][:10]) - dt.date.fromisoformat(s[0].meta["datetime"][:10])).days,
+                   "comparable_pct": round(100 * float((one["classes"] != gr.UNKNOWN).mean()), 1), "threshold": round(one["threshold"], 3) if one["threshold"] else None, "marked_pct": shares(one["classes"])}
+            row["marked_sum_pct"] = round(sum(row["marked_pct"].values()), 3)
+            if len(s) > 2 and s[2].meta["grid"] == s[0].meta["grid"]:
+                row["confirmed_sum_pct"] = round(sum(shares(gr.seen_twice(one["classes"], compare(s[0], s[2])["classes"])).values()), 3)
+            if area != "farmland":
+                changed, places = plant(s[0], s[1], rng)
+                c = compare(s[0], changed)["classes"]
+                for r, q, n in places:
+                    found.setdefault(f"{n * 10} m", []).append(float((c[r:r + n, q:q + n] == gr.LOSS).mean()) >= 0.5)
+            rows.append(row)
+    ok = [r for r in rows if "refused" not in r and r["threshold"]]
+    summary = {a: {"pairs": len(v), "marked_median_pct": round(float(np.median(v)), 3), "marked_highest_pct": max(v),
+                   "confirmed_highest_pct": max([r["confirmed_sum_pct"] for r in ok if r["area"] == a and "confirmed_sum_pct" in r], default=None)}
+               for a in plan["areas"] if (v := [r["marked_sum_pct"] for r in ok if r["area"] == a])}
+    planted = {k: {"planted": len(v), "found": sum(v), "share": round(sum(v) / len(v), 3), "low": round(lo, 3), "high": round(hi, 3)} for k, v in found.items() for lo, hi in [interval(sum(v), len(v))]}
+    out = {"method": gr.METHOD, "areas": summary, "planted_squares_simulated": planted, "pairs": rows}
+    (PLAN.parent / "result.json").write_text(json.dumps(out, indent=1) + "\n")
+    print(json.dumps({k: out[k] for k in ("areas", "planted_squares_simulated")}, indent=1))
+
+
+def interval(hits, n):
+    from esg_rag.geo_biomass import interval_share
+    return interval_share(hits, n)
+
+
+if __name__ == "__main__":
+    {"fetch": fetch, "test": test}[sys.argv[1]](pathlib.Path(sys.argv[2]))
