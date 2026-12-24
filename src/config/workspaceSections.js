@@ -39,9 +39,9 @@ export const WORKSPACE_SECTIONS = Object.freeze([
   },
   {
     id: 'compliance', panel: 'compliance', group: 'accounting', icon: 'clipboard-check-bold-duotone',
-    label: 'Compliance Hub', labelKey: 'workspace.sections.compliance',
-    summary: 'Disclosure requirements, evidence coverage, and organisational boundaries.',
-    keywords: ['compliance', 'disclosure', 'gri', 'ghg protocol', 'boundary', 'framework'],
+    label: 'Compliance Command Center', labelKey: 'workspace.sections.compliance',
+    summary: 'Which requirements may apply, what evidence you have, what is missing and which supplier can provide it.',
+    keywords: ['compliance', 'disclosure', 'gri', 'ifrs s2', 'cbam', 'higg', 'bangladesh', 'supplier', 'product footprint', 'ghg protocol', 'boundary', 'framework'],
   },
   {
     id: 'metrics', panel: 'metrics', group: 'accounting', icon: 'checklist-minimalistic-bold-duotone',

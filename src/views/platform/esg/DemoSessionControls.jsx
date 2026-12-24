@@ -48,7 +48,7 @@ export function DemoSessionBanner({ user, busy, onPersonaChange, onReset }) {
   const router = useRouter();
   const k = (key) => t(`workspace.demoBanner.${key}`);
   const dataset = user?.demoSession?.dataset;
-  const personas = ['contributor', 'reviewer', 'owner', 'auditor'].filter((id) => !user || user.demoSession?.personas?.[id]);
+  const personas = ['contributor', 'reviewer', 'owner', 'auditor', 'supplier'].filter((id) => !user || user.demoSession?.personas?.[id]);
   return (
     <aside aria-label={k('label')} className="mb-5 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-b border-border-subtle pb-4">
       <div className="min-w-0 max-w-prose">

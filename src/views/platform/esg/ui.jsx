@@ -102,7 +102,7 @@ export function personName(sub, t) {
   if (!sub) return '—';
   if (sub === 'system:document-reader') return t('workspace.person.reader');
   if (!String(sub).startsWith('demo-')) return sub;
-  const role = String(sub).match(/-(contributor|reviewer|auditor|steward)$/)?.[1] || 'owner';
+  const role = String(sub).match(/-(contributor|reviewer|auditor|steward|supplier)$/)?.[1] || 'owner';
   return t(`workspace.person.${role}`);
 }
 

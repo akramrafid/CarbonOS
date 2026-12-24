@@ -84,7 +84,7 @@ export default {
     demoBanner: {
       label: 'Demo notice', present: 'Present', title: 'Demonstration only', offline: 'Running offline on this device', hosted: 'Hosted demonstration', dataset: 'Dataset',
       body: 'Shapla Textiles is fictional. Its bills, factories and grid factor are invented. The calculation is real, and nothing here is assured.', persona: 'Acting as',
-      contributor: 'Contributor', reviewer: 'Reviewer', owner: 'Administrator', auditor: 'Auditor', resetDone: 'The demonstration data is back to its starting state.',
+      contributor: 'Contributor', reviewer: 'Reviewer', owner: 'Administrator', auditor: 'Auditor', supplier: 'Supplier', resetDone: 'The demonstration data is back to its starting state.',
       reset: 'Reset demo data', confirmQuestion: 'Reset demo workspace?',
       confirmBody: 'Everything added in this demonstration is removed and the fictional starting data comes back. Other visitors are not affected.', confirm: 'Confirm reset',
       cancel: 'Cancel',
@@ -94,8 +94,8 @@ export default {
       ledgerSummary: 'Activity records with their evidence, calculation lineage and approval history.', evidence: 'Evidence Vault',
       evidenceSummary: 'Utility bills and source documents, extracted values and human review.', factors: 'Emission Factors',
       factorsSummary: 'Factor values, sources, validity and dual-control approval.', periods: 'Reporting Periods',
-      periodsSummary: 'Calculations, locked snapshots, restatements and exports for each period.', compliance: 'Compliance Hub',
-      complianceSummary: 'Disclosure requirements, evidence coverage, and organisational boundaries.', metrics: 'ESG Metrics',
+      periodsSummary: 'Calculations, locked snapshots, restatements and exports for each period.', compliance: 'Compliance Command Center',
+      complianceSummary: 'Which requirements may apply, what evidence you have, what is missing and which supplier can provide it.', metrics: 'ESG Metrics',
       metricsSummary: 'Environmental, social and governance observations with review.', copilot: 'Climate Copilot',
       decarbonization: 'Decarbonization Studio', decarbonizationSummary: 'Which measures lower emissions most for the money, from your approved base year and your own assumptions.',
       climate: 'Climate Intelligence', climateSummary: 'Forecasts and unusual records from approved data, each with its range and its limits.',
@@ -119,7 +119,7 @@ export default {
     },
     person: {
       reader: 'Reading service',
-      contributor: 'Data contributor', reviewer: 'Reviewer', owner: 'Administrator', auditor: 'Auditor', steward: 'Second administrator',
+      contributor: 'Data contributor', reviewer: 'Reviewer', owner: 'Administrator', auditor: 'Auditor', steward: 'Second administrator', supplier: 'Supplier',
     },
     common: {
       loading: 'Loading…', unreachable: 'The accounting service cannot be reached. Nothing was changed or estimated. Check the connection and try again.',
@@ -427,7 +427,7 @@ export default {
       NEEDS_REVIEW_PERMISSION: 'Your role can look at documents but not decide about them.', OWN_UPLOAD: 'You uploaded this document. Somebody else must decide.',
       OWN_VALUES: 'You checked values of this document. Somebody else must decide.',
       VALUES_NOT_CHECKED: 'Some values still wait for a person to confirm, correct or reject them.',
-      BLOCKING_FINDINGS: 'The document has open problems that must be solved first.', REASON_NEEDED: 'Say why the document is rejected.',
+      BLOCKING_FINDINGS: 'The document has open problems that must be solved first.', REASON_NEEDED: 'Give a reason.',
       ALREADY_POSTED: 'Its values are already in the ledger. Correct or reject those records first.',
       DOCUMENT_NOT_APPROVED: 'The source document is not approved. A second person must approve it before its values go to the ledger.',
       '401': 'Your session has ended. Open the workspace again to continue.', '403': 'Your role does not allow this.',
@@ -557,7 +557,7 @@ export default {
       thresholdBar: 'Approved changes against the threshold', noBase: 'No approved base year yet',
     },
     compliancePage: {
-      views: 'Parts of the Compliance Hub', disclosures: 'Disclosures', boundary: 'Boundary and ownership', baseYear: 'Base year', withdrawn: 'Withdrawn exports',
+      views: 'Parts of the Compliance Command Center', disclosures: 'Disclosures', boundary: 'Boundary and ownership', baseYear: 'Base year', withdrawn: 'Withdrawn exports',
     },
     disclosurePage: {
       title: 'Disclosure coverage',
