@@ -14,7 +14,8 @@ INDEX_STOPS = {  # value, colour; steps between are mixed
     "water": [(-0.6, "#8c6d46"), (-0.3, "#cdb68b"), (0.0, "#eef0ea"), (0.3, "#6fb1c9"), (0.6, "#1f6f9e"), (0.9, "#0b3d66")]}
 SCALE_OF = {"ndvi": "plants", "evi2": "plants", "ndmi": "plants", "nbr": "plants", "ndwi": "water", "mndwi": "water"}
 QUALITY_COLOURS = {"VALID": None, "WATER": "#3f86b8", "CLOUD": "#f2f2f2", "SHADOW": "#3d3a52", "SNOW": "#bfe6f2", "NO_DATA": None, "NEAR_CLOUD": "#b9b4a8"}
-CHANGE_COLOURS = {gr.LOSS: "#d1495b", gr.GAIN: "#2a9d5c", gr.TO_WATER: "#1769aa", gr.TO_LAND: "#e0a526", gr.NOT_CONFIRMED: "#9a8fb0"}
+# every pair differs by at least 8 (OKLab x 100) also for red-green blindness
+CHANGE_COLOURS = {gr.LOSS: "#d95926", gr.GAIN: "#1baf7a", gr.TO_WATER: "#2a78d6", gr.TO_LAND: "#eda100", gr.NOT_CONFIRMED: "#5a5a66"}
 COVER = {  # ESA WorldCover number: name, colour of the published legend
     10: ("TREES", "#006400"), 20: ("SHRUBLAND", "#ffbb22"), 30: ("GRASSLAND", "#ffff4c"), 40: ("CROPLAND", "#f096ff"), 50: ("BUILT", "#fa0000"), 60: ("BARE", "#b4b4b4"),
     70: ("SNOW", "#f0f0f0"), 80: ("WATER", "#0064c8"), 90: ("WETLAND", "#0096a0"), 95: ("MANGROVES", "#00cf75"), 100: ("MOSS", "#fae6a0")}
