@@ -141,6 +141,7 @@ def _demo_inputs(sites, period_id) -> dict:
 
 def context(db, principal, period_id=None) -> dict:
     _need(principal, "read")
+    _process()
     periods = db.query(ReportingPeriod).filter(ReportingPeriod.organization_id == principal.organization_id).order_by(ReportingPeriod.end_date.desc()).all()
     listed = [{"id": p.id, "name": p.name, "start_date": p.start_date, "end_date": p.end_date, "status": p.status} for p in periods]
     whole = [p for p in periods if (p.end_date - p.start_date).days + 1 in (365, 366)]
@@ -186,14 +187,20 @@ TABLES = Tables()
 _apart = {"pool": None, "lock": threading.Lock()}
 
 
-def _sensitivity(base: dict, inputs: dict) -> dict:
-    """About twenty plans for one answer. They are worked out in a process of their own, because Python has one core for all
-    requests of a process: in here, four busy readers made every accounting request three times slower.
-    ponytail: one worker process, started with the first request; more of them if readers ever queue."""
+def _process() -> ProcessPoolExecutor:
+    """The process for what-if questions, started when somebody opens the page: it needs a second or two to load.
+    ponytail: one worker process; more of them if readers ever queue."""
     with _apart["lock"]:
         if _apart["pool"] is None:
             _apart["pool"] = ProcessPoolExecutor(1, mp_context=multiprocessing.get_context("spawn"))
-        pool = _apart["pool"]
+            _apart["pool"].submit(dp.sha, "load the engine")
+        return _apart["pool"]
+
+
+def _sensitivity(base: dict, inputs: dict) -> dict:
+    """About twenty plans for one answer. They are worked out in a process of their own, because Python has one core for all
+    requests of a process: in here, four busy readers made every accounting request three times slower."""
+    pool = _process()
     try:
         return pool.submit(dp.sensitivity, base, inputs).result()
     except BrokenProcessPool:  # the worker was stopped from outside: answer from here, and start a new one next time

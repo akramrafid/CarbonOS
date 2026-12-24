@@ -26,7 +26,7 @@ PLANTED = [  # file, text, replacement, what is wrong with it
     ("decarb_model.py", "hot_left - solar - pump)", "hot_left)", "the same hot water covered twice"),
     ("decarb_model.py", "boiler = (delivered - solar - pump + losses) / (1 - stack_now - other_now)", "boiler = (delivered - solar - pump + losses) / (1 - stack - other)", "a better boiler changes nothing"),
     ("decarb_model.py", "self_used = np.minimum(load - own_used, new)", "self_used = np.minimum(load, new)", "solar power used that the existing panels already supply"),
-    ("decarb_optimizer.py", "(kept[:k] <= v).all(axis=1)", "(kept[:k, :1] <= v[:1]).all(axis=1)", "combinations dropped that may still be needed"),
+    ("decarb_optimizer.py", "(kept[:k] <= v).all(axis=1)", "(kept[:k, :-1] <= v[:-1]).all(axis=1)", "combinations dropped that may still be needed"),
     ("decarb_optimizer.py", 'table.columns["capex"] <= budget', 'table.columns["capex"] <= budget * 1.05', "budget exceeded"),
     ("decarb_optimizer.py", "keys = [-table.mask, table.count]", "keys = [table.mask, table.count]", "a tie decided the other way round"),
     ("decarb_optimizer.py", '"min_cost": ("cost", "emissions")', '"min_cost": ("capex", "emissions")', "smallest investment instead of smallest cost"),
@@ -39,7 +39,7 @@ def compare(first, last, code):
     import decarb_cases
     from decarb_reference import Reference
     from esg_rag import decarb_plan
-    out = {"cases": 0, "optimal": 0, "infeasible": 0, "with_12_measures": 0, "with_a_tie": 0, "with_energy_management": 0, "combinations_tried": 0, "different": []}
+    out = {"cases": 0, "optimal": 0, "infeasible": 0, "with_12_measures": 0, "with_a_tie": 0, "with_energy_management": 0, "combinations_tried": 0, "different": [], "errors": {}}
     for seed in range(first, last):
         base, plan = decarb_cases.random_case(seed, 12)
         if seed % 4 == 0 and len(plan["measures"]) < 12:  # a real tie: the same measure twice, of which only one can be chosen
@@ -49,9 +49,15 @@ def compare(first, last, code):
             where = plan["measures"][0]["facility_id"]
             free = dict(capex=0, opex_change=0, life_years=10, lead_months=0, downtime_days=0)
             plan["measures"] += [decarb_cases.measure("led_lighting", "light", where, **free), decarb_cases.measure("metering", "meters", where, **free), decarb_cases.measure("energy_management", "care", where, **free)]
-        r, ref = decarb_plan.run(base, plan), Reference(base, plan)
-        ids, v = ref.best()
         out["cases"] += 1
+        try:
+            r = decarb_plan.run(base, plan)
+        except Exception as error:  # the engine stopped: also a difference
+            out["different"].append(seed)
+            out["errors"][f"{type(error).__name__}: {str(error)[:60]}"] = out["errors"].get(f"{type(error).__name__}: {str(error)[:60]}", 0) + 1
+            continue
+        ref = Reference(base, plan)
+        ids, v = ref.best()
         out["with_12_measures"] += len(ref.measures) == 12
         out["combinations_tried"] += 2 ** len(ref.measures)
         if r["status"] == "INFEASIBLE" and ids is None:
@@ -81,7 +87,7 @@ def planted(entry):
         assert source.count(text) == 1, (file, text, source.count(text))
         at.write_text(source.replace(text, wrong), encoding="utf-8")
         r = part(0, 120, d)
-    return {"file": file, "error": meaning, "noticed": bool(r.get("different") or r.get("stopped")), "cases_that_differ": len(r.get("different", [])), "of": 120, **({"stopped": r["stopped"]} if "stopped" in r else {})}
+    return {"file": file, "error": meaning, "noticed": bool(r.get("different") or r.get("stopped")), "cases_that_differ": len(r.get("different", [])), "of": 120, "of_these_stopped": sum(r.get("errors", {}).values()), **({"stopped": r["stopped"]} if "stopped" in r else {})}
 
 
 if __name__ == "__main__":

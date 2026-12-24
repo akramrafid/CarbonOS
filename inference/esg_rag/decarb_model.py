@@ -278,8 +278,8 @@ def imbalance(site: Site, e: Effect) -> float:
     use = np.abs(e.use - e.purchased - e.own_solar - e.self_used) / size(e.use)
     sun = np.abs(e.generation - e.self_used - e.exported - e.lost) / size(e.generation)
     steam = np.abs(e.boiler_gj - e.boiler_losses_gj + e.solar_heat_gj + e.heat_pump_gj - e.useful_gj - e.steam_losses_gj) / size(e.boiler_gj)
-    signs = max(0.0, -min(float(x.min()) for x in (e.purchased, e.self_used, e.exported, e.lost, e.gas_m3, e.boiler_gj, e.useful_gj)))
-    return float(max(use.max(), sun.max(), steam.max(), signs))
+    signs = -np.min([x.min() for x in (e.purchased, e.self_used, e.exported, e.lost, e.gas_m3, e.boiler_gj, e.useful_gj)])
+    return float(np.max([use.max(), sun.max(), steam.max(), signs, 0.0]))
 
 
 def base(site: Site, case: Case) -> Effect:

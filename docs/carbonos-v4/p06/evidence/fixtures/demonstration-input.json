@@ -1,0 +1,1231 @@
+{
+ "about": "The fictional demonstration company: base year as the service gives it, and the illustrative plan. Every cost and saving is invented.",
+ "baseline": {
+  "period": {
+   "id": "a70e3411-f29d-4789-ba78-0cdf2a0f92bd",
+   "name": "FY2024-25 (demonstration)",
+   "start_date": "2024-07-01",
+   "end_date": "2025-06-30",
+   "revision": 1
+  },
+  "status": "LOCKED",
+  "calculation_run_id": "3ebfbded-e6e2-49fb-8b8c-b6b675b598a0",
+  "input_sha256": "416ccf11fc65634d3afec7e026cccbe9b2db7dd6250b0c917d06dc84e596b457",
+  "methodology_version": "carbonos-ghg-scope12-1.5",
+  "origin": "FICTIONAL_DEMONSTRATION",
+  "sites": [
+   {
+    "id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+    "name": "Shapla Dyeing Unit (fictional)",
+    "purchased_kwh": [
+     130900.0,
+     128400.0,
+     144700.0,
+     152650.0,
+     160350.0,
+     156900.0,
+     152300.0,
+     155100.0,
+     149850.0,
+     146200.0,
+     139600.0,
+     133750.0
+    ],
+    "own_solar_kwh": [
+     19100.0,
+     20400.0,
+     23800.0,
+     24600.0,
+     23900.0,
+     19800.0,
+     18900.0,
+     18200.0,
+     17600.0,
+     19300.0,
+     18700.0,
+     17900.0
+    ],
+    "gas_m3": [
+     131200.0,
+     126400.0,
+     136800.0,
+     140300.0,
+     144100.0,
+     142200.0,
+     141800.0,
+     143600.0,
+     139200.0,
+     137500.0,
+     134900.0,
+     132700.0
+    ],
+    "gas_gj": 55711.125,
+    "refrigerants": {
+     "R-410A": [
+      3.5,
+      7894.25
+     ]
+    },
+    "other_scope1_kg": 33500.131672,
+    "other_scope2_kg": [
+     0,
+     0
+    ],
+    "rate_location": 0.64,
+    "rate_market": 0.64,
+    "rate_gas": 1.895302125002,
+    "contracts_for_electricity": false,
+    "scope1_kg": 3169969.599412,
+    "scope2_location_kg": 1120448.0,
+    "scope2_market_kg": 1120448.0,
+    "own_generation": true,
+    "share_not_whole": false
+   },
+   {
+    "id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+    "name": "Shapla Spinning Mill (fictional)",
+    "purchased_kwh": [
+     365800.0,
+     358250.0,
+     401600.0,
+     419350.0,
+     437900.0,
+     428700.0,
+     418200.0,
+     424650.0,
+     411900.0,
+     406350.0,
+     388700.0,
+     372450.0
+    ],
+    "own_solar_kwh": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "gas_m3": [
+     33800.0,
+     32500.0,
+     35100.0,
+     35900.0,
+     36800.0,
+     36200.0,
+     36400.0,
+     36950.0,
+     35800.0,
+     35300.0,
+     34650.0,
+     34100.0
+    ],
+    "gas_gj": 14293.125,
+    "refrigerants": {
+     "R-134a": [
+      17.0,
+      26010.0
+     ]
+    },
+    "other_scope1_kg": 55248.201025,
+    "other_scope2_kg": [
+     0,
+     0
+    ],
+    "rate_location": 0.64,
+    "rate_market": 0.64,
+    "rate_gas": 1.895302125006,
+    "contracts_for_electricity": false,
+    "scope1_kg": 883918.650965,
+    "scope2_location_kg": 3093664.0,
+    "scope2_market_kg": 3093664.0,
+    "own_generation": true,
+    "share_not_whole": false
+   }
+  ],
+  "problems": [],
+  "totals": {
+   "scope1_kg": 4053888.250377,
+   "scope2_location_kg": 4214112.0,
+   "scope2_market_kg": 4214112.0
+  },
+  "accounting_uncertainty": {
+   "scope1": {
+    "status": "KNOWN",
+    "uncertainty_pct": "4.22"
+   },
+   "scope2_location": {
+    "status": "KNOWN",
+    "uncertainty_pct": "15.01"
+   },
+   "scope2_market": {
+    "status": "KNOWN",
+    "uncertainty_pct": "15.01"
+   }
+  },
+  "sha256": "23c129c2d0782957e609bfe2e3b9066feac53bc3748d9c6cf2852c474f6a9dde"
+ },
+ "inputs": {
+  "first_year": 2027,
+  "years": 10,
+  "basis": "location",
+  "currency": "BDT",
+  "currencies": {},
+  "rate_basis": "real",
+  "economy": {
+   "discount_pct": {
+    "value": 8,
+    "class": "ILLUSTRATIVE",
+    "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+   },
+   "growth_pct": {
+    "value": 0,
+    "class": "ILLUSTRATIVE",
+    "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+   },
+   "grid_change_pct": {
+    "value": 0,
+    "class": "ILLUSTRATIVE",
+    "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+   },
+   "price_change_pct": {
+    "value": 0,
+    "class": "ILLUSTRATIVE",
+    "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+   }
+  },
+  "sites": {
+   "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf": {
+    "lighting_pct": {
+     "value": 5,
+     "class": "ILLUSTRATIVE",
+     "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+    },
+    "motors_pct": {
+     "value": 68,
+     "class": "ILLUSTRATIVE",
+     "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+    },
+    "compressed_air_pct": {
+     "value": 9,
+     "class": "ILLUSTRATIVE",
+     "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+    },
+    "hvac_pct": {
+     "value": 12,
+     "class": "ILLUSTRATIVE",
+     "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+    },
+    "operation": {
+     "value": "continuous",
+     "class": "ILLUSTRATIVE",
+     "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+    },
+    "boiler_fuel_pct": {
+     "value": 80,
+     "class": "ILLUSTRATIVE",
+     "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+    },
+    "stack_loss_pct": {
+     "value": 17,
+     "class": "ILLUSTRATIVE",
+     "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+    },
+    "other_loss_pct": {
+     "value": 4,
+     "class": "ILLUSTRATIVE",
+     "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+    },
+    "distribution_loss_pct": {
+     "value": 8,
+     "class": "ILLUSTRATIVE",
+     "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+    },
+    "trap_loss_pct": {
+     "value": 4,
+     "class": "ILLUSTRATIVE",
+     "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+    },
+    "condensate_loss_pct": {
+     "value": 6,
+     "class": "ILLUSTRATIVE",
+     "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+    },
+    "hot_water_pct": {
+     "value": 10,
+     "class": "ILLUSTRATIVE",
+     "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+    },
+    "roof_m2": {
+     "value": 7000,
+     "class": "ILLUSTRATIVE",
+     "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+    },
+    "pv_limit_kw": {
+     "value": 1500,
+     "class": "ILLUSTRATIVE",
+     "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+    },
+    "max_downtime_days": {
+     "value": 10,
+     "class": "ILLUSTRATIVE",
+     "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+    },
+    "price_electricity": {
+     "value": 12,
+     "class": "ILLUSTRATIVE",
+     "source": "Fictional bill DEMO-E-1101-2605: 5,342,400 / 445,200 kWh"
+    },
+    "price_gas": {
+     "value": 30,
+     "class": "ILLUSTRATIVE",
+     "source": "Invented for the demonstration; close to the fictional gas bills"
+    },
+    "price_export": {
+     "value": 10,
+     "class": "ILLUSTRATIVE",
+     "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+    }
+   },
+   "9a67b99e-c1ac-4f3e-a08b-688f1273496b": {
+    "lighting_pct": {
+     "value": 4,
+     "class": "ILLUSTRATIVE",
+     "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+    },
+    "motors_pct": {
+     "value": 55,
+     "class": "ILLUSTRATIVE",
+     "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+    },
+    "compressed_air_pct": {
+     "value": 12,
+     "class": "ILLUSTRATIVE",
+     "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+    },
+    "hvac_pct": {
+     "value": 5,
+     "class": "ILLUSTRATIVE",
+     "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+    },
+    "operation": {
+     "value": "two_shifts",
+     "class": "ILLUSTRATIVE",
+     "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+    },
+    "boiler_fuel_pct": {
+     "value": 92,
+     "class": "ILLUSTRATIVE",
+     "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+    },
+    "stack_loss_pct": {
+     "value": 18,
+     "class": "ILLUSTRATIVE",
+     "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+    },
+    "other_loss_pct": {
+     "value": 4,
+     "class": "ILLUSTRATIVE",
+     "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+    },
+    "distribution_loss_pct": {
+     "value": 10,
+     "class": "ILLUSTRATIVE",
+     "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+    },
+    "trap_loss_pct": {
+     "value": 6,
+     "class": "ILLUSTRATIVE",
+     "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+    },
+    "condensate_loss_pct": {
+     "value": 8,
+     "class": "ILLUSTRATIVE",
+     "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+    },
+    "hot_water_pct": {
+     "value": 45,
+     "class": "ILLUSTRATIVE",
+     "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+    },
+    "roof_m2": {
+     "value": 4500,
+     "class": "ILLUSTRATIVE",
+     "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+    },
+    "pv_limit_kw": {
+     "value": 800,
+     "class": "ILLUSTRATIVE",
+     "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+    },
+    "max_downtime_days": {
+     "value": 12,
+     "class": "ILLUSTRATIVE",
+     "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+    },
+    "price_electricity": {
+     "value": 12,
+     "class": "ILLUSTRATIVE",
+     "source": "Fictional bill DEMO-E-2202-2605: 1,981,200 / 165,100 kWh"
+    },
+    "price_gas": {
+     "value": 30,
+     "class": "ILLUSTRATIVE",
+     "source": "Invented for the demonstration; close to the fictional gas bills"
+    },
+    "price_export": {
+     "value": 10,
+     "class": "ILLUSTRATIVE",
+     "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+    }
+   }
+  },
+  "measures": [
+   {
+    "id": "sp-led",
+    "kind": "led_lighting",
+    "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+    "order_year": 1,
+    "use": "optional",
+    "values": {
+     "lighting_saving_pct": {
+      "value": 45,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "capex": {
+      "value": 5200000.0,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "opex_change": {
+      "value": -150000,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "life_years": {
+      "value": 10,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "lead_months": {
+      "value": 3,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "downtime_days": {
+      "value": 0,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     }
+    }
+   },
+   {
+    "id": "sp-motors",
+    "kind": "efficient_motors",
+    "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+    "order_year": 1,
+    "use": "optional",
+    "values": {
+     "replaced_share_pct": {
+      "value": 35,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "efficiency_old_pct": {
+      "value": 90,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "efficiency_new_pct": {
+      "value": 94,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "capex": {
+      "value": 9500000.0,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "opex_change": {
+      "value": 0,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "life_years": {
+      "value": 15,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "lead_months": {
+      "value": 6,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "downtime_days": {
+      "value": 3,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     }
+    }
+   },
+   {
+    "id": "sp-drives",
+    "kind": "variable_speed_drives",
+    "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+    "order_year": 1,
+    "use": "optional",
+    "values": {
+     "driven_share_pct": {
+      "value": 14,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "speed_ratio_pct": {
+      "value": 82,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "drive_saving_pct": {
+      "value": 32,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "capex": {
+      "value": 8400000.0,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "opex_change": {
+      "value": 60000,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "life_years": {
+      "value": 12,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "lead_months": {
+      "value": 4,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "downtime_days": {
+      "value": 2,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     }
+    }
+   },
+   {
+    "id": "sp-air",
+    "kind": "compressed_air_leaks",
+    "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+    "order_year": 1,
+    "use": "optional",
+    "values": {
+     "leak_share_pct": {
+      "value": 25,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "leak_repaired_pct": {
+      "value": 60,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "capex": {
+      "value": 700000.0,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "opex_change": {
+      "value": 250000,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "life_years": {
+      "value": 5,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "lead_months": {
+      "value": 0,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "downtime_days": {
+      "value": 1,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     }
+    }
+   },
+   {
+    "id": "sp-humidity",
+    "kind": "hvac_optimization",
+    "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+    "order_year": 1,
+    "use": "optional",
+    "values": {
+     "hvac_saving_pct": {
+      "value": 14,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "capex": {
+      "value": 2600000.0,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "opex_change": {
+      "value": 120000,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "life_years": {
+      "value": 10,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "lead_months": {
+      "value": 3,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "downtime_days": {
+      "value": 1,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     }
+    }
+   },
+   {
+    "id": "sp-solar",
+    "kind": "rooftop_pv",
+    "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+    "order_year": 1,
+    "use": "optional",
+    "values": {
+     "capacity_kwp": {
+      "value": 1000,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "yield_kwh_per_kwp": {
+      "value": 1300,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "degradation_pct": {
+      "value": 0.5,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "roof_m2_per_kwp": {
+      "value": 6,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "export_allowed": {
+      "value": 1,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "attributes_kept": {
+      "value": 1,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "capex": {
+      "value": 68000000.0,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "opex_change": {
+      "value": 900000,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "life_years": {
+      "value": 20,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "lead_months": {
+      "value": 8,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "downtime_days": {
+      "value": 2,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     }
+    }
+   },
+   {
+    "id": "sp-meters",
+    "kind": "metering",
+    "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+    "order_year": 1,
+    "use": "optional",
+    "values": {
+     "capex": {
+      "value": 1600000.0,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "opex_change": {
+      "value": 100000,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "life_years": {
+      "value": 10,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "lead_months": {
+      "value": 2,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "downtime_days": {
+      "value": 1,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     }
+    }
+   },
+   {
+    "id": "sp-manage",
+    "kind": "energy_management",
+    "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+    "order_year": 1,
+    "use": "optional",
+    "values": {
+     "electricity_saving_pct": {
+      "value": 3,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "fuel_saving_pct": {
+      "value": 2,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "capex": {
+      "value": 900000.0,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "opex_change": {
+      "value": 650000,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "life_years": {
+      "value": 5,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "lead_months": {
+      "value": 6,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "downtime_days": {
+      "value": 0,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     }
+    }
+   },
+   {
+    "id": "sp-cooling",
+    "kind": "refrigerant_leaks",
+    "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+    "order_year": 1,
+    "use": "optional",
+    "values": {
+     "refrigerant_cut_pct": {
+      "value": 60,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "capex": {
+      "value": 450000.0,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "opex_change": {
+      "value": 80000,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "life_years": {
+      "value": 5,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "lead_months": {
+      "value": 0,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "downtime_days": {
+      "value": 1,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     }
+    }
+   },
+   {
+    "id": "dy-tuning",
+    "kind": "boiler_tuning",
+    "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+    "order_year": 1,
+    "use": "optional",
+    "values": {
+     "stack_loss_cut_pct": {
+      "value": 12,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "capex": {
+      "value": 400000.0,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "opex_change": {
+      "value": 200000,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "life_years": {
+      "value": 2,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "lead_months": {
+      "value": 0,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "downtime_days": {
+      "value": 1,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     }
+    }
+   },
+   {
+    "id": "dy-economizer",
+    "kind": "economizer",
+    "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+    "order_year": 1,
+    "use": "optional",
+    "values": {
+     "stack_heat_recovered_pct": {
+      "value": 28,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "capex": {
+      "value": 7800000.0,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "opex_change": {
+      "value": 250000,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "life_years": {
+      "value": 15,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "lead_months": {
+      "value": 6,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "downtime_days": {
+      "value": 4,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     }
+    }
+   },
+   {
+    "id": "dy-boiler",
+    "kind": "boiler_replacement",
+    "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+    "order_year": 1,
+    "use": "optional",
+    "values": {
+     "new_stack_loss_pct": {
+      "value": 8,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "new_other_loss_pct": {
+      "value": 2.5,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "capex": {
+      "value": 36000000.0,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "opex_change": {
+      "value": -300000,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "life_years": {
+      "value": 20,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "lead_months": {
+      "value": 12,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "downtime_days": {
+      "value": 8,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     }
+    }
+   },
+   {
+    "id": "dy-insulation",
+    "kind": "steam_insulation",
+    "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+    "order_year": 1,
+    "use": "optional",
+    "values": {
+     "insulation_cut_pct": {
+      "value": 55,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "capex": {
+      "value": 3100000.0,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "opex_change": {
+      "value": 50000,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "life_years": {
+      "value": 10,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "lead_months": {
+      "value": 2,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "downtime_days": {
+      "value": 2,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     }
+    }
+   },
+   {
+    "id": "dy-traps",
+    "kind": "steam_traps",
+    "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+    "order_year": 1,
+    "use": "optional",
+    "values": {
+     "trap_cut_pct": {
+      "value": 65,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "capex": {
+      "value": 900000.0,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "opex_change": {
+      "value": 300000,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "life_years": {
+      "value": 5,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "lead_months": {
+      "value": 1,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "downtime_days": {
+      "value": 1,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     }
+    }
+   },
+   {
+    "id": "dy-condensate",
+    "kind": "condensate_recovery",
+    "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+    "order_year": 1,
+    "use": "optional",
+    "values": {
+     "condensate_cut_pct": {
+      "value": 60,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "capex": {
+      "value": 4600000.0,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "opex_change": {
+      "value": 200000,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "life_years": {
+      "value": 12,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "lead_months": {
+      "value": 4,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "downtime_days": {
+      "value": 3,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     }
+    }
+   },
+   {
+    "id": "dy-wastewater",
+    "kind": "wastewater_heat_recovery",
+    "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+    "order_year": 1,
+    "use": "optional",
+    "values": {
+     "hot_water_covered_pct": {
+      "value": 35,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "capex": {
+      "value": 13500000.0,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "opex_change": {
+      "value": 600000,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "life_years": {
+      "value": 12,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "lead_months": {
+      "value": 8,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "downtime_days": {
+      "value": 3,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     }
+    }
+   },
+   {
+    "id": "dy-heatpump",
+    "kind": "heat_pump",
+    "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+    "order_year": 1,
+    "use": "optional",
+    "values": {
+     "heat_pump_covered_pct": {
+      "value": 30,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "cop": {
+      "value": 3.6,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "capex": {
+      "value": 34000000.0,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "opex_change": {
+      "value": 700000,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "life_years": {
+      "value": 15,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "lead_months": {
+      "value": 10,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "downtime_days": {
+      "value": 3,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     }
+    }
+   },
+   {
+    "id": "dy-sunheat",
+    "kind": "solar_thermal",
+    "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+    "order_year": 1,
+    "use": "optional",
+    "values": {
+     "collector_m2": {
+      "value": 1200,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "collector_yield_kwh_per_m2": {
+      "value": 600,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "capex": {
+      "value": 26000000.0,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "opex_change": {
+      "value": 350000,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "life_years": {
+      "value": 20,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "lead_months": {
+      "value": 8,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "downtime_days": {
+      "value": 2,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     }
+    }
+   },
+   {
+    "id": "dy-solar",
+    "kind": "rooftop_pv",
+    "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+    "order_year": 1,
+    "use": "optional",
+    "values": {
+     "capacity_kwp": {
+      "value": 550,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "yield_kwh_per_kwp": {
+      "value": 1300,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "degradation_pct": {
+      "value": 0.5,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "roof_m2_per_kwp": {
+      "value": 6,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "export_allowed": {
+      "value": 1,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "attributes_kept": {
+      "value": 1,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "capex": {
+      "value": 39000000.0,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "opex_change": {
+      "value": 500000,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "life_years": {
+      "value": 20,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "lead_months": {
+      "value": 8,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     },
+     "downtime_days": {
+      "value": 2,
+      "class": "ILLUSTRATIVE",
+      "source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value."
+     }
+    }
+   }
+  ],
+  "limits": {
+   "budget": 60000000.0,
+   "yearly_budgets": null,
+   "target_pct": 25,
+   "target_year": 2030
+  },
+  "objective": "max_reduction",
+  "period_id": "a70e3411-f29d-4789-ba78-0cdf2a0f92bd"
+ }
+}

@@ -5,6 +5,7 @@ import math
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 
@@ -404,6 +405,18 @@ class Choosing(PlanCase):
                 self.assertAlmostEqual(rows[key]["npv"], best["npv"], places=2)
         self.assertEqual((s["probabilities"], {x["of"] for x in s["stability"]}), ("NONE", {len(s["cases"])}))
         self.assertGreaterEqual(s["robust"]["worst_regret"], 0)
+
+    def test_a_balance_that_does_not_close_gives_no_plan(self):
+        b, p = random_case(5, 12)
+        self.optimal(dp.run(b, p))
+        for error in (1e-3, float("nan")):
+            with mock.patch.object(dp.dm, "imbalance", return_value=error), self.assertRaises(ArithmeticError):
+                dp.run(b, p)
+        s = dm.Site("x", (1.0,) * 12, (0.0,) * 12, (0.0,) * 12, None, {}, 0.0, 0.5, None, None, {}, {})
+        e = dm.base(s, dm.Case(1))
+        self.assertLess(dm.imbalance(s, e), 1e-12)
+        e.lost[:] = np.nan
+        self.assertTrue(math.isnan(dm.imbalance(s, e)))
 
     def test_the_same_input_gives_the_same_bytes(self):
         b, p = random_case(3, 12)

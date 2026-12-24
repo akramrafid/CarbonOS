@@ -334,12 +334,14 @@ def describe(plan: Plan, mask: int, case: dm.Case = None, rates: money.Rates = N
     market = all(s.rate_market is not None or not any(s.purchased_kwh) for s in plan.sites)
     for s in plan.sites:
         e, r = dm.evaluate(s, plan.rows(s, [mask]), case), dm.base(s, case)
-        worst = max(worst, dm.imbalance(s, e))
+        worst = float(np.maximum(worst, dm.imbalance(s, e)))  # keeps "not a number", which max() would lose
         flows += plan.flows(e, r)[0]
         capex, again = capex + e.capex[0], again + e.replacements[0]
         for x, out in ((e, total), (r, ref)):
             for key in ENERGY + ("scope1", "scope2_location", "scope2_market", "refrigerant_kg", "energy_cost", "running_cost"):
                 out[key] = out[key] + np.nan_to_num(getattr(x, key)[0])
+    if not worst < 1e-6:  # rounding is about 1e-16: this is an error of the model, and its figures must not be shown
+        raise ArithmeticError(f"the energy balance does not close: {worst}")
     basis = f"scope2_{plan.basis}"
     path = [{"year": y, "reference_kg": ref["scope1"][i] + ref[basis][i], "scenario_kg": total["scope1"][i] + total[basis][i],
              "scope1_kg": total["scope1"][i], "scope2_location_kg": total["scope2_location"][i], "scope2_market_kg": total["scope2_market"][i] if market else None,
