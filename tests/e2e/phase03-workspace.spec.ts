@@ -90,3 +90,19 @@ test.describe("Phase 03 enterprise workspace", () => {
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
   });
 });
+
+test("times with and without a zone are both shown: PostgreSQL sends a zone, SQLite does not", async ({ page }) => {
+  const at = ["2026-12-25T02:43:52.796050+06:00", "2026-12-24T20:43:52.786761+00:00", "2026-12-24T20:43:52.786761"];
+  await page.route(/\/api\/esg\/audit-events\?/, async (route) => {
+    const answer = await route.fetch();
+    const body = await answer.json();
+    await route.fulfill({ response: answer, json: { ...body, items: body.items.slice(0, 3).map((e: any, i: number) => ({ ...e, created_at: at[i] })) } });
+  });
+  await page.goto("/platform/esg?section=overview");
+  await expect(page.locator("[data-cc-total=ready]")).toBeVisible({ timeout: 30_000 });
+  const lines = await page.locator("section", { has: page.locator('a[href*="section=audit"]') }).last().locator("ol > li").allInnerTexts();
+  expect(lines).toHaveLength(3);
+  // The same moment three times, so the same time of day whatever zone this computer is in.
+  expect(new Set(lines.map((l) => l.match(/\d{1,2} \w{3} 2026, \d\d:\d\d/)?.[0])).size).toBe(1);
+  expect(lines[0]).toMatch(/2026, \d\d:\d\d/);
+});
