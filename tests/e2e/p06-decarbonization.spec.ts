@@ -33,6 +33,7 @@ const ask = (page: Page, path: string, method = "GET") => page.evaluate(async ([
 }, [API, path, method]);
 
 test("the plan comes from the service, names what it is, and shows what it rests on", async ({ page }) => {
+  test.slow(); // two accessibility checks of a large page: about 20 s in WebKit on a CI machine
   const answer = page.waitForResponse(PLAN);
   const panel = await open(page);
   const result = await (await answer).json();
