@@ -224,7 +224,8 @@ def import_scene(site_id: str, body: SceneIn, p: Principal = Fetch, db: Session 
 
 @router.get("/sites/{site_id}/layer")
 def layer(site_id: str, scene_id: SceneId, name: Layer = "true_colour", p: Principal = Map, db: Session = Db):
-    return Response(run(service.layer, db, p, site_id, scene_id, name), media_type="image/png", headers=PRIVATE)
+    data, kind = run(service.layer, db, p, site_id, scene_id, name)
+    return Response(data, media_type=kind, headers=PRIVATE)
 
 
 @router.get("/sites/{site_id}/series")
@@ -239,7 +240,8 @@ def change(site_id: str, before_id: SceneId, after_id: SceneId, confirm_id: Conf
 
 @router.get("/sites/{site_id}/change-layer")
 def change_layer(site_id: str, before_id: SceneId, after_id: SceneId, confirm_id: Confirm = None, index: Literal["ndvi", "nbr"] = "ndvi", p: Principal = Map, db: Session = Db):
-    return Response(run(service.change_layer, db, p, site_id, before_id, after_id, index, confirm_id), media_type="image/png", headers=PRIVATE)
+    data, kind = run(service.change_layer, db, p, site_id, before_id, after_id, index, confirm_id)
+    return Response(data, media_type=kind, headers=PRIVATE)
 
 
 @router.post("/sites/{site_id}/change", status_code=201)

@@ -63,7 +63,7 @@ def largest_site():
     def compare():
         m = [gr.quality(s) for s in (a, b)]
         return gr.change(gr.index(a, "ndvi", m[0]), gr.index(b, "ndvi", m[1]), *(gr.upscale(gr.water(s, k), 2) for s, k in zip((a, b), m)))
-    for name, work in (("open_stored_file", lambda: gr.unpack(packed)), ("true_colour_png", lambda: gl.png(gl.picture(a, "true_colour"))), ("ndvi_png", lambda: gl.png(gl.picture(a, "ndvi"))), ("change", compare)):
+    for name, work in (("open_stored_file", lambda: gr.unpack(packed)), ("true_colour_picture", lambda: gl.encode(gl.picture(a, "true_colour"), True)), ("ndvi_picture", lambda: gl.encode(gl.picture(a, "ndvi"))), ("change", compare)):
         times = []
         for _ in range(5):
             t = time.perf_counter()
@@ -96,7 +96,7 @@ if __name__ == "__main__":
         overview = call(f"{GEO}/overview", me)[0]
         site = f"{GEO}/sites/{overview['sites'][0]['site_id']}"
         found = call(f"{site}/scenes", me)[0]
-        scenes = [s for s in (found["items"] if isinstance(found, dict) else found) if s["content"]["meta"]["source"] == "sentinel-2"]
+        scenes = [s for s in (found["items"] if isinstance(found, dict) else found) if s["source"] == "sentinel-2"]
         by_day = {s["observed_on"]: s["id"] for s in scenes}
         first, last, middle = by_day["2018-02-21"], by_day["2026-02-09"], by_day["2024-02-10"]
         layer = lambda scene, name: call(f"{site}/layer?scene_id={scene}&name={name}", me)

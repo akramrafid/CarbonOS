@@ -101,7 +101,8 @@ class Sites(GeoCase):
     def test_another_organization_finds_nothing(self):
         sid = self.site()
         scene, note = self.scene(sid, FIRST), self.field(sid)["id"]
-        self.do("GET", "contrib-a", f"/sites/{sid}/layer?scene_id={scene}")  # now in the cache
+        kinds = [self.do("GET", "contrib-a", f"/sites/{sid}/layer?scene_id={scene}&name={n}").headers["content-type"] for n in ("true_colour", "ndvi", "quality")]
+        self.assertEqual(kinds, ["image/webp", "image/png", "image/png"])  # colours that stand for values keep every pixel. Now in the cache
         self.assertEqual(self.do("GET", "user-b", "/overview")["sites"], [])
         for path in (f"/sites/{sid}/scenes", f"/sites/{sid}/layer?scene_id={scene}", f"/sites/{sid}/series", f"/sites/{sid}/gate", f"/records/{note}", f"/records/{scene}/check", f"/records/{sid}"):
             self.call("GET", "user-b", "/geo" + path, status=404)

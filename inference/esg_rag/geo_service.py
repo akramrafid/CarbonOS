@@ -350,7 +350,7 @@ def _use(site, row):
 def layer(db, principal, site_id, scene_id, name) -> bytes:
     site, _ = _open_site(db, principal, site_id)
     try:
-        return gl.png(gl.picture(_load(_scene(db, principal, site_id, scene_id)), name))
+        return gl.encode(gl.picture(_load(_scene(db, principal, site_id, scene_id)), name), name in gl.PHOTOS)
     except ValueError:
         raise CodedError(422, "LAYER_NOT_IN_SCENE", "This scene does not have this layer") from None
 
@@ -421,7 +421,7 @@ def change(db, principal, site_id, before_id, after_id, name, confirm_id=None) -
 
 
 def change_layer(db, principal, site_id, before_id, after_id, name, confirm_id=None) -> bytes:
-    return gl.png(gl.change_picture(_change(db, principal, site_id, before_id, after_id, name, confirm_id)[2]))
+    return gl.encode(gl.change_picture(_change(db, principal, site_id, before_id, after_id, name, confirm_id)[2]))
 
 
 def point(db, principal, site_id, lon, lat) -> dict:

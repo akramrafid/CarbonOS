@@ -47,8 +47,11 @@ export function AtlasMap({ geometry, images = [], field = [], place = null, draw
   return (
     <div className="space-y-2" data-atlas-map={flat ? 'light' : 'map'} data-layer-shown={shown || undefined}>
       {flat ? <Flat images={images} alt={alt} /> : (
-        <MapCanvas className={`rounded-surface ${SIZE}`} mapRef={mapRef} label={G('map', { site: name })} unsupported={G('unsupported')} background={plain ? 'none' : 'satellite'}
-          data={data} layers={layers} images={images} bounds={box} crosshair={Boolean(onPick)} onPictures={setPictures} onState={setState} onPick={onPick} />)}
+        <div className="relative">
+          <MapCanvas className={`rounded-surface ${SIZE}`} mapRef={mapRef} label={G('map', { site: name })} unsupported={G('unsupported')} background={plain ? 'none' : 'satellite'}
+            data={data} layers={layers} images={images} bounds={box} crosshair={Boolean(onPick)} onPictures={setPictures} onState={setState} onPick={onPick} />
+          {state === 'loading' && images.length > 0 && <div className="absolute inset-0"><Flat images={images} alt={alt} /></div>}{/* the image does not wait for the map program */}
+        </div>)}
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <p className="max-w-prose text-caption text-fg-secondary">{state === 'unsupported' ? G('unsupported') : flat ? G('lightNote') : `${G(plain ? 'backgroundOff' : pictures === 'missing' ? 'backgroundMissing' : 'background')} ${G('mapHint')}`}</p>
         <div className="flex flex-wrap gap-1">
