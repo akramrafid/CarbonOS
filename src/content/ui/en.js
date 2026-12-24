@@ -446,6 +446,8 @@ export default {
     },
     audit: {
       entity: {
+        compliance_profile: 'Statements about the organization', compliance_answer: 'Answer to a requirement', compliance_source: 'Regulatory source', compliance_cbam: 'CBAM supporting data', compliance_footprint: 'Product footprint', compliance_package: 'Preparation package', compliance_supplier_draft: 'Draft answer to a buyer', compliance_record: 'Compliance record',
+        supplier: 'Supplier relationship', supplier_request: 'Request to a supplier', supplier_submission: 'Supplier answer', supplier_document: 'Shared document', supplier_decision: 'Decision about a supplier answer',
         decarb_scenario: 'Decarbonization plan', climate_alert: 'Unusual record', climate_alerts: 'Records', climate_forecast: 'Forecast',
         evidence_document: 'Document',
         activity: 'Activity record', bill: 'Bill', bill_value: 'Bill value', bill_parameter: 'Bill parameter', bill_document: 'Bill document', bill_profile: 'Bill layout',
@@ -455,6 +457,7 @@ export default {
         base_year_change: 'Base-year change', base_year_policy: 'Base year', base_year_restatement: 'Base-year recalculation',
       },
       verb: {
+        export: 'downloaded', invite: 'invited', decline: 'declined', end: 'ended', verification: 'check recorded', send: 'sent', share: 'shared', unshare: 'no longer shared', make: 'made',
         review: 'reviewed', check: 'checked for unusual months', acknowledge: 'seen', investigate: 'being looked into', comment: 'note added', resolve: 'resolved', dismiss: 'dismissed', reopen: 'reopened',
         draft: 'started', uploaded: 'uploaded', processing: 'reading started', extracted: 'read', needs_review: 'ready for review', approved: 'approved',
         rejected: 'rejected', archived: 'archived',

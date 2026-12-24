@@ -11,11 +11,6 @@ export default {
     DOCUMENT_NOT_SHAREABLE: 'This document has no valid file to share.', ALREADY_SHARED: 'This document is already shared with this buyer.', FILE_NOT_STORED: 'The original file is not stored.', CONFIDENTIAL: 'The supplier marked this as confidential. Your role cannot open it.', OPEN_FINDINGS: 'This answer has findings that stop acceptance.', ALREADY_DECIDED: 'This version was already decided.',
     LINE_NOT_ACCEPTED: 'Only an accepted line can become a draft.', NO_EMISSIONS_IN_LINE: 'This line states no emissions. Add a Scope 3 record with an approved factor instead.', NO_CATEGORY: 'The request does not say which Scope 3 category this item belongs to.', ALREADY_PROPOSED: 'This line already became a draft.',
   },
-  audit: {
-    entity: { compliance_profile: 'Statements about the organization', compliance_answer: 'Answer to a requirement', compliance_source: 'Regulatory source', compliance_cbam: 'CBAM supporting data', compliance_footprint: 'Product footprint', compliance_package: 'Preparation package', compliance_supplier_draft: 'Draft answer to a buyer', compliance_record: 'Compliance record',
-      supplier: 'Supplier relationship', supplier_request: 'Request to a supplier', supplier_submission: 'Supplier answer', supplier_document: 'Shared document', supplier_decision: 'Decision about a supplier answer' },
-    verb: { export: 'downloaded', invite: 'invited', decline: 'declined', end: 'ended', verification: 'check recorded', send: 'sent', share: 'shared', unshare: 'no longer shared', make: 'made' },
-  },
   group: { readiness: 'Readiness', suppliers: 'Suppliers', products: 'Products', reports: 'Packages and sources', boundaries: 'Disclosures and boundaries' },
   view: { overview: 'Overview', applicability: 'What applies', requirements: 'Requirements', evidence: 'Evidence', worklist: 'Missing information', network: 'Supplier network', requests: 'Requests', scope3: 'Scope 3 data quality', cbam: 'CBAM data', footprint: 'Product footprint', packages: 'Packages', sources: 'Sources', history: 'History' },
   notice: 'This helps a person prepare a report. It is not a filing, not legal advice and not assurance, and it does not say that the organization complies with a law or standard.',

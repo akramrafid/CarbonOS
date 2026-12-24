@@ -10,11 +10,6 @@ export default {
     DOCUMENT_NOT_SHAREABLE: 'এই নথির শেয়ার করার মতো বৈধ ফাইল নেই।', ALREADY_SHARED: 'নথিটি আগেই এই ক্রেতার সঙ্গে শেয়ার করা হয়েছে।', FILE_NOT_STORED: 'মূল ফাইলটি সংরক্ষিত নেই।', CONFIDENTIAL: 'সরবরাহকারী এটি গোপনীয় বলেছেন। আপনার ভূমিকায় এটি খোলা যায় না।', OPEN_FINDINGS: 'এই উত্তরে এমন সমস্যা আছে, যার কারণে গ্রহণ করা যায় না।', ALREADY_DECIDED: 'এই সংস্করণ নিয়ে আগেই সিদ্ধান্ত হয়েছে।',
     LINE_NOT_ACCEPTED: 'শুধু গৃহীত লাইন থেকে খসড়া হয়।', NO_EMISSIONS_IN_LINE: 'এই লাইনে নিঃসরণ নেই। বরং অনুমোদিত ফ্যাক্টর দিয়ে Scope 3 রেকর্ড যোগ করুন।', NO_CATEGORY: 'বিষয়টি কোন Scope 3 বিভাগের, তা অনুরোধে নেই।', ALREADY_PROPOSED: 'এই লাইন থেকে আগেই খসড়া হয়েছে।',
   },
-  audit: {
-    entity: { compliance_profile: 'প্রতিষ্ঠান সম্পর্কে বক্তব্য', compliance_answer: 'শর্তের উত্তর', compliance_source: 'আইন বা মানের উৎস', compliance_cbam: 'CBAM সহায়ক তথ্য', compliance_footprint: 'পণ্যের ফুটপ্রিন্ট', compliance_package: 'প্রস্তুতি প্যাকেজ', compliance_supplier_draft: 'ক্রেতার জন্য খসড়া উত্তর', compliance_record: 'কমপ্লায়েন্স রেকর্ড',
-      supplier: 'সরবরাহকারী সম্পর্ক', supplier_request: 'সরবরাহকারীর কাছে অনুরোধ', supplier_submission: 'সরবরাহকারীর উত্তর', supplier_document: 'শেয়ার করা নথি', supplier_decision: 'সরবরাহকারীর উত্তর নিয়ে সিদ্ধান্ত' },
-    verb: { export: 'ডাউনলোড করা হয়েছে', invite: 'আমন্ত্রণ দেওয়া হয়েছে', decline: 'প্রত্যাখ্যান করা হয়েছে', end: 'শেষ করা হয়েছে', verification: 'যাচাই লেখা হয়েছে', send: 'পাঠানো হয়েছে', share: 'শেয়ার করা হয়েছে', unshare: 'শেয়ার বন্ধ করা হয়েছে', make: 'নেওয়া হয়েছে' },
-  },
   group: { readiness: 'প্রস্তুতি', suppliers: 'সরবরাহকারী', products: 'পণ্য', reports: 'প্যাকেজ ও উৎস', boundaries: 'প্রকাশ ও সীমানা' },
   view: { overview: 'সারসংক্ষেপ', applicability: 'কী প্রযোজ্য', requirements: 'শর্তসমূহ', evidence: 'প্রমাণ', worklist: 'অনুপস্থিত তথ্য', network: 'সরবরাহকারী নেটওয়ার্ক', requests: 'অনুরোধ', scope3: 'Scope 3 তথ্যের মান', cbam: 'CBAM তথ্য', footprint: 'পণ্যের ফুটপ্রিন্ট', packages: 'প্যাকেজ', sources: 'উৎস', history: 'ইতিহাস' },
   notice: 'এটি প্রতিবেদন প্রস্তুত করতে সাহায্য করে। এটি দাখিল, আইনি পরামর্শ বা নিশ্চয়তা নয়, এবং প্রতিষ্ঠান কোনো আইন বা মান মেনে চলে এমন কথা বলে না।',

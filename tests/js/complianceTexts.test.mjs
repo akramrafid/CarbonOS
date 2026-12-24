@@ -45,12 +45,12 @@ test('every refusal has a sentence in both languages', () => {
 test('every step in the history has words in both languages', () => {
   const steps = all(service('compliance_service.py') + service('supplier_service.py'), /"((?:supplier|compliance)\w*\.\w+)"/g);
   assert.ok(steps.length >= 10);
-  for (const [language, texts] of Object.entries(languages)) {
+  for (const language of Object.keys(languages)) {
     const audit = WORKSPACE_I18N[language].workspace.audit;
     for (const step of steps) {
       const [entity, verb] = step.split('.');
-      assert.ok(texts.audit.entity[entity], `${language} ${entity}`);
-      assert.ok(texts.audit.verb[verb] || audit.verb[verb], `${language} ${verb}`);
+      assert.ok(audit.entity[entity], `${language} ${entity}`);
+      assert.ok(audit.verb[verb], `${language} ${verb}`);
     }
   }
 });

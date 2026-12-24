@@ -433,6 +433,8 @@ export default {
     },
     audit: {
       entity: {
+        compliance_profile: 'প্রতিষ্ঠান সম্পর্কে বক্তব্য', compliance_answer: 'শর্তের উত্তর', compliance_source: 'আইন বা মানের উৎস', compliance_cbam: 'CBAM সহায়ক তথ্য', compliance_footprint: 'পণ্যের ফুটপ্রিন্ট', compliance_package: 'প্রস্তুতি প্যাকেজ', compliance_supplier_draft: 'ক্রেতার জন্য খসড়া উত্তর', compliance_record: 'কমপ্লায়েন্স রেকর্ড',
+        supplier: 'সরবরাহকারী সম্পর্ক', supplier_request: 'সরবরাহকারীর কাছে অনুরোধ', supplier_submission: 'সরবরাহকারীর উত্তর', supplier_document: 'শেয়ার করা নথি', supplier_decision: 'সরবরাহকারীর উত্তর নিয়ে সিদ্ধান্ত',
         decarb_scenario: 'নিঃসরণ কমানোর পরিকল্পনা', climate_alert: 'অস্বাভাবিক রেকর্ড', climate_alerts: 'রেকর্ড', climate_forecast: 'পূর্বাভাস',
         evidence_document: 'নথি',
         activity: 'কার্যক্রমের রেকর্ড', bill: 'বিল', bill_value: 'বিলের মান', bill_parameter: 'বিলের প্যারামিটার', bill_document: 'বিলের নথি', bill_profile: 'বিলের ছক',
@@ -442,6 +444,7 @@ export default {
         base_year_change: 'ভিত্তিবছরের পরিবর্তন', base_year_policy: 'ভিত্তিবছর', base_year_restatement: 'ভিত্তিবছরের পুনর্হিসাব',
       },
       verb: {
+        export: 'ডাউনলোড করা হয়েছে', invite: 'আমন্ত্রণ দেওয়া হয়েছে', decline: 'প্রত্যাখ্যান করা হয়েছে', end: 'শেষ করা হয়েছে', verification: 'যাচাই লেখা হয়েছে', send: 'পাঠানো হয়েছে', share: 'শেয়ার করা হয়েছে', unshare: 'শেয়ার বন্ধ করা হয়েছে', make: 'নেওয়া হয়েছে',
         review: 'পর্যালোচনা হয়েছে', check: 'অস্বাভাবিক মাসের জন্য পরীক্ষা করা হয়েছে', acknowledge: 'দেখা হয়েছে', investigate: 'খোঁজ চলছে', comment: 'মন্তব্য যোগ', resolve: 'মীমাংসিত', dismiss: 'বাতিল', reopen: 'আবার খোলা',
         draft: 'শুরু', uploaded: 'আপলোড', processing: 'পড়া শুরু', extracted: 'পড়া শেষ', needs_review: 'পর্যালোচনার জন্য প্রস্তুত', approved: 'অনুমোদিত',
         rejected: 'প্রত্যাখ্যাত', archived: 'আর্কাইভ করা',
@@ -541,7 +544,7 @@ export default {
       approvedBy: 'অনুমোদন {{who}}', thresholdBar: 'সীমার তুলনায় অনুমোদিত পরিবর্তন', noBase: 'এখনো কোনো অনুমোদিত ভিত্তিবছর নেই',
     },
     compliancePage: {
-      views: 'কমপ্লায়েন্স হাবের অংশগুলো', disclosures: 'প্রকাশনা', boundary: 'সীমানা ও মালিকানা', baseYear: 'ভিত্তিবছর', withdrawn: 'প্রত্যাহার করা রপ্তানি',
+      views: 'কমপ্লায়েন্স কমান্ড সেন্টারের অংশগুলো', disclosures: 'প্রকাশনা', boundary: 'সীমানা ও মালিকানা', baseYear: 'ভিত্তিবছর', withdrawn: 'প্রত্যাহার করা রপ্তানি',
     },
     disclosurePage: {
       title: 'প্রকাশনার প্রস্তুতি', description: 'কোন শর্তের জন্য সমর্থনকারী তথ্য ও পর্যালোচিত উত্তর আছে। এটি কমপ্লায়েন্সের সিদ্ধান্ত নয় এবং বাইরের নিশ্চয়তার বিকল্প নয়।',

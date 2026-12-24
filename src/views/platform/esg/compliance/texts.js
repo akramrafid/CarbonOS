@@ -5,9 +5,9 @@ import i18n from '../../../../i18n';
 import en from '../../../../content/ui/compliance.en';
 import bn from '../../../../content/ui/compliance.bn';
 
-for (const [language, { errors, audit, ...own }] of Object.entries({ en, bn })) {
+for (const [language, { errors, ...own }] of Object.entries({ en, bn })) {
   i18n.addResourceBundle(language, 'compliance', own);
-  i18n.addResourceBundle(language, 'translation', { workspace: { errors, audit } }, true, false); // refusals and history use the workspace's own words
+  i18n.addResourceBundle(language, 'translation', { workspace: { errors } }, true, false); // refusals use the workspace's own words
 }
 
 export const API = '/api/esg/compliance';
