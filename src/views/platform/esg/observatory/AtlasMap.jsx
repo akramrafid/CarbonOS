@@ -46,7 +46,7 @@ export function AtlasMap({ geometry, images = [], field = [], place = null, draw
   const flat = light || state === 'unsupported';
   return (
     <div className="space-y-2" data-atlas-map={flat ? 'light' : 'map'} data-layer-shown={shown || undefined}>
-      {flat ? <Flat images={images} alt={alt} /> : (
+      {flat ? images.length > 0 && <Flat images={images} alt={alt} /> : (
         <div className="relative">
           <MapCanvas className={`rounded-surface ${SIZE}`} mapRef={mapRef} label={G('map', { site: name })} unsupported={G('unsupported')} background={plain ? 'none' : 'satellite'}
             data={data} layers={layers} images={images} bounds={box} crosshair={Boolean(onPick)} onPictures={setPictures} onState={setState} onPick={onPick} />

@@ -27,12 +27,17 @@ export const listDrafts = async (owner) => (await store('readonly', (s) => s.get
 
 /** The picture drawn again, at most 2000 pixels wide or high: position, device and other hidden data stay behind. */
 export async function cleanPhoto(file) {
-  const image = await createImageBitmap(file, { imageOrientation: 'from-image' });
-  const scale = Math.min(1, 2000 / Math.max(image.width, image.height));
-  const canvas = Object.assign(document.createElement('canvas'), { width: Math.round(image.width * scale), height: Math.round(image.height * scale) });
-  canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
-  image.close();
-  return new Promise((resolve, reject) => { canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('photo'))), 'image/jpeg', 0.85); });
+  const url = URL.createObjectURL(file);
+  try {
+    const image = new Image(); // not createImageBitmap: some versions of Safari refuse its option for turned photos, and an image element turns them by itself
+    image.src = url;
+    await image.decode();
+    const scale = Math.min(1, 2000 / Math.max(image.naturalWidth, image.naturalHeight));
+    const canvas = Object.assign(document.createElement('canvas'), { width: Math.round(image.naturalWidth * scale), height: Math.round(image.naturalHeight * scale) });
+    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise((resolve) => { canvas.toBlob(resolve, 'image/jpeg', 0.85); });
+    return await blob.arrayBuffer(); // bytes, because Safari does not keep a Blob in the browser's database in a private window
+  } finally { URL.revokeObjectURL(url); }
 }
 
 async function sendPhoto(photo, draft) {
