@@ -1,0 +1,556 @@
+{
+ "combinations_of_each_facility": [
+  373,
+  380
+ ],
+ "pairs_compared": 141740,
+ "rows": [
+  {
+   "objective": "max_reduction",
+   "budget": 0,
+   "best": {
+    "measures": [],
+    "avoided_kg": 0.0,
+    "npv": 0.0,
+    "capex": 0.0
+   },
+   "service_agrees": true
+  },
+  {
+   "objective": "max_reduction",
+   "budget": 5000000.0,
+   "best": {
+    "measures": [
+     "dy-insulation",
+     "dy-traps",
+     "dy-tuning",
+     "sp-cooling"
+    ],
+    "avoided_kg": 3301064.921,
+    "npv": 21609393.26,
+    "capex": 4850000.0
+   },
+   "service_agrees": true
+  },
+  {
+   "objective": "max_reduction",
+   "budget": 20000000.0,
+   "best": {
+    "measures": [
+     "dy-condensate",
+     "dy-economizer",
+     "dy-insulation",
+     "dy-traps",
+     "dy-tuning",
+     "sp-air",
+     "sp-manage",
+     "sp-meters"
+    ],
+    "avoided_kg": 6854135.885,
+    "npv": 37925671.1,
+    "capex": 20000000.0
+   },
+   "service_agrees": true
+  },
+  {
+   "objective": "max_reduction",
+   "budget": 42000000.0,
+   "best": {
+    "measures": [
+     "dy-condensate",
+     "dy-insulation",
+     "dy-traps",
+     "dy-tuning",
+     "dy-wastewater",
+     "sp-air",
+     "sp-drives",
+     "sp-humidity",
+     "sp-led",
+     "sp-manage",
+     "sp-meters"
+    ],
+    "avoided_kg": 10621643.172,
+    "npv": 55691342.44,
+    "capex": 41900000.0
+   },
+   "service_agrees": true
+  },
+  {
+   "objective": "max_reduction",
+   "budget": 60000000.0,
+   "best": {
+    "measures": [
+     "dy-condensate",
+     "dy-insulation",
+     "dy-sunheat",
+     "dy-traps",
+     "dy-tuning",
+     "dy-wastewater",
+     "sp-air",
+     "sp-cooling",
+     "sp-humidity",
+     "sp-led",
+     "sp-manage",
+     "sp-meters"
+    ],
+    "avoided_kg": 11589213.495,
+    "npv": 41831435.3,
+    "capex": 59950000.0
+   },
+   "service_agrees": true
+  },
+  {
+   "objective": "max_reduction",
+   "budget": 90000000.0,
+   "best": {
+    "measures": [
+     "dy-insulation",
+     "dy-traps",
+     "dy-tuning",
+     "dy-wastewater",
+     "sp-air",
+     "sp-cooling",
+     "sp-manage",
+     "sp-meters",
+     "sp-solar"
+    ],
+    "avoided_kg": 15023597.497,
+    "npv": 56984700.36,
+    "capex": 89550000.0
+   },
+   "service_agrees": true
+  },
+  {
+   "objective": "max_reduction",
+   "budget": 127400000.0,
+   "best": {
+    "measures": [
+     "dy-condensate",
+     "dy-insulation",
+     "dy-sunheat",
+     "dy-traps",
+     "dy-tuning",
+     "dy-wastewater",
+     "sp-cooling",
+     "sp-humidity",
+     "sp-led",
+     "sp-manage",
+     "sp-meters",
+     "sp-solar"
+    ],
+    "avoided_kg": 18522693.675,
+    "npv": 55035442.11,
+    "capex": 127250000.0
+   },
+   "service_agrees": true
+  },
+  {
+   "objective": "max_reduction",
+   "budget": 127600000.0,
+   "best": {
+    "measures": [
+     "dy-condensate",
+     "dy-insulation",
+     "dy-sunheat",
+     "dy-traps",
+     "dy-tuning",
+     "dy-wastewater",
+     "sp-air",
+     "sp-humidity",
+     "sp-led",
+     "sp-manage",
+     "sp-meters",
+     "sp-solar"
+    ],
+    "avoided_kg": 18772178.982,
+    "npv": 58591219.91,
+    "capex": 127500000.0
+   },
+   "service_agrees": true
+  },
+  {
+   "objective": "max_reduction",
+   "budget": 150000000.0,
+   "best": {
+    "measures": [
+     "dy-condensate",
+     "dy-insulation",
+     "dy-solar",
+     "dy-traps",
+     "dy-tuning",
+     "dy-wastewater",
+     "sp-air",
+     "sp-cooling",
+     "sp-drives",
+     "sp-humidity",
+     "sp-led",
+     "sp-manage",
+     "sp-meters",
+     "sp-solar"
+    ],
+    "avoided_kg": 21991962.469,
+    "npv": 76410186.97,
+    "capex": 149350000.0
+   },
+   "service_agrees": true
+  },
+  {
+   "objective": "max_reduction",
+   "budget": null,
+   "best": {
+    "measures": [
+     "dy-insulation",
+     "dy-solar",
+     "dy-sunheat",
+     "dy-traps",
+     "dy-tuning",
+     "dy-wastewater",
+     "sp-air",
+     "sp-drives",
+     "sp-humidity",
+     "sp-led",
+     "sp-manage",
+     "sp-meters",
+     "sp-motors",
+     "sp-solar"
+    ],
+    "avoided_kg": 22518304.008,
+    "npv": 53394391.0,
+    "capex": 179800000.0
+   },
+   "service_agrees": true
+  },
+  {
+   "objective": "min_cost",
+   "budget": 0,
+   "best": {
+    "measures": [],
+    "avoided_kg": 0.0,
+    "npv": 0.0,
+    "capex": 0.0
+   },
+   "service_agrees": true
+  },
+  {
+   "objective": "min_cost",
+   "budget": 5000000.0,
+   "best": {
+    "measures": [
+     "dy-insulation",
+     "dy-traps",
+     "dy-tuning"
+    ],
+    "avoided_kg": 3145004.921,
+    "npv": 22902462.21,
+    "capex": 4400000.0
+   },
+   "service_agrees": true
+  },
+  {
+   "objective": "min_cost",
+   "budget": 20000000.0,
+   "best": {
+    "measures": [
+     "dy-condensate",
+     "dy-insulation",
+     "dy-traps",
+     "dy-tuning",
+     "sp-air",
+     "sp-humidity",
+     "sp-led",
+     "sp-manage",
+     "sp-meters"
+    ],
+    "avoided_kg": 6781654.026,
+    "npv": 40800705.68,
+    "capex": 20000000.0
+   },
+   "service_agrees": true
+  },
+  {
+   "objective": "min_cost",
+   "budget": 42000000.0,
+   "best": {
+    "measures": [
+     "dy-condensate",
+     "dy-insulation",
+     "dy-traps",
+     "dy-tuning",
+     "dy-wastewater",
+     "sp-air",
+     "sp-drives",
+     "sp-humidity",
+     "sp-led",
+     "sp-manage",
+     "sp-meters"
+    ],
+    "avoided_kg": 10621643.172,
+    "npv": 55691342.44,
+    "capex": 41900000.0
+   },
+   "service_agrees": true
+  },
+  {
+   "objective": "min_cost",
+   "budget": 60000000.0,
+   "best": {
+    "measures": [
+     "dy-condensate",
+     "dy-insulation",
+     "dy-traps",
+     "dy-tuning",
+     "dy-wastewater",
+     "sp-air",
+     "sp-drives",
+     "sp-humidity",
+     "sp-led",
+     "sp-manage",
+     "sp-meters"
+    ],
+    "avoided_kg": 10621643.172,
+    "npv": 55691342.44,
+    "capex": 41900000.0
+   },
+   "service_agrees": true
+  },
+  {
+   "objective": "min_cost",
+   "budget": 90000000.0,
+   "best": {
+    "measures": [
+     "dy-condensate",
+     "dy-insulation",
+     "dy-solar",
+     "dy-traps",
+     "dy-tuning",
+     "dy-wastewater",
+     "sp-air",
+     "sp-drives",
+     "sp-humidity",
+     "sp-led",
+     "sp-manage",
+     "sp-meters"
+    ],
+    "avoided_kg": 14503611.498,
+    "npv": 62251203.23,
+    "capex": 80900000.0
+   },
+   "service_agrees": true
+  },
+  {
+   "objective": "min_cost",
+   "budget": 127400000.0,
+   "best": {
+    "measures": [
+     "dy-condensate",
+     "dy-insulation",
+     "dy-traps",
+     "dy-tuning",
+     "dy-wastewater",
+     "sp-air",
+     "sp-drives",
+     "sp-humidity",
+     "sp-led",
+     "sp-manage",
+     "sp-meters",
+     "sp-solar"
+    ],
+    "avoided_kg": 17953934.143,
+    "npv": 71143395.13,
+    "capex": 109900000.0
+   },
+   "service_agrees": true
+  },
+  {
+   "objective": "min_cost",
+   "budget": 127600000.0,
+   "best": {
+    "measures": [
+     "dy-condensate",
+     "dy-insulation",
+     "dy-traps",
+     "dy-tuning",
+     "dy-wastewater",
+     "sp-air",
+     "sp-drives",
+     "sp-humidity",
+     "sp-led",
+     "sp-manage",
+     "sp-meters",
+     "sp-solar"
+    ],
+    "avoided_kg": 17953934.143,
+    "npv": 71143395.13,
+    "capex": 109900000.0
+   },
+   "service_agrees": true
+  },
+  {
+   "objective": "min_cost",
+   "budget": 150000000.0,
+   "best": {
+    "measures": [
+     "dy-condensate",
+     "dy-insulation",
+     "dy-solar",
+     "dy-traps",
+     "dy-tuning",
+     "dy-wastewater",
+     "sp-air",
+     "sp-drives",
+     "sp-humidity",
+     "sp-led",
+     "sp-manage",
+     "sp-meters",
+     "sp-solar"
+    ],
+    "avoided_kg": 21835902.469,
+    "npv": 77703255.92,
+    "capex": 148900000.0
+   },
+   "service_agrees": true
+  },
+  {
+   "objective": "min_cost",
+   "budget": null,
+   "best": {
+    "measures": [
+     "dy-condensate",
+     "dy-insulation",
+     "dy-solar",
+     "dy-traps",
+     "dy-tuning",
+     "dy-wastewater",
+     "sp-air",
+     "sp-drives",
+     "sp-humidity",
+     "sp-led",
+     "sp-manage",
+     "sp-meters",
+     "sp-solar"
+    ],
+    "avoided_kg": 21835902.469,
+    "npv": 77703255.92,
+    "capex": 148900000.0
+   },
+   "service_agrees": true
+  },
+  {
+   "objective": "reach_target",
+   "budget": 0,
+   "best": null,
+   "service_agrees": true
+  },
+  {
+   "objective": "reach_target",
+   "budget": 5000000.0,
+   "best": null,
+   "service_agrees": true
+  },
+  {
+   "objective": "reach_target",
+   "budget": 20000000.0,
+   "best": null,
+   "service_agrees": true
+  },
+  {
+   "objective": "reach_target",
+   "budget": 42000000.0,
+   "best": null,
+   "service_agrees": true
+  },
+  {
+   "objective": "reach_target",
+   "budget": 60000000.0,
+   "best": null,
+   "service_agrees": true
+  },
+  {
+   "objective": "reach_target",
+   "budget": 90000000.0,
+   "best": null,
+   "service_agrees": true
+  },
+  {
+   "objective": "reach_target",
+   "budget": 127400000.0,
+   "best": null,
+   "service_agrees": true
+  },
+  {
+   "objective": "reach_target",
+   "budget": 127600000.0,
+   "best": {
+    "measures": [
+     "dy-condensate",
+     "dy-insulation",
+     "dy-sunheat",
+     "dy-traps",
+     "dy-tuning",
+     "dy-wastewater",
+     "sp-air",
+     "sp-humidity",
+     "sp-led",
+     "sp-manage",
+     "sp-meters",
+     "sp-solar"
+    ],
+    "avoided_kg": 18772178.982,
+    "npv": 58591219.91,
+    "capex": 127500000.0
+   },
+   "service_agrees": true
+  },
+  {
+   "objective": "reach_target",
+   "budget": 150000000.0,
+   "best": {
+    "measures": [
+     "dy-condensate",
+     "dy-insulation",
+     "dy-solar",
+     "dy-traps",
+     "dy-tuning",
+     "dy-wastewater",
+     "sp-air",
+     "sp-drives",
+     "sp-humidity",
+     "sp-led",
+     "sp-manage",
+     "sp-meters",
+     "sp-solar"
+    ],
+    "avoided_kg": 21835902.469,
+    "npv": 77703255.92,
+    "capex": 148900000.0
+   },
+   "service_agrees": true
+  },
+  {
+   "objective": "reach_target",
+   "budget": null,
+   "best": {
+    "measures": [
+     "dy-condensate",
+     "dy-insulation",
+     "dy-solar",
+     "dy-traps",
+     "dy-tuning",
+     "dy-wastewater",
+     "sp-air",
+     "sp-drives",
+     "sp-humidity",
+     "sp-led",
+     "sp-manage",
+     "sp-meters",
+     "sp-solar"
+    ],
+    "avoided_kg": 21835902.469,
+    "npv": 77703255.92,
+    "capex": 148900000.0
+   },
+   "service_agrees": true
+  }
+ ],
+ "seconds": 4.6
+}

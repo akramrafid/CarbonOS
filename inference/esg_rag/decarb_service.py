@@ -6,8 +6,11 @@ import datetime as dt
 import hashlib
 import io
 import json
+import multiprocessing
 import threading
 from collections import OrderedDict, defaultdict
+from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures.process import BrokenProcessPool
 from functools import lru_cache
 from pathlib import Path
 
@@ -180,6 +183,26 @@ class Tables:
 TABLES = Tables()
 
 
+_apart = {"pool": None, "lock": threading.Lock()}
+
+
+def _sensitivity(base: dict, inputs: dict) -> dict:
+    """About twenty plans for one answer. They are worked out in a process of their own, because Python has one core for all
+    requests of a process: in here, four busy readers made every accounting request three times slower.
+    ponytail: one worker process, started with the first request; more of them if readers ever queue."""
+    with _apart["lock"]:
+        if _apart["pool"] is None:
+            _apart["pool"] = ProcessPoolExecutor(1, mp_context=multiprocessing.get_context("spawn"))
+        pool = _apart["pool"]
+    try:
+        return pool.submit(dp.sensitivity, base, inputs).result()
+    except BrokenProcessPool:  # the worker was stopped from outside: answer from here, and start a new one next time
+        with _apart["lock"]:
+            if _apart["pool"] is pool:
+                _apart["pool"] = None
+        return dp.sensitivity(base, inputs)
+
+
 def _check(inputs: dict) -> None:
     limits = inputs["limits"]
     if not inputs["first_year"] <= limits["target_year"] < inputs["first_year"] + inputs["years"]:
@@ -205,7 +228,7 @@ def calculate(db, principal, inputs: dict) -> dict:
 def sensitivity(db, principal, inputs: dict) -> dict:
     _need(principal, "read")
     _check(inputs)
-    return {**dp.sensitivity(baseline(db, principal, inputs["period_id"]), inputs), "calculated_at": dt.datetime.now(dt.timezone.utc).isoformat()}
+    return {**_sensitivity(baseline(db, principal, inputs["period_id"]), inputs), "calculated_at": dt.datetime.now(dt.timezone.utc).isoformat()}
 
 
 # --- versions -----------------------------------------------------------------------------------------
@@ -219,12 +242,6 @@ def save(db, principal, name: str, inputs: dict, note=None, plan_key=None, base_
     """A new plan, or the next version of one. The figures are worked out here again and never taken from the request."""
     _need(principal, "write")
     _check(inputs)
-    _serialize(db, principal)
-    before = _latest(db, principal, plan_key) if plan_key else None
-    if plan_key and before is None:
-        raise CodedError(404, "PLAN_NOT_FOUND", "This plan does not exist")
-    if before and before.version != base_version:
-        raise CodedError(409, "PLAN_CHANGED_MEANWHILE", f"Somebody saved version {before.version} of this plan. Load it before saving yours")
     base = baseline(db, principal, inputs["period_id"])
     result = dp.run(base, inputs)
     if result["status"] != "OPTIMAL":
@@ -232,7 +249,13 @@ def save(db, principal, name: str, inputs: dict, note=None, plan_key=None, base_
     digest = dp.sha(result)
     if result_sha256 and result_sha256 != digest:
         raise CodedError(409, "PLAN_RESULT_CHANGED", "Records or assumptions changed since this result was shown; calculate it again")
-    content = _jsonable({"notice": NOTICE, "baseline": base, "inputs": inputs, "result": result})
+    content = _jsonable({"notice": NOTICE, "baseline": base, "inputs": inputs, "result": result, "sensitivity": _sensitivity(base, inputs)})
+    _serialize(db, principal)  # only now: nobody waits for the calculation
+    before = _latest(db, principal, plan_key) if plan_key else None
+    if plan_key and before is None:
+        raise CodedError(404, "PLAN_NOT_FOUND", "This plan does not exist")
+    if before and before.version != base_version:
+        raise CodedError(409, "PLAN_CHANGED_MEANWHILE", f"Somebody saved version {before.version} of this plan. Load it before saving yours")
     row = DecarbScenario(
         organization_id=principal.organization_id, plan_key=plan_key or generate_uuid(), version=before.version + 1 if before else 1, name=name.strip(), note=note,
         period_id=inputs["period_id"], data_class="PLANNING_ONLY", data_origin=base["origin"], scenario_sha256=result["fingerprints"]["scenario"],
@@ -316,13 +339,13 @@ def export(db, principal, scenario_id: str, fmt: str):
             "plan_key": d["plan_key"], "scenario_sha256": d["scenario_sha256"], "result_sha256": d["result_sha256"], "content_sha256": d["content_sha256"],
             "data_origin": d["data_origin"], "evidence_status": d["evidence_status"], "review": d["review"], "created_by": d["created_by"], "created_at": d["created_at"]}
     if fmt == "json":
-        text = json.dumps(_jsonable({**head, "baseline": base, "inputs": inputs, "result": r}), ensure_ascii=False, indent=1)
+        text = json.dumps(_jsonable({**head, "baseline": base, "inputs": inputs, "result": r, "sensitivity": d["sensitivity"]}), ensure_ascii=False, indent=1)
     else:
-        text = _csv(head, r, inputs, base)
+        text = _csv(head, r, inputs, base, d["sensitivity"])
     return text, hashlib.sha256(text.encode()).hexdigest()
 
 
-def _csv(head: dict, r: dict, inputs: dict, base: dict) -> str:
+def _csv(head: dict, r: dict, inputs: dict, base: dict, cases: dict) -> str:
     out = io.StringIO()
     w, p, places = SafeCsvWriter(out), r["portfolio"], {s["id"]: s["name"] for s in base["sites"]}
     kinds = {c["id"]: c for c in r["candidates"]}
@@ -349,6 +372,8 @@ def _csv(head: dict, r: dict, inputs: dict, base: dict) -> str:
         [y["year"], y["reference_kg"] / 1000, y["scenario_kg"] / 1000, y["scope1_kg"] / 1000, y["scope2_location_kg"] / 1000, None if y["scope2_market_kg"] is None else y["scope2_market_kg"] / 1000,
          y["purchased"], y["self_used"], y["exported"], y["lost"], y["gas_m3"]] for y in p["path"]])
     block("CASH FLOW (real prices)", ["moment", "investment", "replacement", "yearly", "net", "cumulative"], [[c[k] for k in ("moment", "investment", "replacement", "yearly", "net", "cumulative")] for c in p["cash"]])
+    block("SENSITIVITY (cases, not probabilities)", ["assumption", "side", "net_present_value", "avoided_tco2e", "investment", "still_within_the_limits", "same_measures_best"], [
+        [c["name"], c["side"], c["npv"], None if c["avoided_kg"] is None else c["avoided_kg"] / 1000, c["capex"], c["still_fits"], c["same_choice"]] for c in cases["cases"]])
     given = [(places.get(s, s), k, v) for s, values in inputs["sites"].items() for k, v in values.items()] + [("economy", k, v) for k, v in inputs["economy"].items()] \
         + [(m["id"], k, v) for m in inputs["measures"] for k, v in m["values"].items()]
     block("ASSUMPTIONS", ["where", "assumption", "value", "class_of_evidence", "source", "date"], [[a, k, v.get("value"), v.get("class"), v.get("source"), v.get("date")] for a, k, v in given])

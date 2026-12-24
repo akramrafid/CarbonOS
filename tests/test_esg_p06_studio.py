@@ -16,6 +16,7 @@ sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).parent / "validat
 from test_esg_p05_climate import ClimateCase  # noqa: E402  (configures the environment first)
 from test_esg_demo_fixture import TestDemoFixture  # noqa: E402
 from decarb_cases import SURVEY, a, measure  # noqa: E402
+from decarb_demo_check import check
 from decarb_reference import Reference  # noqa: E402
 
 from sqlalchemy import text  # noqa: E402
@@ -266,6 +267,20 @@ class NothingButAPlan(StudioCase):
         figures = {r[0]: r[1] for r in rows if len(r) > 1}
         self.assertAlmostEqual(float(figures["investment"]), doc["result"]["portfolio"]["capex"])
         self.assertAlmostEqual(float(figures["avoided_over_the_plan"]) * 1000, doc["result"]["portfolio"]["avoided_kg"], places=3)
+        central = next(c for c in doc["sensitivity"]["cases"] if c["name"] == "central")
+        self.assertAlmostEqual(central["npv"], doc["result"]["portfolio"]["npv"], places=2)
+        self.assertEqual(sum(r[:2] == ["discount", side] for r in rows for side in ("low", "high") if len(r) > 1), 2)
+
+    def test_the_what_if_cases_are_the_same_when_their_process_was_killed(self):
+        ask = lambda: self.call("POST", "viewer-a", f"{D}/sensitivity", self.plan, 200).json()["cases"]
+        first = ask()
+        pool = decarb_service._apart["pool"]
+        for worker in list(pool._processes.values()):
+            worker.kill()
+            worker.join()
+        self.assertEqual(ask(), first)
+        self.assertEqual(ask(), first)
+        self.assertIsNot(decarb_service._apart["pool"], pool)
 
     def test_a_stored_version_can_be_worked_out_again(self):
         sid = self.saved()["id"]
@@ -321,9 +336,14 @@ class DemonstrationPlan(TestDemoFixture):
         self.assertAlmostEqual(r["portfolio"]["avoided_kg"], -v["emissions"] / 1000, places=1)
         self.assertAlmostEqual(r["portfolio"]["npv"], -v["cost"] / 100, places=1)
         self.assertLessEqual(r["portfolio"]["capex"], plan["limits"]["budget"])
-        more = self.ok(self.client.post(f"/api/esg{D}/calculate", json={**plan, "limits": {**plan["limits"], "budget": 9e7}}, headers=h))
-        self.assertGreater(more["portfolio"]["avoided_kg"], r["portfolio"]["avoided_kg"])
-        self.assertNotEqual(set(more["portfolio"]["measures"]), set(r["portfolio"]["measures"]))
+        found = {(x["objective"], x["budget"]): x["best"] for x in check(c["baseline"], plan)["rows"]}  # every pair of combinations
+        for goal, budget in (("max_reduction", 6e7), ("max_reduction", 9e7), ("min_cost", None), ("reach_target", 150e6), ("reach_target", 9e7)):
+            with self.subTest(goal=goal, budget=budget):
+                p = self.ok(self.client.post(f"/api/esg{D}/calculate", json={**plan, "objective": goal, "limits": {**plan["limits"], "budget": budget}}, headers=h))["portfolio"]
+                best = found[(goal, budget)]
+                self.assertEqual(p and sorted(p["measures"]), best and best["measures"])
+                if best:
+                    self.assertAlmostEqual(p["npv"], best["npv"], places=1)
         open_year = self.ok(self.client.get(f"/api/esg{D}/context?period_id={self.seed['periods']['fy2526']}", headers=h))
         self.assertIn("BASE_PERIOD_INCOMPLETE", [x["code"] for x in open_year["baseline"]["problems"]])
 

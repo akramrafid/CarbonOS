@@ -37,7 +37,7 @@ export default function WhatIfView({ cases, inputs, texts }) {
         <dl className="grid gap-4 text-ui sm:grid-cols-2">{[['all_unfavourable', 'unfavourable'], ['all_favourable', 'favourable']].map(([id, key]) => (
           <div key={id} className="border-t border-border-subtle pt-2"><dt className="text-fg-secondary">{S(`whatif.${key}`)}</dt><dd className="tabular-nums text-fg-primary">{cash(joint[id].npv)}, {tonnes(joint[id].avoided_kg)} tCO₂e</dd></div>))}</dl>
       </Panel>
-      <Panel title={S('whatif.stability')} description={S('whatif.note').split('.').slice(1, 2).join('.').trim() + '.'}>
+      <Panel title={S('whatif.stability')} description={S('whatif.stabilityNote')}>
         <ul className="grid gap-x-8 gap-y-2 text-ui sm:grid-cols-2">{result.stability.map((r) => (
           <li key={r.id} className="flex items-baseline justify-between gap-3 border-t border-border-subtle pt-2"><span className={r.chosen ? 'font-medium text-fg-primary' : 'text-fg-secondary'}>{name(r.id)}</span><span className="shrink-0 tabular-nums text-fg-secondary">{S('whatif.times', { times: r.times_best, of: r.of })}</span></li>))}</ul>
       </Panel>

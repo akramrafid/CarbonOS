@@ -16,7 +16,7 @@ const Folded = ({ label, children }) => (
 );
 
 /** Why the service did not take a measure, from its own figures. */
-function whyNot(c, { result, alone, kinds, library, S, cash, name, reason }) {
+export function whyNot(c, { result, alone, kinds, library, S, cash, name, reason }) {
   if (c.use === 'off') return S('portfolio.whyOff');
   if (!c.eligible) return c.reasons.map(reason).join(' ');
   const rivals = result.portfolio.measures.filter((id) => kinds[id].facility_id === c.facility_id && (kinds[id].kind === c.kind || library[c.kind]?.excludes.includes(kinds[id].kind)));
