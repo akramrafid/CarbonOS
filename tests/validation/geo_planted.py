@@ -15,11 +15,13 @@ REAL, SMALL = "test_esg_p08_reference.OnRealScenes", ["test_esg_p08_reference.Ma
 API = "test_esg_p08_geo"
 PLANTED = [  # file, right, wrong, what it would mean, where it should be noticed
     ("geo_shapes.py", "[0] for p in parts) / 1e4", "[0] for p in parts) / 1e4 * 1.0005", "every area 0.05 % too large", REAL),
-    ("geo_shapes.py", "if shared <= 0:", "if shared < 0:", "neighbours with a common edge would count as a conflict", SMALL),
+    ("geo_shapes.py", "elif shared / min(own, size) > 0.01:", "elif shared / min(own, size) > 0.9:", "a quarter of the land given twice would pass", SMALL),
     ("geo_raster.py", "out[edge] = shapely.area(shapely.intersection(polygon, boxes[edge])) / px ** 2", "out[edge] = 1.0", "every pixel on the edge counted whole", REAL),
     ("geo_raster.py", "* scale + offset", "* scale", "the brightness offset of the product ignored", SMALL),
     ("geo_raster.py", "out[(dn == scene.meta[\"nodata\"]) | ", "out[", "missing light read as black", SMALL),
-    ("geo_raster.py", "VALID, CLOUD, CLOUD, CLOUD, SNOW]", "VALID, CLOUD, CLOUD, VALID, SNOW]", "thin cloud used as clear ground", REAL),
+    ("geo_raster.py", "VALID, CLOUD, CLOUD, CLOUD, SNOW]", "VALID, CLOUD, CLOUD, VALID, SNOW]", "thin cloud used as clear ground", SMALL),
+    ("geo_raster.py", "blue - 0.5 * red - 0.08 > 0", "blue - 0.5 * red - 0.08 > 9", "clouds the product missed used as ground", SMALL),
+    ("geo_raster.py", "& (evi2 < 0.1)", "", "forest under haze taken for water", REAL),
     ("geo_raster.py", "out[near & np.isin(out, USABLE)] = NEAR_CLOUD", "pass", "the border of clouds used", REAL),
     ("geo_raster.py", "out = np.where(first == second, first, NOT_CONFIRMED).astype(np.int8)", "out = first.astype(np.int8)", "a second date would confirm everything", REAL),
     ("geo_raster.py", "shift = float(np.median(delta[land]))", "shift = 0.0", "haze over everything would be a loss", SMALL),

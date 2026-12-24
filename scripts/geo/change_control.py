@@ -1,8 +1,8 @@
 """
-Negative control of the change map (plans: docs/carbonos-v4/p08/evidence/change/protocol.json and protocol2.json).
+Negative control of the change map (plans: docs/carbonos-v4/p08/evidence/change/protocol.json, protocol2.json and protocol3.json).
 
-    python scripts/geo/change_control.py fetch FOLDER [2]    reads the image pairs (network)
-    python scripts/geo/change_control.py test FOLDER [2]     compares them and writes the result beside the plan
+    python scripts/geo/change_control.py fetch FOLDER [2|3]    reads the image pairs (network)
+    python scripts/geo/change_control.py test FOLDER [2|3]     compares them and writes the result beside the plan
 """
 import datetime as dt
 import json
@@ -57,10 +57,11 @@ def fetch(folder):
         list(pool.map(one, sorted({(area, i) for area, ps in jobs.items() for p in ps for i in p})))
 
 
-def compare(a, b, haze):
+def compare(a, b, version):
     k = a.ratio
-    masks = [gr.quality(s, haze=haze) for s in (a, b)]
-    wet = [gr.upscale(gr.water(s, m), k) for s, m in zip((a, b), masks)]
+    masks = [gr.quality(s, haze=version != "geo-raster-1.0") for s in (a, b)]
+    old = lambda s, m: np.where(np.isfinite(v := gr.index(s, "mndwi", m)), (v > 0).astype(np.float32), np.nan)
+    wet = [gr.upscale((gr.water if version == "geo-raster-1.2" else old)(s, m), k) for s, m in zip((a, b), masks)]
     return gr.change(gr.index(a, "ndvi", masks[0]), gr.index(b, "ndvi", masks[1]), *wet)
 
 
@@ -93,12 +94,12 @@ def plant(first, second, rng):
 
 
 def test(folder):
-    out = {"geo-raster-1.0": run(folder, False), "geo-raster-1.1": run(folder, True)}
+    out = {v: run(folder, v) for v in (("geo-raster-1.1", "geo-raster-1.2") if NUMBER == "3" else ("geo-raster-1.0", "geo-raster-1.1"))}
     (PLAN.parent / f"result{NUMBER}.json").write_text(json.dumps(out, indent=1) + "\n")
     print(json.dumps({m: {k: o[k] for k in ("areas", "planted_squares_simulated")} for m, o in out.items()}))
 
 
-def run(folder, haze):
+def run(folder, version):
     forests = plan.get("forest_areas", ["mangrove", "hill_forest"])
     rng = np.random.default_rng(plan["seed"])
     rows, found = [], {}
@@ -111,21 +112,22 @@ def run(folder, haze):
             if len({json.dumps(x.meta["grid"], sort_keys=True) for x in s[:2]}) > 1:
                 rows.append({"area": area, "scenes": p, "refused": "GRIDS_DIFFER"})
                 continue
-            one = compare(s[0], s[1], haze)
+            one = compare(s[0], s[1], version)
             row = {"area": area, "scenes": p, "days": (dt.date.fromisoformat(s[1].meta["datetime"][:10]) - dt.date.fromisoformat(s[0].meta["datetime"][:10])).days,
                    "comparable_pct": round(100 * float((one["classes"] != gr.UNKNOWN).mean()), 1), "threshold": round(one["threshold"], 3) if one["threshold"] else None, "warned": bool(one["threshold"] and one["threshold"] > gr.FLOOR),
                    "left_out_by_haze_test_pct": round(100 * float((gr.quality(s[0], 0) != gr.quality(s[0], 0, False)).mean()), 2), "marked_pct": shares(one["classes"])}
             row["marked_sum_pct"] = round(sum(row["marked_pct"].values()), 3)
             if len(s) > 2 and s[2].meta["grid"] == s[0].meta["grid"]:
-                row["confirmed_sum_pct"] = round(sum(shares(gr.seen_twice(one["classes"], compare(s[0], s[2], haze)["classes"])).values()), 3)
+                row["confirmed_sum_pct"] = round(sum(shares(gr.seen_twice(one["classes"], compare(s[0], s[2], version)["classes"])).values()), 3)
             if area in forests:
                 changed, places = plant(s[0], s[1], rng)
-                c = compare(s[0], changed, haze)["classes"]
+                c = compare(s[0], changed, version)["classes"]
                 for r, q, n in places:
                     found.setdefault(f"{n * 10} m", []).append(float((c[r:r + n, q:q + n] == gr.LOSS).mean()) >= 0.5)
             rows.append(row)
     ok = [r for r in rows if "refused" not in r and r["threshold"]]
     summary = {a: {"pairs": len(v), "marked_median_pct": round(float(np.median(v)), 3), "marked_highest_pct": max(v), "warned": sum(r["warned"] for r in ok if r["area"] == a), "highest_without_warning_pct": max([r["marked_sum_pct"] for r in ok if r["area"] == a and not r["warned"]], default=None),
+                   "water_moved_highest_pct": max(round(r["marked_pct"]["TO_WATER"] + r["marked_pct"]["TO_LAND"], 3) for r in ok if r["area"] == a),
                    "confirmed_highest_pct": max([r["confirmed_sum_pct"] for r in ok if r["area"] == a and "confirmed_sum_pct" in r], default=None)}
                for a in plan["areas"] if (v := [r["marked_sum_pct"] for r in ok if r["area"] == a])}
     planted = {k: {"planted": len(v), "found": sum(v), "share": round(sum(v) / len(v), 3), "low": round(lo, 3), "high": round(hi, 3)} for k, v in found.items() for lo, hi in [interval(sum(v), len(v))]}

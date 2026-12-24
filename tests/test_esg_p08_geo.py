@@ -175,6 +175,14 @@ class Scenes(GeoCase):
         self.site(sid=sid, base=1, geometry=smaller)
         self.assertEqual(ask(a, b, 409), "SCENE_OF_OLDER_OUTLINE")
 
+    def test_two_satellites_are_not_compared_and_a_damaged_record_is_named(self):
+        sid = self.site()
+        old = self.do("POST", "contrib-a", f"/sites/{sid}/scenes", {"source": "landsat", "item_id": "LC08_L2SP_137045_20160115_02_T1"}, 201)["id"]
+        new = self.scene(sid, SECOND)
+        self.assertEqual(self.do("GET", "contrib-a", f"/sites/{sid}/change?index=ndvi&before_id={old}&after_id={new}", status=422), "DIFFERENT_SENSORS")
+        with mock.patch.object(service, "sha", return_value="0" * 64):
+            self.assertEqual(self.do("GET", "contrib-a", f"/records/{new}/check")["outcome"], "RECORD_DAMAGED")
+
     def test_stored_result_can_be_checked_and_never_changes(self):
         sid = self.site()
         a, b = self.scene(sid, FIRST), self.scene(sid, SECOND)

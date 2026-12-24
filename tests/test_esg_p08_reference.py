@@ -36,8 +36,7 @@ class Scene:
         self.coarse = ref.shares(projected, g["x0"], g["y0"], g["px"] * self.k, g["h"] // self.k, g["w"] // self.k)
         self.mask = ref.quality(self.meta, self.bands)
         self.ndvi = ref.difference_index(self.meta, self.bands, "nir", "red", self.mask, False)
-        wet = ref.difference_index(self.meta, self.bands, "green", "swir16", self.mask, True)
-        self.wet = ref.finer([[None if v is None else v > 0 for v in row] for row in wet], self.k)
+        self.wet = ref.finer(ref.open_water(self.meta, self.bands, self.mask), self.k)
 
 
 class OnRealScenes(GeoCase):
@@ -141,6 +140,20 @@ class MadeToMislead(unittest.TestCase):
         self.assertEqual((int((c == gr.LOSS).sum()), int(c[30, 30])), (100, gr.STEADY))
         mine, _ = ref.change(before.tolist(), after.tolist(), [[False] * 40] * 40, [[False] * 40] * 40)
         self.assertEqual(sum(row.count("LOSS") for row in mine), 100)
+
+    def test_forest_under_thin_haze_is_neither_water_nor_clear(self):
+        haze = dict(blue=780, green=930, red=690, nir=2560, nir08=2680, swir16=880, swir22=400)  # as read on 2025-12-01 in the western Sundarbans
+        self.assertGreater(float(gr.index(self.scene(**haze), "mndwi")[0, 0]), 0)
+        self.assertEqual(float(gr.water(self.scene(**haze))[0, 0]), 0)
+        self.assertEqual(float(gr.water(self.scene(blue=900, green=1100, red=1000, nir=700, nir08=700, swir16=300, swir22=200))[0, 0]), 1)
+        self.assertEqual(float(gr.water(self.scene(blue=1500, green=2000, red=2400, nir=3000, nir08=3000, swir16=3500, swir22=3000))[0, 0]), 0)  # sand
+        cloud = dict(blue=2480, green=2430, red=2240, nir=3670, nir08=3660, swir16=2210, swir22=1320)  # marked as bare ground by the product
+        self.assertTrue((gr.quality(self.scene(scl=5, **cloud)) == gr.CLOUD).all())
+
+    def test_every_class_of_the_product(self):
+        want = {0: "NO_DATA", 1: "NO_DATA", 2: "VALID", 3: "SHADOW", 4: "VALID", 5: "VALID", 6: "WATER", 7: "VALID", 8: "CLOUD", 9: "CLOUD", 10: "CLOUD", 11: "SNOW", 12: "NO_DATA"}
+        for number, name in want.items():
+            self.assertEqual(gr.MASK_NAMES[gr.quality(self.scene(scl=number))[0, 0]], name, number)
 
     def test_overlap_of_two_parcels(self):
         square = lambda w, e: [[[w, 22.0], [e, 22.0], [e, 22.01], [w, 22.01], [w, 22.0]]]

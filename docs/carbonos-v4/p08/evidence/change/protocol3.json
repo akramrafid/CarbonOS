@@ -1,0 +1,48 @@
+{
+  "title": "Change map, third test: water by the rule of Zou et al. 2018",
+  "written": "2026-12-25",
+  "written_before": "any image of the areas below was read. It was written after the second test (result2.json), which failed its own condition: thin haze made dark forest look like water, 58 % of one area",
+  "changed": "Method 1.2 calls a pixel water if (MNDWI > NDVI or MNDWI > EVI2) and EVI2 < 0.1 (Zou et al. 2018 with EVI2 for EVI) in place of MNDWI > 0. The haze test and the warning of 1.1 stay",
+  "areas": {
+    "mangrove_south": {
+      "west": 89.5,
+      "south": 21.8,
+      "east": 89.53,
+      "north": 21.83,
+      "what": "Southern Sundarbans"
+    },
+    "hill_forest_south": {
+      "west": 92.1,
+      "south": 21.95,
+      "east": 92.13,
+      "north": 21.98,
+      "what": "Hill country in the south-east"
+    },
+    "rain_forest": {
+      "west": 91.77,
+      "south": 24.31,
+      "east": 91.8,
+      "north": 24.34,
+      "what": "Forest and tea gardens in the north-east"
+    },
+    "island_shore": {
+      "west": 91.84,
+      "south": 21.8,
+      "east": 91.87,
+      "north": 21.83,
+      "what": "Island with shore, salt pans and fields. Water really moves here"
+    }
+  },
+  "forest_areas": [
+    "mangrove_south",
+    "hill_forest_south",
+    "rain_forest"
+  ],
+  "imagery": "As in protocol.json",
+  "pairs": "As in protocol.json",
+  "method": "geo-raster-1.1 and geo-raster-1.2 on the same pairs",
+  "measured": "As in protocol.json, and the share of the area that the added test leaves out in each first scene",
+  "planted": "As in protocol.json, in the forest areas",
+  "seed": 20261227,
+  "reading": "1.2 replaces 1.1 if water that comes or goes in the forest pairs falls and planted squares of 30 m and more are found in at least 90 percent. The page of methods states the median and the highest marked share of the forest pairs of this third test as they are, with and without a second later date"
+}

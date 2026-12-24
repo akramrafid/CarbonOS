@@ -17,7 +17,7 @@ import numpy as np
 import shapely
 
 FORMAT = "carbonos-scene-1"
-METHOD = "geo-raster-1.1"  # goes into every stored result; a change of any rule below needs a new number
+METHOD = "geo-raster-1.2"  # goes into every stored result; a change of any rule below needs a new number
 FINE, COARSE = ("blue", "green", "red", "nir"), ("nir08", "swir16", "swir22")
 VALID, WATER, CLOUD, SHADOW, SNOW, NO_DATA, NEAR_CLOUD = range(7)
 MASK_NAMES = ("VALID", "WATER", "CLOUD", "SHADOW", "SNOW", "NO_DATA", "NEAR_CLOUD")
@@ -211,9 +211,19 @@ def season_gap(first, second) -> int:
 
 
 def water(scene, mask=None) -> np.ndarray:
-    """Open water as MNDWI above 0, on the coarse grid: 1 water, 0 land, missing where unseen. The tide at the moment counts."""
-    v = index(scene, "mndwi", mask)
-    return np.where(np.isfinite(v), (v > 0).astype(np.float32), np.nan)
+    """
+    Open water on the coarse grid: 1 water, 0 land, missing where unseen. The tide at the moment counts.
+
+    Rule of Zou et al. 2018: (MNDWI > NDVI or MNDWI > EVI) and EVI < 0.1, with EVI2 in the place of EVI. MNDWI > 0 alone, used before,
+    takes dark forest under thin haze for water (S2 scene of 2025-12-01, western Sundarbans: 58 % of the forest).
+    """
+    mask = quality(scene) if mask is None else mask
+    red, nir = (average(reflectance(scene, n), scene.ratio) for n in ("red", "nir"))
+    wet = index(scene, "mndwi", mask)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        ndvi, evi2 = (nir - red) / (nir + red), 2.5 * (nir - red) / (nir + 2.4 * red + 1)
+        out = ((wet > ndvi) | (wet > evi2)) & (evi2 < 0.1)
+    return np.where(np.isfinite(wet) & np.isfinite(ndvi), out.astype(np.float32), np.nan)
 
 
 def _patches(hit, min_pixels):

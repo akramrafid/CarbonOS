@@ -165,6 +165,19 @@ def difference_index(meta, bands, first, second, mask, coarse):
             for r, (ra, rb) in enumerate(zip(a, b))]
 
 
+def open_water(meta, bands, mask):
+    """True, False or None on the coarse grid: (MNDWI > NDVI or MNDWI > EVI2) and EVI2 < 0.1 (Zou et al. 2018)."""
+    k = meta["grid"]["ratio"]
+    mndwi = difference_index(meta, bands, "green", "swir16", mask, True)
+    red, nir = (_coarser(reflectance(meta, bands[n]), k) for n in ("red", "nir"))
+    def of(m, r, n):
+        if None in (m, r, n) or n + r == 0:
+            return None
+        evi2 = 2.5 * (n - r) / (n + 2.4 * r + 1)
+        return m > min((n - r) / (n + r), evi2) and evi2 < 0.1
+    return [[of(*cell) for cell in zip(*rows)] for rows in zip(mndwi, red, nir)]
+
+
 def finer(rows, k):
     return [[v for v in row for _ in range(k)] for row in rows for _ in range(k)]
 
