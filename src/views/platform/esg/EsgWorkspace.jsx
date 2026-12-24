@@ -51,7 +51,7 @@ export default function EsgWorkspace() {
   const section = resolveSection(searchParams.get('section'));
   // A new filter set remounts the section. These keys only record what an open section already shows, so keyboard focus
   // and unsaved input survive them.
-  const sectionQuery = [...searchParams].filter(([key]) => !['view', 'bill', 'step', 'period', 'facility', 'target', 'months', 'framework', 'request'].includes(key)).join('&');
+  const sectionQuery = [...searchParams].filter(([key]) => !['view', 'bill', 'step', 'period', 'facility', 'target', 'months', 'framework', 'request', 'site', 'mode'].includes(key)).join('&');
 
   const [loadError, setLoadError] = useState(null);
   const [bootstrapError, setBootstrapError] = useState(null);

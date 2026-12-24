@@ -37,7 +37,7 @@ export const footerConfig = {
       titleKey: 'footer.columns.platform',
       links: [
         { id: 'esgWorkspace', labelKey: 'footer.links.esgWorkspace', to: '/platform/esg' },
-        { id: 'carbonMonitoring', labelKey: 'footer.links.carbonMonitoring', to: '/carbon-monitoring' },
+        { id: 'carbonMonitoring', labelKey: 'footer.links.carbonMonitoring', to: '/platform/esg?section=observatory' },
         { id: 'cropCheck', labelKey: 'footer.links.cropCheck', to: '/farmers-ai' },
         { id: 'capabilities', labelKey: 'footer.links.capabilities', to: '/company/trust#capabilities' },
       ],

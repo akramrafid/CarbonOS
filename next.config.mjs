@@ -15,6 +15,7 @@ const nextConfig = {
     return [
       { source: '/editorial.html', destination: '/', permanent: false },
       // Second addresses of the same page (query strings are kept).
+      { source: '/carbon-monitoring', destination: '/platform/esg?section=observatory', permanent: false }, // the first Climate Atlas, replaced in P08
       { source: '/esg', destination: '/platform/esg', permanent: false },
       { source: '/carbon-registry', destination: '/platform/carbon-registry', permanent: false },
       { source: '/platform/saas', destination: '/platform/saas-dashboard', permanent: false },

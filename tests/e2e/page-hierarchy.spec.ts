@@ -29,7 +29,7 @@ const ROUTES = [
   { name: 'saas-dashboard', path: '/platform/saas-dashboard' },
   { name: 'esg-workspace', path: '/platform/esg' },
   { name: 'impact', path: '/platform/impact' },
-  { name: 'carbon-monitoring', path: '/carbon-monitoring' },
+  { name: 'earth-observatory', path: '/platform/esg?section=observatory' },
   { name: 'farmers-ai', path: '/farmers-ai' },
   { name: 'farmers-ai-camera', path: '/farmers-ai/camera' },
   { name: 'harvestguard-dashboard', path: '/harvestguard/dashboard' },

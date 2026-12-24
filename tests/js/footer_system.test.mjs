@@ -65,7 +65,7 @@ test('Phase 5 Route Resolution: every link in footer.config.js resolves to a rea
   const footerRoutes = getAllFooterRoutes();
   assert.ok(footerRoutes.length >= 15, `Expected at least 15 unique footer routes, got ${footerRoutes.length}`);
 
-  const unresolved = footerRoutes.filter((r) => !definedRoutes.has(r.split('#')[0]));
+  const unresolved = footerRoutes.filter((r) => !definedRoutes.has(r.split(/[?#]/)[0]));
   assert.deepEqual(
     unresolved,
     [],

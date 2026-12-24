@@ -11,8 +11,10 @@ import { useWorkspace } from '../../context/WorkspaceContext';
 /** Short status for a nav item that is not simply part of the ledger. */
 export function NavStatusChip({ capability }) {
   const { i18n } = useTranslation();
-  if (!capability) return null;
-  return <span className="ml-auto shrink-0 text-caption text-status-warning">{getCapability(capability, i18n.language).statusLabel}</span>;
+  const state = capability && getCapability(capability, i18n.language);
+  // "Works, not independently verified" is too long for a menu; the page itself says it under its title.
+  if (!state || state.status === 'IMPLEMENTED_UNVERIFIED') return null;
+  return <span className="ml-auto shrink-0 text-caption text-status-warning">{state.statusLabel}</span>;
 }
 
 /**

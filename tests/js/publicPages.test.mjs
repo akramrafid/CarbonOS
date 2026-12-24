@@ -25,7 +25,7 @@ test('every internal link on the public pages opens a page that exists', () => {
 test('every sector page states a status, and none is better than experimental', () => {
   const sectors = Object.entries(PUBLIC_PAGES.en).filter(([key]) => key.startsWith('sectors/'));
   assert.equal(sectors.length, fs.readdirSync('src/app/(marketing)/sectors').length);
-  for (const [key, page] of sectors) assert.ok(['EXPERIMENTAL', 'UNAVAILABLE'].includes(getCapability(page.capability).status), key);
+  for (const [key, page] of sectors) assert.ok(['EXPERIMENTAL', 'UNAVAILABLE', 'BLOCKED'].includes(getCapability(page.capability).status), key);
 });
 
 test('the example project waits for a verifier, has no serial number, and every fact has a source', () => {

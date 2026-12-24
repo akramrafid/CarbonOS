@@ -12,5 +12,5 @@ export const TOUR_SHOTS = {
   ledger: { route: '/platform/esg?section=ledger', wait: 'tbody tr' },
   evidence: { route: '/platform/esg?section=evidence&view=intake', wait: '[data-demo-runtime]' },
   periods: { route: '/platform/esg?section=periods', wait: '[data-run-total]' },
-  monitoring: { route: '/carbon-monitoring', wait: 'canvas' },
+  monitoring: { route: '/platform/esg?section=observatory', wait: '[data-layer-shown]' },
 };

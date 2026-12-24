@@ -46,7 +46,7 @@ test.describe("Phase 03 enterprise workspace", () => {
     await page.getByRole("button", { name: "Open menu" }).click();
     const drawer = page.getByRole("dialog", { name: "Menu" });
     await expect(drawer.getByRole("link", { name: "Evidence Vault", exact: true })).toHaveAttribute("href", "/platform/esg?section=evidence");
-    await expect(drawer.getByRole("link", { name: /Climate Atlas/ })).toHaveAttribute("href", "/carbon-monitoring");
+    await expect(drawer.getByRole("link", { name: /Earth Observatory/ })).toHaveAttribute("href", "/platform/esg?section=observatory");
   });
 
   test("command palette navigates by keyboard and lists no module that does not exist", async ({ page }) => {
