@@ -5,18 +5,18 @@
  "version": {
   "title": "Example for the documents",
   "version": 1,
-  "content_sha256": "369cc47c3e2c043c8e39d5fd2ec96045d39400822c8173d9120cd3eeefd00c79",
+  "content_sha256": "c2b7adb419beac98e91fb5e674389596f2d0fdad2124b0fa0b2e4a7a821d23f0",
   "review_state": "NOT_REVIEWED",
   "reviews": [],
-  "created_by": "demo-0522e1cd1844-contributor",
-  "created_at": "2026-12-24T14:02:04.814611",
+  "created_by": "demo-9a0efee74a05-contributor",
+  "created_at": "2026-12-24T14:10:17.757721",
   "data_origin": "FICTIONAL_DEMONSTRATION"
  },
  "inputs": {
   "product_id": "DKF-01",
   "product_name": "Dyed knit fabric (fictional)",
-  "facility_id": "d4f732f1-dc3a-4f93-a7ce-8bcb7ef4fb00",
-  "period_id": "c8d2e5c5-c5fc-4a6f-ba1d-bf4319c9e3de",
+  "facility_id": "dbea02d8-4b3d-4217-ab30-a78b4b4bc6a6",
+  "period_id": "5fa4e16b-07af-427a-ba77-47713ab061bb",
   "boundary": "cradle_to_gate",
   "basis": "location",
   "declared_unit": "1 kg of dyed knit fabric",
@@ -250,8 +250,8 @@
    "status": "NOT_STATED"
   },
   "unchecked_kg": 2135359.36,
-  "calculation_run_id": "a4572c45-df3d-43d7-a609-5ca23d0b1769",
-  "input_sha256": "3c98ce962b7e506d3e104cbfe1dd167d2ee55821ed4f2ece5fafe8d8b62cd738",
+  "calculation_run_id": "6ca74ae1-a08a-4040-897b-ecf4b3a580ca",
+  "input_sha256": "ec9641c28a379e8e690e96d4287e2fdd804ff89e4e61cc295c2552b12e1dd358",
   "facility_types": [
    "diesel",
    "electricity",

@@ -156,11 +156,11 @@
  "version": {
   "title": "Draft for GRI 102 and 103",
   "version": 1,
-  "content_sha256": "52751e76ee71c8ac9bd577acc113cf2a2cdde73ee1e03796bb7f81c0ac5add31",
+  "content_sha256": "1358efbf4468d5a6a92d223249c720556ac63bc6c21ada97fe0d1029a2ce8a1a",
   "review_state": "NOT_REVIEWED",
   "reviews": [],
-  "created_by": "demo-0522e1cd1844-contributor",
-  "created_at": "2026-12-24T14:02:04.366798",
+  "created_by": "demo-9a0efee74a05-contributor",
+  "created_at": "2026-12-24T14:10:17.453395",
   "data_origin": "FICTIONAL_DEMONSTRATION"
  },
  "organization": {
@@ -175,7 +175,7 @@
   }
  ],
  "period": {
-  "id": "c8d2e5c5-c5fc-4a6f-ba1d-bf4319c9e3de",
+  "id": "5fa4e16b-07af-427a-ba77-47713ab061bb",
   "name": "FY2025-26 (demonstration)",
   "start_date": "2025-07-01",
   "end_date": "2026-06-30",
@@ -620,7 +620,7 @@
     "unknown_sources": [],
     "largest_sources": [
      {
-      "source": "factor:9495eca8-0fcc-4833-906f-ce36b9bae5d7:ipcc-natural-gas-stationary|CO2",
+      "source": "factor:77370f26-6bf4-49bf-9edf-2e34260dc31a:ipcc-natural-gas-stationary|CO2",
       "kind": "emission_factor",
       "effect_pct": "3.89"
      },
@@ -651,17 +651,17 @@
     "unknown_sources": [],
     "largest_sources": [
      {
-      "source": "factor:9495eca8-0fcc-4833-906f-ce36b9bae5d7:demo-grid-electricity",
+      "source": "factor:77370f26-6bf4-49bf-9edf-2e34260dc31a:demo-grid-electricity",
       "kind": "emission_factor",
       "effect_pct": "15.00"
      },
      {
-      "source": "activity:3d473f0b-035c-4cc8-a372-2040350d64dd",
+      "source": "activity:965d2b33-33c0-4617-a784-11091a10d76f",
       "kind": "activity_data",
       "effect_pct": "0.14"
      },
      {
-      "source": "activity:3dd78cab-a477-46a6-9188-32cec9cf58c0",
+      "source": "activity:775eddd3-44b4-4e6e-8a1a-82ca375a38b3",
       "kind": "activity_data",
       "effect_pct": "0.13"
      }
@@ -682,17 +682,17 @@
     "unknown_sources": [],
     "largest_sources": [
      {
-      "source": "factor:9495eca8-0fcc-4833-906f-ce36b9bae5d7:demo-grid-electricity",
+      "source": "factor:77370f26-6bf4-49bf-9edf-2e34260dc31a:demo-grid-electricity",
       "kind": "emission_factor",
       "effect_pct": "15.00"
      },
      {
-      "source": "activity:3d473f0b-035c-4cc8-a372-2040350d64dd",
+      "source": "activity:965d2b33-33c0-4617-a784-11091a10d76f",
       "kind": "activity_data",
       "effect_pct": "0.14"
      },
      {
-      "source": "activity:3dd78cab-a477-46a6-9188-32cec9cf58c0",
+      "source": "activity:775eddd3-44b4-4e6e-8a1a-82ca375a38b3",
       "kind": "activity_data",
       "effect_pct": "0.13"
      }
@@ -700,15 +700,15 @@
    }
   },
   "methodology_version": "carbonos-ghg-scope12-1.5",
-  "calculation_run_id": "a4572c45-df3d-43d7-a609-5ca23d0b1769",
-  "input_sha256": "3c98ce962b7e506d3e104cbfe1dd167d2ee55821ed4f2ece5fafe8d8b62cd738"
+  "calculation_run_id": "6ca74ae1-a08a-4040-897b-ecf4b3a580ca",
+  "input_sha256": "ec9641c28a379e8e690e96d4287e2fdd804ff89e4e61cc295c2552b12e1dd358"
  },
  "evidence": [],
  "supplier_data": {
   "lines": [
    {
     "request": "Dyes and auxiliaries 2025-26",
-    "submission_sha256": "7a7e3c9411036803203cf5f695deba70b973d34146d22ddcccf8dad89e9c529d",
+    "submission_sha256": "5e7fa4105a8490f3d97ed62ca1c6b3e556ada023ee3b6c64a8fea7829e2e1a51",
     "version": 1,
     "item": "reactive_dyes",
     "facility": "Meghna plant (fictional)",
@@ -730,12 +730,12 @@
     "joint_ownership": false,
     "ownership_share_pct": null,
     "documents": [
-     "e76dd918-ba97-48c6-8d2a-2e80bc9cfe19"
+     "4073d68d-9022-4604-992b-a3f58ba75d04"
     ]
    },
    {
     "request": "Dyes and auxiliaries 2025-26",
-    "submission_sha256": "7a7e3c9411036803203cf5f695deba70b973d34146d22ddcccf8dad89e9c529d",
+    "submission_sha256": "5e7fa4105a8490f3d97ed62ca1c6b3e556ada023ee3b6c64a8fea7829e2e1a51",
     "version": 1,
     "item": "auxiliaries",
     "facility": "Meghna plant (fictional)",
@@ -757,7 +757,7 @@
     "joint_ownership": false,
     "ownership_share_pct": null,
     "documents": [
-     "e76dd918-ba97-48c6-8d2a-2e80bc9cfe19"
+     "4073d68d-9022-4604-992b-a3f58ba75d04"
     ]
    }
   ],

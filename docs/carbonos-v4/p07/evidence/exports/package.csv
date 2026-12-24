@@ -4,11 +4,11 @@ demonstration,"FICTIONAL DEMONSTRATION DATA. The company, its suppliers and ever
 status,DRAFT_WITH_OPEN_POINTS
 title,Draft for GRI 102 and 103
 version,1
-content_sha256,52751e76ee71c8ac9bd577acc113cf2a2cdde73ee1e03796bb7f81c0ac5add31
+content_sha256,1358efbf4468d5a6a92d223249c720556ac63bc6c21ada97fe0d1029a2ce8a1a
 review_state,NOT_REVIEWED
 data_origin,FICTIONAL_DEMONSTRATION
-created_by,demo-0522e1cd1844-contributor
-created_at,2026-12-24 14:02:04.366798
+created_by,demo-9a0efee74a05-contributor
+created_at,2026-12-24 14:10:17.453395
 framework,GRI 102: Climate Change and GRI 103: Energy (2025),2025
 period,FY2025-26 (demonstration),2025-07-01,2026-06-30
 
@@ -65,8 +65,8 @@ gri-103-2025,GRI 103: Energy 2025,GRI 103:2025,2027-01-01,https://globalreportin
 
 SUPPLIER LINES,2
 request,item,product,amount,unit,emissions_kg,verification,submission_sha256
-Dyes and auxiliaries 2025-26,reactive_dyes,"Reactive dyes, all shades",42000.0,kg,252000.0,self_declared,7a7e3c9411036803203cf5f695deba70b973d34146d22ddcccf8dad89e9c529d
-Dyes and auxiliaries 2025-26,auxiliaries,Levelling and washing agents,95000.0,kg,171000.0,self_declared,7a7e3c9411036803203cf5f695deba70b973d34146d22ddcccf8dad89e9c529d
+Dyes and auxiliaries 2025-26,reactive_dyes,"Reactive dyes, all shades",42000.0,kg,252000.0,self_declared,5e7fa4105a8490f3d97ed62ca1c6b3e556ada023ee3b6c64a8fea7829e2e1a51
+Dyes and auxiliaries 2025-26,auxiliaries,Levelling and washing agents,95000.0,kg,171000.0,self_declared,5e7fa4105a8490f3d97ed62ca1c6b3e556ada023ee3b6c64a8fea7829e2e1a51
 supplier lines withheld as confidential,0
 
 LIMITATIONS,5

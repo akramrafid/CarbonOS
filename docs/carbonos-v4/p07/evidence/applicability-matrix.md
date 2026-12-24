@@ -47,13 +47,20 @@ Timing: ENDED (counts from: PUBLICATION, date 2027-03-31, in force from 2018-07-
 | gri-305-3 | NOT_APPLICABLE | NOT_APPLICABLE | NONE | ledger:base_year, entry:scope3_basis |
 | gri-305-4 | NOT_APPLICABLE | NOT_APPLICABLE | NONE | ledger:scope1, ledger:scope2_location, entry:denominator |
 | gri-305-5 | NOT_APPLICABLE | NOT_APPLICABLE | NONE | ledger:base_year, entry:reductions |
-| gri-305-6 | NOT_APPLICABLE | NOT_APPLICABLE | NONE | entry:ods |
-| gri-305-7 | NOT_APPLICABLE | NOT_APPLICABLE | NONE | entry:air |
 | gri-302-1 | NOT_APPLICABLE | NOT_APPLICABLE | NONE | ledger:energy |
 | gri-302-2 | NOT_APPLICABLE | NOT_APPLICABLE | NONE | entry:valuechain_energy |
 | gri-302-3 | NOT_APPLICABLE | NOT_APPLICABLE | NONE | ledger:energy, entry:denominator |
 | gri-302-4 | NOT_APPLICABLE | NOT_APPLICABLE | NONE | ledger:energy, entry:reductions |
 | gri-302-5 | NOT_APPLICABLE | NOT_APPLICABLE | NONE | entry:reductions |
+
+## gri-air-2016
+
+Timing: IN_FORCE (counts from: PUBLICATION, date 2027-03-31, in force from 2018-07-01 to -)
+
+| Requirement | Applies | Class | Next step | Missing |
+|---|---|---|---|---|
+| gri-305-6 | APPLICABLE | MISSING_EVIDENCE | ADD_ENTRY | entry:ods |
+| gri-305-7 | APPLICABLE | MISSING_EVIDENCE | ADD_ENTRY | entry:air |
 
 ## ifrs-s2-2023
 
