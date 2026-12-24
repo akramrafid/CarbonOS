@@ -1,3 +1,4 @@
+import os
 import json
 import time
 import datetime
@@ -342,7 +343,18 @@ def evaluate_fire_risk_signal(
 
 # Endpoints
 
-@router.post("/analyze", dependencies=[Depends(rate_limit_analyze)])
+def tested_model_only():
+    """
+    No biomass or carbon figure from a model that learned from made-up values, and no baseline from made-up plots (P08).
+
+    The Earth Observatory (/api/esg/geo) shows what satellites observed, without such a figure. CARBON_RESEARCH_MODEL=1 opens the old
+    path for tests and research on one machine; results still say what the model was trained on.
+    """
+    if os.getenv("CARBON_RESEARCH_MODEL") != "1" and str(carbon_estimator.model_meta.get("trained_on", "synthetic")).startswith("synthetic"):
+        raise HTTPException(409, "Not estimable: no biomass model was tested against field plots", headers={"X-Error-Code": "NO_TESTED_MODEL"})
+
+
+@router.post("/analyze", dependencies=[Depends(tested_model_only), Depends(rate_limit_analyze)])
 def analyze_carbon(
     background_tasks: BackgroundTasks,
     polygon_geojson: str = Form(...),
@@ -560,7 +572,7 @@ def get_result(
         "created_at": res.created_at.isoformat() if res.created_at else None
     }
 
-@router.get("/baseline/{job_id}")
+@router.get("/baseline/{job_id}", dependencies=[Depends(tested_model_only)])
 def get_baseline_assessment(
     job_id: str,
     principal: Principal = Depends(require("read")),
@@ -632,7 +644,7 @@ def get_osm_vector_layers(
     }
 
 
-@router.post("/pixel-inspect", dependencies=[Depends(rate_limit_standard)])
+@router.post("/pixel-inspect", dependencies=[Depends(tested_model_only), Depends(rate_limit_standard)])
 def inspect_pixel_carbon(
     payload: PixelInspectRequest,
     principal: Principal = Depends(require("read")),
@@ -757,7 +769,7 @@ def inspect_pixel_carbon(
         "matched_job_id": matched_job_id,
     }
 
-@router.post("/baseline/assess")
+@router.post("/baseline/assess", dependencies=[Depends(tested_model_only)])
 def assess_baseline_direct(
     polygon_geojson: str = Form(...),
     forest_area_ha: float = Form(...),

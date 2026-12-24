@@ -7,7 +7,7 @@ Verifies:
   - FPIC >= 3-day cooling-off, No Land Transfer clause, 2 distinct witnesses, Bangla+English summary
   - Strict mass-balance conservation (feedstock -> pyrolysis -> soil application)
   - Fail-closed H/C_org <= 0.70, heavy metals, PAH, and unapplied stockpile gates
-  - Exact hand-verified 6-decimal Decimal calculation for VM0044/Puro removals & project emissions
+  - No amount of removed carbon from any batch (P08)
 """
 import json
 import os
@@ -368,8 +368,8 @@ class TestBoichitraBiocharPilot(unittest.TestCase):
 
         # 7. Before lab cert & soil application -> fails closed (net = 0)
         pre_calc = self.client.get(f"/api/dmrv/v2/biochar/batches/{b1_id}/calculate", headers=self._h(self.tok_field)).json()
-        self.assertFalse(pre_calc["eligible"])
-        self.assertEqual(pre_calc["emissions_and_removals_tco2e"]["net_draft_removals_tco2e"], "0.000000")
+        self.assertFalse(pre_calc["evidence_complete"])
+        self.assertIsNone(pre_calc["removal_tco2e"])
         self.assertIn("MISSING_ISO17025_LAB_CERTIFICATE", pre_calc["blockers"])
         self.assertIn("NO_VERIFIED_SOIL_APPLICATION", pre_calc["blockers"])
 
@@ -429,18 +429,11 @@ class TestBoichitraBiocharPilot(unittest.TestCase):
         # Net = 0.704025 tCO2e
         trace = self.client.get("/api/dmrv/v2/biochar/trace/BCH-CHT-2026-0001", headers=self._h(self.tok_field))
         self.assertEqual(trace.status_code, 200, trace.text)
-        # M-13: the run used grid power and no factor was given, so there is no result (0.62 used to be assumed)
-        self.assertEqual(trace.json()["blockers"], ["MISSING_GRID_EMISSION_FACTOR"])
-        self.assertEqual(trace.json()["emissions_and_removals_tco2e"]["net_draft_removals_tco2e"], "0.000000")
-        calc = self.client.get(f"/api/dmrv/v2/biochar/batches/{b1_id}/calculate?grid_ef_kg_per_kwh=0.62",
-                               headers=self._h(self.tok_field))
-        res = calc.json()
-        self.assertTrue(res["eligible"])
-        self.assertEqual(res["verification_status"], "DRAFT_PENDING_VVB_VERIFICATION")
-        self.assertEqual(res["lab_quality"]["permanence_factor_f_perm"], "0.754")
-        self.assertEqual(res["emissions_and_removals_tco2e"]["gross_stored_tco2e"], "0.725725")
-        self.assertEqual(res["emissions_and_removals_tco2e"]["project_emissions_total_tco2e"], "0.021700")
-        self.assertEqual(res["emissions_and_removals_tco2e"]["net_draft_removals_tco2e"], "0.704025")
+        # P08: everything is on file, and still there is no amount of removed carbon. The old formula was not that of VM0044 v1.2.
+        res = trace.json()
+        self.assertEqual((res["evidence_complete"], res["blockers"], res["removal_tco2e"], res["verification_status"]), (True, [], None, "NOT_VERIFIED"))
+        self.assertIn("PERMANENCE_NOT_BY_VM0044_1_2", res["withheld_because"])
+        self.assertNotIn("tCO2", trace.text)
 
         # 11. Batch #2 with H/C_org = 0.78 > 0.70 fails closed with 0 net removals
         b2 = self.client.post(
@@ -477,19 +470,18 @@ class TestBoichitraBiocharPilot(unittest.TestCase):
             },
         )
         calc2 = self.client.get(f"/api/dmrv/v2/biochar/batches/{b2['id']}/calculate", headers=self._h(self.tok_field)).json()
-        self.assertFalse(calc2["eligible"])
-        self.assertEqual(calc2["emissions_and_removals_tco2e"]["net_draft_removals_tco2e"], "0.000000")
+        self.assertFalse(calc2["evidence_complete"])
         self.assertTrue(any("HC_ORG_EXCEEDS_0_70" in b for b in calc2["blockers"]))
 
-        # 12. Neither batch counts: one lacks a grid factor, the other fails the lab limit; & cross-tenant org-other gets 404
+        # 12. One batch has its evidence, the other fails the lab limit, and neither gives tonnes; & cross-tenant org-other gets 404
         summary = self.client.get(
             f"/api/dmrv/v2/biochar/projects/{self.project_id}/summary",
             headers=self._h(self.tok_field),
         ).json()
         self.assertEqual(summary["batches_total"], 2)
-        self.assertEqual(summary["batches_eligible"], 0)
-        self.assertEqual(summary["batches_blocked"], 2)
-        self.assertEqual(summary["total_net_draft_removals_tco2e"], "0.000000")
+        self.assertEqual(summary["batches_with_complete_evidence"], 1)
+        self.assertEqual(summary["batches_blocked"], 1)
+        self.assertIsNone(summary["removal_tco2e"])
 
         cross = self.client.get("/api/dmrv/v2/biochar/trace/BCH-CHT-2026-0001", headers=self._h(self.tok_other))
         self.assertEqual(cross.status_code, 404)

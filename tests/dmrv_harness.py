@@ -15,6 +15,7 @@ if INF_DIR not in sys.path:
 
 os.environ.setdefault("ESG_AUTH_JWT_SECRET", "test-secret-" + "x" * 40)
 os.environ.pop("ESG_AUTH_JWKS_URL", None)
+os.environ.setdefault("CARBON_RESEARCH_MODEL", "1")  # the old estimate is closed in the product; its job queue is still tested
 
 import _isolated_db  # noqa: F401,E402
 

@@ -261,18 +261,18 @@ class TestGroupedFactorySolar(unittest.TestCase):
 
         # Exact Tool 07 Decimal Calculation:
         # Clean MWh = 0.40 + 0.35 = 0.7500 MWh (CPA-02 0.50 MWh + CPA-01 1.55 MWh flagged = 2.0500 excluded)
-        # BE = 0.7500 * 0.625 = 0.468750 tCO2e; PE = 0.010000 -> Net ER = 0.458750 tCO2e
+        # P08: no reduction from it. The same electricity already lowers the factory's Scope 2.
         calc = self.client.get(
-            f"/api/dmrv/v2/solar/projects/{self.project_id}/calculate?period_id={self.period_id}&project_emissions_tco2e=0.01",
+            f"/api/dmrv/v2/solar/projects/{self.project_id}/calculate?period_id={self.period_id}",
             headers=self._h(),
         )
         self.assertEqual(calc.status_code, 200, calc.text)
         res = calc.json()
-        self.assertEqual(res["verification_status"], "DRAFT_PENDING_VVB_VERIFICATION")
-        self.assertEqual(res["generation_summary"]["clean_creditable_mwh"], "0.7500")
+        self.assertEqual(res["verification_status"], "NOT_VERIFIED")
+        self.assertEqual(res["generation_summary"]["metered_mwh"], "0.7500")
         self.assertEqual(res["generation_summary"]["excluded_or_flagged_mwh"], "2.0500")
-        self.assertEqual(res["emissions_reductions_tco2e"]["baseline_emissions_be_tco2e"], "0.468750")
-        self.assertEqual(res["emissions_reductions_tco2e"]["net_draft_er_tco2e"], "0.458750")
+        self.assertIsNone(res["reduction_tco2e"])
+        self.assertIn("ELECTRICITY_ALREADY_COUNTED_IN_SCOPE_2", res["withheld_because"])
         self.assertEqual(res["integrity_anchoring"]["interval_leaf_count"], 7)
         self.assertEqual(len(res["integrity_anchoring"]["merkle_root_sha256"]), 64)
         self.assertEqual(compute_merkle_root([]), None)

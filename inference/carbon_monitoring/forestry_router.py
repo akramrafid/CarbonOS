@@ -3,6 +3,7 @@ Phase P2.2 — Forest Department ARR (VM0047) & Mangrove (VM0033) FastAPI Router
 """
 import datetime
 import json
+import os
 from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -172,7 +173,13 @@ def api_standing_stock(
     return compute_period_standing_stock(db, user, project_id, period_id)
 
 
-@router.post("/projects/{project_id}/epoch-deltas", status_code=201)
+def no_removal_figure():
+    """Withheld (P08): these deductions are not those of VM0047 v1.1 or VM0033 v2.1, and the baseline is a number the caller types in."""
+    if os.getenv("CARBON_RESEARCH_MODEL") != "1":
+        raise HTTPException(409, "Not creditable: this calculation does not follow a methodology in force", headers={"X-Error-Code": "NO_TESTED_MODEL"})
+
+
+@router.post("/projects/{project_id}/epoch-deltas", status_code=201, dependencies=[Depends(no_removal_figure)])
 def api_compute_epoch_delta(
     project_id: str,
     body: ComputeEpochDeltaRequest,
