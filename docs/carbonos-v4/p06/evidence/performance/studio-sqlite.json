@@ -1,0 +1,215 @@
+{
+ "machine": "arm64, 11 CPUs",
+ "load_at_start": 4.16552734375,
+ "database": {
+  "kind": "sqlite",
+  "requests": {
+   "context": {
+    "statements": 26,
+    "in_the_database_ms": 0.7
+   },
+   "calculate": {
+    "statements": 23,
+    "in_the_database_ms": 0.4
+   },
+   "sensitivity": {
+    "statements": 23,
+    "in_the_database_ms": 0.7
+   },
+   "save": {
+    "statements": 27,
+    "in_the_database_ms": 0.6
+   },
+   "list": {
+    "statements": 3,
+    "in_the_database_ms": 0.2
+   },
+   "open": {
+    "statements": 26,
+    "in_the_database_ms": 0.7
+   },
+   "export": {
+    "statements": 26,
+    "in_the_database_ms": 0.5
+   }
+  }
+ },
+ "commit": "6085fb66411e60e3766f5f11f6d3ff7e5ef2e9e3",
+ "engine": {
+  "import_ms": 573,
+  "1 facilities with 6 measures": {
+   "status": "OPTIMAL",
+   "reasons": [],
+   "median_ms": 7.3,
+   "combinations": 64,
+   "budget_steps": 9
+  },
+  "1 facilities with 12 measures": {
+   "status": "OPTIMAL",
+   "reasons": [],
+   "median_ms": 20.8,
+   "combinations": 4096,
+   "budget_steps": 45
+  },
+  "1 facilities with 14 measures": {
+   "status": "OPTIMAL",
+   "reasons": [],
+   "median_ms": 50.9,
+   "combinations": 16384,
+   "budget_steps": 56
+  },
+  "2 facilities with 12 measures": {
+   "status": "OPTIMAL",
+   "reasons": [],
+   "median_ms": 75.7,
+   "combinations": 8192,
+   "budget_steps": 181
+  },
+  "3 facilities with 10 measures": {
+   "status": "OPTIMAL",
+   "reasons": [],
+   "median_ms": 90.0,
+   "combinations": 3072,
+   "budget_steps": 394
+  },
+  "3 facilities with 14 measures": {
+   "status": "OPTIMAL",
+   "reasons": [],
+   "median_ms": 456.0,
+   "combinations": 49152,
+   "budget_steps": 578
+  },
+  "4 facilities with 15 measures": {
+   "status": "REFUSED",
+   "reasons": [
+    "PLAN_TOO_LARGE"
+   ],
+   "median_ms": 1.5,
+   "combinations": null,
+   "budget_steps": 0
+  }
+ },
+ "web_service_ready_s": 1.58,
+ "memory_before": {
+  "service_mb": 144,
+  "its_worker_mb": 33
+ },
+ "context": {
+  "n": 20,
+  "median_ms": 19.9,
+  "p95_ms": 73.2,
+  "max_ms": 73.2
+ },
+ "first_calculation_ms": 98.5,
+ "answer_kb": 71.5,
+ "another_budget": {
+  "n": 60,
+  "median_ms": 77.2,
+  "p95_ms": 92.0,
+  "max_ms": 159.9
+ },
+ "another_assumption": {
+  "n": 30,
+  "median_ms": 99.0,
+  "p95_ms": 213.9,
+  "max_ms": 327.2
+ },
+ "first_what_if_after_the_page_was_opened_ms": 451.7,
+ "what_if": {
+  "n": 15,
+  "median_ms": 328.0,
+  "p95_ms": 423.9,
+  "max_ms": 423.9
+ },
+ "ledger_alone": {
+  "n": 60,
+  "median_ms": 6.1,
+  "p95_ms": 7.1,
+  "max_ms": 7.2
+ },
+ "another_budget_4_at_once": {
+  "n": 120,
+  "median_ms": 363.1,
+  "p95_ms": 474.0,
+  "max_ms": 555.8,
+  "per_second": 11
+ },
+ "another_budget_10_at_once": {
+  "n": 120,
+  "median_ms": 1314.6,
+  "p95_ms": 1501.5,
+  "max_ms": 1664.4,
+  "per_second": 8
+ },
+ "another_budget_20_at_once": {
+  "n": 120,
+  "median_ms": 2753.4,
+  "p95_ms": 3920.2,
+  "max_ms": 4387.8,
+  "per_second": 7
+ },
+ "ledger_during_4_budget_sliders": {
+  "n": 30,
+  "median_ms": 52.2,
+  "p95_ms": 135.9,
+  "max_ms": 144.6
+ },
+ "sliders_still_moving_at_the_end": true,
+ "ledger_during_what_if": {
+  "n": 60,
+  "median_ms": 6.6,
+  "p95_ms": 11.0,
+  "max_ms": 15.7
+ },
+ "what_if_4_at_once": {
+  "n": 24,
+  "median_ms": 1233.0,
+  "p95_ms": 1340.3,
+  "max_ms": 1432.9
+ },
+ "save": {
+  "n": 5,
+  "median_ms": 371.8,
+  "p95_ms": 410.6,
+  "max_ms": 410.6
+ },
+ "open": {
+  "n": 10,
+  "median_ms": 24.4,
+  "p95_ms": 30.8,
+  "max_ms": 30.8,
+  "kb": 113.6
+ },
+ "list": {
+  "n": 10,
+  "median_ms": 6.4,
+  "p95_ms": 9.1,
+  "max_ms": 9.1,
+  "kb": 4.6
+ },
+ "verify": {
+  "n": 10,
+  "median_ms": 67.3,
+  "p95_ms": 68.3,
+  "max_ms": 68.3,
+  "kb": 0.3
+ },
+ "export_json": {
+  "n": 10,
+  "median_ms": 23.2,
+  "p95_ms": 65.6,
+  "max_ms": 65.6,
+  "kb": 152.6
+ },
+ "export_csv": {
+  "n": 10,
+  "median_ms": 18.3,
+  "p95_ms": 18.8,
+  "max_ms": 18.8,
+  "kb": 33.5
+ },
+ "memory_after": {
+  "service_mb": 164,
+  "its_worker_mb": 36
+ }
+}

@@ -1,0 +1,215 @@
+{
+ "machine": "arm64, 11 CPUs",
+ "load_at_start": 7.50439453125,
+ "database": {
+  "kind": "postgresql+psycopg2",
+  "requests": {
+   "context": {
+    "statements": 26,
+    "in_the_database_ms": 0.5
+   },
+   "calculate": {
+    "statements": 23,
+    "in_the_database_ms": 0.5
+   },
+   "sensitivity": {
+    "statements": 23,
+    "in_the_database_ms": 0.5
+   },
+   "save": {
+    "statements": 27,
+    "in_the_database_ms": 0.8
+   },
+   "list": {
+    "statements": 3,
+    "in_the_database_ms": 0.3
+   },
+   "open": {
+    "statements": 26,
+    "in_the_database_ms": 0.7
+   },
+   "export": {
+    "statements": 26,
+    "in_the_database_ms": 0.6
+   }
+  }
+ },
+ "commit": "6085fb66411e60e3766f5f11f6d3ff7e5ef2e9e3",
+ "engine": {
+  "import_ms": 348,
+  "1 facilities with 6 measures": {
+   "status": "OPTIMAL",
+   "reasons": [],
+   "median_ms": 6.8,
+   "combinations": 64,
+   "budget_steps": 9
+  },
+  "1 facilities with 12 measures": {
+   "status": "OPTIMAL",
+   "reasons": [],
+   "median_ms": 19.1,
+   "combinations": 4096,
+   "budget_steps": 45
+  },
+  "1 facilities with 14 measures": {
+   "status": "OPTIMAL",
+   "reasons": [],
+   "median_ms": 50.8,
+   "combinations": 16384,
+   "budget_steps": 56
+  },
+  "2 facilities with 12 measures": {
+   "status": "OPTIMAL",
+   "reasons": [],
+   "median_ms": 87.5,
+   "combinations": 8192,
+   "budget_steps": 181
+  },
+  "3 facilities with 10 measures": {
+   "status": "OPTIMAL",
+   "reasons": [],
+   "median_ms": 341.4,
+   "combinations": 3072,
+   "budget_steps": 394
+  },
+  "3 facilities with 14 measures": {
+   "status": "OPTIMAL",
+   "reasons": [],
+   "median_ms": 562.5,
+   "combinations": 49152,
+   "budget_steps": 578
+  },
+  "4 facilities with 15 measures": {
+   "status": "REFUSED",
+   "reasons": [
+    "PLAN_TOO_LARGE"
+   ],
+   "median_ms": 1.7,
+   "combinations": null,
+   "budget_steps": 0
+  }
+ },
+ "web_service_ready_s": 1.6,
+ "memory_before": {
+  "service_mb": 155,
+  "its_worker_mb": 36
+ },
+ "context": {
+  "n": 20,
+  "median_ms": 24.0,
+  "p95_ms": 25.5,
+  "max_ms": 25.5
+ },
+ "first_calculation_ms": 89.7,
+ "answer_kb": 71.5,
+ "another_budget": {
+  "n": 60,
+  "median_ms": 86.1,
+  "p95_ms": 141.7,
+  "max_ms": 168.2
+ },
+ "another_assumption": {
+  "n": 30,
+  "median_ms": 85.6,
+  "p95_ms": 122.7,
+  "max_ms": 128.5
+ },
+ "first_what_if_after_the_page_was_opened_ms": 299.2,
+ "what_if": {
+  "n": 15,
+  "median_ms": 299.6,
+  "p95_ms": 313.5,
+  "max_ms": 313.5
+ },
+ "ledger_alone": {
+  "n": 60,
+  "median_ms": 5.8,
+  "p95_ms": 6.3,
+  "max_ms": 7.2
+ },
+ "another_budget_4_at_once": {
+  "n": 120,
+  "median_ms": 359.8,
+  "p95_ms": 506.5,
+  "max_ms": 686.9,
+  "per_second": 11
+ },
+ "another_budget_10_at_once": {
+  "n": 120,
+  "median_ms": 962.5,
+  "p95_ms": 1334.7,
+  "max_ms": 1428.8,
+  "per_second": 10
+ },
+ "another_budget_20_at_once": {
+  "n": 120,
+  "median_ms": 2637.5,
+  "p95_ms": 5888.0,
+  "max_ms": 7036.5,
+  "per_second": 6
+ },
+ "ledger_during_4_budget_sliders": {
+  "n": 30,
+  "median_ms": 53.1,
+  "p95_ms": 127.4,
+  "max_ms": 185.0
+ },
+ "sliders_still_moving_at_the_end": true,
+ "ledger_during_what_if": {
+  "n": 60,
+  "median_ms": 8.3,
+  "p95_ms": 14.0,
+  "max_ms": 17.4
+ },
+ "what_if_4_at_once": {
+  "n": 24,
+  "median_ms": 1693.3,
+  "p95_ms": 2273.4,
+  "max_ms": 2316.2
+ },
+ "save": {
+  "n": 5,
+  "median_ms": 545.6,
+  "p95_ms": 608.0,
+  "max_ms": 608.0
+ },
+ "open": {
+  "n": 10,
+  "median_ms": 46.1,
+  "p95_ms": 60.4,
+  "max_ms": 60.4,
+  "kb": 113.6
+ },
+ "list": {
+  "n": 10,
+  "median_ms": 11.7,
+  "p95_ms": 22.7,
+  "max_ms": 22.7,
+  "kb": 4.7
+ },
+ "verify": {
+  "n": 10,
+  "median_ms": 100.4,
+  "p95_ms": 143.0,
+  "max_ms": 143.0,
+  "kb": 0.3
+ },
+ "export_json": {
+  "n": 10,
+  "median_ms": 103.5,
+  "p95_ms": 402.2,
+  "max_ms": 402.2,
+  "kb": 152.6
+ },
+ "export_csv": {
+  "n": 10,
+  "median_ms": 75.2,
+  "p95_ms": 101.0,
+  "max_ms": 101.0,
+  "kb": 33.5
+ },
+ "memory_after": {
+  "service_mb": 130,
+  "its_worker_mb": 12
+ }
+}

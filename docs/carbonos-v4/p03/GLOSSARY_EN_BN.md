@@ -41,6 +41,16 @@ The texts are in `src/content/ui/` and `src/content/marketing/`. `tests/js/uiTex
 | estimate | আনুমানিক মান | A single forecast figure. Never the word for a record | yes |
 | unusual record | অস্বাভাবিক রেকর্ড | Never "wrong" or "suspicious" | yes |
 | flag | সতর্কতা | A question about one month, proof of nothing | yes |
+| measure | ব্যবস্থা | Since P06. Something a factory can do to emit less | yes |
+| plan | পরিকল্পনা | A set of measures under limits. Never the word for a record or a report | |
+| planning estimate | পরিকল্পনার আনুমানিক মান | Every figure of a plan | yes |
+| assumption | অনুমান | A value a person entered, with its source | yes |
+| investment, budget | বিনিয়োগ, সর্বোচ্চ বিনিয়োগ | | |
+| present value | বর্তমান মূল্য | | yes |
+| discount rate | ডিসকাউন্ট হার | | yes |
+| cost curve | খরচের রেখা | | yes |
+| what if | যদি বদলায় | Cases, not probabilities | yes |
+| illustrative | উদাহরণ | Invented for the demonstration | yes |
 | assured, assurance | নিশ্চিত, নিশ্চয়তা | Only with a negation: nothing here is assured | yes |
 | verifier | যাচাইকারী | An outside, accredited verifier | |
 | auditor | নিরীক্ষক | Also the name of a role | |

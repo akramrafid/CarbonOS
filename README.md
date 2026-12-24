@@ -68,7 +68,7 @@ CI also runs the tests on PostgreSQL, mutation tests of the calculation, a secre
 ## Documents
 
 - [Accounting method](docs/esg/ACCOUNTING_METHODOLOGY.md)
-- Phase reports: [P05 forecasts and unusual records](docs/carbonos-v4/p05/00_EXECUTIVE_SUMMARY.md) (conditional pass), [P04 documents and Copilot](docs/carbonos-v4/p04/00_EXECUTIVE_SUMMARY.md) (conditional pass), [P03 interface](docs/carbonos-v4/p03/00_EXECUTIVE_SUMMARY.md) (conditional pass), [P02 accounting](docs/carbonos-v4/p02/00_EXECUTIVE_SUMMARY.md) (conditional pass), [P01 security and claims](docs/carbonos-v4/p01/00_EXECUTIVE_SUMMARY.md) (**blocked** on actions of the owner)
+- Phase reports: [P06 decarbonization plans](docs/carbonos-v4/p06/00_EXECUTIVE_SUMMARY.md) (conditional pass), [P05 forecasts and unusual records](docs/carbonos-v4/p05/00_EXECUTIVE_SUMMARY.md) (conditional pass), [P04 documents and Copilot](docs/carbonos-v4/p04/00_EXECUTIVE_SUMMARY.md) (conditional pass), [P03 interface](docs/carbonos-v4/p03/00_EXECUTIVE_SUMMARY.md) (conditional pass), [P02 accounting](docs/carbonos-v4/p02/00_EXECUTIVE_SUMMARY.md) (conditional pass), [P01 security and claims](docs/carbonos-v4/p01/00_EXECUTIVE_SUMMARY.md) (**blocked** on actions of the owner)
 - [Full audit that these phases answer](docs/carbonos-v4/p00/01_FULL_SYSTEM_AUDIT.md)
 
 `PRODUCT.md`, `PROJECT_REVIEW.md` and `plan.md` are historical and contain claims that were never true.
