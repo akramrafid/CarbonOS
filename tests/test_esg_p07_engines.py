@@ -25,6 +25,11 @@ class Cbam(unittest.TestCase):
         self.assertEqual((out["status"], out["goods"], out["embedded_t"]), ("NOT_CALCULABLE", [], None))
         return {p["code"] for p in out["problems"]}
 
+    def test_more_heat_sold_than_emitted_gives_zero_not_a_credit(self):  # Implementing Regulation (EU) 2025/2547, Annex III, A.2
+        data = ref.installation({**ref.steel(direct=100), "heat_out_t": 150})
+        out = cbam.calculate(data)
+        self.assertEqual((out["status"], out["goods"][0]["own_direct"], out["embedded_t"]), ("CALCULATED", 0.0, 0.0))
+
     def test_scope(self):
         for code in ("6109 10 00", "5205 12 00", "6203 42 31", "7204 49 90", "7202 21 00", "3105 60 00", "7615 10 10", "3926 90 97"):
             self.assertEqual((cbam.scope(code)["valid"], cbam.scope(code)["covered"]), (True, False), code)
@@ -225,6 +230,8 @@ class SupplierChecks(unittest.TestCase):
         self.assertEqual(self.codes({}, {}), ["DUPLICATE"])
         self.assertEqual(self.codes({"period_end": "2025-12-31"}, {"period_start": "2025-12-31"}), ["PERIODS_OVERLAP"])
         self.assertEqual(self.codes({"period_end": "2025-12-31"}, {"period_start": "2026-01-01"}), [])
+        self.assertEqual(self.codes({"period_start": "2025-06-30"}), ["PERIOD_OUTSIDE"])
+        self.assertEqual(self.codes({"period_end": "2026-07-01"}), ["PERIOD_OUTSIDE"])
         self.assertEqual(self.codes({"amount": None}), ["AMOUNT_MISSING"])
         self.assertEqual(self.codes({"period_end": None}), ["PERIOD_INVALID"])
         self.assertEqual(self.codes({"verification": "self_declared", "uncertainty_pct": None}), ["UNCERTAINTY_NOT_STATED", "CLAIM_NOT_VERIFIED"])
