@@ -96,6 +96,7 @@ export default {
       periodsSummary: 'প্রতিটি সময়কালের হিসাব, লক করা স্ন্যাপশট, পুনর্বিবরণী ও রপ্তানি।', compliance: 'কমপ্লায়েন্স হাব',
       complianceSummary: 'প্রকাশের শর্ত, প্রমাণের ব্যাপ্তি এবং প্রতিষ্ঠানের সীমানা।', metrics: 'ESG মেট্রিক্স',
       metricsSummary: 'পর্যালোচনাসহ পরিবেশ, সামাজিক ও সুশাসন-সংক্রান্ত পর্যবেক্ষণ।', copilot: 'ক্লাইমেট কোপাইলট',
+      decarbonization: 'ডিকার্বনাইজেশন স্টুডিও', decarbonizationSummary: 'আপনার অনুমোদিত ভিত্তি বছর ও নিজের অনুমান থেকে কোন ব্যবস্থা টাকার তুলনায় সবচেয়ে বেশি নিঃসরণ কমায়।',
       climate: 'ক্লাইমেট ইন্টেলিজেন্স', climateSummary: 'অনুমোদিত তথ্য থেকে পূর্বাভাস ও অস্বাভাবিক রেকর্ড, প্রতিটির সীমা ও সীমাবদ্ধতাসহ।',
       copilotSummary: 'আপনার নথি ও রেকর্ড থেকে উৎসসহ উত্তর। কিছু বদলায় না।', supplyChain: 'সাপ্লাই চেইন (Scope 3)',
       supplyChainSummary: 'বিভাগ অনুযায়ী পর্যালোচনাসহ Scope 3 মূল্য-শৃঙ্খল রেকর্ড।', organization: 'প্রতিষ্ঠান ও স্থাপনা',
@@ -398,6 +399,8 @@ export default {
       offlineBody: 'এর বদলে কোনো সংখ্যা দেখানো হয়নি, আর আপনার সংরক্ষিত কিছু হারায়নি। সংযোগ দেখে আবার চেষ্টা করুন।',
     },
     errors: {
+      TARGET_YEAR_OUTSIDE_PLAN: 'লক্ষ্যের বছর পরিকল্পনার বছরগুলোর মধ্যে হতে হবে।', PLAN_NOT_FOUND: 'এই পরিকল্পনা নেই।', PLAN_CHANGED_MEANWHILE: 'কেউ এই পরিকল্পনার নতুন সংস্করণ রেখেছেন। আপনারটি রাখার আগে সেটি খুলুন।',
+      PLAN_WITHOUT_RESULT: 'রাখার মতো কোনো ফল নেই।', PLAN_RESULT_CHANGED: 'এই ফল দেখানোর পরে রেকর্ড বা অনুমান বদলেছে। আবার হিসাব করে তারপর রাখুন।', PLAN_ALREADY_REVIEWED: 'এই সংস্করণের পর্যালোচনা হয়ে গেছে। নতুন সংস্করণ আবার পর্যালোচনা করা যায়।',
       ALERT_MOVED_ON: 'এই সতর্কতার অবস্থা এখন বদলে গেছে। আবার খুলে দেখুন কী বদলেছে।', ALERT_REASON_NEEDED: 'কেন, তা মন্তব্যে লিখুন।',
       NOT_A_MEMBER: 'শুধু এই প্রতিষ্ঠানের সদস্য সতর্কতার খোঁজ নিতে পারেন।', FORECAST_DECLINED: 'এই পছন্দে রাখার মতো কোনো পূর্বাভাস নেই।',
       FORECAST_DATA_CHANGED: 'এই মান দেখানোর পরে অনুমোদিত রেকর্ড বদলেছে। আবার লোড করে তারপর রাখুন।', UNKNOWN_HORIZON: 'পূর্বাভাস 1, 3, 6 বা 12 মাস সামনে পর্যন্ত হয়।',
@@ -430,7 +433,7 @@ export default {
     },
     audit: {
       entity: {
-        climate_alert: 'অস্বাভাবিক রেকর্ড', climate_alerts: 'রেকর্ড', climate_forecast: 'পূর্বাভাস',
+        decarb_scenario: 'নিঃসরণ কমানোর পরিকল্পনা', climate_alert: 'অস্বাভাবিক রেকর্ড', climate_alerts: 'রেকর্ড', climate_forecast: 'পূর্বাভাস',
         evidence_document: 'নথি',
         activity: 'কার্যক্রমের রেকর্ড', bill: 'বিল', bill_value: 'বিলের মান', bill_parameter: 'বিলের প্যারামিটার', bill_document: 'বিলের নথি', bill_profile: 'বিলের ছক',
         scope3: 'Scope 3 রেকর্ড', metric: 'ESG মেট্রিক', factor: 'নিঃসরণ ফ্যাক্টর', calculation: 'হিসাব', equipment: 'যন্ত্রপাতি', equipment_event: 'যন্ত্রপাতির ঘটনা',
@@ -439,7 +442,7 @@ export default {
         base_year_change: 'ভিত্তিবছরের পরিবর্তন', base_year_policy: 'ভিত্তিবছর', base_year_restatement: 'ভিত্তিবছরের পুনর্হিসাব',
       },
       verb: {
-        check: 'অস্বাভাবিক মাসের জন্য পরীক্ষা করা হয়েছে', acknowledge: 'দেখা হয়েছে', investigate: 'খোঁজ চলছে', comment: 'মন্তব্য যোগ', resolve: 'মীমাংসিত', dismiss: 'বাতিল', reopen: 'আবার খোলা',
+        review: 'পর্যালোচনা হয়েছে', check: 'অস্বাভাবিক মাসের জন্য পরীক্ষা করা হয়েছে', acknowledge: 'দেখা হয়েছে', investigate: 'খোঁজ চলছে', comment: 'মন্তব্য যোগ', resolve: 'মীমাংসিত', dismiss: 'বাতিল', reopen: 'আবার খোলা',
         draft: 'শুরু', uploaded: 'আপলোড', processing: 'পড়া শুরু', extracted: 'পড়া শেষ', needs_review: 'পর্যালোচনার জন্য প্রস্তুত', approved: 'অনুমোদিত',
         rejected: 'প্রত্যাখ্যাত', archived: 'আর্কাইভ করা',
         create: 'তৈরি', submit: 'পর্যালোচনার জন্য জমা', approve: 'অনুমোদিত', reject: 'প্রত্যাখ্যাত', confirm: 'নিশ্চিত', post: 'লেজারে যোগ', retain: 'সংরক্ষিত',

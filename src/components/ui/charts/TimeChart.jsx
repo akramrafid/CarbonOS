@@ -7,19 +7,20 @@ import { useState } from 'react';
 import { ChartFrame } from './ChartFrame';
 import { axis, pieces } from './timeScale';
 
-const LINE = { 1: 'text-scope-1', 2: 'text-scope-2', 3: 'text-scope-3' };
+const LINE = { 0: 'text-accent', 1: 'text-scope-1', 2: 'text-scope-2', 3: 'text-scope-3' };
 const Mark = ({ children }) => <svg viewBox="0 0 24 10" aria-hidden="true" className="h-2.5 w-6 shrink-0">{children}</svg>;
 const stroke = { fill: 'none', stroke: 'currentColor', strokeWidth: 2 };
 
 /**
- * rows: [{ month, value?, estimate?, low?, high?, baseline?, expected?, flagged?, missing? }], one per month
- * words: { recorded, estimate, range, baseline, missing, expected, flagged, today, axis }
+ * rows: [{ month, value?, estimate?, low?, high?, baseline?, expected?, goal?, flagged?, missing? }], one per month (or per
+ *   year); a line without low and high has no range, `goal` is a single mark
+ * words: { recorded, estimate, range, baseline, missing, expected, goal, flagged, today, axis }
  * monthText(month, short), format(value, exact), describe(row): one sentence for a month
  */
 export function TimeChart({ title, unit, period, source, rows, scope = 2, words, summary, monthText, format, describe, children, ...rest }) {
   const [at, setAt] = useState(null);
   const n = rows.length;
-  const scale = axis(rows.flatMap((r) => [r.value, r.estimate, r.low, r.high, r.baseline, r.expected]));
+  const scale = axis(rows.flatMap((r) => [r.value, r.estimate, r.low, r.high, r.baseline, r.expected, r.goal]));
   if (!scale) return null;
   const x = (i) => ((i + 0.5) / n) * 100;
   const y = (v) => 100 - ((v - scale.min) / (scale.max - scale.min)) * 100;
@@ -28,10 +29,11 @@ export function TimeChart({ title, unit, period, source, rows, scope = 2, words,
   const firstAhead = rows.findIndex((r) => Number.isFinite(r.estimate));
   const ahead = firstAhead < 0 ? [] : rows.map((r, i) => [i, r]).slice(firstAhead);
   const start = firstAhead > 0 && lastKnown === firstAhead - 1 ? [[lastKnown, rows[lastKnown].value]] : [];
-  const band = [...start.map(([i, v]) => [i, v, v]), ...ahead.map(([i, r]) => [i, r.low, r.high])];
+  const band = !ahead.some(([, r]) => Number.isFinite(r.low)) ? [] : [...start.map(([i, v]) => [i, v, v]), ...ahead.map(([i, r]) => [i, r.low, r.high])];
   const flagged = rows.findIndex((r) => r.flagged);
   const has = (key) => rows.some((r) => Number.isFinite(r[key]));
   const missing = rows.some((r) => r.missing);
+  const yearly = rows.every((r) => r.month.slice(5, 7) === '01');
   const color = LINE[scope] || LINE[2];
 
   const move = (e) => {
@@ -52,9 +54,10 @@ export function TimeChart({ title, unit, period, source, rows, scope = 2, words,
       {[
         has('value') && ['recorded', <Mark key="m"><path d="M1 5H23" {...stroke} /></Mark>],
         has('estimate') && ['estimate', <Mark key="m"><path d="M1 5H23" {...stroke} strokeDasharray="5 3" /></Mark>],
-        has('estimate') && ['range', <Mark key="m"><rect x="1" width="22" height="10" fill="currentColor" opacity="0.25" /></Mark>],
+        has('estimate') && has('low') && ['range', <Mark key="m"><rect x="1" width="22" height="10" fill="currentColor" opacity="0.25" /></Mark>],
         has('baseline') && ['baseline', <Mark key="m"><path d="M1 5H23" {...stroke} className="text-fg-muted" strokeDasharray="1.5 3" /></Mark>],
         flagged >= 0 && has('high') && ['expected', <Mark key="m"><rect x="9" width="6" height="10" fill="currentColor" className="text-fg-muted" opacity="0.4" /></Mark>],
+        has('goal') && ['goal', <Mark key="m"><path d="M12 1l4 4-4 4-4-4z" {...stroke} className="text-fg-primary" /></Mark>],
         missing && ['missing', <Mark key="m"><path d="M9 2l6 6M15 2l-6 6" {...stroke} className="text-status-warning" /></Mark>],
       ].filter(Boolean).map(([id, mark]) => <li key={id} className="inline-flex items-center gap-2">{mark}<span className="text-fg-secondary">{words[id]}</span></li>)}
     </ul>
@@ -87,6 +90,7 @@ export function TimeChart({ title, unit, period, source, rows, scope = 2, words,
                 ? <span key={`e${r.month}`} data-expected className="absolute w-3 -translate-x-1/2 rounded-sm bg-fg-muted opacity-40" style={{ left: `${x(i)}%`, top: `${y(r.high)}%`, height: `${y(r.low) - y(r.high)}%` }} /> : null))}
               {[...pieces(rows, 'value').filter((p) => p.length === 1).map(([[i, v]]) => [i, v]), ...ahead.map(([i, r]) => [i, r.estimate]), ...(flagged >= 0 && Number.isFinite(rows[flagged].value) ? [[flagged, rows[flagged].value]] : [])].map(([i, v]) => (
                 <span key={`p${i}`} className="absolute h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-current ring-1 ring-bg-canvas sm:h-2 sm:w-2 sm:ring-2" style={{ left: `${x(i)}%`, top: `${y(v)}%` }} />))}
+              {rows.map((r, i) => (Number.isFinite(r.goal) ? <svg key={`g${r.month}`} data-goal viewBox="0 0 12 12" className="absolute h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 text-fg-primary" style={{ left: `${x(i)}%`, top: `${y(r.goal)}%` }}><path d="M6 1l5 5-5 5-5-5z" {...stroke} /></svg> : null))}
               {rows.map((r, i) => (r.missing ? <svg key={`m${r.month}`} data-missing viewBox="0 0 8 8" className="absolute bottom-1 h-2.5 w-2.5 -translate-x-1/2 text-status-warning" style={{ left: `${x(i)}%` }}><path d="M1 1l6 6M7 1L1 7" {...stroke} /></svg> : null))}
               {firstAhead > 0 && <span className="absolute top-0 -translate-x-full whitespace-nowrap pr-1.5 text-caption text-fg-muted" style={{ left: `${(firstAhead / n) * 100}%` }}>{words.today}</span>}
               {at !== null && (
@@ -97,6 +101,7 @@ export function TimeChart({ title, unit, period, source, rows, scope = 2, words,
             {rows.map((r, i) => {
               const m = r.month.slice(5, 7);
               if (m !== '01' && m !== '07') return null;
+              if (yearly && n > 9 && i % 2) return null;
               return <span key={r.month} className={`absolute -translate-x-1/2 whitespace-nowrap ${m === '07' && n > 24 ? 'max-sm:hidden' : ''}`} style={{ left: `clamp(1.75rem, ${x(i)}%, calc(100% - 1.75rem))` }}>{monthText(r.month)}</span>;
             })}
           </div>

@@ -57,6 +57,13 @@ export const WORKSPACE_SECTIONS = Object.freeze([
     keywords: ['forecast', 'estimate', 'prediction', 'anomaly', 'alert', 'unusual', 'climate intelligence', 'monitoring'],
   },
   {
+    id: 'decarbonization', panel: 'studio', group: 'intelligence', icon: 'bolt-bold-duotone',
+    capability: 'decarbonization_plans',
+    label: 'Decarbonization Studio', labelKey: 'workspace.sections.decarbonization',
+    summary: 'Which measures lower emissions most for the money, from your approved base year and your own assumptions.',
+    keywords: ['decarbonization', 'reduction', 'measures', 'investment', 'budget', 'plan', 'scenario', 'npv', 'payback', 'abatement', 'cost curve', 'solar', 'target'],
+  },
+  {
     id: 'copilot', panel: 'copilot', group: 'intelligence', icon: 'stars-bold-duotone',
     capability: 'climate_copilot',
     label: 'Climate Copilot', labelKey: 'workspace.sections.copilot',
