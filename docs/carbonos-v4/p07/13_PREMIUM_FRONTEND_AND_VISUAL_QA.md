@@ -37,13 +37,13 @@ View, period, framework and request are in the address, so a colleague can be se
 
 ## Tests
 
-[p07-compliance.spec.ts](../../../tests/e2e/p07-compliance.spec.ts): eight tests, among them the whole exchange with two organizations, refusals, Bangla, dark, keyboard and axe without a finding.
+[p07-compliance.spec.ts](../../../tests/e2e/p07-compliance.spec.ts): nine tests, among them the whole exchange with two organizations, refusals, Bangla, dark, a change of language, keyboard and axe without a finding.
 
 | Screen | Laptop, Chromium |
 |---|---|
-| Desktop 1440 | 8 of 8 |
-| Tablet 1024 | 8 of 8 |
-| Phone | 7 of 7; the keyboard test is skipped on phones |
+| Desktop 1440 | 9 of 9 |
+| Tablet 1024 | 9 of 9 |
+| Phone | 8 of 8; the keyboard test is skipped on phones |
 
 Firefox, WebKit and the complete suite: [18](18_FULL_REGRESSION_AND_CI.md).
 
@@ -58,6 +58,10 @@ Firefox, WebKit and the complete suite: [18](18_FULL_REGRESSION_AND_CI.md).
 | Two forms side by side were too narrow | One below the other |
 | Bangla digits and a word outside the glossary in texts of the service | As everywhere else |
 | History without words for the new steps on another page | Words moved to the shared texts |
+
+## What CI found
+
+After a change of language on this page, other parts of the workspace showed keys such as `nav.openMore` instead of words. The page had added its error texts to the shared texts of both languages, and the library then took the second language for loaded. The texts are now in the shared files. A new browser test and a new JavaScript test cover it.
 
 ## Pictures
 

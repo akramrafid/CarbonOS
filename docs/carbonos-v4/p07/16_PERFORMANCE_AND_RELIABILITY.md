@@ -66,6 +66,10 @@ The overview reads the ledger once for all frameworks, not once for each require
 | The network is gone | Message with "Try again" |
 | Many requests by one person | 30 changes a minute between organizations, then a wait |
 
+## SQLite has one writer
+
+With six browsers creating companies and demonstrations at once on the laptop, some writes waited 20 s and then failed with "database is locked". This limit is known since P06 and was **not removed**. P07 did not make it worse: filling a demonstration workspace takes 0.83 to 0.85 s, in P06 0.83 s, although the supplier is new. A real installation needs PostgreSQL.
+
 ## Limits
 
 - One service process, one machine. No test with thousands of suppliers or years of history.
