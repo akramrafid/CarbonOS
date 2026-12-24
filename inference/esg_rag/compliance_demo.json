@@ -1,0 +1,271 @@
+{
+ "_notice": "Fictional demonstration data. The supplier, its products and every figure are invented. Not a published factor and not a real statement.",
+ "supplier": {
+  "name": "Meghna Dyes and Auxiliaries — Demonstration Only",
+  "email": "office@meghna-dyes.example",
+  "documents": [
+   {
+    "filename": "meghna-dyes-statement-2025-26.pdf",
+    "period_start": "2025-07-01",
+    "period_end": "2026-06-30",
+    "lines": [
+     "FICTIONAL DOCUMENT - NOT A REAL SUPPLIER STATEMENT",
+     "Meghna Dyes and Auxiliaries (fictional)",
+     "Statement for July 2025 to June 2026",
+     "Reactive dyes delivered to Shapla Dyeing Unit (fictional): 42000 kg",
+     "Dyeing auxiliaries delivered to Shapla Dyeing Unit (fictional): 95000 kg",
+     "Emissions stated by the supplier, cradle to gate, invented figures",
+     "Reactive dyes: 252000 kg CO2e. Auxiliaries: 171000 kg CO2e",
+     "Uncertainty: 30 percent. Not verified by a third party."
+    ]
+   },
+   {
+    "filename": "meghna-dyes-statement-2023-24.pdf",
+    "period_start": "2023-07-01",
+    "period_end": "2024-06-30",
+    "lines": [
+     "FICTIONAL DOCUMENT - NOT A REAL SUPPLIER STATEMENT",
+     "Meghna Dyes and Auxiliaries (fictional)",
+     "Statement for July 2023 to June 2024",
+     "Kept in the demonstration as an example of an outdated document."
+    ]
+   }
+  ]
+ },
+ "profile": {
+  "facts": {
+   "climate_material": true,
+   "energy_material": true,
+   "uses_ifrs": false,
+   "finances_others": false,
+   "industrial_unit": true,
+   "discharges_effluent": true,
+   "regulated_by_bangladesh_bank": false,
+   "lender_asked": null,
+   "exports_to_eu": true,
+   "exports_cbam_goods": false,
+   "buyer_asks_higg": true
+  },
+  "reasons": {
+   "climate_material": "Fictional materiality meeting of May 2026",
+   "energy_material": "Fictional materiality meeting of May 2026",
+   "uses_ifrs": "The fictional company is not a bank and has not chosen to use the standard",
+   "finances_others": "It makes yarn and fabric only",
+   "industrial_unit": "Spinning mill and dyeing unit in Bangladesh",
+   "discharges_effluent": "The dyeing unit discharges treated effluent",
+   "regulated_by_bangladesh_bank": "It is a textile company",
+   "exports_to_eu": "Fabric and garments go to EU buyers",
+   "exports_cbam_goods": "Yarn, fabric and garments (chapters 50 to 63) are not in Annex I of the CBAM Regulation",
+   "buyer_asks_higg": "Two fictional buyers ask for it every year"
+  },
+  "processes": {
+   "spinning": null,
+   "dyeing_printing": 12,
+   "sewing": null
+  },
+  "publication_date": "2027-03-31"
+ },
+ "request": {
+  "title": "Dyes and auxiliaries 2025-26",
+  "boundary": "cradle_to_gate",
+  "message": "Fictional request. Please state the quantity delivered and, if you know them, the emissions with their source.",
+  "items": [
+   {
+    "code": "reactive_dyes",
+    "label": "Reactive dyes",
+    "unit": "kg",
+    "category": "cat_1_purchased_goods",
+    "required": true
+   },
+   {
+    "code": "auxiliaries",
+    "label": "Dyeing auxiliaries",
+    "unit": "kg",
+    "category": "cat_1_purchased_goods",
+    "required": true
+   }
+  ]
+ },
+ "answer": {
+  "note": "Fictional answer",
+  "lines": [
+   {
+    "item": "reactive_dyes",
+    "facility": "Meghna plant (fictional)",
+    "product": "Reactive dyes, all shades",
+    "amount": 42000,
+    "unit": "kg",
+    "period_start": "2025-07-01",
+    "period_end": "2026-06-30",
+    "boundary": "cradle_to_gate",
+    "emissions_kg": 252000,
+    "methodology": "Supplier's own calculation (fictional)",
+    "factor_source": "Demonstration value. Not a published factor.",
+    "uncertainty_pct": 30,
+    "verification": "self_declared",
+    "data_quality": "calculated",
+    "document": "meghna-dyes-statement-2025-26.pdf"
+   },
+   {
+    "item": "auxiliaries",
+    "facility": "Meghna plant (fictional)",
+    "product": "Levelling and washing agents",
+    "amount": 95000,
+    "unit": "kg",
+    "period_start": "2025-07-01",
+    "period_end": "2026-06-30",
+    "boundary": "cradle_to_gate",
+    "emissions_kg": 171000,
+    "methodology": "Supplier's own calculation (fictional)",
+    "factor_source": "Demonstration value. Not a published factor.",
+    "uncertainty_pct": 30,
+    "verification": "self_declared",
+    "data_quality": "calculated",
+    "document": "meghna-dyes-statement-2025-26.pdf"
+   }
+  ]
+ },
+ "cbam": {
+  "title": "Re-rolling mill, invented example",
+  "note": "Shapla sells textiles, which are outside CBAM. This invented steel mill only shows how the calculation works.",
+  "inputs": {
+   "year": 2026,
+   "country": "BD",
+   "period_start": "2026-01-01",
+   "period_end": "2026-12-31",
+   "installation": {
+    "name": "Karnaphuli Re-rolling (fictional)",
+    "direct_t": 1510,
+    "source": "Fictional gas meter log 2026"
+   },
+   "processes": [
+    {
+     "name": "Hot rolling",
+     "direct_t": 1500,
+     "source": "Fictional gas meter log 2026",
+     "electricity_mwh": 2100,
+     "electricity_t_per_mwh": 0.6,
+     "electricity_kind": "grid_default",
+     "electricity_source": "Invented value for the demonstration",
+     "goods": [
+      {
+       "name": "Reinforcing bar",
+       "cn": "7214 20 00",
+       "tonnes": 18000,
+       "source": "Fictional weighbridge log 2026"
+      },
+      {
+       "name": "Angles",
+       "cn": "7216 21 00",
+       "tonnes": 2000,
+       "source": "Fictional weighbridge log 2026"
+      }
+     ],
+     "precursors": [
+      {
+       "name": "Billets",
+       "cn": "7207 11 14",
+       "tonnes": 20600,
+       "country": "OTHER",
+       "basis": "default"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "footprint": {
+  "title": "Dyed knit fabric, 1 kg",
+  "facility": "Shapla Dyeing Unit (fictional)",
+  "inputs": {
+   "product_id": "DKF-01",
+   "product_name": "Dyed knit fabric (fictional)",
+   "boundary": "cradle_to_gate",
+   "basis": "location",
+   "declared_unit": "1 kg of dyed knit fabric",
+   "output_quantity": 640000,
+   "output_source": "Fictional production register 2025-26",
+   "stages": [
+    {
+     "name": "Gas for steam and drying",
+     "kind": "facility",
+     "activity_types": [
+      "natural_gas"
+     ],
+     "rule": "mass",
+     "product_amount": 640000,
+     "facility_amount": 1000000,
+     "other_products": [
+      360000
+     ],
+     "allocation_source": "Fictional production register 2025-26"
+    },
+    {
+     "name": "Purchased electricity",
+     "kind": "facility",
+     "activity_types": [
+      "electricity"
+     ],
+     "rule": "machine_hours",
+     "product_amount": 5200,
+     "facility_amount": 8000,
+     "other_products": [
+      2800
+     ],
+     "allocation_source": "Fictional machine log 2025-26"
+    },
+    {
+     "name": "Diesel and refrigerant",
+     "kind": "facility",
+     "activity_types": [
+      "diesel",
+      "refrigerant"
+     ],
+     "rule": "machine_hours",
+     "product_amount": 5200,
+     "facility_amount": 8000,
+     "other_products": [
+      2800
+     ],
+     "allocation_source": "Fictional machine log 2025-26"
+    },
+    {
+     "name": "Cotton yarn",
+     "kind": "material",
+     "quantity": 688000,
+     "unit": "kg",
+     "factor": 3.1,
+     "factor_unit": "kg CO2e/kg",
+     "factor_source": "Demonstration value. Not a published factor.",
+     "evidence": "not_checked"
+    },
+    {
+     "name": "Dyes and auxiliaries",
+     "kind": "material",
+     "quantity": 88000,
+     "unit": "kg",
+     "factor": 3.09,
+     "factor_unit": "kg CO2e/kg",
+     "factor_source": "Fictional supplier statement 2025-26",
+     "evidence": "supplier_claim"
+    },
+    {
+     "name": "Yarn by road",
+     "kind": "transport",
+     "quantity": 41280,
+     "unit": "tonne-km",
+     "factor": 0.062,
+     "factor_unit": "kg CO2e/tonne-km",
+     "factor_source": "Demonstration value. Not a published factor.",
+     "evidence": "not_checked"
+    }
+   ],
+   "cut_offs": [
+    {
+     "what": "Packaging",
+     "reason": "Below 1 percent of the mass in the fictional production register"
+    }
+   ]
+  }
+ }
+}
