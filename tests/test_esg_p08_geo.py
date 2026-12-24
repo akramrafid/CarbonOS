@@ -80,7 +80,7 @@ class Sites(GeoCase):
         self.assertEqual((gate["step"], gate["state"], gate["reasons"]), ("BOUNDARY", "MISSING", ["OVERLAPS_ANOTHER_SITE"]))
 
     def test_refusals(self):
-        self.assertEqual(self.site(422, consent=False), "CONSENT_NEEDED")
+        self.assertEqual(self.site(422, consent=False), "LAND_CONSENT_NEEDED")
         swapped = {"type": "Polygon", "coordinates": [[p[::-1] for p in AREA["coordinates"][0]]]}
         self.assertEqual(self.site(422, geometry=swapped), "COORDINATES_SWAPPED")
         self.call("POST", "contrib-a", "/geo/sites", {"name": "x", "ecosystem": "FOREST", "geometry": AREA, "consent": True, "visibility": "PUBLIC_AREA"}, 422)  # nobody may open a site by a field

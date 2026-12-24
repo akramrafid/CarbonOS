@@ -137,7 +137,7 @@ def records(db, principal, site_id, kind) -> dict:
     rows = _newest(db, principal, site_id=site_id, kind=kind)[::-1]
     reviews = _reviews(db, principal, [r.id for r in rows])
     open_ = precise(principal, site)
-    return {"items": [{**brief(r, reviews[r.id]), **({"type": r.content.get("type"), "summary": _field_summary(r.content) if open_ else None} if kind == "FIELD" else {"analysis": r.content.get("analysis")} if kind == "RESULT" else {})}
+    return {"items": [{**brief(r, reviews[r.id]), **({"type": r.content.get("type"), "summary": _field_summary(r.content) if open_ else None, "position": r.content.get("position") if open_ else None} if kind == "FIELD" else {"analysis": r.content.get("analysis")} if kind == "RESULT" else {})}
                       for r in rows]}
 
 
@@ -199,7 +199,7 @@ def save_site(db, principal, data, site_id=None, base_version=None) -> GeoRecord
     if not site_id and len(own) >= MAX_SITES:
         raise CodedError(409, "TOO_MANY_SITES", f"An organization can keep {MAX_SITES} sites")
     if data["visibility"] == "PRIVATE" and not data.get("consent"):
-        raise CodedError(422, "CONSENT_NEEDED", "Record that the holder of the land agreed to keep its outline here")
+        raise CodedError(422, "LAND_CONSENT_NEEDED", "Record that the holder of the land agreed to keep its outline here")
     clash = gs.conflicts(polygon, {r.record_key: gs.read(r.content["geometry"]) for r in own})
     if any(c["kind"] == "SAME_LAND" for c in clash):
         raise CodedError(409, "SITE_EXISTS_ALREADY", "This land is already registered as another site")
@@ -632,7 +632,7 @@ def export(db, principal, record_id, fmt) -> tuple:
     """(text, sha256, row) of a stored version. The outline is never part of it; only the rounded position is."""
     d = record(db, principal, record_id)
     if d["kind"] != "REPORT":
-        raise CodedError(404, "NOT_EXPORTABLE", "Only monitoring summaries can be exported")
+        raise CodedError(404, "ONLY_SUMMARIES_EXPORTED", "Only monitoring summaries can be exported")
     head = {k: d[k] for k in ("title", "version", "state", "reviews", "content_sha256", "created_at", "data_origin")}
     if d["data_origin"] == "FICTIONAL_DEMONSTRATION":
         head["demonstration"] = "The organization is fictional. The satellite images are genuine public observations of an example area. No project takes part."
