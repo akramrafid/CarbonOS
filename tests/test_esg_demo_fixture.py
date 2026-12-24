@@ -238,7 +238,7 @@ class TestDemoFixture(ESGApiTestCase):
         self.assertEqual(self.demo["runtime"], "offline_local")
 
     def test_people_have_the_four_roles_and_no_more(self):
-        roles = {k: v["role"] for k, v in self.demo["personas"].items()}
+        roles = {k: v["role"] for k, v in self.demo["personas"].items() if "organization_id" not in v}  # the supplier (P07) works in an organization of its own
         self.assertEqual(roles, {"contributor": "data_contributor", "reviewer": "sustainability_controller",
                                  "owner": "org_owner", "auditor": "auditor"})
         facility = self.seed["facilities"]["dyeing"]
