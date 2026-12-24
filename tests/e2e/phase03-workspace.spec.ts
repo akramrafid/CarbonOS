@@ -100,8 +100,9 @@ test("times with and without a zone are both shown: PostgreSQL sends a zone, SQL
   });
   await page.goto("/platform/esg?section=overview");
   await expect(page.locator("[data-cc-total=ready]")).toBeVisible({ timeout: 30_000 });
-  const lines = await page.locator("section", { has: page.locator('a[href*="section=audit"]') }).last().locator("ol > li").allInnerTexts();
-  expect(lines).toHaveLength(3);
+  const rows = page.locator("section", { has: page.locator('a[href*="section=audit"]') }).last().locator("ol > li");
+  await expect(rows).toHaveCount(3);
+  const lines = await rows.allInnerTexts();
   // The same moment three times, so the same time of day whatever zone this computer is in.
   expect(new Set(lines.map((l) => l.match(/\d{1,2} \w{3} 2026, \d\d:\d\d/)?.[0])).size).toBe(1);
   expect(lines[0]).toMatch(/2026, \d\d:\d\d/);

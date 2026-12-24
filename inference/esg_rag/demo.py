@@ -90,12 +90,18 @@ def enforce_demo_upload_limits(db: Session, principal: Principal, file_size_byte
 _spare: list = []  # at most one workspace that nobody has been given yet: (sub, seeded)
 
 
-def _new_workspace(db: Session) -> tuple:
+def _load(db: Session) -> tuple:
     sub = f"demo-{uuid.uuid4().hex[:12]}"
     tenancy.bind(db, user_sub=sub, demo_maintenance="1")
+    demo_seed.purge_expired(db, older_than=datetime.timedelta(seconds=2 * TOKEN_SECONDS))
+    return sub, demo_seed.seed_demo_organization(db, sub=sub)
+
+
+def _new_workspace(db: Session) -> tuple:
+    """A visitor who had to wait looks again whether a workspace was prepared meanwhile. Without this look every visit in a run of
+    visitors cost two workspaces, their own and a prepared one, and the last ones waited half a minute."""
     with _one_workspace_at_a_time(db):
-        demo_seed.purge_expired(db, older_than=datetime.timedelta(seconds=2 * TOKEN_SECONDS))
-        return sub, demo_seed.seed_demo_organization(db, sub=sub)
+        return _take_spare(db) or _load(db)
 
 
 def prepare_spare() -> None:
@@ -106,8 +112,9 @@ def prepare_spare() -> None:
     if os.getenv("ESG_DEMO_PREPARE_NEXT", "").lower() != "true" or get_access_mode() != "isolated_demo" or _spare:
         return
     try:
-        with SessionLocal() as db:
-            _spare.append(_new_workspace(db))
+        with SessionLocal() as db, _one_workspace_at_a_time(db):
+            if not _spare:
+                _spare.append(_load(db))
     except Exception:  # the next visitor's own request loads the workspace, and reports what is wrong
         log.exception("No demo workspace could be prepared")
 
