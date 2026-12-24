@@ -160,8 +160,11 @@ function CheckStep({ bill, gaps, definitions, onChanged, onNext, onRestart }) {
     if (saved) {
       const next = waiting.find((v) => v.id !== id);
       setSelectedId(next?.id ?? id);
-      // Keyboard users go straight to the next value that needs a decision.
-      requestAnimationFrame(() => /** @type {HTMLElement | null} */ (list.current?.querySelector('[data-state="awaiting"] [data-confirm-value]'))?.focus());
+      // Keyboard users go straight to the next value that needs a decision. Not somebody who is typing in another field already:
+      // the rest of the text would be lost, and a space would confirm a value that nobody looked at.
+      requestAnimationFrame(() => {
+        if (document.activeElement === document.body) /** @type {HTMLElement | null} */ (list.current?.querySelector('[data-state="awaiting"] [data-confirm-value]'))?.focus();
+      });
     }
     return saved;
   };
