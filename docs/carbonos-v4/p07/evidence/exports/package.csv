@@ -1,0 +1,78 @@
+document,CARBONOS_COMPLIANCE_PREPARATION
+notice,"Prepared from records in CarbonOS to help a person write a report. It is not a filing, not a declaration, not legal advice and not assurance, and it does not state that the organization complies with any law or standard."
+demonstration,"FICTIONAL DEMONSTRATION DATA. The company, its suppliers and every figure are invented."
+status,DRAFT_WITH_OPEN_POINTS
+title,Draft for GRI 102 and 103
+version,1
+content_sha256,52751e76ee71c8ac9bd577acc113cf2a2cdde73ee1e03796bb7f81c0ac5add31
+review_state,NOT_REVIEWED
+data_origin,FICTIONAL_DEMONSTRATION
+created_by,demo-0522e1cd1844-contributor
+created_at,2026-12-24 14:02:04.366798
+framework,GRI 102: Climate Change and GRI 103: Energy (2025),2025
+period,FY2025-26 (demonstration),2025-07-01,2026-06-30
+
+OPEN POINTS,15
+ref,title,class,missing,action
+GRI 102-1,Transition plan for climate change mitigation,MISSING_EVIDENCE,"[""entry:plan"", ""entry:targets""]",ADD_ENTRY
+GRI 102-2,Climate change adaptation,MISSING_EVIDENCE,"[""entry:adaptation""]",ADD_ENTRY
+GRI 102-3,Just transition: workers and communities,MISSING_EVIDENCE,"[""entry:people""]",ADD_ENTRY
+GRI 102-4,GHG reduction targets and progress,MISSING_EVIDENCE,"[""ledger:base_year"", ""entry:targets""]",RUN_CALCULATION
+GRI 102-5,Scope 1 GHG emissions,CALCULATION_BLOCKED,"[""ledger:scope1"", ""ledger:gases"", ""ledger:base_year"", ""entry:biogenic""]",FIX_CALCULATION
+GRI 102-6,Scope 2 GHG emissions,PARTLY_SUPPORTED,"[""ledger:scope2_location"", ""ledger:scope2_market"", ""ledger:base_year"", ""entry:biogenic""]",COMPLETE_RECORDS
+GRI 102-7,Scope 3 GHG emissions,PARTLY_SUPPORTED,"[""ledger:base_year""]",RUN_CALCULATION
+GRI 102-8,GHG emissions intensity,PARTLY_SUPPORTED,"[""ledger:scope1"", ""ledger:scope2_location"", ""entry:denominator""]",COMPLETE_RECORDS
+GRI 102-9,GHG removals in the value chain,MISSING_EVIDENCE,"[""entry:removals""]",ADD_ENTRY
+GRI 102-10,Carbon credits,MISSING_EVIDENCE,"[""entry:credits""]",ADD_ENTRY
+GRI 103-1,Energy policies and commitments,MISSING_EVIDENCE,"[""entry:policy""]",ADD_ENTRY
+GRI 103-2,Energy used and generated in the organisation,PARTLY_SUPPORTED,"[""ledger:energy"", ""entry:instruments""]",COMPLETE_RECORDS
+GRI 103-3,Energy used upstream and downstream,MISSING_EVIDENCE,"[""entry:valuechain_energy""]",ADD_ENTRY
+GRI 103-4,Energy intensity,PARTLY_SUPPORTED,"[""ledger:energy"", ""entry:denominator""]",COMPLETE_RECORDS
+GRI 103-5,Reduction of energy use,PARTLY_SUPPORTED,"[""ledger:energy"", ""entry:reductions""]",COMPLETE_RECORDS
+
+REQUIREMENTS,15
+ref,title,applicability,class,review,missing,provision,page,source,duty,addressee,valid_to,responsible
+GRI 102-1,Transition plan for climate change mitigation,APPLICABLE,MISSING_EVIDENCE,NOT_STARTED,"[""entry:plan"", ""entry:targets""]","Disclosure 102-1, a–j",7,gri-102-2025,VOLUNTARY_STANDARD,ORGANIZATION,,
+GRI 102-2,Climate change adaptation,APPLICABLE,MISSING_EVIDENCE,NOT_STARTED,"[""entry:adaptation""]","Disclosure 102-2, a–d",13,gri-102-2025,VOLUNTARY_STANDARD,ORGANIZATION,,
+GRI 102-3,Just transition: workers and communities,APPLICABLE,MISSING_EVIDENCE,NOT_STARTED,"[""entry:people""]","Disclosure 102-3, a–j",18,gri-102-2025,VOLUNTARY_STANDARD,ORGANIZATION,,
+GRI 102-4,GHG reduction targets and progress,APPLICABLE,MISSING_EVIDENCE,NOT_STARTED,"[""ledger:base_year"", ""entry:targets""]","Disclosure 102-4, a–k",21,gri-102-2025,VOLUNTARY_STANDARD,ORGANIZATION,,
+GRI 102-5,Scope 1 GHG emissions,APPLICABLE,CALCULATION_BLOCKED,NOT_STARTED,"[""ledger:scope1"", ""ledger:gases"", ""ledger:base_year"", ""entry:biogenic""]","Disclosure 102-5, a–f",25,gri-102-2025,VOLUNTARY_STANDARD,ORGANIZATION,,
+GRI 102-6,Scope 2 GHG emissions,APPLICABLE,PARTLY_SUPPORTED,NOT_STARTED,"[""ledger:scope2_location"", ""ledger:scope2_market"", ""ledger:base_year"", ""entry:biogenic""]","Disclosure 102-6, a–f",28,gri-102-2025,VOLUNTARY_STANDARD,ORGANIZATION,,
+GRI 102-7,Scope 3 GHG emissions,APPLICABLE,PARTLY_SUPPORTED,REVIEWED,"[""ledger:base_year""]","Disclosure 102-7, a–f",31,gri-102-2025,VOLUNTARY_STANDARD,ORGANIZATION,,
+GRI 102-8,GHG emissions intensity,APPLICABLE,PARTLY_SUPPORTED,NOT_STARTED,"[""ledger:scope1"", ""ledger:scope2_location"", ""entry:denominator""]","Disclosure 102-8, a–b",34,gri-102-2025,VOLUNTARY_STANDARD,ORGANIZATION,,
+GRI 102-9,GHG removals in the value chain,APPLICABLE,MISSING_EVIDENCE,NOT_STARTED,"[""entry:removals""]","Disclosure 102-9, a–e",35,gri-102-2025,VOLUNTARY_STANDARD,ORGANIZATION,,
+GRI 102-10,Carbon credits,APPLICABLE,MISSING_EVIDENCE,NOT_STARTED,"[""entry:credits""]","Disclosure 102-10, a–e",38,gri-102-2025,VOLUNTARY_STANDARD,ORGANIZATION,,
+GRI 103-1,Energy policies and commitments,APPLICABLE,MISSING_EVIDENCE,NOT_STARTED,"[""entry:policy""]","Disclosure 103-1, a–b",7,gri-103-2025,VOLUNTARY_STANDARD,ORGANIZATION,,
+GRI 103-2,Energy used and generated in the organisation,APPLICABLE,PARTLY_SUPPORTED,NOT_STARTED,"[""ledger:energy"", ""entry:instruments""]","Disclosure 103-2, a–f",9,gri-103-2025,VOLUNTARY_STANDARD,ORGANIZATION,,
+GRI 103-3,Energy used upstream and downstream,APPLICABLE,MISSING_EVIDENCE,NOT_STARTED,"[""entry:valuechain_energy""]","Disclosure 103-3, a–b",13,gri-103-2025,VOLUNTARY_STANDARD,ORGANIZATION,,
+GRI 103-4,Energy intensity,APPLICABLE,PARTLY_SUPPORTED,NOT_STARTED,"[""ledger:energy"", ""entry:denominator""]","Disclosure 103-4, a–c",15,gri-103-2025,VOLUNTARY_STANDARD,ORGANIZATION,,
+GRI 103-5,Reduction of energy use,APPLICABLE,PARTLY_SUPPORTED,NOT_STARTED,"[""ledger:energy"", ""entry:reductions""]","Disclosure 103-5, a–f",17,gri-103-2025,VOLUNTARY_STANDARD,ORGANIZATION,,
+
+EMISSIONS kg CO2e,4
+name,kg,state
+scope1,3773327.713878,PARTIAL
+scope2_location,4208032.0,PARTIAL
+scope2_market,4208032.0,PARTIAL
+scope3,4308840.0,MET
+
+EVIDENCE,0
+type,filename,sha256,status,period_start,period_end
+
+SOURCES,2
+id,title,identifier,effective,url,sha256,read,state
+gri-102-2025,GRI 102: Climate Change 2025,GRI 102:2025,2027-01-01,https://globalreporting.org/pdf.ashx?id=29514,b082ea90a6f240a7d9fad443bdea3358381ba6fe85d4515f5c79c3a8420703ec,PRIMARY_TEXT,SOURCE_CHECKED
+gri-103-2025,GRI 103: Energy 2025,GRI 103:2025,2027-01-01,https://globalreporting.org/pdf.ashx?id=29537,0de8c902906e4dc9f282d5600c2fed20e34b53ab4ee2df554cc0841110f34df0,PRIMARY_TEXT,SOURCE_CHECKED
+
+SUPPLIER LINES,2
+request,item,product,amount,unit,emissions_kg,verification,submission_sha256
+Dyes and auxiliaries 2025-26,reactive_dyes,"Reactive dyes, all shades",42000.0,kg,252000.0,self_declared,7a7e3c9411036803203cf5f695deba70b973d34146d22ddcccf8dad89e9c529d
+Dyes and auxiliaries 2025-26,auxiliaries,Levelling and washing agents,95000.0,kg,171000.0,self_declared,7a7e3c9411036803203cf5f695deba70b973d34146d22ddcccf8dad89e9c529d
+supplier lines withheld as confidential,0
+
+LIMITATIONS,5
+text
+No outside person has reviewed this package.
+The descriptions of requirements are short summaries. The published text of the standard or law decides.
+Emissions for each greenhouse gas on its own are not calculated.
+Bangla legal texts were read by machine and by a non-lawyer.
+Accepted supplier figures are claims unless a line names a third-party verification.

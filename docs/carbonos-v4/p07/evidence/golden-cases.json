@@ -1,0 +1,21 @@
+{
+ "cbam_golden": [
+  "one facility, one product",
+  "one facility, two products by mass",
+  "two processes",
+  "default precursor of 2026",
+  "default precursor of 2027",
+  "actual precursor",
+  "cement by clinker content",
+  "heat sold",
+  "fertilisers by nitrogen"
+ ],
+ "footprint_golden": [
+  "one facility, one product",
+  "one facility, three products",
+  "machine hours"
+ ],
+ "random_cbam_cases": 3000,
+ "allowed_relative_difference": 1e-09,
+ "differences": []
+}

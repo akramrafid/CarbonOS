@@ -1,0 +1,785 @@
+{
+ "document": "CARBONOS_COMPLIANCE_PREPARATION",
+ "notice": "Prepared from records in CarbonOS to help a person write a report. It is not a filing, not a declaration, not legal advice and not assurance, and it does not state that the organization complies with any law or standard.",
+ "demonstration": "FICTIONAL DEMONSTRATION DATA. The company, its suppliers and every figure are invented.",
+ "status": "DRAFT_WITH_OPEN_POINTS",
+ "unresolved": [
+  {
+   "ref": "GRI 102-1",
+   "title": "Transition plan for climate change mitigation",
+   "class": "MISSING_EVIDENCE",
+   "missing": [
+    "entry:plan",
+    "entry:targets"
+   ],
+   "action": "ADD_ENTRY"
+  },
+  {
+   "ref": "GRI 102-2",
+   "title": "Climate change adaptation",
+   "class": "MISSING_EVIDENCE",
+   "missing": [
+    "entry:adaptation"
+   ],
+   "action": "ADD_ENTRY"
+  },
+  {
+   "ref": "GRI 102-3",
+   "title": "Just transition: workers and communities",
+   "class": "MISSING_EVIDENCE",
+   "missing": [
+    "entry:people"
+   ],
+   "action": "ADD_ENTRY"
+  },
+  {
+   "ref": "GRI 102-4",
+   "title": "GHG reduction targets and progress",
+   "class": "MISSING_EVIDENCE",
+   "missing": [
+    "ledger:base_year",
+    "entry:targets"
+   ],
+   "action": "RUN_CALCULATION"
+  },
+  {
+   "ref": "GRI 102-5",
+   "title": "Scope 1 GHG emissions",
+   "class": "CALCULATION_BLOCKED",
+   "missing": [
+    "ledger:scope1",
+    "ledger:gases",
+    "ledger:base_year",
+    "entry:biogenic"
+   ],
+   "action": "FIX_CALCULATION"
+  },
+  {
+   "ref": "GRI 102-6",
+   "title": "Scope 2 GHG emissions",
+   "class": "PARTLY_SUPPORTED",
+   "missing": [
+    "ledger:scope2_location",
+    "ledger:scope2_market",
+    "ledger:base_year",
+    "entry:biogenic"
+   ],
+   "action": "COMPLETE_RECORDS"
+  },
+  {
+   "ref": "GRI 102-7",
+   "title": "Scope 3 GHG emissions",
+   "class": "PARTLY_SUPPORTED",
+   "missing": [
+    "ledger:base_year"
+   ],
+   "action": "RUN_CALCULATION"
+  },
+  {
+   "ref": "GRI 102-8",
+   "title": "GHG emissions intensity",
+   "class": "PARTLY_SUPPORTED",
+   "missing": [
+    "ledger:scope1",
+    "ledger:scope2_location",
+    "entry:denominator"
+   ],
+   "action": "COMPLETE_RECORDS"
+  },
+  {
+   "ref": "GRI 102-9",
+   "title": "GHG removals in the value chain",
+   "class": "MISSING_EVIDENCE",
+   "missing": [
+    "entry:removals"
+   ],
+   "action": "ADD_ENTRY"
+  },
+  {
+   "ref": "GRI 102-10",
+   "title": "Carbon credits",
+   "class": "MISSING_EVIDENCE",
+   "missing": [
+    "entry:credits"
+   ],
+   "action": "ADD_ENTRY"
+  },
+  {
+   "ref": "GRI 103-1",
+   "title": "Energy policies and commitments",
+   "class": "MISSING_EVIDENCE",
+   "missing": [
+    "entry:policy"
+   ],
+   "action": "ADD_ENTRY"
+  },
+  {
+   "ref": "GRI 103-2",
+   "title": "Energy used and generated in the organisation",
+   "class": "PARTLY_SUPPORTED",
+   "missing": [
+    "ledger:energy",
+    "entry:instruments"
+   ],
+   "action": "COMPLETE_RECORDS"
+  },
+  {
+   "ref": "GRI 103-3",
+   "title": "Energy used upstream and downstream",
+   "class": "MISSING_EVIDENCE",
+   "missing": [
+    "entry:valuechain_energy"
+   ],
+   "action": "ADD_ENTRY"
+  },
+  {
+   "ref": "GRI 103-4",
+   "title": "Energy intensity",
+   "class": "PARTLY_SUPPORTED",
+   "missing": [
+    "ledger:energy",
+    "entry:denominator"
+   ],
+   "action": "COMPLETE_RECORDS"
+  },
+  {
+   "ref": "GRI 103-5",
+   "title": "Reduction of energy use",
+   "class": "PARTLY_SUPPORTED",
+   "missing": [
+    "ledger:energy",
+    "entry:reductions"
+   ],
+   "action": "COMPLETE_RECORDS"
+  }
+ ],
+ "version": {
+  "title": "Draft for GRI 102 and 103",
+  "version": 1,
+  "content_sha256": "52751e76ee71c8ac9bd577acc113cf2a2cdde73ee1e03796bb7f81c0ac5add31",
+  "review_state": "NOT_REVIEWED",
+  "reviews": [],
+  "created_by": "demo-0522e1cd1844-contributor",
+  "created_at": "2026-12-24T14:02:04.366798",
+  "data_origin": "FICTIONAL_DEMONSTRATION"
+ },
+ "organization": {
+  "name": "Shapla Textiles — Demonstration Only"
+ },
+ "facilities": [
+  {
+   "name": "Shapla Dyeing Unit (fictional)"
+  },
+  {
+   "name": "Shapla Spinning Mill (fictional)"
+  }
+ ],
+ "period": {
+  "id": "c8d2e5c5-c5fc-4a6f-ba1d-bf4319c9e3de",
+  "name": "FY2025-26 (demonstration)",
+  "start_date": "2025-07-01",
+  "end_date": "2026-06-30",
+  "status": "OPEN",
+  "revision": 1
+ },
+ "framework": {
+  "id": "gri-climate-2025",
+  "family": "GRI",
+  "version": "2025",
+  "name": "GRI 102: Climate Change and GRI 103: Energy (2025)",
+  "note": "For reports published on or after 1 January 2027. Earlier use is encouraged by GRI."
+ },
+ "timing": {
+  "state": "IN_FORCE",
+  "by": "PUBLICATION",
+  "date": "2027-03-31",
+  "start": "2027-01-01",
+  "end": null
+ },
+ "summary": {
+  "classes": {
+   "SUPPORTED": 0,
+   "PARTLY_SUPPORTED": 6,
+   "MISSING_EVIDENCE": 8,
+   "HUMAN_INTERPRETATION": 0,
+   "NOT_APPLICABLE": 0,
+   "SOURCE_NOT_VERIFIED": 0,
+   "CALCULATION_BLOCKED": 1,
+   "OUTSIDE_CAPABILITY": 0
+  },
+  "requirements": 15,
+  "applicable": 15,
+  "open": 15
+ },
+ "requirements": [
+  {
+   "ref": "GRI 102-1",
+   "title": "Transition plan for climate change mitigation",
+   "provision": "Disclosure 102-1, a–j",
+   "page": 7,
+   "source": "gri-102-2025",
+   "verified": true,
+   "duty": "VOLUNTARY_STANDARD",
+   "addressee": "ORGANIZATION",
+   "applicability": "APPLICABLE",
+   "class": "MISSING_EVIDENCE",
+   "action": "ADD_ENTRY",
+   "missing": [
+    "entry:plan",
+    "entry:targets"
+   ],
+   "valid_to": null,
+   "review": "NOT_STARTED",
+   "responsible": null,
+   "justification": null,
+   "answer": null
+  },
+  {
+   "ref": "GRI 102-2",
+   "title": "Climate change adaptation",
+   "provision": "Disclosure 102-2, a–d",
+   "page": 13,
+   "source": "gri-102-2025",
+   "verified": true,
+   "duty": "VOLUNTARY_STANDARD",
+   "addressee": "ORGANIZATION",
+   "applicability": "APPLICABLE",
+   "class": "MISSING_EVIDENCE",
+   "action": "ADD_ENTRY",
+   "missing": [
+    "entry:adaptation"
+   ],
+   "valid_to": null,
+   "review": "NOT_STARTED",
+   "responsible": null,
+   "justification": null,
+   "answer": null
+  },
+  {
+   "ref": "GRI 102-3",
+   "title": "Just transition: workers and communities",
+   "provision": "Disclosure 102-3, a–j",
+   "page": 18,
+   "source": "gri-102-2025",
+   "verified": true,
+   "duty": "VOLUNTARY_STANDARD",
+   "addressee": "ORGANIZATION",
+   "applicability": "APPLICABLE",
+   "class": "MISSING_EVIDENCE",
+   "action": "ADD_ENTRY",
+   "missing": [
+    "entry:people"
+   ],
+   "valid_to": null,
+   "review": "NOT_STARTED",
+   "responsible": null,
+   "justification": null,
+   "answer": null
+  },
+  {
+   "ref": "GRI 102-4",
+   "title": "GHG reduction targets and progress",
+   "provision": "Disclosure 102-4, a–k",
+   "page": 21,
+   "source": "gri-102-2025",
+   "verified": true,
+   "duty": "VOLUNTARY_STANDARD",
+   "addressee": "ORGANIZATION",
+   "applicability": "APPLICABLE",
+   "class": "MISSING_EVIDENCE",
+   "action": "RUN_CALCULATION",
+   "missing": [
+    "ledger:base_year",
+    "entry:targets"
+   ],
+   "valid_to": null,
+   "review": "NOT_STARTED",
+   "responsible": null,
+   "justification": null,
+   "answer": null
+  },
+  {
+   "ref": "GRI 102-5",
+   "title": "Scope 1 GHG emissions",
+   "provision": "Disclosure 102-5, a–f",
+   "page": 25,
+   "source": "gri-102-2025",
+   "verified": true,
+   "duty": "VOLUNTARY_STANDARD",
+   "addressee": "ORGANIZATION",
+   "applicability": "APPLICABLE",
+   "class": "CALCULATION_BLOCKED",
+   "action": "FIX_CALCULATION",
+   "missing": [
+    "ledger:scope1",
+    "ledger:gases",
+    "ledger:base_year",
+    "entry:biogenic"
+   ],
+   "valid_to": null,
+   "review": "NOT_STARTED",
+   "responsible": null,
+   "justification": null,
+   "answer": null
+  },
+  {
+   "ref": "GRI 102-6",
+   "title": "Scope 2 GHG emissions",
+   "provision": "Disclosure 102-6, a–f",
+   "page": 28,
+   "source": "gri-102-2025",
+   "verified": true,
+   "duty": "VOLUNTARY_STANDARD",
+   "addressee": "ORGANIZATION",
+   "applicability": "APPLICABLE",
+   "class": "PARTLY_SUPPORTED",
+   "action": "COMPLETE_RECORDS",
+   "missing": [
+    "ledger:scope2_location",
+    "ledger:scope2_market",
+    "ledger:base_year",
+    "entry:biogenic"
+   ],
+   "valid_to": null,
+   "review": "NOT_STARTED",
+   "responsible": null,
+   "justification": null,
+   "answer": null
+  },
+  {
+   "ref": "GRI 102-7",
+   "title": "Scope 3 GHG emissions",
+   "provision": "Disclosure 102-7, a–f",
+   "page": 31,
+   "source": "gri-102-2025",
+   "verified": true,
+   "duty": "VOLUNTARY_STANDARD",
+   "addressee": "ORGANIZATION",
+   "applicability": "APPLICABLE",
+   "class": "PARTLY_SUPPORTED",
+   "action": "RUN_CALCULATION",
+   "missing": [
+    "ledger:base_year"
+   ],
+   "valid_to": null,
+   "review": "REVIEWED",
+   "responsible": null,
+   "justification": null,
+   "answer": {
+    "version": 1,
+    "sha256": "15fa5c73715d061b39c0b3bda76ca7aa4d327a2f9e6db60a22f872644686c16c",
+    "state": "REVIEWED",
+    "applicability": "APPLICABLE",
+    "justification": null,
+    "fields": {
+     "scope3_basis": "Purchased yarn and dyes, spend and supplier data, category by category (fictional)"
+    },
+    "documents": []
+   }
+  },
+  {
+   "ref": "GRI 102-8",
+   "title": "GHG emissions intensity",
+   "provision": "Disclosure 102-8, a–b",
+   "page": 34,
+   "source": "gri-102-2025",
+   "verified": true,
+   "duty": "VOLUNTARY_STANDARD",
+   "addressee": "ORGANIZATION",
+   "applicability": "APPLICABLE",
+   "class": "PARTLY_SUPPORTED",
+   "action": "COMPLETE_RECORDS",
+   "missing": [
+    "ledger:scope1",
+    "ledger:scope2_location",
+    "entry:denominator"
+   ],
+   "valid_to": null,
+   "review": "NOT_STARTED",
+   "responsible": null,
+   "justification": null,
+   "answer": null
+  },
+  {
+   "ref": "GRI 102-9",
+   "title": "GHG removals in the value chain",
+   "provision": "Disclosure 102-9, a–e",
+   "page": 35,
+   "source": "gri-102-2025",
+   "verified": true,
+   "duty": "VOLUNTARY_STANDARD",
+   "addressee": "ORGANIZATION",
+   "applicability": "APPLICABLE",
+   "class": "MISSING_EVIDENCE",
+   "action": "ADD_ENTRY",
+   "missing": [
+    "entry:removals"
+   ],
+   "valid_to": null,
+   "review": "NOT_STARTED",
+   "responsible": null,
+   "justification": null,
+   "answer": null
+  },
+  {
+   "ref": "GRI 102-10",
+   "title": "Carbon credits",
+   "provision": "Disclosure 102-10, a–e",
+   "page": 38,
+   "source": "gri-102-2025",
+   "verified": true,
+   "duty": "VOLUNTARY_STANDARD",
+   "addressee": "ORGANIZATION",
+   "applicability": "APPLICABLE",
+   "class": "MISSING_EVIDENCE",
+   "action": "ADD_ENTRY",
+   "missing": [
+    "entry:credits"
+   ],
+   "valid_to": null,
+   "review": "NOT_STARTED",
+   "responsible": null,
+   "justification": null,
+   "answer": null
+  },
+  {
+   "ref": "GRI 103-1",
+   "title": "Energy policies and commitments",
+   "provision": "Disclosure 103-1, a–b",
+   "page": 7,
+   "source": "gri-103-2025",
+   "verified": true,
+   "duty": "VOLUNTARY_STANDARD",
+   "addressee": "ORGANIZATION",
+   "applicability": "APPLICABLE",
+   "class": "MISSING_EVIDENCE",
+   "action": "ADD_ENTRY",
+   "missing": [
+    "entry:policy"
+   ],
+   "valid_to": null,
+   "review": "NOT_STARTED",
+   "responsible": null,
+   "justification": null,
+   "answer": null
+  },
+  {
+   "ref": "GRI 103-2",
+   "title": "Energy used and generated in the organisation",
+   "provision": "Disclosure 103-2, a–f",
+   "page": 9,
+   "source": "gri-103-2025",
+   "verified": true,
+   "duty": "VOLUNTARY_STANDARD",
+   "addressee": "ORGANIZATION",
+   "applicability": "APPLICABLE",
+   "class": "PARTLY_SUPPORTED",
+   "action": "COMPLETE_RECORDS",
+   "missing": [
+    "ledger:energy",
+    "entry:instruments"
+   ],
+   "valid_to": null,
+   "review": "NOT_STARTED",
+   "responsible": null,
+   "justification": null,
+   "answer": null
+  },
+  {
+   "ref": "GRI 103-3",
+   "title": "Energy used upstream and downstream",
+   "provision": "Disclosure 103-3, a–b",
+   "page": 13,
+   "source": "gri-103-2025",
+   "verified": true,
+   "duty": "VOLUNTARY_STANDARD",
+   "addressee": "ORGANIZATION",
+   "applicability": "APPLICABLE",
+   "class": "MISSING_EVIDENCE",
+   "action": "ADD_ENTRY",
+   "missing": [
+    "entry:valuechain_energy"
+   ],
+   "valid_to": null,
+   "review": "NOT_STARTED",
+   "responsible": null,
+   "justification": null,
+   "answer": null
+  },
+  {
+   "ref": "GRI 103-4",
+   "title": "Energy intensity",
+   "provision": "Disclosure 103-4, a–c",
+   "page": 15,
+   "source": "gri-103-2025",
+   "verified": true,
+   "duty": "VOLUNTARY_STANDARD",
+   "addressee": "ORGANIZATION",
+   "applicability": "APPLICABLE",
+   "class": "PARTLY_SUPPORTED",
+   "action": "COMPLETE_RECORDS",
+   "missing": [
+    "ledger:energy",
+    "entry:denominator"
+   ],
+   "valid_to": null,
+   "review": "NOT_STARTED",
+   "responsible": null,
+   "justification": null,
+   "answer": null
+  },
+  {
+   "ref": "GRI 103-5",
+   "title": "Reduction of energy use",
+   "provision": "Disclosure 103-5, a–f",
+   "page": 17,
+   "source": "gri-103-2025",
+   "verified": true,
+   "duty": "VOLUNTARY_STANDARD",
+   "addressee": "ORGANIZATION",
+   "applicability": "APPLICABLE",
+   "class": "PARTLY_SUPPORTED",
+   "action": "COMPLETE_RECORDS",
+   "missing": [
+    "ledger:energy",
+    "entry:reductions"
+   ],
+   "valid_to": null,
+   "review": "NOT_STARTED",
+   "responsible": null,
+   "justification": null,
+   "answer": null
+  }
+ ],
+ "sources": [
+  {
+   "id": "gri-102-2025",
+   "title": "GRI 102: Climate Change 2025",
+   "identifier": "GRI 102:2025",
+   "version": "1",
+   "publisher": "GRI",
+   "effective": "2027-01-01",
+   "url": "https://globalreporting.org/pdf.ashx?id=29514",
+   "sha256": "b082ea90a6f240a7d9fad443bdea3358381ba6fe85d4515f5c79c3a8420703ec",
+   "retrieved": "2026-12-24",
+   "read": "PRIMARY_TEXT",
+   "state": "SOURCE_CHECKED"
+  },
+  {
+   "id": "gri-103-2025",
+   "title": "GRI 103: Energy 2025",
+   "identifier": "GRI 103:2025",
+   "version": "1",
+   "publisher": "GRI",
+   "effective": "2027-01-01",
+   "url": "https://globalreporting.org/pdf.ashx?id=29537",
+   "sha256": "0de8c902906e4dc9f282d5600c2fed20e34b53ab4ee2df554cc0841110f34df0",
+   "retrieved": "2026-12-24",
+   "read": "PRIMARY_TEXT",
+   "state": "SOURCE_CHECKED"
+  }
+ ],
+ "catalogue_version": "1.0.0",
+ "emissions": {
+  "included": true,
+  "figures_kg_co2e": {
+   "scope1": 3773327.713878,
+   "scope2_location": 4208032.0,
+   "scope2_market": 4208032.0,
+   "scope3": 4308840.0
+  },
+  "states": {
+   "scope1": "PARTIAL",
+   "scope2_location": "PARTIAL",
+   "scope2_market": "PARTIAL",
+   "scope3": "MET"
+  },
+  "uncertainty": {
+   "model": "carbonos-uncertainty-2",
+   "approach": "First-order propagation with shared error sources (GUM Eq. 13-16; IPCC 2006 Vol. 1 Ch. 3 Approach 1 for independent sources); 95 % half-width in % of the total",
+   "assumptions": [
+    "Lines that use the same factor family, heating-value certificate or activity record share that error in full.",
+    "Different activity records, different factor families and the gases of one factor are independent, unless an approved factor states a correlation.",
+    "The nameplate charge of refrigeration equipment is one source: for a unit in service all period it cancels.",
+    "Global warming potentials, unit conversions and reporting shares are taken as exact.",
+    "A half-width above 100 % is shown as a log-normal interval, because emissions cannot be negative."
+   ],
+   "correlations": [],
+   "scope1": {
+    "status": "KNOWN",
+    "uncertainty_pct": "4.23",
+    "known_sources_pct": "4.23",
+    "upper_bound_pct": "8.04",
+    "interval": {
+     "low_kg": "3613540.143494",
+     "high_kg": "3933115.284262",
+     "distribution": "normal"
+    },
+    "coverage_pct": "100.00",
+    "lines_without_uncertainty": 0,
+    "unknown_sources": [],
+    "largest_sources": [
+     {
+      "source": "factor:9495eca8-0fcc-4833-906f-ce36b9bae5d7:ipcc-natural-gas-stationary|CO2",
+      "kind": "emission_factor",
+      "effect_pct": "3.89"
+     },
+     {
+      "source": "heating_value:gascertificatedemo-gcv-dyeing(demonstrationgasco.(fictional)),valid2024-07-01..2026-06-30",
+      "kind": "heating_value",
+      "effect_pct": "1.55"
+     },
+     {
+      "source": "heating_value:gascertificatedemo-gcv-spinning(demonstrationgasco.(fictional)),valid2024-07-01..2026-06-30",
+      "kind": "heating_value",
+      "effect_pct": "0.39"
+     }
+    ]
+   },
+   "scope2_location": {
+    "status": "KNOWN",
+    "uncertainty_pct": "15.01",
+    "known_sources_pct": "15.01",
+    "upper_bound_pct": "17.00",
+    "interval": {
+     "low_kg": "3576531.018518",
+     "high_kg": "4839532.981482",
+     "distribution": "normal"
+    },
+    "coverage_pct": "100.00",
+    "lines_without_uncertainty": 0,
+    "unknown_sources": [],
+    "largest_sources": [
+     {
+      "source": "factor:9495eca8-0fcc-4833-906f-ce36b9bae5d7:demo-grid-electricity",
+      "kind": "emission_factor",
+      "effect_pct": "15.00"
+     },
+     {
+      "source": "activity:3d473f0b-035c-4cc8-a372-2040350d64dd",
+      "kind": "activity_data",
+      "effect_pct": "0.14"
+     },
+     {
+      "source": "activity:3dd78cab-a477-46a6-9188-32cec9cf58c0",
+      "kind": "activity_data",
+      "effect_pct": "0.13"
+     }
+    ]
+   },
+   "scope2_market": {
+    "status": "KNOWN",
+    "uncertainty_pct": "15.01",
+    "known_sources_pct": "15.01",
+    "upper_bound_pct": "17.00",
+    "interval": {
+     "low_kg": "3576531.018518",
+     "high_kg": "4839532.981482",
+     "distribution": "normal"
+    },
+    "coverage_pct": "100.00",
+    "lines_without_uncertainty": 0,
+    "unknown_sources": [],
+    "largest_sources": [
+     {
+      "source": "factor:9495eca8-0fcc-4833-906f-ce36b9bae5d7:demo-grid-electricity",
+      "kind": "emission_factor",
+      "effect_pct": "15.00"
+     },
+     {
+      "source": "activity:3d473f0b-035c-4cc8-a372-2040350d64dd",
+      "kind": "activity_data",
+      "effect_pct": "0.14"
+     },
+     {
+      "source": "activity:3dd78cab-a477-46a6-9188-32cec9cf58c0",
+      "kind": "activity_data",
+      "effect_pct": "0.13"
+     }
+    ]
+   }
+  },
+  "methodology_version": "carbonos-ghg-scope12-1.5",
+  "calculation_run_id": "a4572c45-df3d-43d7-a609-5ca23d0b1769",
+  "input_sha256": "3c98ce962b7e506d3e104cbfe1dd167d2ee55821ed4f2ece5fafe8d8b62cd738"
+ },
+ "evidence": [],
+ "supplier_data": {
+  "lines": [
+   {
+    "request": "Dyes and auxiliaries 2025-26",
+    "submission_sha256": "7a7e3c9411036803203cf5f695deba70b973d34146d22ddcccf8dad89e9c529d",
+    "version": 1,
+    "item": "reactive_dyes",
+    "facility": "Meghna plant (fictional)",
+    "product": "Reactive dyes, all shades",
+    "amount": 42000.0,
+    "unit": "kg",
+    "period_start": "2025-07-01",
+    "period_end": "2026-06-30",
+    "boundary": "cradle_to_gate",
+    "emissions_kg": 252000.0,
+    "methodology": "Supplier's own calculation (fictional)",
+    "factor_source": "Demonstration value. Not a published factor.",
+    "uncertainty_pct": 30.0,
+    "verification": "self_declared",
+    "data_quality": "calculated",
+    "shared_site": false,
+    "allocation_basis": null,
+    "allocation_share_pct": null,
+    "joint_ownership": false,
+    "ownership_share_pct": null,
+    "documents": [
+     "e76dd918-ba97-48c6-8d2a-2e80bc9cfe19"
+    ]
+   },
+   {
+    "request": "Dyes and auxiliaries 2025-26",
+    "submission_sha256": "7a7e3c9411036803203cf5f695deba70b973d34146d22ddcccf8dad89e9c529d",
+    "version": 1,
+    "item": "auxiliaries",
+    "facility": "Meghna plant (fictional)",
+    "product": "Levelling and washing agents",
+    "amount": 95000.0,
+    "unit": "kg",
+    "period_start": "2025-07-01",
+    "period_end": "2026-06-30",
+    "boundary": "cradle_to_gate",
+    "emissions_kg": 171000.0,
+    "methodology": "Supplier's own calculation (fictional)",
+    "factor_source": "Demonstration value. Not a published factor.",
+    "uncertainty_pct": 30.0,
+    "verification": "self_declared",
+    "data_quality": "calculated",
+    "shared_site": false,
+    "allocation_basis": null,
+    "allocation_share_pct": null,
+    "joint_ownership": false,
+    "ownership_share_pct": null,
+    "documents": [
+     "e76dd918-ba97-48c6-8d2a-2e80bc9cfe19"
+    ]
+   }
+  ],
+  "withheld_as_confidential": 0,
+  "quality": {
+   "lines": 2,
+   "blocked": 0,
+   "with_remarks": 0,
+   "clear": 2,
+   "request_level": 0
+  },
+  "statement": "Claims of suppliers that a reviewer accepted for use. They are not verified by a third party unless a line says so."
+ },
+ "calculations": {
+  "cbam": [],
+  "footprint": []
+ },
+ "limitations": [
+  "No outside person has reviewed this package.",
+  "The descriptions of requirements are short summaries. The published text of the standard or law decides.",
+  "Emissions for each greenhouse gas on its own are not calculated.",
+  "Bangla legal texts were read by machine and by a non-lawyer.",
+  "Accepted supplier figures are claims unless a line names a third-party verification."
+ ]
+}

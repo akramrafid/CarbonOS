@@ -1,0 +1,262 @@
+{
+ "document": "CARBONOS_PRODUCT_FOOTPRINT_PREPARATION",
+ "notice": "Prepared from records in CarbonOS to help a person write a report. It is not a filing, not a declaration, not legal advice and not assurance, and it does not state that the organization complies with any law or standard. It claims no conformity with ISO 14067 or any other footprint standard.",
+ "demonstration": "FICTIONAL DEMONSTRATION DATA. The company, its suppliers and every figure are invented.",
+ "version": {
+  "title": "Example for the documents",
+  "version": 1,
+  "content_sha256": "369cc47c3e2c043c8e39d5fd2ec96045d39400822c8173d9120cd3eeefd00c79",
+  "review_state": "NOT_REVIEWED",
+  "reviews": [],
+  "created_by": "demo-0522e1cd1844-contributor",
+  "created_at": "2026-12-24T14:02:04.814611",
+  "data_origin": "FICTIONAL_DEMONSTRATION"
+ },
+ "inputs": {
+  "product_id": "DKF-01",
+  "product_name": "Dyed knit fabric (fictional)",
+  "facility_id": "d4f732f1-dc3a-4f93-a7ce-8bcb7ef4fb00",
+  "period_id": "c8d2e5c5-c5fc-4a6f-ba1d-bf4319c9e3de",
+  "boundary": "cradle_to_gate",
+  "basis": "location",
+  "declared_unit": "1 kg of dyed knit fabric",
+  "output_quantity": 640000.0,
+  "output_source": "Fictional production register 2025-26",
+  "stages": [
+   {
+    "name": "Gas for steam and drying",
+    "kind": "facility",
+    "activity_types": [
+     "natural_gas"
+    ],
+    "rule": "mass",
+    "product_amount": 640000.0,
+    "facility_amount": 1000000.0,
+    "other_products": [
+     360000.0
+    ],
+    "allocation_source": "Fictional production register 2025-26",
+    "justification": null,
+    "quantity": null,
+    "unit": null,
+    "factor": null,
+    "factor_unit": null,
+    "factor_source": null,
+    "evidence": null,
+    "uncertainty_pct": null
+   },
+   {
+    "name": "Purchased electricity",
+    "kind": "facility",
+    "activity_types": [
+     "electricity"
+    ],
+    "rule": "machine_hours",
+    "product_amount": 5200.0,
+    "facility_amount": 8000.0,
+    "other_products": [
+     2800.0
+    ],
+    "allocation_source": "Fictional machine log 2025-26",
+    "justification": null,
+    "quantity": null,
+    "unit": null,
+    "factor": null,
+    "factor_unit": null,
+    "factor_source": null,
+    "evidence": null,
+    "uncertainty_pct": null
+   },
+   {
+    "name": "Diesel and refrigerant",
+    "kind": "facility",
+    "activity_types": [
+     "diesel",
+     "refrigerant"
+    ],
+    "rule": "machine_hours",
+    "product_amount": 5200.0,
+    "facility_amount": 8000.0,
+    "other_products": [
+     2800.0
+    ],
+    "allocation_source": "Fictional machine log 2025-26",
+    "justification": null,
+    "quantity": null,
+    "unit": null,
+    "factor": null,
+    "factor_unit": null,
+    "factor_source": null,
+    "evidence": null,
+    "uncertainty_pct": null
+   },
+   {
+    "name": "Cotton yarn",
+    "kind": "material",
+    "activity_types": null,
+    "rule": null,
+    "product_amount": null,
+    "facility_amount": null,
+    "other_products": null,
+    "allocation_source": null,
+    "justification": null,
+    "quantity": 688000.0,
+    "unit": "kg",
+    "factor": 3.1,
+    "factor_unit": "kg CO2e/kg",
+    "factor_source": "Demonstration value. Not a published factor.",
+    "evidence": "not_checked",
+    "uncertainty_pct": null
+   },
+   {
+    "name": "Dyes and auxiliaries",
+    "kind": "material",
+    "activity_types": null,
+    "rule": null,
+    "product_amount": null,
+    "facility_amount": null,
+    "other_products": null,
+    "allocation_source": null,
+    "justification": null,
+    "quantity": 88000.0,
+    "unit": "kg",
+    "factor": 3.09,
+    "factor_unit": "kg CO2e/kg",
+    "factor_source": "Fictional supplier statement 2025-26",
+    "evidence": "supplier_claim",
+    "uncertainty_pct": null
+   },
+   {
+    "name": "Yarn by road",
+    "kind": "transport",
+    "activity_types": null,
+    "rule": null,
+    "product_amount": null,
+    "facility_amount": null,
+    "other_products": null,
+    "allocation_source": null,
+    "justification": null,
+    "quantity": 41280.0,
+    "unit": "tonne-km",
+    "factor": 0.062,
+    "factor_unit": "kg CO2e/tonne-km",
+    "factor_source": "Demonstration value. Not a published factor.",
+    "evidence": "not_checked",
+    "uncertainty_pct": null
+   }
+  ],
+  "cut_offs": [
+   {
+    "what": "Packaging",
+    "reason": "Below 1 percent of the mass in the fictional production register"
+   }
+  ]
+ },
+ "result": {
+  "method": "pcf-foundation/1",
+  "status": "CALCULATED",
+  "review": "NOT_REVIEWED_BY_A_PRACTITIONER",
+  "problems": [],
+  "total_kg": 4988426.3033357505,
+  "per_unit_kg": 7.7944160989621105,
+  "declared_unit": "1 kg of dyed knit fabric",
+  "rows": [
+   {
+    "stage": "Gas for steam and drying",
+    "kind": "facility",
+    "kg": 1875166.4352256004,
+    "share_pct": 64.0,
+    "rule": "mass",
+    "uncertainty_pct": null,
+    "evidence": "ledger",
+    "part_pct": 37.59034054430513
+   },
+   {
+    "stage": "Purchased electricity",
+    "kind": "facility",
+    "kg": 682884.8,
+    "share_pct": 65.0,
+    "rule": "machine_hours",
+    "uncertainty_pct": null,
+    "evidence": "ledger",
+    "part_pct": 13.689383354092177
+   },
+   {
+    "stage": "Diesel and refrigerant",
+    "kind": "facility",
+    "kg": 23095.70811015,
+    "share_pct": 65.0,
+    "rule": "machine_hours",
+    "uncertainty_pct": null,
+    "evidence": "ledger",
+    "part_pct": 0.46298585376927287
+   },
+   {
+    "stage": "Cotton yarn",
+    "kind": "material",
+    "kg": 2132800.0,
+    "uncertainty_pct": null,
+    "evidence": "not_checked",
+    "part_pct": 42.75496660287035
+   },
+   {
+    "stage": "Dyes and auxiliaries",
+    "kind": "material",
+    "kg": 271920.0,
+    "uncertainty_pct": null,
+    "evidence": "supplier_claim",
+    "part_pct": 5.451017685039622
+   },
+   {
+    "stage": "Yarn by road",
+    "kind": "transport",
+    "kg": 2559.36,
+    "uncertainty_pct": null,
+    "evidence": "not_checked",
+    "part_pct": 0.051305959923444416
+   }
+  ],
+  "reconciliation": [
+   {
+    "stage": "Gas for steam and drying",
+    "facility_kg": 2929947.5550400005,
+    "product_kg": 1875166.4352256004,
+    "rest_kg": 1054781.1198144,
+    "others_stated": true
+   },
+   {
+    "stage": "Purchased electricity",
+    "facility_kg": 1050592.0,
+    "product_kg": 682884.8,
+    "rest_kg": 367707.19999999995,
+    "others_stated": true
+   },
+   {
+    "stage": "Diesel and refrigerant",
+    "facility_kg": 35531.858631,
+    "product_kg": 23095.70811015,
+    "rest_kg": 12436.150520850002,
+    "others_stated": true
+   }
+  ],
+  "left_out": [],
+  "cut_offs": [
+   {
+    "what": "Packaging",
+    "reason": "Below 1 percent of the mass in the fictional production register"
+   }
+  ],
+  "uncertainty": {
+   "status": "NOT_STATED"
+  },
+  "unchecked_kg": 2135359.36,
+  "calculation_run_id": "a4572c45-df3d-43d7-a609-5ca23d0b1769",
+  "input_sha256": "3c98ce962b7e506d3e104cbfe1dd167d2ee55821ed4f2ece5fafe8d8b62cd738",
+  "facility_types": [
+   "diesel",
+   "electricity",
+   "natural_gas",
+   "refrigerant"
+  ]
+ }
+}
