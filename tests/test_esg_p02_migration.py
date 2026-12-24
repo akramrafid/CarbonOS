@@ -254,6 +254,29 @@ class SqliteMigrationTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "cannot hold them"):
             command.downgrade(alembic_config(self.url), "0020")
 
+    def test_0022_adds_the_earth_observatory_and_keeps_its_rows(self):
+        command.upgrade(alembic_config(self.url), "0021")
+        before = rows(self.engine)
+        self.migrate()
+        self.assertEqual(rows(self.engine, {t: names for t, (names, _) in before.items()}), before)
+        org = self.execute_one("SELECT organization_id FROM esg_reporting_period LIMIT 1")[0]
+        record = ("INSERT INTO esg_geo_record (id, organization_id, kind, site_id, record_key, version, title, data_class, data_origin, content, content_sha256, file_sha256, client_key, created_by, created_at) VALUES "
+                  f"('{{}}', '{org}', '{{}}', 's', '{{}}', {{}}, 't', 'DERIVED', 'APPROVED_RECORDS', '{{{{}}}}', 'c', NULL, {{}}, 'x', '2026-01-01')")
+        review = ("INSERT INTO esg_geo_review (id, organization_id, record_id, decision, comment, prepared_by, reviewed_by, reviewed_at) VALUES "
+                  f"('{{}}', '{org}', 'r1', '{{}}', 'c', 'x', '{{}}', '2026-01-01')")
+        self.execute(record.format("r1", "FIELD", "k", 1, "'draft'"))
+        self.execute(review.format("v1", "REVIEW_REQUESTED", "x"))  # the author may ask
+        for bad in (record.format("r2", "FIELD", "k", 1, "NULL"), record.format("r2", "CREDIT", "k2", 1, "NULL"), record.format("r2", "SCENE", "k2", 1, "NULL"), record.format("r2", "FIELD", "k2", 1, "'draft'"),
+                    review.format("v2", "REVIEWED", "x"), review.format("v2", "CERTIFIED", "y"), review.format("v2", "EXTERNALLY_VERIFIED", "y")):
+            with self.assertRaises(sa.exc.IntegrityError):
+                self.execute(bad)
+        for table in ("esg_geo_record", "esg_geo_review"):
+            for sql in (f"UPDATE {table} SET organization_id = organization_id", f"DELETE FROM {table}"):
+                with self.assertRaisesRegex(sa.exc.DBAPIError, "append-only"):
+                    self.execute(sql)
+        with self.assertRaisesRegex(RuntimeError, "cannot hold them"):
+            command.downgrade(alembic_config(self.url), "0021")
+
     def execute_one(self, sql):
         with self.engine.connect() as c:
             return c.execute(sa.text(sql)).first()

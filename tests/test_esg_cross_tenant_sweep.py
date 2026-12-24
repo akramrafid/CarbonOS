@@ -36,6 +36,8 @@ SOURCE.update(policy_id="esg_base_year_policy", change_id="esg_base_year_change"
 SOURCE.update(record_id="esg_compliance_record", link_id="esg_supplier_link", submission_id="esg_supplier_submission", decision_id="esg_supplier_decision",
               share_id="esg_supplier_share", document_id="esg_evidence_document")
 BY_ROUTE["request_id", "suppliers"] = "esg_supplier_request"
+BY_ROUTE["record_id", "geo"] = "esg_geo_record"
+SOURCE.update(site_id="esg_geo_record", scene_id="esg_geo_record", before_id="esg_geo_record", after_id="esg_geo_record", confirm_id="esg_geo_record")
 WORDS = {"framework_id": "gri-climate-2016", "requirement_id": "gri-302-3", "source_id": "sweep-source", "alert_action": "acknowledge", "page": "1", "action": "confirm", "framework": "GRI", "ref": "305-1", "decision": "approve"}
 ELSEWHERE = {f"{API}/documents/{{document_id}}/chunks/{{chunk_id}}"}  # document store: see test_document_chunk below
 WITHDRAWN = {f"{API}/periods/{{period_id}}/export/cbam"}  # answers 410 to everyone
@@ -45,8 +47,10 @@ def example(schema, defs, name=""):
     """The smallest body that satisfies a JSON schema, so that a refusal is about access and not about the form."""
     if "$ref" in schema:
         return example(defs[schema["$ref"].split("/")[-1]], defs, name)
-    if "anyOf" in schema or "allOf" in schema:
-        return example((schema.get("anyOf") or schema["allOf"])[0], defs, name)
+    if {"anyOf", "allOf", "oneOf"} & set(schema):
+        return example((schema.get("anyOf") or schema.get("allOf") or schema["oneOf"])[0], defs, name)
+    if "const" in schema:
+        return schema["const"]
     if "enum" in schema:
         return schema["enum"][0]
     kind = schema.get("type")
@@ -135,6 +139,9 @@ class TestCrossTenantSweep(ESGApiTestCase):
         documents = self.client.get(f"{API}/evidence-documents", headers=self.as_(self.owner, "supplier")).json()["items"]
         steps("POST", "suppliers/shares", "supplier", {"link_id": mine["esg_supplier_link"][0]["id"], "document_id": documents[0]["id"]})
         sent = steps("POST", f"suppliers/requests/{request}/submissions", "supplier", {"content": {"lines": [{"item": "reactive_dyes"}]}, "idempotency_key": "sweep-0001"})
+        site, scene = (next(r["id"] for r in mine["esg_geo_record"] if r["kind"] == k) for k in ("SITE", "SCENE"))
+        steps("POST", f"geo/records/{scene}/review", "reviewer", {"decision": "REVIEWED", "comment": "sweep"})
+        steps("POST", f"geo/sites/{site}/field", "contributor", {"client_key": "sweep-0001", "record": {"type": "VISIT", "observed_on": "2026-01-01", "surveyor": "sweep"}})
         steps("POST", f"suppliers/submissions/{sent}/decision", "reviewer", {"decision": "INCOMPLETE", "comment": "sweep"})
 
     def test_no_route_reads_or_changes_another_organisation(self):
@@ -169,8 +176,7 @@ class TestCrossTenantSweep(ESGApiTestCase):
                     url, record = url.replace(f"{{{name}}}", str(ids[table(name, path)][0])), True
                 query = {q["name"]: ids[table(q["name"], path)][0] for q in op.get("parameters", [])
                          if q["in"] == "query" and table(q["name"], path)}
-                choices = {q["name"]: q["schema"]["enum"][0] for q in op.get("parameters", [])
-                           if q["in"] == "query" and q.get("required") and "enum" in q["schema"]}
+                choices = {q["name"]: example(q["schema"], defs, q["name"]) for q in op.get("parameters", []) if q["in"] == "query" and q.get("required")}
                 content = op.get("requestBody", {}).get("content", {})
                 body, hit = with_foreign_ids(content["application/json"]["schema"], path) if "application/json" in content else (None, [])
                 if not (record or query or hit):

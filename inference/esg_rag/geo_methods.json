@@ -1,0 +1,148 @@
+{
+ "checked_on": "2026-12-25",
+ "note": "Status as read on the publisher's pages on the date above. Whoever uses a methodology checks it again and with a specialist.",
+ "methodologies": {
+  "VM0047-1.1": {
+   "name": "VM0047 Afforestation, Reforestation and Revegetation",
+   "version": "1.1",
+   "publisher": "Verra",
+   "status": "ACTIVE",
+   "since": "2025-05-14",
+   "land": [
+    "FOREST",
+    "CROPLAND",
+    "GRASSLAND"
+   ],
+   "sha256": "2fdccb9764a0b06283e974142d0ff250910f81686dc53bcc197f6cf90d53de3d",
+   "use": "Appendix 1 is implemented as a comparison of a satellite index. Field measurement stays compulsory. Not enough alone for wetlands."
+  },
+  "VM0047-1.2": {
+   "name": "VM0047 Afforestation, Reforestation and Revegetation",
+   "version": "1.2 (proposal)",
+   "publisher": "Verra",
+   "status": "PROPOSED",
+   "since": null,
+   "land": [
+    "FOREST",
+    "CROPLAND",
+    "GRASSLAND"
+   ],
+   "sha256": null,
+   "use": "In consultation from 17 December 2026 to 29 January 2027. Not used."
+  },
+  "VM0033-2.1": {
+   "name": "VM0033 Tidal Wetland and Seagrass Restoration",
+   "version": "2.1",
+   "publisher": "Verra",
+   "status": "ACTIVE",
+   "since": "2023-09-04",
+   "land": [
+    "MANGROVE",
+    "WETLAND"
+   ],
+   "sha256": "c7027852b6762734f4130dd010b22bd95720b96852e98f6e8874967a11641158",
+   "use": "Read for its pools and conditions. No calculation is implemented."
+  },
+  "VM0033-3.0": {
+   "name": "VM0033 Tidal Wetland and Seagrass Restoration",
+   "version": "3.0 (draft)",
+   "publisher": "Verra",
+   "status": "PROPOSED",
+   "since": null,
+   "land": [
+    "MANGROVE",
+    "WETLAND"
+   ],
+   "sha256": null,
+   "use": "Under review. Not used."
+  },
+  "VM0051-1.1": {
+   "name": "VM0051 Improved Management in Rice Production Systems",
+   "version": "1.1",
+   "publisher": "Verra",
+   "status": "ACTIVE",
+   "since": "2026-07-14",
+   "land": [
+    "RICE"
+   ],
+   "sha256": "9b9738840824f5919e3a76f8807c68743ae3d64b5d931cda27598f3ab32c64e2",
+   "use": "Its list of required evidence is used as a checklist. No methane figure is calculated."
+  },
+  "AMS-III.AU": {
+   "name": "AMS-III.AU Methane emission reduction by adjusted water management in rice",
+   "version": "4.0",
+   "publisher": "UNFCCC CDM, as listed by Verra",
+   "status": "INACTIVE",
+   "since": null,
+   "land": [
+    "RICE"
+   ],
+   "sha256": null,
+   "use": "Inactivated for the VCS programme in March 2023. Refused."
+  },
+  "VM0044-1.2": {
+   "name": "VM0044 Biochar Utilization in Soil and Non-Soil Applications",
+   "version": "1.2",
+   "publisher": "Verra",
+   "status": "ACTIVE",
+   "since": "2025-06-27",
+   "land": [
+    "CROPLAND",
+    "GRASSLAND"
+   ],
+   "sha256": "5ceeb2e7e8d6f85d9881790bf440a0e4ce6c93bed84d4e9ea2d5fbe5219ac7b0",
+   "use": "Its list of required evidence is used as a checklist. No removal is calculated."
+  }
+ },
+ "analysis": {
+  "min_valid_share": 0.6,
+  "max_season_gap_days": 45
+ },
+ "land_cover": {
+  "used": "ESA WorldCover 2021 v200",
+  "own_model": "REJECTED",
+  "why": "Tested on 8 tiles with expert labels between 84 and 96 E, 20 and 28 N, that the model had never seen",
+  "agreement": {
+   "worldcover_2021": [
+    0.794,
+    0.709,
+    0.862
+   ],
+   "fixed_rules": [
+    0.584,
+    0.466,
+    0.71
+   ],
+   "own_forest": [
+    0.339,
+    0.176,
+    0.534
+   ]
+  },
+  "tiles_in_bangladesh": 1,
+  "local_accuracy": "NOT_EVALUATED"
+ },
+ "matching": {
+  "area": "Hill forest in the south-east of Bangladesh, Landsat 2009 to 2025, no project",
+  "trials": 300,
+  "false_alarm": {
+   "clustered": [
+    0.023,
+    0.006,
+    0.04
+   ],
+   "scattered": [
+    0.0,
+    0.0,
+    0.01
+   ]
+  },
+  "planted_trend_found": 0.96
+ },
+ "biomass": {
+  "trees_tested": 77,
+  "equations": "geo_equations.json",
+  "satellite_model": "NONE",
+  "local_validation": "NOT_EVALUATED"
+ }
+}

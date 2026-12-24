@@ -93,7 +93,7 @@ def plot(trees, design, equation_id) -> dict:
         return _refuse("PLOT_AREA_MISSING")
     total, problems, untested = 0.0, {}, 0
     for t in trees:
-        part = [d for d in design if d.get("min_dbh", 0) <= t.get("dbh_cm", -1) < d.get("max_dbh", math.inf)]
+        part = [d for d in design if d.get("min_dbh", 0) <= t.get("dbh_cm", -1) < (d.get("max_dbh") or math.inf)]
         if len(part) != 1:
             problems["TREE_FITS_NO_SUBPLOT"] = problems.get("TREE_FITS_NO_SUBPLOT", 0) + 1
             continue

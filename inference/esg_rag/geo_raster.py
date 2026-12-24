@@ -17,7 +17,7 @@ import numpy as np
 import shapely
 
 FORMAT = "carbonos-scene-1"
-METHOD = "geo-raster-1.0"
+METHOD = "geo-raster-1.0"  # goes into every stored result; a change of any rule below needs a new number
 FINE, COARSE = ("blue", "green", "red", "nir"), ("nir08", "swir16", "swir22")
 VALID, WATER, CLOUD, SHADOW, SNOW, NO_DATA, NEAR_CLOUD = range(7)
 MASK_NAMES = ("VALID", "WATER", "CLOUD", "SHADOW", "SNOW", "NO_DATA", "NEAR_CLOUD")
@@ -190,7 +190,8 @@ def class_hectares(classes, share, true_ha, names) -> dict:
 
 # --- change ---------------------------------------------------------------------------------------------------
 
-LOSS, STEADY, GAIN, UNKNOWN = -1, 0, 1, 9
+LOSS, STEADY, GAIN, WATER_BOTH, TO_WATER, TO_LAND, NOT_CONFIRMED, UNKNOWN = -1, 0, 1, 2, 3, 4, 5, 9
+CHANGE_NAMES = {LOSS: "LOSS", STEADY: "STEADY", GAIN: "GAIN", WATER_BOTH: "WATER_BOTH", TO_WATER: "TO_WATER", TO_LAND: "TO_LAND", NOT_CONFIRMED: "NOT_CONFIRMED", UNKNOWN: "UNKNOWN"}
 
 
 def season_gap(first, second) -> int:
@@ -199,36 +200,57 @@ def season_gap(first, second) -> int:
     return min(gap, 365 - gap)
 
 
-def change(before, after, floor=0.15, sigmas=3.0, min_pixels=5) -> dict:
-    """
-    Where an index changed by more than the two scenes differ anyway.
+def water(scene, mask=None) -> np.ndarray:
+    """Open water as MNDWI above 0, on the coarse grid: 1 water, 0 land, missing where unseen. The tide at the moment counts."""
+    v = index(scene, "mndwi", mask)
+    return np.where(np.isfinite(v), (v > 0).astype(np.float32), np.nan)
 
-    The shift common to the whole window (light, haze, season) is measured with the median and the spread with the median
-    absolute deviation. A pixel is a candidate if its difference lies outside `sigmas` spreads and is larger than `floor`.
-    Groups smaller than `min_pixels` are left out. The result is a candidate, not a cause.
+
+def _patches(hit, min_pixels):
+    n, labels, stats, _ = cv2.connectedComponentsWithStats(hit.astype(np.uint8), connectivity=8)
+    keep = np.zeros(n, bool)
+    keep[1:] = stats[1:, cv2.CC_STAT_AREA] >= min_pixels
+    return keep[labels]
+
+
+def change(before, after, water_before=None, water_after=None, floor=0.15, sigmas=3.0, min_pixels=5) -> dict:
     """
-    both = np.isfinite(before) & np.isfinite(after)
-    delta = np.where(both, after - before, np.nan).astype(np.float32)
+    Where an index changed by more than the two scenes differ anyway, and where land and open water changed places.
+
+    The shift common to all land (light, haze, season) is measured with the median and the spread with the median absolute
+    deviation. A pixel is a candidate if its difference lies outside `sigmas` spreads and is larger than `floor`. Groups smaller
+    than `min_pixels` are left out. Over open water an index of plants means nothing, so water is kept apart. A candidate is
+    something to look at, not a cause.
+    """
+    seen = np.isfinite(before) & np.isfinite(after)
+    wet = lambda w: np.zeros(before.shape, bool) if w is None else np.nan_to_num(w, nan=0) > 0
+    for w in (water_before, water_after):
+        if w is not None:
+            seen &= np.isfinite(w)
+    was, now = wet(water_before), wet(water_after)
+    land = seen & ~was & ~now
+    delta = np.where(land, after - before, np.nan).astype(np.float32)
     out = np.full(delta.shape, UNKNOWN, np.int8)
-    if both.sum() < 100:
-        return {"delta": delta, "classes": out, "shift": None, "spread": None, "threshold": None, "compared": int(both.sum())}
-    shift = float(np.median(delta[both]))
-    spread = float(1.4826 * np.median(np.abs(delta[both] - shift)))
+    result = {"delta": delta, "classes": out, "shift": None, "spread": None, "threshold": None, "compared": int(seen.sum())}
+    if land.sum() < 100:
+        return result
+    shift = float(np.median(delta[land]))
+    spread = float(1.4826 * np.median(np.abs(delta[land] - shift)))
     threshold = max(floor, sigmas * spread)
-    moved = delta - shift
-    out[both] = STEADY
-    for value, hit in ((LOSS, moved <= -threshold), (GAIN, moved >= threshold)):
-        n, labels, stats, _ = cv2.connectedComponentsWithStats((hit & both).astype(np.uint8), connectivity=8)
-        keep = np.zeros(n, bool)
-        keep[1:] = stats[1:, cv2.CC_STAT_AREA] >= min_pixels
-        out[keep[labels]] = value
-    return {"delta": delta, "classes": out, "shift": shift, "spread": spread, "threshold": threshold, "compared": int(both.sum())}
+    moved = np.nan_to_num(delta - shift, nan=0.0)
+    out[seen] = STEADY
+    out[seen & was & now] = WATER_BOTH
+    for value, hit in ((LOSS, land & (moved <= -threshold)), (GAIN, land & (moved >= threshold)), (TO_WATER, seen & ~was & now), (TO_LAND, seen & was & ~now)):
+        out[_patches(hit, min_pixels)] = value
+    return {**result, "shift": shift, "spread": spread, "threshold": threshold}
 
 
 def seen_twice(first, second) -> np.ndarray:
-    """Candidates that a later scene shows again; what only one of them can judge is unknown."""
-    out = np.where(first == second, first, STEADY).astype(np.int8)
+    """Candidates that a second later scene shows as well. Others are not confirmed; what one of the two cannot judge is unknown."""
+    out = np.where(first == second, first, NOT_CONFIRMED).astype(np.int8)
     out[(first == UNKNOWN) | (second == UNKNOWN)] = UNKNOWN
+    calm = np.isin(first, (STEADY, WATER_BOTH)) & (first != second) & (second != UNKNOWN)
+    out[calm] = first[calm]  # no candidate in the scene that is asked about
     return out
 
 

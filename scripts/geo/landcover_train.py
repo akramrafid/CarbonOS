@@ -2,7 +2,7 @@
 Chooses and tests the land-cover model by the written plan (docs/carbonos-v4/p08/evidence/landcover/protocol.json).
 
     python scripts/geo/landcover_train.py choose TILE_FOLDER    block cross-validation without the held-out region; writes choice.json
-    python scripts/geo/landcover_train.py final TILE_FOLDER     once, after choose: held-out region, and the model file of the service
+    python scripts/geo/landcover_train.py final TILE_FOLDER     once, after choose: held-out region; writes the model file beside this script
 
 Settings of both models were fixed before the first run and never tuned: there is no search in this file.
 """
@@ -15,7 +15,7 @@ from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassif
 
 ROOT = pathlib.Path(__file__).parents[2]
 sys.path.insert(0, str(ROOT / "inference"))
-from esg_rag import geo_landcover as lc  # noqa: E402
+import landcover_model as lc  # noqa: E402
 
 DIR = ROOT / "docs/carbonos-v4/p08/evidence/landcover"
 plan = json.loads((DIR / "protocol.json").read_text())

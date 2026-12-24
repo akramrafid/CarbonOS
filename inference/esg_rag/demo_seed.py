@@ -18,7 +18,7 @@ from pathlib import Path
 import yaml
 from sqlalchemy import select
 
-from . import bill_extract, bill_profiles, bill_service, compliance_demo, document_store, esg_metrics, evidence_service, factor_service, ledger, tenancy
+from . import bill_extract, bill_profiles, bill_service, compliance_demo, document_store, esg_metrics, evidence_service, factor_service, geo_service, ledger, tenancy
 from .auth import Principal
 from .database import Base, EsgBase
 from .ledger_models import (ActivityRecord, Bill, BillParameter, BillProfile, EvidenceDocument,
@@ -245,6 +245,7 @@ def _seed(db, fx: dict, sub: str, org_id) -> dict:
         if p["lock"]:
             ledger.lock_period(db, reviewer, periods[p["key"]].id, run.id)
     compliance_demo.seed(db, sub, owner, contributor, reviewer)
+    geo_service.seed_demo(db, contributor, reviewer)
 
     return {"organization_id": org.id, "organization_name": org.name, "sub": sub, "facilities": facilities,
             "periods": {k: p.id for k, p in periods.items()}, "live_bill": live_bill_summary(facilities),

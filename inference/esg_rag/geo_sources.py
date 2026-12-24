@@ -31,7 +31,9 @@ SOURCES = {
         "licence_url": "https://www.usgs.gov/emergency-operations-portal/data-policy",
         "assets": {"blue": "blue", "green": "green", "red": "red", "nir": "nir08", "nir08": "nir08", "swir16": "swir16", "swir22": "swir22", "qa": "qa_pixel"}},
 }
-HOSTS = {"earth-search.aws.element84.com", "sentinel-cogs.s3.us-west-2.amazonaws.com", "planetarycomputer.microsoft.com", "landsateuwest.blob.core.windows.net"}
+WORLDCOVER = {"name": "ESA WorldCover 10 m 2021 v200", "provider": "ESA WorldCover consortium", "archive": "AWS Open Data, esa-worldcover", "licence": "CC BY 4.0", "doi": "10.5281/zenodo.7254221",
+              "attribution": "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium"}
+HOSTS = {"esa-worldcover.s3.eu-central-1.amazonaws.com", "earth-search.aws.element84.com", "sentinel-cogs.s3.us-west-2.amazonaws.com", "planetarycomputer.microsoft.com", "landsateuwest.blob.core.windows.net"}
 TRIES, TIMEOUT = 3, 20
 AGENT = {"User-Agent": "generic-earth-observation-client/1.0", "Accept": "application/json"}
 
@@ -143,6 +145,25 @@ def offset_of(item) -> tuple:
     return 0.0001, 0.0 if not newer or done else -0.1
 
 
+def check_offset(scene) -> None:
+    """
+    Compares the numbers with what the catalogue says about the offset, because the catalogue can be wrong.
+
+    Seen on S2B_45QYE_20250214_0_L2A: marked as "offset not applied" although it was, so that taking it off makes forest black. Clear
+    ground with negative visible light, or a newer scene in which nothing in any band is darker than the offset, is refused.
+    """
+    if scene.meta["sensor"] != "sentinel-2" or float(scene.meta["processing_baseline"] or 0) < 4.0:
+        return
+    clear = gr.upscale(np.isin(gr.quality(scene, 0), gr.USABLE), scene.ratio)
+    if clear.sum() < 100:
+        return
+    k, b = scene.meta["scale"], scene.meta["offset"]
+    negative = np.any([(scene.bands[n][clear] * k + b) < -0.005 for n in ("blue", "green", "red")], axis=0).mean()
+    darkest = min(np.percentile(scene.bands[n][clear], 0.1) for n in gr.FINE)
+    if (b and negative > 0.05) or (not b and darkest >= 1000):
+        raise SourceProblem("SCENE_BRIGHTNESS_UNCLEAR", "The catalogue's note about the brightness offset does not fit the pixels of this scene. Choose another date")
+
+
 def _sign(url, wait=time.sleep):
     token = ask("https://planetarycomputer.microsoft.com/api/sas/v1/token/landsateuwest/landsat-c2", wait=wait)["token"]
     return lambda u: f"{u}?{token}"
@@ -159,6 +180,39 @@ def window(polygon, epsg, px, ratio, origin, size, margin_px=20) -> dict:
     return {"epsg": epsg, "px": px, "ratio": ratio, "x0": x0 + left * px, "y0": y0 - top * px, "w": right - left, "h": bottom - top, "col": left, "row": top}
 
 
+OPTIONS = dict(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_TIMEOUT=str(TIMEOUT), GDAL_HTTP_MAX_RETRY="2", GDAL_HTTP_RETRY_DELAY="1",
+               AWS_NO_SIGN_REQUEST="YES", CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif,.TIF", GDAL_HTTP_USERAGENT=AGENT["User-Agent"])
+
+
+def fetch_worldcover(polygon) -> gr.Scene:
+    """The published land-cover map of 2021 over the parcel, on its own grid of 1/12000 degree. A parcel on a sheet edge is refused."""
+    import rasterio
+    from rasterio.windows import Window
+    if not enabled():
+        raise SourceProblem("LIVE_SOURCES_OFF", "Live downloads are switched off here. Stored observations can still be opened")
+    w, s, e, n = polygon.bounds
+    la, lo = int(np.floor(s / 3) * 3), int(np.floor(w / 3) * 3)
+    if n >= la + 3 or e >= lo + 3:
+        raise SourceProblem("ACROSS_MAP_SHEETS", "The parcel lies on the edge of two map sheets, which is not supported")
+    sheet = f"{'N' if la >= 0 else 'S'}{abs(la):02d}{'E' if lo >= 0 else 'W'}{abs(lo):03d}"
+    url = _allowed(f"https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_{sheet}_Map.tif")
+    try:
+        with rasterio.Env(**OPTIONS), rasterio.open(url) as d:
+            t = d.transform
+            g = window(polygon, d.crs.to_epsg(), t.a, 1, (t.c, t.f), (d.height, d.width))
+            a = d.read(1, window=Window(g["col"], g["row"], g["w"], g["h"]))
+    except rasterio.errors.RasterioError:
+        raise SourceProblem("DOWNLOAD_FAILED", "The map could not be read from the archive") from None
+    if a.shape != (g["h"], g["w"]):
+        raise SourceProblem("DOWNLOAD_INCOMPLETE", "A part of the map is missing")
+    src = WORLDCOVER
+    scene = gr.Scene({"source": "worldcover", "sensor": "worldcover", "item_id": f"ESA_WorldCover_10m_2021_v200_{sheet}", "datetime": "2021-12-31T00:00:00Z", "platform": None, "product": "ESA WorldCover 2021 v200",
+                      "level": "Published classification", "grid": {k: v for k, v in g.items() if k not in ("col", "row")}, "nodata": 0, "catalogue_url": url, "bands": {"classes": {"asset": "Map", "url": url}},
+                      "attribution": src["attribution"], "licence": src["licence"], "doi": src["doi"], "fetched_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}, {"classes": a})
+    scene.meta["sha256"] = gr.digest(scene)
+    return scene
+
+
 def fetch(polygon, source, item_id, wait=time.sleep) -> gr.Scene:
     """Reads the bands of one scene over the parcel, at the resolution of the sensor, and records where every number came from."""
     import rasterio
@@ -170,13 +224,11 @@ def fetch(polygon, source, item_id, wait=time.sleep) -> gr.Scene:
     p = item["properties"]
     scale, offset = offset_of(item) if source == "sentinel-2" else (0.0000275, -0.2)
     sign = _sign(src["catalogue"], wait) if source == "landsat" else (lambda u: u)
-    options = dict(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_TIMEOUT=str(TIMEOUT), GDAL_HTTP_MAX_RETRY="2", GDAL_HTTP_RETRY_DELAY="1",
-                   AWS_NO_SIGN_REQUEST="YES", CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif,.TIF", GDAL_HTTP_USERAGENT=AGENT["User-Agent"])
 
     def read(name):
         href = _allowed(item["assets"][src["assets"][name]]["href"])
         # Each thread opens its own handle; rasterio handles are not shared.
-        with rasterio.Env(**options), rasterio.open(sign(href)) as d:
+        with rasterio.Env(**OPTIONS), rasterio.open(sign(href)) as d:
             t = d.transform
             if d.crs is None or t.b or t.d or not d.crs.is_projected:
                 raise SourceProblem("IMAGE_NOT_GEOREFERENCED", "The image has no usable position")
@@ -208,5 +260,6 @@ def fetch(polygon, source, item_id, wait=time.sleep) -> gr.Scene:
             "bands": {n: {"asset": src["assets"][n], "url": href} for n, _, _, href in parts}, "attribution": src["attribution"].format(year=year), "licence": src["licence"],
             "fetched_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}
     scene = gr.Scene(meta, {n: a for n, a, _, _ in parts})
+    check_offset(scene)
     meta["sha256"] = gr.digest(scene)
     return scene

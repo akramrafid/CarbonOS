@@ -1,0 +1,114 @@
+{
+ "notice": "Genuine public satellite observations of a public coast in the Sundarbans, stored for use without a network. The place is an example: no company, project, farmer or government body takes part.",
+ "title": "Katka coast, Sundarbans",
+ "title_bn": "কটকা উপকূল, সুন্দরবন",
+ "area": {
+  "type": "Polygon",
+  "coordinates": [
+   [
+    [
+     89.78,
+     21.842
+    ],
+    [
+     89.82,
+     21.842
+    ],
+    [
+     89.82,
+     21.878
+    ],
+    [
+     89.78,
+     21.878
+    ],
+    [
+     89.78,
+     21.842
+    ]
+   ]
+  ]
+ },
+ "files": [
+  {
+   "file": "LT05_L2SP_137045_20010121_02_T1.npz",
+   "sha256": "d39672bddada5050b3b2dc60df2802860b06c1889d4f691ef59836c6953e6299",
+   "bytes": 203351,
+   "item_id": "LT05_L2SP_137045_20010121_02_T1",
+   "datetime": "2001-01-21T04:05:06.599025Z",
+   "source": "landsat"
+  },
+  {
+   "file": "LC08_L2SP_137045_20160115_02_T1.npz",
+   "sha256": "98be37d80a4cc35d14c7d18093a124b0a61af6fb547dee596c3e68cf2649c561",
+   "bytes": 349532,
+   "item_id": "LC08_L2SP_137045_20160115_02_T1",
+   "datetime": "2016-01-15T04:25:18.179204Z",
+   "source": "landsat"
+  },
+  {
+   "file": "S2B_45QYE_20180221_1_L2A.npz",
+   "sha256": "23371233fc0273bfe403bf92c9e6925a4f961a774b84066b78dcaa46e4324987",
+   "bytes": 1276490,
+   "item_id": "S2B_45QYE_20180221_1_L2A",
+   "datetime": "2018-02-21T04:42:22.758000Z",
+   "source": "sentinel-2"
+  },
+  {
+   "file": "S2B_45QYE_20200211_1_L2A.npz",
+   "sha256": "37334d0193e825ef68c71510493f6426d63b11fab8d03c9c1f269331d42eff56",
+   "bytes": 1258499,
+   "item_id": "S2B_45QYE_20200211_1_L2A",
+   "datetime": "2020-02-11T04:42:25.665000Z",
+   "source": "sentinel-2"
+  },
+  {
+   "file": "ESA_WorldCover_10m_2021_v200_N21E087.npz",
+   "sha256": "3d256a72f197bdf5d003cbbe512877a3ea50db06dc3fad259eb465b3fffd21cb",
+   "bytes": 5672,
+   "item_id": "ESA_WorldCover_10m_2021_v200_N21E087",
+   "datetime": "2021-12-31T00:00:00Z",
+   "source": "worldcover"
+  },
+  {
+   "file": "S2A_45QYE_20220215_0_L2A.npz",
+   "sha256": "e4ef347751271d399b9e09f20006d04c547538d8827be28f7bd60f9356048696",
+   "bytes": 1259125,
+   "item_id": "S2A_45QYE_20220215_0_L2A",
+   "datetime": "2022-02-15T04:42:31.080000Z",
+   "source": "sentinel-2"
+  },
+  {
+   "file": "S2B_45QYE_20240210_0_L2A.npz",
+   "sha256": "44cb1c57849321b69eba91824ab9046caf74171819e722a8079696aa91b2d644",
+   "bytes": 1287649,
+   "item_id": "S2B_45QYE_20240210_0_L2A",
+   "datetime": "2024-02-10T04:42:31.079000Z",
+   "source": "sentinel-2"
+  },
+  {
+   "file": "S2A_45QYE_20240714_0_L2A.npz",
+   "sha256": "80ba1903e218095770d418a1242e4987bb255250d832c19679b1b884423f3b0c",
+   "bytes": 1495727,
+   "item_id": "S2A_45QYE_20240714_0_L2A",
+   "datetime": "2024-07-14T04:42:32.869000Z",
+   "source": "sentinel-2"
+  },
+  {
+   "file": "S2B_45QYE_20241216_0_L2A.npz",
+   "sha256": "61aede337e13919a38e9ef06259aa71b56471040560c986e3df7f176fd6ad50b",
+   "bytes": 1264314,
+   "item_id": "S2B_45QYE_20241216_0_L2A",
+   "datetime": "2024-12-16T04:42:31.830000Z",
+   "source": "sentinel-2"
+  },
+  {
+   "file": "S2A_45QYE_20260209_1_L2A.npz",
+   "sha256": "4c0c3c6272fe50eab8291dc9de46f6af256b0aa864775476496968d33b4886b1",
+   "bytes": 1304214,
+   "item_id": "S2A_45QYE_20260209_1_L2A",
+   "datetime": "2026-02-09T04:42:52.190000Z",
+   "source": "sentinel-2"
+  }
+ ]
+}

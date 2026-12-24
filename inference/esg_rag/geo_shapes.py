@@ -130,7 +130,7 @@ def utm(polygon) -> int:
 
 
 def project(polygon, epsg):
-    return reproject(Transformer.from_crs("EPSG:4326", f"EPSG:{epsg}", always_xy=True).transform, polygon)
+    return shapely.transform(polygon, Transformer.from_crs("EPSG:4326", f"EPSG:{epsg}", always_xy=True).transform, interleaved=False)
 
 
 def geojson(polygon) -> dict:
