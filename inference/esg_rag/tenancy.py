@@ -28,12 +28,14 @@ OWNED = (  # organization_id NOT NULL
     "esg_period_restatement_request", "esg_base_year_policy", "esg_base_year_change", "esg_base_year_restatement",
     "esg_metric_observation", "esg_disclosure_response", "esg_bill", "esg_bill_value",
     "esg_evidence_document", "esg_climate_forecast", "esg_climate_alert",
-    "esg_decarb_scenario", "esg_decarb_review")
+    "esg_decarb_scenario", "esg_decarb_review", "esg_compliance_record", "esg_compliance_review", "esg_supplier_link", "esg_supplier_request",
+    "esg_supplier_submission", "esg_supplier_decision", "esg_supplier_share", "esg_supplier_proposal")
 SHARED = ("esg_emission_factor", "esg_bill_parameter", "esg_bill_profile")  # organization_id NULL = for everybody
 DOCUMENTS = ("esg_rag_document", "esg_rag_querylog")  # tenant_id; the global corpora have fixed owners
 GLOBAL_DOCUMENT_OWNERS = ("global_regulatory", "global_ef")
 APPEND_ONLY = ("esg_audit_event", "esg_report_snapshot", "esg_calculation_run", "esg_calculation_line",
-               "esg_climate_forecast", "esg_decarb_scenario", "esg_decarb_review")
+               "esg_climate_forecast", "esg_decarb_scenario", "esg_decarb_review", "esg_compliance_record", "esg_compliance_review",
+               "esg_supplier_request", "esg_supplier_submission", "esg_supplier_decision", "esg_supplier_proposal")
 OTHERS = ("esg_organization", "esg_membership", "esg_invitation", "esg_audit_event", "esg_rag_chunk")
 PROTECTED = OWNED + SHARED + DOCUMENTS + OTHERS
 READ_ONLY = ("esg_emission_factors", "esg_alembic_version")
@@ -103,6 +105,19 @@ def policies():
     out.append(("esg_invitation", "tenant", "ALL", own, own))
     out.append(("esg_invitation", "holder_read", "SELECT", f"token_sha256 = {_INVITE}", None))
     out.append(("esg_invitation", "holder_accept", "UPDATE", f"token_sha256 = {_INVITE}", f"token_sha256 = {_INVITE}"))
+    # The supplier network. Two organizations, and neither enters the other: each policy opens one table for one side, for
+    # reading, and only through a relationship that is active now. The subqueries run under these same policies.
+    supplier = f"supplier_organization_id = {_ORG}"
+    out.append(("esg_supplier_link", "supplier_read", "SELECT", supplier, None))
+    out.append(("esg_supplier_link", "supplier_end", "UPDATE", f"{supplier} AND status = 'ACTIVE'", f"{supplier} AND status = 'REVOKED'"))
+    out.append(("esg_supplier_link", "holder_read", "SELECT", f"token_sha256 = {_INVITE}", None))
+    out.append(("esg_supplier_link", "holder_answer", "UPDATE", f"token_sha256 = {_INVITE} AND status = 'INVITED'",
+                f"token_sha256 = {_INVITE} AND {supplier} AND status IN ('ACTIVE','DECLINED')"))
+    linked = "EXISTS (SELECT 1 FROM esg_supplier_link l WHERE l.id = {0}.link_id AND l.status = 'ACTIVE' AND l.{1} = " + _ORG + ")"
+    for t in ("esg_supplier_request", "esg_supplier_decision"):  # the buyer's rows, read by the supplier they concern
+        out.append((t, "supplier_read", "SELECT", linked.format(t, "supplier_organization_id"), None))
+    for t, more in (("esg_supplier_submission", ""), ("esg_supplier_share", " AND revoked_at IS NULL")):  # and the other way round
+        out.append((t, "buyer_read", "SELECT", f"buyer_organization_id = {_ORG}{more} AND " + linked.format(t, "organization_id"), None))
     # The reading service must see which organization has a file waiting. It then enters that organization to do the work.
     out.append(("esg_evidence_document", "queue_read", "SELECT", f"status IN ('UPLOADED','PROCESSING') AND {_WORKER}", None))
     for t in DOCUMENTS:

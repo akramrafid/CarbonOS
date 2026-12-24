@@ -8,7 +8,7 @@ from sqlalchemy import engine_from_config, pool
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from esg_rag.database import EsgBase  # noqa: E402
-from esg_rag import climate_tables, decarb_tables, ledger_models  # noqa: E402,F401  (registers tables)
+from esg_rag import climate_tables, compliance_tables, decarb_tables, ledger_models  # noqa: E402,F401  (registers tables)
 
 config = context.config
 target_metadata = EsgBase.metadata
