@@ -456,6 +456,7 @@ async function rehearse(browser, run) {
     });
     await step('7-field-evidence', async () => {
       await open(G.view.field);
+      await hub.locator('[data-missing-evidence] [data-need]').first().waitFor();
       check(await hub.locator('[data-missing-evidence] [data-need]').count() > 5, 'the missing evidence is not listed');
     });
     await step('8-green-is-not-carbon', async () => {

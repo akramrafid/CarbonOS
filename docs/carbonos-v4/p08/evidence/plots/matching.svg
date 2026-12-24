@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 306" role="img" aria-label="Matched plots: how often a difference is found where there is no project" font-family="system-ui, sans-serif">
+<rect width="760" height="306" fill="#ffffff"/>
+<text x="20" y="28" font-size="16" font-weight="600" fill="#191919">Matched plots: how often a difference is found where there is no project</text>
+<text x="20" y="48" font-size="12" fill="#5c5c5c">Hill forest in Bangladesh, 300 trials each, Landsat 2008 to 2025. Line: 95 % interval.</text>
+<line x1="268.0" x2="268.0" y1="66" y2="244" stroke="#d9d9d9"/>
+<text x="268.0" y="262" font-size="12" fill="#5c5c5c" text-anchor="middle">0 %</text>
+<line x1="336.4" x2="336.4" y1="66" y2="244" stroke="#d9d9d9"/>
+<text x="336.4" y="262" font-size="12" fill="#5c5c5c" text-anchor="middle">2 %</text>
+<line x1="404.8" x2="404.8" y1="66" y2="244" stroke="#d9d9d9"/>
+<text x="404.8" y="262" font-size="12" fill="#5c5c5c" text-anchor="middle">4 %</text>
+<line x1="473.2" x2="473.2" y1="66" y2="244" stroke="#d9d9d9"/>
+<text x="473.2" y="262" font-size="12" fill="#5c5c5c" text-anchor="middle">6 %</text>
+<line x1="541.6" x2="541.6" y1="66" y2="244" stroke="#d9d9d9"/>
+<text x="541.6" y="262" font-size="12" fill="#5c5c5c" text-anchor="middle">8 %</text>
+<line x1="610.0" x2="610.0" y1="66" y2="244" stroke="#d9d9d9"/>
+<text x="610.0" y="262" font-size="12" fill="#5c5c5c" text-anchor="middle">10 %</text>
+<line x1="439.0" x2="439.0" y1="66" y2="244" stroke="#191919" stroke-dasharray="4 3"/>
+<text x="439.0" y="282" font-size="12" fill="#191919" text-anchor="middle">5 % expected by chance</text>
+<text x="254" y="95.0" font-size="13" fill="#191919" text-anchor="end">Together, 1 neighbour, from 2018</text>
+<line x1="288.5" x2="404.8" y1="91.0" y2="91.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="346.7" cy="91.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="624" y="95.0" font-size="12" fill="#191919">2.3 %</text>
+<text x="254" y="129.0" font-size="13" fill="#191919" text-anchor="end">Together, 5 neighbours, from 2018</text>
+<line x1="363.8" x2="541.6" y1="125.0" y2="125.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="452.7" cy="125.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="624" y="129.0" font-size="12" fill="#191919">5.4 %</text>
+<text x="254" y="163.0" font-size="13" fill="#191919" text-anchor="end">Scattered, 1 neighbour, from 2018</text>
+<line x1="268.0" x2="268.0" y1="159.0" y2="159.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="268.0" cy="159.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="624" y="163.0" font-size="12" fill="#191919">0.0 %</text>
+<text x="254" y="197.0" font-size="13" fill="#191919" text-anchor="end">Scattered, 5 neighbours, from 2018</text>
+<line x1="268.0" x2="322.7" y1="193.0" y2="193.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="291.9" cy="193.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="624" y="197.0" font-size="12" fill="#191919">0.7 %</text>
+<text x="254" y="231.0" font-size="13" fill="#191919" text-anchor="end">Together, 1 neighbour, from 2014</text>
+<line x1="281.7" x2="391.1" y1="227.0" y2="227.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="336.4" cy="227.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="624" y="231.0" font-size="12" fill="#191919">2.0 %</text>
+</svg>

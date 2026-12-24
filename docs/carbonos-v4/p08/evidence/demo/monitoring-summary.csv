@@ -1,0 +1,50 @@
+﻿section,item,date,value,unit,note
+record,notice,,"Observations from public satellites and records from the ground, with what was worked out from them. This is not a statement about carbon credits: no removal or reduction was verified, and none is claimed.",,
+record,title,,"Katka coast, Sundarbans, 2026-12-25",,
+record,version,,1,,
+record,state,,PROCESSED,,
+record,content_sha256,,93d8d21a9a70ec5a3040101f8102ea2aceba35cd8b4583a7cb156d2df98319ca,,
+record,created_at,,2026-12-24 20:36:05.278053,,
+record,data_origin,,FICTIONAL_DEMONSTRATION,,
+record,demonstration,,The organization is fictional. The satellite images are genuine public observations of an example area. No project takes part.,,
+observation,LT05_L2SP_137045_20010121_02_T1,2001-01-21T04:05:06.599025Z,100.0,% usable,Landsat image courtesy of the U.S. Geological Survey; No restrictions on use stated by the catalogue; attribution requested; sha256 b9b3dafcffff7315f8f7a4ba430cc18f34aacdf904b528176d1477ba48655d1e
+observation,LC08_L2SP_137045_20160115_02_T1,2016-01-15T04:25:18.179204Z,100.0,% usable,Landsat image courtesy of the U.S. Geological Survey; No restrictions on use stated by the catalogue; attribution requested; sha256 4408d5ff9bff27f8111354115659a395f3a8db1228bee34366d9121f322152cf
+observation,S2B_45QYE_20180221_1_L2A,2018-02-21T04:42:22.758000Z,97.9,% usable,"Contains modified Copernicus Sentinel data 2018; Free, full and open access under EU law; sha256 fde9640f1a7ac39c3c4ac1b14166be2ab0ac33ea0fa0b0d5b26848b3898df6e4"
+observation,S2B_45QYE_20200211_1_L2A,2020-02-11T04:42:25.665000Z,97.6,% usable,"Contains modified Copernicus Sentinel data 2020; Free, full and open access under EU law; sha256 3d87f458ba68d30b5eeba05bf8b3f9af5418843d895edc5786909bf5f4427750"
+observation,ESA_WorldCover_10m_2021_v200_N21E087,2021-12-31T00:00:00Z,100.0,% usable,© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium; CC BY 4.0; sha256 621d5d09bdf9de987d80760b8ed3aad62e95a88c79c1ecf2af2719aec0c42315
+observation,S2A_45QYE_20220215_0_L2A,2022-02-15T04:42:31.080000Z,97.4,% usable,"Contains modified Copernicus Sentinel data 2022; Free, full and open access under EU law; sha256 60d31910beda5881245fdfc7e9dd4b09575401ffa645fa4f2e25e6c4b4660c7d"
+observation,S2B_45QYE_20240210_0_L2A,2024-02-10T04:42:31.079000Z,97.3,% usable,"Contains modified Copernicus Sentinel data 2024; Free, full and open access under EU law; sha256 4c9c847c27d991c15a92f84cd342f38c637abdbc5fdce67111ab24c90834cb18"
+observation,S2A_45QYE_20240714_0_L2A,2024-07-14T04:42:32.869000Z,50.2,% usable,"Contains modified Copernicus Sentinel data 2024; Free, full and open access under EU law; sha256 3d34a32681dd55389fad85e06bba1a43dfa025fe9f95bc0b09c67859c47c77fd"
+observation,S2B_45QYE_20241216_0_L2A,2024-12-16T04:42:31.830000Z,97.9,% usable,"Contains modified Copernicus Sentinel data 2024; Free, full and open access under EU law; sha256 b3178b596e35e935e95f681d3aa2fb82858b5858b002c9b407de6aaa01544db7"
+observation,S2A_45QYE_20260209_1_L2A,2026-02-09T04:42:52.190000Z,97.4,% usable,"Contains modified Copernicus Sentinel data 2026; Free, full and open access under EU law; sha256 c80a56eab1402ad8277fe475cdef173cdb03bc27a3cb1673eca74aed8240ed4d"
+ndvi,landsat,2001-01-21,0.6903,index,A measure of reflected light. It is not biomass and not carbon.
+ndvi,landsat,2016-01-15,0.6807,index,A measure of reflected light. It is not biomass and not carbon.
+ndvi,sentinel-2,2018-02-21,0.7477,index,A measure of reflected light. It is not biomass and not carbon.
+ndvi,sentinel-2,2020-02-11,0.8055,index,A measure of reflected light. It is not biomass and not carbon.
+ndvi,sentinel-2,2022-02-15,0.8186,index,A measure of reflected light. It is not biomass and not carbon.
+ndvi,sentinel-2,2024-02-10,0.8159,index,A measure of reflected light. It is not biomass and not carbon.
+ndvi,sentinel-2,2024-07-14,,index,TOO_LITTLE_TO_SEE
+ndvi,sentinel-2,2024-12-16,0.8275,index,A measure of reflected light. It is not biomass and not carbon.
+ndvi,sentinel-2,2026-02-09,0.7955,index,A measure of reflected light. It is not biomass and not carbon.
+change,LOSS,NDVI 2018-02-21 / 2026-02-09,9.13,ha,Places whose reflected light changed. The cause was not established.
+change,STEADY,NDVI 2018-02-21 / 2026-02-09,1358.44,ha,Places whose reflected light changed. The cause was not established.
+change,GAIN,NDVI 2018-02-21 / 2026-02-09,6.56,ha,Places whose reflected light changed. The cause was not established.
+change,WATER_BOTH,NDVI 2018-02-21 / 2026-02-09,172.01,ha,Places whose reflected light changed. The cause was not established.
+change,TO_WATER,NDVI 2018-02-21 / 2026-02-09,6.85,ha,Places whose reflected light changed. The cause was not established.
+change,TO_LAND,NDVI 2018-02-21 / 2026-02-09,0.16,ha,Places whose reflected light changed. The cause was not established.
+change,NOT_CONFIRMED,NDVI 2018-02-21 / 2026-02-09,32.65,ha,Places whose reflected light changed. The cause was not established.
+change,UNKNOWN,NDVI 2018-02-21 / 2026-02-09,62.31,ha,Places whose reflected light changed. The cause was not established.
+steps to a credit,BOUNDARY,,MET,,
+steps to a credit,LAND_RIGHTS,,MISSING,,NO_ACCEPTED_DOCUMENT
+steps to a credit,METHODOLOGY,,MISSING,,NO_METHODOLOGY_CHOSEN
+steps to a credit,OBSERVATIONS,,MET,,
+steps to a credit,FIELD_PLOTS,,MISSING,,NO_ACCEPTED_FIELD_PLOTS
+steps to a credit,BIOMASS_MODEL,,MISSING,,TOO_FEW_FIELD_PLOTS
+steps to a credit,STOCK_CHANGE,,MISSING,,NO_PROVEN_INCREASE
+steps to a credit,COUNTERFACTUAL,,MISSING,,NO_VALID_COMPARISON
+steps to a credit,ADDITIONALITY,,MISSING,,NO_ACCEPTED_DOCUMENT
+steps to a credit,LEAKAGE,,MISSING,,NO_ACCEPTED_DOCUMENT
+steps to a credit,PERMANENCE,,MISSING,,NO_ACCEPTED_DOCUMENT
+steps to a credit,INDEPENDENT_VERIFICATION,,OUTSIDE,,
+steps to a credit,REGISTRY_ISSUANCE,,OUTSIDE,,
+steps to a credit,RESULT,,NOT_CREDITABLE,,"A list of steps. A credit exists only after a registry issued it, and CarbonOS issues none."

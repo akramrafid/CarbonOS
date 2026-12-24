@@ -1,0 +1,449 @@
+{
+ "note": "Genuine public images of a public coast; the place is an example and nobody takes part. A changed pixel is changed light, not a cause and not carbon.",
+ "method": "geo-raster-1.2",
+ "site": {},
+ "change": {
+  "sentinel2_2018_2026": {
+   "index": "ndvi",
+   "status": "CALCULATED",
+   "reasons": [],
+   "warnings": [
+    "SEEN_ONLY_ONCE",
+    "TIDE_NOT_KNOWN"
+   ],
+   "dates": [
+    "2018-02-21",
+    "2026-02-09"
+   ],
+   "season_gap_days": 12,
+   "compared_share": 0.964933631531879,
+   "hectares": {
+    "LOSS": 23.315478824009382,
+    "STEADY": 1358.640742549998,
+    "GAIN": 9.658226462571697,
+    "WATER_BOTH": 172.45242469904608,
+    "TO_WATER": 7.007461788778129,
+    "TO_LAND": 19.24688761850139,
+    "NOT_CONFIRMED": 0.0,
+    "UNKNOWN": 57.79339441489851
+   },
+   "shift": 0.062483519315719604,
+   "spread": 0.024164512753486633,
+   "threshold": 0.15,
+   "resolution_m": 10,
+   "smallest_patch_ha": 0.05,
+   "confirmed": false,
+   "is": "Places whose reflected light changed. The cause was not established."
+  },
+  "sentinel2_2018_2026_seen_again_2024": {
+   "index": "ndvi",
+   "status": "CALCULATED",
+   "reasons": [],
+   "warnings": [
+    "TIDE_NOT_KNOWN"
+   ],
+   "dates": [
+    "2018-02-21",
+    "2026-02-09",
+    "2024-02-10"
+   ],
+   "season_gap_days": 12,
+   "compared_share": 0.9621945829183604,
+   "hectares": {
+    "LOSS": 9.133165426657929,
+    "STEADY": 1358.4409962643851,
+    "GAIN": 6.562159035569506,
+    "WATER_BOTH": 172.01298287069739,
+    "TO_WATER": 6.847664760287692,
+    "TO_LAND": 0.15979702849043573,
+    "NOT_CONFIRMED": 32.650190501961966,
+    "UNKNOWN": 62.307660469753316
+   },
+   "shift": 0.062483519315719604,
+   "spread": 0.024164512753486633,
+   "threshold": 0.15,
+   "resolution_m": 10,
+   "smallest_patch_ha": 0.05,
+   "confirmed": true,
+   "is": "Places whose reflected light changed. The cause was not established."
+  },
+  "sentinel2_2018_2026_nbr": {
+   "index": "nbr",
+   "status": "CALCULATED",
+   "reasons": [],
+   "warnings": [
+    "SEEN_ONLY_ONCE",
+    "TIDE_NOT_KNOWN"
+   ],
+   "dates": [
+    "2018-02-21",
+    "2026-02-09"
+   ],
+   "season_gap_days": 12,
+   "compared_share": 0.9649336315318777,
+   "hectares": {
+    "LOSS": 24.24013393985969,
+    "STEADY": 1357.6829862082454,
+    "GAIN": 11.745081594047011,
+    "WATER_BOTH": 172.45242469904503,
+    "TO_WATER": 5.672794511410461,
+    "TO_LAND": 18.527800990294953,
+    "NOT_CONFIRMED": 0.0,
+    "UNKNOWN": 57.793394414900796
+   },
+   "shift": 0.0507642924785614,
+   "spread": 0.018173832446336746,
+   "threshold": 0.15,
+   "resolution_m": 20,
+   "smallest_patch_ha": 0.2,
+   "confirmed": false,
+   "is": "Places whose reflected light changed. The cause was not established."
+  },
+  "landsat_2001_2016": {
+   "index": "ndvi",
+   "status": "CALCULATED",
+   "reasons": [],
+   "warnings": [
+    "SEEN_ONLY_ONCE",
+    "TIDE_NOT_KNOWN"
+   ],
+   "dates": [
+    "2001-01-21",
+    "2016-01-15"
+   ],
+   "season_gap_days": 6,
+   "compared_share": 1.0,
+   "hectares": {
+    "LOSS": 15.538933087030216,
+    "STEADY": 1404.9547791855325,
+    "GAIN": 24.395678932700214,
+    "WATER_BOTH": 168.38200797578017,
+    "TO_WATER": 26.07119806581271,
+    "TO_LAND": 8.77201911094752,
+    "NOT_CONFIRMED": 0.0,
+    "UNKNOWN": 0.0
+   },
+   "shift": -0.021672844886779785,
+   "spread": 0.04208587482571602,
+   "threshold": 0.15,
+   "resolution_m": 30,
+   "smallest_patch_ha": 0.45,
+   "confirmed": false,
+   "is": "Places whose reflected light changed. The cause was not established."
+  },
+  "sentinel2_to_a_cloudy_day": {
+   "index": "ndvi",
+   "status": "NOT_ESTIMABLE",
+   "reasons": [
+    "TOO_LITTLE_TO_SEE"
+   ],
+   "warnings": [
+    "SEASONS_DIFFER",
+    "SEEN_ONLY_ONCE",
+    "TIDE_NOT_KNOWN",
+    "LITTLE_TO_COMPARE"
+   ],
+   "dates": [
+    "2018-02-21",
+    "2024-07-14"
+   ],
+   "season_gap_days": 144,
+   "compared_share": 0.49815711804115415,
+   "hectares": null,
+   "shift": 0.039235472679138184,
+   "spread": 0.04647056385874748,
+   "threshold": 0.15,
+   "resolution_m": 10,
+   "smallest_patch_ha": 0.05,
+   "confirmed": false,
+   "is": "Places whose reflected light changed. The cause was not established."
+  }
+ },
+ "series_ndvi": {
+  "index": "ndvi",
+  "formula": "(NIR - red) / (NIR + red)",
+  "source": "Rouse et al. 1974",
+  "points": [
+   {
+    "scene_id": "724dfe81-ce0a-4282-8650-01a5f0b36105",
+    "date": "2001-01-21",
+    "source": "landsat",
+    "platform": "landsat-5",
+    "valid_share": 0.9999999999999998,
+    "resolution_m": 30,
+    "observed_ha": 1469.0515772550552,
+    "mean": 0.6903389679581963,
+    "sd": 0.11187244799143,
+    "p10": 0.6037342470943508,
+    "p50": 0.7230809926986694,
+    "p90": 0.756462037563324,
+    "reason": null
+   },
+   {
+    "scene_id": "86ac9e52-a6c1-488b-9305-1b2ed3f9b7f2",
+    "date": "2016-01-15",
+    "source": "landsat",
+    "platform": "landsat-8",
+    "valid_share": 0.9999999999999999,
+    "resolution_m": 30,
+    "observed_ha": 1449.825085712941,
+    "mean": 0.6807112217781528,
+    "sd": 0.10663689776934628,
+    "p10": 0.5964034686923462,
+    "p50": 0.7022010684013367,
+    "p90": 0.7630396742547549,
+    "reason": null
+   },
+   {
+    "scene_id": "cf669a78-f3d1-472c-9ee5-bc9d2bc596bd",
+    "date": "2018-02-21",
+    "source": "sentinel-2",
+    "platform": "sentinel-2b",
+    "valid_share": 0.97860606845451,
+    "resolution_m": 10,
+    "observed_ha": 1403.0660747257543,
+    "mean": 0.7476609115214773,
+    "sd": 0.09571516253523102,
+    "p10": 0.7093653015325044,
+    "p50": 0.7681159377098083,
+    "p90": 0.8012121915817261,
+    "reason": null
+   },
+   {
+    "scene_id": "4e1622b4-076e-4be0-b595-b96b8eda32ab",
+    "date": "2020-02-11",
+    "source": "sentinel-2",
+    "platform": "sentinel-2b",
+    "valid_share": 0.9758734226863165,
+    "resolution_m": 10,
+    "observed_ha": 1392.6839934162379,
+    "mean": 0.8054892866639219,
+    "sd": 0.09149253301951434,
+    "p10": 0.7696107152114453,
+    "p50": 0.8214419484138489,
+    "p90": 0.8638672857190243,
+    "reason": null
+   },
+   {
+    "scene_id": "7462ca5b-a6ff-4f03-8d6b-67b943753dd0",
+    "date": "2022-02-15",
+    "source": "sentinel-2",
+    "platform": "sentinel-2a",
+    "valid_share": 0.9741494484038508,
+    "resolution_m": 10,
+    "observed_ha": 1392.3444829852192,
+    "mean": 0.8186406882474647,
+    "sd": 0.09425792299944573,
+    "p10": 0.7872657129627367,
+    "p50": 0.8378034234046936,
+    "p90": 0.8681647777557373,
+    "reason": null
+   },
+   {
+    "scene_id": "16ab6621-5caf-454b-9231-eb4683855499",
+    "date": "2024-02-10",
+    "source": "sentinel-2",
+    "platform": "sentinel-2b",
+    "valid_share": 0.9734799492572882,
+    "resolution_m": 10,
+    "observed_ha": 1389.851516090781,
+    "mean": 0.8159456480318713,
+    "sd": 0.09862884153237918,
+    "p10": 0.7810219526290894,
+    "p50": 0.8302532434463501,
+    "p90": 0.8802630019120696,
+    "reason": null
+   },
+   {
+    "scene_id": "a1928f2d-bffe-4d58-aba1-d1591a130f6b",
+    "date": "2024-07-14",
+    "source": "sentinel-2",
+    "platform": "sentinel-2a",
+    "valid_share": 0.5021808531725213,
+    "resolution_m": 10,
+    "observed_ha": 768.9565301828717,
+    "mean": null,
+    "sd": null,
+    "p10": null,
+    "p50": null,
+    "p90": null,
+    "reason": "TOO_LITTLE_TO_SEE"
+   },
+   {
+    "scene_id": "fd95525d-0bab-4b3a-92e7-ef44533e9f35",
+    "date": "2024-12-16",
+    "source": "sentinel-2",
+    "platform": "sentinel-2b",
+    "valid_share": 0.979253231759843,
+    "resolution_m": 10,
+    "observed_ha": 1391.6922225144287,
+    "mean": 0.8275310375441386,
+    "sd": 0.0938414095305315,
+    "p10": 0.8017431495545794,
+    "p50": 0.844730794429779,
+    "p90": 0.8766823410987854,
+    "reason": null
+   },
+   {
+    "scene_id": "81951b75-d72e-4f49-9b74-4bac2b80a9e5",
+    "date": "2026-02-09",
+    "source": "sentinel-2",
+    "platform": "sentinel-2a",
+    "valid_share": 0.9740079524322385,
+    "resolution_m": 10,
+    "observed_ha": 1417.0521942130981,
+    "mean": 0.7954548949387481,
+    "sd": 0.14237026590101523,
+    "p10": 0.7555483946805425,
+    "p50": 0.8299545351763392,
+    "p90": 0.8640000077660794,
+    "reason": null
+   }
+  ],
+  "min_valid_share": 0.6,
+  "area_ha": 1648.1146163578032,
+  "land_only": true,
+  "is": "A measure of reflected light. It is not biomass and not carbon.",
+  "sensors_mixed": true
+ },
+ "assessment": {
+  "records": {
+   "VISIT": 0,
+   "TREE_PLOT": 0,
+   "WATER_LEVEL": 0,
+   "COAST": 0,
+   "LAND_COVER_POINT": 0,
+   "BIOCHAR_BATCH": 0,
+   "LAND_DOCUMENT": 0
+  },
+  "accepted": 0,
+  "rice": null,
+  "coast": {
+   "status": "INSUFFICIENT_EVIDENCE",
+   "missing": [
+    "PLANTING_RECORD",
+    "SPECIES",
+    "SURVIVAL_COUNT",
+    "SALINITY",
+    "TIDE",
+    "SOIL_CORES",
+    "HYDROLOGY",
+    "SEA_LEVEL_ASSESSMENT"
+   ],
+   "have": [],
+   "planted": 0,
+   "survival_pct": null,
+   "methodology": "VM0033 v2.1"
+  },
+  "biochar": [],
+  "plots": {
+   "status": "NOT_ESTIMABLE",
+   "reasons": [
+    "NOT_ENOUGH_PLOTS"
+   ],
+   "accepted": 0,
+   "unit": "t/ha",
+   "is": "Aboveground dry biomass of trees on the plots, from an equation"
+  },
+  "land_cover_points": 0,
+  "biomass_map": {
+   "status": "NOT_ESTIMABLE",
+   "reasons": [
+    "NO_TESTED_MODEL"
+   ],
+   "plots_needed": 30
+  }
+ },
+ "gate": {
+  "status": "NOT_CREDITABLE",
+  "creditable_tco2e": null,
+  "ready_for_outside_review": false,
+  "met": 2,
+  "steps": [
+   {
+    "step": "BOUNDARY",
+    "state": "MET",
+    "reasons": []
+   },
+   {
+    "step": "LAND_RIGHTS",
+    "state": "MISSING",
+    "reasons": [
+     "NO_ACCEPTED_DOCUMENT"
+    ]
+   },
+   {
+    "step": "METHODOLOGY",
+    "state": "MISSING",
+    "reasons": [
+     "NO_METHODOLOGY_CHOSEN"
+    ]
+   },
+   {
+    "step": "OBSERVATIONS",
+    "state": "MET",
+    "reasons": []
+   },
+   {
+    "step": "FIELD_PLOTS",
+    "state": "MISSING",
+    "reasons": [
+     "NO_ACCEPTED_FIELD_PLOTS"
+    ]
+   },
+   {
+    "step": "BIOMASS_MODEL",
+    "state": "MISSING",
+    "reasons": [
+     "TOO_FEW_FIELD_PLOTS"
+    ]
+   },
+   {
+    "step": "STOCK_CHANGE",
+    "state": "MISSING",
+    "reasons": [
+     "NO_PROVEN_INCREASE"
+    ]
+   },
+   {
+    "step": "COUNTERFACTUAL",
+    "state": "MISSING",
+    "reasons": [
+     "NO_VALID_COMPARISON"
+    ]
+   },
+   {
+    "step": "ADDITIONALITY",
+    "state": "MISSING",
+    "reasons": [
+     "NO_ACCEPTED_DOCUMENT"
+    ]
+   },
+   {
+    "step": "LEAKAGE",
+    "state": "MISSING",
+    "reasons": [
+     "NO_ACCEPTED_DOCUMENT"
+    ]
+   },
+   {
+    "step": "PERMANENCE",
+    "state": "MISSING",
+    "reasons": [
+     "NO_ACCEPTED_DOCUMENT"
+    ]
+   },
+   {
+    "step": "INDEPENDENT_VERIFICATION",
+    "state": "OUTSIDE",
+    "reasons": []
+   },
+   {
+    "step": "REGISTRY_ISSUANCE",
+    "state": "OUTSIDE",
+    "reasons": []
+   }
+  ],
+  "is": "A list of steps. A credit exists only after a registry issued it, and CarbonOS issues none."
+ }
+}

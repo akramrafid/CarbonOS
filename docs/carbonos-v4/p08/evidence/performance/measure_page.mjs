@@ -88,7 +88,8 @@ async function phone(name, prepare) {
 }
 const mobile = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 const out = {};
-for (const work of [() => use('laptop', { viewport: { width: 1440, height: 1000 } }, 1), () => use('slow_laptop', { viewport: { width: 1440, height: 1000 } }, 4), () => use('phone_slow_processor', mobile, 4),
+// The first page of a new browser also compiles the drawing programs of the software renderer; it is reported by itself.
+for (const work of [() => use('laptop_first_page_of_a_new_browser', { viewport: { width: 1440, height: 1000 } }, 1), () => use('laptop', { viewport: { width: 1440, height: 1000 } }, 1), () => use('slow_laptop', { viewport: { width: 1440, height: 1000 } }, 4), () => use('phone_slow_processor', mobile, 4),
   () => phone('phone_slow_4g'), () => phone('phone_slow_4g_saving_data', () => Object.defineProperty(navigator, 'connection', { value: { saveData: true } }))]) { const [k, v] = await work(); out[k] = v; }
 await browser.close();
 console.log(JSON.stringify(out, null, 1));

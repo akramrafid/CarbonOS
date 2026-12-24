@@ -1,0 +1,154 @@
+{
+ "laptop_first_page_of_a_new_browser": {
+  "memory_after_opening_mb": 15,
+  "long_tasks_while_opening": {
+   "long": 4,
+   "longest": 1452
+  },
+  "layer_the_first_time": {
+   "n": 5,
+   "median_ms": 30,
+   "max_ms": 90
+  },
+  "layer_again": {
+   "n": 10,
+   "median_ms": 7,
+   "max_ms": 8
+  },
+  "another_date": {
+   "n": 6,
+   "median_ms": 6,
+   "max_ms": 12
+  },
+  "open_compare": 339,
+  "open_change": 365,
+  "long_tasks_in_use": {
+   "n": 0,
+   "longest_ms": 0
+  },
+  "slowest_interaction_ms": 504,
+  "interactions_over_16_ms": 18,
+  "memory_at_the_end_mb": 15
+ },
+ "laptop": {
+  "memory_after_opening_mb": 15,
+  "long_tasks_while_opening": {
+   "long": 3,
+   "longest": 63
+  },
+  "layer_the_first_time": {
+   "n": 5,
+   "median_ms": 29,
+   "max_ms": 87
+  },
+  "layer_again": {
+   "n": 10,
+   "median_ms": 11,
+   "max_ms": 21
+  },
+  "another_date": {
+   "n": 6,
+   "median_ms": 6,
+   "max_ms": 14
+  },
+  "open_compare": 135,
+  "open_change": 346,
+  "long_tasks_in_use": {
+   "n": 0,
+   "longest_ms": 0
+  },
+  "slowest_interaction_ms": 88,
+  "interactions_over_16_ms": 18,
+  "memory_at_the_end_mb": 15
+ },
+ "slow_laptop": {
+  "memory_after_opening_mb": 15,
+  "long_tasks_while_opening": {
+   "long": 3,
+   "longest": 118
+  },
+  "layer_the_first_time": {
+   "n": 5,
+   "median_ms": 52,
+   "max_ms": 111
+  },
+  "layer_again": {
+   "n": 10,
+   "median_ms": 39,
+   "max_ms": 45
+  },
+  "another_date": {
+   "n": 6,
+   "median_ms": 32,
+   "max_ms": 41
+  },
+  "open_compare": 214,
+  "open_change": 443,
+  "long_tasks_in_use": {
+   "n": 0,
+   "longest_ms": 0
+  },
+  "slowest_interaction_ms": 120,
+  "interactions_over_16_ms": 18,
+  "memory_at_the_end_mb": 15
+ },
+ "phone_slow_processor": {
+  "memory_after_opening_mb": 14,
+  "long_tasks_while_opening": {
+   "long": 2,
+   "longest": 91
+  },
+  "layer_the_first_time": {
+   "n": 5,
+   "median_ms": 56,
+   "max_ms": 108
+  },
+  "layer_again": {
+   "n": 10,
+   "median_ms": 36,
+   "max_ms": 52
+  },
+  "another_date": {
+   "n": 6,
+   "median_ms": 31,
+   "max_ms": 39
+  },
+  "open_compare": 223,
+  "open_change": 337,
+  "long_tasks_in_use": {
+   "n": 0,
+   "longest_ms": 0
+  },
+  "slowest_interaction_ms": 104,
+  "interactions_over_16_ms": 18,
+  "memory_at_the_end_mb": 14
+ },
+ "phone_slow_4g": {
+  "until_the_image_is_shown": {
+   "n": 3,
+   "median_ms": 4004,
+   "max_ms": 4008
+  },
+  "largest_contentful_paint": {
+   "n": 3,
+   "median_ms": 680,
+   "max_ms": 684
+  },
+  "largest_layout_shift": 0,
+  "downloaded_kb": 517
+ },
+ "phone_slow_4g_saving_data": {
+  "until_the_image_is_shown": {
+   "n": 3,
+   "median_ms": 3503,
+   "max_ms": 3519
+  },
+  "largest_contentful_paint": {
+   "n": 3,
+   "median_ms": 684,
+   "max_ms": 712
+  },
+  "largest_layout_shift": 0,
+  "downloaded_kb": 504
+ }
+}

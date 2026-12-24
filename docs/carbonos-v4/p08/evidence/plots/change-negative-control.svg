@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 306" role="img" aria-label="Change map: land marked as changed between two images 5 to 15 days apart" font-family="system-ui, sans-serif">
+<rect width="760" height="306" fill="#ffffff"/>
+<text x="20" y="28" font-size="16" font-weight="600" fill="#191919">Change map: land marked as changed between two images 5 to 15 days apart</text>
+<text x="20" y="48" font-size="12" fill="#5c5c5c">Dot: median pair. Line: up to the highest pair. Method geo-raster-1.2; the software warns at the pairs that are counted as warned.</text>
+<line x1="268.0" x2="268.0" y1="66" y2="244" stroke="#d9d9d9"/>
+<text x="268.0" y="262" font-size="12" fill="#5c5c5c" text-anchor="middle">0 %</text>
+<line x1="336.4" x2="336.4" y1="66" y2="244" stroke="#d9d9d9"/>
+<text x="336.4" y="262" font-size="12" fill="#5c5c5c" text-anchor="middle">2 %</text>
+<line x1="404.8" x2="404.8" y1="66" y2="244" stroke="#d9d9d9"/>
+<text x="404.8" y="262" font-size="12" fill="#5c5c5c" text-anchor="middle">4 %</text>
+<line x1="473.2" x2="473.2" y1="66" y2="244" stroke="#d9d9d9"/>
+<text x="473.2" y="262" font-size="12" fill="#5c5c5c" text-anchor="middle">6 %</text>
+<line x1="541.6" x2="541.6" y1="66" y2="244" stroke="#d9d9d9"/>
+<text x="541.6" y="262" font-size="12" fill="#5c5c5c" text-anchor="middle">8 %</text>
+<line x1="610.0" x2="610.0" y1="66" y2="244" stroke="#d9d9d9"/>
+<text x="610.0" y="262" font-size="12" fill="#5c5c5c" text-anchor="middle">10 %</text>
+<text x="254" y="95.0" font-size="13" fill="#191919" text-anchor="end">Hill forest</text>
+<line x1="272.9" x2="284.9" y1="91.0" y2="91.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="272.9" cy="91.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="624" y="95.0" font-size="12" fill="#191919">0.5 %, 3 of 6 warned</text>
+<text x="254" y="129.0" font-size="13" fill="#191919" text-anchor="end">Rain forest</text>
+<line x1="268.7" x2="279.5" y1="125.0" y2="125.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="268.7" cy="125.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="624" y="129.0" font-size="12" fill="#191919">0.3 %, 0 of 5 warned</text>
+<text x="254" y="163.0" font-size="13" fill="#191919" text-anchor="end">Mangrove A</text>
+<line x1="294.1" x2="314.4" y1="159.0" y2="159.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="294.1" cy="159.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="624" y="163.0" font-size="12" fill="#191919">1.4 %, 1 of 5 warned</text>
+<text x="254" y="197.0" font-size="13" fill="#191919" text-anchor="end">Mangrove B</text>
+<line x1="278.7" x2="400.2" y1="193.0" y2="193.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="278.7" cy="193.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="624" y="197.0" font-size="12" fill="#191919">3.9 %, 1 of 5 warned</text>
+<text x="254" y="231.0" font-size="13" fill="#191919" text-anchor="end">Island shore (water moves)</text>
+<line x1="441.3" x2="553.6" y1="227.0" y2="227.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="441.3" cy="227.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="624" y="231.0" font-size="12" fill="#191919">8.4 %, 3 of 5 warned</text>
+</svg>
