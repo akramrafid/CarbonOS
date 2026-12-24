@@ -1,0 +1,21 @@
+{
+  "title": "Matched control plots where nothing was done: test plan",
+  "written": "2026-12-25",
+  "written_before": "any image of the test area was read",
+  "question": "How often does the benchmark of VM0047 v1.1, Appendix 1, report a difference between 'project' and control plots although there is no project?",
+  "area": {"west": 92.35, "south": 21.50, "east": 92.55, "north": 21.70, "what": "Hill country in the south-east of Bangladesh, chosen from a map before reading any image. No project, owner or person is named or meant"},
+  "imagery": "Landsat Collection 2 Level-2 surface reflectance, dry season (December to February), up to 3 clearest scenes with at most 20 percent cloud, median of the usable pixels",
+  "index": "NDVI, mean of 3 by 3 pixels (0.81 ha). A stand-in for the stocking index; its link to biomass in this area was not measured",
+  "years": {"history": [2009, 2014, 2018], "start": 2018, "after": [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]},
+  "eligible_plots": "All dates present, NDVI of at least 0.5 in 2018",
+  "trials": 300,
+  "seed": 20261225,
+  "clustered": "30 plots drawn within 2 km of a random centre, donors between 3 and 10 km from the centre, at most 1,000 of them drawn at random",
+  "scattered": "30 plots drawn over the whole area, donors the other plots, at most 1,000",
+  "neighbours": [1, 5],
+  "false_alarm": "Matching balanced (every SDM at most 0.25) and |Z| at least 1.96",
+  "expected_if_the_test_were_exact": 0.05,
+  "planted_trend": "The scattered trials again with 0.01 NDVI a year added to the project plots from the start: how often it is found and what slope difference is measured",
+  "placebo_date": "Clustered trials again with start 2014, history 2008, 2010, 2014 and the years 2014 to 2018, before the first start",
+  "reading": "If clustered false alarms are clearly above 5 percent, a significant Z alone must not be shown as an effect of a project"
+}
