@@ -29,7 +29,7 @@ export const listDrafts = async (owner) => (await store('readonly', (s) => s.get
 export async function cleanPhoto(file) {
   const url = URL.createObjectURL(file);
   try {
-    const image = new Image(); // not createImageBitmap: some versions of Safari refuse its option for turned photos, and an image element turns them by itself
+    const image = new Image(); // an image element turns a turned photo upright by itself
     image.src = url;
     await image.decode();
     const scale = Math.min(1, 2000 / Math.max(image.naturalWidth, image.naturalHeight));

@@ -119,14 +119,18 @@ test("ten steps: from a genuine image to an honest answer about credits", async 
 // 24 by 16 pixels, taken with the camera turned; its hidden data hold a position and the name "SecretPhone".
 const TURNED_PHOTO = "/9j/4AAQSkZJRgABAQAAAQABAAD/4QCsRXhpZgAATU0AKgAAAAgAAwEPAAIAAAAMAAAAMgESAAMAAAABAAYAAIglAAQAAAABAAAAPgAAAABTZWNyZXRQaG9uZQAABAABAAIAAAACTgAAAAACAAUAAAADAAAAdAADAAIAAAACRQAAAAAEAAUAAAADAAAAjAAAAAAAAAAVAAAAAQAAADMAAAABAAAAJAAAAAEAAABZAAAAAQAAADAAAAABAAAAAAAAAAH/2wBDAAoHBwgHBgoICAgLCgoLDhgQDg0NDh0VFhEYIx8lJCIfIiEmKzcvJik0KSEiMEExNDk7Pj4+JS5ESUM8SDc9Pjv/2wBDAQoLCw4NDhwQEBw7KCIoOzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozv/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDnaVaSlWvos1/3Ofy/NGGR/wDIwp/P/wBJYtFFFfDn6Of/2Q==";
 
-test("a field record waits on the device without a connection and is sent once", async ({ page, context }) => {
+test("a field record waits on the device without a connection and is sent once", async ({ page, context, browserName }) => {
   test.setTimeout(180_000);
   await open(page, "&view=field");
   await as(page, "Contributor");
   const form = page.locator("[data-field-form]");
   await form.getByRole("button", { name: "Save on this device" }).click();
   await expect(form.getByRole("alert")).toContainText("Who was there"); // nothing incomplete is kept
-  await context.setOffline(true);
+  // The WebKit of these tests cannot read any file, not even one on the device, while it is set offline; Safari only loses the network.
+  if (browserName === "webkit") {
+    await page.route(/^http/, (route) => route.abort("internetdisconnected"));
+    await page.evaluate(() => Object.defineProperty(navigator, "onLine", { configurable: true, get: () => false }));
+  } else await context.setOffline(true);
   await page.evaluate(() => window.dispatchEvent(new Event("offline")));
   await form.getByLabel("What do you record?").selectOption("COAST");
   await form.getByLabel("Who was there").fill("Surveyor 3");
@@ -143,16 +147,21 @@ test("a field record waits on the device without a connection and is sent once",
       image.src = URL.createObjectURL(new Blob([photo]));
       await image.decode();
       db.result.close();
-      resolve({ size: [image.naturalWidth, image.naturalHeight], text: new TextDecoder("latin1").decode(photo) });
+      resolve({ size: [image.naturalWidth, image.naturalHeight], text: String.fromCharCode(...new Uint8Array(photo)) });
     }; };
   }));
   expect(kept.size).toEqual([16, 24]); // upright
-  expect(kept.text).not.toMatch(/Exif|SecretPhone/); // and without the position and the name of the camera
+  // And without the name of the camera and the field for the position (0x8825). Safari writes an Exif part of its own: the size only.
+  for (const hidden of [/SecretPhone/, /Exif[^]{0,300}\x88\x25/]) {
+    expect(Buffer.from(TURNED_PHOTO, "base64").toString("latin1")).toMatch(hidden);
+    expect(kept.text).not.toMatch(hidden);
+  }
   await expect(page.locator("[data-online]")).toHaveAttribute("data-online", "false");
   await expect(draft.getByRole("button", { name: "Send", exact: true })).toBeDisabled();
   await expect(page.locator("[data-field-record]")).toHaveCount(0); // not called received
 
-  await context.setOffline(false);
+  if (browserName === "webkit") await page.unroute(/^http/);
+  else await context.setOffline(false);
   await page.evaluate(() => window.dispatchEvent(new Event("online")));
   await page.reload(); // the draft outlives the page
   await expect(draft).toHaveCount(1, { timeout: 60_000 });
@@ -205,11 +214,19 @@ test("a site is registered from typed corners; without consent the service refus
   asked = 0;
   await page.reload();
   await expect(page.locator("[data-site]")).toContainText(/2[89] ha/, { timeout: 60_000 });
-  await expect(page.locator('[data-atlas-map="map"] canvas')).toBeVisible({ timeout: 30_000 });
-  await page.waitForLoadState("networkidle");
-  expect(asked).toBe(0);
-  await page.getByRole("button", { name: "Background: plain" }).click();
-  await expect.poll(() => asked).toBeGreaterThan(0);
+  const background = page.getByRole("button", { name: "Background: plain" });
+  if (await page.evaluate(() => Boolean(document.createElement("canvas").getContext("webgl2")))) {
+    await expect(page.locator('[data-atlas-map="map"] canvas')).toBeVisible({ timeout: 30_000 });
+    await page.waitForLoadState("networkidle");
+    expect(asked).toBe(0);
+    await background.click();
+    await expect.poll(() => asked).toBeGreaterThan(0);
+  } else { // Firefox on the test computer cannot draw a map: it is said, and nobody outside is asked
+    await expect(page.locator('[data-atlas-map="light"]')).toContainText("cannot draw", { timeout: 30_000 });
+    await expect(background).toHaveCount(0);
+    await page.waitForLoadState("networkidle");
+    expect(asked).toBe(0);
+  }
   await noSidewaysScroll(page);
 });
 
