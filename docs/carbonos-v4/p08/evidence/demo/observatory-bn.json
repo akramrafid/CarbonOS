@@ -1,0 +1,117 @@
+{
+  "commit": "57300bb",
+  "uncommitted_changes": false,
+  "fixture": "53e836042f39",
+  "dataset": {
+    "id": "shapla-textiles-demo",
+    "version": "1.0.0",
+    "sha256": "e3fbd5687c193da0f331af7112e0fbd40137482c647bf0d49138a1e7793942e4",
+    "notice": "Everything here is fictional: the company, the factories, the utilities, the bills and the readings. Do not use any value as a real factor or statistic."
+  },
+  "runtime": "offline_local",
+  "network": "refused",
+  "presenter": "automated browser, not a person",
+  "segment": "observatory",
+  "browser": "chromium 161.0.8219.4",
+  "language": "bn",
+  "theme": "dark",
+  "passed": 2,
+  "runs": [
+    {
+      "run": 1,
+      "pass": true,
+      "steps": [
+        {
+          "name": "1-genuine-image",
+          "ms": 6136
+        },
+        {
+          "name": "2-its-origin",
+          "ms": 457
+        },
+        {
+          "name": "3-the-area",
+          "ms": 23
+        },
+        {
+          "name": "4-second-date",
+          "ms": 175
+        },
+        {
+          "name": "5-what-changed",
+          "ms": 974
+        },
+        {
+          "name": "6-what-cannot-be-seen",
+          "ms": 189
+        },
+        {
+          "name": "7-field-evidence",
+          "ms": 849
+        },
+        {
+          "name": "8-green-is-not-carbon",
+          "ms": 837
+        },
+        {
+          "name": "9-summary",
+          "ms": 4942
+        },
+        {
+          "name": "10-what-is-needed",
+          "ms": 44
+        }
+      ],
+      "started": "2026-12-24T21:03:15.923Z",
+      "seconds": 16.294
+    },
+    {
+      "run": 2,
+      "pass": true,
+      "steps": [
+        {
+          "name": "1-genuine-image",
+          "ms": 1616
+        },
+        {
+          "name": "2-its-origin",
+          "ms": 424
+        },
+        {
+          "name": "3-the-area",
+          "ms": 9
+        },
+        {
+          "name": "4-second-date",
+          "ms": 97
+        },
+        {
+          "name": "5-what-changed",
+          "ms": 915
+        },
+        {
+          "name": "6-what-cannot-be-seen",
+          "ms": 181
+        },
+        {
+          "name": "7-field-evidence",
+          "ms": 808
+        },
+        {
+          "name": "8-green-is-not-carbon",
+          "ms": 809
+        },
+        {
+          "name": "9-summary",
+          "ms": 3421
+        },
+        {
+          "name": "10-what-is-needed",
+          "ms": 30
+        }
+      ],
+      "started": "2026-12-24T21:03:32.218Z",
+      "seconds": 9.947
+    }
+  ]
+}
