@@ -2,6 +2,7 @@
 
     .venv/bin/python docs/carbonos-v4/p06/evidence/performance/measure_studio.py <database url> > result.json
 """
+import itertools
 import json
 import os
 import platform
@@ -124,6 +125,8 @@ if __name__ == "__main__":
         plan = call(D + "/context", me)[0]["inputs"]
         budget = lambda b: {**plan, "limits": {**plan["limits"], "budget": b}}
         changed = lambda i: {**plan, "economy": {**plan["economy"], "discount_pct": {**plan["economy"]["discount_pct"], "value": 5 + i / 100}}}
+        number = itertools.count()
+        new = lambda: budget(5e7 + 1e4 * next(number))  # a plan nobody asked about: an answer that is already known would measure nothing
         period = plan["period_id"]
         ledger = lambda _=0: call(f"/api/esg/periods/{period}/calculations/latest", me)[1]
         ledger()
@@ -136,7 +139,8 @@ if __name__ == "__main__":
         fresh = call(D + "/calculate", me, changed(3))[0]
         assert fresh["portfolio"]["npv"] != first[0]["portfolio"]["npv"], "a changed assumption met an old figure"
         out["first_what_if_after_the_page_was_opened_ms"] = round(call(D + "/sensitivity", me, plan)[1], 1)
-        out["what_if"] = spread([call(D + "/sensitivity", me, plan)[1] for _ in range(15)])
+        out["what_if"] = spread([call(D + "/sensitivity", me, new())[1] for _ in range(15)])
+        out["what_if_known"] = spread([call(D + "/sensitivity", me, plan)[1] for _ in range(15)])
         out["ledger_alone"] = spread([ledger() for _ in range(60)])
         for people in (4, 10, 20):
             t = time.perf_counter()
@@ -149,12 +153,13 @@ if __name__ == "__main__":
             out["ledger_during_4_budget_sliders"] = spread([ledger() for _ in range(30)])
             out["sliders_still_moving_at_the_end"] = not all(f.done() for f in load)
         with ThreadPoolExecutor(4) as pool:  # does the accounting page wait while four people keep asking what if?
-            load = [pool.submit(lambda: call(D + "/sensitivity", me, plan)[1]) for _ in range(24)]
+            load = [pool.submit(lambda: call(D + "/sensitivity", me, new())[1]) for _ in range(24)]
             time.sleep(0.2)
             out["ledger_during_what_if"] = spread([ledger() for _ in range(60)])
             out["what_if_4_at_once"] = spread([f.result() for f in load])
         made = [call(D + "/scenarios", me, {"name": f"n{i}", "plan": plan}) for i in range(5)]
-        out["save"] = spread([m[1] for m in made])
+        out["save_after_the_page_asked_what_if"] = spread([m[1] for m in made])
+        out["save_without_known_cases"] = spread([call(D + "/scenarios", me, {"name": f"m{i}", "plan": new()})[1] for i in range(5)])
         sid = made[0][0]["id"]
         for name, path in (("open", f"/scenarios/{sid}"), ("list", "/scenarios?limit=50"), ("verify", f"/scenarios/{sid}/verify"), ("export_json", f"/scenarios/{sid}/export?format=json"), ("export_csv", f"/scenarios/{sid}/export?format=csv")):
             answers = [call(D + path, me) for _ in range(10)]
