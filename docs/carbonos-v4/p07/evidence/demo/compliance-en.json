@@ -1,5 +1,5 @@
 {
-  "commit": "fceea96",
+  "commit": "a45766b",
   "uncommitted_changes": false,
   "fixture": "53e836042f39",
   "dataset": {
@@ -23,119 +23,15 @@
       "steps": [
         {
           "name": "1-command-center",
-          "ms": 586
+          "ms": 2246
         },
         {
           "name": "2-framework",
-          "ms": 203
+          "ms": 104
         },
         {
           "name": "3-evidence",
-          "ms": 335
-        },
-        {
-          "name": "4-missing",
-          "ms": 331
-        },
-        {
-          "name": "5-request",
-          "ms": 1543
-        },
-        {
-          "name": "6-supplier-answers",
-          "ms": 484
-        },
-        {
-          "name": "7-decision",
-          "ms": 290
-        },
-        {
-          "name": "8-readiness",
-          "ms": 1934
-        },
-        {
-          "name": "9-package",
-          "ms": 563
-        },
-        {
-          "name": "10-what-stays-open",
-          "ms": 240
-        },
-        {
-          "name": "reset",
-          "ms": 2340
-        }
-      ],
-      "started": "2026-12-24T14:06:06.490Z",
-      "seconds": 10.668
-    },
-    {
-      "run": 2,
-      "pass": true,
-      "steps": [
-        {
-          "name": "1-command-center",
-          "ms": 514
-        },
-        {
-          "name": "2-framework",
-          "ms": 202
-        },
-        {
-          "name": "3-evidence",
-          "ms": 279
-        },
-        {
-          "name": "4-missing",
-          "ms": 289
-        },
-        {
-          "name": "5-request",
-          "ms": 1452
-        },
-        {
-          "name": "6-supplier-answers",
-          "ms": 433
-        },
-        {
-          "name": "7-decision",
-          "ms": 248
-        },
-        {
-          "name": "8-readiness",
-          "ms": 1680
-        },
-        {
-          "name": "9-package",
-          "ms": 649
-        },
-        {
-          "name": "10-what-stays-open",
-          "ms": 233
-        },
-        {
-          "name": "reset",
-          "ms": 2822
-        }
-      ],
-      "started": "2026-12-24T14:06:17.159Z",
-      "seconds": 10.582
-    },
-    {
-      "run": 3,
-      "pass": true,
-      "steps": [
-        {
-          "name": "1-command-center",
-          "ms": 451
-        },
-        {
-          "name": "2-framework",
-          "ms": 103
-        },
-        {
-          "name": "3-evidence",
-          "ms": 269
+          "ms": 205
         },
         {
           "name": "4-missing",
@@ -143,23 +39,23 @@
         },
         {
           "name": "5-request",
-          "ms": 1454
+          "ms": 1469
         },
         {
           "name": "6-supplier-answers",
-          "ms": 388
+          "ms": 482
         },
         {
           "name": "7-decision",
-          "ms": 239
+          "ms": 295
         },
         {
           "name": "8-readiness",
-          "ms": 1728
+          "ms": 1599
         },
         {
           "name": "9-package",
-          "ms": 559
+          "ms": 1771
         },
         {
           "name": "10-what-stays-open",
@@ -167,11 +63,115 @@
         },
         {
           "name": "reset",
-          "ms": 2849
+          "ms": 1811
         }
       ],
-      "started": "2026-12-24T14:06:27.742Z",
-      "seconds": 10.479
+      "started": "2026-12-24T14:16:29.863Z",
+      "seconds": 12.4
+    },
+    {
+      "run": 2,
+      "pass": true,
+      "steps": [
+        {
+          "name": "1-command-center",
+          "ms": 528
+        },
+        {
+          "name": "2-framework",
+          "ms": 99
+        },
+        {
+          "name": "3-evidence",
+          "ms": 210
+        },
+        {
+          "name": "4-missing",
+          "ms": 259
+        },
+        {
+          "name": "5-request",
+          "ms": 1457
+        },
+        {
+          "name": "6-supplier-answers",
+          "ms": 436
+        },
+        {
+          "name": "7-decision",
+          "ms": 247
+        },
+        {
+          "name": "8-readiness",
+          "ms": 2433
+        },
+        {
+          "name": "9-package",
+          "ms": 1231
+        },
+        {
+          "name": "10-what-stays-open",
+          "ms": 225
+        },
+        {
+          "name": "reset",
+          "ms": 1788
+        }
+      ],
+      "started": "2026-12-24T14:16:42.263Z",
+      "seconds": 10.666
+    },
+    {
+      "run": 3,
+      "pass": true,
+      "steps": [
+        {
+          "name": "1-command-center",
+          "ms": 550
+        },
+        {
+          "name": "2-framework",
+          "ms": 100
+        },
+        {
+          "name": "3-evidence",
+          "ms": 206
+        },
+        {
+          "name": "4-missing",
+          "ms": 311
+        },
+        {
+          "name": "5-request",
+          "ms": 1488
+        },
+        {
+          "name": "6-supplier-answers",
+          "ms": 352
+        },
+        {
+          "name": "7-decision",
+          "ms": 244
+        },
+        {
+          "name": "8-readiness",
+          "ms": 4112
+        },
+        {
+          "name": "9-package",
+          "ms": 519
+        },
+        {
+          "name": "10-what-stays-open",
+          "ms": 215
+        },
+        {
+          "name": "reset",
+          "ms": 1791
+        }
+      ],
+      "started": "2026-12-24T14:16:52.929Z",
+      "seconds": 11.708
     },
     {
       "run": 4,
@@ -179,51 +179,51 @@
       "steps": [
         {
           "name": "1-command-center",
-          "ms": 552
+          "ms": 518
         },
         {
           "name": "2-framework",
-          "ms": 200
+          "ms": 97
         },
         {
           "name": "3-evidence",
-          "ms": 267
+          "ms": 214
         },
         {
           "name": "4-missing",
-          "ms": 305
+          "ms": 268
         },
         {
           "name": "5-request",
-          "ms": 1482
+          "ms": 1471
         },
         {
           "name": "6-supplier-answers",
-          "ms": 434
+          "ms": 431
         },
         {
           "name": "7-decision",
-          "ms": 360
+          "ms": 290
         },
         {
           "name": "8-readiness",
-          "ms": 1816
+          "ms": 2256
         },
         {
           "name": "9-package",
-          "ms": 564
+          "ms": 1732
         },
         {
           "name": "10-what-stays-open",
-          "ms": 238
+          "ms": 219
         },
         {
           "name": "reset",
-          "ms": 2323
+          "ms": 1775
         }
       ],
-      "started": "2026-12-24T14:06:38.221Z",
-      "seconds": 10.45
+      "started": "2026-12-24T14:17:04.637Z",
+      "seconds": 11.025
     },
     {
       "run": 5,
@@ -231,51 +231,51 @@
       "steps": [
         {
           "name": "1-command-center",
-          "ms": 437
+          "ms": 540
         },
         {
           "name": "2-framework",
-          "ms": 107
+          "ms": 93
         },
         {
           "name": "3-evidence",
-          "ms": 270
+          "ms": 213
         },
         {
           "name": "4-missing",
-          "ms": 263
+          "ms": 260
         },
         {
           "name": "5-request",
-          "ms": 1451
+          "ms": 1504
         },
         {
           "name": "6-supplier-answers",
-          "ms": 485
+          "ms": 420
         },
         {
           "name": "7-decision",
-          "ms": 297
+          "ms": 233
         },
         {
           "name": "8-readiness",
-          "ms": 1630
+          "ms": 2368
         },
         {
           "name": "9-package",
-          "ms": 562
+          "ms": 566
         },
         {
           "name": "10-what-stays-open",
-          "ms": 242
+          "ms": 226
         },
         {
           "name": "reset",
-          "ms": 2820
+          "ms": 1779
         }
       ],
-      "started": "2026-12-24T14:06:48.671Z",
-      "seconds": 10.511
+      "started": "2026-12-24T14:17:15.662Z",
+      "seconds": 10.024
     }
   ]
 }

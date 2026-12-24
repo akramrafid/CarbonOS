@@ -39,18 +39,18 @@ Request, answer, checks, decision, drafts and package are made by the service wh
 
 ## Rehearsals
 
-On the laptop, commit `fceea96`, every request of the browser to an outside address refused:
+On the laptop, commit `a45766b`, every request of the browser to an outside address refused:
 
 | Part | Language, theme | Result | Time of one run |
 |---|---|---|---|
-| Compliance | English, light | **5 of 5** | 9.2–10.5 s |
-| Compliance | Bangla, dark | **5 of 5** | 10.4–10.7 s |
-| Main walk | English, dark | **1 of 1** | 11.2 s |
-| Main walk | Bangla, light | **1 of 1** | 10.3 s |
+| Compliance | English, light | **5 of 5** | 10.0–12.4 s |
+| Compliance | Bangla, dark | **5 of 5** | 9.3–11.9 s |
+| Main walk | English, dark | **2 of 2** | 8.7–9.2 s |
+| Main walk | Bangla, light | **2 of 2** | 9.8–10.1 s |
 
 Records: [evidence/demo](evidence/demo/). In CI the part runs without a network ([18](18_FULL_REGRESSION_AND_CI.md)). The times are those of a script, not of a talk.
 
-After these rehearsals the entry for GRI 305-6 and 305-7 was added. That changed the first figure from 34 to 36.
+The same parts had passed on `fceea96`, before the entry for GRI 305-6 and 305-7 was added.
 
 **A person has not rehearsed yet.** That condition of P03 stays open.
 
