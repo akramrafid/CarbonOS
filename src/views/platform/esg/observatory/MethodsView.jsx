@@ -18,6 +18,9 @@ export default function MethodsView({ overview }) {
     <div className="space-y-8" data-methods>
       <Panel title={G('methods.limits')}><Points items={list('methods.limitsList')} /></Panel>
       <Panel title={G('methods.figures')}><Points items={list('methods.figuresList', { share: Math.round(m.analysis.min_valid_share * 100) })} /></Panel>
+      <Panel title={G('methods.changeTest')} description={G('methods.changeTestNote', { pairs: m.change_test.pairs })}>
+        <Points items={list('methods.changeTestList', { median: m.change_test.marked_median_pct, calm: m.change_test.highest_without_warning_pct, warned: m.change_test.highest_with_warning_pct, found: m.change_test.planted_30m_and_more.found, planted: m.change_test.planted_30m_and_more.planted })} />
+      </Panel>
       <Panel title={G('methods.landCover')} description={G('methods.landCoverNote')}>
         <figure className="max-w-2xl space-y-3" data-agreement>
           {agreement.map((a) => (

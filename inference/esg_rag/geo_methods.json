@@ -144,5 +144,21 @@
   "equations": "geo_equations.json",
   "satellite_model": "NONE",
   "local_validation": "NOT_EVALUATED"
+ },
+ "change_test": {
+  "pairs": 21,
+  "marked_median_pct": 0.18,
+  "highest_without_warning_pct": 0.88,
+  "highest_with_warning_pct": 3.87,
+  "planted_30m_and_more": {
+   "found": 539,
+   "planted": 539
+  },
+  "planted_20m": {
+   "found": 1,
+   "planted": 190
+  },
+  "evidence": "docs/carbonos-v4/p08/evidence/change/result3.json and result4.json, forest areas",
+  "method": "geo-raster-1.2"
  }
 }
