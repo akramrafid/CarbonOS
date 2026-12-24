@@ -173,7 +173,7 @@ def api_standing_stock(
     return compute_period_standing_stock(db, user, project_id, period_id)
 
 
-def no_removal_figure():
+def no_removal_figure(user: CarbonUser = Depends(require_permission("write"))):  # who asks comes first, then the answer
     """Withheld (P08): these deductions are not those of VM0047 v1.1 or VM0033 v2.1, and the baseline is a number the caller types in."""
     if os.getenv("CARBON_RESEARCH_MODEL") != "1":
         raise HTTPException(409, "Not creditable: this calculation does not follow a methodology in force", headers={"X-Error-Code": "NO_TESTED_MODEL"})

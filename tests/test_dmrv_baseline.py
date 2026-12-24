@@ -141,7 +141,7 @@ class TestDMRVDynamicBaseline(unittest.TestCase):
         job = self.client.get(f"/api/carbon/jobs/{job_id}", headers=self.headers).json()
         self.assertNotIn("creditable_tco2e", json.dumps(job))
         self.assertNotIn("confidence", job["result"])
-        self.assertEqual(job["result"]["estimate_status"]["status"], "EXPERIMENTAL")
+        self.assertEqual(job["result"]["estimate_status"]["status"], "BLOCKED")  # P08: no biomass figure without tested plots
 
         for path in (f"registry-export/vm0047/{job_id}", f"report/audit-dossier/{job_id}",
                      f"report/audit-dossier/{job_id}?format=pdf", f"report/{job_id}?format=vvb-pdf",
@@ -150,7 +150,7 @@ class TestDMRVDynamicBaseline(unittest.TestCase):
             self.assertEqual((r.status_code, r.json()["detail"]["status"]), (410, "BLOCKED"), path)
         for fmt in ("csv", "geojson", "pdf"):
             body = self.client.get(f"/api/carbon/report/{job_id}?format={fmt}", headers=self.headers).text.lower()
-            self.assertTrue("not a credit" in body or "not a removal" in body or "not been checked" in body, fmt)
+            self.assertTrue("not a credit" in body or "not a removal" in body or "not been checked" in body or "withdrawn" in body, fmt)
             for bad in ("certified", "eligible for issuance", "confidence score"):
                 self.assertNotIn(bad, body)
 

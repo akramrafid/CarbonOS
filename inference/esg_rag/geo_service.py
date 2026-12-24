@@ -240,6 +240,7 @@ def package() -> dict:
 
 
 _cache, _lock = OrderedDict(), threading.Lock()
+CACHE_BYTES = 96 * 1024 * 1024  # a scene of the demonstration takes about 4 MB, one of the largest site about 25 MB
 
 
 def _load(row) -> gr.Scene:
@@ -259,7 +260,7 @@ def _load(row) -> gr.Scene:
         raise CodedError(409, "SCENE_FILE_DAMAGED", "The stored image is missing or was changed. Nothing is shown from it") from None
     with _lock:
         _cache[key] = scene
-        while len(_cache) > 12:  # about 5 MB each
+        while len(_cache) > 1 and sum(b.nbytes for kept in _cache.values() for b in kept.bands.values()) > CACHE_BYTES:
             _cache.popitem(last=False)
     return scene
 

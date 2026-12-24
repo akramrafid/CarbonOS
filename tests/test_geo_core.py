@@ -74,6 +74,7 @@ class Pixels(unittest.TestCase):
 
     def test_index_and_missing_pixels(self):
         s = scene()
+        s.bands["blue"][:] = 500  # as bright in blue as in red would be haze
         s.bands["nir"][:] = 6000
         s.bands["nir"][0, 0] = 0
         s.bands["scl"][5, 5] = 9

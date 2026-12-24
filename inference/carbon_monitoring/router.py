@@ -343,7 +343,7 @@ def evaluate_fire_risk_signal(
 
 # Endpoints
 
-def tested_model_only():
+def tested_model_only(principal: Principal = Depends(require("read"))):  # who asks comes first, then the answer
     """
     No biomass or carbon figure from a model that learned from made-up values, and no baseline from made-up plots (P08).
 
