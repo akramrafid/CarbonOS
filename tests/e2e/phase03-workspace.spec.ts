@@ -35,8 +35,9 @@ test.describe("Phase 03 enterprise workspace", () => {
     await expect(page).toHaveURL(/\/platform\/esg\?section=ledger/);
     await expect(nav.getByRole("link", { name: "Carbon Ledger", exact: true })).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("heading", { level: 1, name: "Carbon Ledger" })).toBeVisible();
-    // Sections that do not exist yet are not listed.
-    await expect(nav.getByText("Decarbonization Studio")).toHaveCount(0);
+    // Listed since it exists (P06). Sections that do not exist yet are not listed.
+    await expect(nav.getByRole("link", { name: /Decarbonization Studio/ })).toHaveAttribute("href", "/platform/esg?section=decarbonization");
+    await expect(nav.getByText(/supplier portal/i)).toHaveCount(0);
   });
 
   test("the mobile drawer offers the same sections and the app switcher", async ({ page }, testInfo) => {
@@ -55,7 +56,9 @@ test.describe("Phase 03 enterprise workspace", () => {
     await expect(dialog).toBeVisible();
     const input = dialog.getByRole("combobox");
     await input.fill("decarbon");
-    await expect(dialog.getByRole("option", { name: /Decarbonization Studio/ })).toHaveCount(0);
+    await expect(dialog.getByRole("option", { name: /Decarbonization Studio/ })).toHaveCount(1);
+    await input.fill("supplier portal");
+    await expect(dialog.getByRole("option", { name: /supplier portal/i })).toHaveCount(0);
     await input.fill("emission factors");
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/section=factors/);
