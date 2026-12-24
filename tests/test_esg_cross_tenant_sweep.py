@@ -75,8 +75,8 @@ class TestCrossTenantSweep(ESGApiTestCase):
         self.other = self.client.post(f"{API}/demo/session").json()
 
     def rows(self, org):
-        with self.Session() as db:
-            return {t.name: [dict(r) for r in db.execute(select(t).where(t.c.organization_id == org)).mappings()]
+        with self.Session() as db:  # in a fixed order: PostgreSQL returns rows in another one after new table statistics
+            return {t.name: [dict(r) for r in db.execute(select(t).where(t.c.organization_id == org).order_by(*t.primary_key.columns)).mappings()]
                     for t in EsgBase.metadata.sorted_tables if "organization_id" in t.c}
 
     def as_(self, session, person):

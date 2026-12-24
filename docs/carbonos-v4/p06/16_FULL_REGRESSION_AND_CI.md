@@ -1,6 +1,6 @@
 # 16. Regression and CI
 
-- **Commit tested:** `1cc7a12e6dd28eacd084c15b7e38491b76f3ab43`, the last commit that changes the product or a test. Only documents and pictures follow. The runs of the very last commit are listed in the [pull request](https://github.com/akramrafid/CarbonOS/pull/16).
+- **Commit tested:** `1cc7a12e6dd28eacd084c15b7e38491b76f3ab43`, the last commit that changes the product or a browser test. After it come this document and one correction of the sweep between organizations, a test only (see "Failures on the way"). The runs of the very last commit are listed in the [pull request](https://github.com/akramrafid/CarbonOS/pull/16).
 - **CI:** GitHub Actions, Linux, Python 3.12, PostgreSQL 16.
 
 | Workflow | Push | Pull request 16 | Result |
@@ -75,6 +75,7 @@ The Studio shows 8,268.0 t for 2024–25: Scopes 1 and 2. The locked report also
 | **CI, commit `810012f`: two tests of P05, passed at the second try** | The colour check measured a drawer that was still fading in; a search found the status twice while the drawer was closing | Both tests wait for the drawer, `fc82b18`; 15 of 15 repetitions passed |
 | **CI, commit `fc82b18`: "the plan comes from the service" passed at the second try in WebKit** | Two accessibility checks of a large page took about 20 of the 30 s of the whole test. Every figure and text before had been right | This test may take longer in total, `1cc7a12`. Limits of single steps are unchanged |
 | **CI, commit `1cc7a12`: "every step opens its page", a test of P03, passed at the second try in WebKit** | The test presses "previous step" and loads the page again 37 ms later, while the step is still loading. WebKit reports "Frame load interrupted" | **Not changed.** A weakness of the test, older than P06; it may appear again |
+| **CI, commit `a2ced88`, push run: the sweep between organizations reported "another organisation changed these records"** on PostgreSQL. The same commit passed in the pull request run | Taken as a possible leak first. Every foreign request had been refused. The test compared rows without a fixed order, and PostgreSQL refreshed its table statistics in between. Repeated on three servers: after `ANALYZE` four or five tables come in another order, **with the same rows** | The test reads in the order of the primary key. Afterwards `ANALYZE` changes nothing, and one changed name is still noticed |
 | First speed measurement after the change, SQLite | The computer was so busy that the unchanged calculation took three times as long | Thrown away and repeated ([15](15_PERFORMANCE_AND_RESOURCE_USE.md)) |
 | Browser tests on the laptop after the change: 7 of 48 failed | Time ran out or the browser lost its connection; no wrong figure or text. The computer had 22 GB of memory moved to disk | Own database servers stopped, two browsers instead of three: 47 of 48, then (after the change to the test above) 48 of 48 |
 
