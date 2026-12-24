@@ -35,6 +35,7 @@
  "profile": {
   "facts": {
    "climate_material": true,
+   "air_material": true,
    "energy_material": true,
    "uses_ifrs": false,
    "finances_others": false,
@@ -48,6 +49,7 @@
   },
   "reasons": {
    "climate_material": "Fictional materiality meeting of May 2026",
+   "air_material": "Fictional materiality meeting of May 2026",
    "energy_material": "Fictional materiality meeting of May 2026",
    "uses_ifrs": "The fictional company is not a bank and has not chosen to use the standard",
    "finances_others": "It makes yarn and fabric only",

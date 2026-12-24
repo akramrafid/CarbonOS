@@ -151,6 +151,7 @@ class Registry(unittest.TestCase):
         state = lambda fid, start, end, pub=None: ce.timing(f[fid], {"start_date": start, "end_date": end}, pub)["state"]
         self.assertEqual(state("gri-climate-2016", "2025-07-01", "2026-06-30", "2026-12-31"), "IN_FORCE")
         self.assertEqual(state("gri-climate-2016", "2025-07-01", "2026-06-30", "2027-01-01"), "ENDED")
+        self.assertEqual(state("gri-air-2016", "2025-07-01", "2026-06-30", "2027-01-01"), "IN_FORCE")  # GRI 102 does not replace 305-6 and 305-7
         self.assertEqual(state("gri-climate-2025", "2025-07-01", "2026-06-30", "2027-01-01"), "IN_FORCE")
         self.assertNotEqual(state("gri-climate-2025", "2025-07-01", "2026-06-30", "2026-12-31"), "IN_FORCE")
         self.assertEqual(state("gri-climate-2025", "2025-07-01", "2026-06-30"), "DATE_MISSING")

@@ -99,8 +99,7 @@ def evaluate(req: dict, when: dict, ctx: dict) -> dict:
         return {**out, "applicability": applies, "class": cls, "action": action, **more}
     if when["state"] == "DATE_MISSING" or not ctx["period"]:
         return say("NOT_EVALUATED", "HUMAN_INTERPRETATION", "SET_DATES")
-    until = req.get("until")
-    if when["state"] in ("ENDED", "NOT_YET") or until and _day(when["date"]) > _day(until):
+    if when["state"] in ("ENDED", "NOT_YET"):
         return say("NOT_APPLICABLE", "NOT_APPLICABLE", "NONE", justification={"code": when["state"], "date": when["date"], "start": when["start"], "end": when["end"]})
     unknown = [f for f, _, _ in req["when"] if facts.get(f) is None]
     against = [f for f, _, v in req["when"] if facts.get(f) is not None and facts[f] != v]
