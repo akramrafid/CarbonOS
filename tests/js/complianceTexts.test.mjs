@@ -39,7 +39,13 @@ test('every class, action, state, problem and finding of the engines has words',
 test('every refusal has a sentence in both languages', () => {
   const codes = [...all(service('compliance_service.py'), /CodedError\(\d+, "([A-Z0-9_]+)"/g), ...all(service('supplier_service.py'), /CodedError\(\d+, "([A-Z0-9_]+)"/g), ...all(service('supplier_service.py'), /_(?:commit|flush)\(db, "([A-Z0-9_]+)"/g)];
   assert.ok(codes.length >= 30);
-  for (const [language, texts] of Object.entries(languages)) for (const c of codes) assert.ok(texts.errors[c] || WORKSPACE_I18N[language].workspace.errors[c], `${language} ${c}`);
+  for (const language of Object.keys(languages)) for (const c of codes) assert.ok(WORKSPACE_I18N[language].workspace.errors[c], `${language} ${c}`);
+});
+
+test('no page adds to the shared texts: i18next would take that language for loaded and show keys after a switch', () => {
+  const files = readdirSync(new URL('../../src', import.meta.url), { recursive: true }).filter((f) => /\.(js|jsx)$/.test(f));
+  assert.ok(files.length > 100);
+  assert.deepEqual(files.filter((f) => /addResourceBundle\([^)]*'translation'/.test(read(`src/${f}`))), ['i18n.js']);
 });
 
 test('every step in the history has words in both languages', () => {

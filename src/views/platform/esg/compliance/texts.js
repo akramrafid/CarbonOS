@@ -1,14 +1,13 @@
 // The texts of the Compliance Command Center are their own bundle, as for the Decarbonization Studio. What the service words itself
-// (requirements, fields, facts) arrives in both languages; codes get their sentence here.
+// (requirements, fields, facts) arrives in both languages; codes get their sentence here. Refusals are in the shared files: a page must never add to the
+// shared bundle, because i18next then takes that language for loaded and shows keys after a switch.
 import { useTranslation } from 'react-i18next';
 import i18n from '../../../../i18n';
 import en from '../../../../content/ui/compliance.en';
 import bn from '../../../../content/ui/compliance.bn';
 
-for (const [language, { errors, ...own }] of Object.entries({ en, bn })) {
-  i18n.addResourceBundle(language, 'compliance', own);
-  i18n.addResourceBundle(language, 'translation', { workspace: { errors } }, true, false); // refusals use the workspace's own words
-}
+i18n.addResourceBundle('en', 'compliance', en);
+i18n.addResourceBundle('bn', 'compliance', bn);
 
 export const API = '/api/esg/compliance';
 export const NETWORK = '/api/esg/suppliers';

@@ -178,6 +178,19 @@ test("an invitation needs the right person, and its code is shown once", async (
   await expect(page.locator("[data-invitation-code]")).toHaveCount(0);
 });
 
+test("a change of language in this section changes the whole page, in both directions", async ({ page }) => {
+  const missing: string[] = [];
+  page.on("console", (m) => { if (m.text().startsWith("No text for")) missing.push(m.text()); });
+  await open(page);
+  await page.getByRole("button", { name: "বাংলায় দেখুন" }).first().click();
+  await expect(page.locator("h1")).toHaveText(/[ঀ-৿]/);
+  await expect(page.locator("body")).not.toContainText(/\b(nav|workspace)\.[a-z]/);
+  await page.getByRole("button", { name: "View in English" }).first().click();
+  await expect(page.locator("h1")).toHaveText("Compliance Command Center");
+  await expect(page.locator("body")).not.toContainText(/\b(nav|workspace)\.[a-z]/);
+  expect(missing).toEqual([]);
+});
+
 test("Bangla: every view has its words, no key and no sideways scroll", async ({ page }) => {
   test.slow();
   await open(page, "", "bn");
