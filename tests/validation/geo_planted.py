@@ -67,8 +67,8 @@ def noticed(case):
         for p in linked:
             (Path(d) / "inference/esg_rag" / p).symlink_to(ROOT / "inference/esg_rag" / p)
         shutil.copytree(ROOT / "tests/validation", Path(d) / "tests/validation", ignore=shutil.ignore_patterns("__pycache__"))
-        for t in ("esg_harness.py", *(p.name for p in (ROOT / "tests").glob("test_esg_p0*.py"))):
-            shutil.copy(ROOT / "tests" / t, Path(d) / "tests")
+        for t in (ROOT / "tests").glob("*.py"):
+            shutil.copy(t, Path(d) / "tests")
         (Path(d) / "docs").symlink_to(ROOT / "docs")
         (Path(d) / "inference/esg_rag" / name).write_text(source.replace(right, wrong), encoding="utf-8")
         run = subprocess.run([sys.executable, "-W", "ignore", "-m", "unittest", "-f", *(where if isinstance(where, list) else [where])], cwd=Path(d) / "tests", capture_output=True, text=True,

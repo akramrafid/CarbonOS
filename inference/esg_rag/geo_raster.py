@@ -17,7 +17,7 @@ import numpy as np
 import shapely
 
 FORMAT = "carbonos-scene-1"
-METHOD = "geo-raster-1.0"  # goes into every stored result; a change of any rule below needs a new number
+METHOD = "geo-raster-1.1"  # goes into every stored result; a change of any rule below needs a new number
 FINE, COARSE = ("blue", "green", "red", "nir"), ("nir08", "swir16", "swir22")
 VALID, WATER, CLOUD, SHADOW, SNOW, NO_DATA, NEAR_CLOUD = range(7)
 MASK_NAMES = ("VALID", "WATER", "CLOUD", "SHADOW", "SNOW", "NO_DATA", "NEAR_CLOUD")
@@ -103,12 +103,22 @@ def average(a, ratio):
     return a.reshape(h // ratio, ratio, w // ratio, ratio).mean((1, 3))
 
 
-def quality(scene, buffer_px=2) -> np.ndarray:
-    """Class of each coarse pixel. Around cloud and shadow a border of `buffer_px` pixels is left out as well."""
+def quality(scene, buffer_px=2, haze=True) -> np.ndarray:
+    """
+    Class of each coarse pixel. Around cloud and shadow a border of `buffer_px` pixels is left out as well.
+
+    The Sentinel-2 classification misses whole clouds at times (seen on S2B_45QYE_20231212, where they are marked as bare ground).
+    Usable pixels that are too blue for clear ground are therefore cloud as well: blue - 0.5 red - 0.08 > 0, the haze test of Zhu and
+    Woodcock 2012. It was made for light at the top of the atmosphere and is used here on surface light. Bright sand passes it.
+    """
     if scene.meta["sensor"] == "sentinel-2":
         scl = scene.bands["scl"]
         out = SCL[np.minimum(scl, 11)]
         out[scl > 11] = NO_DATA
+        if haze:
+            blue, red = (average(reflectance(scene, n), scene.ratio) for n in ("blue", "red"))
+            with np.errstate(invalid="ignore"):
+                out[(blue - 0.5 * red - 0.08 > 0) & np.isin(out, USABLE)] = CLOUD
     else:
         qa = scene.bands["qa"].astype(np.uint32)
         bit = lambda n: (qa >> n) & 1 == 1
@@ -213,7 +223,10 @@ def _patches(hit, min_pixels):
     return keep[labels]
 
 
-def change(before, after, water_before=None, water_after=None, floor=0.15, sigmas=3.0, min_pixels=5) -> dict:
+FLOOR = 0.15  # smallest difference of an index that counts, own choice
+
+
+def change(before, after, water_before=None, water_after=None, floor=FLOOR, sigmas=3.0, min_pixels=5) -> dict:
     """
     Where an index changed by more than the two scenes differ anyway, and where land and open water changed places.
 

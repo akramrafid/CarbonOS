@@ -116,6 +116,11 @@ SCL = {0: "NO_DATA", 1: "NO_DATA", 2: "VALID", 3: "SHADOW", 4: "VALID", 5: "VALI
 def quality(meta, bands):
     if meta["sensor"] == "sentinel-2":
         out = [[SCL.get(v, "NO_DATA") for v in row] for row in bands["scl"]]
+        blue, red = (_coarser(reflectance(meta, bands[n]), meta["grid"]["ratio"]) for n in ("blue", "red"))
+        for r, row in enumerate(out):
+            for c, name in enumerate(row):  # haze test of Zhu and Woodcock 2012
+                if name in ("VALID", "WATER") and blue[r][c] is not None and red[r][c] is not None and blue[r][c] - red[r][c] / 2 > 0.08:
+                    row[c] = "CLOUD"
     else:
         def of(v):  # Landsat Collection 2: fill 0, dilated cloud 1, cirrus 2, cloud 3, shadow 4, snow 5, water 7
             on = lambda *bits: any(v & (1 << b) for b in bits)

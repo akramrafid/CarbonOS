@@ -406,7 +406,7 @@ def _change(db, principal, site_id, before_id, after_id, name, confirm_id=None):
     ha = {n: float(share[classes == c].sum() / share.sum() * site.content["area_ha"]) for c, n in gr.CHANGE_NAMES.items()}
     compared = 1 - ha["UNKNOWN"] / site.content["area_ha"]
     gap = max(gr.season_gap(rows[0].observed_on, r.observed_on) for r in rows[1:])
-    warnings = [w for w, on in (("SEASONS_DIFFER", gap > MAX_GAP), ("SEEN_ONLY_ONCE", not confirm_id), ("TIDE_NOT_KNOWN", site.content["ecosystem"] in ("MANGROVE", "WETLAND")), ("LITTLE_TO_COMPARE", compared < MIN_VALID)) if on]
+    warnings = [w for w, on in (("SEASONS_DIFFER", gap > MAX_GAP), ("SEEN_ONLY_ONCE", not confirm_id), ("IMAGES_DIFFER_WIDELY", (out["threshold"] or 0) > gr.FLOOR), ("TIDE_NOT_KNOWN", site.content["ecosystem"] in ("MANGROVE", "WETLAND")), ("LITTLE_TO_COMPARE", compared < MIN_VALID)) if on]
     enough = compared >= MIN_VALID and out["shift"] is not None
     stats = {"index": name, "status": "CALCULATED" if enough else "NOT_ESTIMABLE", "reasons": [] if enough else ["TOO_LITTLE_TO_SEE"], "warnings": warnings, "dates": [r.observed_on for r in rows], "season_gap_days": gap,
              "compared_share": compared, "hectares": ha if enough else None, "shift": out["shift"], "spread": out["spread"], "threshold": out["threshold"], "resolution_m": loaded[0].px * (loaded[0].ratio if coarse else 1),

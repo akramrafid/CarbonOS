@@ -1,8 +1,8 @@
 """
-Negative control of the change map (plan: docs/carbonos-v4/p08/evidence/change/protocol.json).
+Negative control of the change map (plans: docs/carbonos-v4/p08/evidence/change/protocol.json and protocol2.json).
 
-    python scripts/geo/change_control.py fetch FOLDER    reads the image pairs (network)
-    python scripts/geo/change_control.py test FOLDER     compares them and writes result.json beside the plan
+    python scripts/geo/change_control.py fetch FOLDER [2]    reads the image pairs (network)
+    python scripts/geo/change_control.py test FOLDER [2]     compares them and writes the result beside the plan
 """
 import datetime as dt
 import json
@@ -17,7 +17,8 @@ ROOT = pathlib.Path(__file__).parents[2]
 sys.path.insert(0, str(ROOT / "inference"))
 from esg_rag import geo_raster as gr, geo_sources as src  # noqa: E402
 
-PLAN = ROOT / "docs/carbonos-v4/p08/evidence/change/protocol.json"
+NUMBER = sys.argv[3] if len(sys.argv) > 3 else ""
+PLAN = ROOT / f"docs/carbonos-v4/p08/evidence/change/protocol{NUMBER}.json"
 plan = json.loads(PLAN.read_text())
 BARE = {"blue": 0.08, "green": 0.11, "red": 0.15, "nir": 0.22, "nir08": 0.22, "swir16": 0.32, "swir22": 0.26}
 
@@ -56,10 +57,11 @@ def fetch(folder):
         list(pool.map(one, sorted({(area, i) for area, ps in jobs.items() for p in ps for i in p})))
 
 
-def compare(a, b):
+def compare(a, b, haze):
     k = a.ratio
-    wet = [gr.upscale(gr.water(s), k) for s in (a, b)]
-    return gr.change(gr.index(a, "ndvi"), gr.index(b, "ndvi"), *wet)
+    masks = [gr.quality(s, haze=haze) for s in (a, b)]
+    wet = [gr.upscale(gr.water(s, m), k) for s, m in zip((a, b), masks)]
+    return gr.change(gr.index(a, "ndvi", masks[0]), gr.index(b, "ndvi", masks[1]), *wet)
 
 
 def shares(classes):
@@ -91,6 +93,13 @@ def plant(first, second, rng):
 
 
 def test(folder):
+    out = {"geo-raster-1.0": run(folder, False), "geo-raster-1.1": run(folder, True)}
+    (PLAN.parent / f"result{NUMBER}.json").write_text(json.dumps(out, indent=1) + "\n")
+    print(json.dumps({m: {k: o[k] for k in ("areas", "planted_squares_simulated")} for m, o in out.items()}))
+
+
+def run(folder, haze):
+    forests = plan.get("forest_areas", ["mangrove", "hill_forest"])
     rng = np.random.default_rng(plan["seed"])
     rows, found = [], {}
     for area, ps in json.loads((folder / "pairs.json").read_text()).items():
@@ -102,26 +111,25 @@ def test(folder):
             if len({json.dumps(x.meta["grid"], sort_keys=True) for x in s[:2]}) > 1:
                 rows.append({"area": area, "scenes": p, "refused": "GRIDS_DIFFER"})
                 continue
-            one = compare(s[0], s[1])
+            one = compare(s[0], s[1], haze)
             row = {"area": area, "scenes": p, "days": (dt.date.fromisoformat(s[1].meta["datetime"][:10]) - dt.date.fromisoformat(s[0].meta["datetime"][:10])).days,
-                   "comparable_pct": round(100 * float((one["classes"] != gr.UNKNOWN).mean()), 1), "threshold": round(one["threshold"], 3) if one["threshold"] else None, "marked_pct": shares(one["classes"])}
+                   "comparable_pct": round(100 * float((one["classes"] != gr.UNKNOWN).mean()), 1), "threshold": round(one["threshold"], 3) if one["threshold"] else None, "warned": bool(one["threshold"] and one["threshold"] > gr.FLOOR),
+                   "left_out_by_haze_test_pct": round(100 * float((gr.quality(s[0], 0) != gr.quality(s[0], 0, False)).mean()), 2), "marked_pct": shares(one["classes"])}
             row["marked_sum_pct"] = round(sum(row["marked_pct"].values()), 3)
             if len(s) > 2 and s[2].meta["grid"] == s[0].meta["grid"]:
-                row["confirmed_sum_pct"] = round(sum(shares(gr.seen_twice(one["classes"], compare(s[0], s[2])["classes"])).values()), 3)
-            if area != "farmland":
+                row["confirmed_sum_pct"] = round(sum(shares(gr.seen_twice(one["classes"], compare(s[0], s[2], haze)["classes"])).values()), 3)
+            if area in forests:
                 changed, places = plant(s[0], s[1], rng)
-                c = compare(s[0], changed)["classes"]
+                c = compare(s[0], changed, haze)["classes"]
                 for r, q, n in places:
                     found.setdefault(f"{n * 10} m", []).append(float((c[r:r + n, q:q + n] == gr.LOSS).mean()) >= 0.5)
             rows.append(row)
     ok = [r for r in rows if "refused" not in r and r["threshold"]]
-    summary = {a: {"pairs": len(v), "marked_median_pct": round(float(np.median(v)), 3), "marked_highest_pct": max(v),
+    summary = {a: {"pairs": len(v), "marked_median_pct": round(float(np.median(v)), 3), "marked_highest_pct": max(v), "warned": sum(r["warned"] for r in ok if r["area"] == a), "highest_without_warning_pct": max([r["marked_sum_pct"] for r in ok if r["area"] == a and not r["warned"]], default=None),
                    "confirmed_highest_pct": max([r["confirmed_sum_pct"] for r in ok if r["area"] == a and "confirmed_sum_pct" in r], default=None)}
                for a in plan["areas"] if (v := [r["marked_sum_pct"] for r in ok if r["area"] == a])}
     planted = {k: {"planted": len(v), "found": sum(v), "share": round(sum(v) / len(v), 3), "low": round(lo, 3), "high": round(hi, 3)} for k, v in found.items() for lo, hi in [interval(sum(v), len(v))]}
-    out = {"method": gr.METHOD, "areas": summary, "planted_squares_simulated": planted, "pairs": rows}
-    (PLAN.parent / "result.json").write_text(json.dumps(out, indent=1) + "\n")
-    print(json.dumps({k: out[k] for k in ("areas", "planted_squares_simulated")}, indent=1))
+    return {"areas": summary, "planted_squares_simulated": planted, "pairs": rows}
 
 
 def interval(hits, n):
