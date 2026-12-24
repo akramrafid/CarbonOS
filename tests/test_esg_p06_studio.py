@@ -275,12 +275,47 @@ class NothingButAPlan(StudioCase):
         ask = lambda: self.call("POST", "viewer-a", f"{D}/sensitivity", self.plan, 200).json()["cases"]
         first = ask()
         pool = decarb_service._apart["pool"]
+        decarb_service._apart["answers"].clear()
         for worker in list(pool._processes.values()):
             worker.kill()
             worker.join()
         self.assertEqual(ask(), first)
+        self.assertFalse(decarb_service._apart["answers"])  # the broken calculation is not kept
         self.assertEqual(ask(), first)
         self.assertIsNot(decarb_service._apart["pool"], pool)
+
+    def test_saving_shares_the_what_if_cases_only_with_the_very_same_plan(self):
+        held = decarb_service._apart["answers"]
+        held.clear()
+        shown = self.call("POST", "viewer-a", f"{D}/sensitivity", self.plan, 200).json()
+        shown.pop("calculated_at")
+        sid = self.saved()["id"]
+        self.assertEqual(len(held), 1)  # one calculation for the page and for the version
+        self.assertEqual(self.export(sid).json()["sensitivity"], shown)
+
+        def ask(user="viewer-a", change=None):
+            plan = copy.deepcopy(self.plan)
+            if change:
+                change(plan)
+            before = len(held)
+            self.call("POST", user, f"{D}/sensitivity", plan, 200)
+            return len(held) - before
+
+        self.assertEqual(ask(), 0)
+        for name, change in {
+                "budget": lambda p: p["limits"].update(budget=p["limits"]["budget"] - 1),
+                "objective": lambda p: p.update(objective=next(g for g in decarb_service.dp.GOALS if g != p["objective"])),
+                "assumption": lambda p: p["measures"][0]["values"]["capex"].update(value=p["measures"][0]["values"]["capex"]["value"] + 1)}.items():
+            with self.subTest(name):
+                self.assertEqual(ask(change=change), 1)
+        with mock.patch.object(decarb_service.dp.opt, "SOLVER", "another-program"):
+            self.assertEqual(ask(), 1)
+        base = {"sha256": "x"}
+        with mock.patch.object(decarb_service, "_process") as process:
+            for organization in ("one", "two", "one"):
+                decarb_service._sensitivity(organization, base, {})
+            self.assertEqual(process.return_value.submit.call_count, 2)  # another organization never meets the answer
+        held.clear()
 
     def test_a_stored_version_can_be_worked_out_again(self):
         sid = self.saved()["id"]

@@ -163,18 +163,25 @@ test("the cost curve, the years and the what-if table show the figures of the se
 });
 
 test("versions stay as they are, are compared, reviewed by a second person and exported as planning documents", async ({ page }) => {
+  test.slow(); // two versions, an export, a printed document and a second person: many steps, each with its usual limit
   const panel = await open(page, "&view=versions");
   const ledger = async () => JSON.stringify((await ask(page, "/api/esg/periods")));
   const before = await ledger();
+  // The answer may wait for a workspace that is being filled for another browser: SQLite has one writer. The page may not.
+  const save = async (button: string) => {
+    const answer = page.waitForResponse((r) => r.request().method() === "POST" && r.url().endsWith("/decarbonization/scenarios"));
+    await panel.getByRole("button", { name: button }).click();
+    expect((await answer).status()).toBe(201);
+  };
   await panel.getByLabel("Name of the plan").fill("Low budget");
-  await panel.getByRole("button", { name: "Save as a new plan" }).click();
+  await save("Save as a new plan");
   await expect(panel.locator('[data-version="1"]')).toBeVisible();
 
   await panel.locator("[data-budget-slider]").focus();
   await page.keyboard.press("End");
   await fresh(page);
   await panel.getByLabel("What changed, or why").fill("More money");
-  await panel.getByRole("button", { name: "Save as version 2" }).click();
+  await save("Save as version 2");
   await expect(panel.locator('[data-version="2"]')).toBeVisible();
   await expect(panel.locator('[data-version="1"]')).toContainText("Low budget, Version 1");
 

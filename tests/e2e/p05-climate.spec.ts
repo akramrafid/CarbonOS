@@ -14,6 +14,8 @@ async function open(page: Page, query = "", language = "en") {
   return panel;
 }
 const axe = async (page: Page, scope: string) => {
+  // Colours are measured when nothing is still fading in.
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
   const found = await new AxeBuilder({ page }).include(scope).analyze();
   expect(found.violations.map((v) => `${v.id}: ${v.nodes[0].html}`)).toEqual([]);
 };
@@ -110,6 +112,7 @@ test("a flag is found, looked into and closed, and no emission changes", async (
   await expect(drawer.locator("[data-alert-history] li")).toHaveCount(2);
   await expect(drawer.locator("[data-alert-history]")).toContainText("The supplier sends a copy");
   await page.keyboard.press("Escape");
+  await expect(drawer).toHaveCount(0); // while it closes, the page has the status twice
   await expect(panel.locator('[data-alert-status="RESOLVED"]')).toBeVisible();
   await panel.getByRole("button", { name: "Check the records now" }).click();
   await expect(panel.getByRole("status").filter({ hasText: "0 new flags" })).toBeVisible(); // a decided flag does not come back

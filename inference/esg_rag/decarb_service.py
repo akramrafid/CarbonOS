@@ -184,7 +184,7 @@ class Tables:
 TABLES = Tables()
 
 
-_apart = {"pool": None, "lock": threading.Lock()}
+_apart = {"pool": None, "lock": threading.Lock(), "answers": OrderedDict()}
 
 
 def _process() -> ProcessPoolExecutor:
@@ -197,17 +197,31 @@ def _process() -> ProcessPoolExecutor:
         return _apart["pool"]
 
 
-def _sensitivity(base: dict, inputs: dict) -> dict:
+def _sensitivity(organization_id: str, base: dict, inputs: dict) -> dict:
     """About twenty plans for one answer. They are worked out in a process of their own, because Python has one core for all
-    requests of a process: in here, four busy readers made every accounting request three times slower."""
-    pool = _process()
+    requests of a process: in here, four busy readers made every accounting request three times slower.
+    The page asks for these cases and the reader then saves the same plan: both wait for one calculation. The key holds everything
+    the cases depend on, limits and objective included. A calculation that failed is not kept."""
+    key = dp.sha([organization_id, base["sha256"], inputs, dp.LIBRARY_SHA256, dp.dm.MODEL, dp.opt.SOLVER])
+    pool, held, future = _process(), _apart["answers"], None
     try:
-        return pool.submit(dp.sensitivity, base, inputs).result()
-    except BrokenProcessPool:  # the worker was stopped from outside: answer from here, and start a new one next time
         with _apart["lock"]:
-            if _apart["pool"] is pool:
-                _apart["pool"] = None
-        return dp.sensitivity(base, inputs)
+            future = held.get(key)
+            if future is None:
+                future = held[key] = pool.submit(dp.sensitivity, base, inputs)
+            held.move_to_end(key)
+            while len(held) > TABLES.size:
+                held.popitem(last=False)
+        return future.result()
+    except Exception as e:
+        with _apart["lock"]:
+            if held.get(key) is future:
+                held.pop(key, None)
+            if isinstance(e, BrokenProcessPool) and _apart["pool"] is pool:
+                _apart["pool"] = None  # start a new one next time
+        if not isinstance(e, BrokenProcessPool):
+            raise
+        return dp.sensitivity(base, inputs)  # the worker was stopped from outside: answer from here
 
 
 def _check(inputs: dict) -> None:
@@ -235,7 +249,7 @@ def calculate(db, principal, inputs: dict) -> dict:
 def sensitivity(db, principal, inputs: dict) -> dict:
     _need(principal, "read")
     _check(inputs)
-    return {**_sensitivity(baseline(db, principal, inputs["period_id"]), inputs), "calculated_at": dt.datetime.now(dt.timezone.utc).isoformat()}
+    return {**_sensitivity(principal.organization_id, baseline(db, principal, inputs["period_id"]), inputs), "calculated_at": dt.datetime.now(dt.timezone.utc).isoformat()}
 
 
 # --- versions -----------------------------------------------------------------------------------------
@@ -256,7 +270,7 @@ def save(db, principal, name: str, inputs: dict, note=None, plan_key=None, base_
     digest = dp.sha(result)
     if result_sha256 and result_sha256 != digest:
         raise CodedError(409, "PLAN_RESULT_CHANGED", "Records or assumptions changed since this result was shown; calculate it again")
-    content = _jsonable({"notice": NOTICE, "baseline": base, "inputs": inputs, "result": result, "sensitivity": _sensitivity(base, inputs)})
+    content = _jsonable({"notice": NOTICE, "baseline": base, "inputs": inputs, "result": result, "sensitivity": _sensitivity(principal.organization_id, base, inputs)})
     _serialize(db, principal)  # only now: nobody waits for the calculation
     before = _latest(db, principal, plan_key) if plan_key else None
     if plan_key and before is None:
