@@ -135,7 +135,7 @@ if __name__ == "__main__":
         out["another_assumption"] = spread([call(D + "/calculate", me, changed(i))[1] for i in range(30)])
         fresh = call(D + "/calculate", me, changed(3))[0]
         assert fresh["portfolio"]["npv"] != first[0]["portfolio"]["npv"], "a changed assumption met an old figure"
-        out["first_what_if_with_start_of_the_process_ms"] = round(call(D + "/sensitivity", me, plan)[1], 1)
+        out["first_what_if_after_the_page_was_opened_ms"] = round(call(D + "/sensitivity", me, plan)[1], 1)
         out["what_if"] = spread([call(D + "/sensitivity", me, plan)[1] for _ in range(15)])
         out["ledger_alone"] = spread([ledger() for _ in range(60)])
         for people in (4, 10, 20):
@@ -143,6 +143,11 @@ if __name__ == "__main__":
             with ThreadPoolExecutor(people) as pool:
                 times = list(pool.map(lambda i: call(D + "/calculate", me, budget(1e6 * (i % 150 + 1)))[1], range(120)))
             out[f"another_budget_{people}_at_once"] = {**spread(times), "per_second": round(120 / (time.perf_counter() - t))}
+        with ThreadPoolExecutor(4) as pool:  # does the accounting page wait while four people keep moving the budget?
+            load = [pool.submit(lambda i=i: call(D + "/calculate", me, budget(1e6 * (i % 150 + 1)))) for i in range(100)]
+            time.sleep(0.2)
+            out["ledger_during_4_budget_sliders"] = spread([ledger() for _ in range(30)])
+            out["sliders_still_moving_at_the_end"] = not all(f.done() for f in load)
         with ThreadPoolExecutor(4) as pool:  # does the accounting page wait while four people keep asking what if?
             load = [pool.submit(lambda: call(D + "/sensitivity", me, plan)[1]) for _ in range(24)]
             time.sleep(0.2)

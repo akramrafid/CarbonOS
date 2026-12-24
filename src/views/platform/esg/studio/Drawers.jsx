@@ -42,7 +42,7 @@ function KindText({ entry, kind, texts }) {
     <>
       <p className="text-ui text-fg-primary">{w.how}</p>
       {special && <p className="border-l-2 border-status-warning pl-3 text-ui text-fg-primary">{S(`edit.${special}`)}</p>}
-      <div><h4 className="text-caption font-semibold text-fg-secondary">{S('edit.limits')}</h4><ul className="mt-1 list-disc space-y-1 pl-5 text-ui text-fg-secondary">{w.limits.map((l) => <li key={l}>{l}</li>)}</ul></div>
+      <div><h3 className="text-caption font-semibold text-fg-secondary">{S('edit.limits')}</h3><ul className="mt-1 list-disc space-y-1 pl-5 text-ui text-fg-secondary">{w.limits.map((l) => <li key={l}>{l}</li>)}</ul></div>
     </>
   );
 }
@@ -159,7 +159,7 @@ export function AssumptionTable({ inputs, texts }) {
         { key: 'value', label: S('document.value'), align: 'right', render: (r) => <span className="tabular-nums">{shown(r.key, r.v)}</span> },
         { key: 'class', label: S('document.evidence'), render: (r) => S(`cls.${r.v.class}`) },
         { key: 'source', label: S('document.source'), align: 'right', render: (r) => <span className="tabular-nums">{sources.indexOf(`${r.v.source}${r.v.date ? `, ${r.v.date}` : ''}`) + 1}</span> }]} />
-      <h4 className="text-ui font-semibold text-fg-primary">{S('document.sources')}</h4>
+      <h3 className="text-ui font-semibold text-fg-primary">{S('document.sources')}</h3>
       <ol className="list-decimal space-y-1 break-words pl-6 text-ui text-fg-secondary">{sources.map((s) => <li key={s}>{s}</li>)}</ol>
     </div>
   );

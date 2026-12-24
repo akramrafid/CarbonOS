@@ -15,3 +15,11 @@ paths = [
 ]
 regexes = ['''readiness''', '''access,''', '''creds,''', '''key ==''', '''profile_key''']
 regexTarget = "line"
+
+[[allowlists]]
+description = "The name of an input of a solar collector in the stored demonstration answer"
+condition = "AND"
+targetRules = ["generic-api-key"]
+paths = ['''docs/carbonos-v4/p06/evidence/fixtures/demonstration-answer\.json$''']
+regexes = ['''^\s*"key": "collector_yield_kwh_per_m2"$''']
+regexTarget = "line"
