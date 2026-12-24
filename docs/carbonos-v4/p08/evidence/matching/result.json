@@ -1,0 +1,232 @@
+{
+ "method": "VM0047 v1.1, Appendix 1",
+ "scenes": {
+  "2008": [
+   "LT05_L2SP_135045_20080228_02_T1",
+   "LT05_L2SP_135045_20080212_02_T1"
+  ],
+  "2009": [
+   "LT05_L2SP_135045_20090214_02_T1",
+   "LT05_L2SP_135045_20090113_02_T1",
+   "LT05_L2SP_135045_20081212_02_T1"
+  ],
+  "2010": [
+   "LT05_L2SP_135045_20100201_02_T1",
+   "LT05_L2SP_135045_20100116_02_T1",
+   "LT05_L2SP_135045_20091215_02_T1"
+  ],
+  "2014": [
+   "LE07_L2SP_135045_20131218_02_T1",
+   "LE07_L2SP_135045_20140103_02_T1",
+   "LE07_L2SP_135045_20140204_02_T1"
+  ],
+  "2015": [
+   "LE07_L2SP_135045_20150223_02_T1",
+   "LC08_L2SP_135045_20150130_02_T1",
+   "LC08_L2SP_135045_20150215_02_T1"
+  ],
+  "2016": [
+   "LC08_L2SP_135045_20160218_02_T1",
+   "LC08_L2SP_135045_20160202_02_T1",
+   "LC08_L2SP_135045_20160117_02_T1"
+  ],
+  "2017": [
+   "LE07_L2SP_135045_20170111_02_T1",
+   "LE07_L2SP_135045_20170127_02_T1",
+   "LE07_L2SP_135045_20170212_02_T1"
+  ],
+  "2018": [
+   "LE07_L2SP_135045_20171229_02_T1",
+   "LE07_L2SP_135045_20180130_02_T1",
+   "LC08_L2SP_135045_20180223_02_T1"
+  ],
+  "2019": [
+   "LE07_L2SP_135045_20190101_02_T1",
+   "LE07_L2SP_135045_20190202_02_T1",
+   "LC08_L2SP_135045_20190125_02_T1"
+  ],
+  "2020": [
+   "LE07_L2SP_135045_20200205_02_T1",
+   "LC08_L2SP_135045_20200213_02_T1",
+   "LC08_L2SP_135045_20200128_02_T1"
+  ],
+  "2021": [
+   "LE07_L2SP_135045_20210207_02_T1",
+   "LC08_L2SP_135045_20210215_02_T1",
+   "LE07_L2SP_135045_20210223_02_T1"
+  ],
+  "2022": [
+   "LC08_L2SP_135045_20220218_02_T1",
+   "LC09_L2SP_135045_20220226_02_T1",
+   "LC09_L2SP_135045_20220109_02_T1"
+  ],
+  "2023": [
+   "LC08_L2SP_135045_20230120_02_T1",
+   "LC08_L2SP_135045_20230205_02_T1",
+   "LC09_L2SP_135045_20230128_02_T1"
+  ],
+  "2024": [
+   "LC09_L2SP_135045_20240216_02_T1",
+   "LC08_L2SP_135045_20240107_02_T1",
+   "LC08_L2SP_135045_20240208_02_T1"
+  ],
+  "2025": [
+   "LC08_L2SP_135045_20250210_02_T1",
+   "LC09_L2SP_135045_20250218_02_T1",
+   "LC08_L2SP_135045_20250226_02_T1"
+  ]
+ },
+ "trials": [
+  {
+   "layout": "clustered",
+   "neighbours": 1,
+   "start": 2018,
+   "years": [
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "planted_per_year": 0.0,
+   "eligible_plots": 63088,
+   "balanced_trials": 300,
+   "not_balanced_or_too_small": {},
+   "share_significant": 0.023,
+   "share_low": 0.006,
+   "share_high": 0.04,
+   "slope_difference_mean": 1e-05,
+   "slope_difference_sd": 0.00254,
+   "abs_z_median": 0.6
+  },
+  {
+   "layout": "clustered",
+   "neighbours": 5,
+   "start": 2018,
+   "years": [
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "planted_per_year": 0.0,
+   "eligible_plots": 63088,
+   "balanced_trials": 297,
+   "not_balanced_or_too_small": {
+    "MATCH_NOT_BALANCED": 3
+   },
+   "share_significant": 0.054,
+   "share_low": 0.028,
+   "share_high": 0.08,
+   "slope_difference_mean": 8e-05,
+   "slope_difference_sd": 0.00219,
+   "abs_z_median": 0.64
+  },
+  {
+   "layout": "scattered",
+   "neighbours": 1,
+   "start": 2018,
+   "years": [
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "planted_per_year": 0.0,
+   "eligible_plots": 63088,
+   "balanced_trials": 300,
+   "not_balanced_or_too_small": {},
+   "share_significant": 0.0,
+   "share_low": 0,
+   "share_high": 0.0,
+   "slope_difference_mean": 0.0001,
+   "slope_difference_sd": 0.00221,
+   "abs_z_median": 0.52
+  },
+  {
+   "layout": "scattered",
+   "neighbours": 5,
+   "start": 2018,
+   "years": [
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "planted_per_year": 0.0,
+   "eligible_plots": 63088,
+   "balanced_trials": 300,
+   "not_balanced_or_too_small": {},
+   "share_significant": 0.007,
+   "share_low": 0,
+   "share_high": 0.016,
+   "slope_difference_mean": 0.00011,
+   "slope_difference_sd": 0.00173,
+   "abs_z_median": 0.5
+  },
+  {
+   "layout": "scattered",
+   "neighbours": 1,
+   "start": 2018,
+   "years": [
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "planted_per_year": 0.01,
+   "eligible_plots": 63088,
+   "balanced_trials": 300,
+   "not_balanced_or_too_small": {},
+   "share_significant": 0.96,
+   "share_low": 0.938,
+   "share_high": 0.982,
+   "slope_difference_mean": 0.0101,
+   "slope_difference_sd": 0.00221,
+   "abs_z_median": 3.34
+  },
+  {
+   "layout": "clustered",
+   "neighbours": 1,
+   "start": 2014,
+   "years": [
+    2014,
+    2015,
+    2016,
+    2017,
+    2018
+   ],
+   "planted_per_year": 0.0,
+   "eligible_plots": 60630,
+   "balanced_trials": 298,
+   "not_balanced_or_too_small": {
+    "MATCH_NOT_BALANCED": 2
+   },
+   "share_significant": 0.02,
+   "share_low": 0.004,
+   "share_high": 0.036,
+   "slope_difference_mean": -0.00052,
+   "slope_difference_sd": 0.00376,
+   "abs_z_median": 0.46
+  }
+ ]
+}

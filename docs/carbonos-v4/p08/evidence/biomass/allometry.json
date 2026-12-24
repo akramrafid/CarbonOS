@@ -1,0 +1,199 @@
+{
+ "data": "10.5281/zenodo.5544398",
+ "licence": "CC BY 4.0",
+ "files_sha256": {
+  "allom.xlsx": "c24a801262fad2d2004ea8477efa084675632d75551966652ec5ccc638ddaa6f",
+  "inv.xlsx": "91aec0d3b0f973ca7ac3eea6aa95b3a16fe456f82191bfc7f86b78e52fbaedaa"
+ },
+ "trees": {
+  "used_to_make_mahmood_2019": 249,
+  "kept_aside": 77
+ },
+ "equations": {
+  "mahmood-2019-dhw": {
+   "kept_aside": {
+    "trees": 77,
+    "bias_pct": 1.0,
+    "bias_pct_low": -4.7,
+    "bias_pct_high": 6.8,
+    "rmse_kg": 30.0,
+    "spread_of_log_ratio": 0.172
+   },
+   "all": {
+    "trees": 326,
+    "bias_pct": 4.8,
+    "bias_pct_low": 0.1,
+    "bias_pct_high": 9.6,
+    "rmse_kg": 85.5,
+    "spread_of_log_ratio": 0.202
+   }
+  },
+  "mahmood-2019-dh": {
+   "kept_aside": {
+    "trees": 77,
+    "bias_pct": -0.8,
+    "bias_pct_low": -8.3,
+    "bias_pct_high": 7.6,
+    "rmse_kg": 42.1,
+    "spread_of_log_ratio": 0.239
+   },
+   "all": {
+    "trees": 326,
+    "bias_pct": 6.7,
+    "bias_pct_low": -0.8,
+    "bias_pct_high": 14.8,
+    "rmse_kg": 136.2,
+    "spread_of_log_ratio": 0.256
+   }
+  },
+  "mahmood-2019-d": {
+   "kept_aside": {
+    "trees": 77,
+    "bias_pct": 1.3,
+    "bias_pct_low": -10.2,
+    "bias_pct_high": 14.0,
+    "rmse_kg": 65.7,
+    "spread_of_log_ratio": 0.28
+   },
+   "all": {
+    "trees": 326,
+    "bias_pct": 8.4,
+    "bias_pct_low": -1.1,
+    "bias_pct_high": 17.9,
+    "rmse_kg": 169.4,
+    "spread_of_log_ratio": 0.291
+   }
+  },
+  "chave-2014-dhw": {
+   "kept_aside": {
+    "trees": 77,
+    "bias_pct": -6.4,
+    "bias_pct_low": -11.6,
+    "bias_pct_high": -1.0,
+    "rmse_kg": 30.9,
+    "spread_of_log_ratio": 0.24
+   },
+   "all": {
+    "trees": 326,
+    "bias_pct": -1.1,
+    "bias_pct_low": -6.4,
+    "bias_pct_high": 3.8,
+    "rmse_kg": 80.5,
+    "spread_of_log_ratio": 0.273
+   }
+  },
+  "komiyama-2005-dw": {
+   "kept_aside": {
+    "trees": 77,
+    "bias_pct": 63.5,
+    "bias_pct_low": 48.6,
+    "bias_pct_high": 78.7,
+    "rmse_kg": 178.3,
+    "spread_of_log_ratio": 0.224
+   },
+   "offered": false
+  }
+ },
+ "inventory": {
+  "plots": 140,
+  "trees": 9273,
+  "trees_of_untested_species": 2340,
+  "most_common_untested": {
+   "GORAN": 2236,
+   "SINGRA": 64,
+   "KHOLSHI": 15
+  },
+  "design": "circle of 11.3 m for diameters above 14.4 cm, 5 m below",
+  "dry_density": "dwd",
+  "by_equation": {
+   "mahmood-2019-dhw": {
+    "mean_t_per_ha": 133.5,
+    "sampling_half_width": 9.7,
+    "share_from_untested_species_pct": 5.1,
+    "zones": {
+     "1": {
+      "plots": 52,
+      "mean": 166.4,
+      "sd": 52.4
+     },
+     "2": {
+      "plots": 37,
+      "mean": 141.1,
+      "sd": 55.9
+     },
+     "3": {
+      "plots": 51,
+      "mean": 94.4,
+      "sd": 41.5
+     }
+    }
+   },
+   "mahmood-2019-dh": {
+    "mean_t_per_ha": 144.8,
+    "sampling_half_width": 10.6,
+    "share_from_untested_species_pct": 4.2,
+    "zones": {
+     "1": {
+      "plots": 52,
+      "mean": 171.6,
+      "sd": 57.7
+     },
+     "2": {
+      "plots": 37,
+      "mean": 158.3,
+      "sd": 67.4
+     },
+     "3": {
+      "plots": 51,
+      "mean": 107.5,
+      "sd": 49.2
+     }
+    }
+   },
+   "mahmood-2019-d": {
+    "mean_t_per_ha": 136.2,
+    "sampling_half_width": 8.6,
+    "share_from_untested_species_pct": 4.9,
+    "zones": {
+     "1": {
+      "plots": 52,
+      "mean": 155.3,
+      "sd": 46.7
+     },
+     "2": {
+      "plots": 37,
+      "mean": 147.1,
+      "sd": 55.7
+     },
+     "3": {
+      "plots": 51,
+      "mean": 108.7,
+      "sd": 43.1
+     }
+    }
+   },
+   "chave-2014-dhw": {
+    "mean_t_per_ha": 130.1,
+    "sampling_half_width": 12.1,
+    "share_from_untested_species_pct": 4.0,
+    "zones": {
+     "1": {
+      "plots": 52,
+      "mean": 175.3,
+      "sd": 69.7
+     },
+     "2": {
+      "plots": 37,
+      "mean": 136.3,
+      "sd": 66.6
+     },
+     "3": {
+      "plots": 51,
+      "mean": 79.4,
+      "sd": 44.5
+     }
+    }
+   }
+  }
+ }
+}

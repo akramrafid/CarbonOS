@@ -20,5 +20,8 @@ pint==0.24.4
 pytesseract==0.3.13  # local OCR; the tesseract binary with the ben and eng models is installed separately
 Pillow
 opencv-python-headless  # straightens and cleans a scanned page before OCR
+rasterio  # reads the parcel's part of a satellite image from the public archives
+pyproj
+shapely
 python-docx
 uvicorn>=0.34
