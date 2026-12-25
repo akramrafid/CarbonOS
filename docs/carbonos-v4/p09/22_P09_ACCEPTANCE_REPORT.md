@@ -19,7 +19,7 @@ The owner chose this way on 25 December 2026 ([ADR-0001](../../adr/0001-p09-soft
 | 9 | Security in production, connections to the outside (G00-B, G00-D) | **BLOCKED** | Exposed credentials not confirmed dead, `main` not protected, no server, no encryption tested |
 | 10 | Commercial use | **BLOCKED** | No customer, device, price, contract or approval |
 
-**P01 stays BLOCKED. P02 to P08 stay CONDITIONAL PASS.** P09 changes none of them. CarbonOS is not fully accepted, not ready for production and not assured by anybody outside. Nothing was merged, deployed or bought. Only the owner can give the final acceptance.
+**P01 stays BLOCKED. P02 to P08 stay CONDITIONAL PASS.** P09 changes none of them. CarbonOS is not fully accepted, not ready for production and not assured by anybody outside. Nothing was merged or bought, and nothing was released to production. Vercel builds a preview of the web pages by itself for every push, as for the earlier phases ([18](18_SECURITY.md)). Only the owner can give the final acceptance.
 
 ## The limits, fixed before the first line of code
 
@@ -37,7 +37,7 @@ The owner chose this way on 25 December 2026 ([ADR-0001](../../adr/0001-p09-soft
 | Other pages at most 10 % slower | **First run: 34 % slower, missed.** With a process of its own for the entrance: 2.4 % | Yes, only in that arrangement |
 | One month of one point below 500 ms with 60 million rows | 95 % below 352 ms for the whole report ([16](16_PERFORMANCE.md)) | Yes |
 | Page: first content 2.5 s, shift 0.1 | At most 0.7 s and 0.005 | Yes |
-| 24 hours without a connection: arrived within 30 minutes | 53 s | Yes |
+| 24 hours without a connection: arrived within 30 minutes | 53 s, measured without the limit for messages; with it at least 1.2 minutes | Yes |
 | Languages, keyboard, contrast, phone | No finding of the automatic check | Yes |
 | All tests of P00 to P08 | [21](21_REGRESSION_AND_CI.md) | Yes: 22 of 22 CI jobs |
 | Flags: at most 1 false a week, at least 90 % found, also with missing readings | **7 of 9 cases missed** | **No** |
@@ -78,7 +78,8 @@ The owner chose this way on 25 December 2026 ([ADR-0001](../../adr/0001-p09-soft
 | 9 | Decision on checks by a timer and on messages to people | Owner | A silent gateway is noticed only when somebody looks |
 | 10 | How long readings are kept | Owner | Kept without end |
 | 11 | Fluent review of the Bangla texts; real screen reader, phones, projector; a person from a factory uses the pages | Reviewers | NOT EVALUATED |
-| 12 | Migrations 0023 to 0025 and a second process on a real server | Whoever runs the server | Tested on a laptop and in CI |
+| 12 | Decision: may Vercel keep building a preview for every push? | Owner | Previews of the pages exist, behind a login |
+| 13 | Migrations 0023 to 0025 and a second process on a real server | Whoever runs the server | Tested on a laptop and in CI |
 
 ## Open from earlier phases
 

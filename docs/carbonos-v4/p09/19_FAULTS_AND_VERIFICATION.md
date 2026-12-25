@@ -21,7 +21,7 @@ Also tested: eight messages with the same readings at the same moment (stored on
 
 ## One day without a connection
 
-A gateway without a connection for 24 hours has 288,000 readings (200 points, one a minute) in 288 messages. Sent one after another over one connection: **all stored after 53 seconds** (limit 30 minutes). The limit of 240 messages a minute alone needs 1.2 minutes. [Numbers](evidence/one-day-backlog.json).
+A gateway without a connection for 24 hours has 288,000 readings (200 points, one a minute) in 288 messages. Sent one after another over one connection: **all stored after 53 seconds** (limit 30 minutes). That was measured without the limit for messages. With 240 messages a minute, as in service, it takes at least 1.2 minutes. [Numbers](evidence/one-day-backlog.json).
 
 ## Planted errors in the code
 

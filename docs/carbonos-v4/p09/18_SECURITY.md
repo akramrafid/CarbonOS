@@ -34,6 +34,7 @@ The search for keys (T12) runs in `test_a_key_is_shown_once_and_never_again` and
 | No connection to Blynk or another device service | `test_esg_p09_isolation.py`: no code or setting names it; meter code imports nothing that can connect |
 | No real device | `PHYSICAL_DEVICES_BLOCKED`, tested |
 | Entrance not reachable from outside | Service of its own in `docker-compose.yml`, not started by default, no published port |
+| **Preview at Vercel** | The repository is connected to Vercel, which builds the web pages for every push, also for P01 to P08. Asked once without a login, the preview of P09 sent the visitor to the login of Vercel. It holds pages only: the service, its database and the entrance are not part of it. Which address of a service is set there was not checked, because the settings belong to the owner. The production site was not changed |
 
 ## Found during P09
 
