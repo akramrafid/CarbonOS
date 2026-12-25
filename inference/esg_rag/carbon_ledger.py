@@ -7,10 +7,10 @@ The database refuses an overlap even when two requests arrive at the same moment
 """
 from collections import defaultdict
 
-from sqlalchemy.exc import DBAPIError
+from sqlalchemy.exc import DBAPIError, IntegrityError
 
 from . import carbon_integrity as ci
-from .carbon_service import EXAMPLE, _all, _event_out, by_subject, project_of, say, stage_of, standing, whole
+from .carbon_service import EXAMPLE, _all, _event_out, by_subject, project_of, said, say, stage_of, standing, whole
 from .carbon_tables import CarbonEntry, CarbonEvent, CarbonLot
 from . import climate_series as cs
 from .evidence_service import CodedError
@@ -140,6 +140,8 @@ def _decided(db, principal, row, kind, code, comment):
         for words, (name, text) in _REFUSALS.items():
             if words in str(e.orig):
                 raise CodedError(409, name, text) from None
+        if not isinstance(e, IntegrityError):
+            raise
         raise CodedError(409, "DECIDED_ALREADY", "Somebody decided about this entry already") from None
 
 
@@ -162,32 +164,42 @@ def take_back(db, principal, kind, row_id, reason) -> str:
 
 # --- reading ---------------------------------------------------------------------------------------------------------------
 
-def _ranges(rows) -> list:
-    return [(r.first_no, r.last_no) for r in rows]
+SHOWN = 100  # entries of one block in one answer, newest first; the sums are over all of them
+_LOT = ("id", "project_id", "programme", "registry_reference", "issuance_reference", "prefix", "suffix", "first_no", "last_no", "quantity", "unit", "vintage_start", "vintage_end", "holder", "evidence_id", "created_by", "created_at")
+_ENTRY = ("id", "kind", "first_no", "last_no", "effective_on", "counterpart", "reason", "registry_reference", "evidence_id", "created_by", "created_at")
 
 
 def book(db, principal, project_id=None, lot_id=None) -> list:
-    """Blocks with their entries and what is left. The amounts are counted from the ranges, never stored."""
+    """Blocks with their entries and what is left. The amounts are counted from the ranges of all entries, never stored."""
     _need(principal, "read")
     where = {k: v for k, v in (("project_id", project_id), ("id", lot_id)) if v}
     lots = _all(db, principal, CarbonLot, **where).order_by(CarbonLot.created_at, CarbonLot.id).all()
-    entries, ids = defaultdict(list), [x.id for x in lots]
-    for e in _all(db, principal, CarbonEntry, **({"project_id": project_id} if project_id else {"lot_id": lot_id} if lot_id else {})).order_by(CarbonEntry.created_at, CarbonEntry.id):
+    inside = {"project_id": project_id} if project_id else {"project_id": lots[0].project_id} if lot_id and lots else {}
+    entries, codes = defaultdict(list), defaultdict(set)
+    rows = _all(db, principal, CarbonEntry, **({"lot_id": lot_id} if lot_id else inside)).with_entities(CarbonEntry.id, CarbonEntry.lot_id, CarbonEntry.kind, CarbonEntry.first_no, CarbonEntry.last_no)
+    for e in rows.order_by(CarbonEntry.created_at.desc(), CarbonEntry.id):
         entries[e.lot_id].append(e)
-    q = _all(db, principal, CarbonEvent, **({"project_id": project_id} if project_id else {})).filter(CarbonEvent.subject.in_(("LOT", "ENTRY")))
-    if lot_id:
-        q = q.filter(CarbonEvent.subject_id.in_(ids + [e.id for e in entries[lot_id]]))
-    about, out = by_subject(q.order_by(CarbonEvent.created_at, CarbonEvent.seq).all()), []
+    for subject, code in _all(db, principal, CarbonEvent, **inside).filter(CarbonEvent.subject.in_(("LOT", "ENTRY"))).with_entities(CarbonEvent.subject_id, CarbonEvent.code):
+        codes[subject].add(code)
+    seen = [e.id for x in lots for e in entries[x.id][:SHOWN]]
+    whole_rows = {e.id: e for e in _all(db, principal, CarbonEntry).filter(CarbonEntry.id.in_(seen))} if seen else {}
+    about = by_subject(_all(db, principal, CarbonEvent).filter(CarbonEvent.subject_id.in_(seen + [x.id for x in lots])).order_by(CarbonEvent.created_at, CarbonEvent.seq).all())
+    out = []
     for x in lots:
-        rows = [(e, standing(about.get(e.id, []))) for e in entries[x.id]]
-        taken = [e for e, s in rows if s in ("ACCEPTED", "WAITING") and e.kind in ci.USED]
-        state = standing(about.get(x.id, []))
-        left = ci.free((x.first_no, x.last_no), _ranges(taken)) if state == "ACCEPTED" else []
-        out.append({**{k: getattr(x, k) for k in ("id", "project_id", "programme", "registry_reference", "issuance_reference", "prefix", "suffix", "first_no", "last_no", "quantity", "unit", "vintage_start", "vintage_end", "holder", "evidence_id", "created_by", "created_at")},
-                    "nature": NATURE[x.data_origin], "state": state, "events": [_event_out(e) for e in about.get(x.id, [])], "left": [{"first_no": a, "last_no": b, "quantity": b - a + 1} for a, b in left], "left_quantity": ci.size(left),
-                    "waiting_quantity": ci.size(_ranges([e for e, s in rows if s == "WAITING" and e.kind in ci.USED])), **{f"{k.lower()}_quantity": ci.size(_ranges([e for e, s in rows if s == "ACCEPTED" and e.kind == k])) for k in ("RETIRED", "CANCELLED", "TRANSFERRED", "REVERSED")},
-                    "entries": [{**{k: getattr(e, k) for k in ("id", "kind", "first_no", "last_no", "effective_on", "counterpart", "reason", "registry_reference", "evidence_id", "created_by", "created_at")}, "quantity": e.last_no - e.first_no + 1, "state": s,
-                                 "events": [_event_out(v) for v in about.get(e.id, [])]} for e, s in rows]})
+        state, sums = said(codes[x.id]), defaultdict(int)
+        taken = []
+        for e in entries[x.id]:
+            how = said(codes[e.id]) if e.id in codes else "WAITING"
+            if how == "ACCEPTED":
+                sums[e.kind] += e.last_no - e.first_no + 1
+            if how in ("ACCEPTED", "WAITING") and e.kind in ci.USED:
+                taken.append((e.first_no, e.last_no))
+                sums["WAITING"] += (e.last_no - e.first_no + 1) * (how == "WAITING")
+        left = ci.free((x.first_no, x.last_no), taken) if state == "ACCEPTED" else []
+        out.append({**{k: getattr(x, k) for k in _LOT}, "nature": NATURE[x.data_origin], "state": state, "events": [_event_out(e) for e in about.get(x.id, [])],
+                    "left": [{"first_no": a, "last_no": b, "quantity": b - a + 1} for a, b in left[:SHOWN]], "left_quantity": ci.size(left), **{f"{k.lower()}_quantity": sums[k] for k in ("WAITING", "RETIRED", "CANCELLED", "TRANSFERRED", "REVERSED")},
+                    "entries_total": len(entries[x.id]), "entries": [{**{k: getattr(whole_rows[e.id], k) for k in _ENTRY}, "quantity": e.last_no - e.first_no + 1, "state": standing(about.get(e.id, [])), "events": [_event_out(v) for v in about.get(e.id, [])]}
+                                                                     for e in entries[x.id][:SHOWN]]})
     return out
 
 

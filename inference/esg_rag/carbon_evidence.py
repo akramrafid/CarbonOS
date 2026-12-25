@@ -6,6 +6,7 @@ example data, forecasts, plans, estimates and anything a second person has not a
 `changed` compares the source of today with the fingerprint taken when it was linked.
 """
 import datetime as dt
+from contextlib import contextmanager
 from decimal import Decimal
 
 from . import meter_views
@@ -48,8 +49,27 @@ def _inventory(db, p, i, *_):
                 versions={"methodology": run.methodology_version, "input": run.input_sha256}, figures=[_figure("scope1", run.scope1_kg, "kgCO2e"), _figure("scope2_location", run.scope2_location_kg, "kgCO2e")])
 
 
+@contextmanager
+def loaded(db, principal, contents):
+    """Read the sources that a project has many of in one question each, instead of one question for every piece of evidence."""
+    known = {}
+    for source, model in (("ACTIVITY", ActivityRecord), ("DOCUMENT", EvidenceDocument)):
+        ids = {c["source_id"] for c in contents if c["source"] == source}
+        if ids:
+            known.update({(model, r.id): r for r in db.query(model).filter(model.organization_id == principal.organization_id, model.id.in_(ids)).populate_existing()})
+    db.info["carbon_sources"] = known
+    try:
+        yield
+    finally:
+        db.info.pop("carbon_sources")
+
+
+def _one(db, model, p, i):
+    return db.info.get("carbon_sources", {}).get((model, i)) or _get(db, model, p, i)
+
+
 def _activity(db, p, i, *_):
-    r = _get(db, ActivityRecord, p, i)
+    r = _one(db, ActivityRecord, p, i)
     fit = "NOT_ACCEPTED_YET" if r.status != "APPROVED" else "ESTIMATED" if r.data_quality in ("estimated", "default") else USABLE
     if r.status in ("REJECTED", "SUPERSEDED"):
         fit = "NO_LONGER_VALID"
@@ -68,7 +88,7 @@ def _bill(db, p, i, *_):
 
 
 def _document(db, p, i, *_):
-    r = _get(db, EvidenceDocument, p, i)
+    r = _one(db, EvidenceDocument, p, i)
     return dict(label=r.filename or r.document_type, facility_id=r.facility_id, sha256=r.sha256 or "", nature="DOCUMENT", state=r.status,
                 fitness=USABLE if r.status == "APPROVED" else "NO_LONGER_VALID" if r.status in ("REJECTED", "SUPERSEDED", "ARCHIVED") else "NOT_ACCEPTED_YET", versions={"version": r.version, "type": r.document_type})
 

@@ -13,6 +13,8 @@ import json
 import uuid
 from collections import defaultdict
 
+from sqlalchemy import func
+
 from . import carbon_evidence as ce, carbon_integrity as ci, carbon_rules as cr, climate_series as cs, geo_shapes as gs
 from .carbon_tables import CarbonEntry, CarbonEvent, CarbonGrant, CarbonLot, CarbonOpinion, CarbonProject, CarbonRecord
 from .compliance_service import sha
@@ -69,7 +71,10 @@ def by_subject(events) -> dict:
 
 def standing(events) -> str:
     """WAITING, ACCEPTED, RETURNED or VOIDED, from the decisions about one record, block or entry."""
-    codes = {e.code for e in events}
+    return said({e.code for e in events})
+
+
+def said(codes) -> str:
     return next((c for c in ("VOIDED", "RETURNED", "ACCEPTED") if c in codes), "WAITING")
 
 
@@ -124,7 +129,7 @@ def say(db, principal, project_id, subject, subject_id, code, content=None, evid
     """One line in the history of a project. The caller holds the organization's lock and commits."""
     seq = None
     if project_id:
-        seq = _all(db, principal, CarbonEvent, project_id=project_id).count() + 1
+        seq = (db.query(func.max(CarbonEvent.seq)).filter(CarbonEvent.organization_id == principal.organization_id, CarbonEvent.project_id == project_id).scalar() or 0) + 1
     e = CarbonEvent(organization_id=principal.organization_id, project_id=project_id, seq=seq, subject=subject, subject_id=subject_id, code=code, content=_jsonable(content or {}), evidence_id=evidence_id, actor=principal.sub)
     db.add(e)
     db.flush()
@@ -372,7 +377,9 @@ class Facts:
     def usable(self) -> dict:
         """{key of the evidence: record} for what may count: fit, accepted by a second person, and its source still says the same."""
         if self._usable is None:
-            self._usable = {r.record_key: r for r in self.of("EVIDENCE") if r.content["fitness"] == ce.USABLE and self.accepted(r) and not ce.changed(self.db, self.principal, r.content)}
+            rows = [r for r in self.of("EVIDENCE") if r.content["fitness"] == ce.USABLE and self.accepted(r)]
+            with ce.loaded(self.db, self.principal, [r.content for r in rows]):
+                self._usable = {r.record_key: r for r in rows if not ce.changed(self.db, self.principal, r.content)}
         return self._usable
 
     def backing(self, keys) -> dict:
