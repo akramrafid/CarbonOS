@@ -93,14 +93,14 @@ function Heat({ report, zone, rate, onDay }) {
         <span className="min-h-[1.25rem] text-fg-primary" aria-hidden="true">{said && say(said)}</span></div>}>
       <div className="grid gap-px" onPointerLeave={() => setSaid(null)}>
         {h.days.map((d) => (
-          <div key={d.day} className="grid grid-cols-[4.75rem_minmax(0,1fr)] items-center gap-2">
+          <div key={d.day} className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-2">
             <Button variant="link" className="!min-h-0 whitespace-nowrap !text-caption tabular-nums" onClick={() => onDay(d.hours.find(Boolean).start)}>{when(d.hours.find(Boolean).start, zone, 'day')}</Button>
             <div aria-hidden="true" className="grid h-5 grid-cols-[repeat(24,minmax(0,1fr))] gap-px">
               {d.hours.map((r, i) => (r === undefined ? <span key={i} /> : r.value === null ? <span key={i} data-hour="gap" className="text-border-strong" style={HATCH} onPointerEnter={() => setSaid(r)} />
                 : <span key={i} data-hour={i} className="bg-accent" style={{ opacity: strength(r.value) }} onPointerEnter={() => setSaid(r)} />))}
             </div>
           </div>))}
-        <div aria-hidden="true" className="grid grid-cols-[4.75rem_minmax(0,1fr)] gap-2 text-caption tabular-nums text-fg-muted"><span /><div className="grid grid-cols-4">{['00:00', '06:00', '12:00', '18:00'].map((x) => <span key={x}>{x}</span>)}</div></div>
+        <div aria-hidden="true" className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-2 text-caption tabular-nums text-fg-muted"><span /><div className="grid grid-cols-4">{['00:00', '06:00', '12:00', '18:00'].map((x) => <span key={x}>{x}</span>)}</div></div>
       </div>
     </ChartFrame>
   );

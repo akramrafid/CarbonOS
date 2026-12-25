@@ -68,6 +68,9 @@ jobs:
           # The optional part on satellite images: stored genuine scenes, nothing is downloaded.
           run en light 1 --observatory
           run bn dark 1 --observatory
+          # The optional part on meters: an invented factory, calculated in the service.
+          run en light 1 --monitoring
+          run bn dark 1 --monitoring
           kill "$service"
           SCRIPT
           sudo --preserve-env=PATH,BROWSER_NAME,HOME unshare --net bash -c "ip link set lo up && exec setpriv --reuid=$(id -u) --regid=$(id -g) --init-groups bash rehearsal/run.sh"

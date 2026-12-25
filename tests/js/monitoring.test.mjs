@@ -83,3 +83,12 @@ test('incidents on a common line, and the days around one', () => {
   assert.deepEqual(around(i(1, '2026-01-01T10:00:00Z', '2026-03-04T10:00:00Z'), 'UTC', '2026-03-04T12:00:00Z'), { start: '2026-02-19', end: '2026-03-04' });
   assert.deepEqual([worst({ low: 1, high: 2 }), worst({}), worst(null), openCount({ low: 1, high: 2 }), openCount(null)], ['high', null, null, 3, 0]);
 });
+
+test('the share of time that a comparison needs is the one the service uses', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const enough = /ENOUGH = D\("0\.(\d\d)"\)/.exec(await readFile(new URL('../../inference/esg_rag/meter_energy.py', import.meta.url), 'utf8'))[1];
+  for (const language of ['en', 'bn']) {
+    const { default: words } = await import(`../../src/content/ui/monitoring.${language}.js`);
+    for (const text of [words.verdictWhy.NOT_ENOUGH_MEASURED, words.verdictNote?.NOT_COMPARABLE ?? words.compare.balanceNote, words.compare.balanceNote]) assert.match(text, new RegExp(`${enough} %`));
+  }
+});

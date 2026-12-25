@@ -22,7 +22,7 @@ export default {
   },
   quality: { VALID: 'Good and calibrated', NOT_CALIBRATED: 'Plausible, no certificate', SUSPECT: 'In question, not used', INVALID: 'Impossible, not used' },
   verdict: { AGREES: 'Agrees', DIFFERS: 'Differs', NO_JUDGEMENT: 'No judgement', NOT_COMPARABLE: 'Not comparable', PARTS_EXCEED_WHOLE: 'The parts are more than the whole', REST_NOT_MEASURED_SEPARATELY: 'Fits, with a rest' },
-  verdictWhy: { NOT_ENOUGH_MEASURED: 'The readings cover less than 95 % of the period.', UNCERTAINTY_NOT_KNOWN: 'The accuracy of the meter or of the supplier’s meter is not known.', METER_NOT_CALIBRATED: 'The meter has no valid certificate for these days.' },
+  verdictWhy: { NOT_ENOUGH_MEASURED: 'The readings cover less than 99 % of the period.', UNCERTAINTY_NOT_KNOWN: 'The accuracy of the meter or of the supplier’s meter is not known.', METER_NOT_CALIBRATED: 'The meter has no valid certificate for these days.' },
   why: { GAP: 'no reading', NO_SETTING: 'the meter was not set up', COUNTER_FELL: 'the counter went backwards', MORE_THAN_POSSIBLE: 'more than the connection can carry', PASSED_ITS_END: 'the counter passed its end' },
   kind: { electricity_energy: 'Electricity', electricity_reactive: 'Reactive electricity', gas_volume: 'Gas', water_volume: 'Water', fuel_volume: 'Fuel', active_power: 'Electric power', voltage: 'Voltage', current: 'Current', temperature: 'Temperature', humidity: 'Humidity', pressure: 'Pressure', machine_state: 'State of a machine' },
   machine: { 0: 'Off', 1: 'Running', 2: 'Fault', UNKNOWN: 'Not known' },
@@ -33,7 +33,7 @@ export default {
   },
   flow: {
     title: 'Where it went', note: 'The meters stand behind each other as approved. What the meter in front counted and none behind it did is shown as its own part.', rest: 'Not measured separately', measured: 'covers {{share}} % of the period', nothing: '{{name}} counted nothing in this period.',
-    NOT_COMPARABLE: 'One of these meters covers less than 95 % of the period. No rest is stated.', PARTS_EXCEED_WHOLE: 'The meters behind counted more than the one in front. Check the wiring, the transformer ratios and the clocks.',
+    NOT_COMPARABLE: 'One of these meters covers less than 99 % of the period. No rest is stated.', PARTS_EXCEED_WHOLE: 'The meters behind counted more than the one in front. Check the wiring, the transformer ratios and the clocks.',
   },
   chart: {
     mean: 'Mean of each step', gap: 'Not measured', notUsed: 'Readings not used', look: 'Worth a look', nothing: 'There is nothing to draw for this period.', notMeasured: 'Not measured', partly: 'Only {{share}} % of the step was measured', say: '{{time}}: {{value}} {{unit}}', sayGap: '{{time}}: not measured ({{why}})',
@@ -120,7 +120,7 @@ export default {
   subject: { DEVICE: 'Device', KEY: 'Key', POINT: 'Measuring point', SETTING: 'Setting', CALIBRATION: 'Calibration', INCIDENT: 'Incident', BATCH: 'Message' },
   did: { REGISTERED: 'registered', IN_SERVICE: 'may send', PAUSED: 'paused', REMOVED: 'removed', CREATED: 'made', REVOKED: 'revoked', PROPOSED: 'proposed', APPROVED: 'approved', REJECTED: 'rejected', DETECTED: 'found', OPEN: 'seen or opened again', INVESTIGATING: 'being looked into', RESOLVED: 'resolved', DISMISSED: 'dismissed', COMMENTED: 'note added', BATCH_CHANGED: 'sent again with other content', SIGNATURE_MALFORMED: 'signature not readable', SIGNATURE_UNKNOWN_KEY: 'signed with an unknown key', SIGNATURE_BAD_SIGNATURE: 'signature did not fit', SIGNATURE_OUTSIDE_TIME_WINDOW: 'signature too old or too new', SIGNATURE_REPLAYED: 'signature used a second time' },
   compare: {
-    balance: 'The meters behind a meter', balanceNote: 'The rest is what the meter in front counted and none behind it did. It is stated only if every meter covers at least 95 % of the period.', noTree: 'No approved setting puts a meter behind another one.', meter: 'Meter', notKnown: 'Not stated', result: 'Result', changed: 'The wiring of these meters changed in the period, so they are left out: {{codes}}.',
+    balance: 'The meters behind a meter', balanceNote: 'The rest is what the meter in front counted and none behind it did. It is stated only if every meter covers at least 99 % of the period.', noTree: 'No approved setting puts a meter behind another one.', meter: 'Meter', notKnown: 'Not stated', result: 'Result', changed: 'The wiring of these meters changed in the period, so they are left out: {{codes}}.',
     bills: 'Meter and bill', billsNote: 'Approved records from bills beside the supply meter with the same number. The bill stays the source. A judgement needs the accuracy of both.', noBills: 'No approved bill carries the number of one of these meters. Enter the number from the bill in the setting of the supply meter.', number: 'Number {{number}}', meterSays: 'Meter', billSays: 'Bill', difference: 'Difference',
     ledger: 'From a meter to the ledger', ledgerNote: 'No reading becomes a record by itself. A calibrated real meter can prepare a draft for days that no bill covers, and that draft is approved like any other. A meter that stands behind another one is refused, because its energy is already counted. Simulated meters are always refused. As long as real devices are not released, no draft can come from a meter.',
   },
