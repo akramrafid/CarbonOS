@@ -162,6 +162,20 @@ class Flags(unittest.TestCase):
         self.assertEqual(whole[:900], cut)
         self.assertIsNone(whole[0])
 
+    def test_three_hours_make_a_flag_and_a_missing_one_does_not_end_it(self):
+        t = [dt.datetime(2026, 1, 5, tzinfo=dt.timezone.utc) + dt.timedelta(hours=i) for i in range(8)]
+        found = lambda *v: [f.hours for f in mf.check(t, v, mf.Calendar("UTC"), high=10)]
+        self.assertEqual(found(1, 20, 20, 1, 20, 1, 1, 1), [])
+        self.assertEqual(found(1, 20, 20, 20, 1, 1, 1, 1), [3])
+        self.assertEqual(found(1, 20, 20, None, 20, 1, 1, 1), [3])
+
+    def test_a_fault_does_not_make_itself_usual(self):
+        """The level of the last days leaves out the last four hours."""
+        def last(x):
+            v = [100.0] * (5 * 7 * 24) + [100.0] * 36 + [120.0] * 36 + [x] * 3 + [100.0]
+            return mf.usual([dt.datetime(2026, 1, 5, tzinfo=dt.timezone.utc) + dt.timedelta(hours=i) for i in range(len(v))], v, mf.Calendar("UTC", days_off=frozenset()))[-1][0]
+        self.assertEqual(last(150.0), last(50.0))
+
     def test_limits_and_hours_of_a_person(self):
         noon = 24 + 10
         times, values = self.weeks(2, {noon + k: 210.0 for k in range(4)})

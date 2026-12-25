@@ -21,7 +21,7 @@ from sqlalchemy import text
 from esg_rag import demo, tenancy
 from esg_rag.database import SessionLocal, init_db
 from esg_rag.document_store import UPLOADS_DIR
-from esg_rag.router import router as esg_router
+from esg_rag.router import plain_refusals, router as esg_router
 
 log = logging.getLogger("esg.http")
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"), format="%(message)s")
@@ -139,3 +139,4 @@ def readyz():
 
 
 app.include_router(esg_router)
+plain_refusals(app)

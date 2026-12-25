@@ -31,7 +31,7 @@ from esg_rag import models  # noqa: E402,F401
 from esg_rag.database import EsgBase, get_db, upgrade  # noqa: E402
 from esg_rag import demo, ledger_models, tenancy  # noqa: E402,F401
 from esg_rag.models import ESGMembership  # noqa: E402
-from esg_rag.router import router  # noqa: E402
+from esg_rag.router import plain_refusals, router  # noqa: E402
 
 SECRET = os.environ["ESG_AUTH_JWT_SECRET"]
 # Set to a disposable PostgreSQL database to run the API suites against Postgres + Alembic migrations.
@@ -138,6 +138,7 @@ class ESGApiTestCase(unittest.TestCase):
 
         app = FastAPI()
         app.include_router(router)
+        plain_refusals(app)
         app.dependency_overrides[get_db] = override_db
         self.app = app
         self.client = TestClient(app)

@@ -1,6 +1,6 @@
 """Plants one error at a time into a copy of the calculations and rules for meters, and checks that the tests notice it.
 
-    .venv/bin/python tests/validation/meter_planted.py     (under a minute, six at a time; the working copy is not touched)
+    .venv/bin/python tests/validation/meter_planted.py     (two minutes, six at a time; the working copy is not touched)
 """
 import os
 import shutil
@@ -14,7 +14,11 @@ ROOT = Path(__file__).resolve().parents[2]
 ENERGY = "test_esg_p09_energy"
 E = "meter_energy.py"
 Q, F, REG, IN, V, INC, L = "meter_quality.py", "meter_flags.py", "meter_registry.py", "meter_entrance.py", "meter_views.py", "meter_incidents.py", "ledger.py"
+TEN, AUTH, MEM, W, KEEP, GATE = "tenancy.py", "auth.py", "members.py", "meter_watch.py", "meter_retention.py", "../../integrations/gateway/carbonos_gateway.py"
 RULES, T = "test_esg_p09_rules", "test_esg_p09_meters"
+BORDER, ESCALATION, REVOCATION, LOCKS = (f"test_esg_facility_access.{c}" for c in ("Border", "Escalation", "Revocation", "TwoLocks"))
+LOOKING, TROUBLE, NOTICES = (f"test_esg_p09_watch.{c}" for c in ("Looking", "Trouble", "Notices"))
+STOPS, POLICIES, FILES, CERTIFICATES, NO_WAY = "test_esg_p09_stop", "test_esg_p09_retention.Policies", "test_esg_p09_retention.Files", "test_esg_p09_tls.Certificates", "test_esg_p09_tls.NoWayAround"
 REGISTRY, ENTRANCE, BOOKS, SIMULATED, CASES = (f"{T}.{c}" for c in ("Registry", "Entrance", "LedgerAndMeters", "Simulation", "Incidents"))
 PLANTED = [  # file, right, wrong, what it would mean, where it should be noticed
     (E, "amount = (after - before) * scale", "amount = after - before", "the transformer ratio forgotten", ENERGY),
@@ -49,9 +53,13 @@ PLANTED = [  # file, right, wrong, what it would mean, where it should be notice
     (Q, "if b - a > rules.gap:", "if False:", "missing readings not named", RULES),
     (Q, "* 60 * SECOND > rules.step * length", "* SECOND > rules.step * length", "a jump judged by the second", RULES),
     (F, "while known and t - known[0][0] > dt.timedelta(weeks=WEEKS):", "while False:", "the past never ends", RULES),
-    (F, "        if use:\n            known.append((t, v))\n    return out", "        pass\n    return out", "nothing is ever usual", RULES),
+    (F, "        if v is not None:\n            known.append((t, v))", "        pass", "nothing is ever usual", RULES),
     (F, "return [r for r in out + [run] if len(r) >= needed]", "return [r for r in out + [run] if r]", "one hour is enough for a flag", RULES),
-    (F, "if value is None:\n            continue", "if value is None:\n            value = 0", "a missing hour ends a run", RULES),
+    (F, "        if value is None:\n            continue", "        if value is None:\n            value = 0", "a missing hour ends a run", RULES),
+    (F, "centre, before = median(numbers), recent[:-TOGETHER]", "centre, before = median(numbers), recent", "a fault makes itself usual", RULES),
+    (F, "return self.limit is not None and min(self.noticed_high, self.noticed_low) >= OWN_FOUND", "return self.limit is not None", "a meter judged by a rule that would notice nothing there", RULES),
+    (F, "        f = fitness(values, norm, scores, a)", "        f = fitness(values, norm, scores, b)", "the limit of a week taken from that week itself", RULES),
+    (F, "if len(known) >= TOGETHER - 1 else None", "if known else None", "one hour stands for four", RULES),
     # registry
     (REG, "PHYSICAL_DEVICES_BLOCKED = True", "PHYSICAL_DEVICES_BLOCKED = False", "the gate for real devices open", REGISTRY),
     (REG, "if origin == SIMULATED and not principal.is_demo:", "if False:", "simulated devices in an ordinary organization", REGISTRY),
@@ -81,6 +89,40 @@ PLANTED = [  # file, right, wrong, what it would mean, where it should be notice
     (INC, "        if gateway not in silent and at is not None", "        if at is not None", "one incident for each meter behind a silent gateway", CASES),
     (INC, "if to not in MOVES[was] or (was in INCIDENT_CLOSED) != (action == \"reopen\"):", "if False:", "a closed incident changed without reopening", CASES),
     (INC, "        for person in makers:", "        for person in ():", "the person who set the meter up closes its incident", CASES),
+    # people of single facilities
+    (AUTH, "if membership.facility_access != ALL:", "if False:", "the limit to facilities never applied", BORDER),
+    (AUTH, "if principal.facilities is not None and not facility:", "if False:", "lists of the whole organization open to people of one facility", BORDER),
+    (AUTH, "FacilityAssignment.organization_id == org.id, FacilityAssignment.user_sub == identity.sub", "FacilityAssignment.user_sub == identity.sub", "an assignment of another organization counts here", ESCALATION),
+    (TEN, "    if marked and (state.is_select or state.is_update or state.is_delete):", "    if False:", "the filter of the session switched off", LOCKS),
+    (TEN, "if marked and (state.is_select or state.is_update or state.is_delete):", "if marked and state.is_select:", "changes and deletions not filtered", LOCKS),
+    (MEM, "        if asked == ASSIGNED:\n            raise", "        if False:\n            raise", "an administrator said to be limited, who is not", ESCALATION),
+    (MEM, "return asked or kept or usual_access(role)", "return asked or usual_access(role)", "a change of the role widens access unasked", ESCALATION),
+    (MEM, "    if asked - known:", "    if False:", "a facility of another organization assigned", ESCALATION),
+    (MEM, "    for facility in sorted(set(now) - asked):\n        db.delete(now[facility])", "    for facility in sorted(set(now) - asked):\n        pass", "access taken away on paper only", REVOCATION),
+    # checks by a timer
+    (W, "if where.archived_at is not None or not where.is_demo:", "if where.archived_at is not None:", "automatic checks in a real organization", LOOKING),
+    (W, "origins=(SIMULATED,)", "origins=None", "incidents opened automatically about real meters", LOOKING),
+    (W, "MeterWatch.enabled, MeterWatch.due_at == due, free).values(", "MeterWatch.enabled, MeterWatch.due_at == due).values(", "two workers take the same facility", TROUBLE),
+    (W, "MeterWatch.lease_by == worker, MeterWatch.due_at == due).values(", "MeterWatch.due_at == due).values(", "a worker that lost its place finishes all the same", TROUBLE),
+    (W, "return slot + every * (max(0, (now - slot) // every) + 1)", "return slot + every", "every missed check made up for, one after another", "test_esg_p09_watch.Rhythm"),
+    (W, "* 2 ** min(w.failures, 10), BACKOFF_MOST)", ", BACKOFF_MOST)", "a broken facility tried at full speed for ever", TROUBLE),
+    (W, "            db.rollback()\n            _failed(", "            _failed(", "half of a failed check stays", TROUBLE),
+    (W, 'if error == "STOPPED":', "if False:", "an orderly stop called a failure", STOPS),
+    (W, "        if RANK[i.severity] < least:\n            continue", "", "notices nobody asked for", NOTICES),
+    (W, 'state="HELD_BACK" if quiet else "WAITING"', 'state="WAITING"', "the same notice again and again", NOTICES),
+    (W, 'if n.attempts + 1 >= SEND_TRIES else', "if False else", "a notice tried for ever", NOTICES),
+    ("stopping.py", "class Stop:", "import threading\n\n\nclass Stop(threading.Event):\n    def on_signals(self):\n        for name in (signal.SIGINT, signal.SIGTERM):\n            signal.signal(name, lambda *_: self.set())\n\n\nclass _Old:", "a process that waits for itself when it is stopped", STOPS),
+    # retention
+    (KEEP, '    _assert_independent_reviewer(db, principal, p.created_by, noun="retention policy")', "    pass", "a policy approved by its author", POLICIES),
+    (KEEP, "    if approve and not principal.is_demo:", "    if False:", "a policy in force in a real organization", POLICIES),
+    (KEEP, "keep is not None and (archive is None or keep <= archive)", "False", "readings past their time before they were copied", POLICIES),
+    (KEEP, "rule.keep_days is not None and not rule.hold:", "rule.keep_days is not None:", "a hold that holds nothing", POLICIES),
+    (KEEP, "q.order_by(Reading.point_id, Reading.at)", "q.order_by(Reading.at.desc())", "the same readings give another file", FILES),
+    (KEEP, "since, until = _until(db, org, facility.id) or _day(meter_time.stored(first)), cut", "since, until = _day(meter_time.stored(first)), cut", "a gap between two files", FILES),
+    # the encrypted way
+    (GATE, "self.tls = ssl.create_default_context(cafile=ca)", "self.tls = ssl._create_unverified_context(cafile=ca)", "a gateway that believes every certificate", CERTIFICATES),
+    (GATE, 'if at.scheme != "https":', "if False:", "a gateway that sends its key over an open line", NO_WAY),
+    ("meter_router.py", 'if os.getenv("ESG_ENV") == "production" and request.url.scheme != "https":', "if False:", "an entrance that takes an open line in production", NO_WAY),
 ]
 
 
@@ -93,7 +135,7 @@ def plant(case):
     name, right, wrong, meaning, tests = case
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
-        for part in ("inference/esg_rag", "inference/carbon_monitoring", "inference/esg_migrations"):
+        for part in ("inference/esg_rag", "inference/carbon_monitoring", "inference/esg_migrations", "integrations/gateway"):
             shutil.copytree(ROOT / part, folder / part, ignore=shutil.ignore_patterns("__pycache__"))
         for file in (ROOT / "inference").glob("*.json"):
             shutil.copy(file, folder / "inference")

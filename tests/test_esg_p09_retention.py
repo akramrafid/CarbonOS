@@ -162,6 +162,18 @@ class Files(RetentionCase):
         self.assertEqual(sum(a["readings"] for a in made), 30)
         self.assertTrue(all(x["until"] == y["since"] and x["readings"] <= 9 for x, y in zip(made, made[1:])))
 
+    def test_days_without_a_reading_belong_to_the_next_file(self):
+        """Otherwise a reading that arrives late for such a day would be in no file, and nobody would see it."""
+        made = []
+        for days in (30, 10):
+            self.policy(archive_after_days=days)
+            made.append(self.ok("user-a", "POST", "/retention/archives", {"facility_id": self.fac}))
+            with self.Session() as db:  # the five days after the first file are empty; the readings of these tests are simulated
+                for g in db.query(Reading).filter(Reading.at >= self.today - 30 * DAY, Reading.at < self.today - 25 * DAY):
+                    db.delete(g)
+                db.commit()
+        self.assertEqual((made[1]["since"], made[1]["readings"]), (made[0]["until"], 15))
+
     def test_encrypted_at_rest_when_there_is_a_key(self):
         self.policy(archive_after_days=10)
         with mock.patch.dict(os.environ, {"ESG_STORAGE_ENCRYPTION_KEY": "test-only"}):

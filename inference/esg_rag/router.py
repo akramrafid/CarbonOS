@@ -1,3 +1,4 @@
+import json
 import os
 import threading
 import time
@@ -5,6 +6,8 @@ import datetime
 import hashlib
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form, Body
 from fastapi.concurrency import run_in_threadpool
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import Response
 from sqlalchemy import and_, or_
 from sqlalchemy.orm import Session
 from typing import List, Optional, Dict, Any
@@ -874,3 +877,12 @@ router.include_router(_members_router)
 
 from .demo import router as _demo_router  # noqa: E402
 router.include_router(_demo_router)
+
+
+def plain_refusals(app) -> None:
+    """Refuse a malformed request in plain ASCII and without repeating its values. The answer of the framework repeats them, and fails with an
+    internal error when they contain half of a surrogate pair or NaN."""
+    @app.exception_handler(RequestValidationError)
+    async def refuse(_, exc):
+        detail = [{"type": e["type"], "loc": e["loc"], "msg": e["msg"]} for e in exc.errors()]
+        return Response(json.dumps({"detail": detail}), 422, media_type="application/json")

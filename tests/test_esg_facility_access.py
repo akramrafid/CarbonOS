@@ -3,6 +3,7 @@ The sweep over every route is in test_esg_cross_tenant_sweep; here are the ways 
 import os
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(__file__))
 from esg_harness import TEST_DB, auth, pdf_page  # noqa: E402
@@ -182,6 +183,16 @@ class Escalation(FacilityAccess):
             db.commit()
         self.assertEqual(self.api("two", "GET", "/facilities", org=self.org_b)["items"], [])
         self.assertEqual([f["id"] for f in self.api("two", "GET", "/facilities", org=self.org_a)["items"]], [self.here])
+
+    def test_a_list_from_another_organization_is_not_even_read(self):
+        self.person("two", "facility_manager", self.here)
+        with self.Session() as db:
+            db.add(ESGMembership(organization_id=self.org_b, user_sub="two", role="facility_manager", facility_access="ASSIGNED"))
+            db.commit()
+        with mock.patch.object(tenancy, "limit", wraps=tenancy.limit) as limit:
+            self.api("two", "GET", "/facilities", org=self.org_b)
+            self.api("two", "GET", "/facilities", org=self.org_a)
+        self.assertEqual([set(c.args[1]) for c in limit.call_args_list], [set(), {self.here}])
 
     def test_administrators_are_never_limited(self):
         i = self.person("second", "esg_admin", access="ALL")

@@ -198,6 +198,28 @@ class Trouble(WatchCase):
         self.assertTrue(self.look(self.now + watch.LEASE + MINUTE))
         self.assertEqual(self.limits(), 1)
 
+    def test_a_place_given_to_another_is_lost(self):
+        """The old worker wakes up while the new one is still looking: the due time is the same, only the name on the place has changed."""
+        self.on()
+        with self.ServiceSession() as old, self.ServiceSession() as new:
+            i, _, _, due = watch.claim(old, "old", self.now)
+            self.assertIsNotNone(watch.claim(new, "new", self.now + watch.LEASE + MINUTE))
+            self.assertFalse(watch._finish(old, i, "old", due, failures=0))
+            old.rollback()
+            self.assertTrue(watch._finish(new, i, "new", due, failures=0))
+            new.rollback()
+
+    def test_somebody_else_was_faster(self):
+        """Between looking what is due and taking it, another worker takes it."""
+        self.on()
+        real = tenancy.limit
+
+        def meanwhile(db, facilities):
+            real(db, facilities)
+            db.query(MeterWatch).update({"lease_by": "faster", "lease_until": self.now + watch.LEASE})
+        with self.ServiceSession() as db, mock.patch.object(tenancy, "limit", meanwhile):
+            self.assertIsNone(watch.claim(db, "slower", self.now))
+
     def test_a_look_has_a_time_limit(self):
         self.on()
         with mock.patch.object(watch, "LOOK_S", 0):
