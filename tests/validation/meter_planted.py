@@ -13,6 +13,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 ENERGY = "test_esg_p09_energy"
 E = "meter_energy.py"
+Q, F, REG, IN, V, INC, L = "meter_quality.py", "meter_flags.py", "meter_registry.py", "meter_entrance.py", "meter_views.py", "meter_incidents.py", "ledger.py"
+RULES, T = "test_esg_p09_rules", "test_esg_p09_meters"
+REGISTRY, ENTRANCE, BOOKS, SIMULATED, CASES = (f"{T}.{c}" for c in ("Registry", "Entrance", "LedgerAndMeters", "Simulation", "Incidents"))
 PLANTED = [  # file, right, wrong, what it would mean, where it should be noticed
     (E, "amount = (after - before) * scale", "amount = after - before", "the transformer ratio forgotten", ENERGY),
     (E, "around = amount + D(10) ** digits * scale", "around = amount + (D(10) ** digits - 1) * scale", "one unit lost each time a counter passes its end", ENERGY),
@@ -38,6 +41,46 @@ PLANTED = [  # file, right, wrong, what it would mean, where it should be notice
     (E, "if a < b and t1 - t0 <= gap:", "if a < b:", "a machine that was silent called running", ENERGY),
     (E, "missing(done, end, \"NO_READING\")", "pass", "the end of the time not named as missing", ENERGY),
     (E, "(moment - EPOCH) // dt.timedelta(microseconds=1)", "(moment - EPOCH) // dt.timedelta(seconds=1) * SECOND", "times cut to whole seconds", ENERGY),
+    # quality and flags
+    (Q, "if not low <= v * rules.scale <= high:", "if False:", "impossible values used", RULES),
+    (Q, "between(a, b) is None and between(b, c) is None and between(a, c) is not None", "False", "one wrong reading of a counter spoils both sides", RULES),
+    (Q, "VALID if any(a <= t < b for a, b in calibrated) else NOT_CALIBRATED", "VALID", "every meter called calibrated", RULES),
+    (Q, "if s in (VALID, NOT_CALIBRATED) or", "if s != \"\" or", "impossible readings counted", RULES),
+    (Q, "if b - a > rules.gap:", "if False:", "missing readings not named", RULES),
+    (Q, "* 60 * SECOND > rules.step * length", "* SECOND > rules.step * length", "a jump judged by the second", RULES),
+    (F, "while known and t - known[0][0] > dt.timedelta(weeks=WEEKS):", "while False:", "the past never ends", RULES),
+    (F, "        if use:\n            known.append((t, v))\n    return out", "        pass\n    return out", "nothing is ever usual", RULES),
+    (F, "return [r for r in out + [run] if len(r) >= needed]", "return [r for r in out + [run] if r]", "one hour is enough for a flag", RULES),
+    (F, "if value is None:\n            continue", "if value is None:\n            value = 0", "a missing hour ends a run", RULES),
+    # registry
+    (REG, "PHYSICAL_DEVICES_BLOCKED = True", "PHYSICAL_DEVICES_BLOCKED = False", "the gate for real devices open", REGISTRY),
+    (REG, "if origin == SIMULATED and not principal.is_demo:", "if False:", "simulated devices in an ordinary organization", REGISTRY),
+    (REG, "_assert_independent_reviewer(db, principal, row.created_by, noun=subject.lower())", "pass", "a setting approved by its author", REGISTRY),
+    (REG, "        _no_circle(row.point_id, row.parent_id, tree)  # the tree", "        pass  # the tree", "two waiting settings close a circle", REGISTRY),
+    (REG, "key_sha256=key_hash(key)", "key_sha256=key", "the key itself stored", REGISTRY),
+    (REG, '(MeterEvent.action == "APPROVED")).filter(MeterSetting.', '(MeterEvent.action != "")).filter(MeterSetting.', "a proposed setting counts", BOOKS),
+    (REG, '.status != "APPROVED":', '.status == "NEVER":', "a certificate without a checked document", BOOKS),
+    # entrance
+    (IN, "if key is None or not usable_key(key):", "if key is None:", "a revoked or expired key still opens", ENTRANCE),
+    (IN, 'if gateway.state != "IN_SERVICE":', "if False:", "a paused gateway still sends", ENTRANCE),
+    (IN, "elif unit != point.unit:", "elif False:", "MWh stored as kWh", ENTRANCE),
+    (IN, "if at > now + FUTURE:", "if False:", "readings from the future", ENTRANCE),
+    (IN, "if row is not None and row.content_sha256 != content:", "if False:", "a changed message called a repeat", ENTRANCE),
+    (IN, "            if new == value:\n                repeated += 1", "            if True:\n                repeated += 1", "a different second value kept quiet", ENTRANCE),
+    (IN, "if start <= at), False):", "), False):", "readings from before the setting", ENTRANCE),
+    (IN, "    if key.public_key:", "    if key.public_key and signature:", "a signature that may be left out", ENTRANCE),
+    # analysis, ledger, incidents
+    (V, 'if point.origin != PHYSICAL:\n        raise', "if False:\n        raise", "a simulated meter drafts for the ledger", SIMULATED),
+    (V, "if set(s.states) != {mq.VALID}:", "if False:", "a meter without certificate drafts for the ledger", BOOKS),
+    (V, "or whole.total is None:", "or False:", "a month with missing days drafted", BOOKS),
+    (V, "or any(x is None or x.parent_id for _, _, x in s.spans)", "", "a meter behind another drafted as supply", BOOKS),
+    (V, "if rest is None else", "if False else", "parts and whole compared without readings", BOOKS),
+    (V, "stop = borders[i + 1][0] if i + 1 < len(borders) else end", "stop = end", "the new ratio applied to the past, or the old one to the future", BOOKS),
+    (L, "    behind = _wired_behind(db, principal, data, rec_id, supersedes_id)", "    behind = None", "a statement beats the approved wiring", BOOKS),
+    (INC, "            continue  # a person has decided about exactly this", "            pass", "a decided incident comes back", CASES),
+    (INC, "        if gateway not in silent and at is not None", "        if at is not None", "one incident for each meter behind a silent gateway", CASES),
+    (INC, "if to not in MOVES[was] or (was in INCIDENT_CLOSED) != (action == \"reopen\"):", "if False:", "a closed incident changed without reopening", CASES),
+    (INC, "        for person in makers:", "        for person in ():", "the person who set the meter up closes its incident", CASES),
 ]
 
 
@@ -52,6 +95,8 @@ def plant(case):
         folder = Path(tmp)
         for part in ("inference/esg_rag", "inference/carbon_monitoring", "inference/esg_migrations"):
             shutil.copytree(ROOT / part, folder / part, ignore=shutil.ignore_patterns("__pycache__"))
+        for file in (ROOT / "inference").glob("*.json"):
+            shutil.copy(file, folder / "inference")
         shutil.copytree(ROOT / "tests", folder / "tests", ignore=shutil.ignore_patterns("__pycache__", "e2e", "js"))
         file = folder / "inference/esg_rag" / name
         text = file.read_text()

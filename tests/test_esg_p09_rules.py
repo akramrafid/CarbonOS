@@ -112,6 +112,11 @@ class Flags(unittest.TestCase):
         self.assertEqual(flags[0].start, times[begin])
         self.assertLess(max(f.end for f in flags), times[begin] + dt.timedelta(days=4))
 
+    def test_the_past_ends_after_six_weeks(self):
+        times, _ = self.weeks(10)
+        values = [20.0 if i < 6 * 168 else 100.0 for i in range(len(times))]
+        self.assertEqual(mf.usual(times, values, self.ZONE)[-1][0], 100.0)  # with the weeks before, 20 would still be usual, at most doubled
+
     def test_how_much_could_be_compared_is_said(self):
         times, values = self.weeks()
         self.assertEqual(mf.comparable(times, [None] * len(times), self.ZONE), 0.0)

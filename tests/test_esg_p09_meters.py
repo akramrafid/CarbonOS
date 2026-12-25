@@ -546,6 +546,16 @@ class Incidents(MeterCase):
         self.no(409, "INCIDENT_MOVED_ON", "contrib-a", "POST", path, {"action": "acknowledge"})
         self.assertEqual(self.ok("admin-a", "POST", path, {"action": "reopen", "comment": "it was not planned"})["incident"]["state"], "OPEN")
 
+    def test_who_set_the_meter_up_does_not_close_its_incident(self):
+        self.hours("80")
+        self.check()
+        path = f"/incidents/{self.listed()['LIMIT']['id']}"
+        self.ok("admin-a", "POST", f"/points/{self.p}/settings", {"valid_from": self.now.isoformat(), "device_id": self.g, "reason": "another limit", "content": {"every_s": 60, "high": "90"}})
+        r = self.client.post(M + path, json={"action": "dismiss", "comment": "my own work", "outcome": "EXPECTED"}, headers=auth("admin-a"))
+        self.assertEqual(r.status_code, 403)
+        self.assertIn("Separation of duties", r.json()["detail"])
+        self.ok("user-a", "POST", path, {"action": "dismiss", "comment": "seen by somebody else", "outcome": "EXPECTED"})
+
     def test_a_silent_gateway_is_one_incident_and_overdue_is_said(self):
         for n in range(5):
             self.point(f"P{n}", self.g, kind="voltage", unit="V", every_s=60)

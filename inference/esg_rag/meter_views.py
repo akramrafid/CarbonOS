@@ -73,7 +73,7 @@ class Series:
         self.setting = next((s for _, _, s in reversed(self.spans) if s), None)
         self.certificates = calibrations(db, principal, {s.device_id for _, _, s in self.spans if s}) if point.origin == PHYSICAL else {}
         self.rows, self.states, self.findings, self.not_judged = [], [], [], set()
-        self.segments = []
+        self.segments, self.known = [], {}
         margin = max((rules_of(point, s).gap for _, _, s in self.spans if s), default=0)
         everything = rows_of(db, principal, point, start - margin, end + margin) if self.setting else []
         for a, b, s in self.spans:
@@ -94,12 +94,16 @@ class Series:
     def parts(self, edges):
         """The amount in every stretch between the edges, each piece with the setting of its time."""
         out = [me.Part(a, b) for a, b in zip(edges, edges[1:])]
-        for a, b, rules, rows, states in self.segments:
+        for number, (a, b, rules, rows, states) in enumerate(self.segments):
             cut = sorted({a, b, *(e for e in edges if a < e < b)})
             if rules is None:
                 pieces = [me.Part(x, y, unknown=[(x, y, "NO_SETTING")]) for x, y in zip(cut, cut[1:])]
             else:
-                pieces = me.measure(self.kind.nature, mq.usable(rows, states), cut, rules.gap, rules.scale, rules.digits, rules.most)
+                if number not in self.known:
+                    good = mq.usable(rows, states)
+                    self.known[number] = good, me.steps(good, rules.scale, rules.digits, rules.most) if self.kind.nature == me.COUNTER else None
+                good, amounts = self.known[number]
+                pieces = me.measure(self.kind.nature, good, cut, rules.gap, rules.scale, rules.digits, rules.most, amounts)
             i = 0
             for p in pieces:
                 while i < len(out) and out[i].end <= p.start:
@@ -140,6 +144,8 @@ def flags_of(series: Series, zone: str):
     if series.setting is None or series.kind.nature == me.STATE:
         return [], None
     c = series.setting.content
+    if not c.get("unusual") and all(c.get(k) is None for k in ("high", "low", "idle")):
+        return [], None  # nobody asked for anything
     times, amounts = series.hours()
     number = lambda name: None if c.get(name) is None else float(_number(c, name))
     calendar = calendar_of(series.setting, zone)

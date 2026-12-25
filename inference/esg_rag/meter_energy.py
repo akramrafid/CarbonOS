@@ -102,8 +102,13 @@ def counted(before: Decimal, after: Decimal, length: int, scale: Decimal, digits
     return None, "COUNTER_FELL"
 
 
+def steps(series: Series, scale: Decimal, digits: Optional[int], most: Optional[Decimal]) -> List[Tuple[Optional[Decimal], str]]:
+    """counted() for every pair of neighbours, once for all questions about the same readings."""
+    return [counted(v0, v1, t1 - t0, scale, digits, most) for (t0, v0), (t1, v1) in zip(series, series[1:])]
+
+
 def measure(nature: str, series: Series, edges: Sequence[int], gap: int, scale: Decimal = D(1), digits: Optional[int] = None,
-            most: Optional[Decimal] = None) -> List[Part]:
+            most: Optional[Decimal] = None, amounts: Optional[list] = None) -> List[Part]:
     """The amount in every stretch between two neighbouring edges.
 
     Counter: the difference of two readings, spread evenly between them. Two readings further apart than `gap` still tell the amount
@@ -122,8 +127,15 @@ def measure(nature: str, series: Series, edges: Sequence[int], gap: int, scale: 
 
     with localcontext() as context:
         context.prec = 50
-        for (t0, v0), (t1, v1) in zip(series, series[1:]):
+        if nature == COUNTER and amounts is None:
+            amounts = steps(series, scale, digits, most)
+        for i, ((t0, v0), (t1, v1)) in enumerate(zip(series, series[1:])):
             if t1 <= begin or t0 >= end:
+                continue
+            if nature == COUNTER and t0 == done and t1 <= parts[n].end and t1 - t0 <= gap and amounts[i][0] is not None:
+                parts[n].known += amounts[i][0]  # the ordinary case: a whole step inside one stretch
+                parts[n].measured += t1 - t0
+                done = t1
                 continue
             x, y = max(t0, begin), min(t1, end)
             if done < x:
@@ -134,7 +146,7 @@ def measure(nature: str, series: Series, edges: Sequence[int], gap: int, scale: 
             wide = t1 - t0 > gap
             inside = parts[n].start <= t0 and t1 <= parts[n].end
             if nature == COUNTER:
-                amount, reason = counted(v0, v1, t1 - t0, scale, digits, most)
+                amount, reason = amounts[i]
                 if amount is None or (wide and not inside):
                     missing(x, y, reason or "GAP")
                     continue
