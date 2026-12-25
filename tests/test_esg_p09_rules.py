@@ -92,42 +92,69 @@ class Flags(unittest.TestCase):
     def test_a_normal_month_has_no_flag(self):
         self.assertEqual(mf.check(*self.weeks(), self.ZONE, high=150, idle=30), [])
 
-    def test_unusual_needs_hours_in_a_row_and_a_past(self):
-        noon = 5 * 168 + 24 + 10  # Monday 10:00 of the sixth week
-        # Two steps: three hours beyond 30 %, or two beyond 35 %. One hour is never enough.
-        for amount, hours, found in ((190.0, 1, 0), (133.0, 2, 0), (133.0, 3, 1), (150.0, 2, 1), (125.0, 5, 0), (150.0, 5, 1)):
-            flags = mf.check(*self.weeks(change={noon + k: amount for k in range(hours)}), self.ZONE)
-            self.assertEqual(len(flags), found, (amount, hours))
-        f = flags[0]
-        self.assertEqual((f.rule, f.direction, f.hours, f.observed, f.start.isoformat()), ("UNUSUAL", "HIGH", 5, 150.0, "2026-02-09T04:00:00+00:00"))
-        self.assertAlmostEqual(f.expected, 100, delta=1.01)
-        self.assertEqual([x.direction for x in mf.check(*self.weeks(change={noon + k: 0.0 for k in range(3)}), self.ZONE)], ["LOW"])
-        self.assertEqual(mf.check(*self.weeks(change={24 + 10 + k: 150.0 for k in range(5)}), self.ZONE), [])  # the first week has no past
+    NOON = 7 * 168 + 24 + 10  # Monday 10:00 of the eighth week
+
+    def unusual(self, change=None, n=8, **kw):
+        return mf.unusual(*self.weeks(n, change), kw.get("calendar", self.ZONE))
+
+    def test_unusual_looks_at_four_hours_together(self):
+        for amount, hours, found in ((103.0, 8, 0), (150.0, 1, 0), (150.0, 4, 1), (50.0, 4, 1), (0.0, 3, 1)):
+            self.assertEqual(len(self.unusual({self.NOON + k: amount for k in range(hours)})[0]), found, (amount, hours))
+        f, = self.unusual({self.NOON + k: 150.0 for k in range(4)})[0]
+        raised = f.details["raised_at"]
+        self.assertEqual((f.rule, f.direction), ("UNUSUAL", "HIGH"))
+        self.assertTrue(dt.timedelta(0) < raised - dt.datetime(2026, 2, 23, 4, tzinfo=dt.timezone.utc) <= dt.timedelta(hours=4), raised)
+        self.assertAlmostEqual(f.expected, 100, delta=2)
+        self.assertEqual(self.unusual({self.NOON + k: 0.0 for k in range(3)})[0][0].direction, "LOW")
+
+    def test_without_a_past_it_does_not_judge(self):
+        flags, tested = self.unusual({24 + 10 + k: 150.0 for k in range(5)})  # in the first week
+        self.assertEqual(flags, [])
+        self.assertEqual([f.judges for _, _, f in tested], [False] * 4 + [True] * 4)
+        self.assertEqual(mf.unusual([], [], self.ZONE), ([], []))
+        self.assertEqual(mf.unusual(self.weeks()[0], [None] * 6 * 168, self.ZONE)[0], [])
+
+    def test_a_meter_that_changes_by_itself_is_not_judged(self):
+        """Four hours with half more every third day: a planted 50 % would not stand out, so the rule says so instead of flagging."""
+        change = {d * 24 + 9 + k: (160.0, 45.0)[d % 2] for d in range(0, 56, 2) for k in range(5)}
+        flags, tested = self.unusual(change)
+        self.assertEqual(flags, [])
+        self.assertFalse(any(f.judges for _, _, f in tested))
+        self.assertLess(min(tested[-1][2].noticed_high, tested[-1][2].noticed_low), 0.9)
 
     def test_the_level_of_the_last_days_is_followed(self):
         """A lasting change is flagged when it begins and is usual after some days. A person reads this in the text beside the flags."""
-        begin = 4 * 168
-        times, values = self.weeks()
-        flags = mf.check(times, [v * 1.5 if i >= begin else v for i, v in enumerate(values)], self.ZONE)
-        self.assertEqual(flags[0].start, times[begin])
-        self.assertLess(max(f.end for f in flags), times[begin] + dt.timedelta(days=4))
+        begin = 7 * 168
+        times, values = self.weeks(8)
+        flags, _ = mf.unusual(times, [v * 1.5 if i >= begin else v for i, v in enumerate(values)], self.ZONE)
+        self.assertEqual({f.direction for f in flags}, {"HIGH"})
+        self.assertLess(max(f.end for f in flags), times[begin] + dt.timedelta(days=5))
 
     def test_the_past_ends_after_six_weeks(self):
         times, _ = self.weeks(10)
         values = [20.0 if i < 6 * 168 else 100.0 for i in range(len(times))]
         self.assertEqual(mf.usual(times, values, self.ZONE)[-1][0], 100.0)  # with the weeks before, 20 would still be usual, at most doubled
 
-    def test_how_much_could_be_compared_is_said(self):
-        times, values = self.weeks()
-        self.assertEqual(mf.comparable(times, [None] * len(times), self.ZONE), 0.0)
-        self.assertEqual(mf.comparable([], [], self.ZONE), 0.0)
-        self.assertGreater(mf.comparable(times, values, self.ZONE), 0.6)
+    def test_one_missing_hour_of_four_neither_counts_nor_hides(self):
+        change = {self.NOON + k: v for k, v in enumerate((150.0, None, 150.0, 150.0))}
+        f, = self.unusual(change)[0]
+        self.assertEqual(f.observed, 150.0)
+        self.assertEqual(mf._together([1.0, None, 1.0, 1.0])[-1], 1.0)
+        self.assertIsNone(mf._together([1.0, None, None, 1.0])[-1])
+        self.assertEqual(self.unusual({self.NOON + k: None for k in range(8)})[0], [])
 
-    def test_a_missing_hour_neither_counts_nor_hides(self):
-        noon = 5 * 168 + 24 + 10
-        change = {noon: 150.0, noon + 1: None, noon + 2: 150.0, noon + 3: 150.0}
-        self.assertEqual([f.hours for f in mf.check(*self.weeks(change=change), self.ZONE)], [3])
-        self.assertEqual(mf.check(*self.weeks(change={noon + k: None for k in range(8)}), self.ZONE), [])
+    def test_marks_close_together_are_one_flag(self):
+        twice = {self.NOON + d + k: 160.0 for d in (0, 8) for k in range(4)}
+        self.assertEqual(len(self.unusual(twice)[0]), 1)
+        apart = {self.NOON + d + k: 160.0 for d in (0, 24) for k in range(4)}
+        self.assertEqual(len(self.unusual(apart)[0]), 2)
+        self.assertEqual(mf._marked([1.0] + [0.0] * 11 + [1.0], 0.5), [[0, 12, 1]])
+        self.assertEqual(len(mf._marked([1.0] + [0.0] * 12 + [1.0], 0.5)), 2)
+        self.assertEqual([m[2] for m in mf._marked([1.0, -1.0], 0.5)], [1, -1])
+
+    def test_a_flag_over_the_border_of_a_week_is_one(self):
+        border = 7 * 168
+        self.assertEqual(len(self.unusual({border + k: 60.0 for k in range(-4, 4)})[0]), 1)
 
     def test_the_past_does_not_contain_the_future(self):
         times, values = self.weeks()

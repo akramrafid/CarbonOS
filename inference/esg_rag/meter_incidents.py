@@ -81,9 +81,8 @@ def findings(db, principal, now):
         for f in series.findings:
             if f.code in RULES:
                 groups[f.code].append((me.moment(f.start), me.moment(f.end), f.count))
-        for f in views.flags_of(series, meter_time.zone_of(db.get(Facility, p.facility_id)))[0]:
-            if f.rule in RULES:  # "unusual" is experimental and is not among them
-                groups[f.rule].append((f.start, f.end, f.hours))
+        for f in views.flags_of(series, meter_time.zone_of(db.get(Facility, p.facility_id))):  # the experimental rule is not among them
+            groups[f.rule].append((f.start, f.end, f.hours))
         for rule, seen in groups.items():
             yield "POINT", p, rule, min(x[0] for x in seen), max(x[1] for x in seen), sum(x[2] for x in seen), {"times": [[x[0].isoformat(), x[1].isoformat()] for x in seen[:20]]}
         if p.origin == PHYSICAL:
