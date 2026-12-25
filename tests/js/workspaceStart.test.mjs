@@ -60,3 +60,19 @@ test('the early requests of Industrial Monitoring are exactly those of its views
   assert.deepEqual(await run('?section=monitoring&view=compare'), [`balance?facility_id=f2&${days}`, 'bills?facility_id=f2']);
   for (const nothing of ['?section=monitoring&view=devices', '?section=monitoring&facility=f1', '?section=monitoring&from=2026-01-01&to=2026-01-02']) assert.deepEqual(await run(nothing), []);
 });
+
+test('the early request of Carbon Projects is the one its page makes, and only for the list or one project', async () => {
+  const run = async (search) => {
+    const asked = [];
+    const answer = (body) => ({ ok: true, json: async () => body, clone() { return this; } });
+    const start = new Function('window', 'sessionStorage', 'fetch', 'location', `(${workspaceStart})('')`);
+    start({}, { getItem: () => null }, async (path) => { asked.push(path); return answer(path.endsWith('/session') ? { access_token: 't', tenant_id: 'o' } : { items: [] }); }, { search });
+    await new Promise((done) => { setTimeout(done, 5); });
+    return asked.filter((path) => path.includes('/carbon/'));
+  };
+  assert.deepEqual(await run('?section=carbon-projects'), ['/api/esg/carbon/projects?limit=50']);
+  assert.deepEqual(await run('?section=carbon-projects&project=a%2Fb&part=risk'), ['/api/esg/carbon/projects/a%2Fb']);
+  for (const nothing of ['', '?section=ledger', '?section=carbon-projects&view=prices']) assert.deepEqual(await run(nothing), []);
+  const { readFileSync } = await import('node:fs');
+  assert.match(readFileSync(new URL('../../src/views/platform/esg/carbon/ProjectList.jsx', import.meta.url), 'utf8'), /PAGE = 50;/);
+});

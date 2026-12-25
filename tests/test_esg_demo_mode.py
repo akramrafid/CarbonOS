@@ -271,7 +271,7 @@ class TestEsgDemoMode(ESGApiTestCase):
 
         def visitor():
             both_ready.wait(5)
-            with demo._one_workspace_at_a_time(mock.MagicMock()):
+            with demo.one_load_at_a_time(mock.MagicMock()):
                 loading.append(1)
                 most.append(len(loading))
                 time.sleep(0.02)
@@ -313,6 +313,50 @@ class TestEsgDemoMode(ESGApiTestCase):
         self.assertEqual(len({sub for sub, _ in given}), 6)
         self.assertLessEqual(len(loaded), 7)
         self.assertLessEqual(len(demo._spare), 1)
+
+    def test_two_visitors_who_arrive_together_both_find_a_workspace_ready(self):
+        from esg_rag import demo
+        self.addCleanup(demo._spare.clear)
+        for asked, kept in (("", 0), ("false", 0), ("-1", 0), ("true", 1), ("2", 2), ("900", 5)):
+            demo._spare.clear()
+            with mock.patch.object(demo, "_load", side_effect=lambda db: ("demo-x", {})) as load, mock.patch.object(demo, "SessionLocal", mock.MagicMock()), \
+                    mock.patch.dict(os.environ, {"ESG_DEMO_PREPARE_NEXT": asked, "ESG_ACCESS_MODE": "isolated_demo"}):
+                demo.prepare_spare()
+                demo.prepare_spare()
+            self.assertEqual((asked, len(demo._spare), load.call_count), (asked, kept, kept))
+
+    def test_first_come_first_served_and_preparations_last(self):
+        """A plain lock has no order: a visitor waited half a minute while the preparations for later visitors went first."""
+        import threading
+        import time
+        from esg_rag import demo
+        self.addCleanup(demo._spare.clear)
+        demo._spare.clear()
+        order = []
+
+        def visitor(n):
+            with demo.one_load_at_a_time(mock.MagicMock()):
+                order.append(n)
+
+        def wait_until(met):
+            for _ in range(500):
+                if met():
+                    return
+                time.sleep(0.01)
+            self.fail("nobody came")
+
+        with mock.patch.object(demo, "_load", side_effect=lambda db: order.append("prepared") or ("demo-x", {})), mock.patch.object(demo, "SessionLocal", mock.MagicMock()), \
+                mock.patch.dict(os.environ, {"ESG_DEMO_PREPARE_NEXT": "true", "ESG_ACCESS_MODE": "isolated_demo"}):
+            people = [threading.Thread(target=demo.prepare_spare)] + [threading.Thread(target=visitor, args=(n,)) for n in range(5)]
+            with demo.one_load_at_a_time(mock.MagicMock()):
+                people[0].start()
+                for n, person in enumerate(people[1:]):
+                    person.start()
+                    wait_until(lambda: len(demo._turns) == n + 2)
+            for person in people:
+                person.join(5)
+        self.assertEqual(order, [0, 1, 2, 3, 4, "prepared"])
+        self.assertEqual(len(demo._turns), 0)
 
     def test_nothing_is_loaded_for_a_visitor_who_left_while_waiting(self):
         """Through the whole service: the layers around it must let the news of the lost connection pass."""

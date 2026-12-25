@@ -2,6 +2,7 @@
 import datetime as dt
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import threading
@@ -22,6 +23,17 @@ from esg_rag.meter_tables import Incident, MeterWatch, MeterWatchRun, Notice  # 
 from esg_rag.models import ESGOrganization  # noqa: E402
 
 MINUTE = dt.timedelta(minutes=1)
+
+
+class OnItsOwn(unittest.TestCase):
+    def test_a_program_of_its_own_can_narrow_itself_to_one_facility(self):
+        """In a fresh interpreter. Here every table is loaded already, and so nothing showed that the timer failed at each look
+        when P10 added a table that it does not use."""
+        inference = Path(__file__).resolve().parents[1] / "inference"
+        for program in ("meter_watch", "document_worker", "tenancy"):
+            done = subprocess.run([sys.executable, "-W", "ignore", "-c", f"import esg_rag.{program}; from esg_rag import tenancy; assert tenancy._criteria(('x',))"],
+                                  cwd=inference, env={**os.environ, "DATABASE_URL": "sqlite:///:memory:"}, capture_output=True, text=True, timeout=120)
+            self.assertEqual((program, done.returncode, done.stderr[-400:] if done.returncode else ""), (program, 0, ""))
 
 
 class Rhythm(unittest.TestCase):

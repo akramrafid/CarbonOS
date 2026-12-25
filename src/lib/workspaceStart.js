@@ -1,6 +1,6 @@
 /**
  * Runs inside the page itself, while the code of the workspace is still downloading: asks the service for what every
- * section needs first, the session and the reference data, and for the Command Center and Industrial Monitoring their first
+ * section needs first, the session and the reference data, and for the Command Center, Industrial Monitoring and Carbon Projects their first
  * figures. esgAuth.js and esgApi.js take each answer once; where there
  * is none they ask themselves. It decides nothing and shows nothing. Self-contained, because the page carries its text.
  */
@@ -56,6 +56,11 @@ export function workspaceStart(api) {
           if (view === 'compare') ask(`${meters}/bills?facility_id=${f.id}`);
           if (view === 'incidents') ask(`${meters}/incidents?facility_id=${f.id}&limit=100&only_open=true`);
         }).catch(() => {});
+      }
+      if (address.get('section') === 'carbon-projects') {
+        const project = address.get('project');
+        if (project) ask(`/api/esg/carbon/projects/${encodeURIComponent(project)}`);
+        else if ((address.get('view') || 'projects') === 'projects') ask('/api/esg/carbon/projects?limit=50');
       }
       if (/[?&]section=(?!overview)/.test(location.search)) return;
       // The Command Center opens with the latest calculation of up to eight periods.

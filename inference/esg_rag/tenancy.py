@@ -96,6 +96,8 @@ def _only_these_facilities(state):
 
 @lru_cache(maxsize=256)
 def _criteria(facilities):
+    # A program of its own, such as the timer, loads only what it uses. The filter needs every table, or it cannot be made.
+    from . import carbon_tables, climate_tables, compliance_tables, decarb_tables, geo_tables, ledger_models, meter_tables, models as _models  # noqa: F401
     from .database import EsgBase
     models = {m.class_.__tablename__: m.class_ for m in EsgBase.registry.mappers}
     out = [with_loader_criteria(models[t], getattr(models[t], column).in_(facilities), include_aliases=True) for t, column in BY_FACILITY.items()]

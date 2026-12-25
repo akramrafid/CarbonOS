@@ -5,7 +5,6 @@
 import { useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useSearchParams } from 'next/navigation';
-import { CapabilityStatus } from '../../../../components/ui/CapabilityStatus';
 import { LoadingState } from '../../../../components/ui/States';
 import { Tabs } from '../../../../components/ui/Tabs';
 import { keepInAddress } from '../ui';
@@ -37,7 +36,6 @@ export default function CarbonPanel({ can, me, isDemo, facilities }) {
   const shared = { can, me, isDemo, facilities, onOpen: open };
   return (
     <div className="space-y-6" data-carbon>
-      <CapabilityStatus id="carbon_projects" withNote />
       <Tabs label={C('views')} activeTab={current} onChange={show} tabs={views.map((id) => ({ id, label: C(`view.${id}`) }))} />
       <div role="tabpanel" aria-label={C(`view.${current}`)} data-carbon-view={project ? 'project' : current}>
         {project && current === 'projects' ? <ProjectView key={project} id={project} onBack={() => show('projects')} {...shared} /> : <View {...shared} />}

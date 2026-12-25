@@ -10,6 +10,7 @@ import i18n from '../../../i18n';
 import { DEFAULT_SECTION_ID, permissionsOf, resolveSection, sectionHref } from '../../../config/workspaceSections';
 import { usePublishWorkspace } from '../../../context/WorkspaceContext';
 import { loadReviewQueue } from './reviewQueue';
+import { CapabilityStatus } from '../../../components/ui/CapabilityStatus';
 import WorkspaceSection, { SectionOpening } from './WorkspaceSection';
 import { esgGet, esgSend, clearEsgSession, hasEsgToken, setEsgSession } from '../../../lib/esgApi';
 import {
@@ -282,6 +283,8 @@ export default function EsgWorkspace() {
           </div>
         </aside>
       )}
+      {/* One element from the first paint on: drawn again by the panel, the same sentence would appear a second time two seconds later. */}
+      {section.panel === 'carbon' && <CapabilityStatus id={section.capability} withNote className="mb-5" />}
       {children}
     </div>
   );

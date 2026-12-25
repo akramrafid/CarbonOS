@@ -9,7 +9,7 @@ cd "$(dirname "$0")/../.."
 PY="${ESG_PYTHON:-$PWD/.venv/bin/python}"; DATA="$(mktemp -d)"
 trap 'kill 0' EXIT
 service() { ( cd inference && exec env DATABASE_URL="${E2E_DATABASE_URL:-sqlite:///$DATA/e2e.sqlite3}" ESG_AUTH_JWT_SECRET=e2e-only-secret-not-for-production-0123456789 \
-    ESG_ACCESS_MODE=isolated_demo ESG_DEMO_PREPARE_NEXT=true ESG_DEMO_SESSION_RATE_LIMIT=1000 ESG_RETAIN_SOURCE_DOCUMENTS=true ESG_UPLOADS_DIR="$DATA/uploads" \
+    ESG_ACCESS_MODE=isolated_demo ESG_DEMO_PREPARE_NEXT=2 ESG_DEMO_SESSION_RATE_LIMIT=1000 ESG_RETAIN_SOURCE_DOCUMENTS=true ESG_UPLOADS_DIR="$DATA/uploads" \
     CHROMA_PERSIST_DIR="$DATA/index" GEMINI_API_KEY= HF_HUB_OFFLINE=1 TRANSFORMERS_NO_TF=1 USE_TF=0 \
     ALLOWED_ORIGINS=http://127.0.0.1:3100 "$PY" -m "$@" ) & }
 service uvicorn esg_app:app --host 127.0.0.1 --port 8100 --timeout-keep-alive 75  # with the default of 5 s a kept connection is sometimes closed just as it is used again

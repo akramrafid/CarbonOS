@@ -63,6 +63,17 @@ The texts are in `src/content/ui/` and `src/content/marketing/`. `tests/js/uiTex
 | Climate Copilot | ক্লাইমেট কোপাইলট | Product name | |
 | Climate Intelligence | ক্লাইমেট ইন্টেলিজেন্স | Product name | |
 | CarbonOS | CarbonOS | Always in Latin letters | |
+| carbon project | কার্বন প্রকল্প | A project recorded here is not registered anywhere | yes |
+| methodology, method | পদ্ধতি | | yes |
+| baseline | ভিত্তিরেখা | | yes |
+| additionality | অতিরিক্ততা | Never say that a project "is additional" | yes |
+| permanence | স্থায়িত্ব | | yes |
+| leakage | লিকেজ | | yes |
+| unit (of a registry) | ইউনিট | Not "credit" for anything in CarbonOS | yes |
+| retired | রিটায়ার করা | | yes |
+| vintage | ভিন্টেজ | | yes |
+| registry | রেজিস্ট্রি | | yes |
+| validation, verification | ভ্যালিডেশন, ভেরিফিকেশন | Only for the work of an outside body | yes |
 
 ## Rules
 
