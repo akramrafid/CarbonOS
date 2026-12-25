@@ -289,6 +289,16 @@ class SqliteMigrationTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "cannot hold it"):
             command.downgrade(alembic_config(self.url), "0022")
 
+    def test_0025_tables_that_grow_can_be_asked_who_points_to_a_row(self):
+        """Without an index the removal of one ledger record read the whole table: 13 seconds for each new visitor of the demonstration."""
+        self.migrate()
+        have = {t: [i["column_names"][0] for i in sa.inspect(self.engine).get_indexes(t)] + sa.inspect(self.engine).get_pk_constraint(t)["constrained_columns"][:1]
+                for t in ("esg_activity_record", "esg_calculation_line", "esg_bill_value", "esg_reading")}
+        for table, first in have.items():
+            for key in sa.inspect(self.engine).get_foreign_keys(table):
+                if key["referred_table"] in ("esg_activity_record", "esg_calculation_line", "esg_emission_factor", "esg_reading_batch", "esg_organization"):
+                    self.assertTrue(set(first) & set(key["constrained_columns"]), (table, key["constrained_columns"]))
+
     def test_0024_adds_meters_and_holds_what_no_program_may_do(self):
         """The rules that must hold even when the service is wrong: one origin for ever, nothing simulated in the ledger, two people, append-only."""
         command.upgrade(alembic_config(self.url), "0023")

@@ -217,10 +217,11 @@ class Reading(EsgBase):
         _same_origin("esg_reading", "point_id", "esg_meter_point", "point"), _own("esg_reading", "batch_id", "esg_reading_batch", "batch"),
         # On PostgreSQL the key also carries what a load curve needs, so that a month is read without a visit to the table.
         PrimaryKeyConstraint("point_id", "at", name="pk_esg_reading", postgresql_include=["organization_id", "value", "received_at"]),
+        Index("ix_esg_reading_batch", "organization_id", "batch_id"),  # which readings a message brought; also asked when a message or an organization is removed
     )
     point_id = _text(36)
     at = Column(DateTime(timezone=True), nullable=False)  # UTC
-    organization_id = Column(String(36), ForeignKey("esg_organization.id", ondelete="CASCADE"), nullable=False)  # no index: always asked by point
+    organization_id = Column(String(36), ForeignKey("esg_organization.id", ondelete="CASCADE"), nullable=False)
     value = _text(32)  # the digits as sent, in the unit of the point
     origin = _text(10)
     batch_id = _text(36)
