@@ -19,7 +19,7 @@ export const pointAt = (position) => feature({ type: 'Point', coordinates: posit
 function mapLayers() {
   const p = getVizPalette();
   return [
-    { id: 'site-edge', type: 'line', source: 'site', paint: { 'line-color': p.bgCanvas, 'line-width': 5 } },
+    { id: 'site-edge', type: 'line', source: 'site', paint: { 'line-color': p.emeraldForest, 'line-width': 6 } },
     { id: 'site', type: 'line', source: 'site', paint: { 'line-color': p.white, 'line-width': 2.5 } },
     { id: 'drawing', type: 'line', source: 'drawing', filter: ['==', ['geometry-type'], 'LineString'], paint: { 'line-color': p.amberBright, 'line-width': 2.5, 'line-dasharray': [2, 2] } },
     { id: 'corners', type: 'circle', source: 'drawing', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-radius': 6, 'circle-color': p.amberBright, 'circle-stroke-color': p.bgCanvas, 'circle-stroke-width': 2 } },
@@ -32,7 +32,7 @@ function mapLayers() {
  * images: [{ id, canvas, corners, stamp, opacity }], `alt` says in words what they show. The background comes from an outside company, which
  * learns roughly where somebody looks: `outside` loads it at once, otherwise a person asks for it, and without `canAsk` it is never loaded.
  */
-export function AtlasMap({ geometry, images = [], field = [], place = null, drawing = null, alt = '', name, onPick, mapRef, bounds, shown, light, setLight, outside = false, canAsk = true }) {
+export function AtlasMap({ geometry, images = [], field = [], place = null, drawing = null, alt = '', name, onPick, mapRef, bounds, shown, light, setLight, outside = false, canAsk = true, readable = true }) {
   const { G } = useObservatoryTexts();
   const [plain, setPlain] = useState(!outside);
   const [pictures, setPictures] = useState('shown');
@@ -53,7 +53,7 @@ export function AtlasMap({ geometry, images = [], field = [], place = null, draw
           {state === 'loading' && images.length > 0 && <div className="absolute inset-0"><Flat images={images} alt={alt} /></div>}{/* the image does not wait for the map program */}
         </div>)}
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <p className="max-w-prose text-caption text-fg-secondary">{state === 'unsupported' ? G('unsupported') : flat ? G('lightNote') : `${G(plain ? 'backgroundOff' : pictures === 'missing' ? 'backgroundMissing' : 'background')} ${G('mapHint')}`}</p>
+        <p className="max-w-prose text-caption text-fg-secondary">{state === 'unsupported' ? G('unsupported') : flat ? G('lightNote') : `${G(plain ? 'backgroundOff' : pictures === 'missing' ? 'backgroundMissing' : 'background')} ${G('mapHint')}${readable ? ` ${G('mapRead')}` : ''}`}</p>
         <div className="flex flex-wrap gap-1">
           {!flat && canAsk && <Button size="sm" variant="ghost" aria-pressed={plain} onClick={() => setPlain(!plain)}>{G(plain ? 'backgroundPlain' : 'backgroundPicture')}</Button>}
           {setLight && state !== 'unsupported' && <Button size="sm" variant="ghost" data-light-toggle onClick={() => setLight(!light)}>{G(light ? 'withMap' : 'light')}</Button>}

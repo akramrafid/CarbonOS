@@ -143,7 +143,7 @@
      "group": "LEAKAGE",
      "ref": "8.4",
      "en": "Emissions elsewhere by VMD0054 in its newest version.",
-     "bn": "VMD0054-এর সর্বশেষ সংস্করণে অন্যত্র সৃষ্ট নির্গমন।"
+     "bn": "VMD0054-এর সর্বশেষ সংস্করণে অন্যত্র সৃষ্ট নিঃসরণ।"
     },
     {
      "group": "UNCERTAINTY",
@@ -230,7 +230,7 @@
      "id": "open_land",
      "ref": "4.3(8)",
      "en": "Woody cover before planting is below 10 %, or the land is under continuous cropping, a settlement or other land.",
-     "bn": "রোপণের আগে গাছের আচ্ছাদন ১০ %-এর কম, অথবা জমিতে টানা চাষ হয়, বসতি বা অন্যান্য জমি।",
+     "bn": "রোপণের আগে গাছের আচ্ছাদন 10 %-এর কম, অথবা জমিতে টানা চাষ হয়, বসতি বা অন্যান্য জমি।",
      "expect": true
     },
     {
@@ -311,7 +311,7 @@
    "demands": [],
    "note": {
     "en": "In consultation from 17 December 2026 to 29 January 2027. Not used.",
-    "bn": "১৭ ডিসেম্বর ২০২৬ থেকে ২৯ জানুয়ারি ২০২৭ পর্যন্ত মতামত গ্রহণ চলছে। ব্যবহৃত হয় না।"
+    "bn": "17 ডিসেম্বর 2026 থেকে 29 জানুয়ারি 2027 পর্যন্ত মতামত গ্রহণ চলছে। ব্যবহৃত হয় না।"
    }
   },
   "VM0033-2.1": {
@@ -375,7 +375,7 @@
      "id": "connected",
      "ref": "4, exclusion 4",
      "en": "The water connection raises emissions outside the area considerably.",
-     "bn": "পানির সংযোগ এলাকার বাইরে নির্গমন উল্লেখযোগ্যভাবে বাড়ায়।",
+     "bn": "পানির সংযোগ এলাকার বাইরে নিঃসরণ উল্লেখযোগ্যভাবে বাড়ায়।",
      "expect": false,
      "judgement": true
     },
@@ -399,7 +399,7 @@
      "group": "BASELINE",
      "ref": "6.1",
      "en": "The most plausible course without the project, reviewed as section 6.2 asks.",
-     "bn": "প্রকল্প ছাড়া সবচেয়ে সম্ভাব্য অবস্থা, ৬.২ ধারা অনুযায়ী পুনর্বিবেচিত।"
+     "bn": "প্রকল্প ছাড়া সবচেয়ে সম্ভাব্য অবস্থা, 6.2 ধারা অনুযায়ী পুনর্বিবেচিত।"
     },
     {
      "group": "LEAKAGE",
@@ -571,7 +571,7 @@
      "group": "UNCERTAINTY",
      "ref": "8.6",
      "en": "The deduction of section 8.6.4.",
-     "bn": "৮.৬.৪ ধারার কর্তন।"
+     "bn": "8.6.4 ধারার কর্তন।"
     },
     {
      "group": "MONITORING",
@@ -614,7 +614,7 @@
    "demands": [],
    "note": {
     "en": "Not accepted by the VCS programme since March 2023. VM0051 replaces it.",
-    "bn": "মার্চ ২০২৩ থেকে VCS কর্মসূচিতে গৃহীত নয়। VM0051 এর স্থান নিয়েছে।"
+    "bn": "মার্চ 2023 থেকে VCS কর্মসূচিতে গৃহীত নয়। VM0051 এর স্থান নিয়েছে।"
    }
   },
   "VM0042-2.2": {
@@ -650,7 +650,7 @@
    "demands": [],
    "note": {
     "en": "Corrections of 11 June and 14 December 2026 must be applied. The text was not read here.",
-    "bn": "১১ জুন ও ১৪ ডিসেম্বর ২০২৬-এর সংশোধনী প্রয়োগ করতে হবে। মূল পাঠ এখানে পড়া হয়নি।"
+    "bn": "11 জুন ও 14 ডিসেম্বর 2026-এর সংশোধনী প্রয়োগ করতে হবে। মূল পাঠ এখানে পড়া হয়নি।"
    }
   },
   "VM0044-1.2": {
@@ -822,7 +822,7 @@
    "demands": [],
    "note": {
     "en": "Ends in the VCS programme on 1 January 2027. VMR0017 replaces it.",
-    "bn": "১ জানুয়ারি ২০২৭-এ VCS কর্মসূচিতে শেষ হয়। VMR0017 এর স্থান নেয়।"
+    "bn": "1 জানুয়ারি 2027-এ VCS কর্মসূচিতে শেষ হয়। VMR0017 এর স্থান নেয়।"
    }
   },
   "AMS-I.D-18.0": {
@@ -863,7 +863,7 @@
    "demands": [],
    "note": {
     "en": "Ends in the VCS programme on 1 January 2027. VMR0017 replaces it.",
-    "bn": "১ জানুয়ারি ২০২৭-এ VCS কর্মসূচিতে শেষ হয়। VMR0017 এর স্থান নেয়।"
+    "bn": "1 জানুয়ারি 2027-এ VCS কর্মসূচিতে শেষ হয়। VMR0017 এর স্থান নেয়।"
    }
   },
   "A6.4-AMM-003": {
@@ -899,7 +899,7 @@
    "demands": [],
    "note": {
     "en": "Adopted at the meeting of 27 to 30 July 2026. The final text could not be opened.",
-    "bn": "২৭ থেকে ৩০ জুলাই ২০২৬-এর সভায় গৃহীত। চূড়ান্ত পাঠ খোলা যায়নি।"
+    "bn": "27 থেকে 30 জুলাই 2026-এর সভায় গৃহীত। চূড়ান্ত পাঠ খোলা যায়নি।"
    }
   },
   "AMS-II.D-13.0": {

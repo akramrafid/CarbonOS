@@ -51,6 +51,7 @@ export const navConfig = {
       items: [
         sectionItem('observatory'),
         sectionItem('monitoring'),
+        sectionItem('carbon-projects'),
         {
           id: 'crop-check',
           label: 'Crop leaf check',

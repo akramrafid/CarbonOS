@@ -51,7 +51,7 @@ PLANTED = [  # file, right, wrong, what it would mean, where it should be notice
     (S, 'elif said[-1].content["conflict"]:', "elif False:", "a reviewer with an interest", LIFE),
     (S, 'r.content["fitness"] == ce.USABLE and self.accepted(r)', "self.accepted(r)", "forecasts and estimates counted as evidence", PROOF),
     (S, 'r.content["fitness"] == ce.USABLE and self.accepted(r)', 'r.content["fitness"] == ce.USABLE', "evidence nobody accepted", PROOF),
-    (S, "and not ce.changed(self.db, self.principal, r.content)}", "}", "a changed source still counts", PROOF),
+    (S, "for r in rows if not ce.changed(self.db, self.principal, r.content)}", "for r in rows}", "a changed source still counts", PROOF),
     (S, 'if c["last"] and (', 'if False and (', "a figure from another time in the report", PROOF),
     (S, "if len(unique) < len(picked) or any(", "if any(False and ", "the same amount twice in a report", PROOF),
     (S, 'return {**c, "site_id": None, "location": None, "hidden": "LOCATION_PROTECTED"}', "return c", "places shown to people who only read", OUTSIDE),
@@ -66,7 +66,7 @@ PLANTED = [  # file, right, wrong, what it would mean, where it should be notice
     # units
     (L, "if origin != EXAMPLE and prefix.startswith(\"SIM\"):", "if False:", "the mark of a simulation in a real book", UNITS),
     (L, "if row and any(getattr(row, k) != v for k, v in values.items()):", "if False:", "one key for two entries", UNITS),
-    (L, 'if s in ("ACCEPTED", "WAITING") and e.kind in ci.USED', 'if s == "ACCEPTED" and e.kind in ci.USED', "units with an open request shown as free", UNITS),
+    (L, 'if how in ("ACCEPTED", "WAITING") and e.kind in ci.USED', 'if how == "ACCEPTED" and e.kind in ci.USED', "units with an open request shown as free", UNITS),
     (L, "if asked and asked.actor == principal.sub:", "if False:", "one person takes an entry back", UNITS),
     (L, 'if doc.status != "APPROVED":', "if False:", "a block on a document nobody accepted", UNITS),
     (T, "AND x.first_no <= NEW.last_no AND x.last_no >= NEW.first_no AND NOT {_gone('x')})\"\"\")],", "AND x.first_no = NEW.first_no AND NOT {_gone('x')})\"\"\")],", "overlapping blocks accepted by the database", UNITS),

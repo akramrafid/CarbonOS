@@ -331,7 +331,7 @@ def projects(q: Optional[Annotated[str, Query(max_length=100)]] = None, category
 def integrity(p: Principal = Read, db: Session = Depends(get_db)):
     """Records that may count the same thing twice, within what this person can see of this organization. No registry is asked."""
     found = run(service.findings_for, db, p) + run(ledger_.check, db, p)
-    return {"scope": ci.SCOPE if p.facilities is None else "YOUR_FACILITIES_ONLY", "asked_a_registry": False, "items": found}
+    return {"scope": ci.SCOPE if p.facilities is None else "YOUR_FACILITIES_ONLY", "asked_a_registry": False, "items": found, "names": service.names(db, p, found)}
 
 
 @router.get("/evidence-choices")

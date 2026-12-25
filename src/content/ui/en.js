@@ -99,6 +99,7 @@ export default {
       metricsSummary: 'Environmental, social and governance observations with review.', copilot: 'Climate Copilot',
       decarbonization: 'Decarbonization Studio', decarbonizationSummary: 'Which measures lower emissions most for the money, from your approved base year and your own assumptions.',
       monitoring: 'Industrial Monitoring', monitoringSummary: 'What the meters of a facility counted, how far it can be used, and what needs a look.',
+      carbonProjects: 'Carbon Projects', carbonProjectsSummary: 'What a carbon project states, which evidence it has, who reviewed it, and what is still missing.',
       observatory: 'Earth Observatory', observatorySummary: 'Dated satellite images of your land, what changed, records from the field, and what is still missing.',
       climate: 'Climate Intelligence', climateSummary: 'Forecasts and unusual records from approved data, each with its range and its limits.',
       copilotSummary: 'Read-only answers from your documents and records, with their source.', supplyChain: 'Supply Chain (Scope 3)',
@@ -490,6 +491,7 @@ export default {
     audit: {
       entity: {
         meter: 'Meters',
+        carbon_project: 'Carbon project', carbon_record: 'Record of a carbon project', carbon_lot: 'Block of units', carbon_entry: 'Registry entry for units', carbon_grant: 'Access for an outside reviewer', carbon_opinion: 'Opinion of an outside reviewer', carbon_period: 'Monitoring period', carbon_method: 'Methodology of a project', carbon_baseline: 'Baseline of a project', carbon_additionality: 'Additionality of a project', carbon_risk: 'Risks of a project', carbon_evidence: 'Evidence of a project', carbon_report: 'Monitoring report', carbon_action: 'Correction', carbon_answer: 'Answer to a correction', carbon_statement: 'Outside statement', carbon_reference: 'Registry number', carbon_scenario: 'What-if calculation', carbon_price: 'Observed price', carbon_dossier: 'Project file',
         geo_site: 'Site', geo_scene: 'Satellite image', geo_result: 'Result from images', geo_field: 'Field record', geo_report: 'Monitoring summary', geo_record: 'Observatory record',
         compliance_profile: 'Statements about the organization', compliance_answer: 'Answer to a requirement', compliance_source: 'Regulatory source', compliance_cbam: 'CBAM supporting data', compliance_footprint: 'Product footprint', compliance_package: 'Preparation package', compliance_supplier_draft: 'Draft answer to a buyer', compliance_record: 'Compliance record',
         supplier: 'Supplier relationship', supplier_request: 'Request to a supplier', supplier_submission: 'Supplier answer', supplier_document: 'Shared document', supplier_decision: 'Decision about a supplier answer',

@@ -93,6 +93,13 @@ export const WORKSPACE_SECTIONS = Object.freeze([
     keywords: ['meter', 'meters', 'iot', 'sensor', 'energy', 'electricity', 'gas', 'factory', 'machine', 'load curve', 'gateway', 'device', 'incident', 'calibration', 'monitoring'],
   },
   {
+    id: 'carbon-projects', panel: 'carbon', group: 'geospatial', facility: true, icon: 'clipboard-check-bold-duotone',
+    capability: 'carbon_projects',
+    label: 'Carbon Projects', labelKey: 'workspace.sections.carbonProjects',
+    summary: 'What a carbon project states, which evidence it has, who reviewed it, and what is still missing.',
+    keywords: ['carbon project', 'credit', 'registry', 'methodology', 'baseline', 'additionality', 'permanence', 'leakage', 'double counting', 'verra', 'vcs', 'article 6', 'serial', 'retirement', 'price', 'mrv', 'dossier'],
+  },
+  {
     id: 'organization', panel: 'setup', group: 'administration', icon: 'buildings-2-bold-duotone',
     label: 'Organization & Facilities', labelKey: 'workspace.sections.organization',
     summary: 'Legal entities, facilities, ownership and reporting periods.',

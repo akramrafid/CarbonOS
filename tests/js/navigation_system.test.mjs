@@ -22,7 +22,7 @@ test('Phase 03 IA: every workspace section is reachable and role requirements ar
   assert.equal(canOpenSection(team, ['read', 'admin']), true);
   // Access to single facilities closes everything that is about the whole organisation, whatever the role could do there.
   const limited = permissionsOf({ role: 'r', facility_access: 'ASSIGNED' }, { r: ['read', 'write', 'review'] });
-  assert.deepEqual(WORKSPACE_SECTIONS.filter((s) => canOpenSection(s, limited)).map((s) => s.id), ['evidence', 'monitoring', 'settings']);
+  assert.deepEqual(WORKSPACE_SECTIONS.filter((s) => canOpenSection(s, limited)).map((s) => s.id), ['evidence', 'monitoring', 'carbon-projects', 'settings']);
   assert.deepEqual(permissionsOf({ role: 'r', facility_access: 'ALL' }, { r: ['read'] }), ['read']);
   assert.deepEqual([null, limited, ['read']].map((p) => canFollow({ route: sectionHref('ledger') }, p)), [true, false, true]); // unknown role: nothing is hidden
   assert.equal(canFollow({ route: '/farmers-ai' }, limited), true); // not a page of the organisation

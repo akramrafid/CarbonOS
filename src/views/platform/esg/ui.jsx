@@ -16,6 +16,7 @@ export { formatQuantity, formatTonnes } from '../../../lib/format';
 export function errorText(e) {
   const E = (key, options) => i18n.t(`workspace.errors.${key}`, options);
   if (e?.code && i18n.exists(`workspace.errors.${e.code}`)) return E(e.code);
+  if (e?.code && i18n.exists(`refusals:${e.code}`)) return i18n.t(`refusals:${e.code}`); // of a section that brings its own (carbon/texts.js)
   if (e?.status === 0) return i18n.t('workspace.common.unreachable');
   if (e?.fromService && e.message) return i18n.language === 'bn' ? E('fromService', { message: e.message }) : e.message;
   return [401, 403, 429, 503].includes(e?.status) ? E(String(e.status)) : E('other', { status: e?.status || '' });

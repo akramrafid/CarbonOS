@@ -6,6 +6,7 @@ example data, forecasts, plans, estimates and anything a second person has not a
 `changed` compares the source of today with the fingerprint taken when it was linked.
 """
 import datetime as dt
+import re
 from contextlib import contextmanager
 from decimal import Decimal
 
@@ -26,6 +27,11 @@ KINDS = {"GEO": ("SCENE", "RESULT", "REPORT"), "FIELD": ("FIELD",)}  # an outlin
 USABLE = "USABLE"
 FITNESS = (USABLE, "SIMULATED", "EXAMPLE_DATA", "NOT_ACCEPTED_YET", "FORECAST_NOT_MEASURED", "PLAN_NOT_MEASURED", "ESTIMATED", "TIME_MISSING", "NOT_CALIBRATED", "NO_LONGER_VALID")
 MOST_DAYS = 366
+
+
+def _file(name):
+    """The name a person gave the file, without the fingerprint that the storage puts in front of it."""
+    return re.sub(r"^[0-9a-f]{64}_", "", name or "")
 
 
 def _text(v):
@@ -82,14 +88,14 @@ def _bill(db, p, i, *_):
     r = _get(db, Bill, p, i)
     linked = db.query(BillValue.activity_id).filter(BillValue.organization_id == p.organization_id, BillValue.bill_id == r.id, BillValue.activity_id.isnot(None))
     rows = db.query(ActivityRecord).filter(ActivityRecord.organization_id == p.organization_id, ActivityRecord.id.in_(linked), ActivityRecord.status == "APPROVED").order_by(ActivityRecord.activity_start, ActivityRecord.id).all()
-    return dict(label=r.filename or r.profile_key or "bill", facility_id=r.facility_id, first=min((a.activity_start for a in rows), default=None), last=max((a.activity_end for a in rows), default=None),
+    return dict(label=_file(r.filename) or r.profile_key or "bill", facility_id=r.facility_id, first=min((a.activity_start for a in rows), default=None), last=max((a.activity_end for a in rows), default=None),
                 sha256=sha({"file": r.document_sha256, "status": r.status, "amounts": [[a.activity_type, a.quantity, a.unit, a.activity_start, a.activity_end] for a in rows]}), nature="MEASURED", state=r.status,
                 fitness=USABLE if r.status == "POSTED" and rows else "NOT_ACCEPTED_YET", figures=[_figure(a.activity_type, a.quantity, a.unit) for a in rows], versions={"layout": f"{r.profile_key} {r.profile_version}"})
 
 
 def _document(db, p, i, *_):
     r = _one(db, EvidenceDocument, p, i)
-    return dict(label=r.filename or r.document_type, facility_id=r.facility_id, sha256=r.sha256 or "", nature="DOCUMENT", state=r.status,
+    return dict(label=_file(r.filename) or r.document_type, facility_id=r.facility_id, sha256=r.sha256 or "", nature="DOCUMENT", state=r.status,
                 fitness=USABLE if r.status == "APPROVED" else "NO_LONGER_VALID" if r.status in ("REJECTED", "SUPERSEDED", "ARCHIVED") else "NOT_ACCEPTED_YET", versions={"version": r.version, "type": r.document_type})
 
 
@@ -186,8 +192,8 @@ def choices(db, principal, source, facility_id=None, most=100) -> list:
         q = q.filter(ActivityRecord.status == "APPROVED")
     if facility_id and hasattr(model, "facility_id"):
         q = q.filter(model.facility_id == facility_id)
-    name = {"ACTIVITY": lambda r: f"{r.activity_type}, {r.activity_start} to {r.activity_end}", "BILL": lambda r: r.filename or r.profile_key or r.id[:8],
-            "DOCUMENT": lambda r: r.filename or r.document_type, "FORECAST": lambda r: r.target, "PLAN": lambda r: f"{r.name} ({r.version})", "COMPLIANCE": lambda r: r.title, "METER": lambda r: r.name, "CALIBRATION": lambda r: r.certificate_no}
+    name = {"ACTIVITY": lambda r: f"{r.activity_type}, {r.activity_start} to {r.activity_end}", "BILL": lambda r: _file(r.filename) or r.profile_key or r.id[:8],
+            "DOCUMENT": lambda r: _file(r.filename) or r.document_type, "FORECAST": lambda r: r.target, "PLAN": lambda r: f"{r.name} ({r.version})", "COMPLIANCE": lambda r: r.title, "METER": lambda r: r.name, "CALIBRATION": lambda r: r.certificate_no}
     periods = {x.id: x.name for x in db.query(ReportingPeriod).filter(ReportingPeriod.organization_id == principal.organization_id)} if source == "INVENTORY" else {}
     label = (lambda r: f"{periods.get(r.period_id, '')}, revision {r.revision}") if source == "INVENTORY" else name.get(source, lambda r: r.title)
     return [{"id": r.id, "label": label(r)} for r in q.order_by(model.created_at.desc(), model.id).limit(most)]

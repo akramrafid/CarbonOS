@@ -455,7 +455,16 @@ def findings_for(db, principal, projects=None, facts=None) -> list:
     out += ci.same_place([(k, f.project.facility_id, f.project.category) for k, f in alive.items()])
     out += _places(db, principal, alive)
     out += _claims(db, principal, alive)
+    owner = {**{k: k for k in known}, **{i: r.project_id for rows in records.values() for r in rows for i in (r.id, r.record_key)}, **dict(db.query(CarbonLot.id, CarbonLot.project_id).filter(CarbonLot.organization_id == principal.organization_id).tuples())}
+    for f in out:
+        f["projects"] = sorted({owner[s] for s in f["subjects"] if s in owner})
     return sorted(out, key=lambda f: ((ci.BLOCKS, ci.WARNING, ci.NOTE).index(f["level"]), f["code"], f["subjects"]))
+
+
+def names(db, principal, findings) -> dict:
+    """What the projects in these findings are called, for a person of this organization. Never part of a file that goes outside."""
+    wanted = {p for f in findings for p in f.get("projects", ())}
+    return {r.project_id: r.title for r in newest(_all(db, principal, CarbonRecord, kind="PROJECT").filter(CarbonRecord.project_id.in_(wanted)))} if wanted else {}
 
 
 def _places(db, principal, facts) -> list:
@@ -587,7 +596,7 @@ def detail(db, principal, project_id, day=None) -> dict:
             "project": one("PROJECT"), "method": one("METHOD"), "assessment": f.assessment(day), "baseline": {"record": one("BASELINE"), **f.baseline()}, "additionality": {"record": one("ADDITIONALITY"), **f.additionality()},
             "risk": {"record": one("RISK"), "rows": f.risks(), "permanence": f.permanence()}, "periods": rows("PERIOD"), "evidence": [_evidence_out(f, r) for r in f.of("EVIDENCE")], "reports": rows("REPORT"),
             "actions": [{**x, "open": any(o.id == x["id"] for o in f.open_actions())} for x in rows("ACTION")], "answers": rows("ANSWER"), "statements": rows("STATEMENT"), "references": rows("REFERENCE"), "scenarios": rows("SCENARIO"),
-            "dossiers": rows("DOSSIER"), "outside": f.outside_status(), "findings": findings, "grants": [grant_out(g) for g in grants], "opinions": [opinion_out(o) for o in said], "creditable_tco2e": None, "creditable_reason": "NOT_CALCULATED_HERE"}
+            "dossiers": rows("DOSSIER"), "outside": f.outside_status(), "findings": findings, "names": names(db, principal, findings), "grants": [grant_out(g) for g in grants], "opinions": [opinion_out(o) for o in said], "creditable_tco2e": None, "creditable_reason": "NOT_CALCULATED_HERE"}
 
 
 def grant_out(g) -> dict:
