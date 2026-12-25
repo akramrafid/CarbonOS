@@ -81,7 +81,7 @@ def upgrade():
     op.create_table(
         POLICY, *key(), whole('version'), whole('archive_after_days', True), whole('keep_days', True), flag('hold'), s('state', 10), words('reason'), s('created_by', 255), ts('created_at'),
         s('decided_by', 255, True), ts('decided_at', True), words('decision', True), unique(POLICY, 'version', 'organization_id', 'version'),
-        check(POLICY, 'state', "state IN ('PROPOSED','APPROVED','REJECTED')"), check(POLICY, 'archive', 'archive_after_days IS NULL OR archive_after_days >= 400'),
+        check(POLICY, 'state', "state IN ('PROPOSED','APPROVED','REJECTED')"), check(POLICY, 'archive', 'archive_after_days IS NULL OR archive_after_days >= 7'),
         check(POLICY, 'keep', 'keep_days IS NULL OR (keep_days >= 1825 AND archive_after_days IS NOT NULL AND keep_days > archive_after_days)'),
         check(POLICY, 'decided', "(state = 'PROPOSED') = (decided_by IS NULL)"), check(POLICY, 'two_people', 'decided_by IS NULL OR decided_by <> created_by'))
     op.create_table(

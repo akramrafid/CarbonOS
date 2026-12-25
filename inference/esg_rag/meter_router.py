@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from . import demo_seed, meter_entrance as entrance, meter_incidents as incidents, meter_registry as registry, meter_simulator as simulator, meter_time, meter_views as views, meter_watch as watch
+from . import demo_seed, meter_entrance as entrance, meter_incidents as incidents, meter_registry as registry, meter_retention as retention, meter_simulator as simulator, meter_time, meter_views as views, meter_watch as watch
 from .auth import Principal, require
 from .database import get_db
 from .ledger import _get, _need
@@ -301,6 +301,10 @@ def act(incident_id: str, body: IncidentIn, p: Principal = Depends(require("read
 
 # --- checks by a timer ---------------------------------------------------------------------------------------------------------
 
+class FacilityIn(Strict):
+    facility_id: Id
+
+
 class WatchIn(Strict):
     enabled: bool
     every_minutes: int = Field(15, ge=5, le=1440)
@@ -319,14 +323,44 @@ def set_watch(facility_id: str, body: WatchIn, p: Principal = Depends(require("w
     return run(watch.status, db, p, facility_id)
 
 
+# --- how long readings are kept: for the whole organization, so closed to people of single facilities --------------------------------
+
+class PolicyIn(Strict):
+    archive_after_days: Optional[int] = Field(None, ge=7, le=36500)
+    keep_days: Optional[int] = Field(None, ge=1825, le=36500)
+    hold: bool = False
+    reason: Why
+
+
+@router.get("/retention")
+def retention_overview(p: Principal = Depends(limited("calculate", "read")), db: Session = Depends(get_db)):
+    return run(retention.overview, db, p)
+
+
+@router.post("/retention/policies", status_code=201)
+def propose_policy(body: PolicyIn, p: Principal = Depends(require("admin")), db: Session = Depends(get_db)):
+    return retention.policy_out(run(retention.propose, db, p, body.model_dump()))
+
+
+@router.post("/retention/policies/{retention_id}/decision")
+def decide_policy(retention_id: str, body: DecisionIn, p: Principal = Depends(require("review")), db: Session = Depends(get_db)):
+    return retention.policy_out(run(retention.decide, db, p, retention_id, body.approve, body.comment))
+
+
+@router.post("/retention/archives", status_code=201)
+def create_archive(body: FacilityIn, p: Principal = Depends(limited("plan", "admin")), db: Session = Depends(get_db)):
+    return retention.archive_out(run(retention.create_archive, db, p, body.facility_id))
+
+
+@router.get("/retention/archives/{archive_id}")
+def verify_archive(archive_id: str, p: Principal = Depends(limited("calculate", "read")), db: Session = Depends(get_db)):
+    return run(retention.verify_archive, db, p, archive_id)
+
+
 # --- simulation ------------------------------------------------------------------------------------------------------------------
 
-class SimulationIn(Strict):
-    facility_id: Id
-
-
 @router.post("/simulation", status_code=201)
-def simulate(body: SimulationIn, p: Principal = Depends(limited("plan", "write")), db: Session = Depends(get_db)):
+def simulate(body: FacilityIn, p: Principal = Depends(limited("plan", "write")), db: Session = Depends(get_db)):
     """Load the invented factory into a demonstration workspace. The demonstration's own people do it, so that the history shows two of them."""
     run(_need, p, "write")
     if not p.is_demo:

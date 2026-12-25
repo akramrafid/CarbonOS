@@ -41,7 +41,7 @@ BY_ROUTE["request_id", "suppliers"] = "esg_supplier_request"
 BY_ROUTE["record_id", "geo"] = "esg_geo_record"
 SOURCE.update(site_id="esg_geo_record", scene_id="esg_geo_record", before_id="esg_geo_record", after_id="esg_geo_record", confirm_id="esg_geo_record")
 SOURCE.update(device_id="esg_device", gateway_id="esg_device", point_id="esg_meter_point", parent_id="esg_meter_point", subject_id="esg_meter_point", setting_id="esg_meter_setting",
-              key_id="esg_device_key", calibration_id="esg_calibration", incident_id="esg_incident")
+              key_id="esg_device_key", retention_id="esg_retention_policy", archive_id="esg_archive", calibration_id="esg_calibration", incident_id="esg_incident")
 WORDS = {"framework_id": "gri-climate-2016", "requirement_id": "gri-302-3", "source_id": "sweep-source", "alert_action": "acknowledge", "page": "1", "action": "confirm", "framework": "GRI", "ref": "305-1", "decision": "approve"}
 ELSEWHERE = {f"{API}/documents/{{document_id}}/chunks/{{chunk_id}}"}  # document store: see test_document_chunk below
 WITHDRAWN = {f"{API}/periods/{{period_id}}/export/cbam"}  # answers 410 to everyone
@@ -152,6 +152,10 @@ class TestCrossTenantSweep(ESGApiTestCase):
 
         self.assertEqual(self.client.post(f"{API}/meters/simulation", json={"facility_id": facility}, headers=self.as_(self.owner, "contributor")).status_code, 201)
         self.assertGreater(self.client.post(f"{API}/meters/incidents/check", headers=h).json()["new"], 0)
+        kept = steps("POST", "meters/retention/policies", "owner", {"archive_after_days": 7, "reason": "sweep"})
+        steps("POST", f"meters/retention/policies/{kept}/decision", "reviewer", {"approve": True, "comment": "sweep"})
+        steps("POST", "meters/retention/archives", "owner", {"facility_id": facility})
+        self.assertEqual(self.client.put(f"{API}/meters/watch/{facility}", json={"enabled": True}, headers=h).status_code, 200)
         real = steps("POST", "meters/devices", "contributor", {"facility_id": facility, "origin": "PHYSICAL", "role": "GATEWAY", "name": "sweep", "maker": "sweep", "model": "sweep", "serial": "sweep"})
         steps("POST", f"meters/devices/{real}/calibrations", "contributor", {
             "calibrated_on": "2026-01-01", "valid_until": "2027-01-01", "laboratory": "sweep", "certificate_no": "sweep", "evidence_id": mine["esg_evidence_document"][0]["id"]})

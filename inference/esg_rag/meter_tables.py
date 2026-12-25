@@ -354,7 +354,7 @@ class RetentionPolicy(EsgBase):
     __tablename__ = "esg_retention_policy"
     __table_args__ = (
         UniqueConstraint("organization_id", "version", name="uq_esg_retention_policy_version"), CheckConstraint(_in("state", POLICY_STATES), name="ck_esg_retention_policy_state"),
-        CheckConstraint("archive_after_days IS NULL OR archive_after_days >= 400", name="ck_esg_retention_policy_archive"),
+        CheckConstraint("archive_after_days IS NULL OR archive_after_days >= 7", name="ck_esg_retention_policy_archive"),
         CheckConstraint("keep_days IS NULL OR (keep_days >= 1825 AND archive_after_days IS NOT NULL AND keep_days > archive_after_days)", name="ck_esg_retention_policy_keep"),
         CheckConstraint("(state = 'PROPOSED') = (decided_by IS NULL)", name="ck_esg_retention_policy_decided"),
         CheckConstraint("decided_by IS NULL OR decided_by <> created_by", name="ck_esg_retention_policy_two_people"),
