@@ -1,7 +1,7 @@
 """the buffer of a forest stratum is stated or empty, never assumed
 
-Revision ID: 0008
-Revises: 0007
+Revision ID: 0009
+Revises: 0008
 Create Date: 2026-12-25
 
 The program used 18 % when nobody stated a buffer. No rule gives that figure. Stored rows keep their value, because it cannot be
@@ -10,8 +10,8 @@ told afterwards whether somebody typed it. New rows without a statement stay emp
 import sqlalchemy as sa
 from alembic import op
 
-revision = "0008"
-down_revision = "0007"
+revision = "0009"
+down_revision = "0008"
 branch_labels = None
 depends_on = None
 
