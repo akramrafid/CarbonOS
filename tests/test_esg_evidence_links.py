@@ -44,7 +44,7 @@ class EvidenceLinkTest(LedgerTestCase):
     def test_own_and_matching_shared_sources_remain_unreviewed_draft_references(self):
         ids = [self.source(self.org_a), self.source('global_regulatory', 'regulatory'), self.source('global_ef', 'emission_factors')]
         for index, document_id in enumerate(ids):
-            record = self.activity(source_document_id=document_id, meter_ref=f'valid-source-{index}')
+            record = self.activity(source_document_id=document_id, meter_ref=f'valid-source-{index}', separate_supply=True)
             self.assertEqual(record.status_code, 200, record.text)
             self.assertEqual((record.json()['source_document_id'], record.json()['status']), (document_id, 'DRAFT'))
             period = self.post('user-a', '/periods', {'name': f'Metric source {index}', 'start_date': '2025-01-01',
@@ -52,7 +52,7 @@ class EvidenceLinkTest(LedgerTestCase):
             observation = self.metric(document_id, period)
             self.assertEqual(observation.status_code, 200, observation.text)
             self.assertEqual((observation.json()['source_document_id'], observation.json()['status']), (document_id, 'DRAFT'))
-        self.assertEqual(self.activity(meter_ref='manual-no-link', source_ref='Paper invoice, not uploaded').status_code, 200)
+        self.assertEqual(self.activity(meter_ref='manual-no-link', separate_supply=True, source_ref='Paper invoice, not uploaded').status_code, 200)
         self.assertEqual(self.metric().status_code, 200)
         with self.Session() as db:
             self.assertTrue(all(doc.meta_info['source_status'] == 'UNREVIEWED' for doc in db.query(ESGDocument).all()))

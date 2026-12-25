@@ -48,15 +48,15 @@ export function useEsgData(path) {
 
 // Runs an async action, exposing busy/error/message for the form that triggered it.
 export function useAction() {
-  const [state, setState] = useState({ busy: false, error: null, message: null });
+  const [state, setState] = useState({ busy: false, error: null, message: null, code: null });
   const run = async (fn, success) => {
-    setState({ busy: true, error: null, message: null });
+    setState({ busy: true, error: null, message: null, code: null });
     try {
       const result = await fn();
-      setState({ busy: false, error: null, message: typeof success === 'function' ? success(result) : success || null });
+      setState({ busy: false, error: null, message: typeof success === 'function' ? success(result) : success || null, code: null });
       return result;
     } catch (e) {
-      setState({ busy: false, error: errorText(e), message: null });
+      setState({ busy: false, error: errorText(e), message: null, code: e?.code || null });
       return undefined;
     }
   };

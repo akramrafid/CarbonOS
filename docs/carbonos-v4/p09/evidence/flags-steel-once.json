@@ -1,0 +1,154 @@
+{
+ "rules": {
+  "VERSION": "meter-flags-2",
+  "WEEKS": 6,
+  "LEAST_PAST": 4,
+  "LEVEL_HOURS": 72,
+  "LEVEL_LIMITS": [
+   0.5,
+   2.0
+  ],
+  "STEPS": [
+   [
+    1.5,
+    0.3,
+    3
+   ],
+   [
+    2.5,
+    0.35,
+    2
+   ]
+  ]
+ },
+ "results": {
+  "steel": {
+   "missing_0pct": {
+    "connections": 1,
+    "weeks": 44,
+    "false_flags": 189,
+    "false_per_meter_week": 4.282,
+    "worst_connection_per_week": 4.28,
+    "share_of_connections_above_1": 1.0,
+    "found": {
+     "high50_4h": {
+      "tried": 6,
+      "found": 5,
+      "share": 0.833,
+      "median_delay_h": 3.0
+     },
+     "low50_4h": {
+      "tried": 6,
+      "found": 5,
+      "share": 0.833,
+      "median_delay_h": 3.0
+     },
+     "standstill_8h": {
+      "tried": 6,
+      "found": 6,
+      "share": 1.0,
+      "median_delay_h": 3.0
+     },
+     "night_up": {
+      "tried": 6,
+      "found": 6,
+      "share": 1.0,
+      "median_delay_h": 3.0
+     },
+     "drift_1pct_day": {
+      "tried": 6,
+      "found": 6,
+      "share": 1.0,
+      "median_delay_h": 254.0
+     }
+    },
+    "binding_share": 0.833,
+    "passes": false
+   },
+   "missing_5pct": {
+    "connections": 1,
+    "weeks": 44,
+    "false_flags": 156,
+    "false_per_meter_week": 3.534,
+    "worst_connection_per_week": 3.53,
+    "share_of_connections_above_1": 1.0,
+    "found": {
+     "high50_4h": {
+      "tried": 6,
+      "found": 5,
+      "share": 0.833,
+      "median_delay_h": 3.0
+     },
+     "low50_4h": {
+      "tried": 6,
+      "found": 1,
+      "share": 0.167,
+      "median_delay_h": 3.0
+     },
+     "standstill_8h": {
+      "tried": 6,
+      "found": 6,
+      "share": 1.0,
+      "median_delay_h": 3.0
+     },
+     "night_up": {
+      "tried": 6,
+      "found": 6,
+      "share": 1.0,
+      "median_delay_h": 3.0
+     },
+     "drift_1pct_day": {
+      "tried": 6,
+      "found": 6,
+      "share": 1.0,
+      "median_delay_h": 299.0
+     }
+    },
+    "binding_share": 0.5,
+    "passes": false
+   },
+   "missing_20pct": {
+    "connections": 1,
+    "weeks": 44,
+    "false_flags": 52,
+    "false_per_meter_week": 1.178,
+    "worst_connection_per_week": 1.18,
+    "share_of_connections_above_1": 1.0,
+    "found": {
+     "high50_4h": {
+      "tried": 6,
+      "found": 4,
+      "share": 0.667,
+      "median_delay_h": 3.0
+     },
+     "low50_4h": {
+      "tried": 6,
+      "found": 0,
+      "share": 0.0,
+      "median_delay_h": null
+     },
+     "standstill_8h": {
+      "tried": 6,
+      "found": 4,
+      "share": 0.667,
+      "median_delay_h": 3.0
+     },
+     "night_up": {
+      "tried": 6,
+      "found": 4,
+      "share": 0.667,
+      "median_delay_h": 3.0
+     },
+     "drift_1pct_day": {
+      "tried": 6,
+      "found": 3,
+      "share": 0.5,
+      "median_delay_h": 491.0
+     }
+    },
+    "binding_share": 0.333,
+    "passes": false
+   }
+  }
+ }
+}

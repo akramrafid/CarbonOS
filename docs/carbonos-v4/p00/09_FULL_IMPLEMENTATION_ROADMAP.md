@@ -39,6 +39,15 @@ flowchart LR
 
 P09 is reserved for a sensor and meter programme. It starts only when a pilot factory provides real devices.
 
+> **Amended on 25 December 2026** by the owner, [ADR-0001](../../adr/0001-p09-software-first.md). The sentence above stays as the original decision. The software part of P09 may be built with a simulator. **Everything that needs real devices still waits for a pilot factory**, and connections to the outside wait for the revoked credentials.
+>
+> | Part of P09 | Starts when |
+> |---|---|
+> | Software and simulator (G00-A) | Now, isolated |
+> | Connections to the outside (G00-B) | Old credentials confirmed dead |
+> | Real devices, check in a factory (G00-C) | A pilot factory provides them |
+> | Production, customers (G00-D) | P01 is closed and the owner releases it |
+
 **Presentation milestones:** core demonstration after P01; bilingual copilot after P04; full ten-step story after P06, without the satellite step until P08.
 
 ## 2. Gates that apply to every phase

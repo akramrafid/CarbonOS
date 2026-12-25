@@ -1,11 +1,15 @@
+from datetime import timedelta
+from zoneinfo import ZoneInfo
+
+from django.utils import timezone
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import Client, TestCase
 from rest_framework.test import APIClient
 from rest_framework import status
 from unittest.mock import patch, MagicMock
 from io import BytesIO
 from django.core.files.uploadedfile import SimpleUploadedFile
-from .models import CarbonTelemetry, Diagnosis
+from .models import CarbonTelemetry, Diagnosis, RejectedTelemetry
 
 class FarmersAITests(TestCase):
     def setUp(self):
@@ -147,6 +151,73 @@ class FarmersAITests(TestCase):
             self.assertEqual(APIClient().get(f"/api/farmers-ai/{path}").status_code, 403, path)
         review = self.client.post(f"/api/farmers-ai/agronomist-review/{theirs.id}/", {"verified_disease": "x"})
         self.assertEqual(review.status_code, 403)
+
+    SAVE, HISTORY = "/api/farmers-ai/mrv/telemetry/save/", "/api/farmers-ai/mrv/telemetry/history/"
+
+    def reading(self, **change):
+        units = {"temperature": "°C", "humidity": "%", "air_quality": "AQI", "co2": "ppm"}
+        return {"temperature": 31.5, "humidity": 70, "air_quality": 40, "co2": 420, "units": units, "measured_at": timezone.now().isoformat(), **change}
+
+    def save(self, **change):
+        return self.client.post(self.SAVE, self.reading(**change), format="json")
+
+    def test_impossible_readings_are_refused_with_a_reason_and_kept_as_evidence(self):
+        """P09-R00-A. Before: 9,999 °C, -50 % and infinity were stored, NaN ended in 500."""
+        now = timezone.now()
+        cases = [({"temperature": 9999}, "temperature", "OUT_OF_RANGE"), ({"humidity": -50}, "humidity", "OUT_OF_RANGE"), ({"co2": 1}, "co2", "OUT_OF_RANGE"),
+                 ({"temperature": "inf"}, "temperature", "NOT_FINITE"), ({"temperature": "nan"}, "temperature", "NOT_FINITE"), ({"co2": "-inf"}, "co2", "NOT_FINITE"),
+                 ({"temperature": 10 ** 400}, "temperature", "NOT_A_NUMBER"), ({"co2": 420.5}, "co2", "NOT_A_WHOLE_NUMBER"), ({"humidity": None}, "humidity", "MISSING"),
+                 ({"humidity": True}, "humidity", "MISSING"), ({"humidity": [1]}, "humidity", "NOT_A_NUMBER"),
+                 ({"units": None}, "temperature", "UNIT_MISSING_OR_WRONG"), ({"units": {"temperature": "°F"}}, "temperature", "UNIT_MISSING_OR_WRONG"),
+                 ({"measured_at": None}, "measured_at", "MISSING_OR_NOT_A_TIME"), ({"measured_at": "2026-02-30T10:00:00Z"}, "measured_at", "MISSING_OR_NOT_A_TIME"),
+                 ({"measured_at": "0001-01-01T00:00:00+06:00"}, "measured_at", "TOO_OLD"), ({"measured_at": "9999-12-31T23:59:59-06:00"}, "measured_at", "IN_THE_FUTURE"),
+                 ({"measured_at": now.replace(tzinfo=None).isoformat()}, "measured_at", "TIME_WITHOUT_ZONE"),
+                 ({"measured_at": (now + timedelta(hours=1)).isoformat()}, "measured_at", "IN_THE_FUTURE"),
+                 ({"measured_at": (now - timedelta(days=31)).isoformat()}, "measured_at", "TOO_OLD")]
+        for change, field, reason in cases:
+            r = self.save(**change)
+            self.assertEqual((r.status_code, r.json()["reasons"].get(field)), (400, reason), change)
+        self.assertEqual((CarbonTelemetry.objects.count(), RejectedTelemetry.objects.count()), (0, len(cases)))
+        self.assertIn("9999", RejectedTelemetry.objects.order_by("received_at").first().received)
+        self.assertEqual(self.client.post(self.SAVE, [1, 2], format="json").status_code, 400)
+        self.assertEqual(self.client.post(self.SAVE, self.reading(note="a\x00b", co2=1), format="json").status_code, 400)
+        self.assertEqual(self.client.get(self.HISTORY).json(), [])
+
+    def test_a_reading_keeps_its_own_time_in_utc(self):
+        moment = (timezone.now() - timedelta(hours=2)).replace(microsecond=0)
+        r = self.save(measured_at=moment.astimezone(ZoneInfo("Asia/Dhaka")).isoformat())
+        self.assertEqual((r.status_code, r.json()["measured_at"]), (201, moment.isoformat()))
+        row = self.client.get(self.HISTORY).json()[0]
+        self.assertEqual((row["measured_at"], row["temperature"]), (moment.isoformat(), 31.5))
+
+    def test_an_old_impossible_row_no_longer_breaks_a_history(self):
+        staff = get_user_model().objects.create_user(username="staff_t", password="TestPassword123!", is_staff=True)
+        other = get_user_model().objects.create_user(username="other_t", password="TestPassword123!")
+        CarbonTelemetry.objects.create(owner=self.user, temperature=30, humidity=70, air_quality=40, co2=410)
+        CarbonTelemetry.objects.create(owner=self.user, temperature=float("inf"), humidity=70, air_quality=40, co2=410)
+        CarbonTelemetry.objects.create(owner=other, temperature=31, humidity=-50, air_quality=40, co2=410)
+        CarbonTelemetry.objects.create(owner=None, temperature=9999, humidity=70, air_quality=40, co2=410)
+        for user, shown, left_out in ((self.user, 1, "1"), (other, 0, "1"), (staff, 1, "3")):
+            self.client.force_authenticate(user=user)
+            r = self.client.get(self.HISTORY)
+            self.assertEqual((r.status_code, len(r.json()), r["X-Readings-Left-Out"]), (200, shown, left_out), user.username)
+        self.assertEqual(CarbonTelemetry.objects.count(), 4)  # nothing old is changed or deleted
+
+    def test_refused_readings_are_seen_by_staff_alone_and_have_a_limit(self):
+        with patch("farmers_ai.views.REJECTED_PER_PERSON", 3):
+            for co2 in range(5):
+                self.save(co2=co2)
+        self.assertEqual(sorted(r.received[r.received.index("'co2'"):][7:8] for r in RejectedTelemetry.objects.all()), ["2", "3", "4"])
+        page = "/admin/farmers_ai/rejectedtelemetry/"
+        web = Client()
+        web.force_login(self.user)
+        self.assertEqual(web.get(page).status_code, 302)
+        boss = get_user_model().objects.create_superuser(username="boss", password="TestPassword123!")
+        web.force_login(boss)
+        self.assertContains(web.get(page), "OUT_OF_RANGE")
+        row = RejectedTelemetry.objects.first()
+        self.assertEqual(web.post(f"{page}{row.id}/change/", {"received": "x"}).status_code, 403)
+        self.assertEqual(web.post(f"{page}{row.id}/delete/", {"post": "yes"}).status_code, 403)
 
     def test_reviewer_identity_comes_from_the_session(self):
         staff = get_user_model().objects.create_user(username="reviewer", password="TestPassword123!", is_staff=True)

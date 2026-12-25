@@ -866,6 +866,8 @@ router.include_router(_compliance_router)
 from .geo_router import router as _geo_router  # noqa: E402
 router.include_router(_geo_router)
 router.include_router(_supplier_router)
+from .meter_router import router as _meter_router  # noqa: E402
+router.include_router(_meter_router)
 
 from .members import router as _members_router  # noqa: E402
 router.include_router(_members_router)

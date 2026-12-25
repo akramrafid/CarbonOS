@@ -180,6 +180,7 @@ class AssignIn(BaseModel):
 
 class PostIn(BaseModel):
     period_id: str
+    separate_supply: bool = False  # a person states: this connection does not stand behind another recorded meter
 
 
 def _bill_out(detail) -> dict:
@@ -339,7 +340,7 @@ def assign_profile(bill_id: str, body: AssignIn, p: Principal = Depends(require(
 
 @router.post("/bills/{bill_id}/post", status_code=201)
 def post_bill(bill_id: str, body: PostIn, p: Principal = Depends(require("write")), db: Session = Depends(get_db)):
-    return [out(r) for r in run(bill_service.post_bill, db, p, bill_id, body.period_id)]
+    return [out(r) for r in run(bill_service.post_bill, db, p, bill_id, body.period_id, body.separate_supply)]
 
 
 @router.get("/bill-analysis")

@@ -38,9 +38,7 @@ class TestGroupedFactorySolar(unittest.TestCase):
         self.prev_vault = os.environ.get("DMRV_EVIDENCE_DIR")
         os.environ["DMRV_EVIDENCE_DIR"] = os.path.join(self.tmpdir.name, "vault")
 
-        db_path = Path(self.tmpdir.name) / "solar_test.db"
-        self.engine = create_engine(f"sqlite:///{db_path.as_posix()}", connect_args={"check_same_thread": False})
-        Base.metadata.create_all(bind=self.engine)
+        self.engine = self.make_engine()
         self.SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=self.engine)
 
         app = FastAPI()
@@ -88,6 +86,11 @@ class TestGroupedFactorySolar(unittest.TestCase):
         )
         self.assertEqual(ev.status_code, 201)
         self.prior_proof_id = ev.json()["artifact_id"]
+
+    def make_engine(self):
+        engine = create_engine(f"sqlite:///{(Path(self.tmpdir.name) / 'solar_test.db').as_posix()}", connect_args={"check_same_thread": False})
+        Base.metadata.create_all(bind=engine)
+        return engine
 
     def tearDown(self):
         self.engine.dispose()
@@ -208,17 +211,17 @@ class TestGroupedFactorySolar(unittest.TestCase):
                 "period_id": self.period_id,
                 "records": [
                     # 12:00-13:00 BD (06:00-07:00 UTC) -> OK (0.40 MWh)
-                    {"interval_start_utc": "2026-03-01T06:00:00", "interval_end_utc": "2026-03-01T07:00:00", "net_mwh": 0.40, "inverter_mwh": 0.41, "cumulative_meter_kwh": 1000.0},
+                    {"interval_start_utc": "2026-03-01T06:00:00Z", "interval_end_utc": "2026-03-01T07:00:00Z", "net_mwh": 0.40, "inverter_mwh": 0.41, "cumulative_meter_kwh": 1000.0},
                     # 13:00-14:00 BD (07:00-08:00 UTC) -> OK (0.35 MWh)
-                    {"interval_start_utc": "2026-03-01T07:00:00", "interval_end_utc": "2026-03-01T08:00:00", "net_mwh": 0.35, "inverter_mwh": 0.35, "cumulative_meter_kwh": 1350.0},
+                    {"interval_start_utc": "2026-03-01T07:00:00Z", "interval_end_utc": "2026-03-01T08:00:00Z", "net_mwh": 0.35, "inverter_mwh": 0.35, "cumulative_meter_kwh": 1350.0},
                     # 14:00-15:00 BD -> EXCEEDS_NAMEPLATE (0.90 > 0.50*1.05)
-                    {"interval_start_utc": "2026-03-01T08:00:00", "interval_end_utc": "2026-03-01T09:00:00", "net_mwh": 0.90, "inverter_mwh": 0.90, "cumulative_meter_kwh": 2250.0},
+                    {"interval_start_utc": "2026-03-01T08:00:00Z", "interval_end_utc": "2026-03-01T09:00:00Z", "net_mwh": 0.90, "inverter_mwh": 0.90, "cumulative_meter_kwh": 2250.0},
                     # 15:00-16:00 BD -> METER_ROLLBACK_OR_RESET (900 < 2250)
-                    {"interval_start_utc": "2026-03-01T09:00:00", "interval_end_utc": "2026-03-01T10:00:00", "net_mwh": 0.20, "inverter_mwh": 0.20, "cumulative_meter_kwh": 900.0},
+                    {"interval_start_utc": "2026-03-01T09:00:00Z", "interval_end_utc": "2026-03-01T10:00:00Z", "net_mwh": 0.20, "inverter_mwh": 0.20, "cumulative_meter_kwh": 900.0},
                     # 16:00-17:00 BD -> METER_INVERTER_MISMATCH (0.30 vs 0.20 = 33% > 5%)
-                    {"interval_start_utc": "2026-03-01T10:00:00", "interval_end_utc": "2026-03-01T11:00:00", "net_mwh": 0.30, "inverter_mwh": 0.20, "cumulative_meter_kwh": 1200.0},
+                    {"interval_start_utc": "2026-03-01T10:00:00Z", "interval_end_utc": "2026-03-01T11:00:00Z", "net_mwh": 0.30, "inverter_mwh": 0.20, "cumulative_meter_kwh": 1200.0},
                     # 22:00-23:00 BD (16:00-17:00 UTC) -> NIGHTTIME_GEN
-                    {"interval_start_utc": "2026-03-01T16:00:00", "interval_end_utc": "2026-03-01T17:00:00", "net_mwh": 0.15, "inverter_mwh": 0.15, "cumulative_meter_kwh": 1350.0},
+                    {"interval_start_utc": "2026-03-01T16:00:00Z", "interval_end_utc": "2026-03-01T17:00:00Z", "net_mwh": 0.15, "inverter_mwh": 0.15, "cumulative_meter_kwh": 1350.0},
                 ],
             },
         )
@@ -237,7 +240,7 @@ class TestGroupedFactorySolar(unittest.TestCase):
         dup = self.client.post(
             f"/api/dmrv/v2/solar/instances/{cpa1_id}/intervals",
             headers=self._h(),
-            json={"records": [{"interval_start_utc": "2026-03-01T06:00:00", "interval_end_utc": "2026-03-01T07:00:00", "net_mwh": 0.40}]},
+            json={"records": [{"interval_start_utc": "2026-03-01T06:00:00Z", "interval_end_utc": "2026-03-01T07:00:00Z", "net_mwh": 0.40}]},
         )
         self.assertEqual(dup.status_code, 409)
 
@@ -245,7 +248,7 @@ class TestGroupedFactorySolar(unittest.TestCase):
         fut = self.client.post(
             f"/api/dmrv/v2/solar/instances/{cpa1_id}/intervals",
             headers=self._h(),
-            json={"records": [{"interval_start_utc": "2099-03-01T06:00:00", "interval_end_utc": "2099-03-01T07:00:00", "net_mwh": 0.20}]},
+            json={"records": [{"interval_start_utc": "2099-03-01T06:00:00Z", "interval_end_utc": "2099-03-01T07:00:00Z", "net_mwh": 0.20}]},
         )
         self.assertEqual(fut.status_code, 422)
 
@@ -255,7 +258,7 @@ class TestGroupedFactorySolar(unittest.TestCase):
             headers=self._h(),
             json={
                 "period_id": self.period_id,
-                "records": [{"interval_start_utc": "2026-03-01T06:00:00", "interval_end_utc": "2026-03-01T07:00:00", "net_mwh": 0.50}],
+                "records": [{"interval_start_utc": "2026-03-01T06:00:00Z", "interval_end_utc": "2026-03-01T07:00:00Z", "net_mwh": 0.50}],
             },
         )
 

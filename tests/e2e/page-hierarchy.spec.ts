@@ -30,6 +30,7 @@ const ROUTES = [
   { name: 'esg-workspace', path: '/platform/esg' },
   { name: 'impact', path: '/platform/impact' },
   { name: 'earth-observatory', path: '/platform/esg?section=observatory' },
+  { name: 'industrial-monitoring', path: '/platform/esg?section=monitoring' },
   { name: 'farmers-ai', path: '/farmers-ai' },
   { name: 'farmers-ai-camera', path: '/farmers-ai/camera' },
   { name: 'harvestguard-dashboard', path: '/harvestguard/dashboard' },

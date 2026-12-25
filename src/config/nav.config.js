@@ -49,6 +49,7 @@ export const navConfig = {
       titleKey: 'nav.groups.geospatial',
       items: [
         sectionItem('observatory'),
+        sectionItem('monitoring'),
         {
           id: 'crop-check',
           label: 'Crop leaf check',

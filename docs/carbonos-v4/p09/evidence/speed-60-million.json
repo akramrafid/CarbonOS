@@ -1,0 +1,23 @@
+{
+ "rows": 60004800,
+ "points": 1389,
+ "table_gb": 7.02,
+ "keys_gb": 7.81,
+ "filled_s": 683,
+ "readings_of_a_month": {
+  "n": 100,
+  "median_ms": 131.0,
+  "p95_ms": 158.5,
+  "p99_ms": 199.6,
+  "worst_ms": 199.6
+ },
+ "whole_report_of_a_month": {
+  "n": 60,
+  "median_ms": 315.1,
+  "p95_ms": 352.2,
+  "p99_ms": 370.9,
+  "worst_ms": 370.9
+ },
+ "machine": "arm64 Darwin 27.3.0, 11 processors",
+ "passes": true
+}

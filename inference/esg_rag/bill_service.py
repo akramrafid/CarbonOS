@@ -770,8 +770,11 @@ def _scalar_text(lookup, key) -> Optional[str]:
     return None if isinstance(v, list) else _text(v)
 
 
-def post_bill(db, principal, bill_id: str, period_id: str) -> List:
-    """Create DRAFT ledger activities from the bill's reviewed consumption values that map to the ledger."""
+def post_bill(db, principal, bill_id: str, period_id: str, separate_supply: bool = False) -> List:
+    """Create DRAFT ledger activities from the bill's reviewed consumption values that map to the ledger.
+
+    Meters on one bill are charged one beside the other, so they do not contain each other. Whether they contain a meter of
+    another record is asked for every one of them, before any is written."""
     _need(principal, "write")
     bill = _get(db, Bill, principal, bill_id)
     profile = db.get(BillProfile, bill.profile_id) if bill.profile_id else None
@@ -794,7 +797,7 @@ def post_bill(db, principal, bill_id: str, period_id: str) -> List:
         raise DomainError(422, "The bill's period.start and period.end are needed to post it")
     scoped = bx.Values(rows, params, profile.definition["groups"])
     quality = "estimated" if any(f["code"] == "ESTIMATED_READ" for f in bill.findings) else "billed"
-    created = []
+    drafts, created = [], []
     for v in values:
         p = params.get(v.parameter_key)
         if v.status not in REVIEWED or p is None or not p.ledger:
@@ -816,6 +819,14 @@ def post_bill(db, principal, bill_id: str, period_id: str) -> List:
                     data["volume_correction"] = Decimal(str(vc_val))
             except Exception:
                 pass
+        if separate_supply:
+            data["separate_supply"] = True
+        drafts.append((v, data))
+    for i, (v, data) in enumerate(drafts):
+        ledger.refuse_double_counting(db, principal, data)
+        if any(d["activity_type"] == data["activity_type"] and d["meter_ref"] != data["meter_ref"] for _, d in drafts[:i]):
+            data["separate_supply"] = True
+    for v, data in drafts:
         rec, _ = ledger.create_activity(db, principal, data)
         v.activity_id = rec.id
         created.append(rec)

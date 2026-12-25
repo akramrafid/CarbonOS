@@ -56,7 +56,7 @@ test("language: server and browser agree in Bangla, so nothing is rendered twice
   await open(page);
   await clickAt(page, BANGLA);
   await expect.poll(() => lang(page)).toBe("bn");
-  for (const path of ["/", "/solutions", "/platform/esg?section=observatory", "/platform/esg?section=ledger"]) {
+  for (const path of ["/", "/solutions", "/platform/esg?section=observatory", "/platform/esg?section=monitoring", "/platform/esg?section=ledger"]) {
     await page.goto(path);
     expect(await lang(page)).toBe("bn");
     await expect(page.locator("h1").first()).toHaveText(/[ঀ-৿]/);

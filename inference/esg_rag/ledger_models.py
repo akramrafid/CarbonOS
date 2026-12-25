@@ -104,6 +104,7 @@ class Facility(EsgBase):
     # Region code used for factor matching (e.g. a national grid). Free text, set by the org.
     grid_region = Column(String(50), nullable=False)
     address = Column(Text)
+    time_zone = Column(String(40))  # IANA name; NULL = derived from the country, see meter_time.zone_of
     # Used only while the facility has no FacilityOwnership rows; dated rows take precedence.
     operational_control = Column(Boolean, nullable=False, default=True)
     financial_control = Column(Boolean, nullable=False, default=True)
@@ -399,12 +400,14 @@ class ActivityRecord(EsgBase):
     activity_start = Column(Date, nullable=False)
     activity_end = Column(Date, nullable=False)
     meter_ref = Column(String(100))
+    meter_point_id = Column(String(36))  # drafted from a meter; a trigger refuses any point that is not PHYSICAL (meter_tables)
+    separate_supply = Column(Boolean)  # a person's statement: this meter is a connection of its own, not behind another one
     source_type = Column(String(10), nullable=False)
     source_document_id = Column(String(36))
     source_ref = Column(String(200))
     evidence_snippet = Column(Text)
-    factor_id = Column(String(36), ForeignKey("esg_emission_factor.id"))
-    market_factor_id = Column(String(36), ForeignKey("esg_emission_factor.id"))
+    factor_id = Column(String(36), ForeignKey("esg_emission_factor.id"), index=True)
+    market_factor_id = Column(String(36), ForeignKey("esg_emission_factor.id"), index=True)
     data_quality = Column(String(12))  # metered / billed / estimated / default
     uncertainty_pct = Column(Numeric(12, 6))  # activity data, 95 % half-width in %
     generator_ref = Column(String(100))  # esg_equipment ref at this facility: links generator fuel and output
@@ -415,7 +418,7 @@ class ActivityRecord(EsgBase):
     mass_balance = Column(JSON)
     notes = Column(Text)
     status = Column(String(12), nullable=False, default="DRAFT")
-    supersedes_id = Column(String(36), ForeignKey("esg_activity_record.id"))
+    supersedes_id = Column(String(36), ForeignKey("esg_activity_record.id"), index=True)
     idempotency_key = Column(String(100))
     created_by = Column(String(255), nullable=False)
     created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
@@ -471,14 +474,14 @@ class CalculationLine(EsgBase):
     id = Column(Integer, primary_key=True, autoincrement=True)
     organization_id = _org_fk()
     run_id = Column(String(36), nullable=False, index=True)
-    activity_id = Column(String(36), ForeignKey("esg_activity_record.id"), nullable=False)
+    activity_id = Column(String(36), ForeignKey("esg_activity_record.id"), index=True, nullable=False)
     facility_id = Column(String(36), nullable=False)
     scope = Column(String(1), nullable=False)
     method = Column(String(10), nullable=False)
     quantity = Column(QTY, nullable=False)
     unit = Column(String(10), nullable=False)
     inclusion_share = Column(Numeric(12, 8), nullable=False)
-    factor_id = Column(String(36), ForeignKey("esg_emission_factor.id"))  # NULL for GWP-based refrigerant lines
+    factor_id = Column(String(36), ForeignKey("esg_emission_factor.id"), index=True)  # NULL for GWP-based refrigerant lines
     factor_version = Column(Integer)
     factor_value = Column(QTY, nullable=False)
     emissions_kg = Column(KG, nullable=False)
@@ -809,7 +812,7 @@ class BillValue(EsgBase):
     review_comment = Column(Text)
     confirmed_by = Column(String(255))
     confirmed_at = Column(DateTime(timezone=True))
-    activity_id = Column(String(36), ForeignKey("esg_activity_record.id"))  # ledger record this value created
+    activity_id = Column(String(36), ForeignKey("esg_activity_record.id"), index=True)  # ledger record this value created
     created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
 
 class FacilityOwnership(EsgBase):

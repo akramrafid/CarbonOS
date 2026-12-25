@@ -39,6 +39,8 @@ BUCKETS = {
     "plan": SlidingWindow(int(os.getenv("ESG_RATE_PLAN_PER_MIN", "180"))),  # one recalculation for each move of a control
     "supplier": SlidingWindow(int(os.getenv("ESG_RATE_SUPPLIER_PER_MIN", "30"))),  # invitations, answers and file permissions between organizations
     "geo": SlidingWindow(int(os.getenv("ESG_RATE_GEO_PER_MIN", "20"))),  # searches and downloads from the public image archives
+    "readings": SlidingWindow(int(os.getenv("ESG_RATE_READINGS_PER_MIN", "240"))),  # messages of one gateway key, each up to 1,000 readings
+    "readings_all": SlidingWindow(int(os.getenv("ESG_RATE_READINGS_ORG_PER_MIN", "1200"))),  # and of all keys of one organization
     "map": SlidingWindow(int(os.getenv("ESG_RATE_MAP_PER_MIN", "240"))),  # pictures of layers and readings on the map
     "preview": SlidingWindow(int(os.getenv("ESG_RATE_PREVIEW_PER_MIN", "60"))),  # server-side page renders
 }

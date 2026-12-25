@@ -1,0 +1,153 @@
+{
+  "commit": "9550200",
+  "uncommitted_changes": true,
+  "fixture": "53e836042f39",
+  "dataset": {
+    "id": "shapla-textiles-demo",
+    "version": "1.0.0",
+    "sha256": "e3fbd5687c193da0f331af7112e0fbd40137482c647bf0d49138a1e7793942e4",
+    "notice": "Everything here is fictional: the company, the factories, the utilities, the bills and the readings. Do not use any value as a real factor or statistic."
+  },
+  "runtime": "offline_local",
+  "network": "refused",
+  "presenter": "automated browser, not a person",
+  "segment": "monitoring",
+  "browser": "chromium 161.0.8219.4",
+  "language": "en",
+  "theme": "light",
+  "passed": 3,
+  "runs": [
+    {
+      "run": 1,
+      "pass": true,
+      "steps": [
+        {
+          "name": "1-nothing-yet",
+          "ms": 446
+        },
+        {
+          "name": "2-the-invented-factory",
+          "ms": 3928
+        },
+        {
+          "name": "3-one-instant",
+          "ms": 30
+        },
+        {
+          "name": "4-one-meter",
+          "ms": 553
+        },
+        {
+          "name": "5-the-check",
+          "ms": 1091
+        },
+        {
+          "name": "6-why",
+          "ms": 235
+        },
+        {
+          "name": "7-a-second-person",
+          "ms": 646
+        },
+        {
+          "name": "8-not-in-the-ledger",
+          "ms": 835
+        },
+        {
+          "name": "reset",
+          "ms": 6257
+        }
+      ],
+      "started": "2026-12-25T07:52:48.553Z",
+      "seconds": 16.33
+    },
+    {
+      "run": 2,
+      "pass": true,
+      "steps": [
+        {
+          "name": "1-nothing-yet",
+          "ms": 423
+        },
+        {
+          "name": "2-the-invented-factory",
+          "ms": 3881
+        },
+        {
+          "name": "3-one-instant",
+          "ms": 21
+        },
+        {
+          "name": "4-one-meter",
+          "ms": 536
+        },
+        {
+          "name": "5-the-check",
+          "ms": 1064
+        },
+        {
+          "name": "6-why",
+          "ms": 101
+        },
+        {
+          "name": "7-a-second-person",
+          "ms": 556
+        },
+        {
+          "name": "8-not-in-the-ledger",
+          "ms": 825
+        },
+        {
+          "name": "reset",
+          "ms": 2722
+        }
+      ],
+      "started": "2026-12-25T07:53:04.883Z",
+      "seconds": 12.443
+    },
+    {
+      "run": 3,
+      "pass": true,
+      "steps": [
+        {
+          "name": "1-nothing-yet",
+          "ms": 437
+        },
+        {
+          "name": "2-the-invented-factory",
+          "ms": 2444
+        },
+        {
+          "name": "3-one-instant",
+          "ms": 16
+        },
+        {
+          "name": "4-one-meter",
+          "ms": 293
+        },
+        {
+          "name": "5-the-check",
+          "ms": 995
+        },
+        {
+          "name": "6-why",
+          "ms": 97
+        },
+        {
+          "name": "7-a-second-person",
+          "ms": 573
+        },
+        {
+          "name": "8-not-in-the-ledger",
+          "ms": 813
+        },
+        {
+          "name": "reset",
+          "ms": 2720
+        }
+      ],
+      "started": "2026-12-25T07:53:17.326Z",
+      "seconds": 10.584
+    }
+  ]
+}

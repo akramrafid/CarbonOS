@@ -35,11 +35,12 @@ const BillAnalysisPanel = dynamic(() => import('./BillAnalysisPanel').then(panel
 const ClimatePanel = dynamic(() => import('./climate/ClimatePanel').then(panel), { loading });
 const StudioPanel = dynamic(() => import('./studio/StudioPanel').then(panel), { loading });
 const ObservatoryPanel = dynamic(() => import('./observatory/ObservatoryPanel').then(panel), { loading });
+const MonitoringPanel = dynamic(() => import('./monitoring/MonitoringPanel').then(panel), { loading });
 const SettingsPanel = dynamic(() => import('./SettingsPanel').then(panel), { loading });
 const AuditPanel = dynamic(() => import('./AuditPanel').then(panel), { loading });
 const MembersPanel = dynamic(() => import('./MembersPanel').then(panel), { loading });
 
-const PANELS = { overview: CommandCenter, setup: SetupPanel, factors: FactorsPanel, ledger: LedgerPanel, reports: ReportsPanel, scope3: Scope3Panel, compliance: ComplianceAndBoundariesPanel, metrics: MetricsPanel, climate: ClimatePanel, studio: StudioPanel, observatory: ObservatoryPanel, copilot: EvidenceAssistantPanel, bills: BillAnalysisPanel, settings: SettingsPanel, audit: AuditPanel, members: MembersPanel };
+const PANELS = { overview: CommandCenter, setup: SetupPanel, factors: FactorsPanel, ledger: LedgerPanel, reports: ReportsPanel, scope3: Scope3Panel, compliance: ComplianceAndBoundariesPanel, metrics: MetricsPanel, climate: ClimatePanel, studio: StudioPanel, observatory: ObservatoryPanel, monitoring: MonitoringPanel, copilot: EvidenceAssistantPanel, bills: BillAnalysisPanel, settings: SettingsPanel, audit: AuditPanel, members: MembersPanel };
 
 // The introduction of a section does not depend on its data, so it is in the page from the start.
 const INTRODUCTION = { compliance: 'disclosurePage.description', scope3: 's3.description', audit: 'auditPage.description', members: 'teamPage.membersDescription', bills: 'evidence.registerDescription', copilot: 'copilot.readOnly' };
@@ -51,7 +52,7 @@ export function SectionOpening({ section, label, isDemo }) {
   return (
     <>
       {INTRODUCTION[section.panel] && <p className="mb-5 max-w-prose text-ui text-fg-secondary">{t(`workspace.${INTRODUCTION[section.panel]}`)}</p>}
-      {['climate', 'studio', 'observatory'].includes(section.panel) && <CapabilityStatus id={section.capability} withNote className="mb-5" />}
+      {['climate', 'studio', 'observatory', 'monitoring'].includes(section.panel) && <CapabilityStatus id={section.capability} withNote className="mb-5" />}
       {section.panel !== 'overview' && <LoadingState label={label} rows={6} />}
       {Section && <Section opening isDemo={isDemo} />}
     </>
@@ -103,6 +104,8 @@ export default function WorkspaceSection({ section, org, me, perms, refData, isD
       return <StudioPanel me={me?.sub} can={can} />;
     case 'observatory':
       return <ObservatoryPanel me={me?.sub} can={can} org={org} />;
+    case 'monitoring':
+      return <MonitoringPanel me={me?.sub} can={can} isDemo={isDemoWorkspace} />;
     case 'copilot':
       return <EvidenceAssistantPanel canWrite={can.write} isDemoWorkspace={isDemoWorkspace} />;
     case 'members':

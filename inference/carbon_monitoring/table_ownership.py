@@ -59,6 +59,7 @@ DJANGO_OWNED_TABLES: Set[str] = {
     "farmers_ai_treatmentrecommendation",
     "farmers_ai_agronomistreview",
     "farmers_ai_carbontelemetry",
+    "farmers_ai_rejectedtelemetry",
 }
 
 

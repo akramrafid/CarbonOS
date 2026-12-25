@@ -119,6 +119,36 @@ test.describe("P02 accounting", () => {
     await check(centre, "command-center-en");
   });
 
+  test("a second meter for the same days is added only after a person says how it is wired", async ({ browser, request }) => {
+    test.setTimeout(150_000);
+    const c = await company(request);
+    for (const [language, width, texts] of [
+      ["en", 1440, { add: "Add a record", title: "Another meter is recorded for these days", box: /this meter has its own connection/ }],
+      ["bn", 390, { add: "রেকর্ড যোগ করুন", title: "এই দিনগুলোর জন্য আরেকটি মিটার আছে", box: /নিজের সংযোগ আছে/ }],
+    ] as const) {
+      const page = await open(browser, c.ann, "ledger", language, width);
+      await page.getByRole("button", { name: texts.add }).first().click({ timeout: 30_000 });
+      const form = page.locator("form:has([name=meter_ref])");
+      await form.locator("[name=facility_id]").selectOption({ label: "Main plant" });
+      await form.locator("[name=activity_type]").selectOption("electricity");
+      await form.locator("[name=quantity]").fill("5000");
+      await form.locator("[name=activity_start]").fill("2025-03-10");
+      await form.locator("[name=activity_end]").fill("2025-03-20");
+      await form.locator("[name=meter_ref]").fill(`HALL-${language}`);
+      await form.locator("[name=data_quality]").selectOption("metered");
+      const save = form.locator("button[type=submit]");
+      await save.click();
+      const question = form.getByRole("alert");
+      await expect(question).toContainText(texts.title);
+      await expect(save).toBeDisabled();
+      await check(page, `second-meter-${language}`);
+      await question.getByRole("checkbox", { name: texts.box }).check();
+      const [sent] = await Promise.all([page.waitForRequest((r) => r.method() === "POST" && r.url().endsWith("/activities")), save.click()]);
+      expect(sent.postDataJSON()).toMatchObject({ meter_ref: `HALL-${language}`, separate_supply: true });
+      await expect(form).toHaveCount(0);
+    }
+  });
+
   test("a Bangladesh grid factor without its document cannot reach a locked report", async ({ browser, request }) => {
     test.setTimeout(150_000);
     const c = await company(request, false);

@@ -8,7 +8,8 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 import os
 import requests
-from .models import Diagnosis, AgronomistReview, CarbonTelemetry
+from . import telemetry
+from .models import Diagnosis, AgronomistReview, CarbonTelemetry, RejectedTelemetry
 from django.db.models import Count, Q
 from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync
@@ -256,49 +257,52 @@ def get_carbon_health_trends(request):
         
     return Response(result, status=status.HTTP_200_OK)
 
+REJECTED_PER_PERSON = 1000  # ponytail: newest 1,000 refused readings per person, a table of its own quota if that is ever too few
+
+
 @api_view(['POST'])
 def save_telemetry(request):
     """
-    Saves a new Carbon Monitor telemetry reading to the database.
+    Stores a hand-entered air reading, or refuses it with a reason per field and keeps what was sent as evidence.
     """
-    try:
-        temp = float(request.data.get('temperature'))
-        hum = float(request.data.get('humidity'))
-        air = int(request.data.get('air_quality'))
-        co2 = int(request.data.get('co2'))
-        
-        reading = CarbonTelemetry.objects.create(
-            owner=request.user,
-            temperature=temp,
-            humidity=hum,
-            air_quality=air,
-            co2=co2
-        )
-        return Response({
-            "status": "success",
-            "id": str(reading.id),
-            "timestamp": reading.timestamp.isoformat()
-        }, status=status.HTTP_201_CREATED)
-    except (TypeError, ValueError):
-        return Response({"error": "Invalid data format or missing parameters"}, status=status.HTTP_400_BAD_REQUEST)
+    data = request.data if hasattr(request.data, "get") else {}
+    values, reasons = telemetry.check(data)
+    if reasons:
+        # repr, not JSON: it can write down everything, also NaN and characters a database refuses
+        RejectedTelemetry.objects.create(owner=request.user, reasons=reasons, received=repr(request.data)[:2000])
+        kept = RejectedTelemetry.objects.filter(owner=request.user).order_by("-received_at", "-id").values_list("id", flat=True)[:REJECTED_PER_PERSON]
+        RejectedTelemetry.objects.filter(owner=request.user).exclude(id__in=list(kept)).delete()
+        return Response({"error": "The reading was not stored", "reasons": reasons,
+                         "expected": {f: {"min": low, "max": high, "unit": unit} for f, (low, high, unit, _) in telemetry.FIELDS.items()}},
+                        status=status.HTTP_400_BAD_REQUEST)
+    reading = CarbonTelemetry.objects.create(owner=request.user, **values)
+    return Response({"status": "success", "id": str(reading.id), "timestamp": reading.timestamp.isoformat(),
+                     "measured_at": reading.measured_at.isoformat()}, status=status.HTTP_201_CREATED)
+
 
 @api_view(['GET'])
 def get_telemetry_history(request):
     """
-    Returns the history of Carbon Monitor telemetry readings (max 50, newest first).
+    The newest 50 usable readings. Rows from before the checks can hold values that are no measurement (even infinity, which
+    JSON cannot carry): they stay in the database, are left out here, and their number is in X-Readings-Left-Out.
     """
-    readings = own(CarbonTelemetry.objects.all(), request.user).order_by('-timestamp')[:50]
-    result = []
-    for r in readings:
+    result, left_out = [], 0
+    for r in own(CarbonTelemetry.objects.all(), request.user).order_by('-timestamp').iterator(chunk_size=200):
+        if not telemetry.usable(r):
+            left_out += 1
+            continue
         result.append({
             "id": str(r.id),
             "timestamp": r.timestamp.isoformat(),
+            "measured_at": r.measured_at.isoformat() if r.measured_at else None,
             "temperature": r.temperature,
             "humidity": r.humidity,
             "air_quality": r.air_quality,
             "co2": r.co2
         })
-    return Response(result, status=status.HTTP_200_OK)
+        if len(result) == 50:
+            break
+    return Response(result, status=status.HTTP_200_OK, headers={"X-Readings-Left-Out": str(left_out)})
 
 
 @api_view(['GET'])

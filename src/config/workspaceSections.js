@@ -84,6 +84,13 @@ export const WORKSPACE_SECTIONS = Object.freeze([
     keywords: ['atlas', 'map', 'gis', 'satellite', 'sentinel', 'landsat', 'copernicus', 'forest', 'mangrove', 'rice', 'field', 'plot', 'dmrv', 'mrv', 'biochar', 'climate atlas'],
   },
   {
+    id: 'monitoring', panel: 'monitoring', group: 'geospatial', icon: 'cpu-bolt-bold-duotone',
+    capability: 'industrial_meters',
+    label: 'Industrial Monitoring', labelKey: 'workspace.sections.monitoring',
+    summary: 'What the meters of a facility counted, how far it can be used, and what needs a look.',
+    keywords: ['meter', 'meters', 'iot', 'sensor', 'energy', 'electricity', 'gas', 'factory', 'machine', 'load curve', 'gateway', 'device', 'incident', 'calibration', 'monitoring'],
+  },
+  {
     id: 'organization', panel: 'setup', group: 'administration', icon: 'buildings-2-bold-duotone',
     label: 'Organization & Facilities', labelKey: 'workspace.sections.organization',
     summary: 'Legal entities, facilities, ownership and reporting periods.',

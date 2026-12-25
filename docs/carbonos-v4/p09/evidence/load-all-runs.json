@@ -1,0 +1,557 @@
+{
+ "note": "In order. The first run used one process and missed the limit for other pages. The next two were discarded: the page client paused between requests and the processor slept, so 'quiet' looked slower than 'during'. The method then alternated 30 s load and 10 s quiet without pauses.",
+ "1 official, one process, MISSED": {
+  "mode": "load",
+  "at": "2026-12-25T07:04:30Z",
+  "machine": "arm64 Darwin 27.3.0, 11 processors",
+  "messages": 30000,
+  "rate_per_s": 50,
+  "seconds": 600.0,
+  "entrance": {
+   "n": 30000,
+   "median_ms": 22.1,
+   "p95_ms": 77.7,
+   "p99_ms": 126.5,
+   "worst_ms": 376.6
+  },
+  "errors": [],
+  "error_count": 0,
+  "stored": 30000,
+  "pages": {
+   "facilities": {
+    "quiet": {
+     "n": 202,
+     "median_ms": 10.4,
+     "p95_ms": 13.4,
+     "p99_ms": 16.8,
+     "worst_ms": 25.0
+    },
+    "during": {
+     "n": 1776,
+     "median_ms": 8.8,
+     "p95_ms": 38.2,
+     "p99_ms": 64.1,
+     "worst_ms": 384.4
+    },
+    "median_slower_pct": -14.8
+   },
+   "activities": {
+    "quiet": {
+     "n": 202,
+     "median_ms": 12.4,
+     "p95_ms": 20.4,
+     "p99_ms": 21.7,
+     "worst_ms": 22.2
+    },
+    "during": {
+     "n": 1776,
+     "median_ms": 13.7,
+     "p95_ms": 53.1,
+     "p99_ms": 81.7,
+     "worst_ms": 256.5
+    },
+    "median_slower_pct": 11.1
+   },
+   "periods/{id}/coverage": {
+    "quiet": {
+     "n": 202,
+     "median_ms": 8.7,
+     "p95_ms": 20.9,
+     "p99_ms": 22.6,
+     "worst_ms": 26.2
+    },
+    "during": {
+     "n": 1776,
+     "median_ms": 15.1,
+     "p95_ms": 61.1,
+     "p99_ms": 90.2,
+     "worst_ms": 188.5
+    },
+    "median_slower_pct": 74.1
+   },
+   "climate/alerts": {
+    "quiet": {
+     "n": 202,
+     "median_ms": 5.0,
+     "p95_ms": 13.4,
+     "p99_ms": 15.0,
+     "worst_ms": 17.0
+    },
+    "during": {
+     "n": 1776,
+     "median_ms": 10.9,
+     "p95_ms": 59.7,
+     "p99_ms": 99.7,
+     "worst_ms": 148.3
+    },
+    "median_slower_pct": 120.2
+   }
+  },
+  "pages_slower_pct": 33.6,
+  "passes_entrance": true,
+  "passes_pages": false
+ },
+ "2 trial, one process, method not reliable": {
+  "mode": "load",
+  "at": "2026-12-25T07:17:16Z",
+  "entrance_in_own_process": false,
+  "machine": "arm64 Darwin 27.3.0, 11 processors",
+  "messages": 2500,
+  "rate_per_s": 50,
+  "seconds": 50.0,
+  "entrance": {
+   "n": 2500,
+   "median_ms": 14.9,
+   "p95_ms": 17.7,
+   "p99_ms": 21.1,
+   "worst_ms": 75.6
+  },
+  "errors": [],
+  "error_count": 0,
+  "stored": 2500,
+  "pages": {
+   "facilities": {
+    "quiet": {
+     "n": 42,
+     "median_ms": 11.4,
+     "p95_ms": 17.5,
+     "p99_ms": 19.4,
+     "worst_ms": 19.4
+    },
+    "during": {
+     "n": 170,
+     "median_ms": 4.5,
+     "p95_ms": 6.7,
+     "p99_ms": 16.8,
+     "worst_ms": 63.4
+    },
+    "median_slower_pct": -60.4
+   },
+   "activities": {
+    "quiet": {
+     "n": 42,
+     "median_ms": 11.4,
+     "p95_ms": 18.2,
+     "p99_ms": 18.3,
+     "worst_ms": 18.3
+    },
+    "during": {
+     "n": 170,
+     "median_ms": 7.9,
+     "p95_ms": 9.9,
+     "p99_ms": 17.0,
+     "worst_ms": 17.1
+    },
+    "median_slower_pct": -30.7
+   },
+   "periods/{id}/coverage": {
+    "quiet": {
+     "n": 42,
+     "median_ms": 8.8,
+     "p95_ms": 12.5,
+     "p99_ms": 12.6,
+     "worst_ms": 12.6
+    },
+    "during": {
+     "n": 170,
+     "median_ms": 8.6,
+     "p95_ms": 10.3,
+     "p99_ms": 14.0,
+     "worst_ms": 14.0
+    },
+    "median_slower_pct": -2.6
+   },
+   "climate/alerts": {
+    "quiet": {
+     "n": 42,
+     "median_ms": 4.7,
+     "p95_ms": 5.4,
+     "p99_ms": 14.6,
+     "worst_ms": 14.6
+    },
+    "during": {
+     "n": 170,
+     "median_ms": 5.1,
+     "p95_ms": 6.6,
+     "p99_ms": 7.8,
+     "worst_ms": 9.0
+    },
+    "median_slower_pct": 8.0
+   }
+  },
+  "pages_slower_pct": -28.2,
+  "passes_entrance": true,
+  "passes_pages": true
+ },
+ "3 trial, own process, method not reliable": {
+  "mode": "load",
+  "at": "2026-12-25T07:18:27Z",
+  "entrance_in_own_process": true,
+  "machine": "arm64 Darwin 27.3.0, 11 processors",
+  "messages": 2500,
+  "rate_per_s": 50,
+  "seconds": 50.0,
+  "entrance": {
+   "n": 2500,
+   "median_ms": 14.8,
+   "p95_ms": 17.0,
+   "p99_ms": 17.8,
+   "worst_ms": 62.6
+  },
+  "errors": [],
+  "error_count": 0,
+  "stored": 2500,
+  "pages": {
+   "facilities": {
+    "quiet": {
+     "n": 43,
+     "median_ms": 11.4,
+     "p95_ms": 12.9,
+     "p99_ms": 13.6,
+     "worst_ms": 13.6
+    },
+    "during": {
+     "n": 172,
+     "median_ms": 4.0,
+     "p95_ms": 4.8,
+     "p99_ms": 11.5,
+     "worst_ms": 11.8
+    },
+    "median_slower_pct": -65.1
+   },
+   "activities": {
+    "quiet": {
+     "n": 43,
+     "median_ms": 10.5,
+     "p95_ms": 11.3,
+     "p99_ms": 11.5,
+     "worst_ms": 11.5
+    },
+    "during": {
+     "n": 172,
+     "median_ms": 7.6,
+     "p95_ms": 8.1,
+     "p99_ms": 10.8,
+     "worst_ms": 11.7
+    },
+    "median_slower_pct": -27.7
+   },
+   "periods/{id}/coverage": {
+    "quiet": {
+     "n": 43,
+     "median_ms": 7.7,
+     "p95_ms": 8.2,
+     "p99_ms": 8.3,
+     "worst_ms": 8.3
+    },
+    "during": {
+     "n": 172,
+     "median_ms": 7.4,
+     "p95_ms": 8.0,
+     "p99_ms": 8.7,
+     "worst_ms": 9.4
+    },
+    "median_slower_pct": -3.8
+   },
+   "climate/alerts": {
+    "quiet": {
+     "n": 43,
+     "median_ms": 3.9,
+     "p95_ms": 4.8,
+     "p99_ms": 7.4,
+     "worst_ms": 7.4
+    },
+    "during": {
+     "n": 172,
+     "median_ms": 4.0,
+     "p95_ms": 4.6,
+     "p99_ms": 4.9,
+     "worst_ms": 5.6
+    },
+    "median_slower_pct": 2.4
+   }
+  },
+  "pages_slower_pct": -31.3,
+  "passes_entrance": true,
+  "passes_pages": true
+ },
+ "4 new method, one process, one minute, MISSED": {
+  "mode": "load",
+  "at": "2026-12-25T07:19:48Z",
+  "entrance_in_own_process": false,
+  "machine": "arm64 Darwin 27.3.0, 11 processors",
+  "messages": 3000,
+  "rate_per_s": 50,
+  "seconds_of_load": 60.0,
+  "turns": 2,
+  "entrance": {
+   "n": 3000,
+   "median_ms": 42.2,
+   "p95_ms": 76.6,
+   "p99_ms": 112.9,
+   "worst_ms": 253.8
+  },
+  "errors": [],
+  "error_count": 0,
+  "stored": 3000,
+  "pages": {
+   "facilities": {
+    "quiet": {
+     "n": 1020,
+     "median_ms": 3.0,
+     "p95_ms": 18.4,
+     "p99_ms": 24.9,
+     "worst_ms": 31.3
+    },
+    "during": {
+     "n": 1107,
+     "median_ms": 4.1,
+     "p95_ms": 34.5,
+     "p99_ms": 46.2,
+     "worst_ms": 72.8
+    },
+    "median_slower_pct": 36.7
+   },
+   "activities": {
+    "quiet": {
+     "n": 1020,
+     "median_ms": 7.1,
+     "p95_ms": 26.4,
+     "p99_ms": 32.6,
+     "worst_ms": 61.8
+    },
+    "during": {
+     "n": 1106,
+     "median_ms": 8.0,
+     "p95_ms": 41.8,
+     "p99_ms": 54.9,
+     "worst_ms": 179.5
+    },
+    "median_slower_pct": 12.8
+   },
+   "periods/{id}/coverage": {
+    "quiet": {
+     "n": 1020,
+     "median_ms": 7.3,
+     "p95_ms": 26.6,
+     "p99_ms": 32.5,
+     "worst_ms": 41.5
+    },
+    "during": {
+     "n": 1106,
+     "median_ms": 8.7,
+     "p95_ms": 45.7,
+     "p99_ms": 61.7,
+     "worst_ms": 159.5
+    },
+    "median_slower_pct": 19.9
+   },
+   "climate/alerts": {
+    "quiet": {
+     "n": 1019,
+     "median_ms": 3.8,
+     "p95_ms": 21.3,
+     "p99_ms": 26.2,
+     "worst_ms": 33.0
+    },
+    "during": {
+     "n": 1106,
+     "median_ms": 5.4,
+     "p95_ms": 40.8,
+     "p99_ms": 55.8,
+     "worst_ms": 103.3
+    },
+    "median_slower_pct": 39.9
+   }
+  },
+  "pages_slower_pct": 23.5,
+  "passes_entrance": true,
+  "passes_pages": false
+ },
+ "5 new method, own process, one minute": {
+  "mode": "load",
+  "at": "2026-12-25T07:21:26Z",
+  "entrance_in_own_process": true,
+  "machine": "arm64 Darwin 27.3.0, 11 processors",
+  "messages": 3000,
+  "rate_per_s": 50,
+  "seconds_of_load": 60.0,
+  "turns": 2,
+  "entrance": {
+   "n": 3000,
+   "median_ms": 10.9,
+   "p95_ms": 16.6,
+   "p99_ms": 17.4,
+   "worst_ms": 54.4
+  },
+  "errors": [],
+  "error_count": 0,
+  "stored": 3000,
+  "pages": {
+   "facilities": {
+    "quiet": {
+     "n": 1487,
+     "median_ms": 2.8,
+     "p95_ms": 3.4,
+     "p99_ms": 4.5,
+     "worst_ms": 8.8
+    },
+    "during": {
+     "n": 2850,
+     "median_ms": 2.9,
+     "p95_ms": 3.5,
+     "p99_ms": 4.4,
+     "worst_ms": 7.7
+    },
+    "median_slower_pct": 5.0
+   },
+   "activities": {
+    "quiet": {
+     "n": 1486,
+     "median_ms": 6.7,
+     "p95_ms": 7.6,
+     "p99_ms": 9.4,
+     "worst_ms": 11.1
+    },
+    "during": {
+     "n": 2849,
+     "median_ms": 7.0,
+     "p95_ms": 7.9,
+     "p99_ms": 9.8,
+     "worst_ms": 60.7
+    },
+    "median_slower_pct": 3.8
+   },
+   "periods/{id}/coverage": {
+    "quiet": {
+     "n": 1488,
+     "median_ms": 6.8,
+     "p95_ms": 7.9,
+     "p99_ms": 9.8,
+     "worst_ms": 13.1
+    },
+    "during": {
+     "n": 2850,
+     "median_ms": 7.0,
+     "p95_ms": 8.1,
+     "p99_ms": 9.6,
+     "worst_ms": 12.7
+    },
+    "median_slower_pct": 3.7
+   },
+   "climate/alerts": {
+    "quiet": {
+     "n": 1488,
+     "median_ms": 3.4,
+     "p95_ms": 4.4,
+     "p99_ms": 5.5,
+     "worst_ms": 12.9
+    },
+    "during": {
+     "n": 2850,
+     "median_ms": 3.7,
+     "p95_ms": 4.5,
+     "p99_ms": 5.6,
+     "worst_ms": 8.7
+    },
+    "median_slower_pct": 6.2
+   }
+  },
+  "pages_slower_pct": 4.3,
+  "passes_entrance": true,
+  "passes_pages": true
+ },
+ "6 official, own process": {
+  "mode": "load",
+  "at": "2026-12-25T07:38:37Z",
+  "entrance_in_own_process": true,
+  "machine": "arm64 Darwin 27.3.0, 11 processors",
+  "messages": 30000,
+  "rate_per_s": 50,
+  "seconds_of_load": 599.8,
+  "turns": 20,
+  "entrance": {
+   "n": 30000,
+   "median_ms": 12.1,
+   "p95_ms": 17.4,
+   "p99_ms": 19.0,
+   "worst_ms": 86.1
+  },
+  "errors": [],
+  "error_count": 0,
+  "stored": 30000,
+  "pages": {
+   "facilities": {
+    "quiet": {
+     "n": 9259,
+     "median_ms": 3.1,
+     "p95_ms": 4.4,
+     "p99_ms": 5.6,
+     "worst_ms": 13.0
+    },
+    "during": {
+     "n": 25788,
+     "median_ms": 3.2,
+     "p95_ms": 4.4,
+     "p99_ms": 5.7,
+     "worst_ms": 17.3
+    },
+    "median_slower_pct": 3.0
+   },
+   "activities": {
+    "quiet": {
+     "n": 9251,
+     "median_ms": 7.3,
+     "p95_ms": 9.0,
+     "p99_ms": 10.2,
+     "worst_ms": 70.2
+    },
+    "during": {
+     "n": 25781,
+     "median_ms": 7.5,
+     "p95_ms": 9.2,
+     "p99_ms": 10.5,
+     "worst_ms": 83.4
+    },
+    "median_slower_pct": 2.2
+   },
+   "periods/{id}/coverage": {
+    "quiet": {
+     "n": 9254,
+     "median_ms": 7.5,
+     "p95_ms": 9.4,
+     "p99_ms": 10.4,
+     "worst_ms": 23.5
+    },
+    "during": {
+     "n": 25784,
+     "median_ms": 7.7,
+     "p95_ms": 9.6,
+     "p99_ms": 10.7,
+     "worst_ms": 26.3
+    },
+    "median_slower_pct": 2.3
+   },
+   "climate/alerts": {
+    "quiet": {
+     "n": 9257,
+     "median_ms": 4.1,
+     "p95_ms": 5.7,
+     "p99_ms": 6.8,
+     "worst_ms": 13.6
+    },
+    "during": {
+     "n": 25786,
+     "median_ms": 4.2,
+     "p95_ms": 5.7,
+     "p99_ms": 6.9,
+     "worst_ms": 16.3
+    },
+    "median_slower_pct": 2.8
+   }
+  },
+  "pages_slower_pct": 2.4,
+  "passes_entrance": true,
+  "passes_pages": true
+ }
+}

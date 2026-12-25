@@ -277,6 +277,116 @@ class SqliteMigrationTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "cannot hold them"):
             command.downgrade(alembic_config(self.url), "0021")
 
+    def test_0023_adds_two_empty_columns_and_refuses_to_forget_a_statement(self):
+        command.upgrade(alembic_config(self.url), "0022")
+        before = rows(self.engine)
+        self.migrate()
+        self.assertEqual(rows(self.engine, {t: names for t, (names, _) in before.items()}), before)
+        self.assertEqual(tuple(self.execute_one("SELECT count(*), count(separate_supply) FROM esg_activity_record"))[1], 0)  # nothing is stated for old records
+        command.downgrade(alembic_config(self.url), "0022")
+        self.migrate()
+        self.execute("UPDATE esg_facility SET time_zone = 'Asia/Dhaka'")
+        with self.assertRaisesRegex(RuntimeError, "cannot hold it"):
+            command.downgrade(alembic_config(self.url), "0022")
+
+    def test_0025_tables_that_grow_can_be_asked_who_points_to_a_row(self):
+        """Without an index the removal of one ledger record read the whole table: 13 seconds for each new visitor of the demonstration."""
+        self.migrate()
+        have = {t: [i["column_names"][0] for i in sa.inspect(self.engine).get_indexes(t)] + sa.inspect(self.engine).get_pk_constraint(t)["constrained_columns"][:1]
+                for t in ("esg_activity_record", "esg_calculation_line", "esg_bill_value", "esg_reading")}
+        for table, first in have.items():
+            for key in sa.inspect(self.engine).get_foreign_keys(table):
+                if key["referred_table"] in ("esg_activity_record", "esg_calculation_line", "esg_emission_factor", "esg_reading_batch", "esg_organization"):
+                    self.assertTrue(set(first) & set(key["constrained_columns"]), (table, key["constrained_columns"]))
+
+    def test_0024_adds_meters_and_holds_what_no_program_may_do(self):
+        """The rules that must hold even when the service is wrong: one origin for ever, nothing simulated in the ledger, two people, append-only."""
+        command.upgrade(alembic_config(self.url), "0023")
+        before = rows(self.engine)
+        self.migrate()
+        self.assertEqual(rows(self.engine, {t: names for t, (names, _) in before.items()}), before)
+        self.assertEqual(tuple(self.execute_one("SELECT count(meter_point_id) FROM esg_activity_record"))[0], 0)
+        command.downgrade(alembic_config(self.url), "0023")
+        self.migrate()
+        org, place, activity = self.execute_one("SELECT organization_id, facility_id, id FROM esg_activity_record WHERE facility_id IS NOT NULL "
+                                                "AND organization_id IN (SELECT id FROM esg_organization WHERE NOT is_demo) LIMIT 1")  # a demonstration may be deleted
+        t = "'2026-01-01 00:00:00'"
+
+        def insert(table, **values):
+            values = {"id": "x", "organization_id": org, **values}
+            if table == "esg_reading":
+                values.pop("id")
+            text = ", ".join("NULL" if v is None else str(v) if isinstance(v, int) else v if str(v).startswith("'") else f"'{v}'" for v in values.values())
+            return f"INSERT INTO {table} ({', '.join(values)}) VALUES ({text})".replace(":", "\\:")
+
+        def device(id, origin, role="GATEWAY", **more):
+            return insert("esg_device", **{"id": id, "facility_id": place, "origin": origin, "role": role, "name": "n", "maker": "m", "model": "m", "serial": id, "state": "REGISTERED",
+                                           "created_by": "a", "created_at": t, **more})
+
+        def point(id, origin):
+            return insert("esg_meter_point", id=id, facility_id=place, code=id, name="n", kind="electricity_energy", unit="kWh", origin=origin, created_by="a", created_at=t)
+
+        def setting(id, point_id, device_id, origin, parent=None):
+            return insert("esg_meter_setting", id=id, point_id=point_id, origin=origin, version=1, valid_from=t, parent_id=parent, device_id=device_id, content="{}", reason="r",
+                          created_by="a", created_at=t)
+
+        def batch(id, device_id, origin, grade, **more):
+            return insert("esg_reading_batch", **{"id": id, "device_id": device_id, "origin": origin, "batch": id, "grade": grade, "content_sha256": "c", "sent_at": t, "received_at": t,
+                                                  "received": 1, "stored": 1, "repeated": 0, "refused": 0, "refusals": "[]", **more})
+
+        def reading(point_id, batch_id, origin):
+            return insert("esg_reading", point_id=point_id, at=t, value="1", origin=origin, batch_id=batch_id, received_at=t)
+
+        def calibration(id, device_id, origin):
+            return insert("esg_calibration", id=id, device_id=device_id, origin=origin, calibrated_on="2026-01-01", valid_until="2027-01-01", laboratory="l", certificate_no="c",
+                          evidence_id="none", points="[]", created_by="a", created_at=t)
+
+        def happened(id, action, person, prepared_by):
+            return insert("esg_meter_event", id=id, subject="SETTING", subject_id="s1", action=action, prepared_by=prepared_by, person=person, at=t)
+
+        for good in (device("sim", "SIMULATED"), device("real", "PHYSICAL"), point("ps", "SIMULATED"), point("pr", "PHYSICAL"), setting("s1", "ps", "sim", "SIMULATED"),
+                     batch("b1", "sim", "SIMULATED", "SIMULATED"), reading("ps", "b1", "SIMULATED"), happened("e1", "APPROVED", "b", "a")):
+            self.execute(good)
+        refused = {
+            "a real meter behind a simulated gateway": device("m", "PHYSICAL", "METER", gateway_id="sim"),
+            "a third origin": device("m", "REAL"),
+            "in service by one person": device("m", "PHYSICAL", state="IN_SERVICE", state_by="a"),
+            "a simulated point on a real device": setting("s2", "ps", "real", "SIMULATED"),
+            "a real point on a simulated device": setting("s2", "pr", "sim", "PHYSICAL"),
+            "a point behind itself": setting("s2", "pr", "real", "PHYSICAL", "pr"),
+            "a simulated batch that calls itself signed": batch("b2", "sim", "SIMULATED", "SIGNED_BY_REGISTERED_KEY"),
+            "a batch of a simulated device as physical": batch("b2", "sim", "PHYSICAL", "UNSIGNED"),
+            "a batch that does not add up": batch("b2", "sim", "SIMULATED", "SIMULATED", stored=0),
+            "a simulated reading of a real point": reading("pr", "b1", "SIMULATED"),
+            "a simulated reading that calls itself physical": reading("ps", "b1", "PHYSICAL"),
+            "a second value for the same instant": reading("ps", "b1", "SIMULATED"),
+            "a calibration of a simulated device": calibration("c1", "sim", "SIMULATED"),
+            "a calibration that calls it physical": calibration("c1", "sim", "PHYSICAL"),
+            "approved by the author": happened("e2", "APPROVED", "a", "a"),
+            "a second decision": happened("e2", "REJECTED", "c", "a"),
+            "a ledger record from a simulated point": f"UPDATE esg_activity_record SET meter_point_id = 'ps' WHERE id = '{activity}'",
+            "a ledger record from an unknown point": f"UPDATE esg_activity_record SET meter_point_id = 'zz' WHERE id = '{activity}'",
+            "a device that changes its origin": "UPDATE esg_device SET origin = 'PHYSICAL' WHERE id = 'sim'",
+            "a device with another serial number": "UPDATE esg_device SET serial = 'other' WHERE id = 'real'",
+        }
+        # The service leaves the keys of SQLite off (development and the offline demonstration only), so the keys among these rules are a
+        # guarantee of PostgreSQL. The ledger rule is a trigger and holds on both.
+        keys = ["PRAGMA foreign_keys=ON"] if self.engine.dialect.name == "sqlite" else []
+        for what, sql in refused.items():
+            with self.subTest(what), self.assertRaises(sa.exc.DBAPIError):
+                self.execute(*keys, sql)
+        self.execute(f"UPDATE esg_activity_record SET meter_point_id = 'pr' WHERE id = '{activity}'")  # a physical point of the same facility may
+        self.execute(f"UPDATE esg_activity_record SET meter_point_id = NULL WHERE id = '{activity}'")
+        for table in ("esg_meter_point", "esg_meter_setting", "esg_meter_event", "esg_reading_batch", "esg_reading"):
+            for sql in (f"UPDATE {table} SET organization_id = organization_id", f"DELETE FROM {table}"):
+                with self.subTest(sql), self.assertRaisesRegex(sa.exc.DBAPIError, "append-only"):
+                    self.execute(sql)
+        self.execute("UPDATE esg_device SET state = 'REMOVED', state_by = 'a' WHERE id = 'real'")
+        with self.assertRaises(sa.exc.DBAPIError):
+            self.execute("UPDATE esg_device SET state = 'REGISTERED' WHERE id = 'real'")
+        with self.assertRaisesRegex(RuntimeError, "cannot hold them"):
+            command.downgrade(alembic_config(self.url), "0023")
+
     def execute_one(self, sql):
         with self.engine.connect() as c:
             return c.execute(sa.text(sql)).first()

@@ -12,7 +12,10 @@ import hashlib
 import json
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Any, Dict, List, Optional
+from zoneinfo import ZoneInfo
+
 from fastapi import HTTPException
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from .auth import CarbonUser
@@ -22,7 +25,9 @@ from .solar_models import (
     SolarGenerationInterval,
     SolarGroupedProgram,
 )
-from .spine_service import _assert_tenant, _get_project_scoped
+from .spine_service import _assert_tenant, _get_period_scoped, _get_project_scoped
+
+SITE_ZONE = ZoneInfo("Asia/Dhaka")  # ponytail: every factory of these programmes is in Bangladesh; a zone per factory when one is not
 
 D = Decimal
 Q4 = D("0.0001")
@@ -198,6 +203,15 @@ def register_factory_instance(
     return inst
 
 
+def _utc(moment: datetime.datetime) -> datetime.datetime:
+    """UTC without a mark, as the column holds it. Before P09 the zone was cut off instead of converted."""
+    if moment.tzinfo is None:
+        raise HTTPException(status_code=422, detail="Every time needs its zone, for example 2026-03-01T12:00:00+06:00")
+    if not 2000 <= moment.year < 2100:  # the first and last days of the calendar cannot be converted
+        raise HTTPException(status_code=422, detail=f"Not a time of a meter reading: {moment.isoformat()}")
+    return moment.astimezone(datetime.timezone.utc).replace(tzinfo=None)
+
+
 def ingest_generation_intervals(
     db: Session,
     user: CarbonUser,
@@ -205,42 +219,41 @@ def ingest_generation_intervals(
     records: List[Dict[str, Any]],
     period_id: Optional[str] = None,
 ) -> Dict[str, Any]:
-    inst = db.query(SolarFactoryInstance).filter(SolarFactoryInstance.id == instance_id).first()
+    """
+    Stores a batch completely or not at all. An interval that is already there with the same content has no effect, so a batch
+    can be sent again after a lost answer; other content for the same time, or a partly shared time, is refused (409).
+    """
+    inst = db.query(SolarFactoryInstance).filter(SolarFactoryInstance.id == instance_id).with_for_update().first()  # one batch per meter at a time
     if not inst:
         raise HTTPException(status_code=404, detail="Solar factory instance not found")
     _assert_tenant(inst, user, "Solar factory instance")
 
+    if period_id and _get_period_scoped(db, user, period_id).project_id != inst.project_id:
+        raise HTTPException(status_code=422, detail="The monitoring period belongs to another project")
+    records = sorted(({**r, "sent": (r["interval_start_utc"].isoformat(), r["interval_end_utc"].isoformat()),
+                       "interval_start_utc": _utc(r["interval_start_utc"]), "interval_end_utc": _utc(r["interval_end_utc"])} for r in records),
+                     key=lambda r: (r["interval_start_utc"], r["interval_end_utc"]))
     now_utc = datetime.datetime.utcnow() + datetime.timedelta(minutes=5)
     prior_row = (
         db.query(SolarGenerationInterval)
-        .filter(SolarGenerationInterval.instance_id == inst.id)
+        .filter(SolarGenerationInterval.instance_id == inst.id, SolarGenerationInterval.interval_start_utc < records[0]["interval_start_utc"])
         .order_by(SolarGenerationInterval.interval_start_utc.desc())
         .first()
     )
     last_cum_kwh = prior_row.cumulative_meter_kwh if prior_row else None
 
     ingested = []
+    batch: List[str] = []  # the digest of every reading of the batch, also of those already stored: a repeat has the same root
+    repeated = 0
     flag_counts: Dict[str, int] = {}
 
-    for rec in sorted(records, key=lambda r: r["interval_start_utc"]):
+    for rec in records:
         start_utc: datetime.datetime = rec["interval_start_utc"]
         end_utc: datetime.datetime = rec["interval_end_utc"]
-        if start_utc.tzinfo is not None:
-            start_utc = start_utc.replace(tzinfo=None)
-        if end_utc.tzinfo is not None:
-            end_utc = end_utc.replace(tzinfo=None)
-
         if end_utc <= start_utc:
             raise HTTPException(status_code=422, detail="interval_end_utc must be strictly after interval_start_utc.")
         if end_utc > now_utc:
             raise HTTPException(status_code=422, detail=f"Future timestamp rejected: {end_utc.isoformat()}")
-
-        dup = db.query(SolarGenerationInterval).filter(
-            SolarGenerationInterval.instance_id == inst.id,
-            SolarGenerationInterval.interval_start_utc == start_utc,
-        ).first()
-        if dup:
-            raise HTTPException(status_code=409, detail=f"Duplicate interval timestamp rejected: {start_utc.isoformat()}")
 
         net_mwh = float(rec["net_mwh"])
         if net_mwh < 0:
@@ -248,14 +261,40 @@ def ingest_generation_intervals(
         inv_mwh = rec.get("inverter_mwh")
         cum_kwh = rec.get("cumulative_meter_kwh")
         duration_h = (end_utc - start_utc).total_seconds() / 3600.0
+        payload_digest = canonical_json_sha256({
+            "instance_id": inst.id,
+            "meter_serial": inst.meter_serial,
+            "start_utc": start_utc.isoformat(),
+            "end_utc": end_utc.isoformat(),
+            "net_mwh": net_mwh,
+            "inverter_mwh": inv_mwh,
+            "cumulative_meter_kwh": cum_kwh,
+        })
+        batch.append(payload_digest)
+
+        stored = ingested[-1] if ingested and ingested[-1].interval_end_utc > start_utc else db.query(SolarGenerationInterval).filter(
+            SolarGenerationInterval.instance_id == inst.id,
+            SolarGenerationInterval.interval_start_utc < end_utc,
+            SolarGenerationInterval.interval_end_utc > start_utc,
+        ).order_by(SolarGenerationInterval.interval_start_utc).first()
+        if stored:
+            if (stored.raw_payload_sha256, stored.irradiance_wm2, stored.source_type, stored.period_id) == (
+                    payload_digest, rec.get("irradiance_wm2"), str(rec.get("source_type", "SMART_METER_CSV")).upper(), period_id):
+                repeated += 1
+                last_cum_kwh = stored.cumulative_meter_kwh if stored.cumulative_meter_kwh is not None else last_cum_kwh
+                continue
+            raise HTTPException(status_code=409, detail=f"{start_utc.isoformat()}Z to {end_utc.isoformat()}Z overlaps a stored interval "
+                                f"({stored.interval_start_utc.isoformat()}Z to {stored.interval_end_utc.isoformat()}Z) with other content; nothing of this batch was stored")
+
         max_physical_mwh = (inst.installed_kwp / 1000.0) * duration_h * 1.05
 
         # Blueprint Section 6.1 Automated QA/QC Pipeline
         qa_flag = "OK"
         qa_detail = None
 
-        bd_local_hour = (start_utc + datetime.timedelta(hours=6)).hour
-        if end_utc.date() > inst.calibration_expiry_date:
+        local_start, local_end = (t.replace(tzinfo=datetime.timezone.utc).astimezone(SITE_ZONE) for t in (start_utc, end_utc))
+        bd_local_hour = local_start.hour
+        if (local_end - datetime.timedelta(microseconds=1)).date() > inst.calibration_expiry_date:
             qa_flag = "CALIBRATION_EXPIRED"
             qa_detail = f"Meter calibration expired on {inst.calibration_expiry_date.isoformat()}; reading excluded conservatively."
         elif net_mwh > max_physical_mwh:
@@ -276,16 +315,6 @@ def ingest_generation_intervals(
         if cum_kwh is not None:
             last_cum_kwh = float(cum_kwh)
 
-        payload_digest = canonical_json_sha256({
-            "instance_id": inst.id,
-            "meter_serial": inst.meter_serial,
-            "start_utc": start_utc.isoformat(),
-            "end_utc": end_utc.isoformat(),
-            "net_mwh": net_mwh,
-            "inverter_mwh": inv_mwh,
-            "cumulative_meter_kwh": cum_kwh,
-        })
-
         row = SolarGenerationInterval(
             organization_id=inst.organization_id,
             project_id=inst.project_id,
@@ -301,7 +330,8 @@ def ingest_generation_intervals(
             qa_flag=qa_flag,
             qa_detail=qa_detail,
             raw_payload_sha256=payload_digest,
-            device_signature_hex=rec.get("device_signature_hex"),
+            reported_start=rec["sent"][0],
+            reported_end=rec["sent"][1],
             recorded_by=user.sub,
         )
         db.add(row)
@@ -312,14 +342,20 @@ def ingest_generation_intervals(
     if any(k != "OK" for k in flag_counts):
         inst.vvb_risk_tier = "HIGH_RISK"
 
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:  # another writer was faster; the database refuses an overlap whoever wrote it
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Another writer stored readings for the same time at this moment; nothing of this batch was stored") from None
     return {
         "instance_id": inst.id,
         "cpa_code": inst.cpa_code,
         "ingested_count": len(ingested),
+        "already_stored_count": repeated,
+        "evidence_grade": "UNVERIFIED",  # a person sent the values; no device was identified
         "qa_flag_counts": flag_counts,
         "vvb_risk_tier": inst.vvb_risk_tier,
-        "batch_merkle_root_sha256": compute_merkle_root([r.raw_payload_sha256 for r in ingested]),
+        "batch_merkle_root_sha256": compute_merkle_root(batch),
     }
 
 
@@ -346,15 +382,20 @@ def metered_generation(db: Session, user: CarbonUser, project_id: str, period_id
         q = db.query(SolarGenerationInterval).filter(SolarGenerationInterval.instance_id == inst.id)
         if period_id:
             q = q.filter(SolarGenerationInterval.period_id == period_id)
-        rows = q.all()
+        rows = q.order_by(SolarGenerationInterval.interval_start_utc, SolarGenerationInterval.created_at, SolarGenerationInterval.id).all()
 
+        counted_until = datetime.datetime.min
         clean_mwh = D("0")
         flagged_mwh = D("0")
         qa_counts: Dict[str, int] = {}
         for r in rows:
             all_leaf_hashes.append(r.raw_payload_sha256)
-            qa_counts[r.qa_flag] = qa_counts.get(r.qa_flag, 0) + 1
-            if inst.inclusion_status == "INCLUDED" and r.qa_flag == "OK":
+            # Rows from before P09 can share a time; the same generation then counts once and the rest is shown as excluded.
+            flag = "OVERLAPS_COUNTED_INTERVAL" if r.qa_flag == "OK" and r.interval_start_utc < counted_until else r.qa_flag
+            qa_counts[flag] = qa_counts.get(flag, 0) + 1
+            if flag == "OK":
+                counted_until = r.interval_end_utc
+            if inst.inclusion_status == "INCLUDED" and flag == "OK":
                 clean_mwh += D(str(r.net_mwh))
             else:
                 flagged_mwh += D(str(r.net_mwh))

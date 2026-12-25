@@ -83,9 +83,20 @@ class CarbonTelemetry(models.Model):
     humidity = models.FloatField()
     air_quality = models.IntegerField()
     co2 = models.IntegerField()
+    # When it was measured, in UTC. Null on rows saved before the time was asked for: `timestamp` is only when it arrived.
+    measured_at = models.DateTimeField(null=True, blank=True)
 
     def __str__(self):
         return f"Telemetry at {self.timestamp} - Temp: {self.temperature}, CO2: {self.co2}"
+
+
+class RejectedTelemetry(models.Model):
+    """A reading that was refused, kept as evidence. Never part of a history or an analysis; staff see it in the admin."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, editable=False, related_name='rejected_telemetry')
+    received_at = models.DateTimeField(auto_now_add=True)
+    reasons = models.JSONField()
+    received = models.TextField()  # as sent, cut at 2,000 characters
 
 
 class AnalysisJob(models.Model):

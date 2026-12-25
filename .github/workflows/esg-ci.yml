@@ -133,7 +133,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        module: [accounting, uncertainty, energy, base_year, scope3, replay]
+        module: [accounting, uncertainty, energy, base_year, scope3, replay, meter_energy, meter_quality, meter_flags]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

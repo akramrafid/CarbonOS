@@ -128,7 +128,9 @@ class WorkflowRulesTest(LedgerTestCase):
         dup = self.activity(quantity="999", activity_start="2025-01-15", activity_end="2025-02-14")
         self.assertEqual(dup.status_code, 409)
         self.assertIn("double counting", dup.json()["detail"])
-        self.assertEqual(self.activity(meter_ref="SUBMETER-2").status_code, 200)
+        # Until P09 this answer was 200, and a sub-meter was added to the bill that already contained it.
+        self.assertEqual(self.activity(meter_ref="SUBMETER-2").status_code, 409)
+        self.assertEqual(self.activity(meter_ref="GRID-2", separate_supply=True).status_code, 200)
         self.assertEqual(self.activity(activity_start="2025-02-01", activity_end="2025-02-28").status_code, 200)
 
     def test_retry_with_idempotency_key_creates_one_record(self):
@@ -151,7 +153,7 @@ class WorkflowRulesTest(LedgerTestCase):
         own = self.activity(sub="user-a").json()
         self.post("user-a", f"/activities/{own['id']}/submit")
         self.call("POST", "user-a", f"/activities/{own['id']}/approve", status=403)
-        rec = self.activity(meter_ref="m2").json()
+        rec = self.activity(meter_ref="m2", separate_supply=True).json()
         self.post("contrib-a", f"/activities/{rec['id']}/submit")
         self.call("POST", "contrib-a", f"/activities/{rec['id']}/approve", status=403)  # contributor lacks review
         self.call("POST", "viewer-a", "/facilities", {"legal_entity_id": self.le, "name": "x", "country": "BD",
@@ -194,7 +196,7 @@ class WorkflowRulesTest(LedgerTestCase):
 
     def test_lock_preconditions(self):
         self.approved()
-        draft = self.activity(meter_ref="m2").json()
+        draft = self.activity(meter_ref="m2", separate_supply=True).json()
         run = self.post("contrib-a", f"/periods/{self.period}/calculate")
         self.call("POST", "user-a", f"/periods/{self.period}/lock", {"calculation_run_id": run["id"]}, status=409)
         self.post("contrib-a", f"/activities/{draft['id']}/submit")
@@ -306,7 +308,7 @@ class Scope1LedgerTest(LedgerTestCase):
         self.assertEqual((line["data_quality"], Decimal(line["details"]["energy_gj_ncv"])), ("billed", Decimal(342)))
         self.assertGreater(float(run["uncertainty"]["scope1"]["uncertainty_pct"]), 4)
 
-        self.approved(activity_type="natural_gas", quantity="500", unit="m3", meter_ref="GAS-2", data_quality="billed")
+        self.approved(activity_type="natural_gas", quantity="500", unit="m3", meter_ref="GAS-2", data_quality="billed", separate_supply=True)
         run = self.post("contrib-a", f"/periods/{self.period}/calculate")
         self.assertIn("MISSING_HEATING_VALUE", [e["code"] for e in run["exceptions"]])
         self.assertTrue(run["blocking"])
