@@ -11,6 +11,7 @@ import hashlib
 import io
 import json
 import shutil
+import time
 from decimal import Decimal
 from functools import lru_cache
 from pathlib import Path
@@ -93,10 +94,14 @@ def seed_demo_organization(db, sub: str, org_id: str = None) -> dict:
 
     With org_id, the workspace is replaced in the same transaction. Everybody else sees the old content until the new
     one is complete, and a load that fails leaves the old content and its files in place.
+
+    A new workspace is unknown to everybody until it is returned. On SQLite, which has one writer, it is therefore stored in
+    pieces, so that other people's saves come in between. What a failed load has stored is removed again.
     """
     fx = fixture()
     db.commit()
-    db.commit = db.flush  # ponytail: instance override, so 400 service calls share one transaction
+    pieces = org_id is None and db.get_bind().dialect.name == "sqlite"
+    db.commit = _in_pieces(db) if pieces else db.flush  # ponytail: instance override, so 400 service calls share few transactions
     files = document_store.get_tenant_dir(org_id) if org_id else None
     aside = files.with_name(f"{files.name}.replaced") if files else None
     try:
@@ -115,10 +120,27 @@ def seed_demo_organization(db, sub: str, org_id: str = None) -> dict:
         if files and aside.is_dir():
             shutil.rmtree(files, ignore_errors=True)
             aside.rename(files)
+        if pieces:
+            for left in db.scalars(select(ESGOrganization.id).where(ESGOrganization.is_demo.is_(True), ESGOrganization.created_by_sub == sub)).all():
+                clean_demo_organization(db, left)
         raise
     if aside:
         shutil.rmtree(aside, ignore_errors=True)
     return summary
+
+
+def _in_pieces(db, hold=0.3, gap=0.12):
+    """A commit that stores for real when the writer was held for `hold` seconds, and then lets others in. A waiting connection of SQLite looks
+    again every 100 ms at the latest, so the gap is a little longer."""
+    since = [time.monotonic()]
+
+    def commit():
+        db.flush()
+        if time.monotonic() - since[0] > hold:
+            type(db).commit(db)
+            time.sleep(gap)
+            since[0] = time.monotonic()
+    return commit
 
 
 def _seed(db, fx: dict, sub: str, org_id) -> dict:

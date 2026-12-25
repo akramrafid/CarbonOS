@@ -1,8 +1,9 @@
 """How long an ordinary save waits on SQLite while other visitors load their demonstrations.
 
-    .venv/bin/python tests/validation/write_wait.py [seconds]     (30 by default; an own database in a temporary folder)
+    .venv/bin/python tests/validation/write_wait.py [seconds] [workspaces]     (30 by default; an own database in a temporary folder)
 
-Four visitors open a workspace and load the simulated factory again and again. A fifth saves one small record after another.
+Four visitors open a workspace and load the simulated factory again and again; with the word `workspaces` they only open workspaces, as
+most browser tests do. A fifth saves one small record after another.
 SQLite has one writer. This is the cause of the browser tests that needed a second try: a save took longer than the test waits.
 """
 import json
@@ -39,6 +40,9 @@ def main():
         def load():
             while time.monotonic() < until:
                 other, facility = visitor(client)
+                if "workspaces" in sys.argv:
+                    loads.append(201)
+                    continue
                 r = client.post("/api/esg/meters/simulation", headers=other, json={"facility_id": facility})
                 loads.append(r.status_code)
 

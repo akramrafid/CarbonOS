@@ -15,8 +15,10 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(__file__))
 from esg_harness import ESGApiTestCase  # noqa: E402
+from sqlalchemy import func, select  # noqa: E402
 
 from esg_rag import demo, demo_seed, document_store  # noqa: E402
+from esg_rag.database import EsgBase  # noqa: E402
 from esg_rag.ratelimit import SlidingWindow  # noqa: E402
 from esg_rag.models import ESGOrganization  # noqa: E402
 
@@ -274,6 +276,33 @@ class TestDemoFixture(ESGApiTestCase):
             with self.assertRaises(RuntimeError):
                 demo_seed.seed_demo_organization(db, sub="demo-broken")
         self.assertEqual(db.query(ESGOrganization).count(), before)
+
+    def test_a_load_in_pieces_gives_the_same_workspace_and_leaves_nothing_when_it_fails(self):
+        """SQLite has one writer, so a new workspace is stored in pieces. Here after every single step, the hardest case for a failure."""
+        db, pieces, in_pieces = self.Session(), [], demo_seed._in_pieces
+        self.addCleanup(db.close)
+        if db.get_bind().dialect.name != "sqlite":
+            self.skipTest("PostgreSQL lets everybody write at once and stores a workspace in one piece")
+
+        def every_step(session):
+            commit = in_pieces(session, hold=-1, gap=0)
+            return lambda: (commit(), pieces.append(1))
+        with mock.patch.object(demo_seed, "_in_pieces", every_step):
+            loaded = demo_seed.seed_demo_organization(db, sub="demo-in-pieces")
+            self.assertGreater(len(pieces), 100)
+            self.assertEqual(loaded["state_sha256"], self.seed["state_sha256"])
+            tables = [t for t in EsgBase.metadata.sorted_tables]
+            rows = lambda: {t.name: db.execute(select(func.count()).select_from(t)).scalar() for t in tables}
+            before = rows()
+            folders = lambda: {p.name for p in document_store.UPLOADS_DIR.iterdir()}
+            kept = folders()
+            for where, step in ((demo_seed.ledger, "lock_period"), (demo_seed.compliance_demo.compliance_service, "review")):  # the second is the last step, with the supplier stored
+                with self.subTest(step), mock.patch.object(where, step, side_effect=RuntimeError("stop")), self.assertRaises(RuntimeError):
+                    demo_seed.seed_demo_organization(db, sub=f"demo-broken-{step}")
+                self.assertEqual((rows(), folders()), (before, kept), step)
+            pieces.clear()
+            demo_seed.seed_demo_organization(db, sub="demo-in-pieces", org_id=loaded["organization_id"])
+            self.assertEqual(pieces, [])  # a reset has readers, so it stays in one piece
 
     def test_never_loads_into_or_deletes_a_real_organization(self):
         db = self.Session()

@@ -9,6 +9,7 @@ import sys
 import tempfile
 import threading
 import time
+import traceback
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -57,13 +58,21 @@ class TlsCase(MeterCase):
         return self._run(uvicorn.Config(self.counted, host="127.0.0.1", port=port, log_level="critical", ssl_certfile=certfile, ssl_keyfile=keyfile))
 
     def _run(self, config):
-        server = uvicorn.Server(config)
-        thread = threading.Thread(target=server.run, daemon=True)
+        server, ended = uvicorn.Server(config), []
+
+        def work():
+            try:
+                server.run()
+            except BaseException:  # SystemExit too: a thread ends with it without a word
+                ended.append(traceback.format_exc())
+        thread = threading.Thread(target=work, daemon=True)
         thread.start()
         until = time.monotonic() + 10
-        while not server.started and time.monotonic() < until:
+        while not server.started and thread.is_alive() and time.monotonic() < until:
             time.sleep(0.01)
-        self.assertTrue(server.started)
+        if not server.started:  # seen once in CI, on 25 December 2026, without a trace of the reason
+            at = sys._current_frames().get(thread.ident)
+            self.fail("the server did not start within 10 s:\n" + "".join(ended or (traceback.format_stack(at) if at else ["its thread has ended"])))
 
         def end():
             server.should_exit = server.force_exit = True

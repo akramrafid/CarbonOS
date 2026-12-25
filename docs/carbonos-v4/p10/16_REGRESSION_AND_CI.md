@@ -6,20 +6,20 @@
 
 | Suite | Result |
 |---|---|
-| ESG service, SQLite, 94 modules | 1,273 started, 0 failed after the repair below, 69 skipped |
-| ESG service, PostgreSQL 16, the same modules, five databases side by side | 1,274 started, 0 failed, 1 skipped |
+| ESG service, SQLite, 94 modules | 1,276 started, 0 failed, 70 skipped |
+| ESG service, PostgreSQL 16, the same modules, five databases side by side | 1,276 started, 0 failed, 3 skipped |
 | Other Python tests, 26 modules | 170 run, 0 failed |
 | Django | 18 run, 0 failed |
 | JavaScript | 241 run, 0 failed |
 | Planted errors: carbon modules, meter modules | 65 of 65, 94 of 94 noticed |
-| Browser, chosen files (P03, P05 to P10, workspace, demonstration), no second try | Desktop 131, phone 130, tablet 131 passed, on the second round for the desktop, see below |
+| Browser, all files, no second try allowed, three at a time | Desktop 288, phone 276, tablet 277 passed, 0 failed. An earlier desktop round of chosen files had three failures, see below |
 | WebKit, P09 and P10, desktop | 18 of 18 |
 
-**Changed counts.** `main` holds 1,178 tests of the service in 92 modules, P10 holds 1,274 in 94: 91 in two new modules and five more in three older ones (demonstration, timer, migration). None was removed. The run on SQLite had one test less, because the last one was written after it.
+**Changed counts.** `main` holds 1,178 tests of the service in 92 modules, P10 holds 1,276 in 94: 91 in two new modules and seven more in older ones (demonstration, timer, migration). One of the seven is counted twice, because the module of P06 runs the tests of the demonstration again, as it did before P10. It checks the storing in pieces and is skipped on PostgreSQL. None was removed.
 
 ## In CI, for the exact last commit
 
-Before it, commit `bd25261` ran twice in CI. All 50 jobs passed:
+Two earlier commits ran twice in CI. On `97eb436`, 49 of 50 jobs passed, see [below](#a-failed-job-whose-cause-is-not-known). On `bd25261` all 50 passed:
 
 | Suite | Result |
 |---|---|
@@ -62,7 +62,37 @@ In CI for P10, one test of P03 needed a second try: *a slow answer never takes t
 
 **A real fault in an older page.** Whoever pressed "Read the bill" while the sample was still being fetched got a refusal, and nothing continued when the file arrived. The button now waits for the sample. A new test delays the sample by 1.5 seconds. It fails without the repair.
 
-No test was changed to wait longer. PostgreSQL has no limit of one writer.
+### The first explanation was too easy
+
+After the repairs above, commit `97eb436` ran twice in CI. In WebKit, *a reviewed version cannot be changed* (P06) needed a second try: one save took **6.8 seconds**, usually 0.02. The log shows visitors opening workspaces around it, and no simulated factory. The queue puts the loads in order, but **each load still held the only writer of SQLite from its first to its last line**.
+
+| Repair | Why it is safe |
+|---|---|
+| A **new** workspace is stored in pieces of about 0.3 s, and between two pieces the others can save | Nobody knows the workspace until it is complete. If the load fails, everything stored so far is removed. A test stores after every single step and compares the row counts of all tables |
+| Setting a workspace back and loading the simulated factory still happen in one piece | They already have readers, who must never see half of it |
+
+| Measured on a laptop, two runs each | Before | After |
+|---|---|---|
+| Longest time one load of a workspace holds the writer | 0.9 s, the very first 1.6 s | 0.3 s, the very first 0.7 s |
+| Longest wait of a save, four visitors opening workspaces without a pause (`write_wait.py 25 workspaces`) | 0.96 and 1.05 s | 0.42 and 0.41 s |
+| The same, when each visitor also loads the simulated factory | 1.42 s | 1.47 s, **no gain** |
+
+**What stays:** the simulated factory holds the writer for about 1.25 s on a laptop. The browser tests of Industrial Monitoring load it, so a save beside them can still wait. This concerns the demonstration on SQLite. PostgreSQL has no limit of one writer.
+
+No test was changed to wait longer.
+
+## A failed job whose cause is not known
+
+On commit `97eb436`, 49 of 50 jobs passed. In one of the two runs on PostgreSQL the test *an expired certificate is refused* failed: its small test server did not start within 10 seconds. The same test passed in the other run of the same commit and in both runs before.
+
+| Question | Answer |
+|---|---|
+| Can it be repeated? | No. 1,422 starts on a loaded laptop, none failed, the slowest took 0.03 s |
+| Was a certificate accepted wrongly? | No. The test ended before any connection |
+| What is likely? | The server thread ended at once. That leaves no text in the log, as here, and the old test then waited 10 seconds for nothing. **This is a guess** |
+| What was changed? | The test now stops when the thread ends, and it reports the error or the line where the server hangs. Both were tried with a taken port and a server that hangs. The time limit is the same |
+
+**The cause stays open.** If it happens again, the log will name it.
 
 ## A fault that P10 brought in
 
@@ -73,7 +103,7 @@ No test was changed to wait longer. PostgreSQL has no limit of one writer.
 | Failure | What was done |
 |---|---|
 | Two older tests failed in the full run: only named modules may use the climate and planning engines, and P10 was not named | The use is wanted: a project can point at a saved forecast or plan, and neither ever counts as evidence. P10 was added **with an exact limit**, as P06 to P08 were. New: a test that no older module knows P10, and one that a saved plan never counts |
-| Desktop round of the browser tests: 128 passed, 3 failed. Three saves took 5 to 18 s | Another project kept the laptop busy (load 20 to 29). The whole round was repeated at load 7 without a change: 131 of 131. The same requests took at most 1.8 s. **CI is the judge**, not this repetition |
+| Desktop round of the browser tests: 128 passed, 3 failed. Three saves took 5 to 18 s | At first only the busy laptop was blamed (load 20 to 29), because the repetition at load 7 passed 131 of 131. **CI showed the same kind of wait on one of the same tests.** The load made it worse; the long hold of the writer was there before. See [above](#the-first-explanation-was-too-easy) |
 | A commit was made while two test modules failed: two changes of the database had the same number | Renumbered in the next commit |
 | One entry beside 10,000 took 455 ms, limit 250 ms | Repaired: 106 ms |
 | Largest element on a slow phone after 2.7 to 2.8 s, limit 2.5 s | Repaired, and in two older pages too ([14](14_PERFORMANCE.md)) |

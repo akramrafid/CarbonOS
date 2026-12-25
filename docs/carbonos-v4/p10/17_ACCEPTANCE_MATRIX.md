@@ -31,8 +31,8 @@ The limits are those of [03](03_ACCEPTANCE_PLAN.md), written before the code. No
 | P7 | Older pages | At most 10 % slower | At most 0.9 % | [14](14_PERFORMANCE.md) |
 | U1 | Automatic accessibility check, two languages, light and dark, three sizes | 0 findings | 0 | [15](15_UI_AND_ACCESSIBILITY.md) |
 | U2 | Green sign on a project that nobody outside verified | 0 | 0 | [15](15_UI_AND_ACCESSIBILITY.md) |
-| Q1 | All tests of P00 to P09 | No failure, changed counts explained | Met on the laptop after one repair; CI in the pull request | [16](16_REGRESSION_AND_CI.md) |
-| Q2 | Browser tests at the first try | Every second try explained | Reasons found and repaired; CI in the pull request | [16](16_REGRESSION_AND_CI.md#second-tries) |
+| Q1 | All tests of P00 to P09 | No failure, changed counts explained | Met on the laptop after one repair. In CI one test failed once in four runs on PostgreSQL, **cause not known**, see [16](16_REGRESSION_AND_CI.md#a-failed-job-whose-cause-is-not-known); the last commit in the pull request | [16](16_REGRESSION_AND_CI.md) |
+| Q2 | Browser tests at the first try | Every second try explained | Three reasons found and repaired. Beside the simulated factory a save on SQLite can still wait; CI in the pull request | [16](16_REGRESSION_AND_CI.md#second-tries) |
 
 ## Verdict for each area
 
@@ -61,6 +61,7 @@ Each stands alone. None is excused by a missing partner.
 | 4 | Methods in force, read in the original | **Partly.** Five texts read, seven not. Those seven never get further than "needs a specialist" |
 | 5 | Figures readable within 4.0 s in every opening | **Missed once in 45** |
 | 6 | Outlines compared quickly for very many projects | **Not shown.** They are compared in pairs, and thousands were not measured |
+| 7 | Every failure in CI explained | **No.** One test of P09 failed once in four runs, because its test server did not start. The cause is not known ([16](16_REGRESSION_AND_CI.md#a-failed-job-whose-cause-is-not-known)) |
 
 ## State of the phases
 
