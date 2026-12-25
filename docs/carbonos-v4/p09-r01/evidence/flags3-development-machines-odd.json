@@ -1,0 +1,35 @@
+{
+ "rule": {
+  "VERSION": "meter-flags-3",
+  "WEEKS": 6,
+  "LEAST_PAST": 4,
+  "LEVEL_HOURS": 72,
+  "TOGETHER": 4,
+  "OWN_PAST": 1344,
+  "OWN_FLAGS": 1.0,
+  "OWN_FOUND": 0.9,
+  "QUIET": 12
+ },
+ "data": "full.zip",
+ "results": {
+  "left_out": [
+   "ChipPress",
+   "HighTemperatureOven",
+   "ScreenPrinter",
+   "VacuumOven",
+   "VacuumPump2"
+  ],
+  "missing_0pct": {
+   "meters": 0,
+   "passes": false
+  },
+  "missing_5pct": {
+   "meters": 0,
+   "passes": false
+  },
+  "missing_20pct": {
+   "meters": 0,
+   "passes": false
+  }
+ }
+}

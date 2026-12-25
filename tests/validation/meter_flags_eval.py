@@ -4,7 +4,7 @@ Judges the rule "unusual" on real meters. Protocol: docs/carbonos-v4/p09-r01/04_
     python tests/validation/meter_flags_eval.py portugal LD2011_2014.txt out.json [every]     development
     python tests/validation/meter_flags_eval.py steel    Steel_industry_data.csv out.json     development
     python tests/validation/meter_flags_eval.py plants   LoadProfile_20IPs_2016.csv out.json  development; the file of 2017 is final: once
-    python tests/validation/meter_flags_eval.py machines DIRECTORY out.json odd|even          odd: development, even: final, once
+    python tests/validation/meter_flags_eval.py machines hipe.zip out.json odd|even            odd: development, even: final, once
 
 (The first test, of meter-flags-2, was made with this file as it was at commit 984c78f.)
 """
@@ -13,6 +13,7 @@ import datetime as dt
 import json
 import random
 import sys
+import zipfile
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -92,6 +93,8 @@ def one(job):
 
 
 def summary(rows):
+    if not rows:
+        return {"meters": 0, "passes": False}  # nobody took part: nothing is shown
     weeks, false = sum(r["weeks"] for r in rows), sum(r["false"] for r in rows)
     each = sorted(r["false"] / r["weeks"] for r in rows)
     out = {"meters": len(rows), "weeks": round(weeks), "share_of_time_judged": round(sum(r["judged"] * r["weeks"] for r in rows) / weeks, 3), "false_flags": false,
@@ -167,11 +170,40 @@ def plants(path):
     return judge({n: (start, grid(c, start, end)) for n, c in cells.items() if n}, holidays=GERMANY)
 
 
+def machine(job):
+    """Mean power of each quarter, from about 1.4 million rows of 3 GB, read out of the archive as a stream. Wall-clock time; the second autumn hour is left out."""
+    path, member = job
+    sums = {}
+    with zipfile.ZipFile(path) as z, z.open(member) as f:
+        at = f.readline().split(b",").index(b"P_kW")
+        for line in f:
+            parts = line.split(b",", at + 1)
+            t = parts[0]  # 2017-10-01T00:00:00.347+02
+            if parts[at] and not (t[:13] == b"2017-10-29T02" and t.endswith(b"+01")):
+                s = sums.setdefault((t[:13], int(t[14:16]) // 15), [0.0, 0])
+                s[0] += float(parts[at])
+                s[1] += 1
+    return {dt.datetime.fromisoformat(h.decode() + ":00").replace(tzinfo=UTC) + q * HOUR / 4: total / n for (h, q), (total, n) in sums.items()}
+
+
+def machines(path, which):
+    """Every second machine of the alphabetical list. The main meter, which measures them all, belongs to the final set."""
+    with zipfile.ZipFile(path) as z:
+        members = sorted(n for n in z.namelist() if n.endswith(".csv"))
+    main = [m for m in members if m.startswith("MainTerminal")]
+    alone = [m for m in members if m not in main]
+    chosen = alone[::2] if which == "odd" else alone[1::2] + main
+    with ProcessPoolExecutor(6) as pool:
+        cells = dict(zip((m.split("_")[0] for m in chosen), pool.map(machine, [(path, m) for m in chosen])))
+    start, end = dt.datetime(2017, 10, 1, tzinfo=UTC), dt.datetime(2018, 1, 1, tzinfo=UTC)
+    return judge({n: (start, grid(c, start, end)) for n, c in cells.items()}, holidays=GERMANY)
+
+
 if __name__ == "__main__":
     what, path, target, *more = sys.argv[1:]
     answer = {"rule": {k: getattr(mf, k) for k in ("VERSION", "WEEKS", "LEAST_PAST", "LEVEL_HOURS", "TOGETHER", "OWN_PAST", "OWN_FLAGS", "OWN_FOUND", "QUIET")}, "data": Path(path).name,
-              "results": {"portugal": portugal, "steel": steel, "plants": plants}[what](path, *more)}
+              "results": {"portugal": portugal, "steel": steel, "plants": plants, "machines": machines}[what](path, *more)}
     Path(target).write_text(json.dumps(answer, indent=1))
     for name, r in answer["results"].items():
-        print(name, r if name == "left_out" else {k: r[k] for k in ("meters", "share_of_time_judged", "false_per_meter_week", "worst_meter_per_week", "passes")} | {
+        print(name, r if name == "left_out" or not r["meters"] else {k: r[k] for k in ("meters", "share_of_time_judged", "false_per_meter_week", "worst_meter_per_week", "passes")} | {
             n: (r["found"][n]["share"], r["found"][n]["share_where_judged"]) for n in FAULTS})
