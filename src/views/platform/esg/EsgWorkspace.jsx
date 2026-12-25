@@ -7,7 +7,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../../i18n';
-import { resolveSection } from '../../../config/workspaceSections';
+import { DEFAULT_SECTION_ID, permissionsOf, resolveSection, sectionHref } from '../../../config/workspaceSections';
 import { usePublishWorkspace } from '../../../context/WorkspaceContext';
 import { loadReviewQueue } from './reviewQueue';
 import WorkspaceSection, { SectionOpening } from './WorkspaceSection';
@@ -47,6 +47,7 @@ export default function EsgWorkspace() {
   const [reviewQueue, setReviewQueue] = useState(null);
   const action = useAction();
   const { t } = useTranslation();
+  const router = useRouter();
   const searchParams = useSearchParams();
   const section = resolveSection(searchParams.get('section'));
   // A new filter set remounts the section. These keys only record what an open section already shows, so keyboard focus
@@ -186,18 +187,23 @@ export default function EsgWorkspace() {
   // Refresh shared reference data on every section change so new facilities/periods appear everywhere.
   useEffect(() => { loadRef(); }, [loadRef, section.id]);
 
+  const activeOrg = orgs?.find((o) => o.id === orgId) || null;
+  const activePerms = activeOrg ? permissionsOf(activeOrg, ESG_PERMS) : [];
+  // People of single facilities begin with the meters: the Command Center is about the whole organisation.
+  const facilityOnly = activePerms.includes('facility_only');
+  const elsewhere = facilityOnly && section.id === DEFAULT_SECTION_ID;
+  useEffect(() => { if (elsewhere) router.replace(sectionHref('monitoring')); }, [elsewhere, router]);
+
   // Review-queue counts for the shell; loaded after critical reference data so badge queries never contend
   // with periods/facilities on initial mount.
   const refReady = ref.periods !== null && ref.facilities !== null;
   useEffect(() => {
-    if (!orgId || !refReady || !hasEsgToken()) return undefined;
+    if (!orgId || !refReady || facilityOnly || !hasEsgToken()) return undefined; // the queue counts the whole organisation
     let live = true;
     const later = setTimeout(() => loadReviewQueue(esgGet).then((queue) => { if (live) setReviewQueue(queue); }), 700); // the section's own figures come first
     return () => { live = false; clearTimeout(later); };
-  }, [orgId, refReady, section.id]);
+  }, [orgId, refReady, facilityOnly, section.id]);
 
-  const activeOrg = orgs?.find((o) => o.id === orgId) || null;
-  const activePerms = activeOrg ? ESG_PERMS[activeOrg.role] || [] : [];
   usePublishWorkspace(activeOrg ? {
     organizationId: activeOrg.id,
     organizationName: activeOrg.name,
@@ -323,7 +329,6 @@ export default function EsgWorkspace() {
   const org = orgs?.find((o) => o.id === orgId);
   if (unread) return shell(<Failure error={unread} onRetry={retry} />);
   if (!org) return shell(<SectionOpening section={section} label={t('workspace.shell.openingOrgs')} isDemo={isDemo} />);
-  const perms = ESG_PERMS[org.role] || [];
   const isDemoWorkspace = Boolean(user?.isDemo || org.is_demo);
   // Filters handed over in the URL, e.g. the review queue's ?status=SUBMITTED.
   const initialFilters = { status: searchParams.get('status') || '', facility: searchParams.get('facility') || '', period: searchParams.get('period') || '' };
@@ -332,12 +337,12 @@ export default function EsgWorkspace() {
     <div key={orgId + section.id + sectionQuery} className="min-w-0" data-workspace-section={section.id}>
       {/* Panels pick their default period when they mount, so mount them only once periods and facilities have
           loaded (a deep link can arrive before they have). */}
-      {!refReady ? <SectionOpening section={section} label={t('workspace.loadingData')} isDemo={isDemo} /> : (
+      {!refReady || elsewhere ? <SectionOpening section={section} label={t('workspace.loadingData')} isDemo={isDemo} /> : (
         <WorkspaceSection
           section={section}
           org={org}
           me={me}
-          perms={perms}
+          perms={activePerms}
           refData={ref}
           isDemoWorkspace={isDemoWorkspace}
           initialFilters={initialFilters}

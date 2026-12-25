@@ -18,7 +18,8 @@ const PARTS = {
 /** An instant in the time of the facility, not of the reader: a night shift is at night there. */
 export const at = (iso, zone, language, detail = 'moment') => (iso ? formatter(language, zone, PARTS[detail]).format(new Date(iso)) : '—');
 
-const fields = (instant, zone) => Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit', ...CLOCK }).formatToParts(new Date(instant)).map((p) => [p.type, p.value]));
+const NUMBERS = { year: 'numeric', month: '2-digit', day: '2-digit', ...CLOCK };
+const fields = (instant, zone) => Object.fromEntries(formatter('en', zone, NUMBERS).formatToParts(new Date(instant)).map((p) => [p.type, p.value]));
 export const localDay = (instant, zone) => { const f = fields(instant, zone); return `${f.year}-${f.month}-${f.day}`; };
 export const localHour = (instant, zone) => Number(fields(instant, zone).hour);
 
@@ -87,6 +88,17 @@ export function gaps(rows) {
   return out;
 }
 
+/** Where local days begin between two instants, as { iso, left } with `left` in percent. */
+export function dayMarks(from, to, zone) {
+  const out = [];
+  for (let day = localDay(from, zone); day <= localDay(to, zone); day = addDays(day, 1)) {
+    const iso = instantIn(zone, `${day}T00:00`);
+    const left = ((Date.parse(iso) - from) / (to - from)) * 100;
+    if (left >= 0 && left < 100) out.push({ iso, left });
+  }
+  return out;
+}
+
 /** Days down, hours of the day across. An hour can be missing (null) or not exist on this day (undefined). */
 export function heat(rows, zone) {
   const days = [];
@@ -140,6 +152,12 @@ export function around(incident, zone, now) {
   return { start: [addDays(first, -1), addDays(end, -13)].sort()[1], end };
 }
 
+/** What to look at first: open before closed, then by importance, then the latest. */
+const RANK = { high: 0, medium: 1, low: 2 };
+export const byImportance = (items) => [...items].sort((a, b) => ['RESOLVED', 'DISMISSED'].includes(a.state) - ['RESOLVED', 'DISMISSED'].includes(b.state) || RANK[a.severity] - RANK[b.severity] || Date.parse(b.last_at) - Date.parse(a.last_at));
+/** Devices and meters that need a look come first, everything else keeps its order. */
+export const troubleFirst = (list) => [...list].sort((a, b) => (RANK[worst(a.incidents)] ?? 3) - (RANK[worst(b.incidents)] ?? 3) || (b.contact === 'SILENT') - (a.contact === 'SILENT'));
+
 /** The most serious open incident decides the sign beside a name. */
 export const worst = (incidents) => ['high', 'medium', 'low'].find((s) => incidents?.[s]) || null;
 export const openCount = (incidents) => Object.values(incidents || {}).reduce((a, b) => a + b, 0);
@@ -148,6 +166,10 @@ export const TONE = {
   contact: { HEARD: 'success', SILENT: 'danger', NEVER_HEARD: 'neutral', NO_SETTING: 'waiting', NO_POINTS: 'neutral', NOT_IN_SERVICE: 'neutral' },
   device: { REGISTERED: 'waiting', IN_SERVICE: 'info', PAUSED: 'neutral', REMOVED: 'neutral' },
   decision: { WAITING: 'waiting', APPROVED: 'success', REJECTED: 'danger' },
+  watch: { OFF: 'neutral', WAITING: 'success', RUNNING: 'info', LATE: 'danger', FAILING: 'danger' },
+  run: { DONE: 'success', FAILED: 'danger', INTERRUPTED: 'waiting' },
+  sent: { WAITING: 'waiting', DELIVERED: 'success', HELD_BACK: 'neutral', FAILED: 'danger' },
+  archive: { SAME: 'success', DIFFERS: 'danger', CHANGED: 'danger', MISSING: 'danger' },
   severity: { high: 'danger', medium: 'waiting', low: 'info' },
   incident: { DETECTED: 'waiting', OPEN: 'waiting', INVESTIGATING: 'info', RESOLVED: 'success', DISMISSED: 'neutral' },
   quality: { VALID: 'success', NOT_CALIBRATED: 'neutral', SUSPECT: 'waiting', INVALID: 'danger' },

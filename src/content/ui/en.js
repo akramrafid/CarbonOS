@@ -21,7 +21,7 @@ export default {
       accounting: 'Accounting & governance', intelligence: 'Intelligence & planning', geospatial: 'Land & monitoring', administration: 'Administration',
     },
     roles: {
-      org_owner: 'Owner', esg_admin: 'ESG admin', data_contributor: 'Data contributor', facility_manager: 'Facility manager', auditor: 'Auditor',
+      org_owner: 'Owner', esg_admin: 'ESG admin', data_contributor: 'Data contributor', facility_manager: 'Facility manager', facility_operator: 'Facility operator', auditor: 'Auditor',
       sustainability_controller: 'Reviewer', external_reviewer: 'External reviewer', executive_viewer: 'Viewer', supplier_collaborator: 'Supplier',
     },
     workspaceStatus: {
@@ -41,7 +41,7 @@ export default {
       changePeriod: 'Change reporting period', switchFacility: 'Filter the ledger by facility', askCopilot: 'Ask the Climate Copilot', methodology: 'View methodology',
     },
     short: {
-      overview: 'Overview', ledger: 'Ledger', evidence: 'Evidence', atlas: 'Atlas',
+      overview: 'Overview', ledger: 'Ledger', evidence: 'Evidence', atlas: 'Atlas', monitoring: 'Meters', settings: 'Settings',
     },
   },
   a11y: {
@@ -414,6 +414,9 @@ export default {
       offlineBody: 'No figure is shown instead, and nothing you saved is lost. Check the connection, then try again.',
     },
     errors: {
+      FACILITY_ACCESS_ONLY: 'This is about the whole organisation. You work at single facilities.', ACCESS_OF_ADMINISTRATORS: 'Owners and administrators see every facility.', HTTPS_NEEDED: 'Readings are accepted over an encrypted connection only.',
+      AUTOMATIC_ONLY_SIMULATED: 'Automatic checks are released for simulated meters in a demonstration only.', ARCHIVE_FIRST: 'Readings have to be archived before the time ends for which they are kept.', RETENTION_NOT_RELEASED: 'Outside a demonstration this needs the decision of the owner and the rules of the authorities first.',
+      NEWER_POLICY: 'A newer policy is already in force.', NO_ARCHIVE_POLICY: 'No approved policy asks for an archive.', NOTHING_TO_ARCHIVE: 'No reading is old enough for the archive.', TOO_MANY_READINGS: 'One day has more readings than fit into one file.',
       METER_BEHIND_OTHER: 'This meter stands behind another one whose energy is already in the ledger. Its energy would count twice.', CALIBRATION_DATES: 'The dates of the certificate do not fit together.',
       CODE_EXISTS: 'Another measuring point has this code.', CODE_NOT_PERMITTED: 'Use letters, digits, dot, hyphen and underscore only.',
       DEVICE_DOES_NOT_FIT: 'Choose a device of the same facility and the same kind, real or simulated, that is not removed.', DEVICE_EXISTS: 'A device of this maker with this serial number is already registered.',
@@ -650,7 +653,10 @@ export default {
       invitationsDescription: 'CarbonOS does not send email yet. Pass the one-time link on yourself; it works only for a signed-in person with the same verified email address.',
       noInvitations: 'No invitations.', invite: 'Invite member', email: 'Email', create: 'Create invitation', link: 'One-time link, shown once', expires: 'Expires',
       state: 'State', accepted: 'Accepted', revoked: 'Withdrawn', pending: 'Waiting', revoke: 'Withdraw',
-      done: { invite: 'Invitation created.', role: 'Role changed.', remove: 'Member removed.', revoke: 'Invitation withdrawn.' },
+      access: 'Facilities', accessAll: 'All facilities', accessNone: 'None yet: sees nothing', accessSet: 'Choose facilities', accessFor: 'Facilities of {{who}}', accessWide: 'Every facility and everything about the whole organisation',
+      accessSingle: 'Only the facilities chosen here', accessNote: 'Somebody with single facilities sees their meters, incidents, bills and evidence. Ledger, periods, factors and reports of the whole organisation stay closed. It counts from the next request.',
+      accessInvite: 'Facilities', accessByRole: 'As usual for the role', accessUsual: 'Single facilities, chosen after the person has joined', accessAdmins: 'Owners and administrators always see every facility.', save: 'Save',
+      done: { invite: 'Invitation created.', access: 'Facilities changed.', role: 'Role changed.', remove: 'Member removed.', revoke: 'Invitation withdrawn.' },
     },
     auditPage: {
       title: 'Audit trail',
@@ -952,14 +958,16 @@ export default {
     denied: {
       title: 'Not available for your role',
       body: 'This section needs the “{{permission}}” permission, which your role does not have. Ask an administrator of this organisation if you need access.',
+      facility: 'This section is about the whole organisation. You work at single facilities: open Industrial Monitoring or the Evidence Vault. An administrator can change that.',
       seeAccess: 'See what your role allows',
     },
     settings: {
       accessTitle: 'Your access', accessDescription: 'Permissions come from your role in this organisation. Only an admin can change roles.', signedInAs: 'Signed in as',
       organization: 'Organisation', role: 'Role', permissionsCaption: 'What your role allows', permission: 'Permission', allows: 'Allows', yours: 'Your role',
-      perm: { read: 'View', write: 'Contribute', review: 'Review', admin: 'Administer' },
+      facilities: 'Your facilities', everyFacility: 'All facilities', noFacility: 'None yet. An administrator has to enter where you work.',
+      perm: { read: 'View', operate: 'Look after incidents', write: 'Contribute', review: 'Review', admin: 'Administer' },
       permDetail: {
-        read: 'See records, calculations, reports and disclosures for this organisation.', write: 'Create drafts, upload evidence and submit records for review.',
+        read: 'See records, calculations, reports and disclosures for this organisation.', operate: 'Say that an incident was seen, look into it and write notes.', write: 'Create drafts, upload evidence and submit records for review.',
         review: 'Approve or reject records submitted by someone else, and read the audit trail. Nobody can approve their own record.',
         admin: 'Manage members, roles and invitations, and the organisation setup.',
       },

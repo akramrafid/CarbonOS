@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { PremiumIcon, SolarSearch as Search, SolarCloseCircle as X } from '../ui/PremiumIcon';
 import { getAllSearchableItems } from '../../config/nav.config';
 import { getCapability } from '../../config/capabilities';
-import { sectionHref } from '../../config/workspaceSections';
+import { canFollow, sectionHref } from '../../config/workspaceSections';
 import { useWorkspace } from '../../context/WorkspaceContext';
 
 // Actions that jump straight to a filtered or focused place. They only navigate; every change still happens in
@@ -15,7 +15,7 @@ import { useWorkspace } from '../../context/WorkspaceContext';
 const ACTIONS = [
   { id: 'action-review-queue', label: 'Open review queue', labelKey: 'nav.actions.reviewQueue', route: sectionHref('ledger', { status: 'SUBMITTED' }), icon: 'checklist-minimalistic-bold-duotone', requires: 'review', keywords: ['review', 'approve', 'pending', 'queue', 'submitted'] },
   { id: 'action-factor-approvals', label: 'Review emission factors awaiting approval', labelKey: 'nav.actions.factorApprovals', route: sectionHref('factors'), icon: 'calculator-bold-duotone', requires: 'review', keywords: ['factor', 'approval', 'pending', 'grid'] },
-  { id: 'action-upload-evidence', label: 'Upload evidence', labelKey: 'nav.actions.uploadEvidence', route: sectionHref('evidence'), icon: 'upload-minimalistic-bold-duotone', requires: 'write', keywords: ['upload', 'bill', 'document', 'evidence', 'invoice'] },
+  { id: 'action-upload-evidence', label: 'Upload evidence', labelKey: 'nav.actions.uploadEvidence', route: sectionHref('evidence'), icon: 'upload-minimalistic-bold-duotone', requires: 'write', facility: true, keywords: ['upload', 'bill', 'document', 'evidence', 'invoice'] },
   { id: 'action-change-period', label: 'Change reporting period', labelKey: 'nav.actions.changePeriod', route: sectionHref('periods'), icon: 'clock-circle-bold-duotone', keywords: ['period', 'year', 'reporting period', 'switch'] },
   { id: 'action-switch-facility', label: 'Filter the ledger by facility', labelKey: 'nav.actions.switchFacility', route: sectionHref('ledger'), icon: 'buildings-2-bold-duotone', keywords: ['facility', 'site', 'plant', 'switch'] },
   { id: 'action-ask-copilot', label: 'Ask the Climate Copilot', labelKey: 'nav.actions.askCopilot', route: sectionHref('copilot'), icon: 'stars-bold-duotone', keywords: ['ask', 'question', 'copilot', 'explain'] },
@@ -40,9 +40,7 @@ export function CommandPalette({ isOpen, onClose }) {
 
   // Only destinations and actions the current role can use; with no workspace open the role is unknown.
   const allItems = useMemo(() => (
-    [...ACTIONS, ...getAllSearchableItems()].filter(
-      (item) => !item.requires || !permissions || permissions.includes(item.requires),
-    )
+    [...ACTIONS, ...getAllSearchableItems()].filter((item) => canFollow(item, permissions))
   ), [permissions]);
 
   const filteredItems = useMemo(() => {

@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { SolarMenu, PremiumIcon } from '../ui/PremiumIcon';
 import { navConfig, isNavItemActive } from '../../config/nav.config';
+import { useWorkspace } from '../../context/WorkspaceContext';
 import { WithActiveSection } from './navParts';
 
 // The four destinations used most on a phone, with short labels; everything else is under "More".
@@ -14,6 +15,12 @@ const PRIMARY_TABS = [
   ['workspace-ledger', 'nav.short.ledger', 'Ledger'],
   ['workspace-evidence', 'nav.short.evidence', 'Evidence'],
   ['workspace-observatory', 'nav.short.atlas', 'Atlas'],
+];
+// Who works at single facilities has other pages.
+const FACILITY_TABS = [
+  ['workspace-monitoring', 'nav.short.monitoring', 'Meters'],
+  ['workspace-evidence', 'nav.short.evidence', 'Evidence'],
+  ['workspace-settings', 'nav.short.settings', 'Settings'],
 ];
 const ITEMS_BY_ID = Object.fromEntries(navConfig.groups.flatMap((group) => group.items.map((item) => [item.id, item])));
 
@@ -52,7 +59,8 @@ export function MobileTabBar({ onOpenDrawer }) {
 
 function Tabs({ pathname, sectionId }) {
   const { t } = useTranslation();
-  return PRIMARY_TABS.map(([id, labelKey, fallback]) => {
+  const tabs = useWorkspace()?.permissions?.includes('facility_only') ? FACILITY_TABS : PRIMARY_TABS;
+  return tabs.map(([id, labelKey, fallback]) => {
     const item = ITEMS_BY_ID[id];
     const isActive = isNavItemActive(item, pathname, sectionId);
     return (

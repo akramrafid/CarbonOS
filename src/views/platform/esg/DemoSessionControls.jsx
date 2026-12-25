@@ -29,13 +29,14 @@ export function DisconnectedWorkspacePanel({
 
 // Mirrors ROLE_PERMISSIONS in inference/esg_rag/auth.py. It only hides controls; the API decides.
 export const ESG_PERMS = {
-  org_owner: ['read', 'write', 'review', 'admin', 'lock'],
-  esg_admin: ['read', 'write', 'review', 'admin', 'lock'],
-  data_contributor: ['read', 'write'],
-  facility_manager: ['read', 'write'],
-  auditor: ['read', 'review'],
-  sustainability_controller: ['read', 'review', 'lock'],
-  external_reviewer: ['read', 'review'],
+  org_owner: ['read', 'operate', 'write', 'review', 'admin', 'lock'],
+  esg_admin: ['read', 'operate', 'write', 'review', 'admin', 'lock'],
+  data_contributor: ['read', 'operate', 'write'],
+  facility_manager: ['read', 'operate', 'write'],
+  facility_operator: ['read', 'operate'],
+  auditor: ['read', 'operate', 'review'],
+  sustainability_controller: ['read', 'operate', 'review', 'lock'],
+  external_reviewer: ['read', 'operate', 'review'],
   executive_viewer: ['read'],
   supplier_collaborator: [],
 };

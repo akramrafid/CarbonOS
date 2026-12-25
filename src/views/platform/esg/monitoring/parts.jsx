@@ -1,13 +1,13 @@
 'use client';
 
 // Small parts of the monitoring pages: states, and the curve of one meter.
-import { memo, useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { StatusChip } from '../../../../components/ui/StatusChip';
 import { ChartFrame } from '../../../../components/ui/charts/ChartFrame';
 import { axis } from '../../../../components/ui/charts/timeScale';
 import { esgGet } from '../../../../lib/esgApi';
 import { errorText } from '../ui';
-import { TONE, figure, gaps, openCount, percent, rateUnit, stepAt, steps, worst } from './monitoringModel';
+import { TONE, dayMarks, figure, gaps, openCount, percent, rateUnit, stepAt, steps, worst } from './monitoringModel';
 import { METERS, useMonitoringTexts } from './texts';
 
 export const HATCH = { backgroundImage: 'repeating-linear-gradient(135deg, currentColor 0 1px, transparent 1px 5px)' };
@@ -27,6 +27,12 @@ export function OpenIncidents({ incidents }) {
   const { M } = useMonitoringTexts();
   const count = openCount(incidents);
   return count ? <StatusChip tone={TONE.severity[worst(incidents)]}>{M('openIncidents', { count })}</StatusChip> : null;
+}
+
+/** Ask again whenever the page has asked the service again (`now` is the time of its last answer). */
+export function useAgain({ reload }, now) {
+  const seen = useRef(now);
+  useEffect(() => { if (seen.current !== now) { seen.current = now; reload(); } }, [now, reload]);
 }
 
 /** The same period for every request of a page. */
@@ -59,7 +65,7 @@ export function useSay(report) {
 }
 
 /** Everything that does not move with the pointer, so that moving it does not draw the curve again. */
-const Drawing = memo(function Drawing({ rows, scale, bands }) {
+const Drawing = memo(function Drawing({ rows, scale, bands, days }) {
   const [from, to] = [rows[0].from, rows.at(-1).to];
   const x = (t) => ((t - from) / (to - from)) * 100;
   const y = (v) => 100 - ((v - scale.min) / (scale.max - scale.min)) * 100;
@@ -68,6 +74,7 @@ const Drawing = memo(function Drawing({ rows, scale, bands }) {
   return (
     <div aria-hidden="true" className="absolute inset-0">
       {scale.ticks.map((v) => <span key={v} className={`absolute inset-x-0 border-t ${v === 0 ? 'border-border-strong' : 'border-border-subtle'}`} style={{ top: `${y(v)}%` }} />)}
+      {days.map((d) => <span key={d.iso} className="absolute inset-y-0 border-l border-border-subtle" style={{ left: `${d.left}%` }} />)}
       {gaps(rows).map((g) => <span key={g.from} data-gap className="absolute inset-y-0 min-w-px text-border-strong" style={{ ...HATCH, left: `${x(g.from)}%`, width: `${x(g.to) - x(g.from)}%` }} />)}
       {bands.map((b, i) => <span key={i} data-band={b.code} className={`absolute bottom-0 h-1.5 min-w-1 ${b.tone === 'danger' ? 'bg-status-danger' : 'bg-status-warning'}`} style={{ left: `${Math.max(0, x(b.from))}%`, width: `${Math.min(100, x(b.to)) - Math.max(0, x(b.from))}%` }} />)}
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible text-accent">
@@ -90,6 +97,7 @@ export function Curve({ report, time, onTime, onSelect, small = false, label, ti
   const say = useSay(report);
   const rows = useMemo(() => steps(report), [report]);
   const bands = useMemo(() => bandsOf(report), [report]);
+  const days = useMemo(() => (rows.length && report.step !== 'day' ? dayMarks(rows[0].from, rows.at(-1).to, report.time_zone) : []), [rows, report]);
   const scale = axis([0, ...rows.map((r) => r.value).filter((v) => v !== null)]);
   if (!rows.length || !scale) return <p className="text-ui text-fg-secondary">{M('chart.nothing')}</p>;
   const [from, to] = [rows[0].from, rows.at(-1).to];
@@ -102,7 +110,7 @@ export function Curve({ report, time, onTime, onSelect, small = false, label, ti
   const pointer = { onPointerMove: (e) => onTime(find(e)), onPointerDown: (e) => onTime(find(e)), onPointerLeave: () => onTime(null), onClick: onSelect && ((e) => { const r = rows[stepAt(rows, find(e))]; if (r) onSelect(r); }) };
   const inside = (
     <>
-      <Drawing rows={rows} scale={scale} bands={bands} />
+      <Drawing rows={rows} scale={scale} bands={bands} days={days} />
       {chosen && (
         <div aria-hidden="true" className="pointer-events-none">
           <span className="absolute inset-y-0 border-l border-fg-muted" style={{ left: `${left}%` }} />
