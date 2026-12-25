@@ -1,5 +1,6 @@
 """HTTP layer of meters (mounted under /api/esg/meters). Rules are in meter_registry, meter_entrance, meter_views and meter_incidents."""
 import datetime as dt
+import os
 from typing import Annotated, List, Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
@@ -32,7 +33,10 @@ class Strict(BaseModel):
 # --- the entrance: a gateway with its key, no person -------------------------------------------------------------------
 
 async def _body(request: Request) -> bytes:
-    """The bytes as sent, cut off as soon as they are too many."""
+    """The bytes as sent, cut off as soon as they are too many. In production a key never travels over an open line unnoticed: the scheme
+    is that of the connection, or what a proxy named in FORWARDED_ALLOW_IPS reports."""
+    if os.getenv("ESG_ENV") == "production" and request.url.scheme != "https":
+        raise HTTPException(403, "Readings are taken over HTTPS only", headers={"X-Error-Code": "HTTPS_NEEDED"})
     out = bytearray()
     async for part in request.stream():
         out += part
