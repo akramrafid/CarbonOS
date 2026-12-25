@@ -2,6 +2,8 @@
 
 Sensors and meters, phase P09. Checked on 25 December 2026.
 
+> **Later on the same day** the owner chose way B: [ADR-0001](../../adr/0001-p09-software-first.md). Isolated software work is open; connections to the outside, real devices and production stay blocked. The report below is unchanged.
+
 **No device work has started.** Two conditions are not met, and only the owner can meet them:
 
 1. **Nobody has confirmed that the old Blynk device token is dead.** P09 requires this before any device work.
