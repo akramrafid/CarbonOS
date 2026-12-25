@@ -63,7 +63,7 @@ def value(x, years: int, discount_pct: D, first_cost: D) -> D:
 
 def scenario(x, years: int, discount_pct: D, first_cost: D, spread_pct: D) -> dict:
     """The result, and how far it moves when one assumption at a time is lower or higher by `spread_pct` of itself."""
-    bad = [k for k in INPUTS if x.get(k) is None or not x[k].is_finite() or x[k] < 0] + [k for k in ("delivered_pct", "fee_pct") if x.get(k) is not None and x[k] > 100]
+    bad = [k for k in INPUTS if x.get(k) is None or not x[k].is_finite() or x[k] < 0 or k.endswith("_pct") and x[k] > 100]
     if bad or not 1 <= years <= 100 or not 0 <= spread_pct <= 100 or discount_pct <= -100:
         raise ValueError("ASSUMPTION_OUT_OF_RANGE")
     with localcontext(prec=40):

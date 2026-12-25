@@ -760,6 +760,19 @@ class Facilities(CarbonCase):
             self.assertEqual(self.call("local", method, path, body, 403), "FACILITY_ACCESS_ONLY")
         self.assertEqual(self.lot(p, who="local", status=403), "FACILITY_ACCESS_ONLY")
 
+    def test_the_rules_hold_without_the_routes(self):
+        """The routes refuse first. The functions behind them refuse on their own, too."""
+        from esg_rag import carbon_ledger, carbon_outside, carbon_prices
+        from esg_rag.auth import Principal
+        p = self.project(facility_id=self.fac)
+        me = Principal(sub="local", organization_id=self.org_a, role="org_owner", is_demo=False, is_platform_operator=False, facilities=frozenset({self.fac}))
+        with self.Session() as db:
+            for fn, args in ((cs.step, (p, "IN_PREPARATION", "go on")), (cs.freeze, (p, "x")), (cs.trace, ("x",)), (cs.outside, (p, "STATEMENT", {})), (carbon_ledger.propose_lot, (p, {})), (carbon_outside.invite, (p, {})),
+                             (carbon_prices.market, ()), (carbon_prices.observe, ({},)), (carbon_prices.calculate, ({},))):
+                with self.subTest(fn.__name__), self.assertRaises(cs.CodedError) as e:
+                    fn(db, me, *args)
+                self.assertEqual(e.exception.code, "FACILITY_ACCESS_ONLY")
+
     @unittest.skipUnless(TEST_DB, "row-level security: PostgreSQL only")
     def test_the_database_refuses_a_block_from_them(self):
         from esg_rag import tenancy
