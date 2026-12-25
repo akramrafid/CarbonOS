@@ -360,7 +360,7 @@ def register_accredited_validator(
     validator_name: str,
     validator_organization: str,
     public_key_hex: str,
-    accreditation_standard: str = "Verra VVB / ISO 14065",
+    accreditation_standard: str,
     registered_by_sub: Optional[str] = None,
 ) -> AccreditedValidator:
     """Registers or updates an accredited external VVB public key in the trust registry."""

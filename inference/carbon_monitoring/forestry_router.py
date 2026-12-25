@@ -32,7 +32,7 @@ class CreateStratumRequest(BaseModel):
     area_ha: float = Field(..., gt=0)
     root_to_shoot_ratio: float = Field(0.24, gt=0, le=1.5)
     carbon_fraction: Optional[float] = Field(None, gt=0.2, le=0.6)
-    buffer_pool_pct: float = Field(18.0, ge=0, le=60.0)
+    buffer_pool_pct: Optional[float] = Field(None, ge=0, le=100, description="From the risk rating of this project. Nothing is assumed when it is not stated")
 
 
 class TreeInput(BaseModel):
@@ -83,8 +83,8 @@ class CreatePlotRequest(BaseModel):
 class ComputeEpochDeltaRequest(BaseModel):
     baseline_period_id: str
     current_period_id: str
-    delta_baseline_tco2e: float = Field(0.0, ge=0)
-    leakage_tco2e: float = Field(0.0, ge=0)
+    delta_baseline_tco2e: float = Field(..., ge=0)  # not stated is not zero
+    leakage_tco2e: float = Field(..., ge=0)
 
 
 class SpatialCvRow(BaseModel):

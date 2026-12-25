@@ -67,7 +67,7 @@ class RegisterValidatorRequest(BaseModel):
     validator_name: str
     validator_organization: str
     public_key_hex: str
-    accreditation_standard: str = "Verra VVB / ISO 14065"
+    accreditation_standard: str = Field(..., min_length=3, max_length=100)  # as the administrator states it; not checked here
 
 
 def _get_tenant_job(db: Session, job_id: str, organization_id: str) -> AnalysisJob:
@@ -1277,6 +1277,7 @@ def list_accredited_validators(
             "validator_organization": v.validator_organization,
             "public_key_hex": v.public_key_hex,
             "accreditation_standard": v.accreditation_standard,
+            "accreditation_checked": False,  # a statement of the administrator
             "is_active": v.is_active,
             "revoked_at": v.revoked_at.isoformat() if v.revoked_at else None,
         }
@@ -1290,7 +1291,7 @@ def create_accredited_validator(
     principal: Principal = Depends(require("admin")),
     db: Session = Depends(get_db),
 ):
-    """Registers an external accredited VVB/DOE Ed25519 public key (admin only)."""
+    """Stores the public key of an outside reviewer (admin only). The accreditation is a statement and is not checked here."""
     try:
         entry = provenance_utils.register_accredited_validator(
             db,

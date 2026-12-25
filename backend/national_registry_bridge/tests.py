@@ -86,10 +86,13 @@ class RegistryBridgeTests(TestCase):
         r = self.a.patch(url, {"organization_id": f"user-{self.user_b.pk}", "eligibility_status": "positive_list"})
         self.assertEqual((r.data["organization_id"], r.data["eligibility_status"]), (f"user-{self.user_a.pk}", "pending_review"))
 
-    def test_overlap_is_refused_without_naming_the_other_tenants_project(self):
-        r = self.b.post(f"{BASE}/projects/", {**self.body, "project_name": "Copy", "polygon_geojson": square(89.55, 22.25)}, format="json")
-        self.assertEqual(r.status_code, 400)
-        self.assertNotIn("Block A", json.dumps(r.data))
+    def test_overlap_is_refused_within_the_own_organization_and_says_nothing_about_others(self):
+        # P10, A5: an answer about the land of others would tell where they work.
+        copy = {**self.body, "project_name": "Copy", "polygon_geojson": square(89.55, 22.25)}
+        self.assertEqual(self.a.post(f"{BASE}/projects/", copy, format="json").status_code, 400)
+        r = self.b.post(f"{BASE}/projects/", copy, format="json")
+        self.assertEqual(r.status_code, 201)
+        self.assertNotIn("Block A", json.dumps(r.data, default=str))
         ok = self.b.post(f"{BASE}/projects/", {**self.body, "polygon_geojson": square(91.0, 24.0)}, format="json")
         self.assertEqual(ok.status_code, 201)
         moved = self.b.patch(f"{BASE}/projects/{ok.data['id']}/", {"polygon_geojson": square(89.55, 22.25)})

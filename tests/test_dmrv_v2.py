@@ -323,6 +323,7 @@ class TestDMRVv2TestSuite(unittest.TestCase):
             validator_name="Dr. Aris Thorne",
             validator_organization="TUV SUD Forest Carbon",
             public_key_hex=v1_keys["public_key_hex"],
+            accreditation_standard="stated in this test",
         )
         v1_sig = provenance_utils.sign_record_hash(prov_record.record_hash, v1_keys["private_key_hex"])
         provenance_utils.add_validator_signature(
@@ -344,6 +345,7 @@ class TestDMRVv2TestSuite(unittest.TestCase):
             validator_name="Kazi Rahman",
             validator_organization="Bangladesh Forest Department",
             public_key_hex=v2_keys["public_key_hex"],
+            accreditation_standard="stated in this test",
         )
         v2_sig = provenance_utils.sign_record_hash(prov_record.record_hash, v2_keys["private_key_hex"])
         provenance_utils.add_validator_signature(
@@ -425,7 +427,11 @@ class TestDMRVv2TestSuite(unittest.TestCase):
         self.db.commit()
 
         keys = provenance_utils.generate_validator_keypair()
+        silent = self.client.post("/api/carbon/validators", headers=self.headers, json={
+            "validator_id": "VVB-API-TEST", "validator_name": "Auditor Jane", "validator_organization": "Global Carbon Certifiers", "public_key_hex": keys["public_key_hex"]})
+        self.assertEqual(silent.status_code, 422)  # P10, A3: no accreditation is assumed for anybody
         reg_resp = self.client.post("/api/carbon/validators", json={
+            "accreditation_standard": "stated by the administrator",
             "validator_id": "VVB-API-TEST",
             "validator_name": "Auditor Jane",
             "validator_organization": "Global Carbon Certifiers",

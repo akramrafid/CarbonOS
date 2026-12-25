@@ -1,5 +1,5 @@
 """
-osm_intelligence.py - OpenStreetMap Vector & Verra VM0047 Spatial Context Engine
+osm_intelligence.py - OpenStreetMap vector context of a project's surroundings
 
 Primary data source: QuackOSM + DuckDB over a local Bangladesh `.osm.pbf` extract
 (configured via OSM_PBF_PATH or placed at inference/data/bangladesh-latest.osm.pbf).
@@ -76,7 +76,7 @@ LAYER_FEATURE_CAPS = {
     "industrial": 180,
 }
 
-# Flat QuackOSM tag filter extracting Verra VM0047 relevant environmental & encroachment tags
+# Flat QuackOSM tag filter extracting environmental & encroachment tags
 QUACKOSM_TAGS_FILTER: Dict[str, Any] = {
     "landuse": ["forest", "orchard", "farmland", "meadow", "grass", "paddy", "aquaculture", "industrial", "quarry"],
     "natural": ["wood", "wetland", "scrub", "water", "coastline"],
@@ -173,7 +173,8 @@ def _from_local_km(geom: BaseGeometry, origin_lon: float, origin_lat: float) -> 
 
 def compute_leakage_belt_geometry(polygon_geojson: Any, buffer_km: float = 10.0) -> Dict[str, Any]:
     """
-    Computes the metric buffer_km outer ring surrounding the project AOI under Verra VM0047.
+    Computes the metric buffer_km outer ring surrounding the project AOI, to look at what lies around it.
+    Not a leakage area of a methodology: VM0047 v1.1 treats leakage with the module VMD0054, not with a ring (P10, A4).
     Returns both the Shapely geometries (internal) and serialized GeoJSON / area in hectares.
     """
     clamped_km = max(1.0, min(25.0, float(buffer_km)))
@@ -567,7 +568,7 @@ def compute_belt_metrics(
     belt_area_ha: float,
 ) -> Dict[str, Any]:
     """
-    Computes Verra VM0047 spatial pressure metrics inside the 10 km leakage belt ring
+    Computes spatial pressure metrics inside the 10 km ring around the project
     using local metric projection around the belt centroid.
     """
     centroid = belt_poly.centroid
@@ -687,7 +688,7 @@ def extract_osm_context(
 ) -> Dict[str, Any]:
     """
     Extracts OSM vector overlays (forest, water, roads, industrial) and computes real
-    Verra VM0047 10 km leakage belt metrics.
+    Metrics of the 10 km ring around the project. Context only, no leakage figure of a methodology.
 
     Resolution order:
       1. QuackOSM + DuckDB querying a local Bangladesh `.osm.pbf` extract if present.

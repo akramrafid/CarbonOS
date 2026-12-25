@@ -63,8 +63,11 @@ class RegistryProjectViewSet(viewsets.ModelViewSet):
         polygon = serializer.validated_data.get("polygon_geojson")
         if not polygon:
             return
+        # Only the own organization: an answer about others would tell where they work (P10, A5).
+        org = serializer.instance.organization_id if serializer.instance else _resolve_user_org_id(self.request)
+        own = RegistryProject.objects.filter(organization_id=org)
         try:
-            check_aoi_polygon_overlap(polygon, RegistryProject.objects.all(), exclude_project_id=exclude_id)
+            check_aoi_polygon_overlap(polygon, own, exclude_project_id=exclude_id)
         except AoiOverlapError as err:
             raise ValidationError({"polygon_geojson": str(err)})
         except (ValueError, TypeError, KeyError, IndexError, AttributeError):

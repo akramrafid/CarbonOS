@@ -152,6 +152,5 @@ def check_aoi_polygon_overlap(
             overlaps.append(overlap_pct)
 
     if overlaps:
-        # The other project may belong to another tenant, so it is not named.
         raise AoiOverlapError("This boundary overlaps a project that is already recorded.")
     return {"checked": True, "overlaps": []}
