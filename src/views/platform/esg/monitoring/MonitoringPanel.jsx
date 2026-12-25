@@ -2,41 +2,20 @@
 
 // Industrial monitoring: what the meters of a facility counted, how far that can be used, and what needs a look.
 // Facility, meter and days are chosen once and hold for every view. Nothing on these pages changes a reading or a machine.
-import { Suspense, useEffect, useState } from 'react';
-import dynamic from 'next/dynamic';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { CapabilityStatus } from '../../../../components/ui/CapabilityStatus';
 import { DateRangePicker } from '../../../../components/ui/Fields';
-import { LoadingState } from '../../../../components/ui/States';
 import { Tabs } from '../../../../components/ui/Tabs';
 import { esgSend } from '../../../../lib/esgApi';
 import { Button, Loading, Notice, Panel, Select, keepInAddress, useAction, useEsgData } from '../ui';
 import { MOST_DAYS, addDays, daysIn, lastDays, localDay, openCount, tree, validRange } from './monitoringModel';
 import { Simulated } from './parts';
 import { METERS, useMonitoringTexts } from './texts';
+import { VIEWS, viewIn } from './views';
 
-const loading = () => <LoadingState rows={6} />;
-const SiteView = dynamic(() => import('./SiteView'), { loading });
-const PointView = dynamic(() => import('./PointView'), { loading });
-const DevicesView = dynamic(() => import('./DevicesView'), { loading });
-const IncidentsView = dynamic(() => import('./IncidentsView'), { loading });
-const CompareView = dynamic(() => import('./CompareView'), { loading });
-// Drawn once by the server as nothing at all, so that it names the script of the open view in the page: the script then comes with
-// the others and not after the first answer of the service (0.5 s on a phone).
-const nothing = () => ({ default: () => null });
-const EARLY = {
-  site: dynamic(() => import('./SiteView').then(nothing)), meter: dynamic(() => import('./PointView').then(nothing)), devices: dynamic(() => import('./DevicesView').then(nothing)),
-  incidents: dynamic(() => import('./IncidentsView').then(nothing)), compare: dynamic(() => import('./CompareView').then(nothing)),
-};
-const VIEWS = ['site', 'meter', 'devices', 'incidents', 'compare'];
-const viewIn = (address) => (VIEWS.includes(address.get('view')) ? address.get('view') : 'site');
 const PRESETS = [1, 2, 7, 28];
 const AGAIN_EVERY = 60_000;
-
-export function Opening() {
-  const View = EARLY[viewIn(useSearchParams())];
-  return <Suspense fallback={null}><View /></Suspense>;
-}
 
 export default function MonitoringPanel({ can, me, isDemo }) {
   const { M, when } = useMonitoringTexts();
@@ -73,6 +52,7 @@ export default function MonitoringPanel({ can, me, isDemo }) {
   const chooseRange = (next) => { setOwn(next); keepInAddress('from', next?.start); keepInAddress('to', next?.end); };
   const choosePreset = (value) => { if (value === 'own') { chooseRange(range); return; } setDays(Number(value)); chooseRange(null); };
   const shared = { facility, zone, range, points, devices, can, me, reload, now: data?.now, choosePoint, chooseRange, show, showIncidents, subject };
+  const View = VIEWS[view];
   const hasRange = view !== 'devices' && view !== 'incidents';
 
   return (
@@ -82,7 +62,7 @@ export default function MonitoringPanel({ can, me, isDemo }) {
         <>
           <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-y border-border-subtle py-4" data-monitoring-head>
             <div className="flex min-w-0 flex-1 flex-wrap items-end gap-x-4 gap-y-3">
-              <div className="w-full sm:w-72"><Select label={M('facility')} value={facility.id} onChange={(e) => chooseFacility(e.target.value)} options={facilities.map((f) => [f.id, openAt(f.id) ? `${f.name} · ${M('openIncidents', { count: openAt(f.id) })}` : f.name])} /></div>
+              <div className="w-full sm:w-80"><Select label={M('facility')} value={facility.id} onChange={(e) => chooseFacility(e.target.value)} options={facilities.map((f) => [f.id, openAt(f.id) ? `${f.name} (${openAt(f.id)})` : f.name])} /></div>
               {hasRange && points.length > 0 && <div className="w-full sm:w-44"><Select label={M('period')} value={own ? 'own' : days} onChange={(e) => choosePreset(e.target.value)} options={[...PRESETS.map((d) => [d, d === 1 ? M('today') : M('lastDays', { count: d })]), ['own', M('ownDays')]]} /></div>}
               {hasRange && own && <div className="w-full sm:w-80"><OwnDays key={`${own.start}${own.end}`} range={own} today={today} onChange={chooseRange} /></div>}
             </div>
@@ -93,16 +73,10 @@ export default function MonitoringPanel({ can, me, isDemo }) {
           </div>
           {points.some((p) => p.simulated) && <p role="note" data-simulated-notice className="flex items-baseline gap-x-3 text-ui text-fg-secondary"><Simulated /><span>{M('simulatedNote')}</span></p>}
           {others.length > 0 && <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-ui text-fg-secondary" data-other-facilities>{M('alsoOpen')}{others.slice(0, 5).map((f) => <Button key={f.id} variant="link" className="!min-h-0" onClick={() => chooseFacility(f.id)}>{f.name} ({openAt(f.id)})</Button>)}</p>}
-          <Tabs label={M('views')} activeTab={view} onChange={(id) => { setSubject(''); show(id); }} tabs={VIEWS.map((id) => ({ id, label: id === 'incidents' && open ? M('view.incidentsCount', { count: open }) : M(`view.${id}`) }))} />
+          <Tabs label={M('views')} activeTab={view} onChange={(id) => { setSubject(''); show(id); }} tabs={Object.keys(VIEWS).map((id) => ({ id, label: id === 'incidents' && open ? M('view.incidentsCount', { count: open }) : M(`view.${id}`) }))} />
           <div role="tabpanel" aria-label={M(`view.${view}`)} data-monitoring-view={view} key={`${view}-${facility.id}`}>
-            {points.length === 0 && ['site', 'meter', 'compare'].includes(view) ? <NothingYet {...{ facility, can, isDemo, reload, show }} /> : (
-              <>
-                {view === 'site' && <SiteView {...shared} />}
-                {view === 'meter' && <PointView key={point.id} {...shared} point={point} />}
-                {view === 'devices' && <DevicesView {...shared} isDemo={isDemo} />}
-                {view === 'incidents' && <IncidentsView {...shared} />}
-                {view === 'compare' && <CompareView {...shared} />}
-              </>)}
+            {points.length === 0 && ['site', 'meter', 'compare'].includes(view) ? <NothingYet {...{ facility, can, isDemo, reload, show }} />
+              : <View key={view === 'meter' ? point.id : view} {...shared} isDemo={isDemo} {...(view === 'meter' ? { point } : {})} />}
           </div>
           <p className="border-t border-border-subtle pt-4 text-caption text-fg-secondary" data-monitoring-notice>{M('notice')}</p>
         </>))}</Loading>

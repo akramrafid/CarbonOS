@@ -12,9 +12,7 @@ them. Notices go to a test file on this computer (notice_sink); no message leave
 import datetime as dt
 import logging
 import os
-import signal
 import sys
-import threading
 import time
 
 from sqlalchemy import func, or_, select, text, update
@@ -28,6 +26,7 @@ from .ledger import DomainError, _get, _need, _serialize, audit
 from .ledger_models import Facility, _now
 from .meter_tables import INCIDENT_CLOSED, SIMULATED, Incident, MeterWatch, MeterWatchRun, Notice
 from .models import ESGOrganization
+from .stopping import Stop
 
 log = logging.getLogger("esg.watch")
 SYSTEM = "system:meter-watch"
@@ -38,7 +37,7 @@ BACKOFF_MOST = dt.timedelta(hours=6)
 SEND_TRIES = 5
 RANK = {"high": 3, "medium": 2, "low": 1, "none": 9}
 USUAL = {"enabled": False, "every_minutes": 15, "quiet_minutes": 240, "notify_from": "high"}
-stop = threading.Event()
+stop = Stop()
 
 
 class TooLong(Exception):
@@ -179,6 +178,13 @@ def look_once(session=SessionLocal, worker=None, now=None) -> bool:
 
 def _failed(db, org, facility, watch, worker, due, started, error, now=None):
     w = db.query(MeterWatch).filter(MeterWatch.id == watch).populate_existing().one()
+    if error == "STOPPED":  # somebody stopped this process in good order: no failure, and the next process looks at once
+        if _finish(db, watch, worker, due):
+            db.add(MeterWatchRun(organization_id=org, facility_id=facility, due_at=due, started_at=started, finished_at=now or _now(), result="INTERRUPTED", worker=worker))
+            db.commit()
+        else:
+            db.rollback()
+        return
     wait = min(dt.timedelta(minutes=w.every_minutes) * 2 ** min(w.failures, 10), BACKOFF_MOST)
     if _finish(db, watch, worker, due, due_at=(now or _now()) + wait, failures=w.failures + 1, last_error=error):
         db.add(MeterWatchRun(organization_id=org, facility_id=facility, due_at=due, started_at=started, finished_at=now or _now(), result="FAILED", worker=worker, error=error))
@@ -227,8 +233,7 @@ def deliver(db, org, facility, now=None) -> int:
 
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-    for name in (signal.SIGINT, signal.SIGTERM):
-        signal.signal(name, lambda *_: stop.set())
+    stop.on_signals()
     while not stop.is_set():
         try:
             busy = look_once()

@@ -340,7 +340,7 @@ class Notices(WatchCase):
         self.assertEqual(len({m["id"] for m in self.lines()}), 1)
 
 
-del MeterCase, WatchCase
+del MeterCase
 
 if __name__ == "__main__":
     unittest.main()

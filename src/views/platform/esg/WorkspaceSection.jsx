@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { canOpenSection, sectionHref } from '../../../config/workspaceSections';
 import { CapabilityStatus } from '../../../components/ui/CapabilityStatus';
 import { LoadingState } from '../../../components/ui/States';
+import EarlyView from './monitoring/views';
 import { Panel } from './ui';
 
 // Each section is its own chunk, so a section URL loads only the panel it shows instead of all thirteen (Phase 03-R:
@@ -55,6 +56,7 @@ export function SectionOpening({ section, label, isDemo }) {
       {['climate', 'studio', 'observatory', 'monitoring'].includes(section.panel) && <CapabilityStatus id={section.capability} withNote className="mb-5" />}
       {section.panel !== 'overview' && <LoadingState label={label} rows={6} />}
       {Section && <Section opening isDemo={isDemo} />}
+      {section.panel === 'monitoring' && <EarlyView />}
     </>
   );
 }
