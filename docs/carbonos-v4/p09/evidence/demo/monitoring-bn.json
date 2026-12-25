@@ -1,0 +1,109 @@
+{
+  "commit": "9550200",
+  "uncommitted_changes": true,
+  "fixture": "53e836042f39",
+  "dataset": {
+    "id": "shapla-textiles-demo",
+    "version": "1.0.0",
+    "sha256": "e3fbd5687c193da0f331af7112e0fbd40137482c647bf0d49138a1e7793942e4",
+    "notice": "Everything here is fictional: the company, the factories, the utilities, the bills and the readings. Do not use any value as a real factor or statistic."
+  },
+  "runtime": "offline_local",
+  "network": "refused",
+  "presenter": "automated browser, not a person",
+  "segment": "monitoring",
+  "browser": "chromium 161.0.8219.4",
+  "language": "bn",
+  "theme": "dark",
+  "passed": 2,
+  "runs": [
+    {
+      "run": 1,
+      "pass": true,
+      "steps": [
+        {
+          "name": "1-nothing-yet",
+          "ms": 392
+        },
+        {
+          "name": "2-the-invented-factory",
+          "ms": 2505
+        },
+        {
+          "name": "3-one-instant",
+          "ms": 20
+        },
+        {
+          "name": "4-one-meter",
+          "ms": 285
+        },
+        {
+          "name": "5-the-check",
+          "ms": 1023
+        },
+        {
+          "name": "6-why",
+          "ms": 98
+        },
+        {
+          "name": "7-a-second-person",
+          "ms": 575
+        },
+        {
+          "name": "8-not-in-the-ledger",
+          "ms": 807
+        },
+        {
+          "name": "reset",
+          "ms": 2714
+        }
+      ],
+      "started": "2026-12-25T07:53:28.432Z",
+      "seconds": 9.871
+    },
+    {
+      "run": 2,
+      "pass": true,
+      "steps": [
+        {
+          "name": "1-nothing-yet",
+          "ms": 377
+        },
+        {
+          "name": "2-the-invented-factory",
+          "ms": 2544
+        },
+        {
+          "name": "3-one-instant",
+          "ms": 18
+        },
+        {
+          "name": "4-one-meter",
+          "ms": 384
+        },
+        {
+          "name": "5-the-check",
+          "ms": 989
+        },
+        {
+          "name": "6-why",
+          "ms": 97
+        },
+        {
+          "name": "7-a-second-person",
+          "ms": 524
+        },
+        {
+          "name": "8-not-in-the-ledger",
+          "ms": 793
+        },
+        {
+          "name": "reset",
+          "ms": 2705
+        }
+      ],
+      "started": "2026-12-25T07:53:38.303Z",
+      "seconds": 9.901
+    }
+  ]
+}

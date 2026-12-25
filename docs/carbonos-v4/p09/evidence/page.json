@@ -1,0 +1,47 @@
+{
+ "desktop: site": {
+  "runs": 5,
+  "first_content_ms": 60,
+  "largest_content_ms": 168,
+  "figures_shown_ms": 889,
+  "all_curves_ms": 895,
+  "layout_shift_worst": 0.005
+ },
+ "desktop: meter": {
+  "runs": 5,
+  "first_content_ms": 60,
+  "largest_content_ms": 164,
+  "figures_shown_ms": 892,
+  "layout_shift_worst": 0.002
+ },
+ "desktop, slow processor: site": {
+  "runs": 3,
+  "first_content_ms": 180,
+  "largest_content_ms": 548,
+  "figures_shown_ms": 1176,
+  "all_curves_ms": 1196,
+  "layout_shift_worst": 0.004
+ },
+ "desktop, slow processor: meter": {
+  "runs": 3,
+  "first_content_ms": 140,
+  "largest_content_ms": 496,
+  "figures_shown_ms": 1119,
+  "layout_shift_worst": 0.002
+ },
+ "phone, slow processor and slow 4G: site": {
+  "runs": 3,
+  "first_content_ms": 672,
+  "largest_content_ms": 672,
+  "figures_shown_ms": 3620,
+  "all_curves_ms": 3707,
+  "layout_shift_worst": 0
+ },
+ "phone, slow processor and slow 4G: meter": {
+  "runs": 3,
+  "first_content_ms": 688,
+  "largest_content_ms": 2948,
+  "figures_shown_ms": 3631,
+  "layout_shift_worst": 0
+ }
+}

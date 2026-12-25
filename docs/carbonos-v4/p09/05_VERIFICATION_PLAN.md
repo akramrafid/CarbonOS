@@ -1,5 +1,7 @@
 # 05. Verification plan and order of work
 
+> Results: [19](19_FAULTS_AND_VERIFICATION.md) and [22](22_P09_ACCEPTANCE_REPORT.md). The limits below are unchanged.
+
 The limits below were written **before any code exists**. They become binding with the first commit on the P09 branch. Afterwards a limit may become stricter. Making one easier needs the owner's approval, with the old limit and the failed result still shown.
 
 ## Limits

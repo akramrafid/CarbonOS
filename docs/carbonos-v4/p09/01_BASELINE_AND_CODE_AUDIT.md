@@ -33,6 +33,8 @@ The brief says that the approved roadmap decides. So these points need the owner
 
 ## Faults found
 
+> Written before any work. All five were corrected afterwards: [06](06_R00_OLD_FAULTS_CORRECTED.md).
+
 All five are **older than P09** and were confirmed with small scripts on empty databases. **Nothing was corrected**, because work on device code is stopped.
 
 | # | Fault | Shown by | Effect | Planned answer |

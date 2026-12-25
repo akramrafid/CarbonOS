@@ -1,0 +1,85 @@
+{
+  "commit": "9550200",
+  "uncommitted_changes": true,
+  "fixture": "53e836042f39",
+  "dataset": {
+    "id": "shapla-textiles-demo",
+    "version": "1.0.0",
+    "sha256": "e3fbd5687c193da0f331af7112e0fbd40137482c647bf0d49138a1e7793942e4",
+    "notice": "Everything here is fictional: the company, the factories, the utilities, the bills and the readings. Do not use any value as a real factor or statistic."
+  },
+  "runtime": "offline_local",
+  "network": "refused",
+  "presenter": "automated browser, not a person",
+  "segment": "main",
+  "browser": "chromium 161.0.8219.4",
+  "language": "en",
+  "theme": "dark",
+  "passed": 1,
+  "runs": [
+    {
+      "run": 1,
+      "pass": true,
+      "steps": [
+        {
+          "name": "home",
+          "ms": 124
+        },
+        {
+          "name": "challenge",
+          "ms": 55
+        },
+        {
+          "name": "workspace",
+          "ms": 191
+        },
+        {
+          "name": "upload",
+          "ms": 1735
+        },
+        {
+          "name": "check-values",
+          "ms": 450
+        },
+        {
+          "name": "send",
+          "ms": 132
+        },
+        {
+          "name": "own-record",
+          "ms": 24
+        },
+        {
+          "name": "approve",
+          "ms": 236
+        },
+        {
+          "name": "calculate",
+          "ms": 452
+        },
+        {
+          "name": "report",
+          "ms": 72
+        },
+        {
+          "name": "evidence",
+          "ms": 427
+        },
+        {
+          "name": "project-file",
+          "ms": 53
+        },
+        {
+          "name": "proposal",
+          "ms": 25
+        },
+        {
+          "name": "reset",
+          "ms": 2783
+        }
+      ],
+      "started": "2026-12-25T07:53:48.721Z",
+      "seconds": 8.99
+    }
+  ]
+}

@@ -1,6 +1,17 @@
 # 02. Planned architecture and decisions
 
-**A plan. Nothing here is built.** The aim is the smallest structure that is safe and can carry one pilot factory.
+**Written as a plan before the first line of code.** The aim is the smallest structure that is safe and can carry one pilot factory. The software now exists; what was built differently:
+
+| Decision | Now | Why |
+|---|---|---|
+| 1. Inside the existing service | Same program, but the entrance runs as a **second process** | The condition "slows other pages in the load test" came true ([16](16_PERFORMANCE.md)) |
+| 6. One table for each month | One table | Fast enough with 60 million rows ([16](16_PERFORMANCE.md)) |
+| 7. Pages ask every 15 seconds | Every minute | Meters report each minute at most |
+| 8. Signatures later | Built, optional for each key | Asked for in R00 |
+| Message | Batch number and time are headers, not fields | The signature covers the exact bytes of the content |
+| Tables | Slightly different names | [10](10_DATA_MODEL_AND_PROVENANCE.md) |
+
+The rest of this page is the plan as it was.
 
 ## Way of a reading
 

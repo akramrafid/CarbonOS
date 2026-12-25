@@ -55,7 +55,7 @@ def fill():
             c.execute(sa.text("SET session_replication_role = replica"))
             # by minute first, as readings arrive: the rows of one point are spread over the whole table
             c.execute(sa.text("INSERT INTO esg_reading (point_id, at, organization_id, value, origin, batch_id, received_at) SELECT 'point-' || p, cast(:s AS timestamptz) + m * interval '1 minute', 'o', "
-                              "(100000 + m * 1.25)::text, 'PHYSICAL', 'b', cast(:s AS timestamptz) + m * interval '1 minute' FROM generate_series(0, :m) m, generate_series(:a, :b) p"),
+                              "(100000 + m * 1.25)::text, 'PHYSICAL', md5(m || '-' || :a), cast(:s AS timestamptz) + m * interval '1 minute' FROM generate_series(0, :m) m, generate_series(:a, :b) p"),
                       {"s": START, "m": MINUTES - 1, "a": first, "b": min(first + 99, points)})
     with e.connect().execution_options(isolation_level="AUTOCOMMIT") as c:
         c.execute(sa.text("VACUUM ANALYZE esg_reading"))

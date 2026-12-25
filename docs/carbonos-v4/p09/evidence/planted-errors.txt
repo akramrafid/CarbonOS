@@ -1,0 +1,61 @@
+noticed  the transformer ratio forgotten
+noticed  one unit lost each time a counter passes its end
+noticed  a reset counter read as no use
+noticed  impossible amounts accepted
+noticed  no upper limit at all
+noticed  a line drawn across every gap
+noticed  the usual distance treated as a gap
+noticed  the counter's amount across a gap thrown away
+noticed  use inside a gap spread evenly over the hours
+noticed  power counted double
+noticed  steps instead of lines between readings
+noticed  the same amount in every hour it touches
+noticed  a total although time is missing
+noticed  missing time read as standstill in the average
+noticed  a peak from a part of a quarter of an hour
+noticed  apparent power added as numbers
+noticed  an unknown accuracy read as perfect
+noticed  a bill judged with a tenth of the time missing
+noticed  a judgement from a meter without a valid certificate
+noticed  missing time held against the bill
+noticed  missing time excuses a meter that shows more
+noticed  a machine that was silent called running
+noticed  the end of the time not named as missing
+noticed  times cut to whole seconds
+noticed  impossible values used
+noticed  one wrong reading of a counter spoils both sides
+noticed  every meter called calibrated
+noticed  impossible readings counted
+noticed  missing readings not named
+noticed  a jump judged by the second
+noticed  the past never ends
+noticed  nothing is ever usual
+noticed  one hour is enough for a flag
+noticed  a missing hour ends a run
+noticed  the gate for real devices open
+noticed  simulated devices in an ordinary organization
+noticed  a setting approved by its author
+noticed  two waiting settings close a circle
+noticed  the key itself stored
+noticed  a proposed setting counts
+noticed  a certificate without a checked document
+noticed  a revoked or expired key still opens
+noticed  a paused gateway still sends
+noticed  MWh stored as kWh
+noticed  readings from the future
+noticed  a changed message called a repeat
+noticed  a different second value kept quiet
+noticed  readings from before the setting
+noticed  a signature that may be left out
+noticed  a simulated meter drafts for the ledger
+noticed  a meter without certificate drafts for the ledger
+noticed  a month with missing days drafted
+noticed  a meter behind another drafted as supply
+noticed  parts and whole compared without readings
+noticed  the new ratio applied to the past, or the old one to the future
+noticed  a statement beats the approved wiring
+noticed  a decided incident comes back
+noticed  one incident for each meter behind a silent gateway
+noticed  a closed incident changed without reopening
+noticed  the person who set the meter up closes its incident
+60 of 60 noticed

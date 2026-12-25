@@ -1,6 +1,6 @@
 # 03. Threat model
 
-**A plan for protection. Nothing here is built or tested.** Written by the team itself; no specialist from outside has read it.
+**Written as a plan.** What was built and tested stands in [18](18_SECURITY.md). Written by the team itself; no specialist from outside has read it.
 
 ## What has to be protected
 

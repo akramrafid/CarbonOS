@@ -1,6 +1,6 @@
 # 04. Methods for readings, energy and flags
 
-**A plan. No reading of a real device exists.** The examples were calculated by hand and by a small program.
+**The method, written before the software.** What was built: [11](11_QUALITY_AND_CALIBRATION.md), [12](12_ENERGY_ANALYTICS.md), [13](13_ACCOUNTING_INTEGRATION.md). No reading of a real device exists. The examples were calculated by hand and by a small program.
 
 ## Quality of a reading
 
