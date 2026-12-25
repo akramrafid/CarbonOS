@@ -52,12 +52,6 @@ export function retirementAction(factor, { canAdmin, me }) {
 /** The family without the prefix that keeps organisations apart. */
 export const familyName = (factor) => factor.family.split(':').slice(1).join(':') || factor.family;
 
-/** Effective period as text; an open-ended factor has no end date. */
-export function effectivePeriod(factor) {
-  if (!factor?.valid_from) return '—';
-  return `${factor.valid_from} → ${factor.valid_to || 'open'}`;
-}
-
 /** Filter the register by approval state and activity. */
 export function filterFactors(factors = [], { status = '', activity = '' } = {}) {
   return (Array.isArray(factors) ? factors : []).filter((f) => (!status || f.status === status) && (!activity || f.activity_type === activity));

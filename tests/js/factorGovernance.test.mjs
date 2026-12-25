@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  approvalAction, bangladeshGridStatus, effectivePeriod, filterFactors, isBangladeshGridFactor, retirementAction,
+  approvalAction, bangladeshGridStatus, filterFactors, isBangladeshGridFactor, retirementAction,
 } from '../../src/views/platform/esg/factors/factorGovernance.js';
 
 const grid = (overrides) => ({
@@ -61,9 +61,7 @@ test('dual control: the author is told a second admin is needed; only another ad
   assert.equal(approvalAction({ status: 'APPROVED' }, { canAdmin: true, me: 'bob' }), 'none');
 });
 
-test('effective period and filters', () => {
-  assert.equal(effectivePeriod({ valid_from: '2024-07-01', valid_to: null }), '2024-07-01 → open');
-  assert.equal(effectivePeriod({}), '—');
+test('filters', () => {
   const list = [grid({ id: 'a' }), grid({ id: 'b', status: 'APPROVED', activity_type: 'diesel' })];
   assert.deepEqual(filterFactors(list, { status: 'APPROVED' }).map((f) => f.id), ['b']);
   assert.deepEqual(filterFactors(list, { activity: 'electricity' }).map((f) => f.id), ['a']);

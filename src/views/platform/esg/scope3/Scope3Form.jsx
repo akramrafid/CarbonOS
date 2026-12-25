@@ -4,24 +4,20 @@
 // offers no default. Emissions are calculated by the service when the record is saved.
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Input, Select, formValues, useEsgData } from '../ui';
+import { Button, Input, Notice, Select, formValues, useEsgData } from '../ui';
 
 const METHODS = ['supplier_specific', 'hybrid', 'average_data', 'spend_based'];
 
-export default function Scope3Form({ period, categories, facilities, busy, onSave }) {
+export default function Scope3Form({ period, categories, facilities, busy, error, onSave }) {
   const { t } = useTranslation();
   const S = (key, o) => t(`workspace.s3.${key}`, o);
   const [factorId, setFactorId] = useState('');
   const factors = useEsgData('/api/esg/factors?status=APPROVED&limit=200');
   const usable = (factors.data?.items || []).filter((f) => f.factor_kind === 'scope3_activity');
   const factor = usable.find((f) => f.id === factorId);
-  const save = async (e) => {
-    e.preventDefault();
-    const form = e.currentTarget;
-    if (await onSave({ period_id: period.id, ...formValues(form) })) { form.reset(); setFactorId(''); }
-  };
+  const save = (e) => { e.preventDefault(); onSave({ period_id: period.id, ...formValues(e.currentTarget) }); };
   return (
-    <form onSubmit={save} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 sm:items-start" aria-label={S('add')}>
+    <form onSubmit={save} className="grid gap-4 sm:grid-cols-2 sm:items-start" aria-label={S('add')}>
       <Select label={S('category')} name="category" options={categories} required />
       <Select label={S('method')} name="calculation_method" options={METHODS.map((m) => [m, S(`methods.${m}`)])} required />
       <Select label={S('facility')} name="facility_id" options={[['', S('wholeOrg')], ...(facilities || []).map((f) => [f.id, f.name])]} />
@@ -45,7 +41,7 @@ export default function Scope3Form({ period, categories, facilities, busy, onSav
       {period.boundary_method === 'equity_share' && <Input label={S('shareNote')} hint={S('shareHint')} name="share_note" maxLength={500} />}
       <Select label={S('quality')} name="data_quality" options={[['', S('gwpUnknown')], ...['metered', 'billed', 'estimated', 'default'].map((q) => [q, t(`workspace.ledgerPage.${q}`)])]} />
       <Input label={S('uncertainty')} hint={S('uncertaintyHint')} name="uncertainty_pct" type="number" step="any" min="0" max="1000" />
-      <div className="sm:self-end"><Button type="submit" variant="secondary" disabled={busy}>{S('save')}</Button></div>
+      <div className="space-y-3 sm:col-span-2"><Notice error={error} /><Button type="submit" variant="primary" disabled={busy}>{S('save')}</Button></div>
     </form>
   );
 }

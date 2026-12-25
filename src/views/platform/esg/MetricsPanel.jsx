@@ -1,88 +1,107 @@
-// Environmental, social and governance metrics: aggregated figures with evidence and independent review.
+// Environmental, social and governance figures: totals with evidence, each reviewed by a second person.
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Dialog } from '../../../components/ui/Dialog';
+import { FilterBar } from '../../../components/ui/FilterBar';
+import { METRICS_BN, serviceName } from '../../../content/workspace/serviceNames';
 import { esgSend } from '../../../lib/esgApi';
-import { Button, Input, Loading, Notice, Panel, Select, StatusBadge, Table, useAction, useEsgData } from './ui';
+import { Button, Input, Loading, Notice, Panel, Select, StatusBadge, Table, formatQuantity, keepInAddress, useAction, useEsgData } from './ui';
 
-const PILLARS = [['E', 'Environmental'], ['S', 'Social'], ['G', 'Governance']];
+function MetricForm({ defs, name, facilities, busy, error, onSave }) {
+  const { t } = useTranslation();
+  const M = (key, options) => t(`workspace.metricPage.${key}`, options);
+  const [key, setKey] = useState(defs[0].metric_key);
+  const def = defs.find((d) => d.metric_key === key);
+  const save = (e) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const dimensions = Object.fromEntries(Object.keys(def.dimensions || {}).map((d) => [d, f.get(`dim_${d}`)]).filter(([, v]) => v));
+    onSave({ metric_key: def.metric_key, value: f.get('value'), dimensions, ...Object.fromEntries(['facility_id', 'evidence_ref'].map((k) => [k, f.get(k)]).filter(([, v]) => v)) });
+  };
+  return (
+    <form onSubmit={save} className="grid gap-4 sm:grid-cols-2" aria-label={M('form')}>
+      <Select label={M('metric')} value={key} onChange={(e) => setKey(e.target.value)} options={defs.map((d) => [d.metric_key, `${name(d.metric_key)} (${M(`units.${d.unit}`)})`])} />
+      <Select label={M('where')} name="facility_id" options={[['', M('wholeOrg')], ...(facilities || []).map((f) => [f.id, f.name])]} />
+      {def.kind === 'boolean'
+        ? <Select label={M('answer')} name="value" options={[['1', M('yes')], ['0', M('no')]]} />
+        : <Input label={M('valueIn', { unit: M(`units.${def.unit}`) })} name="value" type="number" min="0" max={def.kind === 'percent' ? 100 : undefined} step={def.kind === 'integer' ? 1 : 'any'} required />}
+      {Object.entries(def.dimensions || {}).map(([d, values]) => (
+        <Select key={d} label={`${M('breakdown')}: ${M(`dimension.${d}`)}`} name={`dim_${d}`} options={[['', M('noBreakdown')], ...values.map((v) => [v, M(`dimension.${v}`)])]} />
+      ))}
+      <div className="sm:col-span-2"><Input label={M('evidenceRef')} hint={M('evidenceHint')} name="evidence_ref" maxLength={200} /></div>
+      <div className="space-y-3 sm:col-span-2">
+        {def.sensitive && <p className="border-l-2 border-status-warning pl-3 text-ui text-fg-primary">{M('sensitive')}</p>}
+        <Notice error={error} />
+        <Button type="submit" disabled={busy}>{M('save')}</Button>
+      </div>
+    </form>
+  );
+}
 
 export default function MetricsPanel({ me, can, periods, facilities }) {
-  const [periodId, setPeriodId] = useState(periods?.[0]?.id || '');
-  const [pillar, setPillar] = useState('E');
-  const [metricKey, setMetricKey] = useState('');
-  const defs = useEsgData('/api/esg/metric-definitions');
-  const obs = useEsgData(periodId ? `/api/esg/metrics?period_id=${periodId}&pillar=${pillar}&limit=200` : null);
+  const { t, i18n } = useTranslation();
+  const M = (key, options) => t(`workspace.metricPage.${key}`, options);
+  const [periodId, setPeriodId] = useState((periods?.find((p) => p.status === 'OPEN') || periods?.[0])?.id || '');
+  const [pillar, setPillar] = useState('');
+  const [adding, setAdding] = useState(false);
+  const [rejecting, setRejecting] = useState(null);
+  const definitions = useEsgData('/api/esg/metric-definitions');
+  const figures = useEsgData(periodId ? `/api/esg/metrics?period_id=${periodId}${pillar ? `&pillar=${pillar}` : ''}&limit=200` : null);
   const action = useAction();
-  const period = (periods || []).find((p) => p.id === periodId);
-  const defList = Array.isArray(defs.data) ? defs.data : (defs.data?.items || []);
-  const pillarDefs = defList.filter((d) => d.pillar === pillar);
-  const def = pillarDefs.find((d) => d.metric_key === metricKey) || pillarDefs[0];
-  const defName = Object.fromEntries(defList.map((d) => [d.metric_key, d.name]));
+  if (!periods?.length) return <Panel title={M('title')}><p className="text-ui text-fg-secondary">{M('setupFirst')}</p></Panel>;
+
+  const period = periods.find((p) => p.id === periodId);
+  const defs = definitions.data?.items || definitions.data || [];
+  const byKey = Object.fromEntries(defs.map((d) => [d.metric_key, d]));
+  const offered = defs.filter((d) => !pillar || d.pillar === pillar);
+  const name = (key) => serviceName(METRICS_BN, key, byKey[key]?.name, i18n.language);
   const facilityName = Object.fromEntries((facilities || []).map((f) => [f.id, f.name]));
-
-  if (!periods?.length) return <Panel title="E/S/G metrics"><p className="text-sm text-mist">Create a reporting period first.</p></Panel>;
-
-  const create = async (e) => {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const f = new FormData(form);
-    const dimensions = Object.fromEntries(Object.keys(def.dimensions || {}).map((d) => [d, f.get(`dim_${d}`)]).filter(([, v]) => v));
-    const body = {
-      period_id: periodId, metric_key: def.metric_key, value: f.get('value'), dimensions,
-      ...(f.get('facility_id') ? { facility_id: f.get('facility_id') } : {}),
-      ...(f.get('evidence_ref') ? { evidence_ref: f.get('evidence_ref') } : {})
-    };
-    if (await action.run(() => esgSend('POST', '/api/esg/metrics', body), 'Saved as DRAFT. Submit it for review.')) { form.reset(); obs.reload(); }
+  const send = async (path, body, step) => {
+    if (!(await action.run(() => esgSend('POST', path, body), M(`done.${step}`)))) return;
+    setAdding(false); setRejecting(null);
+    figures.reload();
   };
-
-  const act = (id, verb, body) => async () => {
-    if (await action.run(() => esgSend('POST', `/api/esg/metrics/${id}/${verb}`, body), `Observation ${verb === 'submit' ? 'submitted' : `${verb}d`}.`)) obs.reload();
-  };
+  const value = (o) => (byKey[o.metric_key]?.kind === 'boolean' ? M(Number(o.value) === 1 ? 'yes' : 'no') : `${formatQuantity(o.value)} ${M(`units.${o.unit}`, o.unit)}`);
 
   return (
-    <div className="space-y-6">
-      <Notice error={action.error} message={action.message} />
-      <Panel title="E/S/G metrics" description="Aggregated figures only — never records about individual people. Self-reported values are not external certification."
-        actions={<div className="flex flex-wrap gap-3">
-          <div className="w-full sm:w-48"><Select label="Reporting period" value={periodId} onChange={(e) => setPeriodId(e.target.value)} options={periods.map((p) => [p.id, p.name])} /></div>
-          <div className="w-full sm:w-44"><Select label="Pillar" value={pillar} onChange={(e) => { setPillar(e.target.value); setMetricKey(''); }} options={PILLARS} /></div>
-        </div>}>
-        <Loading state={obs} empty="No observations for this pillar and period yet.">
-          <Table caption="Metric observations" rows={obs.data?.items || []} columns={[
-            { key: 'metric_key', label: 'Metric', render: (o) => defName[o.metric_key] || o.metric_key },
-            { key: 'facility_id', label: 'Scope', render: (o) => (o.facility_id ? facilityName[o.facility_id] : 'Organization') },
-            { key: 'dimensions', label: 'Breakdown', render: (o) => Object.entries(o.dimensions || {}).map(([k, v]) => `${k}: ${v}`).join(', ') || '—' },
-            { key: 'value', label: 'Value', render: (o) => `${Number(o.value).toLocaleString()} ${o.unit}` },
-            { key: 'evidence_ref', label: 'Evidence' },
-            { key: 'status', label: 'Status', render: (o) => <StatusBadge status={o.status} /> },
-            {
-              key: 'actions', label: '', render: (o) => (
-                <div className="flex gap-2">
-                  {can.write && ['DRAFT', 'REJECTED'].includes(o.status) && <Button variant="secondary" onClick={act(o.id, 'submit')}>Submit</Button>}
-                  {can.review && o.status === 'SUBMITTED' && o.created_by !== me && <Button onClick={act(o.id, 'approve', {})}>Approve</Button>}
-                </div>)
-            },
-          ]} />
-        </Loading>
-      </Panel>
-      {can.write && period?.status === 'OPEN' && def && (
-        <Panel title="Add a figure">
-          <form key={def.metric_key} onSubmit={create} className="grid gap-3 sm:grid-cols-3 sm:items-end" aria-label="New metric observation">
-            <Select label="Metric" value={def.metric_key} onChange={(e) => setMetricKey(e.target.value)}
-              options={pillarDefs.map((d) => [d.metric_key, `${d.name} (${d.unit})`])} />
-            <Select label="Facility" name="facility_id" options={[['', 'Whole organization'], ...(facilities || []).map((f) => [f.id, f.name])]} />
-            {def.kind === 'boolean'
-              ? <Select label="Answer" name="value" options={[['1', 'Yes'], ['0', 'No']]} />
-              : <Input label={`Value (${def.unit})`} name="value" type="number" min="0" max={def.kind === 'percent' ? 100 : undefined}
-                step={def.kind === 'integer' ? 1 : 'any'} required />}
-            {Object.entries(def.dimensions || {}).map(([d, values]) => (
-              <Select key={d} label={`Breakdown: ${d}`} name={`dim_${d}`} options={[['', 'Total (no breakdown)'], ...values.map((v) => [v, v.replace(/_/g, ' ')])]} />
-            ))}
-            <Input label="Evidence reference" name="evidence_ref" maxLength={200} hint="Bill, register or policy document" />
-            <Button type="submit" disabled={action.busy}>Save draft</Button>
-          </form>
-          {def.sensitive && <p className="text-xs text-amber-300">Sensitive breakdown: enter only aggregated counts, and only where lawful and needed.</p>}
-        </Panel>
+    <section aria-label={M('title')} className="space-y-4">
+      <FilterBar label={M('filters')} end={can.write && period?.status === 'OPEN' && offered.length > 0 && <Button variant="primary" onClick={() => setAdding(true)}>{M('add')}</Button>}>
+        <Select label={t('workspace.common.period')} value={periodId} onChange={(e) => { setPeriodId(e.target.value); keepInAddress('period', e.target.value); }} options={periods.map((p) => [p.id, `${p.name} (${t(`workspace.status.${p.status}`, p.status)})`])} />
+        <Select label={M('pillar')} value={pillar} onChange={(e) => setPillar(e.target.value)} options={[['', M('pillars.all')], ...['E', 'S', 'G'].map((p) => [p, M(`pillars.${p}`)])]} />
+      </FilterBar>
+      {!adding && !rejecting && (action.error || action.message) && <Notice error={action.error} message={action.message} />}
+      <Loading tall state={figures} empty={M('none')}>
+        <Table caption={M('table')} rows={figures.data?.items || []} columns={[
+          { key: 'metric_key', label: M('metric'), render: (o) => <><span className="font-medium">{name(o.metric_key)}</span><span className="block text-caption text-fg-secondary">{byKey[o.metric_key] ? M(`pillars.${byKey[o.metric_key].pillar}`) : ''}</span></> },
+          { key: 'value', label: M('value'), align: 'right', render: (o) => <span className="whitespace-nowrap font-semibold tabular-nums">{value(o)}</span> },
+          { key: 'dimensions', label: M('breakdown'), render: (o) => Object.entries(o.dimensions || {}).map(([k, v]) => `${M(`dimension.${k}`, k)}: ${M(`dimension.${v}`, v)}`).join(', ') || '—' },
+          { key: 'facility_id', label: M('where'), render: (o) => (o.facility_id ? facilityName[o.facility_id] || o.facility_id : M('wholeOrg')) },
+          { key: 'evidence_ref', label: M('evidence'), render: (o) => <span className="text-fg-secondary">{o.evidence_ref || M('noEvidence')}</span> },
+          { key: 'status', label: t('workspace.common.status'), render: (o) => <><StatusBadge status={o.status} />{o.review_comment && <span className="block text-caption text-fg-secondary">{o.review_comment}</span>}</> },
+          { key: 'actions', label: t('workspace.ledgerPage.actions'), hideLabel: true, align: 'right', render: (o) => (
+            <div className="flex flex-wrap gap-2 sm:justify-end">
+              {can.write && ['DRAFT', 'REJECTED'].includes(o.status) && <Button size="sm" disabled={action.busy} aria-label={`${M('submit')}: ${name(o.metric_key)}`} onClick={() => send(`/api/esg/metrics/${o.id}/submit`, undefined, 'submit')}>{M('submit')}</Button>}
+              {can.review && o.status === 'SUBMITTED' && (o.created_by === me ? <span className="text-caption text-fg-secondary">{M('other')}</span> : <>
+                <Button size="sm" disabled={action.busy} aria-label={`${M('approve')}: ${name(o.metric_key)}`} onClick={() => send(`/api/esg/metrics/${o.id}/approve`, {}, 'approve')}>{M('approve')}</Button>
+                <Button size="sm" variant="ghost" disabled={action.busy} aria-label={`${M('reject')}: ${name(o.metric_key)}`} onClick={() => setRejecting(o)}>{M('reject')}</Button></>)}
+            </div>) },
+        ]} />
+      </Loading>
+      <p className="max-w-prose text-caption text-fg-secondary">{M('description')}</p>
+      {adding && (
+        <Dialog side="right" onClose={() => setAdding(false)} title={M('add')} subtitle={`${period.name}. ${M('addDescription')}`}>
+          <MetricForm defs={offered} name={name} facilities={facilities} busy={action.busy} error={action.error} onSave={(body) => send('/api/esg/metrics', { ...body, period_id: periodId }, 'create')} />
+        </Dialog>
       )}
-    </div>
+      {rejecting && (
+        <Dialog onClose={() => setRejecting(null)} title={M('reject')} subtitle={name(rejecting.metric_key)}>
+          <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); send(`/api/esg/metrics/${rejecting.id}/reject`, { comment: new FormData(e.currentTarget).get('comment') }, 'reject'); }}>
+            <Input label={M('rejectReason')} name="comment" required maxLength={2000} />
+            <Notice error={action.error} />
+            <Button type="submit" variant="destructive" disabled={action.busy}>{M('reject')}</Button>
+          </form>
+        </Dialog>
+      )}
+    </section>
   );
 }

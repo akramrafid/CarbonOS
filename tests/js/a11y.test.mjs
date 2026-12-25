@@ -8,31 +8,12 @@ const ROOT = path.resolve('.');
 // -------------------------------------------------------------
 // 1. Modal Focus Trap & Accessible Dialog Pattern (WCAG 2.1 AA)
 // -------------------------------------------------------------
-test('Modal: implements focus trap, Escape key handling, and ARIA dialog semantics', () => {
-  const modalPath = path.join(ROOT, 'src/components/Modal.jsx');
-  const code = fs.readFileSync(modalPath, 'utf-8');
-
-  assert.ok(code.includes('role="dialog"'), 'Modal must have role="dialog"');
-  assert.ok(code.includes('aria-modal="true"'), 'Modal must have aria-modal="true"');
-  assert.ok(code.includes("e.key === 'Escape'"), 'Modal must handle Escape key dismissal');
-  assert.ok(code.includes("e.key === 'Tab'"), 'Modal must trap keyboard Tab navigation');
-  assert.ok(code.includes('previousActiveElement'), 'Modal must restore focus to trigger element on close');
-  assert.ok(code.includes("aria-label={t('a11y.closeModal')}"), 'Close button must have an accessible name');
-  assert.ok(code.includes('min-w-[44px] min-h-[44px]'), 'Close button must satisfy minimum 44px touch target');
-});
-
-// -------------------------------------------------------------
-// 2. Toast Live Region Semantics (WCAG 4.1.3 Status Messages)
-// -------------------------------------------------------------
-test('ToastContext: provides aria-live announcements and accessible region', () => {
-  const toastPath = path.join(ROOT, 'src/context/ToastContext.jsx');
-  const code = fs.readFileSync(toastPath, 'utf-8');
-
-  assert.ok(code.includes('role="region"'), 'ToastContainer must have role="region"');
-  assert.ok(code.includes("aria-label={t('a11y.notifications')}"), 'ToastContainer must have accessible label');
-  assert.ok(code.includes('aria-live='), 'Toasts must specify aria-live for screen readers');
-  assert.ok(code.includes('role='), 'Toasts must specify role status or alert');
-  assert.ok(code.includes("aria-label={t('a11y.closeNote')}"), 'Toast dismiss button must have accessible label');
+test('Dialog: the browser keeps focus inside, Escape closes, the name is its heading', () => {
+  const code = fs.readFileSync(path.join(ROOT, 'src/components/ui/Dialog.jsx'), 'utf-8');
+  assert.match(code, /showModal\(\)/);
+  assert.match(code, /onCancel=/);
+  assert.match(code, /aria-labelledby=\{id\}/);
+  assert.match(code, /aria-label=\{t\('a11y\.closeDrawer'\)\}/);
 });
 
 // -------------------------------------------------------------

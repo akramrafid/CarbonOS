@@ -50,11 +50,14 @@ test('copy never invents contact addresses, prices or endorsements', () => {
 
 test('every capability line names an entry in the shared capability model', () => {
   const ids = [
-    ...en.platform.pillars.flatMap((p) => p.capabilities.map((c) => c.capability)),
     ...en.solutions.sections.flatMap((s) => s.support.map((c) => c.capability)),
   ];
   assert.ok(ids.length > 0);
   for (const id of ids) assert.ok(CAPABILITIES.some((c) => c.id === id), id);
+});
+
+test('the homepage lists every capability in exactly one group', () => {
+  for (const c of CAPABILITIES) assert.equal(en.status.groups.filter((g) => g.statuses.includes(c.status)).length, 1, c.id);
 });
 
 test('internal links point at routes that exist in the app', async () => {
@@ -68,10 +71,7 @@ test('internal links point at routes that exist in the app', async () => {
     return groups.some((group) => fs.existsSync(path.join(appDir, group, clean, 'page.jsx')));
   };
   const hrefs = [
-    ...en.platform.pillars.map((p) => p.route),
     ...en.solutions.sections.map((s) => s.route),
-    ...en.methodology.links.map((l) => l.href),
-    ...en.conversion.links.map((l) => l.href),
     ...en.pilot.explore.map((l) => l.href),
   ];
   for (const href of hrefs) assert.ok(routeExists(href), `missing route for ${href}`);

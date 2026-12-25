@@ -18,12 +18,28 @@ export function clearEsgSession() {
 
 export const hasEsgToken = () => Boolean(session.token);
 
+// `fromService`: the message is the service's own explanation. Otherwise the interface words the status itself.
 export class EsgApiError extends Error {
-  constructor(status, message, retryAfter = null) {
+  constructor(status, message, retryAfter = null, fromService = false) {
     super(message);
     this.status = status;
     this.retryAfter = retryAfter;
+    this.fromService = fromService;
   }
+}
+
+/**
+ * What src/lib/workspaceStart.js asked for before this code had arrived.
+ * @type {{ session?: Promise<Response>, ready?: Promise<void>, answers?: Record<string, Promise<Response>> }}
+ */
+export const started = typeof window === 'undefined' ? {} : (/** @type {any} */ (window).__workspaceStart ??= {});
+
+/** Each early answer is used once. */
+function earlyAnswer(path) {
+  const key = `${session.token}${session.organizationId}${path}`;
+  const answer = started.answers?.[key];
+  if (answer) delete started.answers[key];
+  return answer?.catch(() => null);
 }
 
 /**
@@ -37,7 +53,7 @@ async function request(path, { headers = {}, ...options } = {}) {
 
   let res;
   try {
-    res = await fetch(`${BASE_URL}${path}`, {
+    res = (!options.method && await earlyAnswer(path)) || await fetch(`${BASE_URL}${path}`, {
       ...options,
       headers: {
         ...headers,
@@ -65,21 +81,14 @@ async function request(path, { headers = {}, ...options } = {}) {
           detail: { path, status: 401, message: detail || 'Your session expired or the token is invalid.' },
         }));
       }
-      throw new EsgApiError(401, detail || 'Your session expired or the token is invalid.');
     }
-    if (res.status === 403) {
-      throw new EsgApiError(403, detail || 'You do not have permission for this action.');
-    }
-    if (res.status === 429) {
-      const msg = detail || (retryAfter
-        ? `Too many requests. Please retry in ${retryAfter} seconds.`
-        : 'Too many requests. Please retry shortly.');
-      throw new EsgApiError(429, msg, retryAfter);
-    }
-    if (res.status === 503) {
-      throw new EsgApiError(503, detail || 'ESG service is temporarily unavailable. Please retry shortly.');
-    }
-    throw new EsgApiError(res.status, detail || `ESG request failed (${res.status}).`);
+    const fallback = {
+      401: 'Your session expired or the token is invalid.',
+      403: 'You do not have permission for this action.',
+      429: retryAfter ? `Too many requests. Please retry in ${retryAfter} seconds.` : 'Too many requests. Please retry shortly.',
+      503: 'ESG service is temporarily unavailable. Please retry shortly.',
+    }[res.status] || `ESG request failed (${res.status}).`;
+    throw new EsgApiError(res.status, detail || fallback, retryAfter, Boolean(detail));
   }
   return res;
 }

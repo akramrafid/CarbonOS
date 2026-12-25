@@ -14,8 +14,8 @@ const TEXT = {
     example: 'Example', links: [['Open the demonstration workspace', '/platform/esg'], ['Technology', '/technology']],
   },
   bn: {
-    title: 'এপিআই নির্দেশিকা',
-    intro: 'ডেভেলপারদের জন্য ইএসজি সেবার মূল রুটগুলো। ওয়ার্কস্পেসও একই রুট ব্যবহার করে।',
+    title: 'API নির্দেশিকা',
+    intro: 'ডেভেলপারদের জন্য ESG সেবার মূল রুটগুলো। ওয়ার্কস্পেসও একই রুট ব্যবহার করে।',
     access: ['প্রবেশাধিকার', 'হেলথ চেক ছাড়া প্রতিটি রুটে সাইন-ইন করা ব্যবহারকারী লাগে। সেবা নিজেই ব্যবহারকারীর সদস্যপদ ও ভূমিকা খুঁজে নেয়, টোকেনে লেখা ভূমিকা মানে না। প্রদর্শনীতে একটি কাল্পনিক কোম্পানির জন্য অল্প সময়ের সেশন দেওয়া হয়।'],
     routes: 'মূল রুট', needs: 'লাগবে', anyone: 'কিছু না',
     purpose: ['প্রসেসটি চলছে কি না।', 'সেবা তার ডেটাবেস ও স্টোরেজে পৌঁছাতে পারছে কি না।', 'প্রদর্শনী ওয়ার্কস্পেস খোলে, যদি তা চালু থাকে।', 'কোপাইলট উদ্ধৃত করতে পারে এমন নথি যোগ করে।', 'প্রশ্ন করে। উত্তরে উৎস থাকে, অথবা বলা হয় যথেষ্ট প্রমাণ নেই।', 'কার্যক্রমের একটি খসড়া রেকর্ড তৈরি করে।', 'অনুমোদিত রেকর্ড থেকে একটি সময়কালের হিসাব করে।', 'কোপাইলটের প্রশ্ন ও নথি পড়ার লগ দেখায়।'],
@@ -42,14 +42,14 @@ export default function APIDocs() {
         <ul className="mt-3 divide-y divide-border-subtle border-y border-border-subtle">
           {ROUTES.map(([method, path, permission], i) => (
             <li key={path} className="py-3">
-              <code className="break-all text-sm font-semibold text-fg-primary">{method} {path}</code>
-              <p className="mt-1 text-base text-fg-secondary">{text.purpose[i]} <span className="text-sm">({text.needs}: {permission ? <code>{permission}</code> : text.anyone})</span></p>
+              <code className="break-all text-ui font-semibold text-fg-primary">{method} {path}</code>
+              <p className="mt-1 text-base text-fg-secondary">{text.purpose[i]} <span className="text-ui">({text.needs}: {permission ? <code>{permission}</code> : text.anyone})</span></p>
             </li>
           ))}
         </ul>
       </PublicSection>
       <PublicSection title={text.example}>
-        <pre tabIndex={0} aria-label={text.example} className="mt-3 overflow-x-auto rounded-xl border border-border-subtle bg-bg-surface p-5 text-sm text-fg-secondary focus-ring-standard"><code>{QUERY_EXAMPLE}</code></pre>
+        <pre tabIndex={0} aria-label={text.example} className="mt-3 overflow-x-auto rounded-surface border border-border-subtle bg-bg-surface p-5 text-ui text-fg-secondary focus-ring-standard"><code>{QUERY_EXAMPLE}</code></pre>
       </PublicSection>
       <PublicLinks links={text.links} />
     </PublicShell>

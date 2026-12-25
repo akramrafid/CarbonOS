@@ -1,0 +1,1777 @@
+{
+  "baseUrl": "http://127.0.0.1:3100",
+  "executedAt": "2026-12-23T12:24:07.464Z",
+  "browserVersion": "141.0.7390.37",
+  "deviceProfiles": [
+    {
+      "name": "desktop",
+      "formFactor": "desktop",
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "cpuSlowdownMultiplier": 1,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0
+      }
+    },
+    {
+      "name": "mobile-4g",
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "cpuSlowdownMultiplier": 4
+      }
+    }
+  ],
+  "runs": [
+    {
+      "profile": "mobile-4g",
+      "route": "/",
+      "run": 1,
+      "runtimeError": null,
+      "scores": {
+        "performance": 99,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcpMs": 1665,
+        "lcpMs": 1665,
+        "tbtMs": 31,
+        "cls": 0,
+        "speedIndexMs": 1665,
+        "totalByteWeightKB": 421,
+        "scriptTransferKB": 249
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/",
+      "run": 2,
+      "runtimeError": null,
+      "scores": {
+        "performance": 99,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcpMs": 1661,
+        "lcpMs": 1661,
+        "tbtMs": 11,
+        "cls": 0,
+        "speedIndexMs": 1661,
+        "totalByteWeightKB": 421,
+        "scriptTransferKB": 249
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/",
+      "run": 3,
+      "runtimeError": null,
+      "scores": {
+        "performance": 99,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcpMs": 1657,
+        "lcpMs": 1657,
+        "tbtMs": 12,
+        "cls": 0,
+        "speedIndexMs": 1657,
+        "totalByteWeightKB": 422,
+        "scriptTransferKB": 249
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/bangladesh-pilot",
+      "run": 1,
+      "runtimeError": null,
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcpMs": 1210,
+        "lcpMs": 1210,
+        "tbtMs": 13,
+        "cls": 0,
+        "speedIndexMs": 1210,
+        "totalByteWeightKB": 361,
+        "scriptTransferKB": 244
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/bangladesh-pilot",
+      "run": 2,
+      "runtimeError": null,
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcpMs": 910,
+        "lcpMs": 910,
+        "tbtMs": 14,
+        "cls": 0,
+        "speedIndexMs": 910,
+        "totalByteWeightKB": 361,
+        "scriptTransferKB": 244
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/bangladesh-pilot",
+      "run": 3,
+      "runtimeError": null,
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcpMs": 1364,
+        "lcpMs": 1364,
+        "tbtMs": 14,
+        "cls": 0,
+        "speedIndexMs": 1364,
+        "totalByteWeightKB": 361,
+        "scriptTransferKB": 244
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/carbon-monitoring",
+      "run": 1,
+      "runtimeError": null,
+      "scores": {
+        "performance": 70,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 92
+      },
+      "metrics": {
+        "fcpMs": 1360,
+        "lcpMs": 1360,
+        "tbtMs": 2743,
+        "cls": 0.0107,
+        "speedIndexMs": 2575,
+        "totalByteWeightKB": 865,
+        "scriptTransferKB": 583
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/carbon-monitoring",
+      "run": 2,
+      "runtimeError": null,
+      "scores": {
+        "performance": 71,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 92
+      },
+      "metrics": {
+        "fcpMs": 1364,
+        "lcpMs": 1364,
+        "tbtMs": 2160,
+        "cls": 0.0107,
+        "speedIndexMs": 2372,
+        "totalByteWeightKB": 865,
+        "scriptTransferKB": 583
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/carbon-monitoring",
+      "run": 3,
+      "runtimeError": null,
+      "scores": {
+        "performance": 75,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 92
+      },
+      "metrics": {
+        "fcpMs": 1514,
+        "lcpMs": 1514,
+        "tbtMs": 1261,
+        "cls": 0.0107,
+        "speedIndexMs": 2177,
+        "totalByteWeightKB": 865,
+        "scriptTransferKB": 583
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg",
+      "run": 1,
+      "runtimeError": null,
+      "scores": {
+        "performance": 99,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 1658,
+        "lcpMs": 1658,
+        "tbtMs": 12,
+        "cls": 0.0032,
+        "speedIndexMs": 1658,
+        "totalByteWeightKB": 467,
+        "scriptTransferKB": 263
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg",
+      "run": 2,
+      "runtimeError": null,
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 1068,
+        "lcpMs": 1068,
+        "tbtMs": 12,
+        "cls": 0.0032,
+        "speedIndexMs": 1068,
+        "totalByteWeightKB": 499,
+        "scriptTransferKB": 295
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg",
+      "run": 3,
+      "runtimeError": null,
+      "scores": {
+        "performance": 99,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 1658,
+        "lcpMs": 1658,
+        "tbtMs": 12,
+        "cls": 0.0032,
+        "speedIndexMs": 1658,
+        "totalByteWeightKB": 467,
+        "scriptTransferKB": 263
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=ledger",
+      "run": 1,
+      "runtimeError": null,
+      "scores": {
+        "performance": 99,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 1664,
+        "lcpMs": 1664,
+        "tbtMs": 14,
+        "cls": 0,
+        "speedIndexMs": 1664,
+        "totalByteWeightKB": 417,
+        "scriptTransferKB": 256
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=ledger",
+      "run": 2,
+      "runtimeError": null,
+      "scores": {
+        "performance": 99,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 1657,
+        "lcpMs": 1657,
+        "tbtMs": 14,
+        "cls": 0,
+        "speedIndexMs": 1657,
+        "totalByteWeightKB": 418,
+        "scriptTransferKB": 256
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=ledger",
+      "run": 3,
+      "runtimeError": null,
+      "scores": {
+        "performance": 99,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 1663,
+        "lcpMs": 1663,
+        "tbtMs": 12,
+        "cls": 0,
+        "speedIndexMs": 1663,
+        "totalByteWeightKB": 450,
+        "scriptTransferKB": 288
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=factors",
+      "run": 1,
+      "runtimeError": null,
+      "scores": {
+        "performance": 99,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 1658,
+        "lcpMs": 1658,
+        "tbtMs": 13,
+        "cls": 0,
+        "speedIndexMs": 1658,
+        "totalByteWeightKB": 416,
+        "scriptTransferKB": 255
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=factors",
+      "run": 2,
+      "runtimeError": null,
+      "scores": {
+        "performance": 99,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 1658,
+        "lcpMs": 1658,
+        "tbtMs": 12,
+        "cls": 0,
+        "speedIndexMs": 1658,
+        "totalByteWeightKB": 416,
+        "scriptTransferKB": 255
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=factors",
+      "run": 3,
+      "runtimeError": null,
+      "scores": {
+        "performance": 99,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 1664,
+        "lcpMs": 1664,
+        "tbtMs": 12,
+        "cls": 0,
+        "speedIndexMs": 1664,
+        "totalByteWeightKB": 448,
+        "scriptTransferKB": 287
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=periods",
+      "run": 1,
+      "runtimeError": null,
+      "scores": {
+        "performance": 99,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 1660,
+        "lcpMs": 1660,
+        "tbtMs": 11,
+        "cls": 0.0007,
+        "speedIndexMs": 1660,
+        "totalByteWeightKB": 449,
+        "scriptTransferKB": 266
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=periods",
+      "run": 2,
+      "runtimeError": null,
+      "scores": {
+        "performance": 99,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 1661,
+        "lcpMs": 1661,
+        "tbtMs": 12,
+        "cls": 0.0007,
+        "speedIndexMs": 1661,
+        "totalByteWeightKB": 449,
+        "scriptTransferKB": 266
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=periods",
+      "run": 3,
+      "runtimeError": null,
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 1508,
+        "lcpMs": 1508,
+        "tbtMs": 12,
+        "cls": 0.0007,
+        "speedIndexMs": 1508,
+        "totalByteWeightKB": 447,
+        "scriptTransferKB": 266
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=compliance",
+      "run": 1,
+      "runtimeError": null,
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 1060,
+        "lcpMs": 1060,
+        "tbtMs": 13,
+        "cls": 0.0004,
+        "speedIndexMs": 1060,
+        "totalByteWeightKB": 418,
+        "scriptTransferKB": 255
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=compliance",
+      "run": 2,
+      "runtimeError": null,
+      "scores": {
+        "performance": 99,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 1659,
+        "lcpMs": 1659,
+        "tbtMs": 11,
+        "cls": 0.0004,
+        "speedIndexMs": 1659,
+        "totalByteWeightKB": 419,
+        "scriptTransferKB": 255
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=compliance",
+      "run": 3,
+      "runtimeError": null,
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 1067,
+        "lcpMs": 1067,
+        "tbtMs": 11,
+        "cls": 0.0004,
+        "speedIndexMs": 1067,
+        "totalByteWeightKB": 419,
+        "scriptTransferKB": 255
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=metrics",
+      "run": 1,
+      "runtimeError": null,
+      "scores": {
+        "performance": 99,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 1660,
+        "lcpMs": 1660,
+        "tbtMs": 12,
+        "cls": 0.0283,
+        "speedIndexMs": 1660,
+        "totalByteWeightKB": 415,
+        "scriptTransferKB": 253
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=metrics",
+      "run": 2,
+      "runtimeError": null,
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 1209,
+        "lcpMs": 1209,
+        "tbtMs": 13,
+        "cls": 0.0283,
+        "speedIndexMs": 1209,
+        "totalByteWeightKB": 414,
+        "scriptTransferKB": 253
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=metrics",
+      "run": 3,
+      "runtimeError": null,
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 1060,
+        "lcpMs": 1060,
+        "tbtMs": 12,
+        "cls": 0.0283,
+        "speedIndexMs": 1060,
+        "totalByteWeightKB": 415,
+        "scriptTransferKB": 253
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=supply-chain",
+      "run": 1,
+      "runtimeError": null,
+      "scores": {
+        "performance": 99,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 1666,
+        "lcpMs": 1666,
+        "tbtMs": 12,
+        "cls": 0.0271,
+        "speedIndexMs": 1666,
+        "totalByteWeightKB": 433,
+        "scriptTransferKB": 257
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=supply-chain",
+      "run": 2,
+      "runtimeError": null,
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 1061,
+        "lcpMs": 1061,
+        "tbtMs": 12,
+        "cls": 0.0271,
+        "speedIndexMs": 1061,
+        "totalByteWeightKB": 434,
+        "scriptTransferKB": 257
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=supply-chain",
+      "run": 3,
+      "runtimeError": null,
+      "scores": {
+        "performance": 99,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 1657,
+        "lcpMs": 1657,
+        "tbtMs": 12,
+        "cls": 0.0271,
+        "speedIndexMs": 1657,
+        "totalByteWeightKB": 466,
+        "scriptTransferKB": 289
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=evidence",
+      "run": 1,
+      "runtimeError": null,
+      "scores": {
+        "performance": 99,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 1660,
+        "lcpMs": 1660,
+        "tbtMs": 11,
+        "cls": 0,
+        "speedIndexMs": 1660,
+        "totalByteWeightKB": 423,
+        "scriptTransferKB": 261
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=evidence",
+      "run": 2,
+      "runtimeError": null,
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 1211,
+        "lcpMs": 1211,
+        "tbtMs": 12,
+        "cls": 0,
+        "speedIndexMs": 1211,
+        "totalByteWeightKB": 424,
+        "scriptTransferKB": 261
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=evidence",
+      "run": 3,
+      "runtimeError": null,
+      "scores": {
+        "performance": 99,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 1660,
+        "lcpMs": 1660,
+        "tbtMs": 12,
+        "cls": 0,
+        "speedIndexMs": 1660,
+        "totalByteWeightKB": 423,
+        "scriptTransferKB": 261
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=copilot",
+      "run": 1,
+      "runtimeError": null,
+      "scores": {
+        "performance": 99,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 1661,
+        "lcpMs": 1661,
+        "tbtMs": 12,
+        "cls": 0,
+        "speedIndexMs": 1661,
+        "totalByteWeightKB": 418,
+        "scriptTransferKB": 256
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=copilot",
+      "run": 2,
+      "runtimeError": null,
+      "scores": {
+        "performance": 99,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 1660,
+        "lcpMs": 1660,
+        "tbtMs": 11,
+        "cls": 0,
+        "speedIndexMs": 1660,
+        "totalByteWeightKB": 418,
+        "scriptTransferKB": 256
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=copilot",
+      "run": 3,
+      "runtimeError": null,
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 1067,
+        "lcpMs": 1067,
+        "tbtMs": 12,
+        "cls": 0,
+        "speedIndexMs": 1067,
+        "totalByteWeightKB": 417,
+        "scriptTransferKB": 256
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=organization",
+      "run": 1,
+      "runtimeError": null,
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 1068,
+        "lcpMs": 1068,
+        "tbtMs": 12,
+        "cls": 0,
+        "speedIndexMs": 1068,
+        "totalByteWeightKB": 444,
+        "scriptTransferKB": 282
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=organization",
+      "run": 2,
+      "runtimeError": null,
+      "scores": {
+        "performance": 99,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 1659,
+        "lcpMs": 1659,
+        "tbtMs": 12,
+        "cls": 0,
+        "speedIndexMs": 1659,
+        "totalByteWeightKB": 412,
+        "scriptTransferKB": 250
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=organization",
+      "run": 3,
+      "runtimeError": null,
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 1210,
+        "lcpMs": 1210,
+        "tbtMs": 13,
+        "cls": 0,
+        "speedIndexMs": 1210,
+        "totalByteWeightKB": 413,
+        "scriptTransferKB": 250
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=team",
+      "run": 1,
+      "runtimeError": null,
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 1211,
+        "lcpMs": 1211,
+        "tbtMs": 14,
+        "cls": 0,
+        "speedIndexMs": 1211,
+        "totalByteWeightKB": 410,
+        "scriptTransferKB": 250
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=team",
+      "run": 2,
+      "runtimeError": null,
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 1209,
+        "lcpMs": 1209,
+        "tbtMs": 11,
+        "cls": 0,
+        "speedIndexMs": 1209,
+        "totalByteWeightKB": 410,
+        "scriptTransferKB": 250
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=team",
+      "run": 3,
+      "runtimeError": null,
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 1065,
+        "lcpMs": 1065,
+        "tbtMs": 12,
+        "cls": 0,
+        "speedIndexMs": 1065,
+        "totalByteWeightKB": 443,
+        "scriptTransferKB": 282
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=audit",
+      "run": 1,
+      "runtimeError": null,
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 1065,
+        "lcpMs": 1065,
+        "tbtMs": 12,
+        "cls": 0,
+        "speedIndexMs": 1065,
+        "totalByteWeightKB": 447,
+        "scriptTransferKB": 282
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=audit",
+      "run": 2,
+      "runtimeError": null,
+      "scores": {
+        "performance": 99,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 1665,
+        "lcpMs": 1665,
+        "tbtMs": 13,
+        "cls": 0,
+        "speedIndexMs": 1665,
+        "totalByteWeightKB": 415,
+        "scriptTransferKB": 250
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=audit",
+      "run": 3,
+      "runtimeError": null,
+      "scores": {
+        "performance": 99,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 1660,
+        "lcpMs": 1660,
+        "tbtMs": 12,
+        "cls": 0,
+        "speedIndexMs": 1660,
+        "totalByteWeightKB": 414,
+        "scriptTransferKB": 250
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=settings",
+      "run": 1,
+      "runtimeError": null,
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 1060,
+        "lcpMs": 1060,
+        "tbtMs": 12,
+        "cls": 0,
+        "speedIndexMs": 1060,
+        "totalByteWeightKB": 513,
+        "scriptTransferKB": 249
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=settings",
+      "run": 2,
+      "runtimeError": null,
+      "scores": {
+        "performance": 99,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 1664,
+        "lcpMs": 1664,
+        "tbtMs": 12,
+        "cls": 0,
+        "speedIndexMs": 1664,
+        "totalByteWeightKB": 546,
+        "scriptTransferKB": 281
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=settings",
+      "run": 3,
+      "runtimeError": null,
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66
+      },
+      "metrics": {
+        "fcpMs": 1213,
+        "lcpMs": 1213,
+        "tbtMs": 11,
+        "cls": 0,
+        "speedIndexMs": 1213,
+        "totalByteWeightKB": 514,
+        "scriptTransferKB": 249
+      }
+    }
+  ],
+  "lighthouseVersion": "13.7.0",
+  "summary": [
+    {
+      "profile": "mobile-4g",
+      "route": "/",
+      "runs": 3,
+      "erroredRuns": 0,
+      "performance": {
+        "median": 99,
+        "min": 99,
+        "max": 99
+      },
+      "accessibility": {
+        "median": 100,
+        "min": 100,
+        "max": 100
+      },
+      "lcpMs": {
+        "median": 1661,
+        "min": 1657,
+        "max": 1665
+      },
+      "fcpMs": {
+        "median": 1661,
+        "min": 1657,
+        "max": 1665
+      },
+      "tbtMs": {
+        "median": 12,
+        "min": 11,
+        "max": 31
+      },
+      "cls": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "totalByteWeightKB": {
+        "median": 421,
+        "min": 421,
+        "max": 422
+      },
+      "scriptTransferKB": {
+        "median": 249,
+        "min": 249,
+        "max": 249
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/bangladesh-pilot",
+      "runs": 3,
+      "erroredRuns": 0,
+      "performance": {
+        "median": 100,
+        "min": 100,
+        "max": 100
+      },
+      "accessibility": {
+        "median": 100,
+        "min": 100,
+        "max": 100
+      },
+      "lcpMs": {
+        "median": 1210,
+        "min": 910,
+        "max": 1364
+      },
+      "fcpMs": {
+        "median": 1210,
+        "min": 910,
+        "max": 1364
+      },
+      "tbtMs": {
+        "median": 14,
+        "min": 13,
+        "max": 14
+      },
+      "cls": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "totalByteWeightKB": {
+        "median": 361,
+        "min": 361,
+        "max": 361
+      },
+      "scriptTransferKB": {
+        "median": 244,
+        "min": 244,
+        "max": 244
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/carbon-monitoring",
+      "runs": 3,
+      "erroredRuns": 0,
+      "performance": {
+        "median": 71,
+        "min": 70,
+        "max": 75
+      },
+      "accessibility": {
+        "median": 100,
+        "min": 100,
+        "max": 100
+      },
+      "lcpMs": {
+        "median": 1364,
+        "min": 1360,
+        "max": 1514
+      },
+      "fcpMs": {
+        "median": 1364,
+        "min": 1360,
+        "max": 1514
+      },
+      "tbtMs": {
+        "median": 2160,
+        "min": 1261,
+        "max": 2743
+      },
+      "cls": {
+        "median": 0.0107,
+        "min": 0.0107,
+        "max": 0.0107
+      },
+      "totalByteWeightKB": {
+        "median": 865,
+        "min": 865,
+        "max": 865
+      },
+      "scriptTransferKB": {
+        "median": 583,
+        "min": 583,
+        "max": 583
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg",
+      "runs": 3,
+      "erroredRuns": 0,
+      "performance": {
+        "median": 99,
+        "min": 99,
+        "max": 100
+      },
+      "accessibility": {
+        "median": 100,
+        "min": 100,
+        "max": 100
+      },
+      "lcpMs": {
+        "median": 1658,
+        "min": 1068,
+        "max": 1658
+      },
+      "fcpMs": {
+        "median": 1658,
+        "min": 1068,
+        "max": 1658
+      },
+      "tbtMs": {
+        "median": 12,
+        "min": 12,
+        "max": 12
+      },
+      "cls": {
+        "median": 0.0032,
+        "min": 0.0032,
+        "max": 0.0032
+      },
+      "totalByteWeightKB": {
+        "median": 467,
+        "min": 467,
+        "max": 499
+      },
+      "scriptTransferKB": {
+        "median": 263,
+        "min": 263,
+        "max": 295
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=ledger",
+      "runs": 3,
+      "erroredRuns": 0,
+      "performance": {
+        "median": 99,
+        "min": 99,
+        "max": 99
+      },
+      "accessibility": {
+        "median": 100,
+        "min": 100,
+        "max": 100
+      },
+      "lcpMs": {
+        "median": 1663,
+        "min": 1657,
+        "max": 1664
+      },
+      "fcpMs": {
+        "median": 1663,
+        "min": 1657,
+        "max": 1664
+      },
+      "tbtMs": {
+        "median": 14,
+        "min": 12,
+        "max": 14
+      },
+      "cls": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "totalByteWeightKB": {
+        "median": 418,
+        "min": 417,
+        "max": 450
+      },
+      "scriptTransferKB": {
+        "median": 256,
+        "min": 256,
+        "max": 288
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=factors",
+      "runs": 3,
+      "erroredRuns": 0,
+      "performance": {
+        "median": 99,
+        "min": 99,
+        "max": 99
+      },
+      "accessibility": {
+        "median": 100,
+        "min": 100,
+        "max": 100
+      },
+      "lcpMs": {
+        "median": 1658,
+        "min": 1658,
+        "max": 1664
+      },
+      "fcpMs": {
+        "median": 1658,
+        "min": 1658,
+        "max": 1664
+      },
+      "tbtMs": {
+        "median": 12,
+        "min": 12,
+        "max": 13
+      },
+      "cls": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "totalByteWeightKB": {
+        "median": 416,
+        "min": 416,
+        "max": 448
+      },
+      "scriptTransferKB": {
+        "median": 255,
+        "min": 255,
+        "max": 287
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=periods",
+      "runs": 3,
+      "erroredRuns": 0,
+      "performance": {
+        "median": 99,
+        "min": 99,
+        "max": 100
+      },
+      "accessibility": {
+        "median": 100,
+        "min": 100,
+        "max": 100
+      },
+      "lcpMs": {
+        "median": 1660,
+        "min": 1508,
+        "max": 1661
+      },
+      "fcpMs": {
+        "median": 1660,
+        "min": 1508,
+        "max": 1661
+      },
+      "tbtMs": {
+        "median": 12,
+        "min": 11,
+        "max": 12
+      },
+      "cls": {
+        "median": 0.0007,
+        "min": 0.0007,
+        "max": 0.0007
+      },
+      "totalByteWeightKB": {
+        "median": 449,
+        "min": 447,
+        "max": 449
+      },
+      "scriptTransferKB": {
+        "median": 266,
+        "min": 266,
+        "max": 266
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=compliance",
+      "runs": 3,
+      "erroredRuns": 0,
+      "performance": {
+        "median": 100,
+        "min": 99,
+        "max": 100
+      },
+      "accessibility": {
+        "median": 100,
+        "min": 100,
+        "max": 100
+      },
+      "lcpMs": {
+        "median": 1067,
+        "min": 1060,
+        "max": 1659
+      },
+      "fcpMs": {
+        "median": 1067,
+        "min": 1060,
+        "max": 1659
+      },
+      "tbtMs": {
+        "median": 11,
+        "min": 11,
+        "max": 13
+      },
+      "cls": {
+        "median": 0.0004,
+        "min": 0.0004,
+        "max": 0.0004
+      },
+      "totalByteWeightKB": {
+        "median": 419,
+        "min": 418,
+        "max": 419
+      },
+      "scriptTransferKB": {
+        "median": 255,
+        "min": 255,
+        "max": 255
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=metrics",
+      "runs": 3,
+      "erroredRuns": 0,
+      "performance": {
+        "median": 100,
+        "min": 99,
+        "max": 100
+      },
+      "accessibility": {
+        "median": 100,
+        "min": 100,
+        "max": 100
+      },
+      "lcpMs": {
+        "median": 1209,
+        "min": 1060,
+        "max": 1660
+      },
+      "fcpMs": {
+        "median": 1209,
+        "min": 1060,
+        "max": 1660
+      },
+      "tbtMs": {
+        "median": 12,
+        "min": 12,
+        "max": 13
+      },
+      "cls": {
+        "median": 0.0283,
+        "min": 0.0283,
+        "max": 0.0283
+      },
+      "totalByteWeightKB": {
+        "median": 415,
+        "min": 414,
+        "max": 415
+      },
+      "scriptTransferKB": {
+        "median": 253,
+        "min": 253,
+        "max": 253
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=supply-chain",
+      "runs": 3,
+      "erroredRuns": 0,
+      "performance": {
+        "median": 99,
+        "min": 99,
+        "max": 100
+      },
+      "accessibility": {
+        "median": 100,
+        "min": 100,
+        "max": 100
+      },
+      "lcpMs": {
+        "median": 1657,
+        "min": 1061,
+        "max": 1666
+      },
+      "fcpMs": {
+        "median": 1657,
+        "min": 1061,
+        "max": 1666
+      },
+      "tbtMs": {
+        "median": 12,
+        "min": 12,
+        "max": 12
+      },
+      "cls": {
+        "median": 0.0271,
+        "min": 0.0271,
+        "max": 0.0271
+      },
+      "totalByteWeightKB": {
+        "median": 434,
+        "min": 433,
+        "max": 466
+      },
+      "scriptTransferKB": {
+        "median": 257,
+        "min": 257,
+        "max": 289
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=evidence",
+      "runs": 3,
+      "erroredRuns": 0,
+      "performance": {
+        "median": 99,
+        "min": 99,
+        "max": 100
+      },
+      "accessibility": {
+        "median": 100,
+        "min": 100,
+        "max": 100
+      },
+      "lcpMs": {
+        "median": 1660,
+        "min": 1211,
+        "max": 1660
+      },
+      "fcpMs": {
+        "median": 1660,
+        "min": 1211,
+        "max": 1660
+      },
+      "tbtMs": {
+        "median": 12,
+        "min": 11,
+        "max": 12
+      },
+      "cls": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "totalByteWeightKB": {
+        "median": 423,
+        "min": 423,
+        "max": 424
+      },
+      "scriptTransferKB": {
+        "median": 261,
+        "min": 261,
+        "max": 261
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=copilot",
+      "runs": 3,
+      "erroredRuns": 0,
+      "performance": {
+        "median": 99,
+        "min": 99,
+        "max": 100
+      },
+      "accessibility": {
+        "median": 100,
+        "min": 100,
+        "max": 100
+      },
+      "lcpMs": {
+        "median": 1660,
+        "min": 1067,
+        "max": 1661
+      },
+      "fcpMs": {
+        "median": 1660,
+        "min": 1067,
+        "max": 1661
+      },
+      "tbtMs": {
+        "median": 12,
+        "min": 11,
+        "max": 12
+      },
+      "cls": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "totalByteWeightKB": {
+        "median": 418,
+        "min": 417,
+        "max": 418
+      },
+      "scriptTransferKB": {
+        "median": 256,
+        "min": 256,
+        "max": 256
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=organization",
+      "runs": 3,
+      "erroredRuns": 0,
+      "performance": {
+        "median": 100,
+        "min": 99,
+        "max": 100
+      },
+      "accessibility": {
+        "median": 100,
+        "min": 100,
+        "max": 100
+      },
+      "lcpMs": {
+        "median": 1210,
+        "min": 1068,
+        "max": 1659
+      },
+      "fcpMs": {
+        "median": 1210,
+        "min": 1068,
+        "max": 1659
+      },
+      "tbtMs": {
+        "median": 12,
+        "min": 12,
+        "max": 13
+      },
+      "cls": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "totalByteWeightKB": {
+        "median": 413,
+        "min": 412,
+        "max": 444
+      },
+      "scriptTransferKB": {
+        "median": 250,
+        "min": 250,
+        "max": 282
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=team",
+      "runs": 3,
+      "erroredRuns": 0,
+      "performance": {
+        "median": 100,
+        "min": 100,
+        "max": 100
+      },
+      "accessibility": {
+        "median": 100,
+        "min": 100,
+        "max": 100
+      },
+      "lcpMs": {
+        "median": 1209,
+        "min": 1065,
+        "max": 1211
+      },
+      "fcpMs": {
+        "median": 1209,
+        "min": 1065,
+        "max": 1211
+      },
+      "tbtMs": {
+        "median": 12,
+        "min": 11,
+        "max": 14
+      },
+      "cls": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "totalByteWeightKB": {
+        "median": 410,
+        "min": 410,
+        "max": 443
+      },
+      "scriptTransferKB": {
+        "median": 250,
+        "min": 250,
+        "max": 282
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=audit",
+      "runs": 3,
+      "erroredRuns": 0,
+      "performance": {
+        "median": 99,
+        "min": 99,
+        "max": 100
+      },
+      "accessibility": {
+        "median": 100,
+        "min": 100,
+        "max": 100
+      },
+      "lcpMs": {
+        "median": 1660,
+        "min": 1065,
+        "max": 1665
+      },
+      "fcpMs": {
+        "median": 1660,
+        "min": 1065,
+        "max": 1665
+      },
+      "tbtMs": {
+        "median": 12,
+        "min": 12,
+        "max": 13
+      },
+      "cls": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "totalByteWeightKB": {
+        "median": 415,
+        "min": 414,
+        "max": 447
+      },
+      "scriptTransferKB": {
+        "median": 250,
+        "min": 250,
+        "max": 282
+      }
+    },
+    {
+      "profile": "mobile-4g",
+      "route": "/platform/esg?section=settings",
+      "runs": 3,
+      "erroredRuns": 0,
+      "performance": {
+        "median": 100,
+        "min": 99,
+        "max": 100
+      },
+      "accessibility": {
+        "median": 100,
+        "min": 100,
+        "max": 100
+      },
+      "lcpMs": {
+        "median": 1213,
+        "min": 1060,
+        "max": 1664
+      },
+      "fcpMs": {
+        "median": 1213,
+        "min": 1060,
+        "max": 1664
+      },
+      "tbtMs": {
+        "median": 12,
+        "min": 11,
+        "max": 12
+      },
+      "cls": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "totalByteWeightKB": {
+        "median": 514,
+        "min": 513,
+        "max": 546
+      },
+      "scriptTransferKB": {
+        "median": 249,
+        "min": 249,
+        "max": 281
+      }
+    }
+  ]
+}

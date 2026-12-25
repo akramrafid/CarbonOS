@@ -26,7 +26,14 @@ test.describe("ESG demonstration session", () => {
     const before = await workspaceId();
 
     // The service refuses the next read, as it does when the token has run out.
-    await page.route("**/api/esg/organizations", (route) => route.fulfill({ status: 401, json: { detail: "Token expired" } }), { times: 1 });
+    // Counted here and not with `times: 1`: that switches the interception off in the middle of the page load, and a
+    // reload hung now and then (3 of 4,501; none of 4,679 without it).
+    let refused = false;
+    await page.route("**/api/esg/organizations", (route) => {
+      if (refused) return route.fallback();
+      refused = true;
+      return route.fulfill({ status: 401, json: { detail: "Token expired" } });
+    });
     await page.reload();
     await expect(page.getByRole("heading", { name: "Your session has ended" })).toBeVisible({ timeout: 15_000 });
     await expect(page.getByRole("table")).toHaveCount(0);

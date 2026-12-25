@@ -1,0 +1,24 @@
+Time to the first real figure or row (ms), phone, 1.6 Mbit/s, 150 ms, processor 4x slower, median of 3. 2026-12-23
+
+P02 (5fd4aea)
+overview      data  4853 LCP   756 CLS 0.041 JS KB 342 
+ledger        data  4386 LCP  4164 CLS 0.043 JS KB 337 
+factors       data  4450 LCP  4280 CLS 0.041 JS KB 335 
+periods       data  4863 LCP  4364 CLS 0.041 JS KB 343 
+compliance    data  4179 LCP  4024 CLS 0.063 JS KB 339 
+metrics       data  4246 LCP  4068 CLS 0.041 JS KB 330 
+supply-chain  data  4353 LCP  4096 CLS 0.041 JS KB 334 
+evidence      data  4343 LCP   752 CLS 0.041 JS KB 340 
+
+P03 (85f29c1)
+overview      data  2838 LCP   668 CLS 0.003 JS KB 258 
+ledger        data  2875 LCP   652 CLS 0 JS KB 251 
+factors       data  2748 LCP   660 CLS 0 JS KB 250 
+periods       data  3163 LCP   660 CLS 0.001 JS KB 261 
+compliance    data  2738 LCP   652 CLS 0 JS KB 251 
+metrics       data  2709 LCP   652 CLS 0.028 JS KB 248 
+supply-chain  data  2754 LCP  2488 CLS 0.029 JS KB 252 
+evidence      data  2762 LCP  2504 CLS 0 JS KB 255 
+
+'data': a text that only the service can deliver is on the screen (for example 12,290 or kWh).
+Script: scripts/measure_first_figure.mjs

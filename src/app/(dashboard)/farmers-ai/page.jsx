@@ -1,6 +1,8 @@
 import CropCheck from '@/views/farmers-ai/CropCheck';
 
-export const metadata = { title: 'Check a crop leaf' };
+import { pageMetadata } from '@/lib/pageMetadata';
+
+export const generateMetadata = pageMetadata('/farmers-ai');
 
 export default function Page() {
   return <CropCheck />;

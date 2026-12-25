@@ -137,11 +137,12 @@ def coverage(db, principal, period_id, framework):
 
     rows = []
     for req in fw["requirements"]:
-        missing, evidence = [], {}
+        missing, gaps, evidence = [], [], {}
 
-        def _miss(msg):
+        def _miss(msg, code="OTHER", metric=None):
             if msg not in missing:
                 missing.append(msg)
+                gaps.append({"code": code, "metric": metric, "text": msg})  # the code lets an interface say it in its own language
 
         for kind, key in req["data"]:
             if kind == "unsupported":
@@ -150,23 +151,23 @@ def coverage(db, principal, period_id, framework):
                 if key in metrics:
                     evidence[key] = metrics[key]
                 else:
-                    _miss(f"No approved '{METRICS[key]['name']}' observation for this period")
+                    _miss(f"No approved '{METRICS[key]['name']}' observation for this period", "METRIC_MISSING", key)
             elif kind == "ghg":
                 if snap is None:
-                    _miss("No locked GHG inventory for this period")
+                    _miss("No locked GHG inventory for this period", "NO_LOCKED_INVENTORY")
                 elif key == "methodology":
                     evidence["ghg_snapshot"] = {"snapshot_id": snap.id, "revision": snap.revision, "sha256": snap.content_sha256}
                 elif key == "energy_consumption":
                     if energy_summary is None:
-                        _miss("Locked snapshot does not include energy consumption (re-lock period after NCV upgrade)")
+                        _miss("Locked snapshot does not include energy consumption (re-lock period after NCV upgrade)", "ENERGY_NOT_LOCKED")
                     else:
                         evidence["energy_consumption"] = energy_summary
                         evidence["ghg_snapshot"] = {"snapshot_id": snap.id, "revision": snap.revision, "sha256": snap.content_sha256}
                 elif key == "scope2_market" and totals["scope2_market_based"] is None:
-                    _miss("Market-based Scope 2 inputs are incomplete")
+                    _miss("Market-based Scope 2 inputs are incomplete", "MARKET_INCOMPLETE")
                 elif key == "scope3":
                     if totals.get("scope3") is None:
-                        _miss("Scope 3 inventory is not included in locked snapshot")
+                        _miss("Scope 3 inventory is not included in locked snapshot", "SCOPE3_NOT_LOCKED")
                     else:
                         evidence["scope3_tco2e"] = totals["scope3"]
                         evidence["scope3_by_category"] = snap_content.get("scope3_by_category") or {}
@@ -187,7 +188,7 @@ def coverage(db, principal, period_id, framework):
             status = response_status
         rows.append({
             "ref": req["ref"], "title": req["title"], "status": status, "data_status": data_status,
-            "response_status": response_status, "narrative_required": req["narrative"], "missing": missing,
+            "response_status": response_status, "narrative_required": req["narrative"], "missing": missing, "gaps": gaps,
             "evidence": evidence, "narrative": resp.narrative if resp else None,
             "applicability_rationale": resp.applicability_rationale if resp else None,
             "updated_by": resp.updated_by if resp else None, "approved_by": resp.approved_by if resp else None,

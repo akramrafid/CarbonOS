@@ -8,10 +8,11 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { esgDownloadBlob, esgSaveDownload, esgSend } from '../../../../lib/esgApi';
-import { Button, Input, Notice, Panel, StatusBadge, Table, formatQuantity, personName, useAction, useEsgData } from '../ui';
+import { Button, Input, Notice, Panel, StatusBadge, Table, auditText, formatQuantity, personName, useAction, useEsgData } from '../ui';
 import { sectionHref } from '../../../../config/workspaceSections';
 import SourceRegionMap from './SourceRegionMap';
 import { documentName, linkedActivityRecords, modelConfidence, pagesWithBoxes, summarizeValues, valueReviewState } from './evidenceModel';
+import { formatMoment } from '../../../../lib/format';
 
 const ExtractionSuggestionsPanel = dynamic(() => import('./ExtractionSuggestionsPanel'), { ssr: false });
 
@@ -55,12 +56,12 @@ export function usePagePreview(billId, page, version = 0) {
 
 export function PreviewStatus({ preview }) {
   const { t } = useTranslation();
-  const box = 'rounded-lg border border-dashed border-border-subtle p-4 text-sm text-fg-secondary';
-  if (preview.status === 'loading') return <p role="status" className="text-sm text-fg-secondary">{t('workspace.evidence.loadingDocument', 'Loading the original document…')}</p>;
+  const box = 'rounded-control border border-dashed border-border-subtle p-4 text-ui text-fg-secondary';
+  if (preview.status === 'loading') return <p role="status" className="text-ui text-fg-secondary">{t('workspace.evidence.loadingDocument', 'Loading the original document…')}</p>;
   if (preview.status === 'not-retained') return <p className={box}>{t('workspace.evidence.notRetained', 'The original document is not retained for this record. The extracted values and their source regions are still listed.')}</p>;
   if (preview.status === 'unavailable') return <p className={box} data-preview-unavailable>{t('workspace.evidence.notPreviewable', 'This page cannot be shown here. Download the original file to view it in your own viewer. The extracted values and their source regions are still listed.')}</p>;
-  if (preview.status === 'error') return <p role="alert" className="text-sm text-status-danger">{preview.message}</p>;
-  return <p className="text-xs text-fg-secondary">{t('workspace.evidence.previewNote', 'Pages are shown as images rendered by CarbonOS; links and embedded content in the original are not active here.')}</p>;
+  if (preview.status === 'error') return <p role="alert" className="text-ui text-status-danger">{preview.message}</p>;
+  return <p className="text-caption text-fg-secondary">{t('workspace.evidence.previewNote', 'Pages are shown as images rendered by CarbonOS; links and embedded content in the original are not active here.')}</p>;
 }
 
 // Removes the stored file only. The values, their review history and the ledger keep their record; the server refuses
@@ -95,8 +96,8 @@ function DownloadOriginal({ billId, filename }) {
   return (
     <div className="space-y-1">
       <Button variant="secondary" size="sm" onClick={save} disabled={state.busy}>{t('workspace.evidence.download', 'Download original file')}</Button>
-      <p className="text-[11px] text-fg-secondary">{t('workspace.evidence.downloadNote', 'Saved to your device and opened in your own viewer, outside CarbonOS.')}</p>
-      {state.failed && <p role="alert" className="text-xs text-status-danger">{t('workspace.evidence.downloadFailed', 'The download failed. Try again.')}</p>}
+      <p className="text-caption text-fg-secondary">{t('workspace.evidence.downloadNote', 'Saved to your device and opened in your own viewer, outside CarbonOS.')}</p>
+      {state.failed && <p role="alert" className="text-caption text-status-danger">{t('workspace.evidence.downloadFailed', 'The download failed. Try again.')}</p>}
     </div>
   );
 }
@@ -111,12 +112,12 @@ function ReviewControls({ value, canWrite, onDone }) {
   const { t } = useTranslation();
   const action = useAction();
   const [form, setForm] = useState({ value: value.value_text || '', unit: value.unit || '', comment: '' });
-  if (!canWrite) return <p className="text-xs text-fg-secondary">{t('workspace.evidence.viewOnly', 'Your role can view values but not review them.')}</p>;
+  if (!canWrite) return <p className="text-caption text-fg-secondary">{t('workspace.evidence.viewOnly', 'Your role can view values but not review them.')}</p>;
   const act = async (verb, body) => {
     if (await action.run(() => esgSend('POST', `/api/esg/bill-values/${value.id}/${verb}`, body), t('workspace.evidence.saved', 'Review saved.'))) onDone();
   };
   return (
-    <div className="space-y-3 rounded-xl border border-border-subtle bg-bg-canvas p-3" data-review-controls={value.id}>
+    <div className="space-y-3 rounded-surface border border-border-subtle bg-bg-canvas p-3" data-review-controls={value.id}>
       <Notice error={action.error} message={action.message} />
       <div className="grid gap-2 sm:grid-cols-3">
         <Input label={t('workspace.evidence.correctValue', 'Corrected value')} value={form.value} onChange={(e) => setForm((f) => ({ ...f, value: e.target.value }))} />
@@ -165,7 +166,7 @@ export default function DocumentReview({ billId, facilityName, canWrite, canRevi
     if (field.page) setPage(Number(field.page));
   };
 
-  if (bill.loading && !bill.data) return <p role="status" className="text-sm text-fg-secondary">{t('workspace.evidence.loadingBill', 'Loading document…')}</p>;
+  if (bill.loading && !bill.data) return <p role="status" className="text-ui text-fg-secondary">{t('workspace.evidence.loadingBill', 'Loading document…')}</p>;
   if (bill.error) return <Panel title={t('workspace.evidence.title', 'Evidence Vault')}><Notice error={bill.error} /><Button variant="secondary" onClick={onBack}>{t('workspace.evidence.back', 'Back to documents')}</Button></Panel>;
   const b = bill.data;
 
@@ -174,8 +175,8 @@ export default function DocumentReview({ billId, facilityName, canWrite, canRevi
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold text-fg-primary">{documentName(b)}</h2>
-          <p className="text-xs text-fg-secondary">
-            {facilityName || b.facility_id} · <StatusBadge status={b.status} /> · {t('workspace.evidence.uploadedBy', 'uploaded by')} {personName(b.created_by, t)} · {String(b.created_at).slice(0, 10)}
+          <p className="text-caption text-fg-secondary">
+            {facilityName || b.facility_id} · <StatusBadge status={b.status} /> · {t('workspace.evidence.uploadedBy', 'uploaded by')} {personName(b.created_by, t)} · {formatMoment(b.created_at, i18n.language, 'day')}
             {b.document_sha256 ? <span className="font-mono"> · SHA-256 {b.document_sha256.slice(0, 12)}…</span> : null}
           </p>
         </div>
@@ -205,7 +206,7 @@ export default function DocumentReview({ billId, facilityName, canWrite, canRevi
           title={t('workspace.evidence.valuesPane', 'Extracted values')}
           description={t('workspace.evidence.valuesDescription', 'A value counts only after a person confirms, corrects or enters it. Model confidence is shown separately and is not verification.')}
         >
-          <p className="text-xs text-fg-secondary" data-value-summary>
+          <p className="text-caption text-fg-secondary" data-value-summary>
             {t('workspace.evidence.summary', {
               verified: summary.verified, awaiting: summary.awaiting, rejected: summary.rejected, unmapped: summary.unmapped,
               defaultValue: `${summary.verified} verified · ${summary.awaiting} awaiting review · ${summary.rejected} rejected · ${summary.unmapped} not mapped`,
@@ -213,14 +214,14 @@ export default function DocumentReview({ billId, facilityName, canWrite, canRevi
           </p>
           <Table caption={t('workspace.evidence.valuesPane', 'Extracted values')} rows={values} columns={[
             { key: 'parameter_key', label: t('workspace.evidence.parameter', 'Parameter'), render: (v) => (v.parameter_key ? labelOf(v.parameter_key) : null) || <span className="text-fg-muted">{t('workspace.evidence.unmapped', 'Not mapped')}</span> },
-            { key: 'raw_text', label: t('workspace.evidence.found', 'Found in document'), render: (v) => <q className="text-xs">{v.raw_text || '—'}</q> },
+            { key: 'raw_text', label: t('workspace.evidence.found', 'Found in document'), render: (v) => <q className="text-caption">{v.raw_text || '—'}</q> },
             { key: 'value_text', label: t('workspace.evidence.value', 'Value'), render: (v) => <span className="tabular-nums">{v.unit ? formatQuantity(v.value_text) : v.value_text ?? '—'} {v.unit || ''}</span> },
             ...(values.some((v) => modelConfidence(v) !== null) ? [{ key: 'confidence', label: t('workspace.evidence.modelConfidence', 'Model confidence'), render: (v) => (modelConfidence(v) === null ? '—' : `${modelConfidence(v)}%`) }] : []),
             { key: 'status', label: t('workspace.evidence.review', 'Review'), render: (v) => {
               const s = valueReviewState(v);
-              return <span className="text-xs">{t(STATE_TEXT[s.state][0], STATE_TEXT[s.state][1])}</span>;
+              return <span className="text-caption">{t(STATE_TEXT[s.state][0], STATE_TEXT[s.state][1])}</span>;
             } },
-            { key: 'select', label: '', render: (v) => (
+            { key: 'select', label: t('workspace.evidence.inspect'), hideLabel: true, render: (v) => (
               <Button variant="link" size="sm" onClick={() => select(v.id)} aria-pressed={v.id === selectedId} aria-label={`${t('workspace.evidence.inspect', 'Inspect')}: ${v.parameter_key ? labelOf(v.parameter_key) : v.raw_text}`}>
                 {t('workspace.evidence.inspect', 'Inspect')}
               </Button>
@@ -243,13 +244,13 @@ export default function DocumentReview({ billId, facilityName, canWrite, canRevi
         <Panel title={t('workspace.evidence.linkedTitle', 'Linked ledger records')}>
           {!b.posted_at ? (
             <div className="space-y-2">
-              <p className="text-sm text-fg-secondary">{t('workspace.evidence.notPosted', 'Not posted to the ledger yet. Posting happens in the guided intake after values are reviewed.')}</p>
-              {canWrite && <Link href={sectionHref('evidence', { view: 'intake', bill: billId })} className="text-sm font-medium text-accent underline underline-offset-4">{t('workspace.evidence.continueIntake')}</Link>}
+              <p className="text-ui text-fg-secondary">{t('workspace.evidence.notPosted', 'Not posted to the ledger yet. Posting happens in the guided intake after values are reviewed.')}</p>
+              {canWrite && <Link href={sectionHref('evidence', { view: 'intake', bill: billId })} className="text-ui font-medium text-accent underline underline-offset-4">{t('workspace.evidence.continueIntake')}</Link>}
             </div>
           ) : (
             <>
-              <p className="text-xs text-fg-secondary">{t('workspace.evidence.postedBy', 'Posted by')} {personName(b.posted_by, t)} · {String(b.posted_at).slice(0, 10)}</p>
-              <ul className="space-y-1 text-sm">
+              <p className="text-caption text-fg-secondary">{t('workspace.evidence.postedBy', 'Posted by')} {personName(b.posted_by, t)} · {formatMoment(b.posted_at, i18n.language, 'day')}</p>
+              <ul className="space-y-1 text-ui">
                 {linkedActivityRecords(linked.data?.items, billId).map((a) => (
                   <li key={a.id}><Link href={sectionHref('ledger')} className="text-accent underline underline-offset-4">{t(`workspace.activity.${a.activity_type}`)}</Link> <span className="tabular-nums text-fg-secondary">{formatQuantity(a.quantity)} {a.unit}</span> <StatusBadge status={a.status} /></li>
                 ))}
@@ -259,11 +260,11 @@ export default function DocumentReview({ billId, facilityName, canWrite, canRevi
         </Panel>
         <Panel title={t('workspace.evidence.historyTitle', 'Review history')}>
           {!canReview ? (
-            <p className="text-sm text-fg-secondary">{t('workspace.evidence.historyNeedsReview', 'Review history is visible to roles with the review permission.')}</p>
+            <p className="text-ui text-fg-secondary">{t('workspace.evidence.historyNeedsReview', 'Review history is visible to roles with the review permission.')}</p>
           ) : (
-            <ol className="space-y-1 text-xs">
+            <ol className="space-y-1 text-caption">
               {(history.data?.items || []).map((e) => (
-                <li key={e.id}><span className="font-mono text-fg-primary">{e.action}</span><span className="text-fg-secondary"> · {personName(e.actor_sub, t)} · {String(e.created_at).replace('T', ' ').slice(0, 19)}</span></li>
+                <li key={e.id}><span className="text-fg-primary">{auditText(e.action, t)}</span><span className="text-fg-secondary"> · {personName(e.actor_sub, t)} · {formatMoment(e.created_at, i18n.language)}</span></li>
               ))}
               {!history.loading && !(history.data?.items || []).length && <li className="text-fg-secondary">{t('workspace.evidence.noHistory', 'No recorded events for this document.')}</li>}
             </ol>

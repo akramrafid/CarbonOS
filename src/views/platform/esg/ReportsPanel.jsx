@@ -1,48 +1,68 @@
-// Calculation explorer, data-quality exceptions, period lock, dual-control restatement, and snapshot diff.
+// A reporting period from its records to the locked report: what is still open, the calculation, the lock by a second
+// person, the reports that never change, and reopening. The service decides whether each step is allowed.
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
+import { Dialog } from '../../../components/ui/Dialog';
+import { FilterBar } from '../../../components/ui/FilterBar';
+import { LoadingState } from '../../../components/ui/States';
+import { StepFlow } from '../../../components/ui/StepFlow';
+import { sectionHref } from '../../../config/workspaceSections';
 import { esgDownload, esgGet, esgSend } from '../../../lib/esgApi';
-import { Button, Loading, Notice, Panel, Select, Table, errorText, formatQuantity, formatTonnes, keepInAddress, personName, useAction, useEsgData } from './ui';
+import { latestRun } from './calculationRuns';
+import { Button, Loading, Notice, Panel, Select, Table, errorText, keepInAddress, personName, useAction, useEsgData } from './ui';
 import ReportDocument, { runAsReport } from './reports/ReportDocument';
-import { BaseYearState, EnergyBalance, Scope3Categories, Uncertainty, UncertaintyNote } from './reports/AccountingBlocks';
 import RestatementPanel from './reports/RestatementPanel';
+import { RunDetails, RunNotes, RunTotals } from './reports/RunResult';
+import { periodSteps } from './reports/periodSteps';
+import { formatMoment } from '../../../lib/format';
 
-function Total({ id, label, kg, note, unc }) {
+const OPEN_STATES = ['DRAFT', 'SUBMITTED', 'REJECTED'];
+
+/** How many records of the period are not finished. One number that cannot be read leaves all of them unknown. */
+function useOpenRecords(periodId) {
+  const [state, setState] = useState({ periodId: null, counts: null });
+  useEffect(() => {
+    let live = true;
+    Promise.all(OPEN_STATES.map((status) => esgGet(`/api/esg/activities?${new URLSearchParams({ period_id: periodId, status, limit: '1' })}`)))
+      .then((pages) => { if (live) setState({ periodId, counts: Object.fromEntries(OPEN_STATES.map((s, i) => [s, pages[i].total])) }); }, () => { if (live) setState({ periodId, counts: null }); });
+    return () => { live = false; };
+  }, [periodId]);
+  return state.periodId === periodId ? state.counts : null;
+}
+
+function Steps({ period, run, snapshots }) {
   const { t } = useTranslation();
+  const P = (key, options) => t(`workspace.periodPage.${key}`, options);
+  const counts = useOpenRecords(period.id);
+  const coverage = useEsgData(`/api/esg/periods/${period.id}/coverage`);
+  const link = (id, href) => <Link href={href} className="font-semibold text-accent underline underline-offset-4">{P(`open.${id}`)}</Link>;
+  const actions = {
+    review: (s) => s.count > 0 && link('review', sectionHref('ledger', { period: period.id, status: counts.REJECTED > 0 ? 'REJECTED' : 'DRAFT' })),
+    evidence: (s) => s.count > 0 && link('evidence', sectionHref('overview', { period: period.id })),
+    approvals: (s) => s.count > 0 && link('approvals', sectionHref('ledger', { period: period.id, status: 'SUBMITTED' })),
+    report: (s) => s.count > 0 && link('report', '#locked-reports'),
+  };
   return (
-    <div className="rounded-xl border border-border-subtle bg-bg-canvas p-4" data-run-total={id}>
-      <div className="text-sm text-fg-secondary">{label}</div>
-      <div className="mt-1 text-2xl font-semibold tabular-nums text-fg-primary">{kg == null ? t('workspace.reports.notReported') : formatTonnes(kg)}</div>
-      {unc && kg != null && (
-        <div className="mt-1 text-xs text-fg-secondary">{t('workspace.unc.label')}: <Uncertainty value={unc} />
-          {unc.interval && <span className="block">{t('workspace.unc.interval', { low: formatTonnes(unc.interval.low_kg), high: formatTonnes(unc.interval.high_kg) })}</span>}</div>
-      )}
-      {note && <div className="mt-1 text-xs text-fg-secondary">{note}</div>}
-    </div>
+    <Panel title={P('stepsTitle')}>
+      <StepFlow columns label={P('stepsTitle')} steps={periodSteps({ period, counts, coverage: coverage.data, run, snapshots }).map((s) => ({
+        ...s, title: P(`steps.${s.id}`), action: actions[s.id]?.(s) || null, roomy: ['review', 'evidence', 'approvals'].includes(s.id),
+        detail: P(`detail.${s.id}.${s.reason || (s.state === 'current' ? 'todo' : s.state)}`, { count: s.count, revision: period.revision, defaultValue: '' }),
+      }))} />
+    </Panel>
   );
 }
 
-/** The same note on many records is one row with a count; each record keeps its own note in its ledger details. */
-export function groupExceptions(exceptions = []) {
-  const groups = new Map();
-  exceptions.forEach((x) => {
-    const key = `${x.code}|${x.blocking}|${x.activity_type}`;
-    const g = groups.get(key) || { ...x, key, count: 0, facilities: new Set() };
-    g.count += 1;
-    if (x.facility_id) g.facilities.add(x.facility_id);
-    groups.set(key, g);
-  });
-  return [...groups.values()].sort((a, b) => Number(b.blocking) - Number(a.blocking));
-}
-
 export default function ReportsPanel({ org, can, me, periods, facilities, initialPeriod, onPeriodsChanged }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const R = (key, options) => t(`workspace.reports.${key}`, options);
+  const P = (key, options) => t(`workspace.periodPage.${key}`, options);
   // The period in the link, else the one being worked on.
   const [periodId, setPeriodId] = useState((periods?.find((p) => p.id === initialPeriod) || periods?.find((p) => p.status === 'OPEN') || periods?.[0])?.id || '');
   const [report, setReport] = useState(null); // {data, sha256}: the report that is open for reading
   const [run, setRun] = useState(undefined); // undefined: still loading, null: none yet, false: could not be read
   const [runError, setRunError] = useState(null);
+  const [locking, setLocking] = useState(false);
   const snapshots = useEsgData(periodId ? `/api/esg/periods/${periodId}/snapshots` : null);
   const action = useAction();
   const period = (periods || []).find((p) => p.id === periodId);
@@ -50,40 +70,34 @@ export default function ReportsPanel({ org, can, me, periods, facilities, initia
 
   // Show the latest run for the period so a second person can review and approve it.
   useEffect(() => {
-    if (!periodId) return;
+    if (!periodId) return undefined;
     let live = true;
-    esgGet(`/api/esg/periods/${periodId}/calculations?limit=1`)
-      .then((list) => (list.items[0] ? esgGet(`/api/esg/calculations/${list.items[0].id}`) : null))
+    latestRun(periodId)
       .then((latest) => live && setRun(latest), (e) => { if (live) { setRun(false); setRunError(errorText(e)); } });
     return () => { live = false; };
   }, [periodId, period?.status, period?.revision]);
 
-  if (!periods?.length) return <Panel title={R('title')}><p className="text-sm text-fg-secondary">{R('setupFirst')}</p></Panel>;
+  if (!periods?.length) return <Panel title={R('title')}><p className="text-ui text-fg-secondary">{R('setupFirst')}</p></Panel>;
 
   const snapshotList = Array.isArray(snapshots.data) ? snapshots.data : snapshots.data?.items || [];
   const calculate = async () => {
     const created = await action.run(() => esgSend('POST', `/api/esg/periods/${periodId}/calculate`), R('done'));
-    if (created) {
-      setReport(null);
-      setRun((await action.run(() => esgGet(`/api/esg/calculations/${created.id}`), R('done'))) ?? null);
-    }
+    if (created) setRun((await action.run(() => esgGet(`/api/esg/calculations/${created.id}`), R('done'))) ?? null);
   };
 
   const lock = async () => {
-    if (await action.run(() => esgSend('POST', `/api/esg/periods/${periodId}/lock`, { calculation_run_id: run.id }),
-      R('lockedDone'))) {
-      setRun(null);
-      snapshots.reload();
-      onPeriodsChanged();
-    }
+    const locked = await action.run(() => esgSend('POST', `/api/esg/periods/${periodId}/lock`, { calculation_run_id: run.id }), R('lockedDone'));
+    setLocking(false);
+    if (!locked) return;
+    snapshots.reload();
+    onPeriodsChanged();
   };
 
   const download = async (snap, format) => {
     const file = await action.run(() => esgDownload(`/api/esg/snapshots/${snap.id}/export?format=${format}`));
     if (!file) return;
     const url = URL.createObjectURL(new Blob([file.text], { type: format === 'csv' ? 'text/csv' : 'application/json' }));
-    const a = Object.assign(document.createElement('a'), { href: url, download: `esg-report-${period.name}-r${snap.revision}.${format}` });
-    a.click();
+    Object.assign(document.createElement('a'), { href: url, download: `esg-report-${period.name}-r${snap.revision}.${format}` }).click();
     URL.revokeObjectURL(url);
   };
 
@@ -92,101 +106,64 @@ export default function ReportsPanel({ org, can, me, periods, facilities, initia
     if (file) setReport({ data: JSON.parse(file.text), sha256: snap.content_sha256 });
   };
 
-  const blocking = run?.exceptions?.filter((x) => x.blocking) || [];
-  const locked = period?.status === 'LOCKED';
-  const lineCount = (run?.lines || []).length;
-  if (report) {
-    return <ReportDocument report={report.data} sha256={report.sha256} canReview={can.review} onClose={() => setReport(null)} />;
-  }
+  if (report) return <ReportDocument report={report.data} sha256={report.sha256} canReview={can.review} onClose={() => setReport(null)} />;
+
+  const open = period?.status === 'OPEN';
+  const blocking = (run?.exceptions || []).some((x) => x.blocking);
   return (
-    <div className="space-y-6">
-      <Notice error={action.error} message={action.message} />
-      <Panel title={R('title')} description={R('description')}
-        actions={<div className="flex flex-wrap items-end gap-3">
-          <div className="w-full sm:w-72"><Select label={t('workspace.common.period')} value={periodId} onChange={(e) => { setPeriodId(e.target.value); keepInAddress('period', e.target.value); setRun(undefined); }}
-            options={periods.map((p) => [p.id, `${p.name} (${t(`workspace.status.${p.status}`, p.status)})`])} /></div>
-          {can.write && period?.status === 'OPEN' && <Button variant="primary" onClick={calculate} disabled={action.busy}>{R(action.busy ? 'running' : 'run')}</Button>}
-        </div>}>
-        {locked && <p className="text-sm text-fg-secondary">{R('locked', { revision: period.revision })}</p>}
-        {run === undefined && <p role="status" className="min-h-[60vh] text-sm text-fg-secondary">{t('workspace.common.loading')}</p>}
-        {run === false && <Notice error={runError} />}
-        {run === null && !action.busy && !locked && <p className="text-sm text-fg-secondary">{R('none')}</p>}
-        {run && (
-          <div className="space-y-4" data-calculation-run={run.id}>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <Total id="scope1" label={R('scope1')} kg={run.scope1_kg} unc={run.uncertainty?.scope1} />
-              <Total id="scope2-location" label={R('scope2Location')} kg={run.scope2_location_kg} unc={run.uncertainty?.scope2_location} />
-              <Total id="scope2-market" label={R('scope2Market')} kg={run.scope2_market_kg} unc={run.uncertainty?.scope2_market}
-                note={run.scope2_market_kg == null ? R('marketMissing') : (run.exceptions || []).some((x) => x.code === 'MARKET_FALLBACK_GRID_AVERAGE') ? R('marketFallback') : null} />
-              <Total id="scope3" label={R('scope3')} kg={run.scope3?.total_kg ?? null} unc={run.scope3?.uncertainty}
-                note={!run.scope3 ? t('workspace.s3.oldRun') : run.scope3.total_kg == null ? R('scope3None') : R('scope3Partial')} />
-            </div>
-            <div className="space-y-1 text-xs text-fg-secondary"><UncertaintyNote uncertainty={run.uncertainty} />
-              <p>{R('prepared', { who: personName(run.created_by, t), when: String(run.created_at).replace('T', ' ').slice(0, 16) })}{run.period_revision !== period?.revision ? ` (${R('earlier')})` : ''}</p>
-              <p>{R('boundary')}: {R(run.boundary_method)}. {R('method')}: {run.methodology_version}, GWP {run.gwp_basis || '—'}. {R('inputs')}: <span className="font-mono">{(run.input_sha256 || '').slice(0, 12)}…</span></p>
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <Button variant="secondary" onClick={() => setReport({ data: runAsReport(run, { org, period, facilities: facilityName }), sha256: null })}>{R('view')}</Button>
-              {can.lock && period?.status === 'OPEN' && (
-                <>
-                  <Button onClick={lock} disabled={action.busy || blocking.length > 0 || run.created_by === me}>{R('lock')}</Button>
-                  {blocking.length > 0 && <span className="text-sm text-status-danger">{R('lockBlocked')}</span>}
-                  {run.created_by === me && <span className="text-sm text-fg-secondary">{R('lockOther')}</span>}
-                </>
-              )}
-            </div>
-            {(run.exceptions || []).length > 0 && (
-              <section aria-label={R('notes')} className="space-y-2">
-                <h3 className="text-base font-semibold text-fg-primary">{R('notes')}</h3>
-                <ul className="space-y-2">
-                  {groupExceptions(run.exceptions).map((x) => (
-                    <li key={x.key} data-exception={x.code} className={`rounded-lg border px-3 py-2 text-sm text-fg-primary ${x.blocking ? 'border-status-danger/50 bg-status-danger/10' : 'border-border-subtle bg-bg-canvas'}`}>
-                      {x.blocking && <strong>{R('blocks')}. </strong>}
-                      {t(`workspace.exception.${x.code}`, x.detail || x.code)}
-                      <span className="block text-xs text-fg-secondary">{[x.activity_type && t(`workspace.activity.${x.activity_type}`, x.activity_type), R('noteCount', { count: x.count }), [...x.facilities].map((id) => facilityName[id]).filter(Boolean).join(', '), x.code].filter(Boolean).join(' · ')}</span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-            {run.memo && Object.keys(run.memo).length > 0 && <p className="text-sm text-fg-secondary">{R('memo')}: {Object.entries(run.memo).map(([k, v]) => `${t(`workspace.activity.${k}`, k)} ${formatQuantity(v)} ${k.includes('kg') ? 'kg' : 'kWh'}`).join(', ')}</p>}
-            {(run.excluded || []).length > 0 && <p className="text-sm text-fg-secondary">{R('excluded')}: {run.excluded.map((x) => facilityName[x.facility_id]).join(', ')}</p>}
-            {[['energy.title', <EnergyBalance key="energy" energy={run.energy} facilityName={facilityName} />], ['s3.title', <Scope3Categories key="s3" scope3={run.scope3} />], ['baseYear.title', <BaseYearState key="base" value={run.base_year} />]].map(([title, block]) => (
-              <section key={title} aria-label={t(`workspace.${title}`)} className="space-y-2 border-t border-border-subtle pt-4">
-                <h3 className="text-base font-semibold text-fg-primary">{t(`workspace.${title}`)}</h3>{block}
-              </section>
-            ))}
-            <details>
-              <summary className="cursor-pointer py-1 text-sm font-medium text-fg-primary">{R('linesOpen', { count: lineCount })}</summary>
-              <Table caption={R('lines')} rows={run.lines || []} columns={[
-                { key: 'facility_id', label: t('workspace.common.facility'), render: (l) => facilityName[l.facility_id] },
-                { key: 'scope', label: 'Scope', render: (l) => `${l.scope} (${l.method})` },
-                { key: 'formula', label: R('formula'), render: (l) => <span className="font-mono text-xs">{l.formula}</span> },
-                { key: 'factor_version', label: R('factor'), render: (l) => (l.factor_version != null ? `v${l.factor_version}` : l.factor_ref || '—') },
-              ]} />
-            </details>
+    <div className="space-y-8">
+      <FilterBar label={R('title')} end={can.write && open && <Button variant="primary" onClick={calculate} disabled={action.busy}>{R(action.busy ? 'running' : 'run')}</Button>}>
+        <Select label={t('workspace.common.period')} value={periodId} onChange={(e) => { setPeriodId(e.target.value); keepInAddress('period', e.target.value); setRun(undefined); }}
+          options={periods.map((p) => [p.id, `${p.name} (${t(`workspace.status.${p.status}`, p.status)})`])} />
+      </FilterBar>
+      {(action.error || action.message) && <Notice error={action.error} message={action.message} />}
+      <Steps key={`${period.id}-${period.status}-${period.revision}`} period={period} run={run === false ? undefined : run} snapshots={snapshots.data ? snapshotList : null} />
+
+      <Panel title={P('runTitle')} description={open ? R('description') : R('locked', { revision: period.revision })}
+        actions={run && (
+          <div className="flex flex-wrap items-center gap-3">
+            <Button onClick={() => setReport({ data: runAsReport(run, { org, period, facilities: facilityName }), sha256: null })}>{R('view')}</Button>
+            {can.lock && open && <Button onClick={() => setLocking(true)} disabled={action.busy || blocking || run.created_by === me}>{R('lock')}</Button>}
           </div>
-        )}
+        )}>
+        {can.lock && open && run && (blocking || run.created_by === me) && <p className="text-ui text-fg-secondary">{R(blocking ? 'lockBlocked' : 'lockOther')}</p>}
+        {run === undefined && <div className="min-h-[60vh]"><LoadingState rows={6} /></div>}
+        {run === false && <Notice error={runError} />}
+        {run === null && !action.busy && <p className="text-ui text-fg-secondary">{R('none')}</p>}
+        {run && <RunTotals run={run} period={period} />}
       </Panel>
 
-      <Panel title={R('snapshotsTitle')} description={R('snapshotsDescription')}>
+      {run && <RunNotes run={run} facilityName={facilityName} />}
+
+      <Panel id="locked-reports" title={R('snapshotsTitle')} description={R('snapshotsDescription')}>
         <Loading state={snapshots} empty={R('snapshotsNone')}>
           <Table caption={R('snapshotsTitle')} rows={snapshotList} columns={[
             { key: 'revision', label: R('revision') },
-            { key: 'created_at', label: R('lockedAt'), render: (s) => String(s.created_at).slice(0, 10) },
+            { key: 'created_at', label: R('lockedAt'), render: (s) => formatMoment(s.created_at, i18n.language) },
             { key: 'prepared_by', label: R('preparedBy'), render: (s) => personName(s.prepared_by, t) },
             { key: 'approved_by', label: R('lockedBy'), render: (s) => personName(s.approved_by, t) },
-            { key: 'content_sha256', label: 'SHA-256', render: (s) => <span className="font-mono text-xs">{(s.content_sha256 || s.sha256 || '').slice(0, 16)}…</span> },
-            { key: 'export', label: R('export'), render: (s) => (
-              <div className="flex flex-wrap gap-2"><Button size="sm" onClick={() => readSnapshot(s)} disabled={action.busy}>{R('view')}</Button>
-                <Button size="sm" variant="secondary" onClick={() => download(s, 'csv')}>CSV</Button>
-                <Button size="sm" variant="secondary" onClick={() => download(s, 'json')}>JSON</Button></div>) },
+            { key: 'content_sha256', label: 'SHA-256', render: (s) => <span className="font-mono text-caption">{(s.content_sha256 || s.sha256 || '').slice(0, 16)}…</span> },
+            { key: 'export', label: R('export'), align: 'right', render: (s) => (
+              <div className="flex flex-wrap gap-2 sm:justify-end"><Button size="sm" onClick={() => readSnapshot(s)} disabled={action.busy}>{R('view')}</Button>
+                <Button size="sm" variant="ghost" onClick={() => download(s, 'csv')}>CSV</Button>
+                <Button size="sm" variant="ghost" onClick={() => download(s, 'json')}>JSON</Button></div>) },
           ]} />
         </Loading>
       </Panel>
 
       <RestatementPanel key={periodId} periodId={periodId} period={period} snapshots={snapshotList} can={can} me={me}
         onReopened={() => { snapshots.reload(); onPeriodsChanged(); }} />
+
+      {run && <RunDetails run={run} facilityName={facilityName} />}
+
+      {locking && (
+        <Dialog onClose={() => setLocking(false)} title={P('lockTitle')} footer={<>
+          <Button variant="ghost" onClick={() => setLocking(false)}>{P('lockCancel')}</Button>
+          <Button onClick={lock} disabled={action.busy}>{R('lock')}</Button></>}>
+          <div className="space-y-4 text-ui text-fg-primary"><p>{P('lockBody', { period: period.name })}</p>
+            <p className="text-caption text-fg-secondary">{R('prepared', { who: personName(run.created_by, t), when: formatMoment(run.created_at, i18n.language) })}. {t('workspace.report.notAssured')}</p></div>
+        </Dialog>
+      )}
     </div>
   );
 }

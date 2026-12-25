@@ -33,7 +33,7 @@ async function openAtlas(page: Page, opts: { analyze?: JobHandler; job?: JobHand
 
 async function requestAnalysis(page: Page) {
   await expect(page.locator('[data-atlas-connection="connected"]')).toBeVisible();
-  await page.getByRole("button", { name: T.trySundarbans }).click();
+  await page.locator("[data-place=sundarbans]").click();
   await page.getByRole("button", { name: T.run }).click();
 }
 
@@ -43,7 +43,6 @@ const row = (page: Page, key: keyof typeof T.figures) => result(page).getByRole(
 test.describe("Climate Atlas", () => {
   test("before any analysis the page holds no figures", async ({ page }) => {
     await openAtlas(page);
-    await page.getByRole("tab", { name: T.tabs.result }).click();
     await expect(page.getByText(T.noHistory)).toBeVisible();
     await expect(page.locator("main").getByRole("table")).toHaveCount(0);
     expect(await page.locator("main").innerText()).not.toMatch(/tCO₂e|tC\/ha/);
@@ -52,7 +51,7 @@ test.describe("Climate Atlas", () => {
   test("without a session it says so and cannot ask for an analysis", async ({ page }) => {
     await openAtlas(page, { signedIn: false });
     await expect(page.locator('[data-atlas-connection="signIn"]')).toHaveText(T.connection.signIn);
-    await page.getByRole("button", { name: T.trySundarbans }).click();
+    await page.locator("[data-place=sundarbans]").click();
     await expect(page.getByRole("button", { name: T.run })).toBeDisabled();
   });
 
@@ -83,8 +82,8 @@ test.describe("Climate Atlas", () => {
     await openAtlas(page, { job: (route) => route.fulfill({ json: job }) });
     await requestAnalysis(page);
     await expect(result(page)).toBeVisible({ timeout: 15_000 });
-    await expect(row(page, "co2").getByRole("cell").first()).toHaveText("0 tCO₂e");
-    await expect(row(page, "biomass").getByRole("cell").first()).toHaveText(T.notReported);
+    await expect(result(page).locator("[data-figure=co2]")).toHaveText("0 tCO₂e");
+    await expect(result(page).locator("[data-figure=biomass]")).toHaveText(T.notReported);
   });
 
   const failures: Array<[string, { analyze?: JobHandler; job?: JobHandler }, string]> = [
@@ -99,8 +98,7 @@ test.describe("Climate Atlas", () => {
       await openAtlas(page, handlers);
       await requestAnalysis(page);
       await expect(page.getByTestId("analysis-status")).toHaveText(`${message} ${T.failed}`, { timeout: 15_000 });
-      await page.getByRole("tab", { name: T.tabs.result }).click();
-      await expect(result(page)).toHaveCount(0);
+        await expect(result(page)).toHaveCount(0);
       await expect(page.getByText(T.noHistory)).toBeVisible();
     });
   }
@@ -114,7 +112,6 @@ test.describe("Climate Atlas", () => {
     await page.evaluate(() => sessionStorage.setItem("carbonos.esg.demo_session", JSON.stringify({ access_token: "someone.else.token" })));
     release();
     await expect(page.getByTestId("analysis-status")).toContainText(T.states.cancelled, { timeout: 15_000 });
-    await page.getByRole("tab", { name: T.tabs.result }).click();
     await expect(result(page)).toHaveCount(0);
   });
 
@@ -126,5 +123,47 @@ test.describe("Climate Atlas", () => {
     await requestAnalysis(page);
     await expect(result(page).getByRole("note")).toHaveText(T.pixelsUsed, { timeout: 15_000 });
     await expect(result(page)).toContainText("gee_live");
+  });
+
+  test("a cell without a value is counted and left empty, never drawn as the lowest one", async ({ page }) => {
+    const job = structuredClone(FIXTURE);
+    // Two cells inside the Sundarbans outline; the server gave a value for one of them.
+    job.grid_cells = [{ lat: 22.0, lng: 89.5, ndvi: 0.6 }, { lat: 22.01, lng: 89.5, ndvi: null }];
+    job.polygon_geojson = JSON.stringify({ type: "Polygon", coordinates: [[[89.4, 21.9], [89.6, 21.9], [89.6, 22.1], [89.4, 22.1], [89.4, 21.9]]] });
+    await openAtlas(page, { job: (route) => route.fulfill({ json: job }) });
+    await expect(page.locator("[data-map-legend]")).toHaveCount(0); // no colours are explained while none are drawn
+    await requestAnalysis(page);
+    await expect(page.locator("[data-map-legend]")).toContainText(T.simulated, { timeout: 15_000 });
+    await expect(page.locator("[data-cells-missing]")).toHaveText("1 of 2 cells have no value and stay empty.");
+  });
+
+  test("another place never keeps the result of the one before", async ({ page }) => {
+    await openAtlas(page);
+    await requestAnalysis(page);
+    await expect(result(page)).toBeVisible({ timeout: 15_000 });
+    await page.locator("[data-place=hills]").click();
+    await expect(result(page)).toHaveCount(0);
+    await expect(page.locator("[data-place-details]")).toContainText(T.noReading);
+    await page.locator("[data-place=job]").click();
+    await expect(result(page)).toBeVisible();
+  });
+
+  test("an area can be drawn and read with the keyboard alone, also while the background pictures are missing", async ({ page }) => {
+    await page.route("https://server.arcgisonline.com/**", (route) => route.abort());
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await openAtlas(page);
+    await expect(page.locator("[data-map-pictures=missing]")).toContainText(T.pictures.missing, { timeout: 30_000 });
+    await page.locator("[data-place=own]").press("Enter");
+    const map = page.getByRole("application", { name: T.map }).locator("canvas");
+    for (const key of ["ArrowRight", "ArrowDown", "ArrowLeft"]) {
+      await page.getByRole("button", { name: T.addMiddle }).press("Enter");
+      await map.press(key);
+      await page.waitForTimeout(700); // the map glides to its new middle
+    }
+    await expect(page.locator("[data-place-details] ol > li")).toHaveCount(3);
+    await page.getByRole("button", { name: T.stopDrawing }).press("Enter");
+    await expect(page.getByRole("button", { name: T.run })).toBeEnabled();
+    expect(errors).toEqual([]);
   });
 });

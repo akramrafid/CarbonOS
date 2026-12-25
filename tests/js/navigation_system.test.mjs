@@ -25,32 +25,32 @@ test('Phase 03 IA: every workspace section is reachable and role requirements ar
   assert.equal(sectionHref('ledger', { status: 'SUBMITTED' }), '/platform/esg?section=ledger&status=SUBMITTED');
 });
 
-test('Phase 4 Component Architecture: DashboardLayout integrates all sub-systems', () => {
-  const layoutPath = path.resolve('src/components/layout/DashboardLayout.jsx');
+test('Phase 4 Component Architecture: AppShell integrates all sub-systems', () => {
+  const layoutPath = path.resolve('src/components/layout/AppShell.jsx');
   const content = fs.readFileSync(layoutPath, 'utf8');
 
-  assert.ok(content.includes('DashboardSidebar'), 'DashboardLayout must render DashboardSidebar');
-  assert.ok(content.includes('TopBar'), 'DashboardLayout must render TopBar');
-  assert.ok(content.includes('MobileDrawer'), 'DashboardLayout must render MobileDrawer');
-  assert.ok(content.includes('MobileTabBar'), 'DashboardLayout must render MobileTabBar');
-  assert.ok(content.includes('CommandPalette'), 'DashboardLayout must render CommandPalette');
-  assert.ok(content.includes('Skip to main content'), 'DashboardLayout must include Skip to content link');
-  assert.ok(content.includes("e.key.toLowerCase() === 'b'"), 'DashboardLayout must bind Ctrl/Cmd+B shortcut');
-  assert.ok(content.includes("e.key.toLowerCase() === 'k'"), 'DashboardLayout must bind Ctrl/Cmd+K shortcut');
+  assert.ok(content.includes('NavigationRail'), 'AppShell must render NavigationRail');
+  assert.ok(content.includes('CommandHeader'), 'AppShell must render CommandHeader');
+  assert.ok(content.includes('MobileDrawer'), 'AppShell must render MobileDrawer');
+  assert.ok(content.includes('MobileTabBar'), 'AppShell must render MobileTabBar');
+  assert.ok(content.includes('CommandPalette'), 'AppShell must render CommandPalette');
+  assert.ok(content.includes("t('a11y.skip')"), 'AppShell must include Skip to content link');
+  assert.ok(content.includes("e.key.toLowerCase() === 'b'"), 'AppShell must bind Ctrl/Cmd+B shortcut');
+  assert.ok(content.includes("e.key.toLowerCase() === 'k'"), 'AppShell must bind Ctrl/Cmd+K shortcut');
 });
 
-test('Phase 4 Component Architecture: DashboardSidebar implements rail, tooltips, and masks', () => {
-  const sidebarPath = path.resolve('src/components/layout/DashboardSidebar.jsx');
+test('Phase 4 Component Architecture: NavigationRail implements rail, tooltips, and masks', () => {
+  const sidebarPath = path.resolve('src/components/layout/NavigationRail.jsx');
   const content = fs.readFileSync(sidebarPath, 'utf8');
 
-  assert.ok(content.includes('Tooltip'), 'DashboardSidebar must use Tooltip in rail mode');
-  assert.ok(content.includes('scrollIntoView'), 'DashboardSidebar must support auto-scrolling active item into view');
-  assert.ok(content.includes('mask-image'), 'DashboardSidebar must include top/bottom gradient fade mask');
-  assert.ok(content.includes("aria-label={t('a11y.dashboardNav')}"), 'DashboardSidebar must declare accessible nav landmark');
-  assert.ok(content.includes('aria-current'), 'DashboardSidebar must set aria-current on active link');
+  assert.ok(content.includes('Tooltip'), 'NavigationRail must use Tooltip in rail mode');
+  assert.ok(content.includes('scrollIntoView'), 'NavigationRail must support auto-scrolling active item into view');
+  assert.ok(content.includes('mask-image'), 'NavigationRail must include top/bottom gradient fade mask');
+  assert.ok(content.includes("aria-label={t('a11y.dashboardNav')}"), 'NavigationRail must declare accessible nav landmark');
+  assert.ok(content.includes('aria-current'), 'NavigationRail must set aria-current on active link');
 });
 
-test('Phase 4 Component Architecture: CommandPalette implements portaled accessible modal', () => {
+test('Phase 4 Component Architecture: CommandPalette is a dialog with a keyboard-driven list', () => {
   const palettePath = path.resolve('src/components/layout/CommandPalette.jsx');
   const content = fs.readFileSync(palettePath, 'utf8');
 
@@ -86,7 +86,7 @@ test('experimental pages state their capability; the ledger sections do not need
   assert.equal(routeCapability('/carbon-monitoring'), 'forest_biomass');
   assert.equal(routeCapability('/farmers-ai'), 'crop_diagnosis');
   assert.equal(routeCapability('/platform/esg'), null);
-  const layout = fs.readFileSync(path.resolve('src/components/layout/DashboardLayout.jsx'), 'utf8');
+  const layout = fs.readFileSync(path.resolve('src/components/layout/AppShell.jsx'), 'utf8');
   assert.match(layout, /<RouteStatusBanner pathname=\{pathname\} \/>/);
 });
 

@@ -40,13 +40,13 @@ const TEXT = {
     controls: [
       ['প্রতিষ্ঠানের সীমানা', 'আপনি কী দেখতে পাবেন তা ঠিক হয় সার্ভারে থাকা সদস্যপদ থেকে। সাইন-ইন টোকেনে লেখা ভূমিকা বা প্রতিষ্ঠান মানা হয় না।'],
       ['দুজন মানুষ', 'যিনি রেকর্ড জমা দেন তিনি অনুমোদন দিতে পারেন না। যিনি হিসাব তৈরি করেন তিনি লক করতে পারেন না।'],
-      ['পুনরুৎপাদনযোগ্য সংখ্যা', 'নির্ভুল দশমিক, অনুমোদিত গুণক ও প্রতিটি লাইনের সূত্র। তথ্য না থাকলে তা জানানো হয়, বসিয়ে দেওয়া হয় না।'],
+      ['পুনরুৎপাদনযোগ্য সংখ্যা', 'নির্ভুল দশমিক, অনুমোদিত ফ্যাক্টর ও প্রতিটি লাইনের সূত্র। তথ্য না থাকলে তা জানানো হয়, বসিয়ে দেওয়া হয় না।'],
       ['ইতিহাস বদলানো যায় না', 'লক করা প্রতিবেদন ও নিরীক্ষা রেকর্ড ডেটাবেস বদলাতে দেয় না। কেউ পাশ কাটালে হ্যাশ চেইন তা দেখায়। হ্যাশ কোনো নিরীক্ষা মতামত নয়।'],
       ['সীমিত এআই', 'লেখা শনাক্তকরণ ও কোপাইলট শুধু প্রস্তাব দেয়। এগুলো রেকর্ড অনুমোদন, গণনা বা বদল করতে পারে না।'],
     ],
     dataTitle: 'আপনার নথি কোথায় যায়',
     data: [
-      'ফাইল ইএসজি সেবায় আপনার প্রতিষ্ঠানের অধীনে সংরক্ষিত হয়।',
+      'ফাইল ESG সেবায় আপনার প্রতিষ্ঠানের অধীনে সংরক্ষিত হয়।',
       'পড়া ও খোঁজা ওই সেবাতেই চলে। বাইরের এআই মডেল চালু থাকলে প্রাসঙ্গিক লেখা সেই প্রতিষ্ঠানের কাছে পাঠানো হয়।',
       'হোস্টিংয়ের স্থান, সংরক্ষণের মেয়াদ, মুছে ফেলা ও সেবাদাতার শর্ত এখনো ঠিক হয়নি। আসল কোম্পানির তথ্য ব্যবহারের আগে তা ঠিক করতে হবে।',
     ],
@@ -67,13 +67,13 @@ export default function Trust() {
       <H2 id="capabilities">{text.capabilities}</H2>
       {Object.entries(text.groups).map(([group, label]) => (
         <section key={group} aria-label={label} className="mt-6">
-          <h3 className="text-sm font-semibold text-fg-secondary">{label}</h3>
+          <h3 className="text-ui font-semibold text-fg-secondary">{label}</h3>
           <dl className="mt-2 divide-y divide-border-subtle border-y border-border-subtle">
             {CAPABILITIES.filter((c) => c.group === group).map((c) => {
               const { name, note } = getCapability(c.id, lang);
               return (
                 <div key={c.id} className="grid gap-x-6 gap-y-1 py-3 sm:grid-cols-[14rem_1fr]">
-                  <dt className="font-semibold text-fg-primary">{name}<CapabilityStatus id={c.id} className="mt-1 flex" /></dt>
+                  <dt className="font-semibold text-fg-primary">{name}<span className="mt-1 block"><CapabilityStatus id={c.id} /></span></dt>
                   <dd className="text-base leading-relaxed text-fg-secondary">{note}</dd>
                 </div>
               );
@@ -103,7 +103,7 @@ export default function Trust() {
       <ul className="mt-3 max-w-prose list-disc space-y-2 pl-5 text-base leading-relaxed text-fg-secondary">
         {text.data.map((line) => <li key={line}>{line}</li>)}
       </ul>
-      <p className="mt-8 flex flex-wrap gap-x-6 text-sm font-semibold">
+      <p className="mt-8 flex flex-wrap gap-x-6 text-ui font-semibold">
         {LINKS.map((href, i) => <Link key={href} href={href} className="inline-flex min-h-[44px] items-center text-accent underline underline-offset-4 focus-ring-standard">{text.links[i]}</Link>)}
       </p>
     </div>

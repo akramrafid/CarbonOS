@@ -37,44 +37,20 @@
   --primitive-delta-400: #56C6AD;
   --primitive-delta-700: #256D67;
 
-  /* Spacing Scale (4px Base Rhythm) */
-  --space-1: 0.25rem;   /* 4px */
-  --space-2: 0.5rem;    /* 8px */
-  --space-3: 0.75rem;   /* 12px */
-  --space-4: 1rem;      /* 16px */
-  --space-5: 1.25rem;   /* 20px */
-  --space-6: 1.5rem;    /* 24px */
-  --space-8: 2rem;      /* 32px */
-  --space-10: 2.5rem;   /* 40px */
-  --space-12: 3rem;     /* 48px */
-  --space-16: 4rem;     /* 64px */
-  --space-24: 6rem;     /* 96px */
-
-  /* Container Widths */
-  --container-marketing: 80rem;  /* 1280px */
-  --container-product: 90rem;    /* 1440px */
-  --sidebar-expanded: 15.5rem;   /* 248px */
+  /* Navigation rail */
+  --sidebar-expanded: 17rem;     /* 272px: the longest name and its status fit on one line */
   --sidebar-collapsed: 4.5rem;   /* 72px */
 
   /* Border Radius Scale */
-  --radius-xs: 0.25rem;
   --radius-sm: 0.5rem;
   --radius-md: 0.75rem;
-  --radius-lg: 1rem;
-  --radius-xl: 1.25rem;
-  --radius-2xl: 1.5rem;
   --radius-pill: 9999px;
-
-  /* Opacity Scale */
-  --opacity-disabled: 0.45;
-  --opacity-subtle: 0.12;
-  --opacity-muted: 0.65;
 
   /* Typography Families (bound to next/font CSS variables with system fallbacks) */
   --font-display: var(--font-display-face, 'Plus Jakarta Sans'), var(--font-inter, 'Inter'), system-ui, -apple-system, sans-serif;
   --font-ui: var(--font-inter, 'Inter'), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-data: var(--font-mono-face, 'JetBrains Mono'), ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-bengali-stack: var(--font-bengali, 'Noto Sans Bengali'), 'Hind Siliguri', var(--font-ui);
+  --font-bengali-stack: 'CarbonOS Bangla', var(--font-inter, 'Inter'), 'Noto Sans Bengali', 'Hind Siliguri', var(--font-ui);
 
   /* Fluid Type Scale */
   --type-display: clamp(2.75rem, 5.5vw, 5.25rem);
@@ -95,15 +71,6 @@
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
   --ease-emphasis: cubic-bezier(0.16, 1, 0.3, 1);
 
-  /* Z-Index Scale */
-  --z-base: 0;
-  --z-sticky: 30;
-  --z-nav: 50;
-  --z-dropdown: 60;
-  --z-drawer: 70;
-  --z-modal: 80;
-  --z-toast: 100;
-  --z-tooltip: 120;
 }
 
 /* --------------------------------------------------------------------------
@@ -138,12 +105,6 @@
   --color-accent-hover-rgb: 184 238 138;
   --color-accent-active-rgb: 142 217 84;
   --color-secondary-accent-rgb: 86 198 173;
-  --color-forest-rgb: 17 35 29;
-  --color-carbon-rgb: 9 22 18;
-  --color-emerald-rgb: 164 230 110;
-  --color-amber-rgb: 251 191 36;
-  --color-registry-rgb: 234 243 236;
-  --color-mist-rgb: 192 211 200;
 
   /* Foreground Hierarchy (All >= 6.13:1 across dark surfaces) */
   --color-fg-primary: #EAF3EC;
@@ -159,12 +120,8 @@
   /* Interactive States */
   --color-accent-default: #A4E66E;
   --color-accent-hover: #B8EE8A;
-  --color-accent-active: #8ED954;
   --color-accent-muted: rgba(164, 230, 110, 0.14);
   --color-secondary-accent: #56C6AD;
-  --color-interactive-hover: rgba(234, 243, 236, 0.06);
-  --color-interactive-selected: rgba(164, 230, 110, 0.14);
-  --color-interactive-disabled: rgba(234, 243, 236, 0.04);
 
   /* Focus, Elevation & Shadows */
   --color-focus-ring: #A4E66E;
@@ -172,7 +129,6 @@
   --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.35);
   --shadow-elevated: 0 12px 32px rgba(0, 0, 0, 0.48);
   --shadow-glow: 0 0 20px rgba(164, 230, 110, 0.14);
-  --shadow-glow-hover: 0 0 32px rgba(164, 230, 110, 0.24);
 
   /* Semantic Status (All >= 7.51:1 across dark surfaces) */
   --color-status-success: #6EE7B7;
@@ -186,7 +142,6 @@
   --color-prov-estimated: #67E8F9;
   --color-prov-synthetic: #FBBF24;
   --color-prov-demo: #FBBF24;
-  --color-prov-unverified: #FCA5A5;
 
   /* Risk & Severity Tokens */
   --color-severity-low: #6EE7B7;
@@ -196,40 +151,21 @@
 
   /* Ordered Data Visualization & Scope Series (Color-Blind Safe) */
   --color-viz-series-1: #A4E66E;
-  --color-viz-series-2: #56C6AD;
-  --color-viz-series-3: #67E8F9;
-  --color-viz-series-4: #FBBF24;
-  --color-viz-series-5: #FB923C;
-  --color-viz-series-6: #CBD5E1;
   --color-scope-1: #D08020;
   --color-scope-2: #4A90E2;
   --color-scope-3: #1FA57F;
 
-  /* Bangladesh MFS Brand Colors */
-
-  /* Legacy Visualization & GIS Compatibility Tokens */
+  /* Map colours (Climate Atlas) */
   --color-viz-emerald: #56C6AD;
   --color-viz-emerald-bright: #A4E66E;
-  --color-viz-emerald-soft: #6EE7B7;
-  --color-viz-emerald-pale: #A7F3D0;
-  --color-viz-emerald-mint: #A4E66E;
-  --color-viz-emerald-glow: #A4E66E;
   --color-viz-emerald-mid: #56C6AD;
   --color-viz-emerald-deep: #256D67;
   --color-viz-emerald-forest: #2E6B3E;
-  --color-viz-emerald-pine: #1F5B4E;
-  --color-viz-emerald-abyss: #11231D;
   --color-viz-lime: #A4E66E;
   --color-viz-cyan: #56C6AD;
-  --color-viz-cyan-bright: #67E8F9;
-  --color-viz-cyan-deep: #0891B2;
-  --color-viz-cyan-pale: #A5F3FC;
-  --color-viz-cyan-abyss: #164E63;
   --color-viz-sky: #38BDF8;
   --color-viz-sky-deep: #0284C7;
   --color-viz-sky-pale: #7DD3FC;
-  --color-viz-blue: #3B82F6;
-  --color-viz-blue-soft: #60A5FA;
   --color-viz-teal: #56C6AD;
   --color-viz-amber: #FBBF24;
   --color-viz-amber-bright: #FBBF24;
@@ -241,43 +177,9 @@
   --color-viz-purple: #C084FC;
   --color-viz-violet: #A78BFA;
   --color-viz-earth: #78350F;
-  --color-viz-slate-200: #CBD5E1;
   --color-viz-slate-300: #94A3B8;
   --color-viz-slate-500: #64748B;
-  --color-viz-slate-600: #475569;
-  --color-viz-slate-800: #1E293B;
   --color-viz-white: #FFFFFF;
-  --color-viz-grid-dark: #1A332A;
-  --color-viz-grid-light: #DCE2D7;
-  --color-viz-track-light: #DCE2D7;
-  --color-viz-gauge-track-light: #ECEEE6;
-  --color-viz-gauge-track-dark: #172F27;
-  --color-viz-axis-dark-muted: #7FA193;
-  --color-viz-axis-dark-soft: #95B0A4;
-  --color-viz-axis-light-muted: #52645B;
-  --color-viz-target-dark: #4F786A;
-  --color-viz-popup-ink: #091612;
-
-  /* Backward Compatibility Mappings */
-  --color-forest: var(--color-bg-surface);
-  --color-carbon: var(--color-bg-canvas);
-  --color-emerald: var(--color-accent-default);
-  --color-amber: var(--color-status-warning);
-  --color-registry: var(--color-fg-primary);
-  --color-mist: var(--color-fg-secondary);
-  --color-surface-base: var(--color-bg-canvas);
-  --color-surface-muted: var(--color-bg-muted);
-  --color-surface-strong: var(--color-bg-surface);
-  --color-text-primary: var(--color-fg-primary);
-  --color-text-secondary: var(--color-fg-secondary);
-  --color-text-muted: var(--color-fg-muted);
-  --color-text-inverse: var(--color-fg-inverse);
-  --color-border: var(--color-border-strong);
-  --color-card-bg: var(--color-bg-surface);
-  --color-card-border: var(--color-border-subtle);
-  --color-nav-bg: rgba(9, 22, 18, 0.90);
-  --color-nav-text: var(--color-fg-secondary);
-  --color-nav-text-hover: var(--color-fg-primary);
 }
 
 /* --------------------------------------------------------------------------
@@ -311,12 +213,6 @@
   --color-accent-hover-rgb: 57 122 72;
   --color-accent-active-rgb: 35 85 48;
   --color-secondary-accent-rgb: 37 109 103;
-  --color-forest-rgb: 236 238 230;
-  --color-carbon-rgb: 244 245 239;
-  --color-emerald-rgb: 46 107 62;
-  --color-amber-rgb: 138 75 8;
-  --color-registry-rgb: 20 44 36;
-  --color-mist-rgb: 82 100 91;
 
   /* Foreground Hierarchy (All >= 5.38:1 across light surfaces) */
   --color-fg-primary: #142C24;
@@ -332,12 +228,8 @@
   /* Interactive States (Tuned #2E6B3E = 5.45:1 on mutedBg, 6.39:1 on surface) */
   --color-accent-default: #2E6B3E;
   --color-accent-hover: #397A48;
-  --color-accent-active: #235530;
   --color-accent-muted: rgba(46, 107, 62, 0.10);
   --color-secondary-accent: #256D67;
-  --color-interactive-hover: rgba(20, 44, 36, 0.05);
-  --color-interactive-selected: rgba(46, 107, 62, 0.10);
-  --color-interactive-disabled: rgba(20, 44, 36, 0.04);
 
   /* Focus, Elevation & Shadows */
   --color-focus-ring: #2E6B3E;
@@ -345,7 +237,6 @@
   --shadow-card: 0 2px 12px rgba(20, 44, 36, 0.05), 0 1px 2px rgba(20, 44, 36, 0.06);
   --shadow-elevated: 0 12px 28px rgba(20, 44, 36, 0.10);
   --shadow-glow: 0 4px 20px rgba(20, 44, 36, 0.07);
-  --shadow-glow-hover: 0 8px 28px rgba(20, 44, 36, 0.12);
 
   /* Semantic Status (All >= 5.62:1 across light surfaces) */
   --color-status-success: #23643A;
@@ -359,7 +250,6 @@
   --color-prov-estimated: #1D5E7A;
   --color-prov-synthetic: #8A4B08;
   --color-prov-demo: #8A4B08;
-  --color-prov-unverified: #B42318;
 
   /* Risk & Severity Tokens */
   --color-severity-low: #23643A;
@@ -369,38 +259,21 @@
 
   /* Ordered Data Visualization & Scope Series (Light Theme) */
   --color-viz-series-1: #2E6B3E;
-  --color-viz-series-2: #256D67;
-  --color-viz-series-3: #1D5E7A;
-  --color-viz-series-4: #8A4B08;
-  --color-viz-series-5: #B54708;
-  --color-viz-series-6: #52645B;
   --color-scope-1: #C2570C;
   --color-scope-2: #2563B0;
   --color-scope-3: #0E8A6D;
 
-  /* Legacy Visualization & GIS Compatibility Tokens (Light Theme Overrides) */
+  /* Map colours (Climate Atlas) */
   --color-viz-emerald: #2E6B3E;
   --color-viz-emerald-bright: #397A48;
-  --color-viz-emerald-soft: #256D67;
-  --color-viz-emerald-pale: #6EE7B7;
-  --color-viz-emerald-mint: #56C6AD;
-  --color-viz-emerald-glow: #2E6B3E;
   --color-viz-emerald-mid: #397A48;
   --color-viz-emerald-deep: #235530;
   --color-viz-emerald-forest: #2E6B3E;
-  --color-viz-emerald-pine: #142C24;
-  --color-viz-emerald-abyss: #091612;
   --color-viz-lime: #4D7C0F;
   --color-viz-cyan: #256D67;
-  --color-viz-cyan-bright: #0E7490;
-  --color-viz-cyan-deep: #1D5E7A;
-  --color-viz-cyan-pale: #67E8F9;
-  --color-viz-cyan-abyss: #164E63;
   --color-viz-sky: #0284C7;
   --color-viz-sky-deep: #1D5E7A;
   --color-viz-sky-pale: #38BDF8;
-  --color-viz-blue: #1D4ED8;
-  --color-viz-blue-soft: #2563EB;
   --color-viz-teal: #256D67;
   --color-viz-amber: #8A4B08;
   --color-viz-amber-bright: #B45309;
@@ -412,43 +285,9 @@
   --color-viz-purple: #7E22CE;
   --color-viz-violet: #6D28D9;
   --color-viz-earth: #78350F;
-  --color-viz-slate-200: #CBD5E1;
   --color-viz-slate-300: #94A3B8;
   --color-viz-slate-500: #52645B;
-  --color-viz-slate-600: #324A41;
-  --color-viz-slate-800: #142C24;
   --color-viz-white: #FFFFFF;
-  --color-viz-grid-dark: #1A332A;
-  --color-viz-grid-light: #DCE2D7;
-  --color-viz-track-light: #DCE2D7;
-  --color-viz-gauge-track-light: #ECEEE6;
-  --color-viz-gauge-track-dark: #172F27;
-  --color-viz-axis-dark-muted: #52645B;
-  --color-viz-axis-dark-soft: #52645B;
-  --color-viz-axis-light-muted: #52645B;
-  --color-viz-target-dark: #324A41;
-  --color-viz-popup-ink: #142C24;
-
-  /* Backward Compatibility Mappings */
-  --color-forest: #ECEEE6;
-  --color-carbon: var(--color-bg-canvas);
-  --color-emerald: var(--color-accent-default);
-  --color-amber: var(--color-status-warning);
-  --color-registry: var(--color-fg-primary);
-  --color-mist: var(--color-fg-muted);
-  --color-surface-base: var(--color-bg-canvas);
-  --color-surface-muted: var(--color-bg-muted);
-  --color-surface-strong: #ECEEE6;
-  --color-text-primary: var(--color-fg-primary);
-  --color-text-secondary: var(--color-fg-secondary);
-  --color-text-muted: var(--color-fg-muted);
-  --color-text-inverse: var(--color-fg-inverse);
-  --color-border: var(--color-border-strong);
-  --color-card-bg: var(--color-bg-surface);
-  --color-card-border: var(--color-border-subtle);
-  --color-nav-bg: rgba(244, 245, 239, 0.92);
-  --color-nav-text: var(--color-fg-primary);
-  --color-nav-text-hover: var(--color-accent-default);
 }
 
 /* --------------------------------------------------------------------------
@@ -477,8 +316,15 @@
   font-display: swap;
 }
 
-.lang-toggle-bn {
-  font-family: 'Noto Sans Bengali Toggle', var(--font-ui);
+/* Noto Sans Bengali (variable; the Bengali subset of Google Fonts), SIL Open Font License 1.1. Latin letters and all
+   digits in a Bangla text are Inter, as on the English pages. */
+@font-face {
+  font-family: 'CarbonOS Bangla';
+  src: url('/fonts/noto-sans-bengali-d8cebde0.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: optional;
+  unicode-range: U+951-952, U+964-965, U+980-9FE, U+1CD0-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1;
 }
 
 :lang(bn),
@@ -487,6 +333,12 @@
   font-family: var(--font-bengali-stack);
   letter-spacing: normal !important;
   line-height: 1.65 !important;
+}
+
+/* The one Bangla word on an English page, in a font of 2 KB. It must win over [lang="bn"] above, or that word alone
+   downloads the whole 106 KB Bangla font before the first figures. */
+[lang].lang-toggle-bn {
+  font-family: 'Noto Sans Bengali Toggle', var(--font-ui);
 }
 
 /* --------------------------------------------------------------------------

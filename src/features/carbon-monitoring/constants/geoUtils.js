@@ -1,5 +1,5 @@
-import { safeGetItem } from '../../../lib/safeStorage';
-import { resolveFastApiBaseUrl } from '../../../lib/apiClient';
+import { safeGetItem } from '../../../lib/safeStorage.js';
+import { resolveFastApiBaseUrl } from '../../../lib/apiClient.js';
 
 export const FASTAPI_API_URL = resolveFastApiBaseUrl() || 'http://localhost:8000';
 

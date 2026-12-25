@@ -19,6 +19,7 @@ const nextConfig = {
       { source: '/carbon-registry', destination: '/platform/carbon-registry', permanent: false },
       { source: '/platform/saas', destination: '/platform/saas-dashboard', permanent: false },
       { source: '/demo-showcase', destination: '/platform/saas-dashboard', permanent: false },
+      { source: '/unauthorized', destination: '/forbidden', permanent: false },
       { source: '/farmers-ai/camera', destination: '/farmers-ai', permanent: false },
       { source: '/farmers-ai/result', destination: '/farmers-ai', permanent: false },
       { source: '/harvestguard/risk-analysis/:batchId', destination: '/harvestguard/risk-map', permanent: false },
@@ -47,6 +48,8 @@ const nextConfig = {
           { key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), geolocation=(self)' },
         ],
       },
+      // The name contains the hash of the content.
+      { source: '/fonts/noto-sans-bengali-:hash.woff2', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
     ];
   },
 };

@@ -10,7 +10,7 @@ import i18n from '../../../i18n';
 import { resolveSection } from '../../../config/workspaceSections';
 import { usePublishWorkspace } from '../../../context/WorkspaceContext';
 import { loadReviewQueue } from './reviewQueue';
-import WorkspaceSection from './WorkspaceSection';
+import WorkspaceSection, { SectionOpening } from './WorkspaceSection';
 import { esgGet, esgSend, clearEsgSession, hasEsgToken, setEsgSession } from '../../../lib/esgApi';
 import {
   authConfigured,
@@ -23,19 +23,15 @@ import {
   signOut,
   switchDemoPersona,
 } from '../../../lib/esgAuth';
-import { Button, Input, Notice, Panel, Select, useAction } from './ui';
+import { Button, Failure, Input, Notice, Panel, Select, errorText, useAction } from './ui';
+import { LoadingState } from '../../../components/ui/States';
 import { DemoSessionBanner, DisconnectedWorkspacePanel, ESG_PERMS } from './DemoSessionControls';
 import { PageHeader } from '../../../components/ui/PageHeader';
 
 const ORG_KEY = 'carbonos.esg.org';
 
-const SECTION_GROUP_LABELS = {
-  accounting: 'Accounting & governance',
-  intelligence: 'Intelligence & planning',
-  administration: 'Administration',
-};
-
 const INVITE_KEY = 'carbonos.esg.invite';
+const NOT_READ = { types: null, periods: null, facilities: null, error: null };
 
 function safeStorage(fn) {
   try { return fn(); } catch { return null; }
@@ -46,7 +42,7 @@ export default function EsgWorkspace() {
   const [me, setMe] = useState(null);
   const [orgs, setOrgs] = useState(null);
   const [orgId, setOrgId] = useState(null);
-  const [ref, setRef] = useState({ types: null, periods: null, facilities: null });
+  const [ref, setRef] = useState(NOT_READ);
   const [reviewQueue, setReviewQueue] = useState(null);
   const action = useAction();
   const { t } = useTranslation();
@@ -59,7 +55,6 @@ export default function EsgWorkspace() {
   const [loadError, setLoadError] = useState(null);
   const [bootstrapError, setBootstrapError] = useState(null);
   const [sessionExpired, setSessionExpired] = useState(false);
-  const [confirmReset, setConfirmReset] = useState(false);
 
   const handleExpiredSession = useCallback(() => {
     expireStoredDemoSession();
@@ -87,7 +82,7 @@ export default function EsgWorkspace() {
         handleExpiredSession();
         return;
       }
-      setLoadError(e.message);
+      setLoadError(e);
       return;
     }
     setOrgs(list);
@@ -120,7 +115,7 @@ export default function EsgWorkspace() {
       handleExpiredSession();
       return false;
     }
-    if (failure) setLoadError(failure.message);
+    if (failure) setLoadError(failure);
     return true;
   }, [handleExpiredSession, loadOrgs]);
 
@@ -131,7 +126,7 @@ export default function EsgWorkspace() {
       setBootstrapError(null);
       setSessionExpired(false);
     } catch (e) {
-      setBootstrapError(e?.message || i18n.t('workspace.shell.startFailed'));
+      setBootstrapError(e ? errorText(e) : i18n.t('workspace.shell.startFailed'));
     }
     setUser(u);
     if (!u || !hasEsgToken()) return false;
@@ -174,10 +169,14 @@ export default function EsgWorkspace() {
 
   const loadRef = useCallback(async () => {
     if (!orgId) return;
-    const [types, periods, facilities] = await Promise.all([
+    // A list that could not be read is not an empty list: it keeps what was read before, or stays unread.
+    const [types, periods, facilities] = await Promise.allSettled([
       esgGet('/api/esg/activity-types'), esgGet('/api/esg/periods?limit=200'), esgGet('/api/esg/facilities?limit=200'),
-    ].map((p) => p.catch(() => null)));
-    setRef({ types, periods: periods?.items || [], facilities: facilities?.items || [] });
+    ]);
+    setRef((before) => ({
+      types: types.value ?? before.types, periods: periods.value?.items ?? before.periods, facilities: facilities.value?.items ?? before.facilities,
+      error: periods.reason || facilities.reason || null,
+    }));
   }, [orgId]);
   // Refresh shared reference data on every section change so new facilities/periods appear everywhere.
   useEffect(() => { loadRef(); }, [loadRef, section.id]);
@@ -188,8 +187,8 @@ export default function EsgWorkspace() {
   useEffect(() => {
     if (!orgId || !refReady || !hasEsgToken()) return undefined;
     let live = true;
-    loadReviewQueue(esgGet).then((queue) => { if (live) setReviewQueue(queue); });
-    return () => { live = false; };
+    const later = setTimeout(() => loadReviewQueue(esgGet).then((queue) => { if (live) setReviewQueue(queue); }), 700); // the section's own figures come first
+    return () => { live = false; clearTimeout(later); };
   }, [orgId, refReady, section.id]);
 
   const activeOrg = orgs?.find((o) => o.id === orgId) || null;
@@ -201,7 +200,7 @@ export default function EsgWorkspace() {
     permissions: activePerms,
     isDemo: Boolean(user?.isDemo || activeOrg.is_demo),
     isOfflineDemo: Boolean(user?.isOfflineDemo),
-    connection: loadError ? 'unreachable' : 'connected',
+    connection: loadError || ref.error ? 'unreachable' : 'connected',
     reviewQueue,
   } : null);
 
@@ -210,7 +209,7 @@ export default function EsgWorkspace() {
     safeStorage(() => localStorage.setItem(ORG_KEY, id));
     setOrgId(id);
     setReviewQueue(null);
-    setRef({ types: null, periods: null, facilities: null });
+    setRef(NOT_READ);
   };
 
   const createOrg = async (e) => {
@@ -227,12 +226,12 @@ export default function EsgWorkspace() {
       await refreshAll();
       await loadRef();
     } catch (err) {
-      setLoadError(err.message);
+      setLoadError(err);
     }
   };
 
   const handleResetDemo = async () => {
-    setRef({ types: null, periods: null, facilities: null }); // the new records have new ids, so the section starts again
+    setRef(NOT_READ); // the new records have new ids, so the section starts again
     await action.run(async () => {
       try {
         await resetDemoSession();
@@ -243,30 +242,31 @@ export default function EsgWorkspace() {
     }, t('workspace.demoBanner.resetDone'));
   };
 
+  // What stops this section from opening at all; anything else that failed is a notice above it.
+  const unread = activeOrg ? !refReady && ref.error : loadError;
+  const retry = async () => {
+    setLoadError(null);
+    setRef(NOT_READ);
+    await refreshAll();
+    await loadRef();
+  };
+
+  const isDemo = Boolean(user?.isDemo || activeOrg?.is_demo) || (user === undefined && !authConfigured);
   const shell = (children) => (
-    <div className="w-full min-w-0 mx-auto max-w-7xl space-y-4">
+    <div className="w-full min-w-0">
+      {isDemo && <DemoSessionBanner user={user?.isDemo ? user : null} busy={action.busy} onPersonaChange={handlePersonaChange} onReset={handleResetDemo} />}
       <PageHeader
         title={t(section.labelKey, section.label)}
         description={t(`${section.labelKey}Summary`, section.summary)}
-        badge={t(`nav.groups.${section.group}`, SECTION_GROUP_LABELS[section.group])}
-        secondaryActions={
-          user ? (
-            <div className="flex items-center gap-3 text-sm text-fg-secondary">
-              <span>{user.isDemo ? t(`workspace.person.${user.activePersona}`) : user.name}</span>
-              <Button variant="secondary" onClick={signOut}>{t('workspace.settings.signOut', 'Sign out')}</Button>
-            </div>
-          ) : null
-        }
+        actions={orgs?.length > 1 && <Select label={t('workspace.shell.organization')} value={orgId || ''} onChange={(e) => switchOrg(e.target.value)} options={orgs.map((o) => [o.id, o.name])} />}
       />
-      <Notice error={action.error || loadError} message={action.message} />
+      <div className="mb-5 empty:hidden"><Notice error={action.error || (loadError && !unread && errorText(loadError))} message={action.message} /></div>
       {pendingInvite && (
-        <aside aria-label={t('workspace.shell.inviteLabel')} className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-          <span className="text-fg-primary font-medium">
-            {t('workspace.shell.inviteBody')}
-          </span>
+        <aside aria-label={t('workspace.shell.inviteLabel')} className="mb-5 flex flex-wrap items-center justify-between gap-3 border-l-2 border-status-success bg-status-success/10 px-4 py-3 text-ui">
+          <span className="font-medium text-fg-primary">{t('workspace.shell.inviteBody')}</span>
           <div className="flex items-center gap-2">
             <Button size="sm" onClick={handleConfirmInvite} disabled={action.busy}>{t('workspace.shell.inviteAccept')}</Button>
-            <Button size="sm" variant="secondary" onClick={handleDismissInvite} disabled={action.busy}>{t('workspace.shell.inviteDismiss')}</Button>
+            <Button size="sm" variant="ghost" onClick={handleDismissInvite} disabled={action.busy}>{t('workspace.shell.inviteDismiss')}</Button>
           </div>
         </aside>
       )}
@@ -282,13 +282,12 @@ export default function EsgWorkspace() {
     try {
       await refreshAll();
     } catch (e) {
-      setBootstrapError(e?.message || i18n.t('workspace.shell.startFailed'));
+      setBootstrapError(e ? errorText(e) : i18n.t('workspace.shell.startFailed'));
     }
   };
 
   if (user === undefined) {
-    // Without a sign-in service this can only be a demonstration, so say so at once instead of after it has opened.
-    return shell(<>{!authConfigured && <DemoSessionBanner />}<p role="status" className="text-fg-secondary">{t('workspace.shell.opening')}</p></>);
+    return shell(<SectionOpening section={section} label={t('workspace.shell.opening')} isDemo={isDemo} />);
   }
 
   if (!user) {
@@ -308,7 +307,7 @@ export default function EsgWorkspace() {
       <Panel title={t('workspace.shell.createTitle')} description={t('workspace.shell.createBody')}>
         <form onSubmit={createOrg} className="grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-end">
           <Input label={t('workspace.shell.createName')} name="name" required maxLength={200} />
-          <label className="flex items-center gap-2 text-sm text-fg-secondary"><input type="checkbox" name="is_demo" /> {t('workspace.shell.createDemo')}</label>
+          <label className="flex items-center gap-2 text-ui text-fg-secondary"><input type="checkbox" name="is_demo" /> {t('workspace.shell.createDemo')}</label>
           <Button type="submit" disabled={action.busy}>{t('workspace.shell.create')}</Button>
         </form>
       </Panel>,
@@ -316,47 +315,18 @@ export default function EsgWorkspace() {
   }
 
   const org = orgs?.find((o) => o.id === orgId);
-  if (!org) return shell(<p role="status" className="text-fg-secondary">{t('workspace.shell.openingOrgs')}</p>);
+  if (unread) return shell(<Failure error={unread} onRetry={retry} />);
+  if (!org) return shell(<SectionOpening section={section} label={t('workspace.shell.openingOrgs')} isDemo={isDemo} />);
   const perms = ESG_PERMS[org.role] || [];
   const isDemoWorkspace = Boolean(user?.isDemo || org.is_demo);
   // Filters handed over in the URL, e.g. the review queue's ?status=SUBMITTED.
   const initialFilters = { status: searchParams.get('status') || '', facility: searchParams.get('facility') || '', period: searchParams.get('period') || '' };
 
   return shell(
-    <>
-      {(user?.isDemo || org.is_demo) && (
-        <DemoSessionBanner
-          user={user}
-          confirmReset={confirmReset}
-          busy={action.busy}
-          onPersonaChange={handlePersonaChange}
-          onRequestReset={() => setConfirmReset(true)}
-          onConfirmReset={async () => {
-            setConfirmReset(false);
-            await handleResetDemo();
-          }}
-          onCancelReset={() => setConfirmReset(false)}
-        />
-      )}
-
-      <div className="flex flex-wrap items-end gap-4">
-        {orgs.length > 1
-          ? <div className="w-full sm:w-72"><Select label={t('workspace.shell.organization')} value={orgId} onChange={(e) => switchOrg(e.target.value)} options={orgs.map((o) => [o.id, o.name])} /></div>
-          : <p className="text-lg text-fg-primary">{org.name}</p>}
-        <span className="rounded bg-bg-muted px-2 py-1 font-mono text-[11px] text-fg-secondary">
-          {t('workspace.role', 'Role')}: {t(`nav.roles.${org.role}`, org.role)}
-        </span>
-        {org.is_demo && !user?.isDemo && (
-          <span className="rounded bg-amber-500/20 px-2 py-1 font-mono text-[11px] text-amber-800 dark:text-amber-300">{t('workspace.shell.demoTag')}</span>
-        )}
-      </div>
-
-      <div key={orgId + section.id + sectionQuery} className="min-w-0" data-workspace-section={section.id}>
-        {/* Panels pick their default period when they mount, so mount them only once periods and facilities have
-            loaded (a deep link can arrive before they have). */}
-        {ref.periods === null || ref.facilities === null ? (
-          <p role="status" className="text-sm text-fg-secondary">{t('workspace.loadingData', 'Loading workspace data…')}</p>
-        ) : (
+    <div key={orgId + section.id + sectionQuery} className="min-w-0" data-workspace-section={section.id}>
+      {/* Panels pick their default period when they mount, so mount them only once periods and facilities have
+          loaded (a deep link can arrive before they have). */}
+      {!refReady ? <SectionOpening section={section} label={t('workspace.loadingData')} isDemo={isDemo} /> : (
         <WorkspaceSection
           section={section}
           org={org}
@@ -368,9 +338,8 @@ export default function EsgWorkspace() {
           onPeriodsChanged={loadRef}
           onSignOut={signOut}
         />
-        )}
-      </div>
-    </>,
+      )}
+    </div>,
   );
 }
 
@@ -378,11 +347,9 @@ export function EsgCallback() {
   const router = useRouter();
   const [error, setError] = useState(null);
   useEffect(() => {
-    completeSignIn().then(() => router.replace('/platform/esg'), (e) => setError(e.message));
+    completeSignIn().then(() => router.replace('/platform/esg'), (e) => setError(e.code ? errorText(e) : i18n.t('workspace.errors.signInFailed', { message: e.message })));
   }, [router]);
   return (
-    <div className="mx-auto max-w-xl px-4 pt-16">
-      {error ? <p role="alert" className="text-red-700 dark:text-red-300">Sign-in failed: {error}</p> : <p role="status" className="text-fg-secondary">Completing sign-in…</p>}
-    </div>
+    <div className="max-w-prose pt-10">{error ? <Notice error={error} /> : <LoadingState label={i18n.t('workspace.errors.signingIn')} />}</div>
   );
 }

@@ -8,6 +8,7 @@ import io
 import os
 import sys
 import unittest
+from itertools import groupby
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -26,6 +27,55 @@ class TestEsgDemoMode(ESGApiTestCase):
             os.environ.pop("ESG_ACCESS_MODE", None)
         else:
             os.environ["ESG_ACCESS_MODE"] = self._old_access_mode
+
+    def test_ledger_filters_search_and_order_cover_the_whole_period(self):
+        """The filters above the ledger are answered by the service for every record, not for the page that is shown."""
+        session = self.client.post("/api/esg/demo/session").json()
+        headers = {"Authorization": f"Bearer {session['personas']['owner']['token']}"}
+
+        def read(**params):
+            res = self.client.get("/api/esg/activities", params={"limit": 200, **params}, headers=headers)
+            self.assertEqual(res.status_code, 200, res.text)
+            return res.json()
+
+        everything = read()
+        rows = everything["items"]
+        diesel = [r["id"] for r in rows if r["activity_type"] == "diesel"]
+        self.assertTrue(0 < len(diesel) < everything["total"])
+        self.assertEqual({r["id"] for r in read(activity_type="diesel")["items"]}, set(diesel))
+        self.assertEqual(read(activity_type="nonsense")["total"], 0)
+
+        meter = next(r["meter_ref"] for r in rows if r["meter_ref"])
+        found = read(q=meter.lower())
+        self.assertEqual({r["id"] for r in found["items"]},
+                         {r["id"] for r in rows if any(meter.lower() in str(r[k] or "").lower()
+                                                       for k in ("meter_ref", "source_ref", "evidence_snippet"))})
+        self.assertEqual(read(q="  ")["total"], everything["total"])
+        self.assertEqual(read(q="%%%")["total"], 0)  # typed characters, not a pattern
+
+        day = rows[len(rows) // 2]["activity_start"]
+        self.assertEqual({r["id"] for r in read(active_from=day, active_to=day)["items"]},
+                         {r["id"] for r in rows if r["activity_start"] <= day <= r["activity_end"]})
+
+        first = read(sort="-date", limit=1)
+        self.assertEqual(first["items"][0]["activity_start"], max(r["activity_start"] for r in rows))
+        self.assertEqual(first["total"], everything["total"])
+        self.assertNotEqual(read(sort="status")["items"][0]["status"], "APPROVED")
+        by_quantity = read(sort="-quantity")["items"]
+        # Each unit once, in whatever alphabet the database sorts by, and the largest quantity first inside it.
+        groups = [(unit, [float(r["quantity"]) for r in group]) for unit, group in groupby(by_quantity, lambda r: r["unit"])]
+        self.assertEqual(sorted(unit for unit, _ in groups), sorted({r["unit"] for r in rows}))
+        self.assertTrue(all(values == sorted(values, reverse=True) for _, values in groups))
+        pages = [r["id"] for offset in range(0, everything["total"], 50)
+                 for r in read(sort="status", limit=50, offset=offset)["items"]]
+        self.assertEqual(sorted(pages), sorted(r["id"] for r in rows))  # no record twice, none left out
+
+        self.assertEqual(self.client.get("/api/esg/activities", params={"sort": "id"}, headers=headers).status_code, 422)
+        other = self.client.post("/api/esg/demo/session").json()
+        self.assertNotEqual(other["tenant_id"], session["tenant_id"])
+        theirs = self.client.get("/api/esg/activities", params={"q": meter, "limit": 200},
+                                 headers={"Authorization": f"Bearer {other['personas']['owner']['token']}"}).json()
+        self.assertFalse({r["id"] for r in theirs["items"]} & {r["id"] for r in rows})  # search stays inside the tenant
 
     def test_demo_session_creation_and_seeding(self):
         """Zero-friction POST /api/esg/demo/session yields an isolated tenant with the fictional company."""
@@ -233,6 +283,49 @@ class TestEsgDemoMode(ESGApiTestCase):
         for v in visitors:
             v.join(5)
         self.assertEqual(most, [1, 1, 1])
+
+    def test_a_prepared_workspace_goes_to_one_visitor_only(self):
+        from esg_rag import demo
+        from esg_rag.ratelimit import SlidingWindow
+        limiter = mock.patch.object(demo, "_demo_session_limiter", SlidingWindow(limit=100, seconds=60.0))
+        limiter.start()
+        self.addCleanup(limiter.stop)
+        own_database = mock.patch.object(demo, "SessionLocal", self.ServiceSession)
+        own_database.start()
+        self.addCleanup(own_database.stop)
+        self.addCleanup(demo._spare.clear)
+        demo._spare.clear()
+
+        def start():
+            res = self.client.post("/api/esg/demo/session")
+            self.assertEqual(res.status_code, 200, res.text)
+            return res.json()
+
+        start()
+        self.assertEqual(demo._spare, [], "without ESG_DEMO_PREPARE_NEXT nothing is prepared")
+        with mock.patch.dict(os.environ, {"ESG_DEMO_PREPARE_NEXT": "true"}):
+            first = start()
+            sub, prepared = demo._spare[0]
+            self.assertNotEqual(prepared["organization_id"], first["tenant_id"])
+            with mock.patch.object(demo.demo_seed, "seed_demo_organization", side_effect=AssertionError("loaded while waiting")):
+                second = start()  # the load that follows the answer fails here, and the visitor does not notice
+            self.assertEqual(second["tenant_id"], prepared["organization_id"])
+            self.assertTrue(second["personas"]["owner"]["sub"].startswith(sub))
+            self.assertEqual(demo._spare, [])
+            third = start()
+        self.assertEqual(len({first["tenant_id"], second["tenant_id"], third["tenant_id"]}), 3)
+
+        def owner(session):
+            return {"Authorization": f"Bearer {session['personas']['owner']['token']}", "X-Organization-Id": session["tenant_id"]}
+
+        self.assertEqual(self.client.get("/api/esg/activities", headers=owner(second)).json()["total"],
+                         self.client.get("/api/esg/activities", headers=owner(first)).json()["total"])
+        crossed = {**owner(second), "X-Organization-Id": third["tenant_id"]}
+        self.assertIn(self.client.get("/api/esg/activities", headers=crossed).status_code, (403, 404))
+        with mock.patch.dict(os.environ, {"ESG_ACCESS_MODE": "protected", "ESG_DEMO_PREPARE_NEXT": "true"}):
+            demo._spare.clear()
+            demo.prepare_spare()
+        self.assertEqual(demo._spare, [])
 
     def test_expired_demo_session_is_renewed_without_losing_work(self):
         from esg_rag import demo

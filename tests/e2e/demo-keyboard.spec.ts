@@ -39,6 +39,7 @@ for (const lang of ["en", "bn"] as const) {
     await page.context().addCookies([{ name: "carbonos-lang", value: lang, url: baseURL! }]);
 
     await page.goto("/platform/esg?section=evidence&view=intake");
+    await expect(page.locator("[data-demo-runtime]")).toBeVisible({ timeout: 30_000 }); // the roles cannot be reached before
     await persona("contributor");
     await press(button(T.intake.sample));
     await expect(page.getByText(T.intake.sampleReady.split("{{")[0])).toBeVisible({ timeout: 15_000 });

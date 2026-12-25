@@ -1,0 +1,26 @@
+// The title in the browser tab of every public page, [English, Bangla]. The workspace takes its titles from the names
+// of its sections. tests/js/pageTitles.test.mjs checks that no page is without one.
+export const PAGE_TITLES = {
+  '/how-it-works': ['How it works', 'কীভাবে কাজ করে'],
+  '/technology': ['Technology', 'প্রযুক্তি'],
+  '/solutions': ['Solutions', 'সমাধান'],
+  '/pilot': ['Request a pilot', 'পাইলটের অনুরোধ'],
+  '/bangladesh-pilot': ['A pilot for Bangladesh: our proposal', 'বাংলাদেশে পাইলট: আমাদের প্রস্তাব'],
+  '/company/about': ['About', 'আমাদের সম্পর্কে'],
+  '/company/trust': ['What works, and what does not', 'কী কাজ করে, আর কী করে না'],
+  '/company/framework-docs': ['Methods and standards', 'পদ্ধতি ও মানদণ্ড'],
+  '/company/api-docs': ['API guide', 'API নির্দেশিকা'],
+  '/company/careers': ['Careers', 'চাকরি'],
+  '/company/privacy': ['How data is handled', 'তথ্য কীভাবে রাখা হয়'],
+  '/company/terms': ['Terms and service status', 'শর্ত ও সেবার অবস্থা'],
+  '/sectors/solar-irrigation': ['Solar irrigation', 'সৌর সেচ'],
+  '/sectors/rice-methane': ['Rice methane', 'ধানখেতের মিথেন'],
+  '/sectors/clean-cookstoves': ['Clean cookstoves', 'উন্নত চুলা'],
+  '/sectors/waste-to-energy': ['Waste to energy', 'বর্জ্য থেকে শক্তি'],
+  '/sectors/mangrove-carbon': ['Mangrove carbon', 'ম্যানগ্রোভের কার্বন'],
+  '/sectors/brick-kilns': ['Brick kilns', 'ইটভাটা'],
+  '/carbon-monitoring': ['Climate Atlas', 'ক্লাইমেট অ্যাটলাস'],
+  '/farmers-ai': ['Check a crop leaf', 'ফসলের পাতা পরীক্ষা'],
+  '/forbidden': ['Access restricted', 'প্রবেশের অনুমতি নেই'],
+  retired: ['Page taken down', 'পাতাটি সরিয়ে নেওয়া হয়েছে'],
+};

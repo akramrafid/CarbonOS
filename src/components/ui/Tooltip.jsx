@@ -97,7 +97,7 @@ export const Tooltip = ({
             zIndex: 9999,
             pointerEvents: 'none'
           }}
-          className="px-2.5 py-1.5 text-[11px] font-sans font-medium text-fg-primary bg-bg-surface border border-border-subtle rounded-lg shadow-xl animate-in fade-in duration-150 max-w-[280px] break-words"
+          className="px-2.5 py-1.5 text-caption font-sans font-medium text-fg-primary bg-bg-surface border border-border-subtle rounded-control shadow-xl animate-in fade-in duration-150 max-w-[280px] break-words"
         >
           {content}
         </div>,

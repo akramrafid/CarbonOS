@@ -1,5 +1,7 @@
 # Design System — MASTER
 
+> **Replaced in P03 (December 2026).** Kept as a record of the earlier design. Where it differs, [the P03 design system](../docs/carbonos-v4/p03/02_DESIGN_SYSTEM_AND_BRAND.md) and [the list of real capabilities](../inference/capabilities.json) apply.
+
 > Generated in Phase 3. Frontend and mobile consume these tokens only.
 > Do not invent colors, type, or spacing in implementation.
 

@@ -4,15 +4,16 @@ import React from 'react';
 import { useTheme } from '../context/ThemeContext';
 import { BRAND } from '../config/brand';
 
+// The two editions in the site's own frame are smaller copies (three times their display size) of the PNG masters.
 const LOGO_ASSETS = {
   // Lockup B — Horizontal (headers, footers, navigation bars; screen min >= 140px wide)
   light: { src: '/logo-light.png', width: 921, height: 203, minWidthClass: 'min-w-[140px]' },
-  dark: { src: '/logo-dark.png', width: 921, height: 203, minWidthClass: 'min-w-[140px]' },
+  dark: { src: '/logo-dark.webp', width: 921, height: 203, minWidthClass: 'min-w-[140px]' },
   mono: { src: '/logo-mono.png', width: 921, height: 203, minWidthClass: 'min-w-[140px]' },
 
   // Lockup C — Icon only (avatars, collapsed sidebar, compact footer; screen min >= 24px wide)
   'mark-light': { src: '/logo-mark-light.png', width: 256, height: 256, minWidthClass: 'min-w-[24px]' },
-  'mark-dark': { src: '/logo-mark-dark.png', width: 256, height: 256, minWidthClass: 'min-w-[24px]' },
+  'mark-dark': { src: '/logo-mark-dark.webp', width: 256, height: 256, minWidthClass: 'min-w-[24px]' },
   'mark-mono': { src: '/logo-mark-mono.png', width: 256, height: 256, minWidthClass: 'min-w-[24px]' },
 
   // Lockup A — Primary stacked (covers, signage; screen min >= 100px wide)
@@ -127,7 +128,7 @@ const BrandLogo = ({
 
       {showBdBadge && (
         <span
-          className={`font-mono text-[9px] font-bold px-1.5 py-0.5 rounded tracking-widest uppercase leading-none shrink-0 whitespace-nowrap border ${
+          className={`font-mono text-caption font-bold px-1.5 py-0.5 rounded tracking-widest uppercase leading-none shrink-0 whitespace-nowrap border ${
             isLightEdition
               ? 'bg-accent/10 border-accent/25 text-accent'
               : 'bg-accent/15 border-accent/30 text-accent'

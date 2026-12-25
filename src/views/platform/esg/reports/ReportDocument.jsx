@@ -5,7 +5,8 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { esgGet } from '../../../../lib/esgApi';
-import { Button, Notice, Panel, Table, formatQuantity, formatTonnes, personName, useEsgData } from '../ui';
+import { formatDates } from '../../../../lib/format';
+import { Button, Notice, Panel, Table, errorText, formatQuantity, formatTonnes, personName, useEsgData } from '../ui';
 import { BaseYearState, EnergyBalance, Scope3Categories, Uncertainty, UncertaintyNote } from './AccountingBlocks';
 import { billIdOf } from '../evidence/evidenceModel';
 import LedgerRecordDrawer from '../ledger/LedgerRecordDrawer';
@@ -54,14 +55,14 @@ function usePeriodRecords(periodId) {
         page.items.forEach((r) => { records[r.id] = r; });
       }
       return records;
-    })().then((records) => { if (live) setState({ records, error: null }); }, (e) => { if (live) setState({ records: null, error: e.message }); });
+    })().then((records) => { if (live) setState({ records, error: null }); }, (e) => { if (live) setState({ records: null, error: errorText(e) }); });
     return () => { live = false; };
   }, [periodId]);
   return state;
 }
 
 export default function ReportDocument({ report, sha256, canReview, onClose }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [record, setRecord] = useState(null);
   const evidence = usePeriodRecords(report.period.id);
   const coverage = useEsgData(`/api/esg/periods/${report.period.id}/coverage`);
@@ -87,9 +88,9 @@ export default function ReportDocument({ report, sha256, canReview, onClose }) {
 
   return (
     <div data-report-document={sha256 ? 'locked' : 'open'}>
-      <Panel title={`${t('workspace.report.title')}: ${report.organization.name}`} description={`${report.period.name}, ${report.period.start_date} – ${report.period.end_date}`}
+      <Panel title={`${t('workspace.report.title')}: ${report.organization.name}`} description={`${report.period.name}, ${formatDates(report.period.start_date, report.period.end_date, i18n.language)}`}
         actions={<div className="flex gap-2 print:hidden"><Button variant="secondary" onClick={() => window.print()}>{t('workspace.report.print')}</Button><Button variant="ghost" onClick={onClose}>{t('workspace.report.close')}</Button></div>}>
-        <div className="space-y-1 rounded-lg border border-status-warning/50 bg-status-warning/10 p-3 text-sm text-fg-primary">
+        <div className="space-y-1 border-l-2 border-status-warning py-1 pl-4 text-ui text-fg-primary">
           {report.organization.is_demo && <p className="font-semibold">{t('workspace.report.demo')}</p>}
           <p>{t('workspace.report.notAssured')}</p>
           {!sha256 && <p>{t('workspace.report.open')}</p>}
@@ -99,7 +100,7 @@ export default function ReportDocument({ report, sha256, canReview, onClose }) {
         {heading('totals')}
         <Table caption={t('workspace.report.totals')} rows={totalRows} columns={[
           { key: 'id', label: t('workspace.report.measure'), render: (r) => t(`workspace.reports.${r.id}`) },
-          { key: 'value', label: t('workspace.report.emissions'), render: (r) => <span className="font-semibold tabular-nums" data-report-total={r.id}>{amount(r.value)}</span> },
+          { key: 'value', label: t('workspace.report.emissions'), align: 'right', render: (r) => <span className="font-semibold tabular-nums" data-report-total={r.id}>{amount(r.value)}</span> },
           { key: 'unc', label: t('workspace.report.uncertainty'), render: (r) => <Uncertainty value={r.unc} /> },
         ]} />
         <UncertaintyNote uncertainty={report.uncertainty} />
@@ -108,8 +109,8 @@ export default function ReportDocument({ report, sha256, canReview, onClose }) {
         <Table caption={t('workspace.report.byFacility')} rowKey="facility_id" rows={report.by_facility} columns={[
           { key: 'facility_name', label: t('workspace.common.facility'), render: (f) => f.facility_name || f.facility_id },
           // Reports locked before schema 3 call these fields _kg although they hold tonnes; they are never rewritten.
-          { key: 'scope1', label: t('workspace.reports.scope1'), render: (f) => amount(f.scope1_tco2e ?? f.scope1_kg) },
-          { key: 'scope2', label: t('workspace.reports.scope2Location'), render: (f) => amount(f.scope2_location_tco2e ?? f.scope2_location_kg) },
+          { key: 'scope1', label: t('workspace.reports.scope1'), align: 'right', render: (f) => amount(f.scope1_tco2e ?? f.scope1_kg) },
+          { key: 'scope2', label: t('workspace.reports.scope2Location'), align: 'right', render: (f) => amount(f.scope2_location_tco2e ?? f.scope2_location_kg) },
         ]} />
 
         {report.energy_consumption && <>{heading('energy')}<EnergyBalance energy={report.energy_consumption} facilityName={facilityName} /></>}
@@ -117,8 +118,8 @@ export default function ReportDocument({ report, sha256, canReview, onClose }) {
         {report.base_year && <>{heading('baseYear')}<BaseYearState value={report.base_year} /></>}
 
         {heading('missing')}
-        {gaps.length === 0 ? <p className="text-sm text-fg-secondary">{coverage.data ? t('workspace.report.none') : t('workspace.common.loading')}</p> : (
-          <ul className="space-y-1 text-sm text-fg-primary" data-report-gaps>
+        {gaps.length === 0 ? <p className="text-ui text-fg-secondary">{coverage.data ? t('workspace.report.none') : t('workspace.common.loading')}</p> : (
+          <ul className="space-y-1 text-ui text-fg-primary" data-report-gaps>
             {gaps.map((s) => (
               <li key={s.facility_id + s.activity_type}>{facilityName[s.facility_id] || s.facility_id}, {t(`workspace.activity.${s.activity_type}`)}: {s.months.map((m) => `${m.month} (${t(`workspace.coverage.${m.status}`)})`).join(', ')}</li>
             ))}
@@ -129,7 +130,7 @@ export default function ReportDocument({ report, sha256, canReview, onClose }) {
         <Table caption={t('workspace.report.factors')} rows={factors} columns={[
           { key: 'activity_type', label: t('workspace.report.source'), render: (f) => t(`workspace.activity.${f.activity_type}`, f.activity_type) },
           { key: 'kgco2e_per_unit', label: t('workspace.report.factorValue'), render: (f) => <span className="tabular-nums">{Number(f.kgco2e_per_unit)} kg CO₂e/{f.unit}, v{f.version}</span> },
-          { key: 'source_publisher', label: t('workspace.report.document'), render: (f) => <span>{f.source_publisher}{f.source_document ? <span className="block text-xs text-fg-secondary">{f.source_document}</span> : null}</span> },
+          { key: 'source_publisher', label: t('workspace.report.document'), render: (f) => <span>{f.source_publisher}{f.source_document ? <span className="block text-caption text-fg-secondary">{f.source_document}</span> : null}</span> },
           { key: 'uncertainty_pct', label: t('workspace.report.uncertainty'), render: (f) => (f.uncertainty_pct != null ? `±${Number(f.uncertainty_pct)}%` : t('workspace.unc.unknown')) },
         ]} />
 
@@ -137,9 +138,9 @@ export default function ReportDocument({ report, sha256, canReview, onClose }) {
         <Table caption={t('workspace.report.linesByFacility')} rowKey="key" rows={lines} columns={[
           { key: 'facility_id', label: t('workspace.common.facility'), render: (l) => facilityName[l.facility_id] || l.facility_id },
           { key: 'activity', label: t('workspace.report.source'), render: activityOf },
-          { key: 'dates', label: t('workspace.report.dates'), render: (l) => (l.record ? <span className="whitespace-nowrap">{l.record.activity_start} – {l.record.activity_end}</span> : '—') },
-          { key: 'quantity', label: t('workspace.report.quantity'), render: (l) => <span className="whitespace-nowrap tabular-nums">{formatQuantity(l.quantity)} {l.unit}</span> },
-          { key: 'emissions_kg', label: t('workspace.report.emissions'), render: (l) => <span className="whitespace-nowrap tabular-nums">{formatQuantity(l.emissions_kg)} kg CO₂e</span> },
+          { key: 'dates', label: t('workspace.report.dates'), render: (l) => (l.record ? <span className="whitespace-nowrap">{formatDates(l.record.activity_start, l.record.activity_end, i18n.language)}</span> : '—') },
+          { key: 'quantity', label: t('workspace.report.quantity'), align: 'right', render: (l) => <span className="whitespace-nowrap tabular-nums">{formatQuantity(l.quantity)} {l.unit}</span> },
+          { key: 'emissions_kg', label: t('workspace.report.emissions'), align: 'right', render: (l) => <span className="whitespace-nowrap tabular-nums">{formatQuantity(l.emissions_kg)} kg CO₂e</span> },
           { key: 'evidence', label: t('workspace.report.evidence'), render: (l) => {
             if (!l.record) return '—';
             const text = billIdOf(l.record) ? t('workspace.report.fromBill') : l.record.source_ref || t('workspace.ledgerPage.noSource');
@@ -149,17 +150,17 @@ export default function ReportDocument({ report, sha256, canReview, onClose }) {
         ]} />
 
         {heading('limitations')}
-        <ul className="list-disc space-y-1 pl-5 text-sm text-fg-primary">
+        <ul className="list-disc space-y-1 pl-5 text-ui text-fg-primary">
           <li>{t('workspace.report.notAssured')}</li>
           {totals.scope3 !== null && totals.scope3 !== undefined && <li>{t('workspace.report.scope3Note')}</li>}
           {totals.scope2_market_based_status === 'GRID_AVERAGE_FALLBACK' && <li>{t('workspace.report.fallbackNote')}</li>}
         </ul>
         {report.disclaimers.length > 0 && (
-          <details className="text-sm text-fg-secondary"><summary className="cursor-pointer py-1">{t('workspace.report.serviceNotes')}</summary>
+          <details className="text-ui text-fg-secondary"><summary className="cursor-pointer py-1">{t('workspace.report.serviceNotes')}</summary>
             <ul lang="en" className="list-disc space-y-1 pl-5">{report.disclaimers.map((d) => <li key={d}>{d}</li>)}</ul>
           </details>
         )}
-        <div className="space-y-1 break-all text-xs text-fg-secondary">
+        <div className="space-y-1 break-all text-caption text-fg-secondary">
           {sha256 && <p>{t('workspace.report.preparedApproved', { prepared: personName(report.prepared_by, t), approved: personName(report.approved_by, t) })}</p>}
           <p>{t('workspace.reports.method')}: {report.methodology_version}, GWP {report.gwp_basis || '—'}</p>
           <p>{t('workspace.reports.inputs')}: <span className="font-mono">{report.input_sha256}</span></p>

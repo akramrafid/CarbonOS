@@ -1,22 +1,16 @@
 /**
- * Product-tour screenshots: real captures of CarbonOS routes in demo mode, produced by
- * scripts/capture_product_tour.mjs against the E2E stack (next dev + local ESG API in isolated_demo mode), so the ESG
- * workspace shows its labelled sample tenant instead of the offline notice (see 04_ASSET_PROVENANCE_AND_LICENSES.md).
- * `steps` are the clicks the capture script performs before taking the picture.
+ * The pictures of the product on the homepage: real pages of this release with the fictional company, taken by
+ * scripts/capture_product_tour.mjs, as a desktop and as a phone shows them. `wait` is what has to be on the page first.
  */
 export const TOUR_IMAGE_BASE = '/marketing/tour';
-export const TOUR_IMAGE_WIDTHS = [640, 1280];
-export const TOUR_IMAGE_SIZE = { width: 1280, height: 800 };
-
-// Workspace sections have their own URLs (Phase 03), so no clicks are needed to reach them.
-export const TOUR_SHOTS = {
-  overview: { route: '/platform/esg', steps: [] },
-  ledger: { route: '/platform/esg?section=ledger', steps: [] },
-  evidence: { route: '/platform/esg?section=evidence', steps: [] },
-  monitoring: { route: '/carbon-monitoring', steps: [] },
-  reporting: { route: '/platform/esg?section=compliance', steps: [] },
+export const TOUR_SIZE = {
+  desktop: { width: 1440, height: 860, widths: [960, 1440] },
+  phone: { width: 390, height: 700, widths: [780] },
 };
-
-export function tourImageSrcSet(id, theme, format) {
-  return TOUR_IMAGE_WIDTHS.map((w) => `${TOUR_IMAGE_BASE}/${id}-${theme}-${w}.${format} ${w}w`).join(', ');
-}
+export const TOUR_SHOTS = {
+  overview: { route: '/platform/esg', wait: '[data-cc-total=ready]' },
+  ledger: { route: '/platform/esg?section=ledger', wait: 'tbody tr' },
+  evidence: { route: '/platform/esg?section=evidence&view=intake', wait: '[data-demo-runtime]' },
+  periods: { route: '/platform/esg?section=periods', wait: '[data-run-total]' },
+  monitoring: { route: '/carbon-monitoring', wait: 'canvas' },
+};

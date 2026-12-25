@@ -15,12 +15,12 @@ const LINKS = {
 export default function StatusPage({ code, title, description, path, isBn }) {
   const router = useRouter();
   const text = LINKS[isBn ? 'bn' : 'en'];
-  const link = 'inline-flex min-h-[44px] items-center rounded-lg px-5 text-sm font-semibold focus-ring-standard';
+  const link = 'inline-flex min-h-[44px] items-center rounded-control px-5 text-ui font-semibold focus-ring-standard';
   return (
     <section data-status-page={code} className="mx-auto flex min-h-[70dvh] w-full max-w-2xl flex-col items-center justify-center px-4 py-16 text-center sm:px-6">
-      <p className="text-sm font-semibold text-fg-secondary">{code}</p>
+      <p className="text-ui font-semibold text-fg-secondary">{code}</p>
       <PageHeader title={title} description={description} align="center" className="mb-4 border-none pb-0" />
-      <p className="mb-8 max-w-full break-all rounded-lg border border-border-subtle bg-bg-surface px-4 py-2 font-mono text-sm text-fg-secondary">{path}</p>
+      <p className="mb-8 max-w-full break-all rounded-control border border-border-subtle bg-bg-surface px-4 py-2 font-mono text-ui text-fg-secondary">{path}</p>
       <div className="flex flex-wrap items-center justify-center gap-3">
         <Button variant="secondary" size="md" onClick={() => router.back()}>{text.back}</Button>
         <Link href="/" className={`${link} bg-accent text-fg-inverse`}>{text.home}</Link>

@@ -13,7 +13,7 @@ test.describe("Phase 03 enterprise workspace", () => {
     const cc = page.locator("[data-command-center]");
     await expect(cc).toBeVisible();
     await expect(page.getByRole("heading", { level: 1, name: "Command Center" })).toBeVisible();
-    await expect(cc.getByText("Internal calculation. Not externally assured or verified.")).toBeVisible();
+    await expect(cc.getByLabel("Gross inventory").getByText("Internal calculation. Not externally assured or verified.")).toBeVisible();
     await expect(cc.getByText("Demo sample")).toBeVisible();
     await expect(cc.locator("[data-readiness]")).toHaveCount(6);
     await expect(cc.locator("[data-queue]")).toHaveCount(6);
@@ -43,7 +43,7 @@ test.describe("Phase 03 enterprise workspace", () => {
     test.skip(!testInfo.project.name.startsWith("mobile-"), "phone layout only");
     await openWorkspace(page);
     await page.getByRole("button", { name: "Open menu" }).click();
-    const drawer = page.getByRole("dialog", { name: "Mobile Navigation Menu" });
+    const drawer = page.getByRole("dialog", { name: "Menu" });
     await expect(drawer.getByRole("link", { name: "Evidence Vault", exact: true })).toHaveAttribute("href", "/platform/esg?section=evidence");
     await expect(drawer.getByRole("link", { name: /Climate Atlas/ })).toHaveAttribute("href", "/carbon-monitoring");
   });

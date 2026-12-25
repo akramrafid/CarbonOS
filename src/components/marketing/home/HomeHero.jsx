@@ -1,95 +1,42 @@
 'use client';
 
 import React from 'react';
-import {
-  StudioIcon,
-  SolarCheckCircle,
-} from '../../ui/PremiumIcon';
 import { useMarketingCopy } from '../useMarketingCopy';
 import { CtaLink, PinnedDark } from '../MarketingPrimitives';
 
-const RAIL_STUDIO_ICONS = {
-  planet: 'planet-earth',
-  delta: 'delta-water',
-  facility: 'industrial-facility',
-  document: 'evidence-vault',
-  ledger: 'carbon-ledger',
-};
-
 /**
- * Flagship opening. The H1 and lead are static text in the server-rendered HTML (the LCP element is never animated
- * or hidden); only the CTA row, proof points and scale rail use the finite `cos-rise` entrance.
- * `globe` is the server-rendered <PlanetGlobe />, so its path data never enters the client bundle.
+ * The opening. The heading and the lead are plain text in the server's HTML and are never animated, so they are readable
+ * before the globe has loaded. `globe` is rendered on the server.
  */
 export default function HomeHero({ globe }) {
   const { hero } = useMarketingCopy();
 
   return (
     <PinnedDark aria-labelledby="home-hero-title" className="relative isolate overflow-hidden">
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-y-10 px-5 pb-12 pt-10 sm:px-8 lg:min-h-[min(46rem,calc(100svh-9rem))] lg:grid-cols-12 lg:gap-x-10 lg:pb-16 lg:pt-16">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-y-10 px-5 py-10 sm:px-8 lg:min-h-[min(50rem,calc(100svh-5rem))] lg:grid-cols-12 lg:gap-x-10 lg:py-16">
         <div className="relative z-10 flex flex-col justify-center gap-6 lg:col-span-7">
-          <h1
-            id="home-hero-title"
-            className="font-display text-[clamp(3.25rem,7.4vw,6.25rem)] font-extrabold leading-[0.95] tracking-[-0.035em] text-fg-primary"
-          >
+          <h1 id="home-hero-title" className="font-display text-[clamp(3.25rem,7.4vw,6.25rem)] font-extrabold leading-[0.95] tracking-[-0.035em] text-fg-primary">
             {hero.titleLines.map((line, index) => (
-              <span key={line} className={`block ${index === hero.titleLines.length - 1 ? 'text-fg-accent' : ''}`}>
-                {line}
-              </span>
+              <span key={line} className={`block ${index === hero.titleLines.length - 1 ? 'text-fg-accent' : ''}`}>{line}</span>
             ))}
           </h1>
-          <p className="font-display text-[clamp(1.2rem,2vw,1.6rem)] font-semibold tracking-tight text-fg-primary">
-            {hero.positioning}
-          </p>
+          <p className="font-display text-xl font-semibold tracking-tight text-fg-primary sm:text-2xl">{hero.positioning}</p>
           <p className="max-w-[40rem] text-base leading-relaxed text-fg-secondary sm:text-lg">{hero.lead}</p>
-          <div className="cos-rise flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap">
-            <CtaLink href="#demo" data-cta="hero-primary">
-              {hero.primaryCta}
-            </CtaLink>
-            <CtaLink href="/pilot" variant="secondary" data-cta="hero-secondary">
-              {hero.secondaryCta}
-            </CtaLink>
+          <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap">
+            <CtaLink href="#demo" data-cta="hero-primary">{hero.primaryCta}</CtaLink>
+            <CtaLink href="/pilot" variant="secondary" data-cta="hero-secondary">{hero.secondaryCta}</CtaLink>
           </div>
-          <ul className="cos-rise cos-rise-2 grid gap-2 pt-2 text-sm text-fg-secondary">
-            {hero.proofPoints.map((point) => (
-              <li key={point} className="flex items-start gap-2.5">
-                <SolarCheckCircle size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-fg-accent" />
-                <span>{point}</span>
-              </li>
-            ))}
-          </ul>
+          <p className="max-w-[40rem] text-ui text-fg-secondary">{hero.status}</p>
         </div>
 
-        <figure className="relative flex flex-col items-center gap-3 lg:col-span-5 lg:justify-center">
-          <div className="relative w-full max-w-[22rem] sm:max-w-[28rem] lg:absolute lg:left-0 lg:top-1/2 lg:w-[min(46rem,52vw)] lg:max-w-none lg:-translate-y-1/2">
+        <figure className="relative flex flex-col items-center lg:col-span-5">
+          <div className="relative w-full max-w-[22rem] sm:max-w-[28rem] lg:absolute lg:left-0 lg:top-1/2 lg:w-[min(42rem,50vw)] lg:max-w-none lg:-translate-y-1/2">
             {globe}
           </div>
-          <figcaption className="sr-only">{hero.visualLabel}</figcaption>
+          <figcaption className="mt-4 text-caption text-fg-muted lg:absolute lg:bottom-0 lg:right-0 lg:mt-0">
+            <span className="sr-only">{hero.visualLabel}. </span>{hero.visualCaption}
+          </figcaption>
         </figure>
-      </div>
-
-      <div className="relative z-10 border-t border-border-subtle bg-bg-canvas/60">
-        <ol
-          aria-label={hero.railLabel}
-          className="cos-rise cos-rise-3 mx-auto grid max-w-7xl grid-cols-2 gap-px px-5 sm:grid-cols-5 sm:px-8"
-        >
-          {hero.rail.map((step, index) => {
-            const studioName = RAIL_STUDIO_ICONS[step.id] || 'carbon-ledger';
-            return (
-              <li
-                key={step.id}
-                className={`group relative flex items-center gap-3 py-4 pr-3 ${index === hero.rail.length - 1 ? 'col-span-2 sm:col-span-1' : ''}`}
-              >
-                <span className="font-mono text-[11px] font-semibold text-fg-muted tabular-nums">{`0${index + 1}`}</span>
-                <StudioIcon name={studioName} size="sm" priority />
-                <span className="flex min-w-0 flex-col">
-                  <span className="text-sm font-semibold text-fg-primary">{step.label}</span>
-                  <span className="font-mono text-[11px] text-fg-muted">{step.meta}</span>
-                </span>
-              </li>
-            );
-          })}
-        </ol>
       </div>
     </PinnedDark>
   );

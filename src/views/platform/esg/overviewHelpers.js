@@ -2,17 +2,7 @@
 // Normalizes the ledger API's shapes
 // without fabricating numbers when records or calculations are absent.
 
-export function toFiniteNumber(value) {
-  if (value === null || value === undefined || value === '') return null;
-  const num = Number(value);
-  return Number.isFinite(num) ? num : null;
-}
-
-export function formatTonnes(tonnes, maximumFractionDigits = 3) {
-  const num = toFiniteNumber(tonnes);
-  if (num === null) return null;
-  return num.toLocaleString(undefined, { maximumFractionDigits });
-}
+import { toFiniteNumber } from '../../../lib/format.js';
 
 export function normalizeStatus(status) {
   if (!status) return 'UNKNOWN';

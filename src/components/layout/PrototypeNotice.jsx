@@ -33,10 +33,10 @@ export default function PrototypeNotice({ path }) {
     <section data-prototype-notice className="mx-auto w-full max-w-2xl py-10 sm:py-16">
       <h1 tabIndex={-1} className="text-2xl font-bold tracking-tight text-fg-primary outline-none sm:text-3xl">{text.title}</h1>
       <p className="mt-4 text-base leading-relaxed text-fg-secondary">{text.body}</p>
-      <h2 className="mt-8 text-sm font-semibold text-fg-primary">{text.state}: {getCapability(capabilityId, i18n.language).name}</h2>
+      <h2 className="mt-8 text-ui font-semibold text-fg-primary">{text.state}: {getCapability(capabilityId, i18n.language).name}</h2>
       <CapabilityStatus id={capabilityId} withNote className="mt-2" />
-      <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-semibold">
-        <Link href="/platform/esg" className="inline-flex min-h-[44px] items-center rounded-lg bg-accent px-4 text-fg-inverse focus-ring-standard">{text.workspace}</Link>
+      <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-ui font-semibold">
+        <Link href="/platform/esg" className="inline-flex min-h-[44px] items-center rounded-control bg-accent px-4 text-fg-inverse focus-ring-standard">{text.workspace}</Link>
         <Link href="/company/trust#capabilities" className="inline-flex min-h-[44px] items-center text-accent underline underline-offset-4 focus-ring-standard">{text.all}</Link>
       </div>
     </section>

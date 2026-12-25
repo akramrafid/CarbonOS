@@ -1,303 +1,233 @@
 'use client';
 
-// Presentational pieces of the Command Center. Values arrive already derived (commandCenterModel.js); these
-// components only format them. Missing values render as "Not calculated" / "—", never as zero.
+// The parts of the Command Center. Values arrive as the service sent them (commandCenterModel.js); these components
+// change kilograms to tonnes and say in words what is missing. Nothing missing is shown as zero.
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { ScopeBreakdownBar, EmissionsTrendChart } from '../../../../components/ui/ClimateCharts';
-import { formatTonnes } from '../overviewHelpers';
-import { Button } from '../../../../components/ui/Button';
-import { Uncertainty, UncertaintyNote } from '../reports/AccountingBlocks';
-import { UNATTRIBUTED_FACILITY } from './commandCenterModel';
+import { formatMoment, tonnes } from '../../../../lib/format';
+import { sectionHref } from '../../../../config/workspaceSections';
+import { Loading, Panel, auditText, personName, useEsgData } from '../ui';
+import { MetricValue } from '../../../../components/ui/Metric';
+import { StatusChip } from '../../../../components/ui/StatusChip';
+import { ErrorState, LoadingState } from '../../../../components/ui/States';
+import { Fact, FactList } from '../../../../components/ui/EvidenceDrawer';
+import { ScopeChart, SCOPE_META } from '../../../../components/ui/charts/ScopeChart';
+import { RangeChart } from '../../../../components/ui/charts/RangeChart';
+import { ProgressSegments } from '../../../../components/ui/charts/ProgressSegments';
+import { UncertaintyNote, describeUncertainty } from '../reports/AccountingBlocks';
+import { ORGANISATION_ROW, facilityRows, factorsUsed, periodRows, uncertaintyRows } from './commandCenterModel';
+import { CategoryMap } from '../scope3/CategoryMap';
 
-const tonnesText = (value, t) => (value === null || value === undefined ? t('workspace.cc.notCalculated', 'Not calculated') : `${formatTonnes(value)} tCO₂e`);
+const useCc = () => { const { t } = useTranslation(); return (key, options) => t(`workspace.cc.${key}`, options); };
+const useScopes = () => { const C = useCc(); return ['scope1', 'scope2', 'scope3'].map((id) => ({ id, label: C(`scopeShort.${id}`) })); };
+const short = (kg) => tonnes(kg, 1);
+const runLabel = (run) => String(run.id).slice(0, 8);
 
-/** Says that a panel is loading or could not be read. Neither is the same as "nothing recorded". */
-function Waiting({ state }) {
-  const { t } = useTranslation();
-  return <p role="status" className="text-sm text-fg-secondary">{state === 'failed' ? t('workspace.cc.notLoaded') : t('workspace.cc.loading')}</p>;
+/** Says that a part is loading or could not be read. Neither is the same as "nothing recorded". */
+function Waiting({ state, rows = 4 }) {
+  const C = useCc();
+  return state === 'failed' ? <ErrorState message={C('notLoaded')} /> : <LoadingState rows={rows} />;
 }
 
-export function SectionCard({ title, description, action, children, className = '' }) {
+export function TextLink({ href, children }) {
+  return <Link href={href} className="inline-flex min-h-[44px] items-center text-ui font-semibold text-accent underline-offset-4 hover:underline sm:min-h-0">{children}</Link>;
+}
+
+/** The dark canvas: one total, how sure it is, and every period side by side. */
+export function Inventory({ run, state, periods, runs, period, isDemo }) {
+  const { t } = useTranslation();
+  const C = useCc();
+  const scopes = useScopes();
+  const total = run ? short(run.total_location_based_kg) : null;
+  const unc = run?.combined_uncertainty;
+  const rows = periodRows(periods, runs.runs).map((r) => ({
+    ...r, note: [t(`workspace.status.${r.status}`, r.status), r.id === period?.id ? C('selectedPeriod') : null].filter(Boolean).join(' · '),
+    none: r.id in runs.runs ? undefined : C('notRead'), // a failed request is not a missing record
+  }));
   return (
-    <section aria-label={title} className={`min-w-0 rounded-2xl border border-border-subtle bg-bg-surface p-5 sm:p-6 ${className}`}>
-      <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="text-base font-bold text-fg-primary">{title}</h2>
-          {description && <p className="mt-1 max-w-prose text-xs text-fg-secondary">{description}</p>}
-        </div>
-        {action}
-      </header>
-      {children}
+    <section data-theme="dark" aria-label={C('inventoryTitle')} className="min-w-0 rounded-surface border border-border-subtle bg-bg-surface p-5 text-fg-primary sm:p-7">
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
+        <h2 className="font-sans text-ui font-medium tracking-normal text-fg-secondary">{C('totalLabel')}{period && `: ${period.name}`}</h2>
+        <StatusChip tone={isDemo ? 'waiting' : 'success'}>{C(isDemo ? 'provDemo' : 'provCalculated')}</StatusChip>
+      </div>
+      <div className="mt-2 min-h-[8.5rem]">
+        <MetricValue data-cc-total={state} size="hero" value={total} unit={C('totalUnit')}
+          missing={state === 'failed' ? C('totalNotShown') : state === 'loading' ? C('loading') : run ? C('notCalculated') : C('noRunYet')} />
+        <p className="mt-2 max-w-prose text-ui text-fg-secondary">{C('totalBasis')}</p>
+        {/* While loading, the sentence about the range already has its room, unseen. */}
+        {state === 'loading' && <p aria-hidden="true" className="invisible mt-1 max-w-prose text-ui">{C('rangeUnknown', { count: 1 })}</p>}
+        {run && total !== null && (
+          <p className="mt-1 max-w-prose text-ui text-fg-primary" data-cc-range={unc?.status || 'none'}>
+            {unc?.uncertainty_pct != null ? C('rangeKnown', { pct: Number(unc.uncertainty_pct) }) : unc?.unknown_sources?.length ? C('rangeUnknown', { count: unc.unknown_sources.length }) : null}
+          </p>
+        )}
+        <p className="mt-1 text-ui text-fg-muted">{C('notAssured')}</p>
+      </div>
+      <div className="mt-6 border-t border-border-subtle pt-5">
+        {runs.loading ? <LoadingState rows={2} /> : (
+          <ScopeChart title={C('periodsTitle')} unit={C('totalUnit')} rowLabel={C('period')} barLabel={C('barLabel')} totalLabel={C('total')} scopes={scopes} rows={rows}
+            format={short} none={C('noRecord')} source={`${C('basis')} ${C('sourceEach')} ${C('periodsNote')}`} synthetic={isDemo && C('synthetic')} />
+        )}
+      </div>
     </section>
   );
 }
 
-export function TextLink({ href, children }) {
-  return (
-    <Link href={href} className="inline-flex min-h-[44px] items-center text-xs font-semibold text-accent underline-offset-4 hover:underline focus-ring-standard rounded">
-      {children}
-    </Link>
-  );
+/** The Command Center before the session: the same canvas, saying what the total will contain, without a figure. */
+export function Opening({ isDemo }) {
+  return <div className="pt-[8.5rem] sm:pt-20"><Inventory run={null} state="loading" periods={[]} runs={{ runs: {}, loading: true }} period={null} isDemo={isDemo} /></div>;
 }
 
-/** The inventory for the selected period: one total, its scope composition and each scope's value with uncertainty. */
-export function InventoryHero({ inventory: loaded, period, state }) {
-  const { t } = useTranslation();
-  const ready = state === 'ready';
-  const inventory = ready ? loaded : {};
-  const scopes = [
-    { id: 'scope1', label: t('workspace.cc.scope1', 'Scope 1'), value: inventory.scope1Tonnes ?? null, unc: inventory.uncertainty?.scope1 },
-    { id: 'scope2_location', label: t('workspace.cc.scope2Location', 'Scope 2 (location-based)'), value: inventory.scope2LocationTonnes ?? null, unc: inventory.uncertainty?.scope2_location },
-    { id: 'scope3', label: t('workspace.cc.scope3Approved', 'Scope 3 (approved records)'), value: inventory.scope3Tonnes ?? null, unc: inventory.uncertainty?.scope3 },
-  ];
-  return (
-    <SectionCard
-      title={t('workspace.cc.inventoryTitle', 'Gross inventory')}
-      description={t('workspace.cc.inventoryDescription', 'Scope 1 and 2 from the latest calculation run over approved records; Scope 3 from approved value-chain records.')}
-      className="lg:col-span-7"
-    >
-      <p className={`font-display font-bold tabular-nums text-fg-primary ${state === 'failed' ? 'text-xl' : 'text-4xl sm:text-5xl'}`} data-cc-total={state}>
-        {state === 'failed' ? t('workspace.cc.totalNotShown') : !ready ? t('workspace.cc.loading', 'Loading…') : tonnesText(inventory.hasRun ? inventory.totalTonnes : null, t)}
-      </p>
-      <p className="mt-1 text-xs text-fg-secondary">
-        {period?.name}{!ready || inventory.hasRun ? '' : ` · ${t('workspace.cc.noRunYet', 'no calculation run for this period yet')}`}
-      </p>
-      <div className="mt-5">
-        <ScopeBreakdownBar title={t('workspace.cc.scopeMix', 'Composition by scope')} scopes={scopes.map(({ id, label, value }) => ({ id, label, value }))} pending={!ready} />
-      </div>
-      <table className="mt-4 w-full text-left text-sm">
-        <caption className="sr-only">{t('workspace.cc.scopeTable', 'Emissions by scope')}</caption>
-        <thead className="font-mono text-[11px] uppercase tracking-wider text-fg-muted">
-          <tr>
-            <th scope="col" className="py-1.5 pr-3">{t('workspace.cc.scope', 'Scope')}</th>
-            <th scope="col" className="py-1.5 pr-3 text-right">tCO₂e</th>
-            <th scope="col" className="py-1.5 text-right">{t('workspace.cc.uncertainty', 'Uncertainty (95%)')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {scopes.map((s) => (
-            <tr key={s.id} className="border-t border-border-subtle">
-              <th scope="row" className="py-2 pr-3 font-medium text-fg-primary">{s.label}</th>
-              <td className="py-2 pr-3 text-right font-mono tabular-nums text-fg-primary">{s.value === null ? '—' : formatTonnes(s.value)}</td>
-              <td className="py-2 text-right text-fg-secondary">{s.value === null ? '—' : <Uncertainty value={s.unc} />}</td>
-            </tr>
-          ))}
-          <tr className="border-t border-border-subtle">
-            <th scope="row" className="py-2 pr-3 font-medium text-fg-secondary">{t('workspace.cc.scope2Market', 'Scope 2 (market-based, memo)')}</th>
-            <td className="py-2 pr-3 text-right font-mono tabular-nums text-fg-secondary">{inventory.scope2MarketTonnes == null ? '—' : formatTonnes(inventory.scope2MarketTonnes)}</td>
-            <td className="py-2 text-right text-fg-secondary">{inventory.scope2MarketTonnes == null ? '—' : <Uncertainty value={inventory.uncertainty?.scope2_market} />}</td>
-          </tr>
-        </tbody>
-      </table>
-      <div className="mt-2"><UncertaintyNote uncertainty={inventory.uncertainty} /></div>
-    </SectionCard>
-  );
-}
-
-const STATE_META = {
-  done: { mark: '✓', cls: 'text-accent', labelKey: 'workspace.cc.state.done', label: 'Done' },
-  todo: { mark: '○', cls: 'text-fg-muted', labelKey: 'workspace.cc.state.todo', label: 'To do' },
-  blocked: { mark: '!', cls: 'text-status-danger', labelKey: 'workspace.cc.state.blocked', label: 'Blocked' },
-  unknown: { mark: '–', cls: 'text-fg-muted', labelKey: 'workspace.cc.state.unknown', label: 'Not known yet' },
-};
-
-const READINESS_TEXT = {
-  activityApproved: ['workspace.cc.ready.activityApproved', 'All activity records reviewed'],
-  calculated: ['workspace.cc.ready.calculated', 'Calculation run for this period'],
-  noBlocking: ['workspace.cc.ready.noBlocking', 'No blocking calculation exceptions'],
-  disclosure: ['workspace.cc.ready.disclosure', 'Disclosure requirements addressed'],
-  locked: ['workspace.cc.ready.locked', 'Period locked by a second person'],
-  snapshot: ['workspace.cc.ready.snapshot', 'Reproducible snapshot available for export'],
-};
-
-export function ReadinessChecklist({ items }) {
-  const { t } = useTranslation();
-  return (
-    <SectionCard
-      title={t('workspace.cc.readinessTitle', 'Reporting readiness')}
-      description={t('workspace.cc.readinessDescription', 'What still stands between this period and a reportable inventory. Not a compliance determination.')}
-      className="lg:col-span-5"
-    >
-      <ol className="space-y-1">
-        {items.map((item) => {
-          const meta = STATE_META[item.state];
-          const [key, fallback] = READINESS_TEXT[item.id];
-          return (
-            <li key={item.id}>
-              <Link href={item.href} className="flex min-h-[44px] items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-bg-elevated focus-ring-standard" data-readiness={item.id} data-state={item.state}>
-                <span aria-hidden="true" className={`w-4 text-center font-mono font-bold ${meta.cls}`}>{meta.mark}</span>
-                <span className="flex-1 text-sm text-fg-primary">
-                  {t(key, fallback)}
-                  {item.detail && (
-                    <span className="block text-xs text-fg-secondary">
-                      {t('workspace.cc.disclosureDetail', { addressed: item.detail.addressed, total: item.detail.total, framework: item.detail.framework, defaultValue: `${item.detail.addressed} of ${item.detail.total} ${item.detail.framework} requirements addressed` })}
-                    </span>
-                  )}
-                </span>
-                <span className={`font-mono text-[11px] uppercase ${meta.cls}`}>{t(meta.labelKey, meta.label)}</span>
-              </Link>
-            </li>
-          );
-        })}
-      </ol>
-    </SectionCard>
-  );
-}
-
-const QUEUE_TEXT = {
-  review: ['workspace.cc.queue.review', 'Records waiting for review'],
-  rejected: ['workspace.cc.queue.rejected', 'Rejected records to correct'],
-  drafts: ['workspace.cc.queue.drafts', 'Drafts not yet submitted'],
-  factorApprovals: ['workspace.cc.queue.factorApprovals', 'Emission factors awaiting approval'],
-  missingFactors: ['workspace.cc.queue.missingFactors', 'Activities without an applicable factor'],
-  blocking: ['workspace.cc.queue.blocking', 'Other blocking calculation exceptions'],
-};
+const QUEUE_ORDER = { issue: 'danger', action: 'waiting', neutral: 'neutral' };
 
 export function WorkQueue({ items, permissions }) {
-  const { t } = useTranslation();
+  const C = useCc();
   return (
-    <SectionCard
-      title={t('workspace.cc.queueTitle', 'Needs attention')}
-      description={t('workspace.cc.queueDescription', 'Counts for this period and facility filter. Open an item to act on it.')}
-      className="lg:col-span-5"
-    >
-      <ul className="divide-y divide-border-subtle">
-        {items.map((item) => {
-          const [key, fallback] = QUEUE_TEXT[item.id];
-          const canAct = !item.requires || permissions.includes(item.requires);
-          const emphasis = item.count > 0 && item.tone !== 'neutral';
-          return (
-            <li key={item.id}>
-              <Link href={item.href} className="flex min-h-[48px] items-center gap-3 px-1 py-2 hover:bg-bg-elevated focus-ring-standard rounded" data-queue={item.id}>
-                <span className={`min-w-[2.5rem] text-right font-mono text-lg font-bold tabular-nums ${emphasis ? (item.tone === 'issue' ? 'text-status-danger' : 'text-fg-primary') : 'text-fg-muted'}`}>
-                  {item.count ?? '—'}
-                </span>
-                <span className="flex-1 text-sm text-fg-primary">
-                  {t(key, fallback)}
-                  {!canAct && <span className="block text-xs text-fg-muted">{t('workspace.cc.viewOnly', 'View only for your role')}</span>}
-                </span>
-              </Link>
-            </li>
-          );
-        })}
+    <Panel title={C('queueTitle')} description={C('queueDescription')}>
+      <ul className="divide-y divide-border-subtle border-y border-border-subtle">
+        {items.map((item) => (
+          <li key={item.id}>
+            <Link href={item.href} data-queue={item.id} className="flex min-h-[44px] items-center gap-3 py-2 hover:bg-bg-elevated">
+              <span className="min-w-0 flex-1">
+                <StatusChip tone={item.count > 0 ? QUEUE_ORDER[item.tone] : 'neutral'} className="!whitespace-normal">{C(`queue.${item.id}`)}</StatusChip>
+                {item.requires && !permissions.includes(item.requires) && <span className="block pl-4 text-caption text-fg-muted">{C('viewOnly')}</span>}
+              </span>
+              <span className={`text-h3 font-bold tabular-nums ${item.count > 0 ? 'text-fg-primary' : 'text-fg-muted'}`}>{item.count ?? '—'}</span>
+            </Link>
+          </li>
+        ))}
       </ul>
-    </SectionCard>
+    </Panel>
   );
 }
 
-export function TrendPanel({ series, state }) {
-  const { t } = useTranslation();
-  const known = series.filter((p) => p.value !== null).length;
+const READY_TONE = { done: 'success', todo: 'neutral', blocked: 'danger', unknown: 'neutral' };
+
+export function Readiness({ items }) {
+  const C = useCc();
   return (
-    <SectionCard
-      title={t('workspace.cc.trendTitle', 'Scope 1 + 2 by period')}
-      description={t('workspace.cc.trendDescription', 'Location-based totals from each period’s latest calculation run. Gaps are periods without a run. No change between periods is shown: comparing years needs a recalculated base year.')}
-      className="lg:col-span-7"
-    >
-      {state !== 'ready' ? (
-        <Waiting state={state} />
-      ) : known === 0 ? (
-        <p className="rounded-lg border border-dashed border-border-subtle px-3 py-6 text-sm text-fg-secondary">
-          {t('workspace.cc.noTrend', 'No period has a calculation run yet.')}
-        </p>
-      ) : (
+    <Panel title={C('readinessTitle')} description={C('readinessDescription')}>
+      <ol className="divide-y divide-border-subtle border-y border-border-subtle">
+        {items.map((item) => (
+          <li key={item.id}>
+            <Link href={item.href} data-readiness={item.id} data-state={item.state} className="flex min-h-[44px] items-center justify-between gap-3 py-2 hover:bg-bg-elevated">
+              <span className="min-w-0 text-ui text-fg-primary">{C(`ready.${item.id}`)}
+                {item.detail && <span className="block text-caption text-fg-muted">{C('disclosureDetail', item.detail)}</span>}
+              </span>
+              <StatusChip tone={READY_TONE[item.state]}>{C(`state.${item.state}`)}</StatusChip>
+            </Link>
+          </li>
+        ))}
+      </ol>
+    </Panel>
+  );
+}
+
+/** Records by state. Only approved ones are part of a calculation, so this says how much of the ledger the total covers. */
+export function Records({ counts, evidence, capped, failed }) {
+  const { t } = useTranslation();
+  const C = useCc();
+  const segment = (id, tone) => ({ id, tone, label: t(`workspace.status.${id}`), count: counts[id] });
+  return (
+    <Panel title={C('recordsTitle')} description={C('recordsNote')} actions={<TextLink href={sectionHref('evidence')}>{C('openEvidence')}</TextLink>}>
+      {!counts ? <Waiting state={failed ? 'failed' : 'loading'} rows={2} /> : counts.total === 0 ? <p className="text-ui text-fg-secondary">{C('noActivities')}</p> : (
         <>
-          <EmissionsTrendChart title={t('workspace.cc.trendChart', 'Scope 1 + 2 (location-based)')} points={series} unit="tCO₂e" />
-          <table className="sr-only">
-            <caption>{t('workspace.cc.trendTable', 'Scope 1 + 2 by period')}</caption>
-            <tbody>{series.map((p) => <tr key={p.periodId}><th scope="row">{p.label}</th><td>{p.value === null ? '—' : formatTonnes(p.value)}</td></tr>)}</tbody>
-          </table>
+          <ProgressSegments title={`${counts.total} ${C('recordsUnit')}`} segments={[segment('APPROVED', 'success'), segment('SUBMITTED', 'waiting'), segment('DRAFT', 'neutral'), segment('REJECTED', 'danger')]} />
+          {evidence && <p className="text-ui text-fg-secondary">{capped ? C('evidenceCapped') : C('evidenceLine', { with: evidence.withReference, total: evidence.total })}</p>}
         </>
       )}
-    </SectionCard>
+    </Panel>
   );
 }
 
-export function FacilityContribution({ contribution, state, selectedFacility, onSelect }) {
-  const { t } = useTranslation();
-  const max = Math.max(0, ...contribution.rows.map((r) => r.total ?? 0));
+export function Facilities({ run, state, facilities, period }) {
+  const C = useCc();
+  const scopes = useScopes();
+  const rows = facilityRows(facilities, run).map((r) => ({ ...r, label: r.id === ORGANISATION_ROW ? C('organisationRow') : r.label }));
   return (
-    <SectionCard
-      title={t('workspace.cc.facilityTitle', 'Facility contribution')}
-      description={t('workspace.cc.facilityDescription', 'Scope 1 and Scope 2 (location-based) by facility in the latest run. Select a facility to filter the work queue and evidence coverage.')}
-      className="lg:col-span-7"
-    >
-      {state !== 'ready' ? (
-        <Waiting state={state} />
-      ) : !contribution.hasRun ? (
-        <p className="text-sm text-fg-secondary">{t('workspace.cc.noRunFacilities', 'Facility totals appear after a calculation run.')}</p>
-      ) : (
-        <table className="w-full text-left text-sm">
-          <caption className="sr-only">{t('workspace.cc.facilityTitle', 'Facility contribution')}</caption>
-          <thead className="font-mono text-[11px] uppercase tracking-wider text-fg-muted">
-            <tr>
-              <th scope="col" className="py-1.5 pr-3">{t('workspace.cc.facility', 'Facility')}</th>
-              <th scope="col" className="py-1.5 pr-3 text-right">tCO₂e</th>
-              <th scope="col" className="py-1.5 w-2/5"><span className="sr-only">{t('workspace.cc.share', 'Share')}</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            {contribution.rows.map((row) => {
-              const name = row.id === UNATTRIBUTED_FACILITY ? t('workspace.cc.unattributed', 'Not attributed to a facility') : row.name;
-              const selected = selectedFacility === row.id;
-              return (
-                <tr key={row.id} className={`border-t border-border-subtle ${selected ? 'bg-accent/10' : ''}`}>
-                  <th scope="row" className="py-2 pr-3 font-medium">
-                    {row.id === UNATTRIBUTED_FACILITY ? (
-                      <span className="text-fg-secondary">{name}</span>
-                    ) : (
-                      <Button variant="link" size="sm" onClick={() => onSelect(selected ? '' : row.id)} aria-pressed={selected}>
-                        {name}
-                      </Button>
-                    )}
-                  </th>
-                  <td className="py-2 pr-3 text-right font-mono tabular-nums text-fg-primary">
-                    {row.total === null ? <span className="text-fg-muted text-xs">{t('workspace.cc.noLines', 'No calculated lines')}</span> : formatTonnes(row.total)}
-                  </td>
-                  <td className="py-2" aria-hidden="true">
-                    {row.total !== null && max > 0 && (
-                      <div className="h-2 rounded-full bg-bg-muted"><div className="h-2 rounded-full bg-accent" style={{ width: `${(row.total / max) * 100}%` }} /></div>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+    <Panel title={C('facilitiesTitle')} description={C('facilitiesNote')}>
+      {state !== 'ready' ? <Waiting state={state} /> : !run ? <p className="text-ui text-fg-secondary">{C('noRunFacilities')}</p> : (
+        <ScopeChart title={C('scopesTitle')} unit={C('totalUnit')} period={period?.name} rowLabel={C('facility')} barLabel={C('barLabel')} scopes={scopes} rows={rows} format={short} none={C('noRecord')}
+          source={`${C('basis')} ${C('source', { run: runLabel(run), method: run.methodology_version })}`} />
       )}
-    </SectionCard>
+    </Panel>
   );
 }
 
-export function EvidenceCoverage({ coverage, capped, state, href }) {
+export function Uncertainties({ run, state, period }) {
   const { t } = useTranslation();
+  const C = useCc();
+  const label = { scope1: C('scope1'), scope2: C('scope2Location'), scope3: C('scope3Approved'), total: C('total') };
   return (
-    <SectionCard
-      title={t('workspace.cc.evidenceTitle', 'Evidence references')}
-      description={t('workspace.cc.evidenceDescription', 'Current activity records that point to a source document, page or excerpt. A reference shows where a value came from; it does not prove the value is correct.')}
-      action={<TextLink href={href}>{t('workspace.cc.openEvidence', 'Open Evidence Vault')}</TextLink>}
-      className="lg:col-span-5"
-    >
-      {state !== 'ready' ? (
-        <Waiting state={state} />
-      ) : capped ? (
-        <p className="text-sm text-fg-secondary">{t('workspace.cc.evidenceCapped', 'More than 200 records in this view; open the Carbon Ledger to filter them.')}</p>
-      ) : coverage.total === 0 ? (
-        <p className="text-sm text-fg-secondary">{t('workspace.cc.noActivities', 'No activity records in this view yet.')}</p>
-      ) : (
+    <Panel title={C('rangesTitle')} description={C('rangesDescription')}>
+      {state !== 'ready' ? <Waiting state={state} /> : !run ? <p className="text-ui text-fg-secondary">{C('noRunYet')}</p> : (
         <>
-          <p className="font-mono text-2xl font-bold tabular-nums text-fg-primary">
-            {coverage.withReference} <span className="text-base font-normal text-fg-secondary">/ {coverage.total}</span>
-          </p>
-          <div className="mt-3 h-2 rounded-full bg-bg-muted" role="img" aria-label={t('workspace.cc.evidenceBar', { with: coverage.withReference, total: coverage.total, defaultValue: `${coverage.withReference} of ${coverage.total} records have an evidence reference` })}>
-            <div className="h-2 rounded-full bg-accent" style={{ width: `${(coverage.share ?? 0) * 100}%` }} />
-          </div>
-          <p className="mt-2 text-xs text-fg-secondary">
-            {t('workspace.cc.withoutReference', { count: coverage.withoutReference, defaultValue: `${coverage.withoutReference} without a reference` })}
-          </p>
+          <RangeChart title={C('rangesTitle')} unit={C('totalUnit')} period={period?.name} source={C('source', { run: runLabel(run), method: run.methodology_version })}
+            format={short} rows={uncertaintyRows(run).map((r) => {
+              const { main, detail } = describeUncertainty(r.uncertainty, t);
+              return { ...r, label: label[r.id], fill: SCOPE_META[r.id]?.fill || 'bg-fg-primary', text: r.value === null ? C('noRecord') : main, detail };
+            })} />
+          <UncertaintyNote uncertainty={run.uncertainty} />
         </>
       )}
-    </SectionCard>
+    </Panel>
+  );
+}
+
+export function Scope3Availability({ run, state }) {
+  const C = useCc();
+  const { t } = useTranslation();
+  const categories = run?.scope3?.categories;
+  return (
+    <Panel title={C('scope3Title')} actions={<TextLink href={sectionHref('supply-chain')}>{C('scope3Open')}</TextLink>}>
+      {state !== 'ready' ? <Waiting state={state} rows={3} /> : !categories ? <p className="text-ui text-fg-secondary">{t(run ? 'workspace.s3.oldRun' : 'workspace.cc.noRunYet')}</p> : <CategoryMap categories={categories} />}
+    </Panel>
+  );
+}
+
+/** Who did what last. The full record is the Audit Trail; it needs the review permission. */
+export function LatestActivity() {
+  const { t, i18n } = useTranslation();
+  const C = useCc();
+  const events = useEsgData('/api/esg/audit-events?limit=6');
+  const when = (at) => new Intl.DateTimeFormat(i18n.language === 'bn' ? 'bn-BD-u-nu-latn' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(`${at}Z`));
+  return (
+    <Panel title={C('activityTitle')} actions={<TextLink href={sectionHref('audit')}>{C('activityOpen')}</TextLink>}>
+      <Loading state={events} empty={C('activityNone')}>
+        <ol className="grid gap-x-8 sm:grid-cols-2 xl:grid-cols-1">
+          {(events.data?.items || []).map((e) => (
+            <li key={e.id} className="border-t border-border-subtle py-2 text-ui">
+              <span className="font-medium text-fg-primary">{auditText(e.action, t)}</span>
+              <span className="block text-caption text-fg-muted">{personName(e.actor_sub, t)} · {when(e.created_at)}</span>
+            </li>
+          ))}
+        </ol>
+      </Loading>
+    </Panel>
+  );
+}
+
+/** Everything needed to repeat the calculation: method, inputs, who ran it, which factors. */
+export function RunEvidence({ run, state, period, isDemo }) {
+  const { t, i18n } = useTranslation();
+  const C = useCc();
+  if (state !== 'ready') return <Waiting state={state} />;
+  if (!run) return <p className="text-ui text-fg-secondary">{C('noRunYet')}</p>;
+  return (
+    <div className="space-y-5" data-run-evidence={run.id}>
+      <FactList>
+        <Fact label={C('dataset')}>{C(isDemo ? 'datasetDemo' : 'datasetLive')}</Fact>
+        <Fact label={C('period')}>{period?.name}</Fact>
+        <Fact label={C('method')}><span className="font-mono text-caption">{run.methodology_version}</span></Fact>
+        <Fact label={C('gwp')}>{run.gwp_basis}</Fact>
+        <Fact label={C('calculatedBy')}>{personName(run.created_by, t)}</Fact>
+        <Fact label={C('calculatedAt')}>{formatMoment(run.created_at, i18n.language)}</Fact>
+        <Fact label={C('run')} wide><span className="font-mono text-caption">{run.id}</span></Fact>
+        <Fact label={C('inputs')} wide><span className="break-all font-mono text-caption">SHA-256 {run.input_sha256}</span></Fact>
+        <Fact label={C('factorsTitle')} wide>{C('factorsLine', { count: factorsUsed(run) })} <TextLink href={sectionHref('factors')}>{C('factorsOpen')}</TextLink></Fact>
+        <Fact label={C('assurance')} wide>{C('notAssured')}</Fact>
+      </FactList>
+      <p className="text-ui text-fg-secondary">{C('exportsNote')} <TextLink href={sectionHref('periods')}>{C('openPeriods')}</TextLink></p>
+    </div>
   );
 }

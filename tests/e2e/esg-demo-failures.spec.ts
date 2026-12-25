@@ -22,6 +22,15 @@ async function confirmAll(page: Page) {
   }
 }
 
+/** The button in the header; a phone has the choice in the account menu. */
+async function useDark(page: Page) {
+  const button = page.getByRole("button", { name: "Use dark theme" });
+  if (await button.isVisible()) return button.click();
+  await page.locator("[popovertarget=account-menu]").click();
+  await page.locator("#account-menu").getByRole("radio").nth(1).click();
+  await page.keyboard.press("Escape");
+}
+
 const theme = (page: Page) => page.evaluate(() => document.documentElement.classList.contains("dark"));
 
 test("F-02: the service stops while a bill is checked; a plain message within 2 s, and the retry works", async ({ page }) => {
@@ -53,7 +62,7 @@ test("F-03: a service that needs 10 s leaves the page usable and gets one submis
   const send = page.getByRole("button", { name: "Add to the ledger and send for review" });
   await send.dblclick();
   await expect(page.getByRole("button", { name: "Sending…" })).toBeDisabled();
-  await page.getByRole("button", { name: "Use dark theme" }).click(); // the rest of the page still answers
+  await useDark(page); // the rest of the page still answers
   await expect.poll(() => theme(page)).toBe(true);
   await expect(page.locator('[data-intake-sent] [data-status="SUBMITTED"]')).toHaveCount(1, { timeout: 20_000 });
   expect(posts).toBe(1);
@@ -76,12 +85,16 @@ test("F-04: on a slow mobile network the first workspace figures appear within 8
 });
 
 // The total of all scopes comes from the calculation itself, so this is the only request it depends on.
-for (const [part, address] of [["calculation", "**/api/esg/calculations/*"]]) {
+for (const [part, address] of [["calculation", "**/api/esg/periods/*/calculations/latest"]]) {
   test(`when the ${part} cannot be read, no total is shown instead of a lower one`, async ({ page }) => {
     await page.route(address, (route) => route.fulfill({ status: 503, json: { detail: "The service is busy" } }));
     await page.goto("/platform/esg");
     await expect(page.locator("[data-cc-total=failed]")).toHaveText("Total not shown: part of the data could not be read", { timeout: 30_000 });
     await expect(page.locator("[data-command-center]")).not.toContainText("100.0%");
+    // Every period says that it was not loaded; none claims that nothing was recorded.
+    const periods = page.getByRole("table", { name: /By reporting period/ });
+    await expect(periods.locator("[data-chart-row]").first()).toContainText("not loaded");
+    await expect(periods).not.toContainText("no record");
     await expect(page.locator("[data-command-center]")).not.toContainText("no calculation run for this period yet");
     await page.unroute(address);
     await page.reload();
@@ -92,7 +105,7 @@ for (const [part, address] of [["calculation", "**/api/esg/calculations/*"]]) {
 test("F-06: a reload keeps the place, the choices, the language and the theme", async ({ page }) => {
   test.setTimeout(60_000);
   await page.goto("/platform/esg");
-  await page.getByRole("button", { name: "Use dark theme" }).click();
+  await useDark(page);
   await page.getByRole("button", { name: "বাংলায় দেখুন" }).click();
   await page.getByLabel("প্রতিষ্ঠান বা কারখানা").or(page.getByRole("combobox").nth(1)).first().selectOption({ label: "Shapla Dyeing Unit (fictional)" });
   await page.getByRole("combobox").first().selectOption({ index: 1 });
@@ -120,6 +133,20 @@ test("F-08: with the service down from the start there is an error and no demons
   await expect(page.getByRole("table")).toHaveCount(0);
   await expect(page.locator("[data-cc-total]")).toHaveCount(0);
   expect(await page.locator("main").innerText()).not.toMatch(/Shapla|tCO₂e|kWh/);
+  await page.unroute(API);
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.locator("[data-cc-total=ready]")).toBeVisible({ timeout: 15_000 });
+});
+
+test("F-09: an open workspace that loses the service says so; it never claims that nothing was set up", async ({ page }) => {
+  await page.goto("/platform/esg");
+  await expect(page.locator("[data-cc-total=ready]")).toBeVisible({ timeout: 30_000 });
+  await page.route(API, (route) => route.abort("connectionrefused"));
+  await page.reload();
+  await expect(page.locator("[data-state-view=offline]")).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("alert").filter({ hasText: /cannot be reached/ })).toHaveCount(1); // one message, not two
+  await expect(page.getByText("No reporting period yet")).toHaveCount(0);
+  await expect(page.locator("[data-cc-total=ready]")).toHaveCount(0);
   await page.unroute(API);
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.locator("[data-cc-total=ready]")).toBeVisible({ timeout: 15_000 });

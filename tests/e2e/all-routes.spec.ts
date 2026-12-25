@@ -10,7 +10,7 @@ const ROUTES = [
   "/", "/how-it-works", "/technology", "/solutions", "/pilot", "/bangladesh-pilot",
   ...["solar-irrigation", "rice-methane", "clean-cookstoves", "waste-to-energy", "mangrove-carbon", "brick-kilns"].map((s) => `/sectors/${s}`),
   ...["about", "trust", "framework-docs", "api-docs", "careers", "privacy", "terms"].map((s) => `/company/${s}`),
-  "/carbon-monitoring", "/farmers-ai", Object.keys(RETIRED_ROUTES)[0], "/forbidden", "/unauthorized", "/no-such-page",
+  "/carbon-monitoring", "/farmers-ai", Object.keys(RETIRED_ROUTES)[0], "/forbidden", "/no-such-page",
   "/platform/esg?section=evidence&view=intake",
   ...WORKSPACE_SECTIONS.filter((s: any) => !s.planned && !s.path).map((s: any) => `/platform/esg?section=${s.id}`),
 ];
@@ -66,9 +66,11 @@ for (const route of ROUTES) {
   });
 }
 
-// WCAG 1.4.10: at 320 px (a 1280 px screen at 400 % zoom) nothing needs sideways scrolling except inside a table or tab list.
+// WCAG 1.4.10: at 320 px (a 1280 px screen at 400 % zoom) nothing needs sideways scrolling except inside a table or tab
+// list. 720 px is a 1440 px screen at 200 % zoom.
+const WIDTHS = [320, 390, 720, 768, 1440, 1920, 2560];
 for (const lang of ["en", "bn"]) {
-  test(`every route fits 320 px (${lang})`, async ({ browser, baseURL }, info) => {
+  test(`every route fits every width (${lang})`, async ({ browser, baseURL }, info) => {
     test.skip(!info.project.name.startsWith("mobile"), "one project is enough: the width is set here");
     test.setTimeout(240_000);
     const context = await browser.newContext({ viewport: { width: 320, height: 640 }, baseURL, reducedMotion: "reduce" });
@@ -78,16 +80,19 @@ for (const lang of ["en", "bn"]) {
     for (const route of ROUTES) {
       await page.goto(route, { waitUntil: "load" });
       if (route.startsWith("/platform/esg")) await expect(page.locator("[data-workspace-section]")).toBeVisible({ timeout: 20_000 });
-      await page.waitForTimeout(500);
-      found.push(...(await page.evaluate(() => {
+      for (const width of WIDTHS) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.waitForTimeout(width === 320 ? 500 : 120);
+      found.push(...(await page.evaluate((width) => {
         const inScroller = (el: Element | null): boolean => !!el && (/(auto|scroll)/.test(getComputedStyle(el).overflowX) || inScroller(el.parentElement));
         const wide = [...document.querySelectorAll("main :is(h1,h2,h3,p,li,label,button,a,input,select,dt,dd)")].filter((el) => {
           const box = el.getBoundingClientRect();
-          return box.width > 0 && box.right > 322 && box.left < 320 && !el.closest(".sr-only,[aria-hidden=true]") && !inScroller(el);
+          return box.width > 0 && box.right > width + 2 && box.left < width && !el.closest(".sr-only,[aria-hidden=true]") && !inScroller(el);
         });
         const extra = document.documentElement.scrollWidth - document.documentElement.clientWidth;
         return [...(extra > 1 ? [`${extra}px wider than the screen`] : []), ...wide.slice(0, 3).map((el) => `cut off: ${el.tagName} "${(el.textContent || "").trim().slice(0, 50)}"`)];
-      })).map((text) => `${route}: ${text}`));
+      }, width)).map((text) => `${route} at ${width}: ${text}`));
+      }
     }
     await context.close();
     expect(found).toEqual([]);

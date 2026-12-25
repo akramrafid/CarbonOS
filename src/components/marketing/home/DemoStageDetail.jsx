@@ -10,13 +10,13 @@ import {
 } from '../../ui/PremiumIcon';
 
 const kwh = (value) => Number(value).toLocaleString('en-US');
-const mono = 'font-mono tabular-nums';
+const mono = 'tabular-nums';
 
 function Ingest({ copy, data, digest }) {
   return (
     <div className="space-y-3">
       <div className="rounded-md border border-border-subtle bg-bg-surface p-4">
-        <p className="flex items-center gap-2 text-xs font-semibold text-fg-secondary">
+        <p className="flex items-center gap-2 text-caption font-semibold text-fg-secondary">
           <SolarFingerprint size={16} aria-hidden="true" className="text-fg-accent" />
           {copy.digestLabel}
         </p>
@@ -25,9 +25,9 @@ function Ingest({ copy, data, digest }) {
           {digest.state === 'pending' && copy.digestPending}
           {digest.state === 'unavailable' && copy.digestUnavailable}
         </p>
-        <p className={`${mono} mt-2 text-[11px] text-fg-muted`}>{data.invoice.documentId}</p>
+        <p className={`${mono} mt-2 text-caption text-fg-muted`}>{data.invoice.documentId}</p>
       </div>
-      <p className="text-xs text-fg-muted">{copy.detail}</p>
+      <p className="text-caption text-fg-muted">{copy.detail}</p>
     </div>
   );
 }
@@ -38,12 +38,12 @@ function Preprocess({ copy }) {
       <ol className="flex flex-wrap items-center gap-2">
         {copy.steps.map((step, index) => (
           <li key={step} className="flex items-center gap-2">
-            <span className="rounded-full border border-border-strong bg-bg-surface px-3 py-1.5 text-xs font-medium text-fg-primary">{step}</span>
+            <span className="rounded-full border border-border-strong bg-bg-surface px-3 py-1.5 text-caption font-medium text-fg-primary">{step}</span>
             {index < copy.steps.length - 1 && <SolarArrowRight size={15} aria-hidden="true" className="text-fg-muted" />}
           </li>
         ))}
       </ol>
-      <p className="text-xs text-fg-muted">{copy.detail}</p>
+      <p className="text-caption text-fg-muted">{copy.detail}</p>
     </div>
   );
 }
@@ -60,7 +60,7 @@ function Extract({ copy, fields, data }) {
   return (
     <div className="space-y-3">
       <div className="overflow-x-auto rounded-md border border-border-subtle bg-bg-surface">
-        <table className="w-full min-w-[26rem] text-left text-xs">
+        <table className="w-full min-w-[26rem] text-left text-caption">
           <thead className="border-b border-border-subtle text-fg-muted">
             <tr>{copy.columns.map((c) => <th key={c} scope="col" className="px-3 py-2 font-semibold">{c}</th>)}</tr>
           </thead>
@@ -75,7 +75,7 @@ function Extract({ copy, fields, data }) {
           </tbody>
         </table>
       </div>
-      <p className="text-xs text-fg-muted">{copy.detail}</p>
+      <p className="text-caption text-fg-muted">{copy.detail}</p>
     </div>
   );
 }
@@ -87,7 +87,7 @@ function Evidence({ copy, fields, data }) {
         {['units', 'period'].map((key) => {
           const b = data.fieldBoxes[key];
           return (
-            <li key={key} className="rounded-md border border-border-subtle bg-bg-surface px-3 py-2 text-xs">
+            <li key={key} className="rounded-md border border-border-subtle bg-bg-surface px-3 py-2 text-caption">
               <span className="font-semibold text-fg-primary">{fields[key]}</span>
               <span className={`${mono} ml-2 text-fg-muted`}>
                 {`p.1 · [${b.left}%, ${b.top}%] → [${b.left + b.width}%, ${b.top + b.height}%]`}
@@ -96,7 +96,7 @@ function Evidence({ copy, fields, data }) {
           );
         })}
       </ul>
-      <p className="text-xs text-fg-muted">{copy.detail}</p>
+      <p className="text-caption text-fg-muted">{copy.detail}</p>
     </div>
   );
 }
@@ -111,18 +111,18 @@ function Review({ copy, data }) {
         {copy.checklist.map((item, index) => {
           const Icon = checks[index] ? SolarCheckCircle : SolarCloseCircle;
           return (
-            <li key={item} className="flex items-start gap-2.5 text-sm text-fg-primary">
+            <li key={item} className="flex items-start gap-2.5 text-ui text-fg-primary">
               <Icon size={16} aria-hidden="true" className={`mt-0.5 shrink-0 ${checks[index] ? 'text-fg-accent' : 'text-[color:var(--color-status-error)]'}`} />
               <span>{item}</span>
             </li>
           );
         })}
       </ul>
-      <p className="inline-flex items-center gap-2 rounded-full border border-accent/40 bg-accent/10 px-3 py-1 text-xs font-semibold text-fg-accent">
+      <p className="inline-flex items-center gap-2 rounded-full border border-accent/40 bg-accent/10 px-3 py-1 text-caption font-semibold text-fg-accent">
         <SolarCheckCircle size={15} aria-hidden="true" />
         {copy.statusLabel}
       </p>
-      <p className="text-xs text-fg-muted">{copy.separation}</p>
+      <p className="text-caption text-fg-muted">{copy.separation}</p>
     </div>
   );
 }
@@ -139,7 +139,7 @@ function FactorStage({ copy, data }) {
   ];
   return (
     <div className="space-y-3">
-      <dl className="grid grid-cols-[minmax(6rem,auto)_1fr] gap-x-4 gap-y-1.5 rounded-md border border-border-subtle bg-bg-surface p-4 text-xs">
+      <dl className="grid grid-cols-[minmax(6rem,auto)_1fr] gap-x-4 gap-y-1.5 rounded-md border border-border-subtle bg-bg-surface p-4 text-caption">
         {copy.rows.map((label, index) => (
           <React.Fragment key={label}>
             <dt className="text-fg-muted">{label}</dt>
@@ -147,7 +147,7 @@ function FactorStage({ copy, data }) {
           </React.Fragment>
         ))}
       </dl>
-      <p role="note" className="flex items-start gap-2.5 rounded-md border border-amber/60 bg-amber/10 p-3 text-xs leading-relaxed text-fg-primary">
+      <p role="note" className="flex items-start gap-2.5 rounded-md border border-status-warning/60 bg-status-warning/10 p-3 text-caption leading-relaxed text-fg-primary">
         <SolarDanger size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-[color:var(--color-status-warning)]" />
         <span>{copy.placeholderWarning}</span>
       </p>
@@ -164,10 +164,10 @@ function Calculate({ copy, data }) {
       </p>
       <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <span className={`${mono} font-display text-4xl font-bold text-fg-primary`}>{line.emissionsTonnes}</span>
-        <span className="text-sm font-semibold text-fg-secondary">tCO₂e</span>
-        <span className="text-xs text-fg-muted">{copy.resultLabel}</span>
+        <span className="text-ui font-semibold text-fg-secondary">tCO₂e</span>
+        <span className="text-caption text-fg-muted">{copy.resultLabel}</span>
       </p>
-      <p className="text-xs text-fg-muted">{copy.detail}</p>
+      <p className="text-caption text-fg-muted">{copy.detail}</p>
     </div>
   );
 }
@@ -177,7 +177,7 @@ function Ledger({ copy, data }) {
   return (
     <div className="space-y-3">
       <div className="overflow-x-auto rounded-md border border-border-subtle bg-bg-surface">
-        <table className="w-full min-w-[26rem] text-left text-xs">
+        <table className="w-full min-w-[26rem] text-left text-caption">
           <thead className="border-b border-border-subtle text-fg-muted">
             <tr>{copy.columns.map((c) => <th key={c} scope="col" className="px-3 py-2 font-semibold">{c}</th>)}</tr>
           </thead>
@@ -193,13 +193,13 @@ function Ledger({ copy, data }) {
           </tbody>
         </table>
       </div>
-      <p className="rounded-md border border-border-strong/60 p-3 text-xs leading-relaxed text-fg-secondary">
-        <span className="mr-2 rounded-sm bg-fg-primary/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-fg-primary">
+      <p className="rounded-md border border-border-strong/60 p-3 text-caption leading-relaxed text-fg-secondary">
+        <span className="mr-2 rounded-sm bg-fg-primary/10 px-1.5 py-0.5 font-mono text-caption font-semibold text-fg-primary">
           {copy.disclosureLabel} · {data.disclosures[0].code}
         </span>
         {copy.disclosure}
       </p>
-      <p className="text-xs text-fg-muted">
+      <p className="text-caption text-fg-muted">
         <span className="font-semibold text-fg-secondary">{copy.lineageLabel}: </span>
         <span className={mono}>{lineage.join(' → ')}</span>
       </p>
@@ -213,12 +213,12 @@ function Report({ copy }) {
       <ul className="space-y-2">
         {copy.mappings.map((m) => (
           <li key={m.ref} className="flex flex-col gap-1 rounded-md border border-border-subtle bg-bg-surface px-3 py-2 sm:flex-row sm:items-center sm:gap-3">
-            <span className={`${mono} shrink-0 text-xs font-semibold text-fg-accent`}>{m.ref}</span>
-            <span className="text-xs text-fg-primary">{m.title}</span>
+            <span className={`${mono} shrink-0 text-caption font-semibold text-fg-accent`}>{m.ref}</span>
+            <span className="text-caption text-fg-primary">{m.title}</span>
           </li>
         ))}
       </ul>
-      <p className="text-xs leading-relaxed text-fg-muted">{copy.mappingNote}</p>
+      <p className="text-caption leading-relaxed text-fg-muted">{copy.mappingNote}</p>
     </div>
   );
 }

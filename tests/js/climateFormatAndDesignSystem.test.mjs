@@ -2,18 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import {
-  MISSING_VALUE_DISPLAY,
-  formatEmissions,
-  formatEnergy,
-  formatWater,
-  formatCurrency,
-  formatPercent,
-  formatUncertaintyRange,
-  formatIsoDate,
-  SCOPE_SERIES_SPEC,
-} from '../../src/lib/climateFormat.js';
-import { MOTION_SCALE, MOTION_PRESETS, createMotionPreset } from '../../src/lib/motion.js';
+import { formatQuantity, formatTonnes, toFiniteNumber, tonnes } from '../../src/lib/format.js';
 
 const ROOT = path.resolve('.');
 
@@ -36,110 +25,21 @@ test('CarbonOS Brand SVGs: all primary mark and wordmark SVGs exist and stay und
   }
 });
 
-test('Climate formatting never coerces missing or invalid observations to zero', () => {
-  for (const missing of [null, undefined, '', Number.NaN]) {
-    const em = formatEmissions(missing);
-    assert.equal(em.missing, true);
-    assert.equal(em.text, MISSING_VALUE_DISPLAY);
-    assert.equal(formatEnergy(missing).missing, true);
-    assert.equal(formatWater(missing).missing, true);
-    assert.equal(formatCurrency(missing).missing, true);
-    assert.equal(formatPercent(missing), MISSING_VALUE_DISPLAY);
+test('a missing value is never formatted as zero, and a real zero stays a zero', () => {
+  for (const missing of [null, undefined, '', Number.NaN, 'n/a']) {
+    assert.equal(toFiniteNumber(missing), null);
+    assert.equal(tonnes(missing), null);
+    assert.equal(formatTonnes(missing), '—');
   }
-  // Zero itself is a real numeric observation and must format as 0.000
-  const zero = formatEmissions(0);
-  assert.equal(zero.missing, false);
-  assert.equal(zero.text, '0.000 tCO2e');
+  assert.equal(formatQuantity(null), '—');
+  assert.equal(formatTonnes(0), '0.000 tCO₂e');
+  assert.equal(formatQuantity('0'), '0');
 });
 
-test('Climate formatting computes exact values and never invents uncertainty', () => {
-  assert.equal(formatEmissions(1250.5, { unit: 'tCO2e', decimals: 2 }).text, '1,250.50 tCO2e');
-  assert.equal(formatEnergy(420, { unit: 'MWh', decimals: 1 }).text, '420.0 MWh');
-  assert.equal(formatWater(1200, { unit: 'm³', decimals: 0 }).text, '1,200 m³');
-  assert.equal(formatPercent(5.25, { decimals: 2, signed: true }), '+5.25%');
-  assert.equal(formatIsoDate('2026-12-08T00:00:00Z'), 'Dec 08, 2026');
-  assert.equal(formatIsoDate('not-a-date'), MISSING_VALUE_DISPLAY);
-
-  const unquantified = formatUncertaintyRange(100, null);
-  assert.equal(unquantified.quantified, false);
-  assert.match(unquantified.text, /not quantified/i);
-
-  const quantified = formatUncertaintyRange(100, 10, { unit: 'tCO2e', decimals: 1 });
-  assert.equal(quantified.quantified, true);
-  assert.equal(quantified.pctText, '±10.0%');
-  assert.equal(quantified.rangeText, '90.0–110.0 tCO2e');
-
-  // Every scope series provides non-color discriminators
-  for (const spec of Object.values(SCOPE_SERIES_SPEC)) {
-    assert.ok(spec.label && spec.shortLabel && spec.marker && spec.cssVar);
-  }
-});
-
-test('Phase 01C Motion Scale & Presets honor prefers-reduced-motion', () => {
-  assert.equal(MOTION_SCALE.microMs, 120);
-  assert.equal(MOTION_SCALE.fastMs, 180);
-  assert.equal(MOTION_SCALE.standardMs, 240);
-  assert.equal(MOTION_SCALE.deliberateMs, 360);
-  assert.ok(MOTION_SCALE.cinematicMs >= 600 && MOTION_SCALE.cinematicMs <= 900);
-
-  for (const key of [
-    'buttonInteraction',
-    'focusFeedback',
-    'menuTransition',
-    'dialogEntryExit',
-    'sidebarExpansion',
-    'tooltipAppearance',
-    'tabTransition',
-    'accordionExpansion',
-    'loadingSkeleton',
-    'staggeredEntry',
-    'pageTransition',
-    'chartUpdate',
-    'mapLayerTransition',
-  ]) {
-    assert.ok(MOTION_PRESETS[key], `Missing motion preset ${key}`);
-  }
-
-  const reduced = createMotionPreset('dialogEntryExit', { reducedMotion: true });
-  assert.equal(reduced.initial.y, undefined);
-  assert.equal(reduced.initial.scale, undefined);
-  assert.equal(reduced.animate.opacity, 1);
-});
-
-test('Enterprise and climate UI barrel exports all required Phase 01C primitives', () => {
-  const indexSrc = fs.readFileSync(path.join(ROOT, 'src/components/ui/index.js'), 'utf8');
-  for (const sym of [
-    'Textarea',
-    'Select',
-    'Checkbox',
-    'RadioGroup',
-    'Switch',
-    'Slider',
-    'SearchInput',
-    'Alert',
-    'Accordion',
-    'ConfirmDialog',
-    'ErrorState',
-    'OfflineState',
-    'FilterChips',
-    'Pagination',
-    'AuditTimeline',
-    'DataProvenanceBadge',
-    'EmissionsMetric',
-    'ScopeIndicator',
-    'UncertaintyIndicator',
-    'EvidenceStatus',
-    'ModelReadinessBadge',
-    'AssuranceBoundary',
-    'ConnectivityStatus',
-    'FreshnessIndicator',
-    'MethodologyReference',
-    'ScopeBreakdownBar',
-    'EmissionsTrendChart',
-    'MotionSurface',
-  ]) {
-    assert.ok(indexSrc.includes(sym), `src/components/ui/index.js must export ${sym}`);
-  }
+test('figures change unit and grouping only', () => {
+  assert.equal(formatTonnes('12290199.713878'), '12,290.200 tCO₂e');
+  assert.equal(tonnes('12290199.713878', 1), '12,290.2');
+  assert.equal(formatQuantity('10000.0000000000'), '10,000');
 });
 
 test('Public Navbar is a sticky top header without floating bottom bar', () => {

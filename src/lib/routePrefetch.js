@@ -38,7 +38,6 @@ export const ROUTE_CHUNK_LOADERS = {
   '/company/terms': () => import('../components/marketing/PublicPage'),
   '/company/trust': () => import('../views/company/Trust'),
   '/forbidden': () => import('../views/Forbidden'),
-  '/unauthorized': () => import('../views/Forbidden'),
 
   // Product pages
   '/platform/esg': () => import('../views/platform/esg/EsgWorkspace'),

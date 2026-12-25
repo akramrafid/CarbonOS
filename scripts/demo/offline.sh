@@ -48,7 +48,7 @@ stop() { trap - EXIT INT TERM; signal TERM; for _ in $(seq 20); do busy "$API_PO
 trap stop EXIT; trap 'exit 0' INT TERM
 
 ( cd inference && exec env DATABASE_URL="sqlite:///$DATA/esg.db" ESG_AUTH_JWT_SECRET="$(cat "$DATA/session.key")" \
-    ESG_ACCESS_MODE=isolated_demo ESG_DEMO_RUNTIME=offline_local ESG_DEMO_SESSION_RATE_LIMIT=120 \
+    ESG_ACCESS_MODE=isolated_demo ESG_DEMO_PREPARE_NEXT=true ESG_DEMO_RUNTIME=offline_local ESG_DEMO_SESSION_RATE_LIMIT=120 \
     ESG_RETAIN_SOURCE_DOCUMENTS=true ESG_UPLOADS_DIR="$DATA/uploads" CHROMA_PERSIST_DIR="$DATA/index" \
     GEMINI_API_KEY= HF_HUB_OFFLINE=1 TRANSFORMERS_NO_TF=1 USE_TF=0 ALLOWED_ORIGINS="$WEB,http://localhost:$WEB_PORT" \
     "$PY" -m uvicorn esg_app:app --host 127.0.0.1 --port "$API_PORT" ) > "$DATA/api.log" 2>&1 & pids+=($!)

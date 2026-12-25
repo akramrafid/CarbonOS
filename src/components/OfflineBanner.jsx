@@ -22,7 +22,7 @@ export function OfflineBanner() {
 
   if (!isOffline) return null;
   return (
-    <div role="status" data-offline-banner className="z-[99] w-full border-b border-status-warning/40 bg-bg-surface px-4 py-2 text-sm text-fg-primary">
+    <div role="status" data-offline-banner className="z-[99] w-full border-b border-status-warning/40 bg-bg-surface px-4 py-2 text-ui text-fg-primary">
       <p className="mx-auto flex max-w-7xl items-center gap-2.5">
         <WifiOff size={16} aria-hidden="true" className="shrink-0 text-status-warning" />
         <span>{t('nav.offlineNotice')}</span>

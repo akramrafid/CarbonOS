@@ -13,7 +13,7 @@ export default function RegulatoryExportsSection() {
       <dl className="space-y-4">
         {['cbam_export', 'deforestation_screening'].map((id) => (
           <div key={id}>
-            <dt className="mb-1 text-sm font-semibold text-fg-primary">{getCapability(id, i18n.language).name}</dt>
+            <dt className="mb-1 text-ui font-semibold text-fg-primary">{getCapability(id, i18n.language).name}</dt>
             <dd><CapabilityStatus id={id} withNote /></dd>
           </div>
         ))}

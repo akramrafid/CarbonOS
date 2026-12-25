@@ -1,10 +1,11 @@
+import { pageMetadata } from '@/lib/pageMetadata';
 import PrototypeNotice from '@/components/layout/PrototypeNotice';
 import { retiredSlugs } from '@/config/retiredRoutes';
 
 // Only the retired addresses listed in config/retiredRoutes.js exist here; anything else is a 404.
 export const dynamicParams = false;
 export const generateStaticParams = () => retiredSlugs('/platform/').map((slug) => ({ slug }));
-export const metadata = { title: 'Page taken down', robots: { index: false } };
+export const generateMetadata = pageMetadata('retired');
 
 export default async function Page({ params }) {
   return <PrototypeNotice path={`/platform/${(await params).slug}`} />;

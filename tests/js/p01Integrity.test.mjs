@@ -4,10 +4,12 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { CAPABILITIES, CAPABILITY_STATUSES, getCapability } from '../../src/config/capabilities.js';
 import { RETIRED_ROUTES } from '../../src/config/retiredRoutes.js';
-import { normalizeLanguage } from '../../src/lib/language.js';
-import { i18nFor } from '../../src/i18n.js';
+import { normalizeLanguage, readLanguageCookie } from '../../src/lib/language.js';
+import i18n, { i18nFor } from '../../src/i18n.js';
 import { CROPS, suggestion } from '../../src/views/farmers-ai/crops.js';
 import { ATLAS_TEXT } from '../../src/features/carbon-monitoring/atlasText.js';
+
+await i18n.loadLanguages(['en', 'bn']); // a page loads one of them; these checks read both
 
 const BANGLA = /[ঀ-৿]/;
 const keys = (v, p = '') => (v && typeof v === 'object' ? Object.keys(v).sort().flatMap((k) => keys(v[k], `${p}.${k}`)) : [p]);
@@ -55,4 +57,11 @@ test('an unclear leaf photo is not identified, and a bad score is never forced i
 test('Climate Atlas text has the same keys in both languages and no crediting words as results', () => {
   assert.deepEqual(keys(ATLAS_TEXT.bn), keys(ATLAS_TEXT.en));
   assert.doesNotMatch(JSON.stringify(ATLAS_TEXT.en), /creditable|issuance|verified credits|additionality/i);
+});
+
+test('the language cookie is read exactly, and no theme change covers the page', () => {
+  assert.equal(readLanguageCookie('a=1; carbonos-lang=bn; b=2'), 'bn');
+  assert.equal(readLanguageCookie('x-carbonos-lang=bn'), null);
+  assert.equal(readLanguageCookie(''), null);
+  assert.ok(!readFileSync('src/context/ThemeContext.jsx', 'utf8').includes('startViewTransition'));
 });

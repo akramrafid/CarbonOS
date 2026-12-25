@@ -8,6 +8,7 @@ Production settings are validated at startup (ESG_ENV=production refuses to star
 import json
 import logging
 import os
+import threading
 import time
 import uuid
 
@@ -17,7 +18,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from esg_rag import tenancy
+from esg_rag import demo, tenancy
 from esg_rag.database import SessionLocal, init_db
 from esg_rag.document_store import UPLOADS_DIR
 from esg_rag.router import router as esg_router
@@ -101,6 +102,7 @@ async def request_context(request: Request, call_next):
 @app.on_event("startup")
 def startup():
     init_db()
+    threading.Thread(target=demo.prepare_spare, daemon=True).start()
 
 
 @app.get("/healthz")

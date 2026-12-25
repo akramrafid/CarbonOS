@@ -1,12 +1,7 @@
-'use client';
+import View from '@/views/platform/CarbonMonitoring';
+import { pageMetadata } from '@/lib/pageMetadata';
 
-import dynamic from 'next/dynamic';
-import PageSkeleton from '@/components/layout/PageSkeleton';
-
-const View = dynamic(() => import('@/views/platform/CarbonMonitoring'), {
-  ssr: false,
-  loading: () => <PageSkeleton />,
-});
+export const generateMetadata = pageMetadata('/carbon-monitoring');
 
 export default function Page() {
   return <View />;

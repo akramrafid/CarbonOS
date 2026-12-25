@@ -7,14 +7,11 @@ import { SolarArrowRight, SolarArrowUpRight } from '../ui/PremiumIcon';
  * No hooks here, so these render on the server or inside client components alike.
  */
 
-/** Section opener: mono eyebrow, display title, lead. `id` labels the section for aria-labelledby. */
-export function SectionIntro({ id, eyebrow, title, lead, align = 'left', className = '', titleAs: Title = 'h2' }) {
+/** Section opener: display title, lead. `id` labels the section for aria-labelledby. */
+export function SectionIntro({ id, title, lead, align = 'left', className = '', titleAs: Title = 'h2' }) {
   const centered = align === 'center' ? 'mx-auto text-center items-center' : '';
   return (
     <div className={`flex flex-col gap-4 max-w-3xl ${centered} ${className}`}>
-      {eyebrow && (
-        <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-fg-accent">{eyebrow}</p>
-      )}
       <Title id={id} className="font-display text-[length:var(--type-h1)] font-bold leading-[1.08] tracking-tight text-fg-primary text-balance">
         {title}
       </Title>
@@ -34,7 +31,7 @@ const CTA_STYLES = {
 export function CtaLink({ href, children, variant = 'primary', external = false, className = '', ...rest }) {
   const Icon = external ? SolarArrowUpRight : SolarArrowRight;
   const base =
-    'cos-cta group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold transition-[background-color,border-color,box-shadow,color] duration-200 focus-ring-standard';
+    'cos-cta group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-control px-6 text-ui font-semibold transition-[background-color,border-color,box-shadow,color] duration-200 focus-ring-standard';
   const classes = `${base} ${CTA_STYLES[variant]} ${className}`;
   const content = (
     <>

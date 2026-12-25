@@ -1,10 +1,10 @@
 import React from 'react';
 import { cookies } from 'next/headers';
-import { Inter, Plus_Jakarta_Sans, JetBrains_Mono, Noto_Sans_Bengali } from 'next/font/google';
+import { Inter, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
 import Providers from '../components/Providers';
 import { SITE_URL } from '../lib/site';
 import { LANGUAGE_COOKIE, normalizeLanguage } from '../lib/language';
-import { BRAND, BRAND_TITLE, BRAND_TITLE_TEMPLATE } from '../config/brand';
+import { BRAND, BRAND_TITLE, BRAND_TITLE_TEMPLATE, SOCIAL_IMAGE } from '../config/brand';
 import '../styles/tokens.css';
 import '../index.css';
 
@@ -29,21 +29,6 @@ const jetbrainsMono = JetBrains_Mono({
   display: 'swap',
   preload: false,
 });
-
-const notoBengali = Noto_Sans_Bengali({
-  subsets: ['bengali'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-bengali',
-  display: 'swap',
-  preload: false,
-});
-
-const SOCIAL_IMAGE = {
-  url: '/og/carbonos-og.png',
-  width: 1200,
-  height: 630,
-  alt: `${BRAND.productName} — ${BRAND.promise} Illustrated Earth centred on Bangladesh.`,
-};
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
@@ -89,9 +74,13 @@ export const viewport = {
   initialScale: 1,
 };
 
+/** Asked for early, on Bangla pages only: with `font-display: optional` (tokens.css) the page keeps the font it was
+    first drawn with. A font that came later made the page move, by 0.23 where the system's own Bangla letters are wider. */
+const BANGLA_FONT = '/fonts/noto-sans-bengali-d8cebde0.woff2';
+
 export default async function RootLayout({ children }) {
   const language = normalizeLanguage((await cookies()).get(LANGUAGE_COOKIE)?.value);
-  const fontVars = `${inter.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} ${notoBengali.variable}`;
+  const fontVars = `${inter.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`;
   return (
     <html lang={language} className={fontVars} suppressHydrationWarning>
       <head>
@@ -100,6 +89,7 @@ export default async function RootLayout({ children }) {
             wrong theme and the workspace moved sideways. */}
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
         <script src="/theme-init.js" />
+        {language === 'bn' && <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href={BANGLA_FONT} />}
       </head>
       <body>
         <Providers language={language}>{children}</Providers>

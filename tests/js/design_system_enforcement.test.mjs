@@ -37,17 +37,12 @@ test('Universal IconButton: requires aria-label and >= 44px hit area', () => {
   assert.ok(iconBtnCode.includes('min-h-[44px]') && iconBtnCode.includes('min-w-[44px]'), 'IconButton must have min 44px hit target');
 });
 
-test('Universal Input: shares height and focus ring tokens with Button', () => {
-  const inputPath = path.join(ROOT, 'src/components/ui/Input.jsx');
-  const inputCode = fs.readFileSync(inputPath, 'utf-8');
-
-  // Height tokens match Button
-  assert.ok(inputCode.includes('h-8'), 'Input sm must be 32px (h-8)');
-  assert.ok(inputCode.includes('h-10'), 'Input md must be 40px (h-10)');
-  assert.ok(inputCode.includes('h-12'), 'Input lg must be 48px (h-12)');
-
-  // Shared focus-visible styling
-  assert.ok(inputCode.includes('focus-visible:ring'), 'Input must share standard focus-visible ring token');
+test('Fields: every field has a visible label tied to its control, and an error the control names', () => {
+  const code = fs.readFileSync(path.join(ROOT, 'src/components/ui/Fields.jsx'), 'utf-8');
+  assert.match(code, /<label htmlFor=\{id\}/);
+  assert.match(code, /'aria-describedby'/);
+  assert.match(code, /'aria-invalid'/);
+  assert.match(code, /min-h-\[44px\]/);
 });
 
 test('PageHeader: renders semantic hierarchy with exactly one <h1>', () => {
@@ -59,28 +54,26 @@ test('PageHeader: renders semantic hierarchy with exactly one <h1>', () => {
   assert.strictEqual(h1Matches?.length, 1, 'PageHeader must contain exactly 1 h1 JSX element');
 });
 
-test('StatCard: enforces tabular-nums and font-mono for quantitative telemetry', () => {
-  const statPath = path.join(ROOT, 'src/components/ui/StatCard.jsx');
-  const statCode = fs.readFileSync(statPath, 'utf-8');
-
-  assert.ok(statCode.includes('tabular-nums'), 'StatCard numbers must use tabular-nums');
-  assert.ok(statCode.includes('font-mono'), 'StatCard numbers must use font-mono');
+test('Metric: figures use tabular digits, and a missing one is a word', () => {
+  const code = fs.readFileSync(path.join(ROOT, 'src/components/ui/Metric.jsx'), 'utf-8');
+  assert.match(code, /tabular-nums/);
+  assert.match(code, /absent \? missing : value/);
 });
 
 // -------------------------------------------------------------
 // 2. Persistent Layout Architecture
 // -------------------------------------------------------------
 
-test('Persistent Layout Shells: MarketingLayout and DashboardLayout contain persistent containers', () => {
+test('Persistent Layout Shells: MarketingLayout and AppShell contain persistent containers', () => {
   const mktgPath = path.join(ROOT, 'src/components/layout/MarketingLayout.jsx');
   const mktgCode = fs.readFileSync(mktgPath, 'utf-8');
   assert.ok(mktgCode.includes('<Navbar'), 'MarketingLayout must contain persistent Navbar');
   assert.ok(mktgCode.includes('<Footer'), 'MarketingLayout must contain persistent Footer');
   assert.ok(mktgCode.includes('<RouteTransitionOutlet') && mktgCode.includes('{children}'), 'MarketingLayout must render RouteTransitionOutlet with route children');
 
-  const dashPath = path.join(ROOT, 'src/components/layout/DashboardLayout.jsx');
+  const dashPath = path.join(ROOT, 'src/components/layout/AppShell.jsx');
   const dashCode = fs.readFileSync(dashPath, 'utf-8');
-  assert.ok(dashCode.includes('<RouteTransitionOutlet') && dashCode.includes('{children}'), 'DashboardLayout must render RouteTransitionOutlet with route children');
+  assert.ok(dashCode.includes('<RouteTransitionOutlet') && dashCode.includes('{children}'), 'AppShell must render RouteTransitionOutlet with route children');
 });
 
 test('DevGridOverlay: exists and supports "G" key shortcut for 12-column grid and 4px rhythm', () => {
@@ -182,21 +175,9 @@ test('Enforcement: zero files over 400 lines in src/views and src/features', () 
   );
 });
 
-test('Enforcement: all modal components (*Modal.jsx) must be built on ui/Modal', () => {
-  const modalFiles = allPageAndFeatureFiles.filter((f) => /Modal\.jsx$/i.test(path.basename(f)));
-  const violations = [];
-  modalFiles.forEach((f) => {
-    const content = fs.readFileSync(f, 'utf8');
-    const importsModal = content.includes('/components/ui/Modal') || content.includes('@/components/ui/Modal');
-    if (!importsModal) {
-      violations.push(path.relative(ROOT, f));
-    }
-  });
-  assert.strictEqual(
-    violations.length,
-    0,
-    `Modal files not built on ui/Modal:\n${violations.join('\n')}`
-  );
+test('Enforcement: one dialog. Nothing else opens a modal except the command palette', () => {
+  const own = walk(path.join(ROOT, 'src')).filter((f) => /<dialog|role="dialog"[\s\S]{0,40}aria-modal/.test(fs.readFileSync(f, 'utf8'))).map((f) => path.relative(ROOT, f));
+  assert.deepEqual(own.sort(), ['src/components/layout/CommandPalette.jsx', 'src/components/ui/Dialog.jsx']);
 });
 
 // -------------------------------------------------------------
@@ -340,8 +321,8 @@ test('Phase 2 Tailwind Config: maps semantic tokens, and has no payment brands',
   const twPath = path.join(ROOT, 'tailwind.config.js');
   const twCode = fs.readFileSync(twPath, 'utf-8');
 
-  assert.ok(twCode.includes("canvas: 'var(--color-bg-canvas)'"), 'tailwind.config.js must wire bg.canvas');
-  assert.ok(twCode.includes("surface: 'var(--color-bg-surface)'"), 'tailwind.config.js must wire bg.surface');
-  assert.ok(twCode.includes("primary: 'var(--color-fg-primary)'"), 'tailwind.config.js must wire fg.primary');
+  assert.match(twCode, /canvas: rgb\('bg-canvas'\)/);
+  assert.match(twCode, /primary: rgb\('fg-primary'\)/);
+  assert.doesNotMatch(twCode, /#[0-9a-f]{3,8}\b/i, 'colours live in tokens.css only');
   assert.doesNotMatch(twCode, /bkash|nagad|rocket/, 'no payment system exists');
 });

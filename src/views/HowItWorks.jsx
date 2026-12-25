@@ -27,7 +27,7 @@ const TEXT = {
       ['বিল যোগ করুন', 'বিদ্যুৎ, গ্যাস বা জ্বালানির বিল আপলোড করুন, অথবা সংখ্যাগুলো লিখুন। লেখা শনাক্তকরণ যা পড়তে পারে তা প্রস্তাব করে।', 'যা পাবেন: সংরক্ষিত নথি ও প্রস্তাবিত মান।'],
       ['প্রতিটি মান মেলান', 'প্রতিটি মান বিলের সঙ্গে মেলান। দরকার হলে ঠিক করে জমা দিন। একজন মানুষ নিশ্চিত না করলে কিছুই লেজারে ওঠে না।', 'যা পাবেন: বিলের সঙ্গে যুক্ত একটি কার্যক্রম রেকর্ড।'],
       ['দ্বিতীয় একজন অনুমোদন দেন', 'যিনি রেকর্ড জমা দেন তিনি নিজে অনুমোদন দিতে পারেন না। একজন পর্যালোচক অনুমোদন দেন, অথবা কারণসহ ফেরত পাঠান।', 'যা পাবেন: দুজনের নামসহ অনুমোদিত রেকর্ড।'],
-      ['হিসাব করুন', 'সার্ভার অনুমোদিত কার্যক্রমকে অনুমোদিত নিঃসরণ গুণক দিয়ে নির্ভুল দশমিকে গুণ করে। গুণক না থাকলে তা জানানো হয়, অনুমান করা হয় না।', 'যা পাবেন: স্কোপ ১ ও ২ মোট, প্রতিটি লাইনের সূত্রসহ।'],
+      ['হিসাব করুন', 'সার্ভার অনুমোদিত কার্যক্রমকে অনুমোদিত নিঃসরণ ফ্যাক্টর দিয়ে নির্ভুল দশমিকে গুণ করে। ফ্যাক্টর না থাকলে তা জানানো হয়, অনুমান করা হয় না।', 'যা পাবেন: Scope 1 ও 2 মোট, প্রতিটি লাইনের সূত্রসহ।'],
       ['লক ও প্রতিবেদন', 'আরেকজন ব্যক্তি সময়কালটি লক করেন। লক করা প্রতিবেদন পরে আবার নিলেও একই থাকে। পরের সংশোধনে নতুন সংস্করণ তৈরি হয়।', 'যা পাবেন: এমন প্রতিবেদন যার প্রতিটি মোট থেকে বিলে ফেরা যায়।'],
     ],
     notTitle: 'এটি যা করে না',
@@ -45,11 +45,11 @@ export default function HowItWorks() {
       <ol className="mt-8 divide-y divide-border-subtle border-y border-border-subtle">
         {text.steps.map(([title, body, result], i) => (
           <li key={title} className="grid gap-x-8 gap-y-2 py-7 sm:grid-cols-[3rem_1fr]">
-            <span aria-hidden="true" className="text-3xl font-bold tabular-nums text-accent">{(i + 1).toLocaleString(i18n.language?.startsWith('bn') ? 'bn-BD' : 'en')}</span>
+            <span aria-hidden="true" className="text-3xl font-bold tabular-nums text-accent">{i + 1}</span>
             <div>
               <h2 className="text-xl font-bold text-fg-primary">{title}</h2>
               <p className="mt-2 max-w-prose text-base leading-relaxed text-fg-secondary">{body}</p>
-              <p className="mt-2 text-sm font-semibold text-fg-primary">{result}</p>
+              <p className="mt-2 text-ui font-semibold text-fg-primary">{result}</p>
             </div>
           </li>
         ))}
@@ -58,8 +58,8 @@ export default function HowItWorks() {
       <ul className="mt-3 max-w-prose list-disc space-y-2 pl-5 text-base leading-relaxed text-fg-secondary">
         {text.not.map((line) => <li key={line}>{line}</li>)}
       </ul>
-      <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-semibold">
-        <Link href="/platform/esg" className="inline-flex min-h-[44px] items-center rounded-lg bg-accent px-4 text-fg-inverse focus-ring-standard">{text.demo}</Link>
+      <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-ui font-semibold">
+        <Link href="/platform/esg" className="inline-flex min-h-[44px] items-center rounded-control bg-accent px-4 text-fg-inverse focus-ring-standard">{text.demo}</Link>
         <Link href="/company/trust#capabilities" className="inline-flex min-h-[44px] items-center text-accent underline underline-offset-4 focus-ring-standard">{text.limits}</Link>
       </div>
     </div>

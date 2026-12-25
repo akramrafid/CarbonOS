@@ -18,3 +18,11 @@ export const BRAND = Object.freeze({
 
 export const BRAND_TITLE = `${BRAND.productName} | ${BRAND.descriptor}`;
 export const BRAND_TITLE_TEMPLATE = `%s | ${BRAND.productName}`;
+
+/** The picture of a shared link. A page that sets its own openGraph has to name it again. */
+export const SOCIAL_IMAGE = {
+  url: '/og/carbonos-og.png',
+  width: 1200,
+  height: 630,
+  alt: `${BRAND.productName} — ${BRAND.promise} Illustrated Earth centred on Bangladesh.`,
+};

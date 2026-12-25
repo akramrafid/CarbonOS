@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { CAPABILITIES } from '../../src/config/capabilities.js';
 
 // Phase 02 flagship marketing experience: functional, honesty, accessibility and responsive checks.
 
@@ -86,26 +87,36 @@ test.describe('Phase 02 homepage', () => {
     await expect(page.locator('#demo')).toContainText('Nothing in this pipeline is independent verification');
   });
 
-  test('atlas preview switches focus and layers without any live-data claim', async ({ page }) => {
-    await open(page, '/#atlas');
-    await page.getByRole('radio', { name: /Sundarbans/ }).check();
-    await expect(page.locator('#atlas h3').filter({ hasText: 'Sundarbans mangrove belt' })).toBeVisible();
-    const map = page.locator('[data-atlas-map]');
-    await expect(map).toHaveAttribute('data-rivers-hidden', 'false');
-    await page.getByRole('checkbox', { name: 'Major rivers' }).uncheck();
-    await expect(map).toHaveAttribute('data-rivers-hidden', 'true');
-    await expect(page.locator('[data-atlas-status="static-preview"]')).toContainText('Not connected');
+  test('the four applications lead to their workflow, and the map claims no live data', async ({ page }) => {
+    await open(page, '/#applications');
     await expect(page.getByRole('img', { name: /Map of Bangladesh/ })).toBeVisible();
+    await expect(page.locator('#applications')).toContainText('not customers or measurements');
+    await expect(page.locator('[data-application]')).toHaveCount(4);
+    await page.locator('[data-application="rmg"]').click();
+    await expect(page).toHaveURL(/\/solutions#rmg$/, { timeout: 60_000 });
+    await expect(page.locator('#solution-rmg')).toBeInViewport();
   });
 
-  test('product tour shows real screenshots for each area', async ({ page }) => {
+  test('product pictures load for each area, in the size for the screen', async ({ page }) => {
     await open(page, '/#product');
-    await page.locator('#tour-tab-monitoring').click();
-    await expect(page.locator('#tour-panel')).toContainText('/carbon-monitoring');
-    const visibleImage = page.locator('#tour-panel picture:visible img');
-    await expect(visibleImage).toHaveCount(1);
-    await visibleImage.scrollIntoViewIfNeeded();
-    await expect.poll(() => visibleImage.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBeGreaterThan(0);
+    const tabs = page.locator('#product [role="tab"]');
+    const count = await tabs.count();
+    for (let i = 0; i < count; i += 1) {
+      await tabs.nth(i).click();
+      const image = page.locator('#tour-panel picture:visible img');
+      await expect(image).toHaveCount(1);
+      await image.scrollIntoViewIfNeeded();
+      await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBeGreaterThan(0);
+      const phone = (page.viewportSize()?.width ?? 0) < 640;
+      expect(await image.evaluate((img: HTMLImageElement) => img.currentSrc)).toContain(phone ? '-phone-' : '-desktop-');
+    }
+  });
+
+  test('the capability list is complete and states what is missing', async ({ page }) => {
+    await open(page, '/');
+    await expect(page.locator('[data-status-group]')).toHaveCount(3);
+    await expect(page.locator('[data-status-group] li')).toHaveCount(CAPABILITIES.length);
+    await expect(page.locator('[data-status-group="absent"]')).toContainText('Independent assurance');
   });
 
   test('every internal link on the public pages resolves (no dead CTAs)', async ({ page, request }, testInfo) => {
@@ -181,15 +192,13 @@ test.describe('Phase 02 accessibility, motion, language and layout', () => {
     expect(blocking, blocking.join('\n')).toEqual([]);
   });
 
-  test('reduced motion disables decorative animation; content stays visible', async ({ browser }, testInfo) => {
+  test('reduced motion disables decorative animation', async ({ browser }, testInfo) => {
     desktopOnly(testInfo);
     for (const reducedMotion of ['reduce', 'no-preference'] as const) {
       const context = await browser.newContext({ reducedMotion });
       const page = await context.newPage();
       await open(page, '/');
       const orbit = await page.locator('.cos-orbit-b').evaluate((el) => getComputedStyle(el).animationName);
-      const reveal = await page.locator('.cos-reveal').first().evaluate((el) => getComputedStyle(el).opacity);
-      expect(reveal).toBe('1');
       if (reducedMotion === 'reduce') expect(orbit).toBe('none');
       else expect(orbit).toBe('cos-draw');
       await context.close();
@@ -198,7 +207,7 @@ test.describe('Phase 02 accessibility, motion, language and layout', () => {
 
   test('Bangla switch updates html lang and translated copy without overflow', async ({ page }) => {
     await open(page, '/');
-    await page.getByRole('button', { name: /EN.*বাংলা/ }).first().click();
+    await page.getByRole('button', { name: 'বাংলায় দেখুন' }).first().click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
     await expect(page.locator('h1')).toContainText('পরিমাপ করুন');
     await expect(page.locator('#demo-title')).toContainText('বিদ্যুৎ বিল');

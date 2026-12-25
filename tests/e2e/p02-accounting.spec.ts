@@ -115,7 +115,7 @@ test.describe("P02 accounting", () => {
 
     const centre = await open(browser, c.ben, "overview&period=" + c.ids.now);
     await expect(centre.locator("[data-cc-total=ready]")).toContainText("87.8", { timeout: 30_000 }); // 50 + 14,000 L x 2.7
-    await expect(centre.locator("[data-command-center]").getByText("Not known", { exact: true }).first()).toBeVisible();
+    await expect(centre.getByRole("region", { name: "Uncertainty" }).first()).toContainText("Not known"); // no range where a source states none
     await check(centre, "command-center-en");
   });
 
@@ -130,14 +130,15 @@ test.describe("P02 accounting", () => {
   test("a base year is proposed by one person, approved by another, and an unmeasured purchase makes it unknown", async ({ browser, request }) => {
     test.setTimeout(150_000);
     const c = await company(request);
-    const ann = await open(browser, c.ann, "compliance");
+    const ann = await open(browser, c.ann, "compliance&view=base-year");
+    await ann.getByRole("button", { name: "Propose a base year" }).click({ timeout: 30_000 });
     const propose = ann.getByRole("form", { name: "Propose a base year" });
     await propose.getByLabel("Base year", { exact: true }).selectOption({ label: "FY2024 (Locked)" });
     await propose.getByRole("button", { name: "Send for approval" }).click();
     await expect(ann.getByText("Proposal sent. Another administrator must approve it.")).toBeVisible();
     await expect(ann.getByRole("table", { name: "Versions of the base year" }).getByRole("button", { name: "Approve" })).toHaveCount(0); // not her own
 
-    const ben = await open(browser, c.ben, "compliance");
+    const ben = await open(browser, c.ben, "compliance&view=base-year");
     await ben.getByRole("table", { name: "Versions of the base year" }).getByRole("button", { name: "Approve" }).click();
     await expect(ben.locator("[data-base-year=NO_CHANGES]")).toBeVisible();
     await expect(ben.locator("[data-base-figure=scope2]")).toHaveText("50");
@@ -163,6 +164,7 @@ test.describe("P02 accounting", () => {
     await expect(ben.locator("[data-base-year=RECALCULATION_REQUIRED]")).toContainText("20% of the base year"); // 10 of 50
     await check(ben, "base-year-en");
     await ann.reload();
+    await ann.getByRole("button", { name: "Ask to recalculate the base year" }).click({ timeout: 30_000 });
     const ask = ann.getByRole("form", { name: "Ask to recalculate the base year" });
     await ask.getByLabel("Reason").fill("Purchase above the threshold");
     await ask.getByRole("button", { name: "Ask to recalculate the base year" }).click();
@@ -170,7 +172,7 @@ test.describe("P02 accounting", () => {
     await ben.reload();
     await ben.getByRole("table", { name: "Recalculations of the base year" }).getByRole("button", { name: "Approve" }).click();
     await expect(ben.locator("[data-base-year=NO_CHANGES]")).toContainText("60 tCO₂e (Version 2)");
-    const bangla = await open(browser, c.ben, "compliance", "bn", 390);
+    const bangla = await open(browser, c.ben, "compliance&view=base-year", "bn", 390);
     await expect(bangla.locator("[data-base-year=NO_CHANGES]")).toBeVisible({ timeout: 30_000 });
     await check(bangla, "base-year-bn-phone");
   });
@@ -179,18 +181,18 @@ test.describe("P02 accounting", () => {
     test.setTimeout(150_000);
     const c = await company(request);
     const ann = await open(browser, c.ann, "factors");
-    const details = ann.getByRole("button", { name: "Details of grid, version 1" });
+    const details = ann.getByRole("button", { name: "grid v1: details" });
     await details.click();
     await expect(ann.locator("[data-factor-used]")).toContainText("FY2024 (1)");
     await ann.getByRole("button", { name: "Show the effect" }).click();
-    await expect(ann.locator("[data-factor-impact=retire]")).toContainText("new blocking note(s)");
+    await expect(ann.locator("[data-factor-impact=retire]")).toContainText(/\d+ new blocking notes?/);
     await check(ann, "factor-details-en");
     await ann.getByLabel("Why it should no longer be used").fill("A newer publication exists");
     await ann.getByRole("button", { name: "Ask to retire" }).click();
     await expect(ann.getByText("Request sent. Another administrator must approve the retirement.")).toBeVisible();
 
     const ben = await open(browser, c.ben, "factors");
-    await ben.getByRole("button", { name: "Details of grid, version 1" }).click();
+    await ben.getByRole("button", { name: "grid v1: details" }).click();
     await ben.getByRole("button", { name: "Approve retirement" }).click();
     await expect(ben.getByText("Factor retired. Locked reports keep it.")).toBeVisible();
     await expect(ben.getByRole("row").filter({ hasText: "grid v1" }).locator("[data-status=RETIRED]")).toBeVisible();
@@ -205,6 +207,7 @@ test.describe("P02 accounting", () => {
     test.setTimeout(150_000);
     const c = await company(request);
     const ann = await open(browser, c.ann, "supply-chain");
+    await ann.getByRole("button", { name: "Add a Scope 3 record" }).click();
     const form = ann.getByRole("form", { name: "Add a Scope 3 record" });
     await form.getByLabel("Category").selectOption("cat_4_upstream_transport");
     await form.getByLabel("What was bought, moved or used").fill("Yarn by lorry");
@@ -215,20 +218,20 @@ test.describe("P02 accounting", () => {
     await form.getByLabel("Source of the factor").fill("TEST FIXTURE");
     await form.getByRole("button", { name: "Save draft" }).click();
     await expect(ann.getByText("Saved as a draft. Submit it when it is ready.")).toBeVisible();
-    await ann.getByRole("button", { name: "Submit", exact: true }).click();
+    await ann.getByRole("button", { name: /^Submit\b/ }).click();
     await expect(ann.getByText("Another person must review this")).toBeVisible();
     const ben = await open(browser, c.ben, "supply-chain");
-    await ben.getByRole("button", { name: "Approve", exact: true }).click();
+    await ben.getByRole("button", { name: /^Approve\b/ }).click();
     await expect(ben.getByText("Approved. Calculate the period again to update the total.")).toBeVisible();
     await c.call.ann("POST", `/periods/${c.ids.now}/calculate`);
     await ben.reload();
     const totals = ben.locator("[data-scope3-status=INCLUDED]");
     await expect(totals).toContainText("0.100 tCO₂e", { timeout: 30_000 });
-    await expect(totals.locator("[data-scope3-empty]")).toHaveAttribute("data-scope3-empty", "14");
+    await expect(ben.locator("[data-category-status=NOT_RECORDED]")).toHaveCount(14); // each one named, none with a zero
     await expect(totals.getByText("Not known", { exact: true })).toHaveCount(1); // no uncertainty was stated
     await check(ben, "scope3-en");
     const bangla = await open(browser, c.ben, "supply-chain", "bn", 390);
-    await expect(bangla.locator("[data-scope3-status=INCLUDED]")).toContainText("নথিভুক্ত নয়", { timeout: 30_000 });
+    await expect(bangla.locator("[data-category-status=NOT_RECORDED]").first()).toContainText("নথিভুক্ত নয়", { timeout: 30_000 });
     await check(bangla, "scope3-bn-phone");
   });
 });
