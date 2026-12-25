@@ -277,6 +277,18 @@ class SqliteMigrationTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "cannot hold them"):
             command.downgrade(alembic_config(self.url), "0021")
 
+    def test_0023_adds_two_empty_columns_and_refuses_to_forget_a_statement(self):
+        command.upgrade(alembic_config(self.url), "0022")
+        before = rows(self.engine)
+        self.migrate()
+        self.assertEqual(rows(self.engine, {t: names for t, (names, _) in before.items()}), before)
+        self.assertEqual(tuple(self.execute_one("SELECT count(*), count(separate_supply) FROM esg_activity_record"))[1], 0)  # nothing is stated for old records
+        command.downgrade(alembic_config(self.url), "0022")
+        self.migrate()
+        self.execute("UPDATE esg_facility SET time_zone = 'Asia/Dhaka'")
+        with self.assertRaisesRegex(RuntimeError, "cannot hold it"):
+            command.downgrade(alembic_config(self.url), "0022")
+
     def execute_one(self, sql):
         with self.engine.connect() as c:
             return c.execute(sa.text(sql)).first()

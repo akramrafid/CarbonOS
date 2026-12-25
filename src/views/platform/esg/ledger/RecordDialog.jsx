@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Dialog } from '../../../../components/ui/Dialog';
 import { esgFetch, esgSend } from '../../../../lib/esgApi';
 import { Button, Input, Notice, Select, formValues, formatQuantity, useAction } from '../ui';
+import { OTHER_METER, SeparateMeter } from './SeparateMeter';
 
 // Extracted parameter → inventory activity type and unit. Other extracted values (headcount, travel, freight) belong to
 // Scope 3, which has its own page.
@@ -18,13 +19,14 @@ export default function RecordDialog({ initial, period, facilities, types, onClo
   const activityName = (type) => t(`workspace.activity.${type}`, type);
   const [draft, setDraft] = useState(initial);
   const [extraction, setExtraction] = useState(null);
+  const [separate, setSeparate] = useState(null); // null = not asked
   const action = useAction();
   const typeInfo = types.find((type) => type.activity_type === (draft.activity_type || types[0]?.activity_type));
 
   const save = async (e) => {
     e.preventDefault();
-    const body = { ...formValues(e.currentTarget), period_id: period.id };
-    const record = await action.run(() => esgSend('POST', '/api/esg/activities', body));
+    const body = { ...formValues(e.currentTarget), period_id: period.id, ...(separate ? { separate_supply: true } : {}) };
+    const record = await action.run(() => esgSend('POST', '/api/esg/activities', body).catch((error) => { if (error.code === OTHER_METER) setSeparate(false); throw error; }));
     if (record) onSaved(L(record.created ? 'saved' : 'duplicate'));
   };
 
@@ -86,8 +88,9 @@ export default function RecordDialog({ initial, period, facilities, types, onClo
           {draft.source_document_id && <input type="hidden" name="source_document_id" value={draft.source_document_id} />}
           {draft.supersedes_id && <input type="hidden" name="supersedes_id" value={draft.supersedes_id} />}
           <div className="space-y-3 sm:col-span-2">
-            <Notice error={action.error} message={action.message} />
-            <Button variant="primary" type="submit" disabled={action.busy}>{L('save')}</Button>
+            {separate !== null && <SeparateMeter checked={separate} onChange={setSeparate} />}
+            {action.code !== OTHER_METER && <Notice error={action.error} message={action.message} />}
+            <Button variant="primary" type="submit" disabled={action.busy || separate === false}>{L('save')}</Button>
           </div>
         </form>
       </div>

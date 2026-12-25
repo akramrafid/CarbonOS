@@ -44,6 +44,7 @@ class FacilityIn(BaseModel):
     country: str = Field(..., pattern=r"^[A-Z]{2}$")
     grid_region: str = Field(..., min_length=1, max_length=50)
     address: Optional[str] = Field(None, max_length=1000)
+    time_zone: Optional[str] = Field(None, max_length=40)  # IANA name, for example Asia/Dhaka
     operational_control: bool = True
     financial_control: bool = True
     equity_share_pct: condecimal(ge=0, le=100, max_digits=7, decimal_places=4) = Decimal(100)
@@ -192,6 +193,7 @@ class ActivityIn(BaseModel):
     activity_start: dt.date
     activity_end: dt.date
     meter_ref: Optional[str] = Field(None, max_length=100)
+    separate_supply: Optional[bool] = None  # statement: this meter has its own connection and does not stand behind another one
     source_type: Literal["manual", "document", "csv"] = "manual"
     source_document_id: Optional[str] = Field(None, min_length=1, max_length=36)
     source_ref: Optional[str] = Field(None, max_length=200)
@@ -216,6 +218,7 @@ class ActivityPatch(BaseModel):
     activity_start: Optional[dt.date] = None
     activity_end: Optional[dt.date] = None
     meter_ref: Optional[str] = Field(None, max_length=100)
+    separate_supply: Optional[bool] = None
     source_ref: Optional[str] = Field(None, max_length=200)
     evidence_snippet: Optional[str] = Field(None, max_length=2000)
     factor_id: Optional[str] = None

@@ -13,7 +13,7 @@ import io
 import json
 import os
 import re
-from collections import Counter
+from collections import Counter, defaultdict
 from dataclasses import replace
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Optional
@@ -22,7 +22,7 @@ from sqlalchemy import func, insert, or_, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from . import accounting, audit_chain, energy, gwp, replay, scope3
+from . import accounting, audit_chain, energy, gwp, meter_time, replay, scope3
 from .auth import Principal, canonicalize_email
 from .ledger_models import (
     ActivityRecord, AuditEvent, CalculationLine, CalculationRun, ContractualInstrument,
@@ -46,10 +46,12 @@ DISCLAIMERS = [
 
 
 class DomainError(Exception):
-    def __init__(self, status: int, message: str):
+    def __init__(self, status: int, message: str, code: Optional[str] = None):
         super().__init__(message)
         self.status = status
         self.message = message
+        if code:
+            self.code = code  # sent as X-Error-Code, so that a page can offer the next step
 
 
 def _need(principal: Principal, permission: str):
@@ -201,6 +203,8 @@ def create_legal_entity(db, principal, data):
 def create_facility(db, principal, data):
     _need(principal, "admin")
     _get(db, LegalEntity, principal, data["legal_entity_id"])
+    if data.get("time_zone") and not meter_time.known(data["time_zone"]):
+        raise DomainError(422, "Unknown time zone; use a name such as Asia/Dhaka")
     fac = Facility(organization_id=principal.organization_id, **data)
     db.add(fac)
     db.flush()
@@ -753,8 +757,8 @@ def _normalized(data):
         raise DomainError(422, str(e))
 
 
-def _overlap(db, principal, rec_id, data, supersedes_id):
-    """A live record for the same facility, activity and meter on the same days. Callers hold _serialize."""
+def _same_days(db, principal, rec_id, data, supersedes_id):
+    """Live records for the same facility and activity on at least one of the same days. Callers hold _serialize."""
     q = db.query(ActivityRecord).filter(
         ActivityRecord.organization_id == principal.organization_id,
         ActivityRecord.facility_id == data["facility_id"],
@@ -767,6 +771,12 @@ def _overlap(db, principal, rec_id, data, supersedes_id):
         q = q.filter(ActivityRecord.id != rec_id)
     if supersedes_id:
         q = q.filter(ActivityRecord.id != supersedes_id)
+    return q
+
+
+def _overlap(db, principal, rec_id, data, supersedes_id):
+    """A live record for the same facility, activity and meter on the same days."""
+    q = _same_days(db, principal, rec_id, data, supersedes_id)
     if data["activity_type"] == "refrigerant":
         # The register's equipment charge is per facility and gas, so each gas has one balance per period: meters do
         # not separate refrigerant records, and two different gases never clash.
@@ -774,6 +784,44 @@ def _overlap(db, principal, rec_id, data, supersedes_id):
         return next((r for r in q.order_by(ActivityRecord.id) if _refrigerant_key(r.refrigerant) == gas), None)
     return q.filter((ActivityRecord.meter_ref == data.get("meter_ref")) if data.get("meter_ref")
                     else ActivityRecord.meter_ref.is_(None)).first()
+
+
+# Supplies whose meters can stand one behind the other: a bill for the main meter already contains every meter behind it.
+METERED_SUPPLY = ("electricity", "natural_gas", "purchased_steam", "purchased_heat")
+
+
+def _other_meter(db, principal, data, rec_id=None, supersedes_id=None, ignoring=()):
+    """A record of ANOTHER meter for the same supply and days, unless a person stated that this meter is a connection of
+    its own (`separate_supply`). The ledger cannot see how meters are wired, so it asks instead of adding them up."""
+    if data["activity_type"] not in METERED_SUPPLY or data.get("separate_supply") or (
+            data["activity_type"] == "electricity" and data.get("generator_ref")) or not Decimal(str(data["quantity"])):
+        return None  # own generation is never bought, and nothing cannot be counted twice
+    ref = data.get("meter_ref")
+    q = _same_days(db, principal, rec_id, data, supersedes_id).filter(
+        ActivityRecord.meter_ref.isnot(None) if ref is None else func.coalesce(ActivityRecord.meter_ref, "") != ref, ActivityRecord.quantity != 0)
+    if data["activity_type"] == "electricity":
+        q = q.filter(ActivityRecord.generator_ref.is_(None))
+    return q.filter(ActivityRecord.id.notin_(list(ignoring))).order_by(ActivityRecord.id).first()
+
+
+def _unexplained_meters(acts):
+    """Approved records of several meters for one supply and the same days, where the later one has no statement. They were
+    entered before the ledger asked; the report waits until a person has looked."""
+    groups = defaultdict(list)
+    for a in sorted(acts, key=lambda a: (a.created_at, a.id)):
+        if a.activity_type in METERED_SUPPLY and a.quantity and not (a.activity_type == "electricity" and a.generator_ref):
+            groups[a.facility_id, a.activity_type].append(a)
+    out = []
+    for (facility, kind), rows in groups.items():
+        for i, later in enumerate(rows):
+            before = next((b for b in rows[:i] if (b.meter_ref or "") != (later.meter_ref or "") and b.activity_start <= later.activity_end
+                           and b.activity_end >= later.activity_start), None)
+            if before and not later.separate_supply:
+                out.append({"code": "METERS_NOT_EXPLAINED", "activity_id": later.id, "facility_id": facility, "activity_type": kind, "blocking": True,
+                            "detail": f"Meter {later.meter_ref or 'not named'} and meter {before.meter_ref or 'not named'} (record {before.id}) cover the same "
+                                      "days. If one stands behind the other, its use is counted twice. Replace the record: either with the statement that "
+                                      "the meter is a separate connection, or with quantity 0 and the reading kept as a comparison"})
+    return out
 
 
 def _overlap_message(clash, data) -> str:
@@ -856,10 +904,15 @@ def _own_supply_clash(db, principal, data, rec_id=None):
     return (q.filter(ActivityRecord.id != rec_id) if rec_id else q).first()
 
 
-def _refuse_double_counting(db, principal, data, rec_id=None, supersedes_id=None):
+def refuse_double_counting(db, principal, data, rec_id=None, supersedes_id=None):
     clash = _overlap(db, principal, rec_id, data, supersedes_id)
     if clash:
         raise DomainError(409, _overlap_message(clash, data))
+    other = _other_meter(db, principal, data, rec_id, supersedes_id)
+    if other:
+        raise DomainError(409, f"Record {other.id} of meter {other.meter_ref or 'not named'} covers the same supply and days. A meter behind it would be "
+                               "counted twice (possible double counting). Keep the bill in the ledger and use the other reading as a comparison. Only a "
+                               "meter with its own connection to the supplier may be added, with the statement separate_supply.", "OTHER_METER_SAME_DAYS")
     own = _own_supply_clash(db, principal, data, rec_id)
     if own:
         raise DomainError(409, f"Meter {data['meter_ref']} already carries {own.activity_type} record {own.id}: electricity "
@@ -926,7 +979,7 @@ def create_activity(db, principal, data):
             raise DomainError(422, "Only an APPROVED record can be superseded")
         if (old.facility_id, old.period_id, old.activity_type) != (data["facility_id"], data["period_id"], data["activity_type"]):
             raise DomainError(422, "A correction keeps the facility, period and activity type of the record it replaces")
-    _refuse_double_counting(db, principal, data, None, supersedes_id)
+    refuse_double_counting(db, principal, data, None, supersedes_id)
 
     quantity = _normalized(data)
     rec = ActivityRecord(
@@ -952,13 +1005,13 @@ def update_activity(db, principal, rec_id, data):
         raise DomainError(409, f"{rec.status} records cannot be edited; create a superseding record instead")
     before = row_dict(rec)
     merged = {**{k: before[k] for k in ("facility_id", "activity_type", "activity_start", "activity_end", "meter_ref",
-                                        "refrigerant")},
+                                        "refrigerant", "generator_ref", "separate_supply")},
               "quantity": before["quantity_raw"], "unit": before["unit_raw"], **data}
     if merged["activity_end"] < merged["activity_start"]:
         raise DomainError(422, "activity_end must not be before activity_start")
     if merged["activity_start"] < period.start_date or merged["activity_end"] > period.end_date:
         raise DomainError(422, "Activity dates must fall inside the reporting period")
-    _refuse_double_counting(db, principal, merged, rec.id, rec.supersedes_id)
+    refuse_double_counting(db, principal, merged, rec.id, rec.supersedes_id)
     for key in ("factor_id", "market_factor_id"):
         if key in data:
             _check_factor_ref(db, principal, data[key], merged["activity_type"])
@@ -985,6 +1038,11 @@ def _transition(db, principal, rec, from_status, values, action, data=None):
     audit(db, principal, action, model.__tablename__.removeprefix("esg_"), rec.id, data)
 
 
+def _counted_keys(rec):
+    return {k: getattr(rec, k) for k in ("facility_id", "activity_type", "activity_start", "activity_end", "meter_ref", "refrigerant",
+                                         "generator_ref", "separate_supply", "quantity")}
+
+
 def submit_activity(db, principal, rec_id):
     _need(principal, "write")
     rec = _get(db, ActivityRecord, principal, rec_id)
@@ -994,8 +1052,7 @@ def submit_activity(db, principal, rec_id):
     if rec.status not in ("DRAFT", "REJECTED"):
         raise DomainError(409, f"Cannot submit a {rec.status} record")
     # A rejected record does not block others, so the same meter and days may have been entered again since.
-    _refuse_double_counting(db, principal, {k: getattr(rec, k) for k in (
-        "facility_id", "activity_type", "activity_start", "activity_end", "meter_ref", "refrigerant")}, rec.id, rec.supersedes_id)
+    refuse_double_counting(db, principal, _counted_keys(rec), rec.id, rec.supersedes_id)
     _transition(db, principal, rec, rec.status, {"status": "SUBMITTED", "submitted_at": _now()}, "activity.submit")
     db.commit()
     db.refresh(rec)
@@ -1009,6 +1066,13 @@ def review_activity(db, principal, rec_id, approve: bool, comment: Optional[str]
     _assert_independent_reviewer(db, principal, rec.created_by, noun="record")
     if not approve and not (comment or "").strip():
         raise DomainError(422, "A rejection needs a comment")
+    if approve:  # the rule for several meters is younger than some submitted records, and two approvals may meet
+        _serialize(db, principal)
+        rec = _fresh(db, rec)
+        other = rec.status == "SUBMITTED" and _other_meter(db, principal, _counted_keys(rec), rec.id, rec.supersedes_id)
+        if other and other.status == "APPROVED":
+            raise DomainError(409, f"Record {other.id} of meter {other.meter_ref or 'not named'} is approved for the same supply and days, and this "
+                                   "record does not state that its meter is a separate connection (possible double counting)", "OTHER_METER_SAME_DAYS")
     _transition(db, principal, rec, "SUBMITTED",
                 {"status": "APPROVED" if approve else "REJECTED", "reviewed_by": principal.sub,
                  "reviewed_at": _now(), "review_comment": comment},
@@ -1228,6 +1292,7 @@ def _compute(db, principal, period, factor_rows=None):
                    "activity_type": a.activity_type, "blocking": True,
                    "detail": "Recorded before methodology 1.2 (opening/closing terms): supersede it with "
                              "stored start/end, purchased and returned/sold kg"} for a in acts if a.id in legacy]
+    exceptions += _unexplained_meters(acts)
     ownership = _ownership_spans(db, principal)
     calc_facilities = _accounting_facilities(facs)
     calc_acts = [_with_certificate(_with_register(_accounting_activity(a), a, register, exceptions), a, certificates)

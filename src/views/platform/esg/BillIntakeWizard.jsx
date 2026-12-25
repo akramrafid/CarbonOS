@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { Button, Input, Notice, Panel, Select, StatusBadge, formatQuantity, keepInAddress, useAction, useEsgData } from './ui';
+import { OTHER_METER, SeparateMeter } from './ledger/SeparateMeter';
 import { esgDownloadBlob, esgFetch, esgSend } from '../../../lib/esgApi';
 import { getStoredDemoSession } from '../../../lib/esgAuth';
 import { sectionHref } from '../../../config/workspaceSections';
@@ -220,13 +221,17 @@ function SendStep({ bill, periods, onBack, onSent }) {
   const [from, to] = [live('period.start'), live('period.end')];
   const open = periods.filter((p) => p.status === 'OPEN' && from && to && p.start_date <= from && p.end_date >= to);
   const [periodId, setPeriodId] = useState(open[0]?.id || '');
+  const [separate, setSeparate] = useState(null); // null = not asked
 
   const send = async () => {
+    let asked = false;
     await action.run(async () => {
-      const drafts = await esgSend('POST', `/api/esg/bills/${bill.id}/post`, { period_id: periodId });
+      const drafts = await esgSend('POST', `/api/esg/bills/${bill.id}/post`, { period_id: periodId, separate_supply: Boolean(separate) })
+        .catch((error) => { asked = error.code === OTHER_METER; throw error; });
       for (const d of drafts) await esgSend('POST', `/api/esg/activities/${d.id}/submit`);
     });
-    await onSent(); // also after an error: the records may exist as drafts, and the next screen shows their real state
+    if (asked) setSeparate(false);
+    else await onSent(); // also after an error: the records may exist as drafts, and the next screen shows their real state
   };
   const lines = (preview?.lines || []).filter((l) => l.method !== 'market'); // one line per record, not both Scope 2 methods
 
@@ -235,7 +240,7 @@ function SendStep({ bill, periods, onBack, onSent }) {
   }
   return (
     <div className="max-w-2xl space-y-4">
-      <Notice error={action.error || estimate.error} />
+      <Notice error={(action.code !== OTHER_METER && action.error) || estimate.error} />
       <Select label={t('workspace.common.period')} hint={`${from} – ${to}. ${t('workspace.intake.periodHelp')}`} value={periodId} onChange={(e) => setPeriodId(e.target.value)}
         options={open.map((p) => [p.id, p.name])} />
       <section className={`${box} space-y-3`} aria-label={t('workspace.intake.preview')} data-intake-preview>
@@ -258,8 +263,9 @@ function SendStep({ bill, periods, onBack, onSent }) {
         ))}
         <p className="text-ui text-fg-secondary">{t('workspace.intake.previewNote')}</p>
       </section>
+      {separate !== null && <SeparateMeter checked={separate} onChange={setSeparate} />}
       <div className="flex flex-wrap gap-2">
-        <MainButton onClick={send} disabled={action.busy || !periodId}>{t(action.busy ? 'workspace.intake.sending' : 'workspace.intake.send')}</MainButton>
+        <MainButton onClick={send} disabled={action.busy || !periodId || separate === false}>{t(action.busy ? 'workspace.intake.sending' : 'workspace.intake.send')}</MainButton>
         <Button variant="secondary" onClick={onBack} disabled={action.busy}>{t('workspace.intake.back')}</Button>
       </div>
     </div>
