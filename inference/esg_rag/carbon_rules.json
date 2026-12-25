@@ -1,0 +1,1067 @@
+{
+ "checked_on": "2026-12-25",
+ "version": "carbon-rules-1.0",
+ "note": {
+  "en": "Status as read on the publishers' pages on the date above. The sentences are our own short words, not the text of the method. Whoever uses a method reads the method.",
+  "bn": "উপরের তারিখে প্রকাশকের পাতায় যেমন ছিল। বাক্যগুলো আমাদের নিজের সংক্ষিপ্ত ভাষা, পদ্ধতির মূল পাঠ নয়। যিনি পদ্ধতি ব্যবহার করবেন তিনি মূল পদ্ধতি পড়বেন।"
+ },
+ "categories": [
+  "AFFORESTATION",
+  "MANGROVE",
+  "AGRICULTURE",
+  "BIOCHAR",
+  "RENEWABLE_ENERGY",
+  "ENERGY_EFFICIENCY",
+  "METHANE",
+  "OTHER"
+ ],
+ "afolu": [
+  "AFFORESTATION",
+  "MANGROVE",
+  "AGRICULTURE"
+ ],
+ "additionality": {
+  "source": "A6.4-STAN-METH-003 v03.0, 15 to 21",
+  "url": "https://unfccc.int/sites/default/files/resource/A6.4-STAN-METH-003.pdf",
+  "sha256": "e716c54493e35f346718ed793725ca872ab45a0621cd0c4bcc7b14bffd52ce4f"
+ },
+ "permanence": {
+  "not_subject": {
+   "source": "A6.4-STAN-METH-007 v02.0, 7",
+   "url": "https://unfccc.int/sites/default/files/resource/A6.4-STAN-METH-007.pdf",
+   "sha256": "7550334aab82ac2a8775d345176465edc53872ccc90b768c07c906f5ab5b689d"
+  },
+  "rating": {
+   "source": "AFOLU Non-Permanence Risk Tool v4.2, 2.5",
+   "url": "https://verra.org/program-methodology/vcs-program-standard/overview/",
+   "tool_version": "4.2",
+   "minimum": 12,
+   "overall_max": 60,
+   "internal_max": 35,
+   "external_max": 20,
+   "natural_max": 35,
+   "sha256": "12f1b8297ed5ed19045442cd92b7cd5de3c38b969c5a8ff96558d25c1c18aba9"
+  }
+ },
+ "deadlines": {
+  "source": "VCS Standard v4.7, 3.8.1 to 3.8.4",
+  "non_afolu_validation_years": 2,
+  "afolu_listing_years": 3,
+  "afolu_validation_years": {
+   "AFFORESTATION": 8,
+   "MANGROVE": 8,
+   "AGRICULTURE": 5
+  }
+ },
+ "methods": {
+  "VM0047-1.1-AREA": {
+   "name": "VM0047 Afforestation, Reforestation and Revegetation, area-based approach",
+   "version": "1.1",
+   "publisher": "Verra",
+   "states": [
+    {
+     "state": "ACTIVE",
+     "from": "2025-05-14",
+     "until": null
+    }
+   ],
+   "categories": [
+    "AFFORESTATION"
+   ],
+   "text_read": true,
+   "url": "https://verra.org/methodologies/vm0047-afforestation-reforestation-and-revegetation-v1-1/",
+   "sha256": "2fdccb9764a0b06283e974142d0ff250910f81686dc53bcc197f6cf90d53de3d",
+   "additionality": {
+    "steps": [
+     "REGULATORY",
+     "PERFORMANCE",
+     "INVESTMENT"
+    ],
+    "ref": "7.1"
+   },
+   "permanence": "RATING",
+   "checks": [
+    {
+     "id": "cover",
+     "ref": "4.1(1)",
+     "en": "The activity increases the plant cover.",
+     "bn": "কাজটি গাছপালার আচ্ছাদন বাড়ায়।",
+     "expect": true
+    },
+    {
+     "id": "one_approach",
+     "ref": "4.1(3)",
+     "en": "One way of counting was chosen at the start and stays for the whole crediting period.",
+     "bn": "শুরুতেই গণনার একটি পদ্ধতি বেছে নেওয়া হয়েছে এবং পুরো ক্রেডিট মেয়াদে তা-ই থাকবে।",
+     "expect": true
+    },
+    {
+     "id": "first_stock",
+     "ref": "4.2(2)",
+     "en": "The carbon stock at the start was estimated for every significant pool: at most two years before site preparation, or within two years after the start where nothing was cleared.",
+     "bn": "শুরুর কার্বন মজুত সব গুরুত্বপূর্ণ ভান্ডারের জন্য নির্ণয় করা হয়েছে: জমি প্রস্তুতির সর্বোচ্চ দুই বছর আগে, অথবা কিছু পরিষ্কার না করলে শুরুর দুই বছরের মধ্যে।",
+     "expect": true
+    },
+    {
+     "id": "leakage_module",
+     "ref": "4.2(3)",
+     "en": "Leakage is monitored with the module VMD0054. It is not assumed to be negligible.",
+     "bn": "লিকেজ VMD0054 মডিউল দিয়ে পর্যবেক্ষণ করা হয়। একে নগণ্য ধরা হয় না।",
+     "expect": true
+    },
+    {
+     "id": "managed_forest",
+     "ref": "4.4.1(1)",
+     "en": "The land was managed forest at some point in the ten years before the start.",
+     "bn": "শুরুর আগের দশ বছরে জমিটি কোনো সময় ব্যবস্থাপিত বন ছিল।",
+     "expect": false
+    },
+    {
+     "id": "clearing",
+     "ref": "4.4.1(2)",
+     "en": "Clearing involves the harvest of timber or damages a native ecosystem.",
+     "bn": "জমি পরিষ্কারে কাঠ কাটা হয় বা প্রাকৃতিক বাস্তুতন্ত্রের ক্ষতি হয়।",
+     "expect": false
+    },
+    {
+     "id": "wet_soil",
+     "ref": "4.1(5)",
+     "en": "On organic soil or wetland, a wetland methodology is used for the other carbon pools. Also answer yes when there is no such soil.",
+     "bn": "জৈব মাটি বা জলাভূমিতে অন্য কার্বন ভান্ডারের জন্য জলাভূমির পদ্ধতি ব্যবহৃত হয়। এমন মাটি না থাকলেও হ্যাঁ লিখুন।",
+     "expect": true,
+     "judgement": true
+    }
+   ],
+   "demands": [
+    {
+     "group": "BASELINE",
+     "ref": "6.1",
+     "en": "A performance benchmark from matched control plots, renewed at each verification.",
+     "bn": "মিলিয়ে নেওয়া তুলনা-প্লট থেকে কর্মক্ষমতার মানদণ্ড, প্রতিটি যাচাইয়ে নতুন করে।"
+    },
+    {
+     "group": "LEAKAGE",
+     "ref": "8.4",
+     "en": "Emissions elsewhere by VMD0054 in its newest version.",
+     "bn": "VMD0054-এর সর্বশেষ সংস্করণে অন্যত্র সৃষ্ট নির্গমন।"
+    },
+    {
+     "group": "UNCERTAINTY",
+     "ref": "8.5.1",
+     "en": "The error of the sample, and a deduction where the method asks for it.",
+     "bn": "নমুনার ভুল, এবং পদ্ধতি চাইলে সেই অনুযায়ী কর্তন।"
+    },
+    {
+     "group": "MONITORING",
+     "ref": "9",
+     "en": "Measured plots in the field. A satellite index alone is not enough.",
+     "bn": "মাঠে মাপা প্লট। শুধু উপগ্রহ সূচক যথেষ্ট নয়।"
+    }
+   ]
+  },
+  "VM0047-1.1-CENSUS": {
+   "name": "VM0047 Afforestation, Reforestation and Revegetation, census-based approach",
+   "version": "1.1",
+   "publisher": "Verra",
+   "states": [
+    {
+     "state": "ACTIVE",
+     "from": "2025-05-14",
+     "until": null
+    }
+   ],
+   "categories": [
+    "AFFORESTATION"
+   ],
+   "text_read": true,
+   "url": "https://verra.org/methodologies/vm0047-afforestation-reforestation-and-revegetation-v1-1/",
+   "sha256": "2fdccb9764a0b06283e974142d0ff250910f81686dc53bcc197f6cf90d53de3d",
+   "additionality": {
+    "steps": [
+     "REGULATORY",
+     "INVESTMENT",
+     "COMMON_PRACTICE"
+    ],
+    "ref": "7.2",
+    "common_practice_below": 15,
+    "common_practice_ref": "7.3.4"
+   },
+   "permanence": "RATING",
+   "checks": [
+    {
+     "id": "cover",
+     "ref": "4.1(1)",
+     "en": "The activity increases the plant cover.",
+     "bn": "কাজটি গাছপালার আচ্ছাদন বাড়ায়।",
+     "expect": true
+    },
+    {
+     "id": "direct_planting",
+     "ref": "4.3(1)",
+     "en": "Only direct planting is done.",
+     "bn": "শুধু সরাসরি রোপণ করা হয়।",
+     "expect": true
+    },
+    {
+     "id": "same_use",
+     "ref": "4.3(2)",
+     "en": "The earlier use of the land goes on for the life of the project.",
+     "bn": "জমির আগের ব্যবহার প্রকল্পের পুরো সময় চালু থাকে।",
+     "expect": true
+    },
+    {
+     "id": "density",
+     "ref": "4.3(3)",
+     "en": "Planted units for each hectare.",
+     "bn": "প্রতি হেক্টরে রোপিত গাছের সংখ্যা।",
+     "expect": {
+      "max": 50,
+      "unit": "1/ha"
+     }
+    },
+    {
+     "id": "census",
+     "ref": "4.3(4)",
+     "en": "Every planted unit is counted once at the start and can be found again.",
+     "bn": "শুরুতে প্রতিটি রোপিত গাছ গণনা করা হয়েছে এবং আবার খুঁজে পাওয়া যায়।",
+     "expect": true
+    },
+    {
+     "id": "open_land",
+     "ref": "4.3(8)",
+     "en": "Woody cover before planting is below 10 %, or the land is under continuous cropping, a settlement or other land.",
+     "bn": "রোপণের আগে গাছের আচ্ছাদন ১০ %-এর কম, অথবা জমিতে টানা চাষ হয়, বসতি বা অন্যান্য জমি।",
+     "expect": true
+    },
+    {
+     "id": "removed",
+     "ref": "4.4.2(1)",
+     "en": "Trees with a similar purpose were removed in the last ten years.",
+     "bn": "গত দশ বছরে একই উদ্দেশ্যের গাছ সরানো হয়েছে।",
+     "expect": false
+    },
+    {
+     "id": "inversion_cm",
+     "ref": "4.4.2(2)",
+     "en": "Depth to which the soil is turned over.",
+     "bn": "যত গভীর পর্যন্ত মাটি উল্টানো হয়।",
+     "expect": {
+      "max": 25,
+      "unit": "cm"
+     }
+    }
+   ],
+   "demands": [
+    {
+     "group": "BASELINE",
+     "ref": "6.2",
+     "en": "What would grow without the project, by the rule for the census.",
+     "bn": "প্রকল্প ছাড়া কী জন্মাত, শুমারি পদ্ধতির নিয়মে।"
+    },
+    {
+     "group": "LEAKAGE",
+     "ref": "8.4",
+     "en": "Set to zero by the method, only while the earlier use of the land goes on.",
+     "bn": "পদ্ধতি অনুযায়ী শূন্য, শুধু যতদিন জমির আগের ব্যবহার চলে।"
+    },
+    {
+     "group": "UNCERTAINTY",
+     "ref": "8.5.2",
+     "en": "The error of the sample in the census.",
+     "bn": "শুমারির নমুনার ভুল।"
+    },
+    {
+     "group": "MONITORING",
+     "ref": "9",
+     "en": "A unit that cannot be found again counts as dead.",
+     "bn": "যে গাছ আবার খুঁজে পাওয়া যায় না তা মৃত ধরা হয়।"
+    }
+   ]
+  },
+  "VM0047-1.2": {
+   "name": "VM0047 Afforestation, Reforestation and Revegetation",
+   "version": "1.2 (proposal)",
+   "publisher": "Verra",
+   "states": [
+    {
+     "state": "PROPOSED",
+     "from": null,
+     "until": null
+    }
+   ],
+   "categories": [
+    "AFFORESTATION"
+   ],
+   "text_read": false,
+   "url": "https://verra.org/consultation-revision-to-arr-methodology-vm0047/",
+   "sha256": null,
+   "additionality": {
+    "steps": [
+     "REGULATORY",
+     [
+      "INVESTMENT",
+      "BARRIER"
+     ],
+     "COMMON_PRACTICE"
+    ],
+    "not_read": true
+   },
+   "permanence": "RATING",
+   "checks": [],
+   "demands": [],
+   "note": {
+    "en": "In consultation from 17 December 2026 to 29 January 2027. Not used.",
+    "bn": "১৭ ডিসেম্বর ২০২৬ থেকে ২৯ জানুয়ারি ২০২৭ পর্যন্ত মতামত গ্রহণ চলছে। ব্যবহৃত হয় না।"
+   }
+  },
+  "VM0033-2.1": {
+   "name": "VM0033 Tidal Wetland and Seagrass Restoration",
+   "version": "2.1",
+   "publisher": "Verra",
+   "states": [
+    {
+     "state": "ACTIVE",
+     "from": "2023-09-04",
+     "until": null
+    }
+   ],
+   "categories": [
+    "MANGROVE"
+   ],
+   "text_read": true,
+   "url": "https://verra.org/methodologies/vm0033-methodology-for-tidal-wetland-and-seagrass-restoration-v2-1/",
+   "sha256": "c7027852b6762734f4130dd010b22bd95720b96852e98f6e8874967a11641158",
+   "additionality": {
+    "steps": [
+     "REGULATORY",
+     "ACTIVITY_METHOD"
+    ],
+    "ref": "7",
+    "module": "VMD0052",
+    "not_read": true
+   },
+   "permanence": "RATING",
+   "checks": [
+    {
+     "id": "tidal",
+     "ref": "4(1)",
+     "en": "The activity restores a tidal wetland.",
+     "bn": "কাজটি জোয়ার-ভাটার জলাভূমি পুনরুদ্ধার করে।",
+     "expect": true
+    },
+    {
+     "id": "displaced_use",
+     "ref": "4(3)",
+     "en": "It is shown that no use of the land is pushed elsewhere, or that such a use is not counted and new wetlands are not damaged, or that the use goes on at a similar level.",
+     "bn": "দেখানো হয়েছে যে জমির কোনো ব্যবহার অন্যত্র সরে যায় না, অথবা তা গণনায় ধরা হয়নি ও নতুন জলাভূমির ক্ষতি হয় না, অথবা ব্যবহার আগের মতোই চলে।",
+     "expect": true,
+     "judgement": true
+    },
+    {
+     "id": "commercial_forestry",
+     "ref": "4, exclusion 2",
+     "en": "Without the project, commercial forestry would take place.",
+     "bn": "প্রকল্প ছাড়া সেখানে বাণিজ্যিক বনায়ন হতো।",
+     "expect": false
+    },
+    {
+     "id": "water_table",
+     "ref": "4, exclusion 3",
+     "en": "The activity lowers the water table, other than by turning open water into wetland or reconnecting trapped water.",
+     "bn": "কাজটি পানির স্তর নামায়, খোলা পানিকে জলাভূমি করা বা আটকে থাকা পানি যুক্ত করা ছাড়া।",
+     "expect": false
+    },
+    {
+     "id": "connected",
+     "ref": "4, exclusion 4",
+     "en": "The water connection raises emissions outside the area considerably.",
+     "bn": "পানির সংযোগ এলাকার বাইরে নির্গমন উল্লেখযোগ্যভাবে বাড়ায়।",
+     "expect": false,
+     "judgement": true
+    },
+    {
+     "id": "burning",
+     "ref": "4, exclusion 5",
+     "en": "Organic soil is burned.",
+     "bn": "জৈব মাটি পোড়ানো হয়।",
+     "expect": false
+    },
+    {
+     "id": "fertilizer",
+     "ref": "4, exclusion 6",
+     "en": "Nitrogen fertilizer or manure is applied in the area during the crediting period.",
+     "bn": "ক্রেডিট মেয়াদে এলাকায় নাইট্রোজেন সার বা গোবর দেওয়া হয়।",
+     "expect": false
+    }
+   ],
+   "demands": [
+    {
+     "group": "BASELINE",
+     "ref": "6.1",
+     "en": "The most plausible course without the project, reviewed as section 6.2 asks.",
+     "bn": "প্রকল্প ছাড়া সবচেয়ে সম্ভাব্য অবস্থা, ৬.২ ধারা অনুযায়ী পুনর্বিবেচিত।"
+    },
+    {
+     "group": "LEAKAGE",
+     "ref": "8.4",
+     "en": "May be set to zero only when all conditions are met and the design was checked for effects on water nearby.",
+     "bn": "সব শর্ত পূরণ হলে এবং আশপাশের পানির ওপর প্রভাব যাচাই হলে তবেই শূন্য ধরা যায়।"
+    },
+    {
+     "group": "PERMANENCE",
+     "ref": "5.1",
+     "en": "Loss of soil carbon and sea-level rise are part of the assessment.",
+     "bn": "মাটির কার্বন ক্ষয় ও সমুদ্রপৃষ্ঠের উচ্চতা বৃদ্ধি মূল্যায়নের অংশ।"
+    },
+    {
+     "group": "MONITORING",
+     "ref": "9.3",
+     "en": "Water, salt, soil and plants, measured by the monitoring plan.",
+     "bn": "পর্যবেক্ষণ পরিকল্পনা অনুযায়ী পানি, লবণ, মাটি ও উদ্ভিদের পরিমাপ।"
+    }
+   ]
+  },
+  "VM0033-3.0": {
+   "name": "VM0033 Tidal Wetland and Seagrass Restoration",
+   "version": "3.0 (draft)",
+   "publisher": "Verra",
+   "states": [
+    {
+     "state": "PROPOSED",
+     "from": null,
+     "until": null
+    }
+   ],
+   "categories": [
+    "MANGROVE"
+   ],
+   "text_read": false,
+   "url": "https://verra.org/methodologies/revision-to-vm0033-methodology-for-tidal-wetland-and-seagrass-restoration-v2-1-2/",
+   "sha256": null,
+   "additionality": {
+    "steps": [
+     "REGULATORY",
+     [
+      "INVESTMENT",
+      "BARRIER"
+     ],
+     "COMMON_PRACTICE"
+    ],
+    "not_read": true
+   },
+   "permanence": "RATING",
+   "checks": [],
+   "demands": [],
+   "note": {
+    "en": "Major revision under development. Not used.",
+    "bn": "বড় সংশোধন চলছে। ব্যবহৃত হয় না।"
+   }
+  },
+  "VM0051-1.1": {
+   "name": "VM0051 Improved Management in Rice Production Systems",
+   "version": "1.1",
+   "publisher": "Verra",
+   "states": [
+    {
+     "state": "ACTIVE",
+     "from": "2026-07-14",
+     "until": null
+    }
+   ],
+   "categories": [
+    "AGRICULTURE"
+   ],
+   "text_read": true,
+   "url": "https://verra.org/methodologies/vm0051-improved-management-in-rice-production-systems-v1-1/",
+   "sha256": "9b9738840824f5919e3a76f8807c68743ae3d64b5d931cda27598f3ab32c64e2",
+   "additionality": {
+    "steps": [
+     "REGULATORY",
+     [
+      "INVESTMENT",
+      "BARRIER"
+     ],
+     "COMMON_PRACTICE"
+    ],
+    "ref": "7",
+    "common_practice_max": 20,
+    "common_practice_ref": "7.3"
+   },
+   "permanence": "NONE",
+   "checks": [
+    {
+     "id": "water",
+     "ref": "4(1)",
+     "en": "Water management changes: a drainage or shorter flooding, alternate wetting and drying, or direct seeding.",
+     "bn": "পানি ব্যবস্থাপনা বদলায়: একবার পানি নামানো বা কম সময় জমিয়ে রাখা, পর্যায়ক্রমে ভেজানো-শুকানো, অথবা সরাসরি বপন।",
+     "expect": true
+    },
+    {
+     "id": "facilities",
+     "ref": "4(3)",
+     "en": "The fields have controlled irrigation and drainage.",
+     "bn": "জমিতে নিয়ন্ত্রিত সেচ ও নিষ্কাশন আছে।",
+     "expect": true
+    },
+    {
+     "id": "restricted",
+     "ref": "4(4)",
+     "en": "A local rule restricts the new practice.",
+     "bn": "স্থানীয় কোনো নিয়ম নতুন চর্চাকে সীমিত করে।",
+     "expect": false
+    },
+    {
+     "id": "cleared",
+     "ref": "4(5)",
+     "en": "Native ecosystem was cleared in the ten years before the start.",
+     "bn": "শুরুর আগের দশ বছরে প্রাকৃতিক বাস্তুতন্ত্র পরিষ্কার করা হয়েছে।",
+     "expect": false
+    },
+    {
+     "id": "same_seasons",
+     "ref": "4(6)",
+     "en": "The number of rice seasons in a year stays the same.",
+     "bn": "বছরে ধানের মৌসুমের সংখ্যা একই থাকে।",
+     "expect": true
+    },
+    {
+     "id": "soil_carbon",
+     "ref": "4(7)",
+     "en": "A practice lowers the carbon in the soil considerably, for example by taking away more straw.",
+     "bn": "কোনো চর্চা মাটির কার্বন উল্লেখযোগ্যভাবে কমায়, যেমন বেশি খড় সরিয়ে নেওয়া।",
+     "expect": false,
+     "judgement": true
+    },
+    {
+     "id": "rainfed",
+     "ref": "4(8)",
+     "en": "The rice is upland, rainfed, deep-water or lowland without irrigation.",
+     "bn": "ধান উঁচু জমির, বৃষ্টিনির্ভর, গভীর পানির বা সেচহীন নিচু জমির।",
+     "expect": false
+    },
+    {
+     "id": "off_season",
+     "ref": "4(9)",
+     "en": "The work outside the rice season changes, other than by ending the burning of straw or flooding later.",
+     "bn": "মৌসুমের বাইরের কাজ বদলায়, খড় পোড়ানো বন্ধ করা বা দেরিতে পানি দেওয়া ছাড়া।",
+     "expect": false
+    },
+    {
+     "id": "biochar_removal",
+     "ref": "4(10)",
+     "en": "Removals from biochar are claimed.",
+     "bn": "বায়োচার থেকে অপসারণ দাবি করা হয়।",
+     "expect": false
+    }
+   ],
+   "demands": [
+    {
+     "group": "BASELINE",
+     "ref": "6",
+     "en": "The practice of the look-back period, for each field.",
+     "bn": "প্রতিটি জমির জন্য অতীত সময়ের চর্চা।"
+    },
+    {
+     "group": "LEAKAGE",
+     "ref": "8.4",
+     "en": "Organic amendments from outside, lower yield, and straw that was used for energy.",
+     "bn": "বাইরের জৈব সার, ফলন কমা, এবং জ্বালানি হিসেবে ব্যবহৃত খড়।"
+    },
+    {
+     "group": "UNCERTAINTY",
+     "ref": "8.6",
+     "en": "The deduction of section 8.6.4.",
+     "bn": "৮.৬.৪ ধারার কর্তন।"
+    },
+    {
+     "group": "MONITORING",
+     "ref": "9.3",
+     "en": "Water levels, practice, yield and soil, by the monitoring plan.",
+     "bn": "পর্যবেক্ষণ পরিকল্পনা অনুযায়ী পানির স্তর, চর্চা, ফলন ও মাটি।"
+    }
+   ]
+  },
+  "AMS-III.AU-4.0": {
+   "name": "AMS-III.AU Methane reduction by water management in rice",
+   "version": "4.0",
+   "publisher": "UNFCCC CDM, as listed by Verra",
+   "states": [
+    {
+     "state": "INACTIVE",
+     "from": null,
+     "until": null
+    }
+   ],
+   "categories": [
+    "AGRICULTURE"
+   ],
+   "text_read": false,
+   "url": "https://verra.org/program-methodology/vcs-program-standard/vcs-program-methodologies-inactive/",
+   "sha256": null,
+   "additionality": {
+    "steps": [
+     "REGULATORY",
+     [
+      "INVESTMENT",
+      "BARRIER"
+     ],
+     "COMMON_PRACTICE"
+    ],
+    "not_read": true
+   },
+   "permanence": "NONE",
+   "checks": [],
+   "demands": [],
+   "note": {
+    "en": "Not accepted by the VCS programme since March 2023. VM0051 replaces it.",
+    "bn": "মার্চ ২০২৩ থেকে VCS কর্মসূচিতে গৃহীত নয়। VM0051 এর স্থান নিয়েছে।"
+   }
+  },
+  "VM0042-2.2": {
+   "name": "VM0042 Improved Agricultural Land Management",
+   "version": "2.2",
+   "publisher": "Verra",
+   "states": [
+    {
+     "state": "ACTIVE",
+     "from": "2025-10-21",
+     "until": null
+    }
+   ],
+   "categories": [
+    "AGRICULTURE"
+   ],
+   "text_read": false,
+   "url": "https://verra.org/methodologies/vm0042-improved-agricultural-land-management-v2-2/",
+   "sha256": null,
+   "additionality": {
+    "steps": [
+     "REGULATORY",
+     [
+      "INVESTMENT",
+      "BARRIER"
+     ],
+     "COMMON_PRACTICE"
+    ],
+    "not_read": true
+   },
+   "permanence": "RATING",
+   "checks": [],
+   "demands": [],
+   "note": {
+    "en": "Corrections of 11 June and 14 December 2026 must be applied. The text was not read here.",
+    "bn": "১১ জুন ও ১৪ ডিসেম্বর ২০২৬-এর সংশোধনী প্রয়োগ করতে হবে। মূল পাঠ এখানে পড়া হয়নি।"
+   }
+  },
+  "VM0044-1.2": {
+   "name": "VM0044 Biochar Utilization in Soil and Non-Soil Applications",
+   "version": "1.2",
+   "publisher": "Verra",
+   "states": [
+    {
+     "state": "ACTIVE",
+     "from": "2025-06-27",
+     "until": null
+    }
+   ],
+   "categories": [
+    "BIOCHAR"
+   ],
+   "text_read": true,
+   "url": "https://verra.org/methodologies/vm0044-biochar-utilization-in-soil-and-non-soil-applications-v1-2/",
+   "sha256": "5ceeb2e7e8d6f85d9881790bf440a0e4ce6c93bed84d4e9ea2d5fbe5219ac7b0",
+   "additionality": {
+    "steps": [
+     "REGULATORY",
+     "INVESTMENT"
+    ],
+    "ref": "publisher's page",
+    "not_read": true
+   },
+   "permanence": "METHOD",
+   "checks": [
+    {
+     "id": "waste",
+     "ref": "as read in P08",
+     "en": "The feedstock is waste biomass.",
+     "bn": "কাঁচামাল বর্জ্য জৈববস্তু।",
+     "expect": true
+    },
+    {
+     "id": "new_plant",
+     "ref": "publisher's page",
+     "en": "The biochar is made at a new production facility.",
+     "bn": "বায়োচার নতুন উৎপাদন কেন্দ্রে তৈরি হয়।",
+     "expect": true
+    },
+    {
+     "id": "h_corg",
+     "ref": "as read in P08",
+     "en": "Ratio of hydrogen to organic carbon, from a laboratory.",
+     "bn": "হাইড্রোজেন ও জৈব কার্বনের অনুপাত, পরীক্ষাগার থেকে।",
+     "expect": {
+      "max": 0.7,
+      "unit": "mol/mol"
+     }
+    },
+    {
+     "id": "within_year",
+     "ref": "as read in P08",
+     "en": "The biochar is used within one year after it was made.",
+     "bn": "তৈরির এক বছরের মধ্যে বায়োচার ব্যবহার করা হয়।",
+     "expect": true
+    },
+    {
+     "id": "wetland",
+     "ref": "as read in P08",
+     "en": "The biochar is applied on a wetland.",
+     "bn": "বায়োচার জলাভূমিতে দেওয়া হয়।",
+     "expect": false
+    },
+    {
+     "id": "process",
+     "ref": "as read in P08",
+     "en": "Temperature, gases and use of heat of the process are recorded, so that its technology class is known.",
+     "bn": "প্রক্রিয়ার তাপমাত্রা, গ্যাস ও তাপের ব্যবহার নথিভুক্ত, যাতে প্রযুক্তির শ্রেণি জানা যায়।",
+     "expect": true,
+     "judgement": true
+    }
+   ],
+   "demands": [
+    {
+     "group": "BASELINE",
+     "ref": "as read in P08",
+     "en": "What would happen to the waste without the project.",
+     "bn": "প্রকল্প ছাড়া বর্জ্যের কী হতো।"
+    },
+    {
+     "group": "PERMANENCE",
+     "ref": "as read in P08",
+     "en": "The method has its own factors for how long the carbon stays, by temperature.",
+     "bn": "কার্বন কতদিন থাকে তার জন্য পদ্ধতির নিজস্ব গুণক আছে, তাপমাত্রা অনুযায়ী।"
+    },
+    {
+     "group": "MONITORING",
+     "ref": "as read in P08",
+     "en": "Mass, moisture, organic carbon by a laboratory, and proof of use.",
+     "bn": "ভর, আর্দ্রতা, পরীক্ষাগারের জৈব কার্বন এবং ব্যবহারের প্রমাণ।"
+    }
+   ]
+  },
+  "VMR0017-1.0": {
+   "name": "VMR0017 Grid-connected electricity from renewable sources (revision of ACM0002)",
+   "version": "1.0",
+   "publisher": "Verra",
+   "states": [
+    {
+     "state": "ACTIVE",
+     "from": "2026-04-23",
+     "until": null
+    }
+   ],
+   "categories": [
+    "RENEWABLE_ENERGY"
+   ],
+   "text_read": false,
+   "url": "https://verra.org/methodologies/vmr0017-grid-connected-electricity-generation-from-renewable-sources-acm0002-revision-v1-0/",
+   "sha256": null,
+   "additionality": {
+    "steps": [
+     "REGULATORY",
+     [
+      "INVESTMENT",
+      "BARRIER"
+     ],
+     "COMMON_PRACTICE"
+    ],
+    "not_read": true
+   },
+   "permanence": "NONE",
+   "checks": [],
+   "demands": [],
+   "note": {
+    "en": "It has its own list of countries and uses the tools VT0008 to VT0011. The text was not read here.",
+    "bn": "এর নিজস্ব দেশের তালিকা আছে এবং VT0008 থেকে VT0011 টুল ব্যবহার করে। মূল পাঠ এখানে পড়া হয়নি।"
+   }
+  },
+  "ACM0002-22.0": {
+   "name": "ACM0002 Grid-connected electricity from renewable sources",
+   "version": "22.0",
+   "publisher": "UNFCCC CDM, as listed by Verra",
+   "states": [
+    {
+     "state": "ACTIVE",
+     "from": "2024-05-31",
+     "until": "2026-12-31"
+    },
+    {
+     "state": "INACTIVE",
+     "from": "2027-01-01",
+     "until": null
+    }
+   ],
+   "categories": [
+    "RENEWABLE_ENERGY"
+   ],
+   "text_read": false,
+   "url": "https://verra.org/methodologies/acm0002-grid-connected-electricity-generation-from-renewable-sources/",
+   "sha256": null,
+   "additionality": {
+    "steps": [
+     "REGULATORY",
+     [
+      "INVESTMENT",
+      "BARRIER"
+     ],
+     "COMMON_PRACTICE"
+    ],
+    "not_read": true
+   },
+   "permanence": "NONE",
+   "checks": [],
+   "demands": [],
+   "note": {
+    "en": "Ends in the VCS programme on 1 January 2027. VMR0017 replaces it.",
+    "bn": "১ জানুয়ারি ২০২৭-এ VCS কর্মসূচিতে শেষ হয়। VMR0017 এর স্থান নেয়।"
+   }
+  },
+  "AMS-I.D-18.0": {
+   "name": "AMS-I.D Grid-connected renewable electricity, small scale",
+   "version": "18.0",
+   "publisher": "UNFCCC CDM, as listed by Verra",
+   "states": [
+    {
+     "state": "ACTIVE",
+     "from": null,
+     "until": "2026-12-31"
+    },
+    {
+     "state": "INACTIVE",
+     "from": "2027-01-01",
+     "until": null
+    }
+   ],
+   "categories": [
+    "RENEWABLE_ENERGY"
+   ],
+   "text_read": false,
+   "url": "https://verra.org/program-methodology/vcs-program-standard/active-cdm-methodologies/",
+   "sha256": null,
+   "additionality": {
+    "steps": [
+     "REGULATORY",
+     [
+      "INVESTMENT",
+      "BARRIER"
+     ],
+     "COMMON_PRACTICE"
+    ],
+    "not_read": true
+   },
+   "permanence": "NONE",
+   "checks": [],
+   "demands": [],
+   "note": {
+    "en": "Ends in the VCS programme on 1 January 2027. VMR0017 replaces it.",
+    "bn": "১ জানুয়ারি ২০২৭-এ VCS কর্মসূচিতে শেষ হয়। VMR0017 এর স্থান নেয়।"
+   }
+  },
+  "A6.4-AMM-003": {
+   "name": "A6.4-AMM-003 Grid electricity from renewable sources",
+   "version": "01.0",
+   "publisher": "UNFCCC, Article 6.4",
+   "states": [
+    {
+     "state": "ACTIVE",
+     "from": "2026-07-30",
+     "until": null
+    }
+   ],
+   "categories": [
+    "RENEWABLE_ENERGY"
+   ],
+   "text_read": false,
+   "url": "https://unfccc.int/sites/default/files/resource/A6.4-SBM022.pdf",
+   "sha256": null,
+   "additionality": {
+    "steps": [
+     "REGULATORY",
+     [
+      "INVESTMENT",
+      "BARRIER"
+     ],
+     "COMMON_PRACTICE"
+    ],
+    "not_read": true
+   },
+   "permanence": "NONE",
+   "checks": [],
+   "demands": [],
+   "note": {
+    "en": "Adopted at the meeting of 27 to 30 July 2026. The final text could not be opened.",
+    "bn": "২৭ থেকে ৩০ জুলাই ২০২৬-এর সভায় গৃহীত। চূড়ান্ত পাঠ খোলা যায়নি।"
+   }
+  },
+  "AMS-II.D-13.0": {
+   "name": "AMS-II.D Energy efficiency and fuel switching for industrial facilities",
+   "version": "13.0",
+   "publisher": "UNFCCC CDM, as listed by Verra",
+   "states": [
+    {
+     "state": "ACTIVE",
+     "from": "2013-10-14",
+     "until": null
+    }
+   ],
+   "categories": [
+    "ENERGY_EFFICIENCY"
+   ],
+   "text_read": false,
+   "url": "https://verra.org/methodologies/energy-efficiency-and-fuel-switching-measures-for-industrial-facilities/",
+   "sha256": null,
+   "additionality": {
+    "steps": [
+     "REGULATORY",
+     [
+      "INVESTMENT",
+      "BARRIER"
+     ],
+     "COMMON_PRACTICE"
+    ],
+    "not_read": true
+   },
+   "permanence": "NONE",
+   "checks": [],
+   "demands": [],
+   "note": {
+    "en": "The text was not read here.",
+    "bn": "মূল পাঠ এখানে পড়া হয়নি।"
+   }
+  },
+  "AMS-III.H-19.0": {
+   "name": "AMS-III.H Methane recovery in wastewater treatment",
+   "version": "19.0",
+   "publisher": "UNFCCC CDM, as listed by Verra",
+   "states": [
+    {
+     "state": "ACTIVE",
+     "from": "2019-06-14",
+     "until": null
+    }
+   ],
+   "categories": [
+    "METHANE"
+   ],
+   "text_read": false,
+   "url": "https://verra.org/methodologies/methane-recovery-in-wastewater-treatment/",
+   "sha256": null,
+   "additionality": {
+    "steps": [
+     "REGULATORY",
+     [
+      "INVESTMENT",
+      "BARRIER"
+     ],
+     "COMMON_PRACTICE"
+    ],
+    "not_read": true
+   },
+   "permanence": "NONE",
+   "checks": [],
+   "demands": [],
+   "note": {
+    "en": "The text was not read here.",
+    "bn": "মূল পাঠ এখানে পড়া হয়নি।"
+   }
+  },
+  "A6.4-AMM-001-01.0": {
+   "name": "A6.4-AMM-001 Flaring or use of landfill gas",
+   "version": "01.0",
+   "publisher": "UNFCCC, Article 6.4",
+   "states": [
+    {
+     "state": "ACTIVE",
+     "from": "2025-10-30",
+     "until": null
+    }
+   ],
+   "categories": [
+    "METHANE"
+   ],
+   "text_read": true,
+   "url": "https://unfccc.int/sites/default/files/resource/A6.4-AMM-001-v01.0.pdf",
+   "sha256": "06f4cd77b6199ae0e3eb081d6c62aa1455686ec905234c5d414d9b621edc11a1",
+   "additionality": {
+    "steps": [
+     "REGULATORY",
+     "LOCK_IN",
+     [
+      "INVESTMENT",
+      "BARRIER"
+     ],
+     "COMMON_PRACTICE"
+    ],
+    "ref": "A6.4-STAN-METH-003, 17 to 20"
+   },
+   "permanence": "NONE",
+   "checks": [
+    {
+     "id": "system",
+     "ref": "11",
+     "en": "A new system to capture landfill gas is built, or an existing one that only flared the gas is improved.",
+     "bn": "ল্যান্ডফিল গ্যাস ধরার নতুন ব্যবস্থা তৈরি হয়, অথবা শুধু পোড়ানো হতো এমন ব্যবস্থার উন্নতি করা হয়।",
+     "expect": true
+    },
+    {
+     "id": "history",
+     "ref": "11(b)",
+     "en": "Where a system existed, its gas is measured apart, or records of the gas captured and flared exist. Also answer yes when there was none.",
+     "bn": "আগে ব্যবস্থা থাকলে তার গ্যাস আলাদা মাপা হয়, অথবা ধরা ও পোড়ানো গ্যাসের নথি আছে। আগে কোনো ব্যবস্থা না থাকলেও হ্যাঁ লিখুন।",
+     "expect": true
+    },
+    {
+     "id": "use",
+     "ref": "12",
+     "en": "The gas is only flared, or used for electricity, for heat, or delivered to consumers as the method lists.",
+     "bn": "গ্যাস শুধু পোড়ানো হয়, অথবা বিদ্যুৎ, তাপ বা পদ্ধতির তালিকা অনুযায়ী ভোক্তার কাছে সরবরাহে ব্যবহৃত হয়।",
+     "expect": true
+    },
+    {
+     "id": "recycling",
+     "ref": "13",
+     "en": "The project lowers the amount of organic waste that would be recycled.",
+     "bn": "প্রকল্প পুনর্ব্যবহারযোগ্য জৈব বর্জ্যের পরিমাণ কমায়।",
+     "expect": false
+    },
+    {
+     "id": "baseline_fits",
+     "ref": "14",
+     "en": "The most plausible course without the project is one that the method lists.",
+     "bn": "প্রকল্প ছাড়া সবচেয়ে সম্ভাব্য অবস্থা পদ্ধতির তালিকায় আছে।",
+     "expect": true,
+     "judgement": true
+    }
+   ],
+   "demands": [
+    {
+     "group": "BASELINE",
+     "ref": "14",
+     "en": "Release of the gas, or capture and flaring as a law or contract asks.",
+     "bn": "গ্যাস ছেড়ে দেওয়া, অথবা আইন বা চুক্তি অনুযায়ী ধরা ও পোড়ানো।"
+    },
+    {
+     "group": "LEAKAGE",
+     "ref": "Appendix, 37",
+     "en": "The deduction that the method sets for the pipeline.",
+     "bn": "পাইপলাইনের জন্য পদ্ধতির নির্ধারিত কর্তন।"
+    },
+    {
+     "group": "MONITORING",
+     "ref": "14 (data monitored)",
+     "en": "Flow and methane share of the gas, and the working time of flare or engine.",
+     "bn": "গ্যাসের প্রবাহ ও মিথেনের অংশ, এবং ফ্লেয়ার বা ইঞ্জিনের চলার সময়।"
+    }
+   ]
+  }
+ }
+}
