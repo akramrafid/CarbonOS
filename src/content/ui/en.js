@@ -97,6 +97,7 @@ export default {
       periodsSummary: 'Calculations, locked snapshots, restatements and exports for each period.', compliance: 'Compliance Hub',
       complianceSummary: 'Disclosure requirements, evidence coverage, and organisational boundaries.', metrics: 'ESG Metrics',
       metricsSummary: 'Environmental, social and governance observations with review.', copilot: 'Climate Copilot',
+      decarbonization: 'Decarbonization Studio', decarbonizationSummary: 'Which measures lower emissions most for the money, from your approved base year and your own assumptions.',
       climate: 'Climate Intelligence', climateSummary: 'Forecasts and unusual records from approved data, each with its range and its limits.',
       copilotSummary: 'Read-only answers from your documents and records, with their source.', supplyChain: 'Supply Chain (Scope 3)',
       supplyChainSummary: 'Scope 3 value-chain records by category, with review.', organization: 'Organization & Facilities',
@@ -408,6 +409,8 @@ export default {
       offlineBody: 'No figure is shown instead, and nothing you saved is lost. Check the connection, then try again.',
     },
     errors: {
+      TARGET_YEAR_OUTSIDE_PLAN: 'The target year must be one of the years of the plan.', PLAN_NOT_FOUND: 'This plan does not exist.', PLAN_CHANGED_MEANWHILE: 'Somebody saved a newer version of this plan. Open it before you save yours.',
+      PLAN_WITHOUT_RESULT: 'There is no result to save.', PLAN_RESULT_CHANGED: 'Records or assumptions changed since this result was shown. Work the plan out again, then save.', PLAN_ALREADY_REVIEWED: 'This version was already reviewed. A new version can be reviewed again.',
       ALERT_MOVED_ON: 'This flag is in another state now. Open it again and look at what changed.', ALERT_REASON_NEEDED: 'Write a note that says why.',
       NOT_A_MEMBER: 'Only a member of this organisation can look into a flag.', FORECAST_DECLINED: 'There is no forecast to save for this choice.',
       FORECAST_DATA_CHANGED: 'Approved records changed since this estimate was shown. Load it again, then save.', UNKNOWN_HORIZON: 'Forecasts reach 1, 3, 6 or 12 months ahead.',
@@ -443,7 +446,7 @@ export default {
     },
     audit: {
       entity: {
-        climate_alert: 'Unusual record', climate_alerts: 'Records', climate_forecast: 'Forecast',
+        decarb_scenario: 'Decarbonization plan', climate_alert: 'Unusual record', climate_alerts: 'Records', climate_forecast: 'Forecast',
         evidence_document: 'Document',
         activity: 'Activity record', bill: 'Bill', bill_value: 'Bill value', bill_parameter: 'Bill parameter', bill_document: 'Bill document', bill_profile: 'Bill layout',
         scope3: 'Scope 3 record', metric: 'ESG metric', factor: 'Emission factor', calculation: 'Calculation', equipment: 'Equipment', equipment_event: 'Equipment event',
@@ -452,7 +455,7 @@ export default {
         base_year_change: 'Base-year change', base_year_policy: 'Base year', base_year_restatement: 'Base-year recalculation',
       },
       verb: {
-        check: 'checked for unusual months', acknowledge: 'seen', investigate: 'being looked into', comment: 'note added', resolve: 'resolved', dismiss: 'dismissed', reopen: 'reopened',
+        review: 'reviewed', check: 'checked for unusual months', acknowledge: 'seen', investigate: 'being looked into', comment: 'note added', resolve: 'resolved', dismiss: 'dismissed', reopen: 'reopened',
         draft: 'started', uploaded: 'uploaded', processing: 'reading started', extracted: 'read', needs_review: 'ready for review', approved: 'approved',
         rejected: 'rejected', archived: 'archived',
         create: 'created', submit: 'submitted for review', approve: 'approved', reject: 'rejected', confirm: 'confirmed', post: 'added to the ledger', retain: 'stored',

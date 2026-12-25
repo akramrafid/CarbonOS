@@ -1,0 +1,385 @@
+{
+ "_source": "Invented for the demonstration. Not a quotation, not a measurement, not a typical value.",
+ "first_year": 2027,
+ "years": 10,
+ "basis": "location",
+ "currency": "BDT",
+ "currencies": {},
+ "rate_basis": "real",
+ "economy": {
+  "discount_pct": 8,
+  "growth_pct": 0,
+  "grid_change_pct": 0,
+  "price_change_pct": 0
+ },
+ "sites": {
+  "Shapla Spinning Mill (fictional)": {
+   "lighting_pct": 5,
+   "motors_pct": 68,
+   "compressed_air_pct": 9,
+   "hvac_pct": 12,
+   "operation": "continuous",
+   "boiler_fuel_pct": 80,
+   "stack_loss_pct": 17,
+   "other_loss_pct": 4,
+   "distribution_loss_pct": 8,
+   "trap_loss_pct": 4,
+   "condensate_loss_pct": 6,
+   "hot_water_pct": 10,
+   "roof_m2": 7000,
+   "pv_limit_kw": 1500,
+   "max_downtime_days": 10,
+   "price_electricity": {
+    "value": 12,
+    "class": "ILLUSTRATIVE",
+    "source": "Fictional bill DEMO-E-1101-2605: 5,342,400 / 445,200 kWh"
+   },
+   "price_gas": {
+    "value": 30,
+    "class": "ILLUSTRATIVE",
+    "source": "Invented for the demonstration; close to the fictional gas bills"
+   },
+   "price_export": 10
+  },
+  "Shapla Dyeing Unit (fictional)": {
+   "lighting_pct": 4,
+   "motors_pct": 55,
+   "compressed_air_pct": 12,
+   "hvac_pct": 5,
+   "operation": "two_shifts",
+   "boiler_fuel_pct": 92,
+   "stack_loss_pct": 18,
+   "other_loss_pct": 4,
+   "distribution_loss_pct": 10,
+   "trap_loss_pct": 6,
+   "condensate_loss_pct": 8,
+   "hot_water_pct": 45,
+   "roof_m2": 4500,
+   "pv_limit_kw": 800,
+   "max_downtime_days": 12,
+   "price_electricity": {
+    "value": 12,
+    "class": "ILLUSTRATIVE",
+    "source": "Fictional bill DEMO-E-2202-2605: 1,981,200 / 165,100 kWh"
+   },
+   "price_gas": {
+    "value": 30,
+    "class": "ILLUSTRATIVE",
+    "source": "Invented for the demonstration; close to the fictional gas bills"
+   },
+   "price_export": 10
+  }
+ },
+ "measures": [
+  {
+   "id": "sp-led",
+   "kind": "led_lighting",
+   "facility_id": "Shapla Spinning Mill (fictional)",
+   "order_year": 1,
+   "use": "optional",
+   "values": {
+    "lighting_saving_pct": 45,
+    "capex": 5200000.0,
+    "opex_change": -150000,
+    "life_years": 10,
+    "lead_months": 3,
+    "downtime_days": 0
+   }
+  },
+  {
+   "id": "sp-motors",
+   "kind": "efficient_motors",
+   "facility_id": "Shapla Spinning Mill (fictional)",
+   "order_year": 1,
+   "use": "optional",
+   "values": {
+    "replaced_share_pct": 35,
+    "efficiency_old_pct": 90,
+    "efficiency_new_pct": 94,
+    "capex": 9500000.0,
+    "opex_change": 0,
+    "life_years": 15,
+    "lead_months": 6,
+    "downtime_days": 3
+   }
+  },
+  {
+   "id": "sp-drives",
+   "kind": "variable_speed_drives",
+   "facility_id": "Shapla Spinning Mill (fictional)",
+   "order_year": 1,
+   "use": "optional",
+   "values": {
+    "driven_share_pct": 14,
+    "speed_ratio_pct": 82,
+    "drive_saving_pct": 32,
+    "capex": 8400000.0,
+    "opex_change": 60000,
+    "life_years": 12,
+    "lead_months": 4,
+    "downtime_days": 2
+   }
+  },
+  {
+   "id": "sp-air",
+   "kind": "compressed_air_leaks",
+   "facility_id": "Shapla Spinning Mill (fictional)",
+   "order_year": 1,
+   "use": "optional",
+   "values": {
+    "leak_share_pct": 25,
+    "leak_repaired_pct": 60,
+    "capex": 700000.0,
+    "opex_change": 250000,
+    "life_years": 5,
+    "lead_months": 0,
+    "downtime_days": 1
+   }
+  },
+  {
+   "id": "sp-humidity",
+   "kind": "hvac_optimization",
+   "facility_id": "Shapla Spinning Mill (fictional)",
+   "order_year": 1,
+   "use": "optional",
+   "values": {
+    "hvac_saving_pct": 14,
+    "capex": 2600000.0,
+    "opex_change": 120000,
+    "life_years": 10,
+    "lead_months": 3,
+    "downtime_days": 1
+   }
+  },
+  {
+   "id": "sp-solar",
+   "kind": "rooftop_pv",
+   "facility_id": "Shapla Spinning Mill (fictional)",
+   "order_year": 1,
+   "use": "optional",
+   "values": {
+    "capacity_kwp": 1000,
+    "yield_kwh_per_kwp": 1300,
+    "degradation_pct": 0.5,
+    "roof_m2_per_kwp": 6,
+    "export_allowed": 1,
+    "attributes_kept": 1,
+    "capex": 68000000.0,
+    "opex_change": 900000,
+    "life_years": 20,
+    "lead_months": 8,
+    "downtime_days": 2
+   }
+  },
+  {
+   "id": "sp-meters",
+   "kind": "metering",
+   "facility_id": "Shapla Spinning Mill (fictional)",
+   "order_year": 1,
+   "use": "optional",
+   "values": {
+    "capex": 1600000.0,
+    "opex_change": 100000,
+    "life_years": 10,
+    "lead_months": 2,
+    "downtime_days": 1
+   }
+  },
+  {
+   "id": "sp-manage",
+   "kind": "energy_management",
+   "facility_id": "Shapla Spinning Mill (fictional)",
+   "order_year": 1,
+   "use": "optional",
+   "values": {
+    "electricity_saving_pct": 3,
+    "fuel_saving_pct": 2,
+    "capex": 900000.0,
+    "opex_change": 650000,
+    "life_years": 5,
+    "lead_months": 6,
+    "downtime_days": 0
+   }
+  },
+  {
+   "id": "sp-cooling",
+   "kind": "refrigerant_leaks",
+   "facility_id": "Shapla Spinning Mill (fictional)",
+   "order_year": 1,
+   "use": "optional",
+   "values": {
+    "refrigerant_cut_pct": 60,
+    "capex": 450000.0,
+    "opex_change": 80000,
+    "life_years": 5,
+    "lead_months": 0,
+    "downtime_days": 1
+   }
+  },
+  {
+   "id": "dy-tuning",
+   "kind": "boiler_tuning",
+   "facility_id": "Shapla Dyeing Unit (fictional)",
+   "order_year": 1,
+   "use": "optional",
+   "values": {
+    "stack_loss_cut_pct": 12,
+    "capex": 400000.0,
+    "opex_change": 200000,
+    "life_years": 2,
+    "lead_months": 0,
+    "downtime_days": 1
+   }
+  },
+  {
+   "id": "dy-economizer",
+   "kind": "economizer",
+   "facility_id": "Shapla Dyeing Unit (fictional)",
+   "order_year": 1,
+   "use": "optional",
+   "values": {
+    "stack_heat_recovered_pct": 28,
+    "capex": 7800000.0,
+    "opex_change": 250000,
+    "life_years": 15,
+    "lead_months": 6,
+    "downtime_days": 4
+   }
+  },
+  {
+   "id": "dy-boiler",
+   "kind": "boiler_replacement",
+   "facility_id": "Shapla Dyeing Unit (fictional)",
+   "order_year": 1,
+   "use": "optional",
+   "values": {
+    "new_stack_loss_pct": 8,
+    "new_other_loss_pct": 2.5,
+    "capex": 36000000.0,
+    "opex_change": -300000,
+    "life_years": 20,
+    "lead_months": 12,
+    "downtime_days": 8
+   }
+  },
+  {
+   "id": "dy-insulation",
+   "kind": "steam_insulation",
+   "facility_id": "Shapla Dyeing Unit (fictional)",
+   "order_year": 1,
+   "use": "optional",
+   "values": {
+    "insulation_cut_pct": 55,
+    "capex": 3100000.0,
+    "opex_change": 50000,
+    "life_years": 10,
+    "lead_months": 2,
+    "downtime_days": 2
+   }
+  },
+  {
+   "id": "dy-traps",
+   "kind": "steam_traps",
+   "facility_id": "Shapla Dyeing Unit (fictional)",
+   "order_year": 1,
+   "use": "optional",
+   "values": {
+    "trap_cut_pct": 65,
+    "capex": 900000.0,
+    "opex_change": 300000,
+    "life_years": 5,
+    "lead_months": 1,
+    "downtime_days": 1
+   }
+  },
+  {
+   "id": "dy-condensate",
+   "kind": "condensate_recovery",
+   "facility_id": "Shapla Dyeing Unit (fictional)",
+   "order_year": 1,
+   "use": "optional",
+   "values": {
+    "condensate_cut_pct": 60,
+    "capex": 4600000.0,
+    "opex_change": 200000,
+    "life_years": 12,
+    "lead_months": 4,
+    "downtime_days": 3
+   }
+  },
+  {
+   "id": "dy-wastewater",
+   "kind": "wastewater_heat_recovery",
+   "facility_id": "Shapla Dyeing Unit (fictional)",
+   "order_year": 1,
+   "use": "optional",
+   "values": {
+    "hot_water_covered_pct": 35,
+    "capex": 13500000.0,
+    "opex_change": 600000,
+    "life_years": 12,
+    "lead_months": 8,
+    "downtime_days": 3
+   }
+  },
+  {
+   "id": "dy-heatpump",
+   "kind": "heat_pump",
+   "facility_id": "Shapla Dyeing Unit (fictional)",
+   "order_year": 1,
+   "use": "optional",
+   "values": {
+    "heat_pump_covered_pct": 30,
+    "cop": 3.6,
+    "capex": 34000000.0,
+    "opex_change": 700000,
+    "life_years": 15,
+    "lead_months": 10,
+    "downtime_days": 3
+   }
+  },
+  {
+   "id": "dy-sunheat",
+   "kind": "solar_thermal",
+   "facility_id": "Shapla Dyeing Unit (fictional)",
+   "order_year": 1,
+   "use": "optional",
+   "values": {
+    "collector_m2": 1200,
+    "collector_yield_kwh_per_m2": 600,
+    "capex": 26000000.0,
+    "opex_change": 350000,
+    "life_years": 20,
+    "lead_months": 8,
+    "downtime_days": 2
+   }
+  },
+  {
+   "id": "dy-solar",
+   "kind": "rooftop_pv",
+   "facility_id": "Shapla Dyeing Unit (fictional)",
+   "order_year": 1,
+   "use": "optional",
+   "values": {
+    "capacity_kwp": 550,
+    "yield_kwh_per_kwp": 1300,
+    "degradation_pct": 0.5,
+    "roof_m2_per_kwp": 6,
+    "export_allowed": 1,
+    "attributes_kept": 1,
+    "capex": 39000000.0,
+    "opex_change": 500000,
+    "life_years": 20,
+    "lead_months": 8,
+    "downtime_days": 2
+   }
+  }
+ ],
+ "limits": {
+  "budget": 60000000.0,
+  "yearly_budgets": null,
+  "target_pct": 25,
+  "target_year": 2030
+ },
+ "objective": "max_reduction"
+}

@@ -1,0 +1,133 @@
+{
+ "library": "carbonos-measures-1.0",
+ "library_sha256": "6c4ed5493952a3d3242f70911aa26ff677df7e6010ccfd04de0918393237af45",
+ "note": "sha256 is that of the PDF that was read. null: only a public page or an abstract was read. No PDF is in the repository.",
+ "sources": {
+  "doe-steam-1": {
+   "title": "Steam Tip Sheet 1: Inspect and Repair Steam Traps",
+   "publisher": "US Department of Energy, Advanced Manufacturing Office",
+   "year": 2012,
+   "url": "https://www.energy.gov/sites/default/files/2014/05/f16/steam1_traps.pdf",
+   "sha256": "e93745d18501b040cccb32fc13644a4cd284b0f8de0066b3667fac787a14cdf8",
+   "says": "In steam systems not maintained for 3 to 5 years, 15 to 30 % of the installed traps may have failed.",
+   "licence": "US government work; quoted briefly with its source"
+  },
+  "doe-steam-2": {
+   "title": "Steam Tip Sheet 2: Insulate Steam Distribution and Condensate Return Lines",
+   "publisher": "US Department of Energy, Advanced Manufacturing Office",
+   "year": 2012,
+   "url": "https://www.energy.gov/sites/default/files/2014/05/f16/steam2_insulate.pdf",
+   "sha256": "9e328834fbbfd704e0b2d001d432c1870b76dae4803483037908a15af007cd0b",
+   "says": "Insulation can typically reduce the energy lost from bare lines by 90 %.",
+   "licence": "US government work; quoted briefly with its source"
+  },
+  "doe-steam-3": {
+   "title": "Steam Tip Sheet 3: Use Feedwater Economizers for Waste Heat Recovery",
+   "publisher": "US Department of Energy, Advanced Manufacturing Office",
+   "year": 2012,
+   "url": "https://www.energy.gov/sites/default/files/2014/05/f16/steam3_recovery.pdf",
+   "sha256": "caaaf9ad95b567a49c3b5a8321f24cc77e2ebf2e08e39dcdf4fca32e5ee8e235",
+   "says": "An economizer can often reduce fuel requirements by 5 to 10 %.",
+   "licence": "US government work; quoted briefly with its source"
+  },
+  "doe-steam-4": {
+   "title": "Steam Tip Sheet 4: Improve Your Boiler's Combustion Efficiency",
+   "publisher": "US Department of Energy, Advanced Manufacturing Office",
+   "year": 2012,
+   "url": "https://www.energy.gov/sites/default/files/2014/05/f16/steam4_boiler_efficiency.pdf",
+   "sha256": "6ab24cffb4e9fa853a5646a39b319e19389c123931294a1d67af80ed840db91e",
+   "says": "The right amount of excess air lowers the heat lost up the stack.",
+   "licence": "US government work; quoted briefly with its source"
+  },
+  "doe-steam-8": {
+   "title": "Steam Tip Sheet 8: Return Condensate to the Boiler",
+   "publisher": "US Department of Energy, Advanced Manufacturing Office",
+   "year": 2012,
+   "url": "https://www.energy.gov/sites/default/files/2014/05/f16/steam8_boiler.pdf",
+   "sha256": "25109bfc1e71557062c67400107d05ffb399e610dec7e65e89183ac70e0d60ba",
+   "says": "Returning hot condensate saves fuel, make-up water and treatment.",
+   "licence": "US government work; quoted briefly with its source"
+  },
+  "doe-motor-11": {
+   "title": "Motor Tip Sheet 11: Adjustable Speed Drive Part-Load Efficiency",
+   "publisher": "US Department of Energy, Advanced Manufacturing Office",
+   "year": 2012,
+   "url": "https://www.energy.gov/sites/default/files/2014/04/f15/motor_tip_sheet11.pdf",
+   "sha256": "2614ca8b880e4f8962b45e9a832e0800e73db3300cbe892111d6b6aa9d7c3c0d",
+   "says": "For centrifugal fans and pumps without static lift, input power varies with the cube of the speed ratio.",
+   "licence": "US government work; quoted briefly with its source"
+  },
+  "doe-air": {
+   "title": "Improving Compressed Air System Performance: A Sourcebook for Industry, version 3",
+   "publisher": "US Department of Energy, Advanced Manufacturing Office and Compressed Air Challenge",
+   "year": 2016,
+   "url": "https://www.energy.gov/sites/prod/files/2016/03/f30/Improving%20Compressed%20Air%20Sourcebook%20version%203.pdf",
+   "sha256": "3280284235b8daef10f7d9e6a21aada90d7b804b805cc9ef842903aeca009c22",
+   "says": "Poorly maintained systems can lose 20 to 30 % of air capacity and power to leaks; well-maintained ones less than 5 to 10 %.",
+   "licence": "US government work; quoted briefly with its source"
+  },
+  "lbnl-3970e": {
+   "title": "Energy-Efficiency Improvement Opportunities for the Textile Industry, LBNL-3970E",
+   "publisher": "Lawrence Berkeley National Laboratory (A. Hasanbeigi)",
+   "year": 2010,
+   "url": "https://www.osti.gov/servlets/purl/991751-BePVH5/",
+   "sha256": "63d12840efdf93770c0e86ba837881dd61a2d89210b92d55c5d4042165cc7360",
+   "says": "Average of dyeing plants in Japan: 24.9 % of the thermal energy leaves with waste water, 4.1 % with condensate that is not recovered. Lighting is about 4 % of the electricity of a composite plant.",
+   "licence": "Free to download; quoted briefly with its source"
+  },
+  "iea-annex58": {
+   "title": "Annex 58 High-Temperature Heat Pumps, Task 1: Technologies",
+   "publisher": "IEA Technology Collaboration Programme on Heat Pumping Technologies",
+   "year": 2023,
+   "url": "https://backend.orbit.dtu.dk/ws/files/336325875/annex-58-task-1-technologies-task-report.pdf",
+   "sha256": "f579924793a4b705eff15efbf4e06a9930769639f0eed18a6b226f121cf1b5d4",
+   "says": "The heating COP of the listed machines lies between 1.4 and 10.3 and falls as the temperature lift grows.",
+   "licence": "One copy for private study; quoted briefly with its source"
+  },
+  "ghgp-scope2": {
+   "title": "GHG Protocol Scope 2 Guidance",
+   "publisher": "World Resources Institute",
+   "year": 2015,
+   "url": "https://ghgprotocol.org/sites/default/files/2023-03/Scope%202%20Guidance.pdf",
+   "sha256": "b4f17030e5d723d5b9b65ed85592c5449dafe4f798eb845ed9db0465893c894a",
+   "says": "If certificates from own generation are sold, the electricity consumed counts as though it were bought from the grid, under both methods. Avoided emissions are reported apart from the scopes.",
+   "licence": "Copyright WRI; linked, not copied into the repository"
+  },
+  "ipmvp": {
+   "title": "IPMVP Core Concepts 2022, described on the protocol's public page",
+   "publisher": "Efficiency Valuation Organization",
+   "year": 2022,
+   "url": "https://evo-world.org/en/products-services-mainmenu-en/protocols/ipmvp",
+   "sha256": null,
+   "says": "Options A and B draw the boundary around the equipment, option C around the whole facility, option D uses a calibrated simulation. The full text needs an account and was not read.",
+   "licence": "Copyright EVO; only the public page was used"
+  },
+  "ipcc-ar6-gwp": {
+   "title": "IPCC AR6 WG1, Chapter 7 and Supplementary Material, warming potentials",
+   "publisher": "IPCC",
+   "year": 2021,
+   "url": "https://www.ipcc.ch/report/ar6/wg1/",
+   "sha256": null,
+   "says": "The same warming potentials the ledger uses (gwp.py).",
+   "licence": "Already used by the ledger"
+  },
+  "taylor-2012": {
+   "title": "The ranking of negative-cost emissions reduction measures, Energy Policy 48, 430-438",
+   "publisher": "S. Taylor",
+   "year": 2012,
+   "url": "https://econpapers.repec.org/RePEc:eee:enepol:v:48:y:2012:i:c:p:430-438",
+   "sha256": null,
+   "says": "Cost per tonne cannot rank measures whose cost is negative. Pareto optimization is proposed instead. Only the abstract was read.",
+   "licence": "Abstract only"
+  },
+  "kesicki-2012": {
+   "title": "Marginal abatement cost curves: a call for caution, Climate Policy 12(2), 219-236",
+   "publisher": "F. Kesicki and P. Ekins",
+   "year": 2012,
+   "url": "https://ideas.repec.org/a/taf/tcpoxx/v12y2012i2p219-236.html",
+   "sha256": null,
+   "says": "A cost curve needs its assumptions, uncertainty and interactions beside it. Only the abstract was read.",
+   "licence": "Abstract only"
+  }
+ }
+}

@@ -1,0 +1,48 @@
+{
+ "laptop": {
+  "slider_step_until_painted": {
+   "n": 20,
+   "median_ms": 17,
+   "max_ms": 17
+  },
+  "slider_step_until_full_answer": {
+   "n": 8,
+   "median_ms": 296,
+   "max_ms": 299
+  },
+  "other_view": {
+   "n": 6,
+   "median_ms": 48,
+   "max_ms": 91
+  }
+ },
+ "slow": {
+  "slider_step_until_painted": {
+   "n": 20,
+   "median_ms": 41,
+   "max_ms": 54
+  },
+  "slider_step_until_full_answer": {
+   "n": 8,
+   "median_ms": 344,
+   "max_ms": 346
+  },
+  "other_view": {
+   "n": 6,
+   "median_ms": 153,
+   "max_ms": 175
+  }
+ },
+ "slow_phone_until_plan_is_shown": {
+  "n": 3,
+  "median_ms": 4028,
+  "max_ms": 4031,
+  "largest_layout_shift": 0
+ },
+ "slow_phone_until_ledger_is_shown": {
+  "n": 3,
+  "median_ms": 3014,
+  "max_ms": 3019,
+  "largest_layout_shift": 0
+ }
+}

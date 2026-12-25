@@ -1,0 +1,5518 @@
+{
+ "result_sha256": "58159c545589be9461faab493ab8307b2d415ddeacca6c34e736d440144b2b40",
+ "sensitivity_sha256": "9f40121f6fcd1bac93a01d471acb2d7c95e7bb4d561f251676857bb6c7704991",
+ "result": {
+  "contract": "carbonos-scenario/1",
+  "kind": "SCENARIO",
+  "data_class": "PLANNING_ONLY",
+  "status": "OPTIMAL",
+  "reasons": [],
+  "basis": "location",
+  "currency": "BDT",
+  "money_basis": {
+   "prices": "REAL_PRICES_OF_TODAY",
+   "stated_rate": "real",
+   "real_discount_rate": 0.08
+  },
+  "fingerprints": {
+   "baseline": "23c129c2d0782957e609bfe2e3b9066feac53bc3748d9c6cf2852c474f6a9dde",
+   "inputs": "e3430f3d9f584e8a07d2bd81132a7867560736be81d1447dbfb9e48c2808736f",
+   "library": "6c4ed5493952a3d3242f70911aa26ff677df7e6010ccfd04de0918393237af45",
+   "model": "carbonos-decarb-1.0",
+   "solver": "carbonos-pareto-enumeration-1.0",
+   "scenario": "e5791b4e00d98de398219b8ed933e48e355a0acac61f750b3ab7baa1898679e2"
+  },
+  "candidates": [
+   {
+    "id": "dy-tuning",
+    "kind": "boiler_tuning",
+    "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+    "use": "optional",
+    "order_year": 1,
+    "eligible": true,
+    "reasons": [],
+    "chosen": true
+   },
+   {
+    "id": "dy-economizer",
+    "kind": "economizer",
+    "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+    "use": "optional",
+    "order_year": 1,
+    "eligible": true,
+    "reasons": [],
+    "chosen": false
+   },
+   {
+    "id": "dy-boiler",
+    "kind": "boiler_replacement",
+    "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+    "use": "optional",
+    "order_year": 1,
+    "eligible": true,
+    "reasons": [],
+    "chosen": false
+   },
+   {
+    "id": "dy-insulation",
+    "kind": "steam_insulation",
+    "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+    "use": "optional",
+    "order_year": 1,
+    "eligible": true,
+    "reasons": [],
+    "chosen": true
+   },
+   {
+    "id": "dy-traps",
+    "kind": "steam_traps",
+    "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+    "use": "optional",
+    "order_year": 1,
+    "eligible": true,
+    "reasons": [],
+    "chosen": true
+   },
+   {
+    "id": "dy-condensate",
+    "kind": "condensate_recovery",
+    "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+    "use": "optional",
+    "order_year": 1,
+    "eligible": true,
+    "reasons": [],
+    "chosen": true
+   },
+   {
+    "id": "dy-wastewater",
+    "kind": "wastewater_heat_recovery",
+    "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+    "use": "optional",
+    "order_year": 1,
+    "eligible": true,
+    "reasons": [],
+    "chosen": true
+   },
+   {
+    "id": "dy-heatpump",
+    "kind": "heat_pump",
+    "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+    "use": "optional",
+    "order_year": 1,
+    "eligible": true,
+    "reasons": [],
+    "chosen": false
+   },
+   {
+    "id": "dy-sunheat",
+    "kind": "solar_thermal",
+    "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+    "use": "optional",
+    "order_year": 1,
+    "eligible": true,
+    "reasons": [],
+    "chosen": true
+   },
+   {
+    "id": "dy-solar",
+    "kind": "rooftop_pv",
+    "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+    "use": "optional",
+    "order_year": 1,
+    "eligible": true,
+    "reasons": [],
+    "chosen": false
+   },
+   {
+    "id": "sp-led",
+    "kind": "led_lighting",
+    "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+    "use": "optional",
+    "order_year": 1,
+    "eligible": true,
+    "reasons": [],
+    "chosen": true
+   },
+   {
+    "id": "sp-motors",
+    "kind": "efficient_motors",
+    "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+    "use": "optional",
+    "order_year": 1,
+    "eligible": true,
+    "reasons": [],
+    "chosen": false
+   },
+   {
+    "id": "sp-drives",
+    "kind": "variable_speed_drives",
+    "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+    "use": "optional",
+    "order_year": 1,
+    "eligible": true,
+    "reasons": [],
+    "chosen": false
+   },
+   {
+    "id": "sp-air",
+    "kind": "compressed_air_leaks",
+    "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+    "use": "optional",
+    "order_year": 1,
+    "eligible": true,
+    "reasons": [],
+    "chosen": true
+   },
+   {
+    "id": "sp-humidity",
+    "kind": "hvac_optimization",
+    "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+    "use": "optional",
+    "order_year": 1,
+    "eligible": true,
+    "reasons": [],
+    "chosen": true
+   },
+   {
+    "id": "sp-solar",
+    "kind": "rooftop_pv",
+    "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+    "use": "optional",
+    "order_year": 1,
+    "eligible": true,
+    "reasons": [],
+    "chosen": false
+   },
+   {
+    "id": "sp-meters",
+    "kind": "metering",
+    "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+    "use": "optional",
+    "order_year": 1,
+    "eligible": true,
+    "reasons": [],
+    "chosen": true
+   },
+   {
+    "id": "sp-manage",
+    "kind": "energy_management",
+    "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+    "use": "optional",
+    "order_year": 1,
+    "eligible": true,
+    "reasons": [],
+    "chosen": true
+   },
+   {
+    "id": "sp-cooling",
+    "kind": "refrigerant_leaks",
+    "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+    "use": "optional",
+    "order_year": 1,
+    "eligible": true,
+    "reasons": [],
+    "chosen": true
+   }
+  ],
+  "base_year_kg": 8268000.25,
+  "base_year": {
+   "period": {
+    "id": "a70e3411-f29d-4789-ba78-0cdf2a0f92bd",
+    "name": "FY2024-25 (demonstration)",
+    "start_date": "2024-07-01",
+    "end_date": "2025-06-30",
+    "revision": 1
+   },
+   "status": "LOCKED",
+   "origin": "FICTIONAL_DEMONSTRATION",
+   "calculation_run_id": "3ebfbded-e6e2-49fb-8b8c-b6b675b598a0",
+   "totals": {
+    "scope1_kg": 4053888.25,
+    "scope2_location_kg": 4214112.0,
+    "scope2_market_kg": 4214112.0
+   },
+   "accounting_uncertainty": {
+    "scope1": {
+     "status": "KNOWN",
+     "uncertainty_pct": "4.22"
+    },
+    "scope2_location": {
+     "status": "KNOWN",
+     "uncertainty_pct": "15.01"
+    },
+    "scope2_market": {
+     "status": "KNOWN",
+     "uncertainty_pct": "15.01"
+    }
+   }
+  },
+  "portfolio": {
+   "measures": [
+    "dy-tuning",
+    "dy-insulation",
+    "dy-traps",
+    "dy-condensate",
+    "dy-wastewater",
+    "dy-sunheat",
+    "sp-led",
+    "sp-air",
+    "sp-humidity",
+    "sp-meters",
+    "sp-manage",
+    "sp-cooling"
+   ],
+   "capex": 59950000.0,
+   "replacements": 4550000.0,
+   "npv": 41831435.3,
+   "net_cost": -41831435.3,
+   "irr": {
+    "value": 0.1982680748,
+    "reason": null
+   },
+   "payback": {
+    "value": 4.336071196,
+    "reason": null
+   },
+   "discounted_payback": {
+    "value": 5.521963397,
+    "reason": null
+   },
+   "avoided_kg": 11589213.49,
+   "avoided_scope1_kg": 9286153.892,
+   "avoided_scope2_location_kg": 2303059.603,
+   "avoided_scope2_market_kg": 2303059.603,
+   "cost_per_tonne": {
+    "value": -3609.514599,
+    "reason": null
+   },
+   "levelized_cost_per_tonne": {
+    "value": -5587.642804,
+    "reason": null
+   },
+   "target_year": {
+    "year": 2030,
+    "scenario_kg": 6995301.99,
+    "avoided_kg": 1272698.26,
+    "change_on_base_pct": -15.39306025
+   },
+   "path": [
+    {
+     "year": 2027,
+     "reference_kg": 8268000.25,
+     "scenario_kg": 8133071.095,
+     "scope1_kg": 3960723.559,
+     "scope2_location_kg": 4172347.536,
+     "scope2_market_kg": 4172347.536,
+     "reference_scope1_kg": 4053888.25,
+     "reference_scope2_location_kg": 4214112.0,
+     "reference_scope2_market_kg": 4214112.0,
+     "purchased": 6519293.025,
+     "own_solar": 242200.0,
+     "generation": 0.0,
+     "self_used": 0.0,
+     "exported": 0.0,
+     "lost": 0.0,
+     "use": 6761493.025,
+     "heat_pump_kwh": 0.0,
+     "gas_m3": 2033278.455,
+     "boiler_gj": 61307.63286,
+     "solar_heat_gj": 0.0,
+     "heat_pump_gj": 0.0,
+     "reference_purchased": 6584550.0,
+     "reference_gas_m3": 2074200.0,
+     "energy_saving": 2010730.047,
+     "running_cost": 530000.0,
+     "energy_cost": 139229870.0
+    },
+    {
+     "year": 2028,
+     "reference_kg": 8268000.25,
+     "scenario_kg": 6995301.99,
+     "scope1_kg": 3032445.006,
+     "scope2_location_kg": 3962856.985,
+     "scope2_market_kg": 3962856.985,
+     "reference_scope1_kg": 4053888.25,
+     "reference_scope2_location_kg": 4214112.0,
+     "reference_scope2_market_kg": 4214112.0,
+     "purchased": 6191964.038,
+     "own_solar": 242200.0,
+     "generation": 0.0,
+     "self_used": 0.0,
+     "exported": 0.0,
+     "lost": 0.0,
+     "use": 6434164.038,
+     "heat_pump_kwh": 0.0,
+     "gas_m3": 1543499.785,
+     "boiler_gj": 44834.77526,
+     "solar_heat_gj": 2592.0,
+     "heat_pump_gj": 0.0,
+     "reference_purchased": 6584550.0,
+     "reference_gas_m3": 2074200.0,
+     "energy_saving": 20632037.98,
+     "running_cost": 2750000.0,
+     "energy_cost": 120608562.0
+    },
+    {
+     "year": 2029,
+     "reference_kg": 8268000.25,
+     "scenario_kg": 6995301.99,
+     "scope1_kg": 3032445.006,
+     "scope2_location_kg": 3962856.985,
+     "scope2_market_kg": 3962856.985,
+     "reference_scope1_kg": 4053888.25,
+     "reference_scope2_location_kg": 4214112.0,
+     "reference_scope2_market_kg": 4214112.0,
+     "purchased": 6191964.038,
+     "own_solar": 242200.0,
+     "generation": 0.0,
+     "self_used": 0.0,
+     "exported": 0.0,
+     "lost": 0.0,
+     "use": 6434164.038,
+     "heat_pump_kwh": 0.0,
+     "gas_m3": 1543499.785,
+     "boiler_gj": 44834.77526,
+     "solar_heat_gj": 2592.0,
+     "heat_pump_gj": 0.0,
+     "reference_purchased": 6584550.0,
+     "reference_gas_m3": 2074200.0,
+     "energy_saving": 20632037.98,
+     "running_cost": 2750000.0,
+     "energy_cost": 120608562.0
+    },
+    {
+     "year": 2030,
+     "reference_kg": 8268000.25,
+     "scenario_kg": 6995301.99,
+     "scope1_kg": 3032445.006,
+     "scope2_location_kg": 3962856.985,
+     "scope2_market_kg": 3962856.985,
+     "reference_scope1_kg": 4053888.25,
+     "reference_scope2_location_kg": 4214112.0,
+     "reference_scope2_market_kg": 4214112.0,
+     "purchased": 6191964.038,
+     "own_solar": 242200.0,
+     "generation": 0.0,
+     "self_used": 0.0,
+     "exported": 0.0,
+     "lost": 0.0,
+     "use": 6434164.038,
+     "heat_pump_kwh": 0.0,
+     "gas_m3": 1543499.785,
+     "boiler_gj": 44834.77526,
+     "solar_heat_gj": 2592.0,
+     "heat_pump_gj": 0.0,
+     "reference_purchased": 6584550.0,
+     "reference_gas_m3": 2074200.0,
+     "energy_saving": 20632037.98,
+     "running_cost": 2750000.0,
+     "energy_cost": 120608562.0
+    },
+    {
+     "year": 2031,
+     "reference_kg": 8268000.25,
+     "scenario_kg": 6995301.99,
+     "scope1_kg": 3032445.006,
+     "scope2_location_kg": 3962856.985,
+     "scope2_market_kg": 3962856.985,
+     "reference_scope1_kg": 4053888.25,
+     "reference_scope2_location_kg": 4214112.0,
+     "reference_scope2_market_kg": 4214112.0,
+     "purchased": 6191964.038,
+     "own_solar": 242200.0,
+     "generation": 0.0,
+     "self_used": 0.0,
+     "exported": 0.0,
+     "lost": 0.0,
+     "use": 6434164.038,
+     "heat_pump_kwh": 0.0,
+     "gas_m3": 1543499.785,
+     "boiler_gj": 44834.77526,
+     "solar_heat_gj": 2592.0,
+     "heat_pump_gj": 0.0,
+     "reference_purchased": 6584550.0,
+     "reference_gas_m3": 2074200.0,
+     "energy_saving": 20632037.98,
+     "running_cost": 2750000.0,
+     "energy_cost": 120608562.0
+    },
+    {
+     "year": 2032,
+     "reference_kg": 8268000.25,
+     "scenario_kg": 6995301.99,
+     "scope1_kg": 3032445.006,
+     "scope2_location_kg": 3962856.985,
+     "scope2_market_kg": 3962856.985,
+     "reference_scope1_kg": 4053888.25,
+     "reference_scope2_location_kg": 4214112.0,
+     "reference_scope2_market_kg": 4214112.0,
+     "purchased": 6191964.038,
+     "own_solar": 242200.0,
+     "generation": 0.0,
+     "self_used": 0.0,
+     "exported": 0.0,
+     "lost": 0.0,
+     "use": 6434164.038,
+     "heat_pump_kwh": 0.0,
+     "gas_m3": 1543499.785,
+     "boiler_gj": 44834.77526,
+     "solar_heat_gj": 2592.0,
+     "heat_pump_gj": 0.0,
+     "reference_purchased": 6584550.0,
+     "reference_gas_m3": 2074200.0,
+     "energy_saving": 20632037.98,
+     "running_cost": 2750000.0,
+     "energy_cost": 120608562.0
+    },
+    {
+     "year": 2033,
+     "reference_kg": 8268000.25,
+     "scenario_kg": 6995301.99,
+     "scope1_kg": 3032445.006,
+     "scope2_location_kg": 3962856.985,
+     "scope2_market_kg": 3962856.985,
+     "reference_scope1_kg": 4053888.25,
+     "reference_scope2_location_kg": 4214112.0,
+     "reference_scope2_market_kg": 4214112.0,
+     "purchased": 6191964.038,
+     "own_solar": 242200.0,
+     "generation": 0.0,
+     "self_used": 0.0,
+     "exported": 0.0,
+     "lost": 0.0,
+     "use": 6434164.038,
+     "heat_pump_kwh": 0.0,
+     "gas_m3": 1543499.785,
+     "boiler_gj": 44834.77526,
+     "solar_heat_gj": 2592.0,
+     "heat_pump_gj": 0.0,
+     "reference_purchased": 6584550.0,
+     "reference_gas_m3": 2074200.0,
+     "energy_saving": 20632037.98,
+     "running_cost": 2750000.0,
+     "energy_cost": 120608562.0
+    },
+    {
+     "year": 2034,
+     "reference_kg": 8268000.25,
+     "scenario_kg": 6995301.99,
+     "scope1_kg": 3032445.006,
+     "scope2_location_kg": 3962856.985,
+     "scope2_market_kg": 3962856.985,
+     "reference_scope1_kg": 4053888.25,
+     "reference_scope2_location_kg": 4214112.0,
+     "reference_scope2_market_kg": 4214112.0,
+     "purchased": 6191964.038,
+     "own_solar": 242200.0,
+     "generation": 0.0,
+     "self_used": 0.0,
+     "exported": 0.0,
+     "lost": 0.0,
+     "use": 6434164.038,
+     "heat_pump_kwh": 0.0,
+     "gas_m3": 1543499.785,
+     "boiler_gj": 44834.77526,
+     "solar_heat_gj": 2592.0,
+     "heat_pump_gj": 0.0,
+     "reference_purchased": 6584550.0,
+     "reference_gas_m3": 2074200.0,
+     "energy_saving": 20632037.98,
+     "running_cost": 2750000.0,
+     "energy_cost": 120608562.0
+    },
+    {
+     "year": 2035,
+     "reference_kg": 8268000.25,
+     "scenario_kg": 6995301.99,
+     "scope1_kg": 3032445.006,
+     "scope2_location_kg": 3962856.985,
+     "scope2_market_kg": 3962856.985,
+     "reference_scope1_kg": 4053888.25,
+     "reference_scope2_location_kg": 4214112.0,
+     "reference_scope2_market_kg": 4214112.0,
+     "purchased": 6191964.038,
+     "own_solar": 242200.0,
+     "generation": 0.0,
+     "self_used": 0.0,
+     "exported": 0.0,
+     "lost": 0.0,
+     "use": 6434164.038,
+     "heat_pump_kwh": 0.0,
+     "gas_m3": 1543499.785,
+     "boiler_gj": 44834.77526,
+     "solar_heat_gj": 2592.0,
+     "heat_pump_gj": 0.0,
+     "reference_purchased": 6584550.0,
+     "reference_gas_m3": 2074200.0,
+     "energy_saving": 20632037.98,
+     "running_cost": 2750000.0,
+     "energy_cost": 120608562.0
+    },
+    {
+     "year": 2036,
+     "reference_kg": 8268000.25,
+     "scenario_kg": 6995301.99,
+     "scope1_kg": 3032445.006,
+     "scope2_location_kg": 3962856.985,
+     "scope2_market_kg": 3962856.985,
+     "reference_scope1_kg": 4053888.25,
+     "reference_scope2_location_kg": 4214112.0,
+     "reference_scope2_market_kg": 4214112.0,
+     "purchased": 6191964.038,
+     "own_solar": 242200.0,
+     "generation": 0.0,
+     "self_used": 0.0,
+     "exported": 0.0,
+     "lost": 0.0,
+     "use": 6434164.038,
+     "heat_pump_kwh": 0.0,
+     "gas_m3": 1543499.785,
+     "boiler_gj": 44834.77526,
+     "solar_heat_gj": 2592.0,
+     "heat_pump_gj": 0.0,
+     "reference_purchased": 6584550.0,
+     "reference_gas_m3": 2074200.0,
+     "energy_saving": 20632037.98,
+     "running_cost": 2750000.0,
+     "energy_cost": 120608562.0
+    }
+   ],
+   "cash": [
+    {
+     "moment": 0,
+     "year": 2027,
+     "investment": -59950000.0,
+     "replacement": 0.0,
+     "yearly": 0.0,
+     "net": -59950000.0,
+     "cumulative": -59950000.0
+    },
+    {
+     "moment": 1,
+     "year": 2027,
+     "investment": 0.0,
+     "replacement": 0.0,
+     "yearly": 1480730.047,
+     "net": 1480730.047,
+     "cumulative": -58469269.95
+    },
+    {
+     "moment": 2,
+     "year": 2028,
+     "investment": 0.0,
+     "replacement": -400000.0,
+     "yearly": 17882037.98,
+     "net": 17482037.98,
+     "cumulative": -40987231.97
+    },
+    {
+     "moment": 3,
+     "year": 2029,
+     "investment": 0.0,
+     "replacement": 0.0,
+     "yearly": 17882037.98,
+     "net": 17882037.98,
+     "cumulative": -23105194.0
+    },
+    {
+     "moment": 4,
+     "year": 2030,
+     "investment": 0.0,
+     "replacement": -400000.0,
+     "yearly": 17882037.98,
+     "net": 17482037.98,
+     "cumulative": -5623156.017
+    },
+    {
+     "moment": 5,
+     "year": 2031,
+     "investment": 0.0,
+     "replacement": -1150000.0,
+     "yearly": 17882037.98,
+     "net": 16732037.98,
+     "cumulative": 11108881.96
+    },
+    {
+     "moment": 6,
+     "year": 2032,
+     "investment": 0.0,
+     "replacement": -2200000.0,
+     "yearly": 17882037.98,
+     "net": 15682037.98,
+     "cumulative": 26790919.94
+    },
+    {
+     "moment": 7,
+     "year": 2033,
+     "investment": 0.0,
+     "replacement": 0.0,
+     "yearly": 17882037.98,
+     "net": 17882037.98,
+     "cumulative": 44672957.92
+    },
+    {
+     "moment": 8,
+     "year": 2034,
+     "investment": 0.0,
+     "replacement": -400000.0,
+     "yearly": 17882037.98,
+     "net": 17482037.98,
+     "cumulative": 62154995.9
+    },
+    {
+     "moment": 9,
+     "year": 2035,
+     "investment": 0.0,
+     "replacement": 0.0,
+     "yearly": 17882037.98,
+     "net": 17882037.98,
+     "cumulative": 80037033.87
+    },
+    {
+     "moment": 10,
+     "year": 2036,
+     "investment": 0.0,
+     "replacement": 0.0,
+     "yearly": 17882037.98,
+     "net": 17882037.98,
+     "cumulative": 97919071.85
+    }
+   ],
+   "balance_error": 1.212985847e-16
+  },
+  "target": {
+   "pct": 25,
+   "year": 2030,
+   "reached": false,
+   "needed": 127500000.0,
+   "largest_change_pct": -30.22941049
+  },
+  "alternatives": [
+   {
+    "name": "max_reduction",
+    "same_as_chosen": true,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-sunheat",
+     "sp-led",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ],
+    "capex": 59950000.0,
+    "npv": 41831435.3,
+    "avoided_kg": 11589213.49,
+    "cost_per_tonne": {
+     "value": -3609.514599,
+     "reason": null
+    },
+    "irr": {
+     "value": 0.1982680748,
+     "reason": null
+    },
+    "payback": {
+     "value": 4.336071196,
+     "reason": null
+    },
+    "target_year": {
+     "year": 2030,
+     "scenario_kg": 6995301.99,
+     "avoided_kg": 1272698.26,
+     "change_on_base_pct": -15.39306025
+    }
+   },
+   {
+    "name": "min_cost",
+    "same_as_chosen": false,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-led",
+     "sp-drives",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage"
+    ],
+    "capex": 41900000.0,
+    "npv": 55691342.44,
+    "avoided_kg": 10621643.17,
+    "cost_per_tonne": {
+     "value": -5243.194629,
+     "reason": null
+    },
+    "irr": {
+     "value": 0.2847758606,
+     "reason": null
+    },
+    "payback": {
+     "value": 3.392737278,
+     "reason": null
+    },
+    "target_year": {
+     "year": 2030,
+     "scenario_kg": 7101075.804,
+     "avoided_kg": 1166924.446,
+     "change_on_base_pct": -14.11374469
+    }
+   },
+   {
+    "name": "no_measures",
+    "same_as_chosen": false,
+    "measures": [],
+    "capex": 0.0,
+    "npv": 0.0,
+    "avoided_kg": 0.0,
+    "cost_per_tonne": {
+     "value": null,
+     "reason": "NO_ABATEMENT"
+    },
+    "irr": {
+     "value": null,
+     "reason": "NO_CHANGE_OF_SIGN"
+    },
+    "payback": {
+     "value": null,
+     "reason": "NO_INVESTMENT"
+    },
+    "target_year": {
+     "year": 2030,
+     "scenario_kg": 8268000.25,
+     "avoided_kg": 0.0,
+     "change_on_base_pct": 1.019184737e-11
+    }
+   }
+  ],
+  "frontier": [
+   {
+    "capex": 0.0,
+    "avoided_kg": 0.0,
+    "npv": 0.0,
+    "change_on_base_pct": 1.019184737e-11,
+    "measures": []
+   },
+   {
+    "capex": 400000.0,
+    "avoided_kg": 775586.91,
+    "npv": 5390467.77,
+    "change_on_base_pct": -0.9380586436,
+    "measures": [
+     "dy-tuning"
+    ]
+   },
+   {
+    "capex": 850000.0,
+    "avoided_kg": 931646.91,
+    "npv": 4097398.82,
+    "change_on_base_pct": -1.126810452,
+    "measures": [
+     "dy-tuning",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 900000.0,
+    "avoided_kg": 1010279.509,
+    "npv": 7074966.11,
+    "change_on_base_pct": -1.357683546,
+    "measures": [
+     "dy-traps"
+    ]
+   },
+   {
+    "capex": 1100000.0,
+    "avoided_kg": 1193231.55,
+    "npv": 7791094.55,
+    "change_on_base_pct": -1.443192445,
+    "measures": [
+     "dy-tuning",
+     "sp-air"
+    ]
+   },
+   {
+    "capex": 1300000.0,
+    "avoided_kg": 1758643.319,
+    "npv": 12188498.88,
+    "change_on_base_pct": -2.259157902,
+    "measures": [
+     "dy-tuning",
+     "dy-traps"
+    ]
+   },
+   {
+    "capex": 1750000.0,
+    "avoided_kg": 1914703.319,
+    "npv": 10895429.93,
+    "change_on_base_pct": -2.447909711,
+    "measures": [
+     "dy-tuning",
+     "dy-traps",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 2000000.0,
+    "avoided_kg": 2176287.959,
+    "npv": 14589125.66,
+    "change_on_base_pct": -2.764291704,
+    "measures": [
+     "dy-tuning",
+     "dy-traps",
+     "sp-air"
+    ]
+   },
+   {
+    "capex": 2450000.0,
+    "avoided_kg": 2332347.959,
+    "npv": 13296056.71,
+    "change_on_base_pct": -2.953043512,
+    "measures": [
+     "dy-tuning",
+     "dy-traps",
+     "sp-air",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 3800000.0,
+    "avoided_kg": 2717606.521,
+    "npv": 16106845.33,
+    "change_on_base_pct": -3.547879041,
+    "measures": [
+     "dy-tuning",
+     "dy-traps",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 4250000.0,
+    "avoided_kg": 2873666.521,
+    "npv": 14813776.38,
+    "change_on_base_pct": -3.73663085,
+    "measures": [
+     "dy-tuning",
+     "dy-traps",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 4400000.0,
+    "avoided_kg": 3145004.921,
+    "npv": 22902462.21,
+    "change_on_base_pct": -4.122246597,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps"
+    ]
+   },
+   {
+    "capex": 4850000.0,
+    "avoided_kg": 3301064.921,
+    "npv": 21609393.26,
+    "change_on_base_pct": -4.310998406,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 5100000.0,
+    "avoided_kg": 3562649.561,
+    "npv": 25303088.99,
+    "change_on_base_pct": -4.627380399,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "sp-air"
+    ]
+   },
+   {
+    "capex": 5550000.0,
+    "avoided_kg": 3718709.561,
+    "npv": 24010020.04,
+    "change_on_base_pct": -4.816132208,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "sp-air",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 6900000.0,
+    "avoided_kg": 4103968.123,
+    "npv": 26820808.66,
+    "change_on_base_pct": -5.410967736,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 7350000.0,
+    "avoided_kg": 4260028.123,
+    "npv": 25527739.71,
+    "change_on_base_pct": -5.599719545,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 7600000.0,
+    "avoided_kg": 4510336.358,
+    "npv": 29085551.11,
+    "change_on_base_pct": -5.900947523,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "sp-air",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 8050000.0,
+    "avoided_kg": 4666396.358,
+    "npv": 27792482.16,
+    "change_on_base_pct": -6.089699332,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "sp-air",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 9700000.0,
+    "avoided_kg": 4772565.141,
+    "npv": 31854479.95,
+    "change_on_base_pct": -6.25334871,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "sp-air"
+    ]
+   },
+   {
+    "capex": 10150000.0,
+    "avoided_kg": 4928625.141,
+    "npv": 30561411.0,
+    "change_on_base_pct": -6.442100519,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "sp-air",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 10200000.0,
+    "avoided_kg": 4964065.495,
+    "npv": 31259035.51,
+    "change_on_base_pct": -6.510700154,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 10650000.0,
+    "avoided_kg": 5120125.495,
+    "npv": 29965966.56,
+    "change_on_base_pct": -6.699451962,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 11500000.0,
+    "avoided_kg": 5313883.703,
+    "npv": 33372199.62,
+    "change_on_base_pct": -7.036936047,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 11950000.0,
+    "avoided_kg": 5469943.703,
+    "npv": 32079130.67,
+    "change_on_base_pct": -7.225687856,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 12200000.0,
+    "avoided_kg": 5720251.938,
+    "npv": 35636942.07,
+    "change_on_base_pct": -7.526915834,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "sp-air",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 12650000.0,
+    "avoided_kg": 5876311.938,
+    "npv": 34343873.12,
+    "change_on_base_pct": -7.715667642,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "sp-air",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 14550000.0,
+    "avoided_kg": 5923672.84,
+    "npv": 34252615.08,
+    "change_on_base_pct": -7.835440474,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 14800000.0,
+    "avoided_kg": 6173981.075,
+    "npv": 37810426.47,
+    "change_on_base_pct": -8.136668464,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 15250000.0,
+    "avoided_kg": 6330041.075,
+    "npv": 36517357.52,
+    "change_on_base_pct": -8.325420273,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 17850000.0,
+    "avoided_kg": 6483984.889,
+    "npv": 37334152.32,
+    "change_on_base_pct": -8.532300625,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "sp-led",
+     "sp-air",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 18600000.0,
+    "avoided_kg": 6579876.539,
+    "npv": 39026224.45,
+    "change_on_base_pct": -8.682138888,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-wastewater",
+     "sp-air"
+    ]
+   },
+   {
+    "capex": 19050000.0,
+    "avoided_kg": 6735936.539,
+    "npv": 37733155.5,
+    "change_on_base_pct": -8.870890697,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-wastewater",
+     "sp-air",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 20000000.0,
+    "avoided_kg": 6854135.885,
+    "npv": 37925671.1,
+    "change_on_base_pct": -9.050707588,
+    "measures": [
+     "dy-tuning",
+     "dy-economizer",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "sp-air",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 20400000.0,
+    "avoided_kg": 7121195.101,
+    "npv": 40543944.12,
+    "change_on_base_pct": -9.465726225,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-wastewater",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 20850000.0,
+    "avoided_kg": 7277255.101,
+    "npv": 39250875.17,
+    "change_on_base_pct": -9.654478034,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-wastewater",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 21100000.0,
+    "avoided_kg": 7527563.336,
+    "npv": 42808686.57,
+    "change_on_base_pct": -9.955706012,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-wastewater",
+     "sp-air",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 21550000.0,
+    "avoided_kg": 7683623.336,
+    "npv": 41515617.62,
+    "change_on_base_pct": -10.14445782,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-wastewater",
+     "sp-air",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 23200000.0,
+    "avoided_kg": 7789792.119,
+    "npv": 45577615.41,
+    "change_on_base_pct": -10.3081072,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-air"
+    ]
+   },
+   {
+    "capex": 23650000.0,
+    "avoided_kg": 7945852.119,
+    "npv": 44284546.46,
+    "change_on_base_pct": -10.49685901,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-air",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 23700000.0,
+    "avoided_kg": 7981292.473,
+    "npv": 44982170.97,
+    "change_on_base_pct": -10.56545864,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-wastewater",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 24150000.0,
+    "avoided_kg": 8137352.473,
+    "npv": 43689102.02,
+    "change_on_base_pct": -10.75421045,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-wastewater",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 25000000.0,
+    "avoided_kg": 8331110.681,
+    "npv": 47095335.08,
+    "change_on_base_pct": -11.09169454,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 25450000.0,
+    "avoided_kg": 8487170.681,
+    "npv": 45802266.13,
+    "change_on_base_pct": -11.28044634,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 25700000.0,
+    "avoided_kg": 8737478.916,
+    "npv": 49360077.53,
+    "change_on_base_pct": -11.58167432,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-air",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 26150000.0,
+    "avoided_kg": 8893538.916,
+    "npv": 48067008.58,
+    "change_on_base_pct": -11.77042613,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-air",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 28050000.0,
+    "avoided_kg": 8940899.818,
+    "npv": 47975750.54,
+    "change_on_base_pct": -11.89019896,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 28300000.0,
+    "avoided_kg": 9191208.053,
+    "npv": 51533561.93,
+    "change_on_base_pct": -12.19142695,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 28750000.0,
+    "avoided_kg": 9347268.053,
+    "npv": 50240492.98,
+    "change_on_base_pct": -12.38017876,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 31350000.0,
+    "avoided_kg": 9501211.867,
+    "npv": 51057287.78,
+    "change_on_base_pct": -12.58705911,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-led",
+     "sp-air",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 33250000.0,
+    "avoided_kg": 9548572.769,
+    "npv": 50966029.75,
+    "change_on_base_pct": -12.70683194,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-led",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 33500000.0,
+    "avoided_kg": 9798881.004,
+    "npv": 54523841.14,
+    "change_on_base_pct": -13.00805992,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-led",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 33950000.0,
+    "avoided_kg": 9954941.004,
+    "npv": 53230772.19,
+    "change_on_base_pct": -13.19681173,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-led",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 36700000.0,
+    "avoided_kg": 10013970.22,
+    "npv": 52701063.23,
+    "change_on_base_pct": -13.2971117,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-drives",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 37150000.0,
+    "avoided_kg": 10170030.22,
+    "npv": 51407994.28,
+    "change_on_base_pct": -13.48586351,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-drives",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 39750000.0,
+    "avoided_kg": 10323974.04,
+    "npv": 52224789.08,
+    "change_on_base_pct": -13.69274386,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-led",
+     "sp-drives",
+     "sp-air",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 41650000.0,
+    "avoided_kg": 10371334.94,
+    "npv": 52133531.04,
+    "change_on_base_pct": -13.81251671,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-led",
+     "sp-drives",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 41900000.0,
+    "avoided_kg": 10621643.17,
+    "npv": 55691342.44,
+    "change_on_base_pct": -14.11374469,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-led",
+     "sp-drives",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 42350000.0,
+    "avoided_kg": 10777703.17,
+    "npv": 54398273.48,
+    "change_on_base_pct": -14.30249649,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-led",
+     "sp-drives",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 51400000.0,
+    "avoided_kg": 10882913.93,
+    "npv": 49339739.63,
+    "change_on_base_pct": -14.46485842,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-led",
+     "sp-motors",
+     "sp-drives",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 51850000.0,
+    "avoided_kg": 11038973.93,
+    "npv": 48046670.68,
+    "change_on_base_pct": -14.65361022,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-led",
+     "sp-motors",
+     "sp-drives",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 57350000.0,
+    "avoided_kg": 11135484.36,
+    "npv": 39657950.89,
+    "change_on_base_pct": -14.78330763,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-sunheat",
+     "sp-led",
+     "sp-air",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 59250000.0,
+    "avoided_kg": 11182845.26,
+    "npv": 39566692.86,
+    "change_on_base_pct": -14.90308046,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-sunheat",
+     "sp-led",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 59500000.0,
+    "avoided_kg": 11433153.49,
+    "npv": 43124504.25,
+    "change_on_base_pct": -15.20430844,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-sunheat",
+     "sp-led",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 59950000.0,
+    "avoided_kg": 11589213.49,
+    "npv": 41831435.3,
+    "change_on_base_pct": -15.39306025,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-sunheat",
+     "sp-led",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 62200000.0,
+    "avoided_kg": 11671760.45,
+    "npv": 52137476.2,
+    "change_on_base_pct": -15.55885698,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-air"
+    ]
+   },
+   {
+    "capex": 62650000.0,
+    "avoided_kg": 11827820.45,
+    "npv": 50844407.25,
+    "change_on_base_pct": -15.74760879,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-air",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 62700000.0,
+    "avoided_kg": 11863260.8,
+    "npv": 51542031.76,
+    "change_on_base_pct": -15.81620841,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 63150000.0,
+    "avoided_kg": 12019320.8,
+    "npv": 50248962.81,
+    "change_on_base_pct": -16.00496022,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 64000000.0,
+    "avoided_kg": 12213079.01,
+    "npv": 53655195.87,
+    "change_on_base_pct": -16.34244432,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 64450000.0,
+    "avoided_kg": 12369139.01,
+    "npv": 52362126.92,
+    "change_on_base_pct": -16.53119612,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 64700000.0,
+    "avoided_kg": 12619447.24,
+    "npv": 55919938.32,
+    "change_on_base_pct": -16.8324241,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-air",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 65150000.0,
+    "avoided_kg": 12775507.24,
+    "npv": 54626869.37,
+    "change_on_base_pct": -17.02117591,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-air",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 67050000.0,
+    "avoided_kg": 12822868.14,
+    "npv": 54535611.33,
+    "change_on_base_pct": -17.14094874,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 67300000.0,
+    "avoided_kg": 13073176.38,
+    "npv": 58093422.72,
+    "change_on_base_pct": -17.44217673,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 67750000.0,
+    "avoided_kg": 13229236.38,
+    "npv": 56800353.77,
+    "change_on_base_pct": -17.63092854,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 70350000.0,
+    "avoided_kg": 13383180.19,
+    "npv": 57617148.57,
+    "change_on_base_pct": -17.83780889,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-led",
+     "sp-air",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 72250000.0,
+    "avoided_kg": 13430541.1,
+    "npv": 57525890.54,
+    "change_on_base_pct": -17.95758173,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-led",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 72500000.0,
+    "avoided_kg": 13680849.33,
+    "npv": 61083701.93,
+    "change_on_base_pct": -18.2588097,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-led",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 72950000.0,
+    "avoided_kg": 13836909.33,
+    "npv": 59790632.98,
+    "change_on_base_pct": -18.44756151,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-led",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 75700000.0,
+    "avoided_kg": 13895938.55,
+    "npv": 59260924.02,
+    "change_on_base_pct": -18.54786148,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-drives",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 76150000.0,
+    "avoided_kg": 14051998.55,
+    "npv": 57967855.07,
+    "change_on_base_pct": -18.73661329,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-drives",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 78750000.0,
+    "avoided_kg": 14205942.36,
+    "npv": 58784649.87,
+    "change_on_base_pct": -18.94349365,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-led",
+     "sp-drives",
+     "sp-air",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 80650000.0,
+    "avoided_kg": 14253303.26,
+    "npv": 58693391.83,
+    "change_on_base_pct": -19.06326649,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-led",
+     "sp-drives",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 80900000.0,
+    "avoided_kg": 14503611.5,
+    "npv": 62251203.23,
+    "change_on_base_pct": -19.36449447,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-led",
+     "sp-drives",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 81350000.0,
+    "avoided_kg": 14659671.5,
+    "npv": 60958134.27,
+    "change_on_base_pct": -19.55324628,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-led",
+     "sp-drives",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 89100000.0,
+    "avoided_kg": 14867537.5,
+    "npv": 58277769.31,
+    "change_on_base_pct": -19.91822143,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-wastewater",
+     "sp-air",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 89550000.0,
+    "avoided_kg": 15023597.5,
+    "npv": 56984700.36,
+    "change_on_base_pct": -20.10697324,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-wastewater",
+     "sp-air",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 91200000.0,
+    "avoided_kg": 15129766.28,
+    "npv": 61046698.16,
+    "change_on_base_pct": -20.27062262,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-air",
+     "sp-solar"
+    ]
+   },
+   {
+    "capex": 91650000.0,
+    "avoided_kg": 15285826.28,
+    "npv": 59753629.21,
+    "change_on_base_pct": -20.45937443,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-air",
+     "sp-solar",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 91700000.0,
+    "avoided_kg": 15321266.63,
+    "npv": 60451253.72,
+    "change_on_base_pct": -20.52797406,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-wastewater",
+     "sp-air",
+     "sp-humidity",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 92150000.0,
+    "avoided_kg": 15477326.63,
+    "npv": 59158184.77,
+    "change_on_base_pct": -20.71672587,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-wastewater",
+     "sp-air",
+     "sp-humidity",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 93000000.0,
+    "avoided_kg": 15671084.84,
+    "npv": 62564417.83,
+    "change_on_base_pct": -21.05420996,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 93450000.0,
+    "avoided_kg": 15827144.84,
+    "npv": 61271348.88,
+    "change_on_base_pct": -21.24296177,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 93700000.0,
+    "avoided_kg": 16077453.08,
+    "npv": 64829160.27,
+    "change_on_base_pct": -21.54418974,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-air",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 94150000.0,
+    "avoided_kg": 16233513.08,
+    "npv": 63536091.32,
+    "change_on_base_pct": -21.73294155,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-air",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 96050000.0,
+    "avoided_kg": 16280873.98,
+    "npv": 63444833.28,
+    "change_on_base_pct": -21.85271438,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-humidity",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 96300000.0,
+    "avoided_kg": 16531182.21,
+    "npv": 67002644.68,
+    "change_on_base_pct": -22.15394237,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-air",
+     "sp-humidity",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 96750000.0,
+    "avoided_kg": 16687242.21,
+    "npv": 65709575.73,
+    "change_on_base_pct": -22.34269418,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-air",
+     "sp-humidity",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 99350000.0,
+    "avoided_kg": 16841139.88,
+    "npv": 66526246.9,
+    "change_on_base_pct": -22.54957453,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-led",
+     "sp-air",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 101250000.0,
+    "avoided_kg": 16888421.18,
+    "npv": 66434779.0,
+    "change_on_base_pct": -22.66934737,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-led",
+     "sp-humidity",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 101500000.0,
+    "avoided_kg": 17137906.49,
+    "npv": 69990556.8,
+    "change_on_base_pct": -22.96837847,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-led",
+     "sp-air",
+     "sp-humidity",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 101950000.0,
+    "avoided_kg": 17293966.49,
+    "npv": 68697487.85,
+    "change_on_base_pct": -23.15713027,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-led",
+     "sp-air",
+     "sp-humidity",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 104700000.0,
+    "avoided_kg": 17351917.15,
+    "npv": 68165243.55,
+    "change_on_base_pct": -23.25549582,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-drives",
+     "sp-air",
+     "sp-humidity",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 105150000.0,
+    "avoided_kg": 17507977.15,
+    "npv": 66872174.6,
+    "change_on_base_pct": -23.44424763,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-drives",
+     "sp-air",
+     "sp-humidity",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 107750000.0,
+    "avoided_kg": 17660834.96,
+    "npv": 67686510.48,
+    "change_on_base_pct": -23.648495,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-led",
+     "sp-drives",
+     "sp-air",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 109650000.0,
+    "avoided_kg": 17707447.85,
+    "npv": 67593613.08,
+    "change_on_base_pct": -23.76674347,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-led",
+     "sp-drives",
+     "sp-humidity",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 109900000.0,
+    "avoided_kg": 17953934.14,
+    "npv": 71143395.13,
+    "change_on_base_pct": -24.06173543,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-led",
+     "sp-drives",
+     "sp-air",
+     "sp-humidity",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 110350000.0,
+    "avoided_kg": 18109994.14,
+    "npv": 69850326.18,
+    "change_on_base_pct": -24.25048724,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-led",
+     "sp-drives",
+     "sp-air",
+     "sp-humidity",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 119400000.0,
+    "avoided_kg": 18211978.77,
+    "npv": 64785258.06,
+    "change_on_base_pct": -24.40838051,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-led",
+     "sp-motors",
+     "sp-drives",
+     "sp-air",
+     "sp-humidity",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 122750000.0,
+    "avoided_kg": 18321514.7,
+    "npv": 54310238.84,
+    "change_on_base_pct": -24.5389427,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-sunheat",
+     "sp-air",
+     "sp-humidity",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 125350000.0,
+    "avoided_kg": 18475412.37,
+    "npv": 55126910.01,
+    "change_on_base_pct": -24.74582305,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-sunheat",
+     "sp-led",
+     "sp-air",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 127250000.0,
+    "avoided_kg": 18522693.68,
+    "npv": 55035442.11,
+    "change_on_base_pct": -24.86559588,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-sunheat",
+     "sp-led",
+     "sp-humidity",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 127500000.0,
+    "avoided_kg": 18772178.98,
+    "npv": 58591219.91,
+    "change_on_base_pct": -25.16462698,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-sunheat",
+     "sp-led",
+     "sp-air",
+     "sp-humidity",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 127950000.0,
+    "avoided_kg": 18928238.98,
+    "npv": 57298150.96,
+    "change_on_base_pct": -25.35337879,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-sunheat",
+     "sp-led",
+     "sp-air",
+     "sp-humidity",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 130200000.0,
+    "avoided_kg": 19011734.61,
+    "npv": 67606558.95,
+    "change_on_base_pct": -25.5213724,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-air",
+     "sp-solar"
+    ]
+   },
+   {
+    "capex": 130650000.0,
+    "avoided_kg": 19167794.61,
+    "npv": 66313490.0,
+    "change_on_base_pct": -25.71012421,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-air",
+     "sp-solar",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 130700000.0,
+    "avoided_kg": 19203234.96,
+    "npv": 67011114.51,
+    "change_on_base_pct": -25.77872383,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-air",
+     "sp-humidity",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 131150000.0,
+    "avoided_kg": 19359294.96,
+    "npv": 65718045.56,
+    "change_on_base_pct": -25.96747564,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-air",
+     "sp-humidity",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 132000000.0,
+    "avoided_kg": 19553053.17,
+    "npv": 69124278.62,
+    "change_on_base_pct": -26.30495974,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 132450000.0,
+    "avoided_kg": 19709113.17,
+    "npv": 67831209.67,
+    "change_on_base_pct": -26.49371155,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 132700000.0,
+    "avoided_kg": 19959421.4,
+    "npv": 71389021.06,
+    "change_on_base_pct": -26.79493952,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-air",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 133150000.0,
+    "avoided_kg": 20115481.4,
+    "npv": 70095952.11,
+    "change_on_base_pct": -26.98369133,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-air",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 135050000.0,
+    "avoided_kg": 20162842.3,
+    "npv": 70004694.07,
+    "change_on_base_pct": -27.10346416,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-humidity",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 135300000.0,
+    "avoided_kg": 20413150.54,
+    "npv": 73562505.47,
+    "change_on_base_pct": -27.40469216,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-air",
+     "sp-humidity",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 135750000.0,
+    "avoided_kg": 20569210.54,
+    "npv": 72269436.52,
+    "change_on_base_pct": -27.59344396,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-air",
+     "sp-humidity",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 138350000.0,
+    "avoided_kg": 20723108.21,
+    "npv": 73086107.69,
+    "change_on_base_pct": -27.80032432,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-led",
+     "sp-air",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 140250000.0,
+    "avoided_kg": 20770389.51,
+    "npv": 72994639.79,
+    "change_on_base_pct": -27.92009715,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-led",
+     "sp-humidity",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 140500000.0,
+    "avoided_kg": 21019874.82,
+    "npv": 76550417.59,
+    "change_on_base_pct": -28.21912825,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-led",
+     "sp-air",
+     "sp-humidity",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 140950000.0,
+    "avoided_kg": 21175934.82,
+    "npv": 75257348.64,
+    "change_on_base_pct": -28.40788005,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-led",
+     "sp-air",
+     "sp-humidity",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 143700000.0,
+    "avoided_kg": 21233885.48,
+    "npv": 74725104.34,
+    "change_on_base_pct": -28.50624561,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-drives",
+     "sp-air",
+     "sp-humidity",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 144150000.0,
+    "avoided_kg": 21389945.48,
+    "npv": 73432035.39,
+    "change_on_base_pct": -28.69499741,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-drives",
+     "sp-air",
+     "sp-humidity",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 146750000.0,
+    "avoided_kg": 21542803.29,
+    "npv": 74246371.27,
+    "change_on_base_pct": -28.89924478,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-led",
+     "sp-drives",
+     "sp-air",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 148650000.0,
+    "avoided_kg": 21589416.17,
+    "npv": 74153473.87,
+    "change_on_base_pct": -29.01749326,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-led",
+     "sp-drives",
+     "sp-humidity",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 148900000.0,
+    "avoided_kg": 21835902.47,
+    "npv": 77703255.92,
+    "change_on_base_pct": -29.31248522,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-led",
+     "sp-drives",
+     "sp-air",
+     "sp-humidity",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 149350000.0,
+    "avoided_kg": 21991962.47,
+    "npv": 76410186.97,
+    "change_on_base_pct": -29.50123702,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-led",
+     "sp-drives",
+     "sp-air",
+     "sp-humidity",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 158400000.0,
+    "avoided_kg": 22093947.1,
+    "npv": 71345118.85,
+    "change_on_base_pct": -29.65913029,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-led",
+     "sp-motors",
+     "sp-drives",
+     "sp-air",
+     "sp-humidity",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 170300000.0,
+    "avoided_kg": 22260259.38,
+    "npv": 59752528.07,
+    "change_on_base_pct": -29.88276541,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-wastewater",
+     "dy-sunheat",
+     "dy-solar",
+     "sp-led",
+     "sp-drives",
+     "sp-air",
+     "sp-humidity",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage"
+    ]
+   },
+   {
+    "capex": 170750000.0,
+    "avoided_kg": 22416319.38,
+    "npv": 58459459.12,
+    "change_on_base_pct": -30.07151722,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-wastewater",
+     "dy-sunheat",
+     "dy-solar",
+     "sp-led",
+     "sp-drives",
+     "sp-air",
+     "sp-humidity",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "capex": 179800000.0,
+    "avoided_kg": 22518304.01,
+    "npv": 53394391.0,
+    "change_on_base_pct": -30.22941049,
+    "measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-wastewater",
+     "dy-sunheat",
+     "dy-solar",
+     "sp-led",
+     "sp-motors",
+     "sp-drives",
+     "sp-air",
+     "sp-humidity",
+     "sp-solar",
+     "sp-meters",
+     "sp-manage"
+    ]
+   }
+  ],
+  "curve": {
+   "alone": [
+    {
+     "id": "dy-insulation",
+     "kind": "steam_insulation",
+     "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+     "avoided_kg": 1424753.154,
+     "net_cost": -11104512.68,
+     "capex": 3100000.0,
+     "after": [],
+     "order_year": 1,
+     "first_year": 2028,
+     "chosen": true,
+     "cost_per_tonne": {
+      "value": -7793.990595,
+      "reason": null
+     }
+    },
+    {
+     "id": "dy-traps",
+     "kind": "steam_traps",
+     "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+     "avoided_kg": 1010279.509,
+     "net_cost": -7074966.109,
+     "capex": 900000.0,
+     "after": [],
+     "order_year": 1,
+     "first_year": 2028,
+     "chosen": true,
+     "cost_per_tonne": {
+      "value": -7002.978922,
+      "reason": null
+     }
+    },
+    {
+     "id": "dy-tuning",
+     "kind": "boiler_tuning",
+     "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+     "avoided_kg": 775586.9103,
+     "net_cost": -5390467.766,
+     "capex": 400000.0,
+     "after": [],
+     "order_year": 1,
+     "first_year": 2027,
+     "chosen": true,
+     "cost_per_tonne": {
+      "value": -6950.178883,
+      "reason": null
+     }
+    },
+    {
+     "id": "sp-manage",
+     "kind": "energy_management",
+     "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+     "avoided_kg": 958963.2021,
+     "net_cost": -6096761.998,
+     "capex": 900000.0,
+     "after": [
+      "sp-meters"
+     ],
+     "order_year": 1,
+     "first_year": 2028,
+     "chosen": true,
+     "cost_per_tonne": {
+      "value": -6357.660006,
+      "reason": null
+     }
+    },
+    {
+     "id": "sp-air",
+     "kind": "compressed_air_leaks",
+     "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+     "avoided_kg": 417644.64,
+     "net_cost": -2400626.782,
+     "capex": 700000.0,
+     "after": [],
+     "order_year": 1,
+     "first_year": 2027,
+     "chosen": true,
+     "cost_per_tonne": {
+      "value": -5748.012908,
+      "reason": null
+     }
+    },
+    {
+     "id": "dy-condensate",
+     "kind": "condensate_recovery",
+     "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+     "avoided_kg": 1243420.935,
+     "net_cost": -6892234.031,
+     "capex": 4600000.0,
+     "after": [],
+     "order_year": 1,
+     "first_year": 2028,
+     "chosen": true,
+     "cost_per_tonne": {
+      "value": -5542.961229,
+      "reason": null
+     }
+    },
+    {
+     "id": "sp-led",
+     "kind": "led_lighting",
+     "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+     "avoided_kg": 626466.96,
+     "net_cost": -3216753.103,
+     "capex": 5200000.0,
+     "after": [],
+     "order_year": 1,
+     "first_year": 2028,
+     "chosen": true,
+     "cost_per_tonne": {
+      "value": -5134.753001,
+      "reason": null
+     }
+    },
+    {
+     "id": "sp-humidity",
+     "kind": "hvac_optimization",
+     "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+     "avoided_kg": 467761.9968,
+     "net_cost": -2342584.914,
+     "capex": 2600000.0,
+     "after": [],
+     "order_year": 1,
+     "first_year": 2028,
+     "chosen": true,
+     "cost_per_tonne": {
+      "value": -5008.070193,
+      "reason": null
+     }
+    },
+    {
+     "id": "dy-wastewater",
+     "kind": "wastewater_heat_recovery",
+     "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+     "avoided_kg": 3100780.956,
+     "net_cost": -14573112.87,
+     "capex": 13500000.0,
+     "after": [],
+     "order_year": 1,
+     "first_year": 2028,
+     "chosen": true,
+     "cost_per_tonne": {
+      "value": -4699.820169,
+      "reason": null
+     }
+    },
+    {
+     "id": "dy-economizer",
+     "kind": "economizer",
+     "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+     "avoided_kg": 1572244.679,
+     "net_cost": -6748082.498,
+     "capex": 7800000.0,
+     "after": [],
+     "order_year": 1,
+     "first_year": 2028,
+     "chosen": false,
+     "cost_per_tonne": {
+      "value": -4292.005302,
+      "reason": null
+     }
+    },
+    {
+     "id": "sp-solar",
+     "kind": "rooftop_pv",
+     "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+     "avoided_kg": 7339974.161,
+     "net_cost": -15469082.75,
+     "capex": 68000000.0,
+     "after": [],
+     "order_year": 1,
+     "first_year": 2028,
+     "chosen": false,
+     "cost_per_tonne": {
+      "value": -2107.511881,
+      "reason": null
+     }
+    },
+    {
+     "id": "sp-drives",
+     "kind": "variable_speed_drives",
+     "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+     "avoided_kg": 848208.4209,
+     "net_cost": -1474136.88,
+     "capex": 8400000.0,
+     "after": [],
+     "order_year": 1,
+     "first_year": 2028,
+     "chosen": false,
+     "cost_per_tonne": {
+      "value": -1737.941812,
+      "reason": null
+     }
+    },
+    {
+     "id": "dy-solar",
+     "kind": "rooftop_pv",
+     "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+     "avoided_kg": 3881968.326,
+     "net_cost": -6559860.79,
+     "capex": 39000000.0,
+     "after": [],
+     "order_year": 1,
+     "first_year": 2028,
+     "chosen": false,
+     "cost_per_tonne": {
+      "value": -1689.82852,
+      "reason": null
+     }
+    },
+    {
+     "id": "dy-boiler",
+     "kind": "boiler_replacement",
+     "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+     "avoided_kg": 3328524.382,
+     "net_cost": 404360.2136,
+     "capex": 36000000.0,
+     "after": [],
+     "order_year": 1,
+     "first_year": 2028,
+     "chosen": false,
+     "cost_per_tonne": {
+      "value": 121.4833263,
+      "reason": null
+     }
+    },
+    {
+     "id": "dy-sunheat",
+     "kind": "solar_thermal",
+     "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+     "avoided_kg": 1679529.268,
+     "net_cost": 10938949.02,
+     "capex": 26000000.0,
+     "after": [],
+     "order_year": 1,
+     "first_year": 2028,
+     "chosen": true,
+     "cost_per_tonne": {
+      "value": 6513.104135,
+      "reason": null
+     }
+    },
+    {
+     "id": "sp-cooling",
+     "kind": "refrigerant_leaks",
+     "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+     "avoided_kg": 156060.0,
+     "net_cost": 1293068.951,
+     "capex": 450000.0,
+     "after": [],
+     "order_year": 1,
+     "first_year": 2027,
+     "chosen": true,
+     "cost_per_tonne": {
+      "value": 8285.716715,
+      "reason": null
+     }
+    },
+    {
+     "id": "sp-motors",
+     "kind": "efficient_motors",
+     "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+     "avoided_kg": 281984.1825,
+     "net_cost": 6101999.266,
+     "capex": 9500000.0,
+     "after": [],
+     "order_year": 1,
+     "first_year": 2028,
+     "chosen": false,
+     "cost_per_tonne": {
+      "value": 21639.50904,
+      "reason": null
+     }
+    },
+    {
+     "id": "dy-heatpump",
+     "kind": "heat_pump",
+     "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+     "avoided_kg": 834801.6171,
+     "net_cost": 32979400.7,
+     "capex": 34000000.0,
+     "after": [],
+     "order_year": 1,
+     "first_year": 2028,
+     "chosen": false,
+     "cost_per_tonne": {
+      "value": 39505.67419,
+      "reason": null
+     }
+    },
+    {
+     "id": "sp-meters",
+     "kind": "metering",
+     "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+     "avoided_kg": 0.0,
+     "net_cost": 2178415.547,
+     "capex": 1600000.0,
+     "after": [],
+     "order_year": 1,
+     "first_year": 2028,
+     "chosen": true,
+     "cost_per_tonne": {
+      "value": null,
+      "reason": "NO_ABATEMENT"
+     }
+    }
+   ],
+   "in_portfolio": [
+    {
+     "id": "dy-insulation",
+     "kind": "steam_insulation",
+     "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+     "avoided_kg": 1424753.154,
+     "net_cost": -11104512.68,
+     "capex": 3100000.0,
+     "cost_per_tonne": {
+      "value": -7793.990595,
+      "reason": null
+     }
+    },
+    {
+     "id": "dy-traps",
+     "kind": "steam_traps",
+     "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+     "avoided_kg": 1010279.509,
+     "net_cost": -7074966.109,
+     "capex": 900000.0,
+     "cost_per_tonne": {
+      "value": -7002.978922,
+      "reason": null
+     }
+    },
+    {
+     "id": "dy-tuning",
+     "kind": "boiler_tuning",
+     "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+     "avoided_kg": 709972.2577,
+     "net_cost": -4722983.416,
+     "capex": 400000.0,
+     "cost_per_tonne": {
+      "value": -6652.349251,
+      "reason": null
+     }
+    },
+    {
+     "id": "dy-condensate",
+     "kind": "condensate_recovery",
+     "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+     "avoided_kg": 1209915.58,
+     "net_cost": -6551390.959,
+     "capex": 4600000.0,
+     "cost_per_tonne": {
+      "value": -5414.750473,
+      "reason": null
+     }
+    },
+    {
+     "id": "dy-wastewater",
+     "kind": "wastewater_heat_recovery",
+     "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+     "avoided_kg": 3017226.978,
+     "net_cost": -13723135.46,
+     "capex": 13500000.0,
+     "cost_per_tonne": {
+      "value": -4548.260891,
+      "reason": null
+     }
+    },
+    {
+     "id": "dy-sunheat",
+     "kind": "solar_thermal",
+     "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+     "avoided_kg": 1634272.491,
+     "net_cost": 11399336.89,
+     "capex": 26000000.0,
+     "cost_per_tonne": {
+      "value": 6975.175163,
+      "reason": null
+     }
+    },
+    {
+     "id": "sp-air",
+     "kind": "compressed_air_leaks",
+     "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+     "avoided_kg": 417644.64,
+     "net_cost": -2400626.782,
+     "capex": 700000.0,
+     "cost_per_tonne": {
+      "value": -5748.012908,
+      "reason": null
+     }
+    },
+    {
+     "id": "sp-led",
+     "kind": "led_lighting",
+     "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+     "avoided_kg": 626466.96,
+     "net_cost": -3216753.103,
+     "capex": 5200000.0,
+     "cost_per_tonne": {
+      "value": -5134.753001,
+      "reason": null
+     }
+    },
+    {
+     "id": "sp-humidity",
+     "kind": "hvac_optimization",
+     "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+     "avoided_kg": 467761.9968,
+     "net_cost": -2342584.914,
+     "capex": 2600000.0,
+     "cost_per_tonne": {
+      "value": -5008.070193,
+      "reason": null
+     }
+    },
+    {
+     "id": "sp-cooling",
+     "kind": "refrigerant_leaks",
+     "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+     "avoided_kg": 156060.0,
+     "net_cost": 1293068.951,
+     "capex": 450000.0,
+     "cost_per_tonne": {
+      "value": 8285.716715,
+      "reason": null
+     }
+    },
+    {
+     "id": "sp-meters",
+     "kind": "metering",
+     "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+     "avoided_kg": 0.0,
+     "net_cost": 2178415.547,
+     "capex": 1600000.0,
+     "cost_per_tonne": {
+      "value": null,
+      "reason": "NO_ABATEMENT"
+     }
+    },
+    {
+     "id": "sp-manage",
+     "kind": "energy_management",
+     "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+     "avoided_kg": 914859.9281,
+     "net_cost": -5565303.261,
+     "capex": 900000.0,
+     "cost_per_tonne": {
+      "value": -6083.229891,
+      "reason": null
+     }
+    }
+   ],
+   "sum_alone_kg": 11861247.53,
+   "together_kg": 11589213.49,
+   "interactions": [
+    {
+     "a": "dy-tuning",
+     "b": "dy-wastewater",
+     "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+     "overlap_kg": 83553.97784
+    },
+    {
+     "a": "dy-tuning",
+     "b": "dy-sunheat",
+     "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+     "overlap_kg": 45256.77667
+    },
+    {
+     "a": "dy-insulation",
+     "b": "dy-tuning",
+     "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+     "overlap_kg": 38391.55206
+    },
+    {
+     "a": "dy-tuning",
+     "b": "dy-condensate",
+     "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+     "overlap_kg": 33505.35452
+    },
+    {
+     "a": "dy-traps",
+     "b": "dy-tuning",
+     "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+     "overlap_kg": 27223.10055
+    },
+    {
+     "a": "sp-led",
+     "b": "sp-manage",
+     "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+     "overlap_kg": 18794.0088
+    },
+    {
+     "a": "sp-humidity",
+     "b": "sp-manage",
+     "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+     "overlap_kg": 14032.8599
+    },
+    {
+     "a": "sp-air",
+     "b": "sp-manage",
+     "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+     "overlap_kg": 11276.40528
+    }
+   ]
+  },
+  "mv_plan": [
+   {
+    "id": "dy-tuning",
+    "kind": "boiler_tuning",
+    "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+    "status": "NOT_STARTED",
+    "option": "Option A (one variable measured) or B (all measured) at the equipment",
+    "boundary": "Boiler",
+    "instruments": "Flue gas analyser; gas meter; steam meter",
+    "normalise": "Steam output",
+    "interval": "Monthly for the first year, then yearly",
+    "baseline": "12 months before the work, same meters",
+    "reporting": "At least 12 months after commissioning",
+    "uncertainty": "To be worked out from the class of the meters and the sample; not known before measuring",
+    "retention": "As long as the report that uses it, at least 5 years",
+    "reviewer": "NOT_NAMED"
+   },
+   {
+    "id": "dy-insulation",
+    "kind": "steam_insulation",
+    "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+    "status": "NOT_STARTED",
+    "option": "Option A (one variable measured) or B (all measured) at the equipment",
+    "boundary": "Steam network",
+    "instruments": "Surface temperatures; length of line; steam meter",
+    "normalise": "Hours under steam",
+    "interval": "Monthly for the first year, then yearly",
+    "baseline": "12 months before the work, same meters",
+    "reporting": "At least 12 months after commissioning",
+    "uncertainty": "To be worked out from the class of the meters and the sample; not known before measuring",
+    "retention": "As long as the report that uses it, at least 5 years",
+    "reviewer": "NOT_NAMED"
+   },
+   {
+    "id": "dy-traps",
+    "kind": "steam_traps",
+    "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+    "status": "NOT_STARTED",
+    "option": "Option A (one variable measured) or B (all measured) at the equipment",
+    "boundary": "Steam traps",
+    "instruments": "Ultrasonic or temperature test of every trap",
+    "normalise": "Hours under steam",
+    "interval": "Monthly for the first year, then yearly",
+    "baseline": "12 months before the work, same meters",
+    "reporting": "At least 12 months after commissioning",
+    "uncertainty": "To be worked out from the class of the meters and the sample; not known before measuring",
+    "retention": "As long as the report that uses it, at least 5 years",
+    "reviewer": "NOT_NAMED"
+   },
+   {
+    "id": "dy-condensate",
+    "kind": "condensate_recovery",
+    "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+    "status": "NOT_STARTED",
+    "option": "Option B: meter in the return line",
+    "boundary": "Condensate network",
+    "instruments": "Flow and temperature of the returned condensate",
+    "normalise": "Steam output",
+    "interval": "Monthly for the first year, then yearly",
+    "baseline": "12 months before the work, same meters",
+    "reporting": "At least 12 months after commissioning",
+    "uncertainty": "To be worked out from the class of the meters and the sample; not known before measuring",
+    "retention": "As long as the report that uses it, at least 5 years",
+    "reviewer": "NOT_NAMED"
+   },
+   {
+    "id": "dy-wastewater",
+    "kind": "wastewater_heat_recovery",
+    "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+    "status": "NOT_STARTED",
+    "option": "Option B at the heat exchanger",
+    "boundary": "Heat exchanger",
+    "instruments": "Flow and temperatures on both sides",
+    "normalise": "Fabric produced",
+    "interval": "Monthly for the first year, then yearly",
+    "baseline": "12 months before the work, same meters",
+    "reporting": "At least 12 months after commissioning",
+    "uncertainty": "To be worked out from the class of the meters and the sample; not known before measuring",
+    "retention": "As long as the report that uses it, at least 5 years",
+    "reviewer": "NOT_NAMED"
+   },
+   {
+    "id": "dy-sunheat",
+    "kind": "solar_thermal",
+    "facility_id": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+    "status": "NOT_STARTED",
+    "option": "Option B: heat meter",
+    "boundary": "Collector loop",
+    "instruments": "Heat meter",
+    "normalise": "Irradiation and hot-water demand",
+    "interval": "Monthly for the first year, then yearly",
+    "baseline": "12 months before the work, same meters",
+    "reporting": "At least 12 months after commissioning",
+    "uncertainty": "To be worked out from the class of the meters and the sample; not known before measuring",
+    "retention": "As long as the report that uses it, at least 5 years",
+    "reviewer": "NOT_NAMED"
+   },
+   {
+    "id": "sp-led",
+    "kind": "led_lighting",
+    "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+    "status": "NOT_STARTED",
+    "option": "Option A (one variable measured) or B (all measured) at the equipment",
+    "boundary": "Lighting circuits",
+    "instruments": "Power logger on sample circuits; run hours",
+    "normalise": "Run hours and light level",
+    "interval": "Monthly for the first year, then yearly",
+    "baseline": "12 months before the work, same meters",
+    "reporting": "At least 12 months after commissioning",
+    "uncertainty": "To be worked out from the class of the meters and the sample; not known before measuring",
+    "retention": "As long as the report that uses it, at least 5 years",
+    "reviewer": "NOT_NAMED"
+   },
+   {
+    "id": "sp-air",
+    "kind": "compressed_air_leaks",
+    "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+    "status": "NOT_STARTED",
+    "option": "Option A (one variable measured) or B (all measured) at the equipment",
+    "boundary": "Compressor room",
+    "instruments": "Power meter; leak test with the plant standing still",
+    "normalise": "Hours and pressure",
+    "interval": "Monthly for the first year, then yearly",
+    "baseline": "12 months before the work, same meters",
+    "reporting": "At least 12 months after commissioning",
+    "uncertainty": "To be worked out from the class of the meters and the sample; not known before measuring",
+    "retention": "As long as the report that uses it, at least 5 years",
+    "reviewer": "NOT_NAMED"
+   },
+   {
+    "id": "sp-humidity",
+    "kind": "hvac_optimization",
+    "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+    "status": "NOT_STARTED",
+    "option": "Option C (whole facility) or B at the plant room",
+    "boundary": "Air conditioning plant",
+    "instruments": "Power meter; temperature and humidity",
+    "normalise": "Weather and production",
+    "interval": "Monthly for the first year, then yearly",
+    "baseline": "12 months before the work, same meters",
+    "reporting": "At least 12 months after commissioning",
+    "uncertainty": "To be worked out from the class of the meters and the sample; not known before measuring",
+    "retention": "As long as the report that uses it, at least 5 years",
+    "reviewer": "NOT_NAMED"
+   },
+   {
+    "id": "sp-meters",
+    "kind": "metering",
+    "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+    "status": "NOT_STARTED",
+    "option": "None: it provides the measurements",
+    "boundary": "Whole site",
+    "instruments": "Sub-meters",
+    "normalise": "None",
+    "interval": "Monthly for the first year, then yearly",
+    "baseline": "12 months before the work, same meters",
+    "reporting": "At least 12 months after commissioning",
+    "uncertainty": "To be worked out from the class of the meters and the sample; not known before measuring",
+    "retention": "As long as the report that uses it, at least 5 years",
+    "reviewer": "NOT_NAMED"
+   },
+   {
+    "id": "sp-manage",
+    "kind": "energy_management",
+    "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+    "status": "NOT_STARTED",
+    "option": "Option C: whole facility",
+    "boundary": "Whole site",
+    "instruments": "Main meters; production records",
+    "normalise": "Production and weather",
+    "interval": "Monthly",
+    "baseline": "12 months before the work, same meters",
+    "reporting": "At least 12 months after commissioning",
+    "uncertainty": "To be worked out from the class of the meters and the sample; not known before measuring",
+    "retention": "As long as the report that uses it, at least 5 years",
+    "reviewer": "NOT_NAMED"
+   },
+   {
+    "id": "sp-cooling",
+    "kind": "refrigerant_leaks",
+    "facility_id": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+    "status": "NOT_STARTED",
+    "option": "Mass balance of the refrigerant",
+    "boundary": "Cooling equipment",
+    "instruments": "Scales; service log",
+    "normalise": "Charge of the equipment",
+    "interval": "Monthly for the first year, then yearly",
+    "baseline": "12 months before the work, same meters",
+    "reporting": "At least 12 months after commissioning",
+    "uncertainty": "To be worked out from the class of the meters and the sample; not known before measuring",
+    "retention": "As long as the report that uses it, at least 5 years",
+    "reviewer": "NOT_NAMED"
+   }
+  ],
+  "solver": {
+   "name": "carbonos-pareto-enumeration-1.0",
+   "objective": "max_reduction",
+   "status": "OPTIMAL",
+   "proof": "EVERY_COMBINATION_OF_EACH_SITE_CHECKED",
+   "gap": 0,
+   "combinations": 1536,
+   "allowed": 753,
+   "resolution": {
+    "kg": 0.001,
+    "money": 0.01
+   },
+   "ties": [
+    "LOWER_INVESTMENT",
+    "OTHER_FIGURE",
+    "FEWER_MEASURES",
+    "ORDER_IN_PLAN"
+   ],
+   "limits": {
+    "budget": 60000000.0,
+    "yearly_budgets": null,
+    "target_pct": 25,
+    "target_year": 2030
+   }
+  },
+  "scope3": "NOT_ESTIMATED",
+  "carbon_price": "NONE_ASSUMED",
+  "forecast_used": false,
+  "uncertainty": {
+   "accounting": {
+    "scope1": {
+     "status": "KNOWN",
+     "uncertainty_pct": "4.22"
+    },
+    "scope2_location": {
+     "status": "KNOWN",
+     "uncertainty_pct": "15.01"
+    },
+    "scope2_market": {
+     "status": "KNOWN",
+     "uncertainty_pct": "15.01"
+    }
+   },
+   "forecast": "NOT_USED",
+   "scenario": "SEE_SENSITIVITY",
+   "combined": null
+  },
+  "evidence": {
+   "counts": {
+    "APPROVED_RECORD": 0,
+    "MEASURED": 0,
+    "SUPPLIER_QUOTE": 0,
+    "ENGINEER": 0,
+    "PUBLISHED": 0,
+    "ILLUSTRATIVE": 172
+   },
+   "total": 172,
+   "weak": [
+    {
+     "where": "economy",
+     "key": "discount_pct"
+    },
+    {
+     "where": "economy",
+     "key": "growth_pct"
+    },
+    {
+     "where": "economy",
+     "key": "grid_change_pct"
+    },
+    {
+     "where": "economy",
+     "key": "price_change_pct"
+    },
+    {
+     "where": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+     "key": "lighting_pct"
+    },
+    {
+     "where": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+     "key": "motors_pct"
+    },
+    {
+     "where": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+     "key": "compressed_air_pct"
+    },
+    {
+     "where": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+     "key": "hvac_pct"
+    },
+    {
+     "where": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+     "key": "operation"
+    },
+    {
+     "where": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+     "key": "boiler_fuel_pct"
+    },
+    {
+     "where": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+     "key": "stack_loss_pct"
+    },
+    {
+     "where": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+     "key": "other_loss_pct"
+    },
+    {
+     "where": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+     "key": "distribution_loss_pct"
+    },
+    {
+     "where": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+     "key": "trap_loss_pct"
+    },
+    {
+     "where": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+     "key": "condensate_loss_pct"
+    },
+    {
+     "where": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+     "key": "hot_water_pct"
+    },
+    {
+     "where": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+     "key": "roof_m2"
+    },
+    {
+     "where": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+     "key": "pv_limit_kw"
+    },
+    {
+     "where": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+     "key": "max_downtime_days"
+    },
+    {
+     "where": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+     "key": "price_electricity"
+    },
+    {
+     "where": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+     "key": "price_gas"
+    },
+    {
+     "where": "9a67b99e-c1ac-4f3e-a08b-688f1273496b",
+     "key": "price_export"
+    },
+    {
+     "where": "dy-tuning",
+     "key": "stack_loss_cut_pct"
+    },
+    {
+     "where": "dy-tuning",
+     "key": "capex"
+    },
+    {
+     "where": "dy-tuning",
+     "key": "opex_change"
+    },
+    {
+     "where": "dy-tuning",
+     "key": "life_years"
+    },
+    {
+     "where": "dy-tuning",
+     "key": "lead_months"
+    },
+    {
+     "where": "dy-tuning",
+     "key": "downtime_days"
+    },
+    {
+     "where": "dy-economizer",
+     "key": "stack_heat_recovered_pct"
+    },
+    {
+     "where": "dy-economizer",
+     "key": "capex"
+    },
+    {
+     "where": "dy-economizer",
+     "key": "opex_change"
+    },
+    {
+     "where": "dy-economizer",
+     "key": "life_years"
+    },
+    {
+     "where": "dy-economizer",
+     "key": "lead_months"
+    },
+    {
+     "where": "dy-economizer",
+     "key": "downtime_days"
+    },
+    {
+     "where": "dy-boiler",
+     "key": "new_stack_loss_pct"
+    },
+    {
+     "where": "dy-boiler",
+     "key": "new_other_loss_pct"
+    },
+    {
+     "where": "dy-boiler",
+     "key": "capex"
+    },
+    {
+     "where": "dy-boiler",
+     "key": "opex_change"
+    },
+    {
+     "where": "dy-boiler",
+     "key": "life_years"
+    },
+    {
+     "where": "dy-boiler",
+     "key": "lead_months"
+    },
+    {
+     "where": "dy-boiler",
+     "key": "downtime_days"
+    },
+    {
+     "where": "dy-insulation",
+     "key": "insulation_cut_pct"
+    },
+    {
+     "where": "dy-insulation",
+     "key": "capex"
+    },
+    {
+     "where": "dy-insulation",
+     "key": "opex_change"
+    },
+    {
+     "where": "dy-insulation",
+     "key": "life_years"
+    },
+    {
+     "where": "dy-insulation",
+     "key": "lead_months"
+    },
+    {
+     "where": "dy-insulation",
+     "key": "downtime_days"
+    },
+    {
+     "where": "dy-traps",
+     "key": "trap_cut_pct"
+    },
+    {
+     "where": "dy-traps",
+     "key": "capex"
+    },
+    {
+     "where": "dy-traps",
+     "key": "opex_change"
+    },
+    {
+     "where": "dy-traps",
+     "key": "life_years"
+    },
+    {
+     "where": "dy-traps",
+     "key": "lead_months"
+    },
+    {
+     "where": "dy-traps",
+     "key": "downtime_days"
+    },
+    {
+     "where": "dy-condensate",
+     "key": "condensate_cut_pct"
+    },
+    {
+     "where": "dy-condensate",
+     "key": "capex"
+    },
+    {
+     "where": "dy-condensate",
+     "key": "opex_change"
+    },
+    {
+     "where": "dy-condensate",
+     "key": "life_years"
+    },
+    {
+     "where": "dy-condensate",
+     "key": "lead_months"
+    },
+    {
+     "where": "dy-condensate",
+     "key": "downtime_days"
+    },
+    {
+     "where": "dy-wastewater",
+     "key": "hot_water_covered_pct"
+    },
+    {
+     "where": "dy-wastewater",
+     "key": "capex"
+    },
+    {
+     "where": "dy-wastewater",
+     "key": "opex_change"
+    },
+    {
+     "where": "dy-wastewater",
+     "key": "life_years"
+    },
+    {
+     "where": "dy-wastewater",
+     "key": "lead_months"
+    },
+    {
+     "where": "dy-wastewater",
+     "key": "downtime_days"
+    },
+    {
+     "where": "dy-heatpump",
+     "key": "heat_pump_covered_pct"
+    },
+    {
+     "where": "dy-heatpump",
+     "key": "cop"
+    },
+    {
+     "where": "dy-heatpump",
+     "key": "capex"
+    },
+    {
+     "where": "dy-heatpump",
+     "key": "opex_change"
+    },
+    {
+     "where": "dy-heatpump",
+     "key": "life_years"
+    },
+    {
+     "where": "dy-heatpump",
+     "key": "lead_months"
+    },
+    {
+     "where": "dy-heatpump",
+     "key": "downtime_days"
+    },
+    {
+     "where": "dy-sunheat",
+     "key": "collector_m2"
+    },
+    {
+     "where": "dy-sunheat",
+     "key": "collector_yield_kwh_per_m2"
+    },
+    {
+     "where": "dy-sunheat",
+     "key": "capex"
+    },
+    {
+     "where": "dy-sunheat",
+     "key": "opex_change"
+    },
+    {
+     "where": "dy-sunheat",
+     "key": "life_years"
+    },
+    {
+     "where": "dy-sunheat",
+     "key": "lead_months"
+    },
+    {
+     "where": "dy-sunheat",
+     "key": "downtime_days"
+    },
+    {
+     "where": "dy-solar",
+     "key": "capacity_kwp"
+    },
+    {
+     "where": "dy-solar",
+     "key": "yield_kwh_per_kwp"
+    },
+    {
+     "where": "dy-solar",
+     "key": "degradation_pct"
+    },
+    {
+     "where": "dy-solar",
+     "key": "roof_m2_per_kwp"
+    },
+    {
+     "where": "dy-solar",
+     "key": "export_allowed"
+    },
+    {
+     "where": "dy-solar",
+     "key": "attributes_kept"
+    },
+    {
+     "where": "dy-solar",
+     "key": "capex"
+    },
+    {
+     "where": "dy-solar",
+     "key": "opex_change"
+    },
+    {
+     "where": "dy-solar",
+     "key": "life_years"
+    },
+    {
+     "where": "dy-solar",
+     "key": "lead_months"
+    },
+    {
+     "where": "dy-solar",
+     "key": "downtime_days"
+    },
+    {
+     "where": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+     "key": "lighting_pct"
+    },
+    {
+     "where": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+     "key": "motors_pct"
+    },
+    {
+     "where": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+     "key": "compressed_air_pct"
+    },
+    {
+     "where": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+     "key": "hvac_pct"
+    },
+    {
+     "where": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+     "key": "operation"
+    },
+    {
+     "where": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+     "key": "boiler_fuel_pct"
+    },
+    {
+     "where": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+     "key": "stack_loss_pct"
+    },
+    {
+     "where": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+     "key": "other_loss_pct"
+    },
+    {
+     "where": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+     "key": "distribution_loss_pct"
+    },
+    {
+     "where": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+     "key": "trap_loss_pct"
+    },
+    {
+     "where": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+     "key": "condensate_loss_pct"
+    },
+    {
+     "where": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+     "key": "hot_water_pct"
+    },
+    {
+     "where": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+     "key": "roof_m2"
+    },
+    {
+     "where": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+     "key": "pv_limit_kw"
+    },
+    {
+     "where": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+     "key": "max_downtime_days"
+    },
+    {
+     "where": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+     "key": "price_electricity"
+    },
+    {
+     "where": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+     "key": "price_gas"
+    },
+    {
+     "where": "1344d68b-dfe7-4aa1-9f53-48accb1cb5bf",
+     "key": "price_export"
+    },
+    {
+     "where": "sp-led",
+     "key": "lighting_saving_pct"
+    },
+    {
+     "where": "sp-led",
+     "key": "capex"
+    },
+    {
+     "where": "sp-led",
+     "key": "opex_change"
+    },
+    {
+     "where": "sp-led",
+     "key": "life_years"
+    },
+    {
+     "where": "sp-led",
+     "key": "lead_months"
+    },
+    {
+     "where": "sp-led",
+     "key": "downtime_days"
+    },
+    {
+     "where": "sp-motors",
+     "key": "replaced_share_pct"
+    },
+    {
+     "where": "sp-motors",
+     "key": "efficiency_old_pct"
+    },
+    {
+     "where": "sp-motors",
+     "key": "efficiency_new_pct"
+    },
+    {
+     "where": "sp-motors",
+     "key": "capex"
+    },
+    {
+     "where": "sp-motors",
+     "key": "opex_change"
+    },
+    {
+     "where": "sp-motors",
+     "key": "life_years"
+    },
+    {
+     "where": "sp-motors",
+     "key": "lead_months"
+    },
+    {
+     "where": "sp-motors",
+     "key": "downtime_days"
+    },
+    {
+     "where": "sp-drives",
+     "key": "driven_share_pct"
+    },
+    {
+     "where": "sp-drives",
+     "key": "speed_ratio_pct"
+    },
+    {
+     "where": "sp-drives",
+     "key": "drive_saving_pct"
+    },
+    {
+     "where": "sp-drives",
+     "key": "capex"
+    },
+    {
+     "where": "sp-drives",
+     "key": "opex_change"
+    },
+    {
+     "where": "sp-drives",
+     "key": "life_years"
+    },
+    {
+     "where": "sp-drives",
+     "key": "lead_months"
+    },
+    {
+     "where": "sp-drives",
+     "key": "downtime_days"
+    },
+    {
+     "where": "sp-air",
+     "key": "leak_share_pct"
+    },
+    {
+     "where": "sp-air",
+     "key": "leak_repaired_pct"
+    },
+    {
+     "where": "sp-air",
+     "key": "capex"
+    },
+    {
+     "where": "sp-air",
+     "key": "opex_change"
+    },
+    {
+     "where": "sp-air",
+     "key": "life_years"
+    },
+    {
+     "where": "sp-air",
+     "key": "lead_months"
+    },
+    {
+     "where": "sp-air",
+     "key": "downtime_days"
+    },
+    {
+     "where": "sp-humidity",
+     "key": "hvac_saving_pct"
+    },
+    {
+     "where": "sp-humidity",
+     "key": "capex"
+    },
+    {
+     "where": "sp-humidity",
+     "key": "opex_change"
+    },
+    {
+     "where": "sp-humidity",
+     "key": "life_years"
+    },
+    {
+     "where": "sp-humidity",
+     "key": "lead_months"
+    },
+    {
+     "where": "sp-humidity",
+     "key": "downtime_days"
+    },
+    {
+     "where": "sp-solar",
+     "key": "capacity_kwp"
+    },
+    {
+     "where": "sp-solar",
+     "key": "yield_kwh_per_kwp"
+    },
+    {
+     "where": "sp-solar",
+     "key": "degradation_pct"
+    },
+    {
+     "where": "sp-solar",
+     "key": "roof_m2_per_kwp"
+    },
+    {
+     "where": "sp-solar",
+     "key": "export_allowed"
+    },
+    {
+     "where": "sp-solar",
+     "key": "attributes_kept"
+    },
+    {
+     "where": "sp-solar",
+     "key": "capex"
+    },
+    {
+     "where": "sp-solar",
+     "key": "opex_change"
+    },
+    {
+     "where": "sp-solar",
+     "key": "life_years"
+    },
+    {
+     "where": "sp-solar",
+     "key": "lead_months"
+    },
+    {
+     "where": "sp-solar",
+     "key": "downtime_days"
+    },
+    {
+     "where": "sp-meters",
+     "key": "capex"
+    },
+    {
+     "where": "sp-meters",
+     "key": "opex_change"
+    },
+    {
+     "where": "sp-meters",
+     "key": "life_years"
+    },
+    {
+     "where": "sp-meters",
+     "key": "lead_months"
+    },
+    {
+     "where": "sp-meters",
+     "key": "downtime_days"
+    },
+    {
+     "where": "sp-manage",
+     "key": "electricity_saving_pct"
+    },
+    {
+     "where": "sp-manage",
+     "key": "fuel_saving_pct"
+    },
+    {
+     "where": "sp-manage",
+     "key": "capex"
+    },
+    {
+     "where": "sp-manage",
+     "key": "opex_change"
+    },
+    {
+     "where": "sp-manage",
+     "key": "life_years"
+    },
+    {
+     "where": "sp-manage",
+     "key": "lead_months"
+    },
+    {
+     "where": "sp-manage",
+     "key": "downtime_days"
+    },
+    {
+     "where": "sp-cooling",
+     "key": "refrigerant_cut_pct"
+    },
+    {
+     "where": "sp-cooling",
+     "key": "capex"
+    },
+    {
+     "where": "sp-cooling",
+     "key": "opex_change"
+    },
+    {
+     "where": "sp-cooling",
+     "key": "life_years"
+    },
+    {
+     "where": "sp-cooling",
+     "key": "lead_months"
+    },
+    {
+     "where": "sp-cooling",
+     "key": "downtime_days"
+    }
+   ],
+   "status": "ILLUSTRATIVE"
+  },
+  "limitations": [
+   {
+    "code": "PLANNING_ESTIMATE"
+   },
+   {
+    "code": "REFERENCE_IS_NOT_A_FORECAST"
+   },
+   {
+    "code": "SCOPE3_AND_EQUIPMENT_NOT_COUNTED"
+   },
+   {
+    "code": "NO_OUTSIDE_ENGINEER"
+   },
+   {
+    "code": "FICTIONAL_DATA"
+   },
+   {
+    "code": "OWN_GENERATORS_UNCHANGED"
+   },
+   {
+    "code": "SOLAR_TYPICAL_DAY"
+   },
+   {
+    "code": "DOWNTIME_NOT_PRICED"
+   }
+  ]
+ },
+ "sensitivity": {
+  "contract": "carbonos-scenario/1",
+  "kind": "SENSITIVITY",
+  "data_class": "PLANNING_ONLY",
+  "status": "CALCULATED",
+  "reasons": [],
+  "cases": [
+   {
+    "name": "central",
+    "side": "central",
+    "changes": {},
+    "npv": 41831435.3,
+    "avoided_kg": 11589213.49,
+    "capex": 59950000.0,
+    "cost_per_tonne": {
+     "value": -3609.514599,
+     "reason": null
+    },
+    "still_fits": true,
+    "same_choice": true,
+    "best_measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-sunheat",
+     "sp-led",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "name": "price",
+    "side": "low",
+    "changes": {
+     "price": 0.8
+    },
+    "npv": 17591294.81,
+    "avoided_kg": 11589213.49,
+    "capex": 59950000.0,
+    "cost_per_tonne": {
+     "value": -1517.902385,
+     "reason": null
+    },
+    "still_fits": true,
+    "same_choice": true,
+    "best_measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-sunheat",
+     "sp-led",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "name": "price",
+    "side": "high",
+    "changes": {
+     "price": 1.2
+    },
+    "npv": 66071575.8,
+    "avoided_kg": 11589213.49,
+    "capex": 59950000.0,
+    "cost_per_tonne": {
+     "value": -5701.126813,
+     "reason": null
+    },
+    "still_fits": true,
+    "same_choice": true,
+    "best_measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-sunheat",
+     "sp-led",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "name": "saving",
+    "side": "low",
+    "changes": {
+     "saving": 0.75
+    },
+    "npv": 12098719.19,
+    "avoided_kg": 8745992.096,
+    "capex": 59950000.0,
+    "cost_per_tonne": {
+     "value": -1383.344401,
+     "reason": null
+    },
+    "still_fits": true,
+    "same_choice": true,
+    "best_measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-sunheat",
+     "sp-led",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "name": "saving",
+    "side": "high",
+    "changes": {
+     "saving": 1.1
+    },
+    "npv": 53621177.38,
+    "avoided_kg": 12716659.55,
+    "capex": 59950000.0,
+    "cost_per_tonne": {
+     "value": -4216.608707,
+     "reason": null
+    },
+    "still_fits": true,
+    "same_choice": true,
+    "best_measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-sunheat",
+     "sp-led",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "name": "capex",
+    "side": "low",
+    "changes": {
+     "capex": 0.9
+    },
+    "npv": 48128645.19,
+    "avoided_kg": 11589213.49,
+    "capex": 53955000.0,
+    "cost_per_tonne": {
+     "value": -4152.882783,
+     "reason": null
+    },
+    "still_fits": true,
+    "same_choice": false,
+    "best_measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-air",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "name": "capex",
+    "side": "high",
+    "changes": {
+     "capex": 1.3
+    },
+    "npv": 22939805.64,
+    "avoided_kg": 11589213.49,
+    "capex": 77935000.0,
+    "cost_per_tonne": {
+     "value": -1979.410048,
+     "reason": null
+    },
+    "still_fits": false,
+    "same_choice": false,
+    "best_measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-led",
+     "sp-drives",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "name": "opex",
+    "side": "low",
+    "changes": {
+     "opex": 0.75
+    },
+    "npv": 45930727.38,
+    "avoided_kg": 11589213.49,
+    "capex": 59950000.0,
+    "cost_per_tonne": {
+     "value": -3963.230757,
+     "reason": null
+    },
+    "still_fits": true,
+    "same_choice": true,
+    "best_measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-sunheat",
+     "sp-led",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "name": "opex",
+    "side": "high",
+    "changes": {
+     "opex": 1.25
+    },
+    "npv": 37732143.23,
+    "avoided_kg": 11589213.49,
+    "capex": 59950000.0,
+    "cost_per_tonne": {
+     "value": -3255.798441,
+     "reason": null
+    },
+    "still_fits": true,
+    "same_choice": true,
+    "best_measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-sunheat",
+     "sp-led",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "name": "discount",
+    "side": "low",
+    "changes": {
+     "discount": -0.03
+    },
+    "npv": 59004706.51,
+    "avoided_kg": 11589213.49,
+    "capex": 59950000.0,
+    "cost_per_tonne": {
+     "value": -5091.346926,
+     "reason": null
+    },
+    "still_fits": true,
+    "same_choice": true,
+    "best_measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-sunheat",
+     "sp-led",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "name": "discount",
+    "side": "high",
+    "changes": {
+     "discount": 0.03
+    },
+    "npv": 27965126.57,
+    "avoided_kg": 11589213.49,
+    "capex": 59950000.0,
+    "cost_per_tonne": {
+     "value": -2413.030581,
+     "reason": null
+    },
+    "still_fits": true,
+    "same_choice": true,
+    "best_measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-sunheat",
+     "sp-led",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "name": "life",
+    "side": "low",
+    "changes": {
+     "life": 0.75
+    },
+    "npv": 31015193.05,
+    "avoided_kg": 11589213.49,
+    "capex": 59950000.0,
+    "cost_per_tonne": {
+     "value": -2676.212072,
+     "reason": null
+    },
+    "still_fits": true,
+    "same_choice": true,
+    "best_measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-sunheat",
+     "sp-led",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "name": "life",
+    "side": "high",
+    "changes": {
+     "life": 1.25
+    },
+    "npv": 41973433.53,
+    "avoided_kg": 11589213.49,
+    "capex": 59950000.0,
+    "cost_per_tonne": {
+     "value": -3621.767219,
+     "reason": null
+    },
+    "still_fits": true,
+    "same_choice": true,
+    "best_measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-sunheat",
+     "sp-led",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "name": "grid",
+    "side": "low",
+    "changes": {
+     "grid": 0.85
+    },
+    "npv": 41831435.3,
+    "avoided_kg": 11243754.55,
+    "capex": 59950000.0,
+    "cost_per_tonne": {
+     "value": -3720.415196,
+     "reason": null
+    },
+    "still_fits": true,
+    "same_choice": true,
+    "best_measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-sunheat",
+     "sp-led",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "name": "grid",
+    "side": "high",
+    "changes": {
+     "grid": 1.15
+    },
+    "npv": 41831435.3,
+    "avoided_kg": 11934672.44,
+    "capex": 59950000.0,
+    "cost_per_tonne": {
+     "value": -3505.034221,
+     "reason": null
+    },
+    "still_fits": true,
+    "same_choice": true,
+    "best_measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-sunheat",
+     "sp-led",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "name": "growth",
+    "side": "low",
+    "changes": {
+     "growth": -0.02
+    },
+    "npv": 31130678.01,
+    "avoided_kg": 10493502.11,
+    "capex": 59950000.0,
+    "cost_per_tonne": {
+     "value": -2966.662386,
+     "reason": null
+    },
+    "still_fits": true,
+    "same_choice": true,
+    "best_measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-sunheat",
+     "sp-led",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "name": "growth",
+    "side": "high",
+    "changes": {
+     "growth": 0.02
+    },
+    "npv": 53814074.17,
+    "avoided_kg": 12827050.78,
+    "capex": 59950000.0,
+    "cost_per_tonne": {
+     "value": -4195.358318,
+     "reason": null
+    },
+    "still_fits": true,
+    "same_choice": true,
+    "best_measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-sunheat",
+     "sp-led",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "name": "delay_years",
+    "side": "high",
+    "changes": {
+     "delay_years": 1
+    },
+    "npv": 31063510.89,
+    "avoided_kg": 10316515.23,
+    "capex": 59950000.0,
+    "cost_per_tonne": {
+     "value": -3011.046868,
+     "reason": null
+    },
+    "still_fits": true,
+    "same_choice": true,
+    "best_measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-sunheat",
+     "sp-led",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "name": "rebound",
+    "side": "high",
+    "changes": {
+     "rebound": 0.1
+    },
+    "npv": 29740760.13,
+    "avoided_kg": 10448787.72,
+    "capex": 59950000.0,
+    "cost_per_tonne": {
+     "value": -2846.33595,
+     "reason": null
+    },
+    "still_fits": true,
+    "same_choice": false,
+    "best_measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "name": "all_unfavourable",
+    "side": "together",
+    "changes": {
+     "price": 0.8,
+     "saving": 0.75,
+     "capex": 1.3,
+     "opex": 1.25,
+     "discount": 0.03,
+     "life": 0.75,
+     "delay_years": 1,
+     "rebound": 0.1
+    },
+    "npv": -50255490.69,
+    "avoided_kg": 7019413.25,
+    "capex": 77935000.0,
+    "cost_per_tonne": {
+     "value": 7159.500217,
+     "reason": null
+    },
+    "still_fits": false,
+    "same_choice": false,
+    "best_measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "sp-led",
+     "sp-drives",
+     "sp-air",
+     "sp-humidity",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   },
+   {
+    "name": "all_favourable",
+    "side": "together",
+    "changes": {
+     "price": 1.2,
+     "saving": 1.1,
+     "capex": 0.9,
+     "opex": 0.75,
+     "discount": -0.03,
+     "life": 1.25
+    },
+    "npv": 115068982.4,
+    "avoided_kg": 12716659.55,
+    "capex": 53955000.0,
+    "cost_per_tonne": {
+     "value": -9048.679958,
+     "reason": null
+    },
+    "still_fits": true,
+    "same_choice": false,
+    "best_measures": [
+     "dy-tuning",
+     "dy-insulation",
+     "dy-traps",
+     "dy-condensate",
+     "dy-wastewater",
+     "dy-solar",
+     "sp-air",
+     "sp-meters",
+     "sp-manage",
+     "sp-cooling"
+    ]
+   }
+  ],
+  "fingerprints": {
+   "baseline": "23c129c2d0782957e609bfe2e3b9066feac53bc3748d9c6cf2852c474f6a9dde",
+   "inputs": "e3430f3d9f584e8a07d2bd81132a7867560736be81d1447dbfb9e48c2808736f",
+   "library": "6c4ed5493952a3d3242f70911aa26ff677df7e6010ccfd04de0918393237af45",
+   "model": "carbonos-decarb-1.0",
+   "solver": "carbonos-pareto-enumeration-1.0",
+   "scenario": "e5791b4e00d98de398219b8ed933e48e355a0acac61f750b3ab7baa1898679e2"
+  },
+  "probabilities": "NONE",
+  "ranges_class": "ILLUSTRATIVE",
+  "stability": [
+   {
+    "id": "dy-tuning",
+    "chosen": true,
+    "times_best": 21,
+    "of": 21
+   },
+   {
+    "id": "dy-economizer",
+    "chosen": false,
+    "times_best": 0,
+    "of": 21
+   },
+   {
+    "id": "dy-boiler",
+    "chosen": false,
+    "times_best": 0,
+    "of": 21
+   },
+   {
+    "id": "dy-insulation",
+    "chosen": true,
+    "times_best": 21,
+    "of": 21
+   },
+   {
+    "id": "dy-traps",
+    "chosen": true,
+    "times_best": 21,
+    "of": 21
+   },
+   {
+    "id": "dy-condensate",
+    "chosen": true,
+    "times_best": 20,
+    "of": 21
+   },
+   {
+    "id": "dy-wastewater",
+    "chosen": true,
+    "times_best": 21,
+    "of": 21
+   },
+   {
+    "id": "dy-heatpump",
+    "chosen": false,
+    "times_best": 0,
+    "of": 21
+   },
+   {
+    "id": "dy-sunheat",
+    "chosen": true,
+    "times_best": 16,
+    "of": 21
+   },
+   {
+    "id": "dy-solar",
+    "chosen": false,
+    "times_best": 3,
+    "of": 21
+   },
+   {
+    "id": "sp-led",
+    "chosen": true,
+    "times_best": 18,
+    "of": 21
+   },
+   {
+    "id": "sp-motors",
+    "chosen": false,
+    "times_best": 0,
+    "of": 21
+   },
+   {
+    "id": "sp-drives",
+    "chosen": false,
+    "times_best": 2,
+    "of": 21
+   },
+   {
+    "id": "sp-air",
+    "chosen": true,
+    "times_best": 20,
+    "of": 21
+   },
+   {
+    "id": "sp-humidity",
+    "chosen": true,
+    "times_best": 18,
+    "of": 21
+   },
+   {
+    "id": "sp-solar",
+    "chosen": false,
+    "times_best": 0,
+    "of": 21
+   },
+   {
+    "id": "sp-meters",
+    "chosen": true,
+    "times_best": 21,
+    "of": 21
+   },
+   {
+    "id": "sp-manage",
+    "chosen": true,
+    "times_best": 21,
+    "of": 21
+   },
+   {
+    "id": "sp-cooling",
+    "chosen": true,
+    "times_best": 21,
+    "of": 21
+   }
+  ],
+  "robust": {
+   "measures": [
+    "dy-tuning",
+    "dy-insulation",
+    "dy-traps",
+    "dy-condensate",
+    "dy-wastewater",
+    "sp-led",
+    "sp-drives",
+    "sp-air",
+    "sp-humidity",
+    "sp-meters",
+    "sp-manage",
+    "sp-cooling"
+   ],
+   "same_as_chosen": false,
+   "worst_regret": 2034389.819,
+   "limits_broken_in": 0,
+   "chosen_worst_regret": 1186293.747,
+   "chosen_limits_broken_in": 2,
+   "unit": "kg",
+   "compared": 4,
+   "proof": "BEST_OF_THE_PORTFOLIOS_COMPARED"
+  },
+  "unstable": true,
+  "ranges": {
+   "price": [
+    0.8,
+    1.2
+   ],
+   "saving": [
+    0.75,
+    1.1
+   ],
+   "capex": [
+    0.9,
+    1.3
+   ],
+   "opex": [
+    0.75,
+    1.25
+   ],
+   "discount": [
+    -0.03,
+    0.03
+   ],
+   "life": [
+    0.75,
+    1.25
+   ],
+   "grid": [
+    0.85,
+    1.15
+   ],
+   "growth": [
+    -0.02,
+    0.02
+   ],
+   "delay_years": [
+    0,
+    1
+   ],
+   "rebound": [
+    0.0,
+    0.1
+   ]
+  }
+ }
+}

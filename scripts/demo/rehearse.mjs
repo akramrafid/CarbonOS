@@ -6,6 +6,8 @@
 // answer and a refusal. The reading service recognises the text while the audience waits; nothing is prepared.
 // --climate rehearses the optional part on forecasts and unusual records: an estimate with its range, the missing bill that
 // prevents one for the whole organisation, the same live bill as in the main walk, and what changes after its approval.
+// --studio rehearses the optional part on measures: the base year, the catalogue, a budget, the plan the service chooses, what a
+// tonne costs, one changed assumption, how savings would be measured, and the labelled document.
 // --video DIR records the run at a pace a person can follow, with version, data status and date on every frame (Plan C).
 // To take the network away from the service and the browser as well, start both under scripts/demo/no-network.sb (macOS).
 import fs from 'node:fs';
@@ -16,6 +18,8 @@ import playwright from '@playwright/test';
 import { WORKSPACE_I18N } from '../../src/content/workspace/workspaceI18n.js';
 import CLIMATE_EN from '../../src/content/ui/climate.en.js';
 import CLIMATE_BN from '../../src/content/ui/climate.bn.js';
+import STUDIO_EN from '../../src/content/ui/studio.en.js';
+import STUDIO_BN from '../../src/content/ui/studio.bn.js';
 import { PILOT_PROPOSAL } from '../../src/content/marketing/pilotProposal.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -31,11 +35,13 @@ const VIDEO = arg('video', null);
 const PACE = VIDEO ? Number(arg('pace', '4000')) : 0;
 const DOCUMENTS = process.argv.includes('--documents');
 const CLIMATE = process.argv.includes('--climate');
+const STUDIO = process.argv.includes('--studio');
 const NO_NETWORK = process.argv.includes('--no-network');
 const COMMIT = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
 const T = WORKSPACE_I18N[LANG].workspace;
 const P = PILOT_PROPOSAL[LANG];
 const K = LANG === 'bn' ? CLIMATE_BN : CLIMATE_EN;
+const D = LANG === 'bn' ? STUDIO_BN : STUDIO_EN;
 const EXPECTED = JSON.parse(fs.readFileSync(path.join(FIXTURE, 'expected_totals.json'), 'utf8')).stages;
 const FIXTURE_ID = fs.readFileSync(path.join(FIXTURE, 'SHA256SUMS'), 'utf8').split('\n').find((l) => l.includes('fixture.json')).slice(0, 12);
 const shown = (kg) => `${(Number(kg) / 1000).toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} tCO₂e`;
@@ -320,7 +326,77 @@ async function rehearse(browser, run) {
     });
   };
 
+  // The optional part on measures (docs/carbonos-v4/p06/14_EXECUTIVE_DEMONSTRATION.md).
+  const studioSegment = async () => {
+    const hero = (id) => page.locator(`[data-hero="${id}"]`).innerText();
+    const ready = async () => { await page.locator('[data-plan-fresh="true"]').waitFor(); await settled(); };
+    const view = async (id) => { await page.getByRole('tab', { name: D.views[id], exact: true }).last().click(); await page.locator(`[data-studio-view="${id}"]`).waitFor(); };
+    const budget = async (amount) => { await page.locator('[data-budget-slider]').fill(String(amount)); await ready(); };
+    await step('1-base-year', async () => {
+      await page.goto('/platform/esg?section=decarbonization');
+      await ready();
+      check((await page.locator('[data-base-year="LOCKED"]').innerText()).includes('8,268.0'), 'the base year is not the locked one');
+      check((await page.locator('[data-illustrative="cost"]').innerText()) === D.illustrativeCost, 'the costs are not marked as illustrative');
+      check((await page.locator('[data-illustrative="engineering"]').innerText()) === D.illustrativeEngineering, 'the savings are not marked as illustrative');
+    });
+    await step('2-catalogue', async () => {
+      await button(D.measures.add).click();
+      check(await page.locator('[data-library-entry]').count() === 23, 'the catalogue is not complete');
+      await page.locator('[data-library-entry] summary').first().click();
+    });
+    await step('3-choose-measures', async () => {
+      await page.keyboard.press('Escape');
+      const box = page.locator('[data-measure="sp-led"] input');
+      await box.uncheck();
+      await page.locator('[data-measure="sp-led"]:not([data-chosen])').waitFor();
+      await ready();
+      await box.check();
+      await page.locator('[data-measure="sp-led"][data-chosen]').waitFor();
+      await ready();
+    });
+    await step('4-budget', async () => { // the figures were confirmed by the second program (06_INDEPENDENT_OPTIMIZER_VERIFICATION.md)
+      check(/15\.4/.test(await hero('change')) && /59\.95/.test(await hero('capex')), 'the plan for 60 million differs from the confirmed one');
+      await budget(90000000);
+      check(/20\.1/.test(await hero('change')) && /89\.55/.test(await hero('capex')), 'the plan for 90 million differs from the confirmed one');
+    });
+    await step('5-compare-plans', async () => { await budget(60000000); check(await page.locator('[data-in-plan]').count() === 12, 'the plan has not twelve measures'); });
+    await step('6-cost-curve', async () => { await view('curve'); await page.locator('[data-cost-curve]').waitFor(); });
+    await step('7-years-and-money', async () => { await view('years'); await page.locator('[data-cash]').waitFor(); });
+    await step('8-one-assumption', async () => {
+      const before = await hero('npv');
+      await page.locator('[data-pane="basis"]').getByRole('button', { name: D.basis.change, exact: true }).click();
+      await page.locator('[data-assumption="discount_pct"] input[type="number"]').fill('12');
+      await button(D.edit.apply).click();
+      await page.waitForFunction((old) => document.querySelector('[data-hero="npv"]')?.innerText !== old, before);
+      await ready();
+      await view('whatif');
+      await page.locator('[data-whatif]').waitFor();
+    });
+    await step('9-how-savings-are-measured', async () => {
+      await view('portfolio');
+      await page.locator('[data-mv-plan] summary').click();
+      check((await page.locator('[data-mv-plan]').innerText()).includes(D.portfolio.proofNote), 'the page does not say that nothing was measured');
+    });
+    await step('10-document', async () => {
+      await view('versions');
+      await page.locator('input[name="name"]').fill(LANG === 'bn' ? 'কারখানার পরিকল্পনা' : 'Plan for the factories');
+      await button(D.versions.save).click();
+      await page.locator('[data-version="1"]').waitFor();
+      await button(D.versions.document).click();
+      const paper = page.locator('[data-report-document="plan"]');
+      await paper.locator('[data-document-figure="change"]').waitFor();
+      check((await paper.innerText()).includes(D.planning), 'the document is not marked as a planning document');
+    });
+    await step('reset', async () => {
+      await page.goto('/platform/esg');
+      await button(T.demoBanner.reset).click();
+      await button(T.demoBanner.confirm).click();
+      await page.getByText(T.demoBanner.resetDone).waitFor();
+    });
+  };
+
   try {
+    if (STUDIO) { await studioSegment(); return finish(); }
     if (CLIMATE) { await climateSegment(); return finish(); }
     if (DOCUMENTS) { await documentSegment(); return finish(); }
     await step('home', async () => {
@@ -383,7 +459,7 @@ async function rehearse(browser, run) {
 }
 
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
-const browser = await playwright[BROWSER].launch();
+const browser = await playwright[BROWSER].launch(BROWSER === 'chromium' && process.env.CHROMIUM_EXEC_PATH ? { executablePath: process.env.CHROMIUM_EXEC_PATH } : {});
 const status = await (await fetch(`${process.env.DEMO_API || 'http://127.0.0.1:8100'}/api/esg/demo/status`)).json();
 const results = [];
 for (let run = 1; run <= RUNS; run += 1) {
@@ -397,7 +473,7 @@ const record = {
   commit: COMMIT,
   uncommitted_changes: execFileSync('git', ['status', '--porcelain', '--', 'src', 'inference', 'scripts'], { cwd: ROOT, encoding: 'utf8' }).trim() !== '',
   fixture: FIXTURE_ID, dataset: status.dataset, runtime: status.runtime, network: NO_NETWORK ? 'refused' : 'allowed', presenter: 'automated browser, not a person',
-  segment: CLIMATE ? 'climate' : DOCUMENTS ? 'documents' : 'main', browser: `${BROWSER} ${browser.version()}`, language: LANG, theme: THEME, passed: results.filter((r) => r.pass).length, runs: results,
+  segment: STUDIO ? 'studio' : CLIMATE ? 'climate' : DOCUMENTS ? 'documents' : 'main', browser: `${BROWSER} ${browser.version()}`, language: LANG, theme: THEME, passed: results.filter((r) => r.pass).length, runs: results,
 };
 if (arg('out', null)) fs.writeFileSync(arg('out'), `${JSON.stringify(record, null, 2)}\n`);
 process.exit(results.every((r) => r.pass) ? 0 : 1);

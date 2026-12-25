@@ -1,0 +1,119 @@
+{
+ "planted": [
+  {
+   "file": "decarb_economics.py",
+   "error": "discounted one year too much",
+   "noticed": true,
+   "cases_that_differ": 78,
+   "of": 120,
+   "of_these_stopped": 0
+  },
+  {
+   "file": "decarb_model.py",
+   "error": "replacement paid a year late",
+   "noticed": true,
+   "cases_that_differ": 17,
+   "of": 120,
+   "of_these_stopped": 0
+  },
+  {
+   "file": "decarb_model.py",
+   "error": "savings start before the work is finished",
+   "noticed": true,
+   "cases_that_differ": 53,
+   "of": 120,
+   "of_these_stopped": 0
+  },
+  {
+   "file": "decarb_model.py",
+   "error": "exported power counted as a reduction",
+   "noticed": true,
+   "cases_that_differ": 10,
+   "of": 120,
+   "of_these_stopped": 10
+  },
+  {
+   "file": "decarb_model.py",
+   "error": "reduction claimed although the certificates are sold",
+   "noticed": true,
+   "cases_that_differ": 5,
+   "of": 120,
+   "of_these_stopped": 0
+  },
+  {
+   "file": "decarb_model.py",
+   "error": "electricity of the heat pump forgotten",
+   "noticed": true,
+   "cases_that_differ": 28,
+   "of": 120,
+   "of_these_stopped": 0
+  },
+  {
+   "file": "decarb_model.py",
+   "error": "savings of two measures added instead of multiplied",
+   "noticed": true,
+   "cases_that_differ": 13,
+   "of": 120,
+   "of_these_stopped": 0
+  },
+  {
+   "file": "decarb_model.py",
+   "error": "the same hot water covered twice",
+   "noticed": true,
+   "cases_that_differ": 1,
+   "of": 120,
+   "of_these_stopped": 0
+  },
+  {
+   "file": "decarb_model.py",
+   "error": "a better boiler changes nothing",
+   "noticed": true,
+   "cases_that_differ": 41,
+   "of": 120,
+   "of_these_stopped": 0
+  },
+  {
+   "file": "decarb_model.py",
+   "error": "solar power used that the existing panels already supply",
+   "noticed": true,
+   "cases_that_differ": 12,
+   "of": 120,
+   "of_these_stopped": 0
+  },
+  {
+   "file": "decarb_optimizer.py",
+   "error": "combinations dropped that may still be needed",
+   "noticed": true,
+   "cases_that_differ": 1,
+   "of": 120,
+   "of_these_stopped": 1
+  },
+  {
+   "file": "decarb_optimizer.py",
+   "error": "budget exceeded",
+   "noticed": true,
+   "cases_that_differ": 2,
+   "of": 120,
+   "of_these_stopped": 0
+  },
+  {
+   "file": "decarb_optimizer.py",
+   "error": "a tie decided the other way round",
+   "noticed": true,
+   "cases_that_differ": 7,
+   "of": 120,
+   "of_these_stopped": 0
+  },
+  {
+   "file": "decarb_optimizer.py",
+   "error": "smallest investment instead of smallest cost",
+   "noticed": true,
+   "cases_that_differ": 33,
+   "of": 120,
+   "of_these_stopped": 0
+  }
+ ],
+ "noticed": 14,
+ "of": 14,
+ "seconds": 26.1
+}

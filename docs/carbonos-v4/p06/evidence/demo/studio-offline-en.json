@@ -1,0 +1,281 @@
+{
+  "commit": "1fe1df5",
+  "uncommitted_changes": false,
+  "fixture": "53e836042f39",
+  "dataset": {
+    "id": "shapla-textiles-demo",
+    "version": "1.0.0",
+    "sha256": "e3fbd5687c193da0f331af7112e0fbd40137482c647bf0d49138a1e7793942e4",
+    "notice": "Everything here is fictional: the company, the factories, the utilities, the bills and the readings. Do not use any value as a real factor or statistic."
+  },
+  "runtime": "offline_local",
+  "network": "refused",
+  "presenter": "automated browser, not a person",
+  "segment": "studio",
+  "browser": "chromium 161.0.8219.4",
+  "language": "en",
+  "theme": "light",
+  "passed": 5,
+  "runs": [
+    {
+      "run": 1,
+      "pass": true,
+      "steps": [
+        {
+          "name": "1-base-year",
+          "ms": 1075
+        },
+        {
+          "name": "2-catalogue",
+          "ms": 442
+        },
+        {
+          "name": "3-choose-measures",
+          "ms": 1015
+        },
+        {
+          "name": "4-budget",
+          "ms": 480
+        },
+        {
+          "name": "5-compare-plans",
+          "ms": 474
+        },
+        {
+          "name": "6-cost-curve",
+          "ms": 72
+        },
+        {
+          "name": "7-years-and-money",
+          "ms": 92
+        },
+        {
+          "name": "8-one-assumption",
+          "ms": 1570
+        },
+        {
+          "name": "9-how-savings-are-measured",
+          "ms": 67
+        },
+        {
+          "name": "10-document",
+          "ms": 375
+        },
+        {
+          "name": "reset",
+          "ms": 1768
+        }
+      ],
+      "started": "2026-12-24T08:57:34.830Z",
+      "seconds": 9.512
+    },
+    {
+      "run": 2,
+      "pass": true,
+      "steps": [
+        {
+          "name": "1-base-year",
+          "ms": 1507
+        },
+        {
+          "name": "2-catalogue",
+          "ms": 476
+        },
+        {
+          "name": "3-choose-measures",
+          "ms": 985
+        },
+        {
+          "name": "4-budget",
+          "ms": 467
+        },
+        {
+          "name": "5-compare-plans",
+          "ms": 475
+        },
+        {
+          "name": "6-cost-curve",
+          "ms": 27
+        },
+        {
+          "name": "7-years-and-money",
+          "ms": 66
+        },
+        {
+          "name": "8-one-assumption",
+          "ms": 1564
+        },
+        {
+          "name": "9-how-savings-are-measured",
+          "ms": 94
+        },
+        {
+          "name": "10-document",
+          "ms": 391
+        },
+        {
+          "name": "reset",
+          "ms": 1797
+        }
+      ],
+      "started": "2026-12-24T08:57:44.342Z",
+      "seconds": 9.613
+    },
+    {
+      "run": 3,
+      "pass": true,
+      "steps": [
+        {
+          "name": "1-base-year",
+          "ms": 1045
+        },
+        {
+          "name": "2-catalogue",
+          "ms": 466
+        },
+        {
+          "name": "3-choose-measures",
+          "ms": 972
+        },
+        {
+          "name": "4-budget",
+          "ms": 1433
+        },
+        {
+          "name": "5-compare-plans",
+          "ms": 460
+        },
+        {
+          "name": "6-cost-curve",
+          "ms": 70
+        },
+        {
+          "name": "7-years-and-money",
+          "ms": 89
+        },
+        {
+          "name": "8-one-assumption",
+          "ms": 1587
+        },
+        {
+          "name": "9-how-savings-are-measured",
+          "ms": 88
+        },
+        {
+          "name": "10-document",
+          "ms": 373
+        },
+        {
+          "name": "reset",
+          "ms": 1787
+        }
+      ],
+      "started": "2026-12-24T08:57:53.956Z",
+      "seconds": 10.603
+    },
+    {
+      "run": 4,
+      "pass": true,
+      "steps": [
+        {
+          "name": "1-base-year",
+          "ms": 1048
+        },
+        {
+          "name": "2-catalogue",
+          "ms": 449
+        },
+        {
+          "name": "3-choose-measures",
+          "ms": 991
+        },
+        {
+          "name": "4-budget",
+          "ms": 464
+        },
+        {
+          "name": "5-compare-plans",
+          "ms": 458
+        },
+        {
+          "name": "6-cost-curve",
+          "ms": 54
+        },
+        {
+          "name": "7-years-and-money",
+          "ms": 73
+        },
+        {
+          "name": "8-one-assumption",
+          "ms": 1546
+        },
+        {
+          "name": "9-how-savings-are-measured",
+          "ms": 95
+        },
+        {
+          "name": "10-document",
+          "ms": 377
+        },
+        {
+          "name": "reset",
+          "ms": 1776
+        }
+      ],
+      "started": "2026-12-24T08:58:04.559Z",
+      "seconds": 9.456
+    },
+    {
+      "run": 5,
+      "pass": true,
+      "steps": [
+        {
+          "name": "1-base-year",
+          "ms": 1063
+        },
+        {
+          "name": "2-catalogue",
+          "ms": 468
+        },
+        {
+          "name": "3-choose-measures",
+          "ms": 1020
+        },
+        {
+          "name": "4-budget",
+          "ms": 484
+        },
+        {
+          "name": "5-compare-plans",
+          "ms": 475
+        },
+        {
+          "name": "6-cost-curve",
+          "ms": 65
+        },
+        {
+          "name": "7-years-and-money",
+          "ms": 87
+        },
+        {
+          "name": "8-one-assumption",
+          "ms": 1578
+        },
+        {
+          "name": "9-how-savings-are-measured",
+          "ms": 83
+        },
+        {
+          "name": "10-document",
+          "ms": 390
+        },
+        {
+          "name": "reset",
+          "ms": 1793
+        }
+      ],
+      "started": "2026-12-24T08:58:14.015Z",
+      "seconds": 9.672
+    }
+  ]
+}

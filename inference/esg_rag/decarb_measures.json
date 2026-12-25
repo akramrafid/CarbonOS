@@ -1,0 +1,1780 @@
+{
+ "version": "carbonos-measures-1.0",
+ "reviewed": "2026-12-24",
+ "engineering_review": "NOT_REVIEWED_BY_AN_OUTSIDE_ENGINEER",
+ "note": "Mechanisms and limits only. The library holds no price, no tariff and no typical saving to fall back on: every number of a scenario comes from the site, a supplier or an openly illustrative set.",
+ "evidence_classes": [
+  "APPROVED_RECORD",
+  "MEASURED",
+  "SUPPLIER_QUOTE",
+  "ENGINEER",
+  "PUBLISHED",
+  "ILLUSTRATIVE"
+ ],
+ "sources": {
+  "doe-steam-1": {
+   "title": "Steam Tip Sheet 1: Inspect and Repair Steam Traps",
+   "publisher": "US Department of Energy, Advanced Manufacturing Office",
+   "year": 2012,
+   "url": "https://www.energy.gov/sites/default/files/2014/05/f16/steam1_traps.pdf",
+   "sha256": "e93745d18501b040cccb32fc13644a4cd284b0f8de0066b3667fac787a14cdf8",
+   "says": "In steam systems not maintained for 3 to 5 years, 15 to 30 % of the installed traps may have failed.",
+   "licence": "US government work; quoted briefly with its source"
+  },
+  "doe-steam-2": {
+   "title": "Steam Tip Sheet 2: Insulate Steam Distribution and Condensate Return Lines",
+   "publisher": "US Department of Energy, Advanced Manufacturing Office",
+   "year": 2012,
+   "url": "https://www.energy.gov/sites/default/files/2014/05/f16/steam2_insulate.pdf",
+   "sha256": "9e328834fbbfd704e0b2d001d432c1870b76dae4803483037908a15af007cd0b",
+   "says": "Insulation can typically reduce the energy lost from bare lines by 90 %.",
+   "licence": "US government work; quoted briefly with its source"
+  },
+  "doe-steam-3": {
+   "title": "Steam Tip Sheet 3: Use Feedwater Economizers for Waste Heat Recovery",
+   "publisher": "US Department of Energy, Advanced Manufacturing Office",
+   "year": 2012,
+   "url": "https://www.energy.gov/sites/default/files/2014/05/f16/steam3_recovery.pdf",
+   "sha256": "caaaf9ad95b567a49c3b5a8321f24cc77e2ebf2e08e39dcdf4fca32e5ee8e235",
+   "says": "An economizer can often reduce fuel requirements by 5 to 10 %.",
+   "licence": "US government work; quoted briefly with its source"
+  },
+  "doe-steam-4": {
+   "title": "Steam Tip Sheet 4: Improve Your Boiler's Combustion Efficiency",
+   "publisher": "US Department of Energy, Advanced Manufacturing Office",
+   "year": 2012,
+   "url": "https://www.energy.gov/sites/default/files/2014/05/f16/steam4_boiler_efficiency.pdf",
+   "sha256": "6ab24cffb4e9fa853a5646a39b319e19389c123931294a1d67af80ed840db91e",
+   "says": "The right amount of excess air lowers the heat lost up the stack.",
+   "licence": "US government work; quoted briefly with its source"
+  },
+  "doe-steam-8": {
+   "title": "Steam Tip Sheet 8: Return Condensate to the Boiler",
+   "publisher": "US Department of Energy, Advanced Manufacturing Office",
+   "year": 2012,
+   "url": "https://www.energy.gov/sites/default/files/2014/05/f16/steam8_boiler.pdf",
+   "sha256": "25109bfc1e71557062c67400107d05ffb399e610dec7e65e89183ac70e0d60ba",
+   "says": "Returning hot condensate saves fuel, make-up water and treatment.",
+   "licence": "US government work; quoted briefly with its source"
+  },
+  "doe-motor-11": {
+   "title": "Motor Tip Sheet 11: Adjustable Speed Drive Part-Load Efficiency",
+   "publisher": "US Department of Energy, Advanced Manufacturing Office",
+   "year": 2012,
+   "url": "https://www.energy.gov/sites/default/files/2014/04/f15/motor_tip_sheet11.pdf",
+   "sha256": "2614ca8b880e4f8962b45e9a832e0800e73db3300cbe892111d6b6aa9d7c3c0d",
+   "says": "For centrifugal fans and pumps without static lift, input power varies with the cube of the speed ratio.",
+   "licence": "US government work; quoted briefly with its source"
+  },
+  "doe-air": {
+   "title": "Improving Compressed Air System Performance: A Sourcebook for Industry, version 3",
+   "publisher": "US Department of Energy, Advanced Manufacturing Office and Compressed Air Challenge",
+   "year": 2016,
+   "url": "https://www.energy.gov/sites/prod/files/2016/03/f30/Improving%20Compressed%20Air%20Sourcebook%20version%203.pdf",
+   "sha256": "3280284235b8daef10f7d9e6a21aada90d7b804b805cc9ef842903aeca009c22",
+   "says": "Poorly maintained systems can lose 20 to 30 % of air capacity and power to leaks; well-maintained ones less than 5 to 10 %.",
+   "licence": "US government work; quoted briefly with its source"
+  },
+  "lbnl-3970e": {
+   "title": "Energy-Efficiency Improvement Opportunities for the Textile Industry, LBNL-3970E",
+   "publisher": "Lawrence Berkeley National Laboratory (A. Hasanbeigi)",
+   "year": 2010,
+   "url": "https://www.osti.gov/servlets/purl/991751-BePVH5/",
+   "sha256": "63d12840efdf93770c0e86ba837881dd61a2d89210b92d55c5d4042165cc7360",
+   "says": "Average of dyeing plants in Japan: 24.9 % of the thermal energy leaves with waste water, 4.1 % with condensate that is not recovered. Lighting is about 4 % of the electricity of a composite plant.",
+   "licence": "Free to download; quoted briefly with its source"
+  },
+  "iea-annex58": {
+   "title": "Annex 58 High-Temperature Heat Pumps, Task 1: Technologies",
+   "publisher": "IEA Technology Collaboration Programme on Heat Pumping Technologies",
+   "year": 2023,
+   "url": "https://backend.orbit.dtu.dk/ws/files/336325875/annex-58-task-1-technologies-task-report.pdf",
+   "sha256": "f579924793a4b705eff15efbf4e06a9930769639f0eed18a6b226f121cf1b5d4",
+   "says": "The heating COP of the listed machines lies between 1.4 and 10.3 and falls as the temperature lift grows.",
+   "licence": "One copy for private study; quoted briefly with its source"
+  },
+  "ghgp-scope2": {
+   "title": "GHG Protocol Scope 2 Guidance",
+   "publisher": "World Resources Institute",
+   "year": 2015,
+   "url": "https://ghgprotocol.org/sites/default/files/2023-03/Scope%202%20Guidance.pdf",
+   "sha256": "b4f17030e5d723d5b9b65ed85592c5449dafe4f798eb845ed9db0465893c894a",
+   "says": "If certificates from own generation are sold, the electricity consumed counts as though it were bought from the grid, under both methods. Avoided emissions are reported apart from the scopes.",
+   "licence": "Copyright WRI; linked, not copied into the repository"
+  },
+  "ipmvp": {
+   "title": "IPMVP Core Concepts 2022, described on the protocol's public page",
+   "publisher": "Efficiency Valuation Organization",
+   "year": 2022,
+   "url": "https://evo-world.org/en/products-services-mainmenu-en/protocols/ipmvp",
+   "sha256": null,
+   "says": "Options A and B draw the boundary around the equipment, option C around the whole facility, option D uses a calibrated simulation. The full text needs an account and was not read.",
+   "licence": "Copyright EVO; only the public page was used"
+  },
+  "ipcc-ar6-gwp": {
+   "title": "IPCC AR6 WG1, Chapter 7 and Supplementary Material, warming potentials",
+   "publisher": "IPCC",
+   "year": 2021,
+   "url": "https://www.ipcc.ch/report/ar6/wg1/",
+   "sha256": null,
+   "says": "The same warming potentials the ledger uses (gwp.py).",
+   "licence": "Already used by the ledger"
+  },
+  "taylor-2012": {
+   "title": "The ranking of negative-cost emissions reduction measures, Energy Policy 48, 430-438",
+   "publisher": "S. Taylor",
+   "year": 2012,
+   "url": "https://econpapers.repec.org/RePEc:eee:enepol:v:48:y:2012:i:c:p:430-438",
+   "sha256": null,
+   "says": "Cost per tonne cannot rank measures whose cost is negative. Pareto optimization is proposed instead. Only the abstract was read.",
+   "licence": "Abstract only"
+  },
+  "kesicki-2012": {
+   "title": "Marginal abatement cost curves: a call for caution, Climate Policy 12(2), 219-236",
+   "publisher": "F. Kesicki and P. Ekins",
+   "year": 2012,
+   "url": "https://ideas.repec.org/a/taf/tcpoxx/v12y2012i2p219-236.html",
+   "sha256": null,
+   "says": "A cost curve needs its assumptions, uncertainty and interactions beside it. Only the abstract was read.",
+   "licence": "Abstract only"
+  }
+ },
+ "inputs": {
+  "lighting_saving_pct": {
+   "unit": "%",
+   "min": 0,
+   "max": 90,
+   "saving": true
+  },
+  "replaced_share_pct": {
+   "unit": "%",
+   "min": 0,
+   "max": 100,
+   "saving": true
+  },
+  "efficiency_old_pct": {
+   "unit": "%",
+   "min": 30,
+   "max": 99
+  },
+  "efficiency_new_pct": {
+   "unit": "%",
+   "min": 30,
+   "max": 99
+  },
+  "driven_share_pct": {
+   "unit": "%",
+   "min": 0,
+   "max": 100
+  },
+  "speed_ratio_pct": {
+   "unit": "%",
+   "min": 20,
+   "max": 100
+  },
+  "drive_saving_pct": {
+   "unit": "%",
+   "min": 0,
+   "max": 90,
+   "saving": true
+  },
+  "leak_share_pct": {
+   "unit": "%",
+   "min": 0,
+   "max": 60
+  },
+  "leak_repaired_pct": {
+   "unit": "%",
+   "min": 0,
+   "max": 100,
+   "saving": true
+  },
+  "hvac_saving_pct": {
+   "unit": "%",
+   "min": 0,
+   "max": 80,
+   "saving": true
+  },
+  "capacity_kwp": {
+   "unit": "kWp",
+   "min": 1,
+   "max": 100000
+  },
+  "yield_kwh_per_kwp": {
+   "unit": "kWh/kWp",
+   "min": 500,
+   "max": 2500,
+   "saving": true
+  },
+  "degradation_pct": {
+   "unit": "%",
+   "min": 0,
+   "max": 5
+  },
+  "roof_m2_per_kwp": {
+   "unit": "m²/kWp",
+   "min": 3,
+   "max": 20
+  },
+  "export_allowed": {
+   "unit": "yes/no",
+   "min": 0,
+   "max": 1
+  },
+  "attributes_kept": {
+   "unit": "yes/no",
+   "min": 0,
+   "max": 1
+  },
+  "penalty_avoided": {
+   "unit": "money/year",
+   "min": 0,
+   "max": 1000000000000.0
+  },
+  "stack_loss_cut_pct": {
+   "unit": "%",
+   "min": 0,
+   "max": 80,
+   "saving": true
+  },
+  "stack_heat_recovered_pct": {
+   "unit": "%",
+   "min": 0,
+   "max": 80,
+   "saving": true
+  },
+  "insulation_cut_pct": {
+   "unit": "%",
+   "min": 0,
+   "max": 95,
+   "saving": true
+  },
+  "trap_cut_pct": {
+   "unit": "%",
+   "min": 0,
+   "max": 100,
+   "saving": true
+  },
+  "condensate_cut_pct": {
+   "unit": "%",
+   "min": 0,
+   "max": 100,
+   "saving": true
+  },
+  "new_stack_loss_pct": {
+   "unit": "%",
+   "min": 1,
+   "max": 40
+  },
+  "new_other_loss_pct": {
+   "unit": "%",
+   "min": 0,
+   "max": 20
+  },
+  "hot_water_covered_pct": {
+   "unit": "%",
+   "min": 0,
+   "max": 90,
+   "saving": true
+  },
+  "collector_m2": {
+   "unit": "m²",
+   "min": 1,
+   "max": 100000
+  },
+  "collector_yield_kwh_per_m2": {
+   "unit": "kWh/m²",
+   "min": 100,
+   "max": 1200,
+   "saving": true
+  },
+  "heat_pump_covered_pct": {
+   "unit": "%",
+   "min": 0,
+   "max": 100
+  },
+  "cop": {
+   "unit": "kWh/kWh",
+   "min": 1.1,
+   "max": 10.3
+  },
+  "refrigerant_cut_pct": {
+   "unit": "%",
+   "min": 0,
+   "max": 100,
+   "saving": true
+  },
+  "new_gwp": {
+   "unit": "kg CO₂e/kg",
+   "min": 0,
+   "max": 2000
+  },
+  "electricity_saving_pct": {
+   "unit": "%",
+   "min": 0,
+   "max": 20,
+   "saving": true
+  },
+  "fuel_saving_pct": {
+   "unit": "%",
+   "min": 0,
+   "max": 20,
+   "saving": true
+  },
+  "capex": {
+   "unit": "money",
+   "min": 0,
+   "max": 10000000000000.0
+  },
+  "opex_change": {
+   "unit": "money/year",
+   "min": -1000000000000.0,
+   "max": 1000000000000.0
+  },
+  "life_years": {
+   "unit": "years",
+   "min": 1,
+   "max": 40
+  },
+  "lead_months": {
+   "unit": "months",
+   "min": 0,
+   "max": 36
+  },
+  "downtime_days": {
+   "unit": "days",
+   "min": 0,
+   "max": 90
+  },
+  "replacement_cost": {
+   "unit": "money",
+   "min": 0,
+   "max": 10000000000000.0
+  }
+ },
+ "facility_inputs": {
+  "lighting_pct": {
+   "unit": "%",
+   "min": 0,
+   "max": 100
+  },
+  "motors_pct": {
+   "unit": "%",
+   "min": 0,
+   "max": 100
+  },
+  "compressed_air_pct": {
+   "unit": "%",
+   "min": 0,
+   "max": 100
+  },
+  "hvac_pct": {
+   "unit": "%",
+   "min": 0,
+   "max": 100
+  },
+  "operation": {
+   "unit": "pattern",
+   "choices": [
+    "continuous",
+    "two_shifts",
+    "day"
+   ]
+  },
+  "boiler_fuel_pct": {
+   "unit": "%",
+   "min": 0,
+   "max": 100
+  },
+  "stack_loss_pct": {
+   "unit": "%",
+   "min": 1,
+   "max": 50
+  },
+  "other_loss_pct": {
+   "unit": "%",
+   "min": 0,
+   "max": 30
+  },
+  "distribution_loss_pct": {
+   "unit": "%",
+   "min": 0,
+   "max": 60
+  },
+  "trap_loss_pct": {
+   "unit": "%",
+   "min": 0,
+   "max": 60
+  },
+  "condensate_loss_pct": {
+   "unit": "%",
+   "min": 0,
+   "max": 60
+  },
+  "hot_water_pct": {
+   "unit": "%",
+   "min": 0,
+   "max": 100
+  },
+  "roof_m2": {
+   "unit": "m²",
+   "min": 0,
+   "max": 1000000.0
+  },
+  "pv_limit_kw": {
+   "unit": "kW",
+   "min": 0,
+   "max": 1000000.0
+  },
+  "max_downtime_days": {
+   "unit": "days/year",
+   "min": 0,
+   "max": 365
+  }
+ },
+ "measures": [
+  {
+   "id": "led_lighting",
+   "version": "1.0",
+   "status": "QUANTIFIED",
+   "name": "LED lighting",
+   "category": "Electricity use",
+   "industries": [
+    "RMG/textile",
+    "cement",
+    "steel"
+   ],
+   "carriers": [
+    "electricity"
+   ],
+   "mechanism": "New lamps need less power for the same light. The saving applies to the electricity used for lighting only.",
+   "inputs": [
+    "lighting_saving_pct",
+    "capex",
+    "opex_change",
+    "life_years",
+    "lead_months",
+    "downtime_days"
+   ],
+   "survey": [
+    "lighting_pct",
+    "motors_pct",
+    "compressed_air_pct",
+    "hvac_pct",
+    "operation"
+   ],
+   "requires": [],
+   "excludes": [],
+   "interacts": [],
+   "upkeep": "Clean fittings; replace failed drivers",
+   "confidence": "MODEL_CHECKED_INPUTS_FROM_SITE",
+   "approvals": [
+    "Site engineer",
+    "Finance"
+   ],
+   "sources": [
+    "lbnl-3970e"
+   ],
+   "limits": [
+    "Less heat from lamps can lower cooling and raise heating. Neither is counted."
+   ],
+   "mv": {
+    "option": "Option A (one variable measured) or B (all measured) at the equipment",
+    "boundary": "Lighting circuits",
+    "instruments": "Power logger on sample circuits; run hours",
+    "normalise": "Run hours and light level",
+    "interval": "Monthly for the first year, then yearly",
+    "baseline": "12 months before the work, same meters",
+    "reporting": "At least 12 months after commissioning",
+    "uncertainty": "To be worked out from the class of the meters and the sample; not known before measuring",
+    "retention": "As long as the report that uses it, at least 5 years"
+   }
+  },
+  {
+   "id": "efficient_motors",
+   "version": "1.0",
+   "status": "QUANTIFIED",
+   "name": "High-efficiency motors",
+   "category": "Electricity use",
+   "industries": [
+    "RMG/textile",
+    "cement",
+    "steel"
+   ],
+   "carriers": [
+    "electricity"
+   ],
+   "mechanism": "The shaft work stays the same. The input falls by the ratio of the old to the new efficiency, for the share of the motor load that is replaced.",
+   "inputs": [
+    "replaced_share_pct",
+    "efficiency_old_pct",
+    "efficiency_new_pct",
+    "capex",
+    "opex_change",
+    "life_years",
+    "lead_months",
+    "downtime_days"
+   ],
+   "survey": [
+    "lighting_pct",
+    "motors_pct",
+    "compressed_air_pct",
+    "hvac_pct",
+    "operation"
+   ],
+   "requires": [],
+   "excludes": [],
+   "interacts": [
+    "variable_speed_drives"
+   ],
+   "upkeep": "Lubrication, alignment",
+   "confidence": "MODEL_CHECKED_INPUTS_FROM_SITE",
+   "approvals": [
+    "Site engineer",
+    "Finance"
+   ],
+   "sources": [
+    "doe-motor-11"
+   ],
+   "limits": [
+    "Efficiencies must be those at the real load, not of the nameplate.",
+    "A faster new motor can raise the flow of a fan or pump and use up the saving."
+   ],
+   "mv": {
+    "option": "Option A (one variable measured) or B (all measured) at the equipment",
+    "boundary": "The replaced motors",
+    "instruments": "Power meter at the motor; speed",
+    "normalise": "Load and run hours",
+    "interval": "Monthly for the first year, then yearly",
+    "baseline": "12 months before the work, same meters",
+    "reporting": "At least 12 months after commissioning",
+    "uncertainty": "To be worked out from the class of the meters and the sample; not known before measuring",
+    "retention": "As long as the report that uses it, at least 5 years"
+   }
+  },
+  {
+   "id": "variable_speed_drives",
+   "version": "1.0",
+   "status": "QUANTIFIED",
+   "name": "Variable speed drives",
+   "category": "Electricity use",
+   "industries": [
+    "RMG/textile",
+    "cement",
+    "steel"
+   ],
+   "carriers": [
+    "electricity"
+   ],
+   "mechanism": "Fans and pumps that run too fast are slowed down. The saving may not exceed the cube law for the stated speed.",
+   "inputs": [
+    "driven_share_pct",
+    "speed_ratio_pct",
+    "drive_saving_pct",
+    "capex",
+    "opex_change",
+    "life_years",
+    "lead_months",
+    "downtime_days"
+   ],
+   "survey": [
+    "lighting_pct",
+    "motors_pct",
+    "compressed_air_pct",
+    "hvac_pct",
+    "operation"
+   ],
+   "requires": [],
+   "excludes": [],
+   "interacts": [
+    "efficient_motors"
+   ],
+   "upkeep": "Cooling and filters of the drives",
+   "confidence": "MODEL_CHECKED_INPUTS_FROM_SITE",
+   "approvals": [
+    "Site engineer",
+    "Finance"
+   ],
+   "sources": [
+    "doe-motor-11"
+   ],
+   "limits": [
+    "The cube law holds without static lift. With static lift the saving is smaller."
+   ],
+   "mv": {
+    "option": "Option B: power measured all the time at the drive",
+    "boundary": "The driven fans and pumps",
+    "instruments": "Meter in the drive; flow or pressure",
+    "normalise": "Flow that the process needs",
+    "interval": "Monthly for the first year, then yearly",
+    "baseline": "12 months before the work, same meters",
+    "reporting": "At least 12 months after commissioning",
+    "uncertainty": "To be worked out from the class of the meters and the sample; not known before measuring",
+    "retention": "As long as the report that uses it, at least 5 years"
+   }
+  },
+  {
+   "id": "compressed_air_leaks",
+   "version": "1.0",
+   "status": "QUANTIFIED",
+   "name": "Compressed-air leak repair",
+   "category": "Electricity use",
+   "industries": [
+    "RMG/textile",
+    "cement",
+    "steel"
+   ],
+   "carriers": [
+    "electricity"
+   ],
+   "mechanism": "Repaired leaks lower the air that has to be compressed. The saving is the leak share times the repaired share.",
+   "inputs": [
+    "leak_share_pct",
+    "leak_repaired_pct",
+    "capex",
+    "opex_change",
+    "life_years",
+    "lead_months",
+    "downtime_days"
+   ],
+   "survey": [
+    "lighting_pct",
+    "motors_pct",
+    "compressed_air_pct",
+    "hvac_pct",
+    "operation"
+   ],
+   "requires": [],
+   "excludes": [],
+   "interacts": [],
+   "upkeep": "Leak round at least once a year",
+   "confidence": "MODEL_CHECKED_INPUTS_FROM_SITE",
+   "approvals": [
+    "Site engineer",
+    "Finance"
+   ],
+   "sources": [
+    "doe-air",
+    "lbnl-3970e"
+   ],
+   "limits": [
+    "Leaks come back. Without a yearly round the saving fades, so the yearly cost belongs to the measure.",
+    "The compressor control must really cut power when less air is used."
+   ],
+   "mv": {
+    "option": "Option A (one variable measured) or B (all measured) at the equipment",
+    "boundary": "Compressor room",
+    "instruments": "Power meter; leak test with the plant standing still",
+    "normalise": "Hours and pressure",
+    "interval": "Monthly for the first year, then yearly",
+    "baseline": "12 months before the work, same meters",
+    "reporting": "At least 12 months after commissioning",
+    "uncertainty": "To be worked out from the class of the meters and the sample; not known before measuring",
+    "retention": "As long as the report that uses it, at least 5 years"
+   }
+  },
+  {
+   "id": "hvac_optimization",
+   "version": "1.0",
+   "status": "QUANTIFIED",
+   "name": "Cooling, ventilation and humidification control",
+   "category": "Electricity use",
+   "industries": [
+    "RMG/textile",
+    "cement",
+    "steel"
+   ],
+   "carriers": [
+    "electricity"
+   ],
+   "mechanism": "Better control of set points and hours lowers the electricity for air conditioning and humidification.",
+   "inputs": [
+    "hvac_saving_pct",
+    "capex",
+    "opex_change",
+    "life_years",
+    "lead_months",
+    "downtime_days"
+   ],
+   "survey": [
+    "lighting_pct",
+    "motors_pct",
+    "compressed_air_pct",
+    "hvac_pct",
+    "operation"
+   ],
+   "requires": [],
+   "excludes": [],
+   "interacts": [],
+   "upkeep": "Filters, sensors",
+   "confidence": "MODEL_CHECKED_INPUTS_FROM_SITE",
+   "approvals": [
+    "Site engineer",
+    "Finance"
+   ],
+   "sources": [
+    "lbnl-3970e"
+   ],
+   "limits": [
+    "Spinning needs a certain humidity. The limits of the process come first."
+   ],
+   "mv": {
+    "option": "Option C (whole facility) or B at the plant room",
+    "boundary": "Air conditioning plant",
+    "instruments": "Power meter; temperature and humidity",
+    "normalise": "Weather and production",
+    "interval": "Monthly for the first year, then yearly",
+    "baseline": "12 months before the work, same meters",
+    "reporting": "At least 12 months after commissioning",
+    "uncertainty": "To be worked out from the class of the meters and the sample; not known before measuring",
+    "retention": "As long as the report that uses it, at least 5 years"
+   }
+  },
+  {
+   "id": "rooftop_pv",
+   "version": "1.0",
+   "status": "QUANTIFIED",
+   "name": "Rooftop solar power",
+   "category": "Own energy",
+   "industries": [
+    "RMG/textile",
+    "cement",
+    "steel"
+   ],
+   "carriers": [
+    "electricity"
+   ],
+   "mechanism": "Hour by hour, solar power first covers what the factory uses at that moment after all other measures. Only this part replaces purchased electricity. The rest is exported or lost.",
+   "inputs": [
+    "capacity_kwp",
+    "yield_kwh_per_kwp",
+    "degradation_pct",
+    "roof_m2_per_kwp",
+    "export_allowed",
+    "attributes_kept",
+    "capex",
+    "opex_change",
+    "life_years",
+    "lead_months",
+    "downtime_days"
+   ],
+   "survey": [
+    "lighting_pct",
+    "motors_pct",
+    "compressed_air_pct",
+    "hvac_pct",
+    "operation",
+    "roof_m2",
+    "pv_limit_kw"
+   ],
+   "requires": [],
+   "excludes": [],
+   "interacts": [
+    "solar_thermal"
+   ],
+   "upkeep": "Cleaning; inverter replacement",
+   "confidence": "MODEL_CHECKED_INPUTS_FROM_SITE",
+   "approvals": [
+    "Structural engineer",
+    "Electricity distributor",
+    "Finance"
+   ],
+   "sources": [
+    "ghgp-scope2"
+   ],
+   "limits": [
+    "Exported electricity does not lower the inventory.",
+    "If certificates are sold, no Scope 2 reduction is counted.",
+    "One typical day for each month is used, so export on very sunny days and on days off is understated.",
+    "No battery is modelled."
+   ],
+   "mv": {
+    "option": "Option B: generation and export meters",
+    "boundary": "Solar plant and grid connection",
+    "instruments": "Generation meter; import and export meters",
+    "normalise": "Irradiation",
+    "interval": "Monthly for the first year, then yearly",
+    "baseline": "12 months before the work, same meters",
+    "reporting": "At least 12 months after commissioning",
+    "uncertainty": "To be worked out from the class of the meters and the sample; not known before measuring",
+    "retention": "As long as the report that uses it, at least 5 years"
+   }
+  },
+  {
+   "id": "power_factor",
+   "version": "1.0",
+   "status": "BILL_ONLY",
+   "name": "Power-factor correction",
+   "category": "Electricity bill",
+   "industries": [
+    "RMG/textile",
+    "cement",
+    "steel"
+   ],
+   "carriers": [
+    "electricity"
+   ],
+   "mechanism": "Capacitors lower the reactive power and the charge for it on the bill. The kWh and the emissions stay the same.",
+   "inputs": [
+    "penalty_avoided",
+    "capex",
+    "opex_change",
+    "life_years",
+    "lead_months",
+    "downtime_days"
+   ],
+   "survey": [
+    "lighting_pct",
+    "motors_pct",
+    "compressed_air_pct",
+    "hvac_pct",
+    "operation"
+   ],
+   "requires": [],
+   "excludes": [],
+   "interacts": [],
+   "upkeep": "Check capacitors once a year",
+   "confidence": "MODEL_CHECKED_INPUTS_FROM_SITE",
+   "approvals": [
+    "Site engineer",
+    "Finance"
+   ],
+   "sources": [],
+   "limits": [
+    "Lower losses in cables are small and not counted.",
+    "It is a saving on the bill, not a saving of energy."
+   ],
+   "mv": {
+    "option": "No energy saving to verify",
+    "boundary": "Main meter",
+    "instruments": "Power factor on the bill",
+    "normalise": "None",
+    "interval": "Monthly for the first year, then yearly",
+    "baseline": "12 months before the work, same meters",
+    "reporting": "At least 12 months after commissioning",
+    "uncertainty": "To be worked out from the class of the meters and the sample; not known before measuring",
+    "retention": "As long as the report that uses it, at least 5 years"
+   }
+  },
+  {
+   "id": "boiler_tuning",
+   "version": "1.0",
+   "status": "QUANTIFIED",
+   "name": "Boiler tuning",
+   "category": "Steam and heat",
+   "industries": [
+    "RMG/textile",
+    "cement",
+    "steel"
+   ],
+   "carriers": [
+    "natural_gas"
+   ],
+   "mechanism": "Less excess air lowers the heat that leaves through the stack.",
+   "inputs": [
+    "stack_loss_cut_pct",
+    "capex",
+    "opex_change",
+    "life_years",
+    "lead_months",
+    "downtime_days"
+   ],
+   "survey": [
+    "boiler_fuel_pct",
+    "stack_loss_pct",
+    "other_loss_pct",
+    "distribution_loss_pct",
+    "trap_loss_pct",
+    "condensate_loss_pct",
+    "hot_water_pct"
+   ],
+   "requires": [],
+   "excludes": [
+    "boiler_replacement"
+   ],
+   "interacts": [
+    "economizer"
+   ],
+   "upkeep": "Every season",
+   "confidence": "MODEL_CHECKED_INPUTS_FROM_SITE",
+   "approvals": [
+    "Site engineer",
+    "Finance"
+   ],
+   "sources": [
+    "doe-steam-4"
+   ],
+   "limits": [
+    "Too little air is dangerous: carbon monoxide. Only a qualified person may set the burner."
+   ],
+   "mv": {
+    "option": "Option A (one variable measured) or B (all measured) at the equipment",
+    "boundary": "Boiler",
+    "instruments": "Flue gas analyser; gas meter; steam meter",
+    "normalise": "Steam output",
+    "interval": "Monthly for the first year, then yearly",
+    "baseline": "12 months before the work, same meters",
+    "reporting": "At least 12 months after commissioning",
+    "uncertainty": "To be worked out from the class of the meters and the sample; not known before measuring",
+    "retention": "As long as the report that uses it, at least 5 years"
+   }
+  },
+  {
+   "id": "economizer",
+   "version": "1.0",
+   "status": "QUANTIFIED",
+   "name": "Waste-heat recovery from boiler flue gas (economizer)",
+   "category": "Steam and heat",
+   "industries": [
+    "RMG/textile",
+    "cement",
+    "steel"
+   ],
+   "carriers": [
+    "natural_gas"
+   ],
+   "mechanism": "Heat in the flue gas warms the feedwater. It recovers a share of the stack loss that is left after tuning, so the efficiency can never pass 100 %.",
+   "inputs": [
+    "stack_heat_recovered_pct",
+    "capex",
+    "opex_change",
+    "life_years",
+    "lead_months",
+    "downtime_days"
+   ],
+   "survey": [
+    "boiler_fuel_pct",
+    "stack_loss_pct",
+    "other_loss_pct",
+    "distribution_loss_pct",
+    "trap_loss_pct",
+    "condensate_loss_pct",
+    "hot_water_pct"
+   ],
+   "requires": [],
+   "excludes": [
+    "boiler_replacement"
+   ],
+   "interacts": [
+    "boiler_tuning",
+    "condensate_recovery"
+   ],
+   "upkeep": "Cleaning of the heat exchanger",
+   "confidence": "MODEL_CHECKED_INPUTS_FROM_SITE",
+   "approvals": [
+    "Boiler inspector",
+    "Site engineer",
+    "Finance"
+   ],
+   "sources": [
+    "doe-steam-3"
+   ],
+   "limits": [
+    "Flue gas below the dew point corrodes a normal stack.",
+    "Hot condensate leaves less room to warm the feedwater. The supplier must check both together."
+   ],
+   "mv": {
+    "option": "Option A (one variable measured) or B (all measured) at the equipment",
+    "boundary": "Boiler with economizer",
+    "instruments": "Feedwater temperatures and flow; gas meter",
+    "normalise": "Steam output",
+    "interval": "Monthly for the first year, then yearly",
+    "baseline": "12 months before the work, same meters",
+    "reporting": "At least 12 months after commissioning",
+    "uncertainty": "To be worked out from the class of the meters and the sample; not known before measuring",
+    "retention": "As long as the report that uses it, at least 5 years"
+   }
+  },
+  {
+   "id": "boiler_replacement",
+   "version": "1.0",
+   "status": "QUANTIFIED",
+   "name": "New boiler",
+   "category": "Steam and heat",
+   "industries": [
+    "RMG/textile",
+    "cement",
+    "steel"
+   ],
+   "carriers": [
+    "natural_gas"
+   ],
+   "mechanism": "A new boiler replaces both boiler losses by its own. It includes heat recovery, so tuning and an extra economizer are excluded.",
+   "inputs": [
+    "new_stack_loss_pct",
+    "new_other_loss_pct",
+    "capex",
+    "opex_change",
+    "life_years",
+    "lead_months",
+    "downtime_days"
+   ],
+   "survey": [
+    "boiler_fuel_pct",
+    "stack_loss_pct",
+    "other_loss_pct",
+    "distribution_loss_pct",
+    "trap_loss_pct",
+    "condensate_loss_pct",
+    "hot_water_pct"
+   ],
+   "requires": [],
+   "excludes": [
+    "boiler_tuning",
+    "economizer"
+   ],
+   "interacts": [],
+   "upkeep": "Yearly inspection",
+   "confidence": "MODEL_CHECKED_INPUTS_FROM_SITE",
+   "approvals": [
+    "Boiler inspector",
+    "Site engineer",
+    "Finance"
+   ],
+   "sources": [
+    "doe-steam-4"
+   ],
+   "limits": [
+    "Use the efficiency at the real load."
+   ],
+   "mv": {
+    "option": "Option B at the boiler",
+    "boundary": "Boiler",
+    "instruments": "Gas meter; steam meter",
+    "normalise": "Steam output",
+    "interval": "Monthly for the first year, then yearly",
+    "baseline": "12 months before the work, same meters",
+    "reporting": "At least 12 months after commissioning",
+    "uncertainty": "To be worked out from the class of the meters and the sample; not known before measuring",
+    "retention": "As long as the report that uses it, at least 5 years"
+   }
+  },
+  {
+   "id": "steam_insulation",
+   "version": "1.0",
+   "status": "QUANTIFIED",
+   "name": "Insulation of steam lines",
+   "category": "Steam and heat",
+   "industries": [
+    "RMG/textile",
+    "cement",
+    "steel"
+   ],
+   "carriers": [
+    "natural_gas"
+   ],
+   "mechanism": "Insulation lowers the heat lost between boiler and process.",
+   "inputs": [
+    "insulation_cut_pct",
+    "capex",
+    "opex_change",
+    "life_years",
+    "lead_months",
+    "downtime_days"
+   ],
+   "survey": [
+    "boiler_fuel_pct",
+    "stack_loss_pct",
+    "other_loss_pct",
+    "distribution_loss_pct",
+    "trap_loss_pct",
+    "condensate_loss_pct",
+    "hot_water_pct"
+   ],
+   "requires": [],
+   "excludes": [],
+   "interacts": [
+    "steam_traps",
+    "condensate_recovery"
+   ],
+   "upkeep": "Repair damaged insulation",
+   "confidence": "MODEL_CHECKED_INPUTS_FROM_SITE",
+   "approvals": [
+    "Site engineer",
+    "Finance"
+   ],
+   "sources": [
+    "doe-steam-2"
+   ],
+   "limits": [
+    "The 90 % of the source holds for bare lines. Lines with old insulation save less."
+   ],
+   "mv": {
+    "option": "Option A (one variable measured) or B (all measured) at the equipment",
+    "boundary": "Steam network",
+    "instruments": "Surface temperatures; length of line; steam meter",
+    "normalise": "Hours under steam",
+    "interval": "Monthly for the first year, then yearly",
+    "baseline": "12 months before the work, same meters",
+    "reporting": "At least 12 months after commissioning",
+    "uncertainty": "To be worked out from the class of the meters and the sample; not known before measuring",
+    "retention": "As long as the report that uses it, at least 5 years"
+   }
+  },
+  {
+   "id": "steam_traps",
+   "version": "1.0",
+   "status": "QUANTIFIED",
+   "name": "Steam-trap maintenance",
+   "category": "Steam and heat",
+   "industries": [
+    "RMG/textile",
+    "cement",
+    "steel"
+   ],
+   "carriers": [
+    "natural_gas"
+   ],
+   "mechanism": "Traps that stay open let live steam escape. Repair stops the share of the loss that belongs to failed traps.",
+   "inputs": [
+    "trap_cut_pct",
+    "capex",
+    "opex_change",
+    "life_years",
+    "lead_months",
+    "downtime_days"
+   ],
+   "survey": [
+    "boiler_fuel_pct",
+    "stack_loss_pct",
+    "other_loss_pct",
+    "distribution_loss_pct",
+    "trap_loss_pct",
+    "condensate_loss_pct",
+    "hot_water_pct"
+   ],
+   "requires": [],
+   "excludes": [],
+   "interacts": [
+    "steam_insulation"
+   ],
+   "upkeep": "Test every trap once a year",
+   "confidence": "MODEL_CHECKED_INPUTS_FROM_SITE",
+   "approvals": [
+    "Site engineer",
+    "Finance"
+   ],
+   "sources": [
+    "doe-steam-1"
+   ],
+   "limits": [
+    "Traps fail again. The yearly test belongs to the measure."
+   ],
+   "mv": {
+    "option": "Option A (one variable measured) or B (all measured) at the equipment",
+    "boundary": "Steam traps",
+    "instruments": "Ultrasonic or temperature test of every trap",
+    "normalise": "Hours under steam",
+    "interval": "Monthly for the first year, then yearly",
+    "baseline": "12 months before the work, same meters",
+    "reporting": "At least 12 months after commissioning",
+    "uncertainty": "To be worked out from the class of the meters and the sample; not known before measuring",
+    "retention": "As long as the report that uses it, at least 5 years"
+   }
+  },
+  {
+   "id": "condensate_recovery",
+   "version": "1.0",
+   "status": "QUANTIFIED",
+   "name": "Return of condensate",
+   "category": "Steam and heat",
+   "industries": [
+    "RMG/textile",
+    "cement",
+    "steel"
+   ],
+   "carriers": [
+    "natural_gas"
+   ],
+   "mechanism": "Hot condensate that now goes to the drain returns to the boiler.",
+   "inputs": [
+    "condensate_cut_pct",
+    "capex",
+    "opex_change",
+    "life_years",
+    "lead_months",
+    "downtime_days"
+   ],
+   "survey": [
+    "boiler_fuel_pct",
+    "stack_loss_pct",
+    "other_loss_pct",
+    "distribution_loss_pct",
+    "trap_loss_pct",
+    "condensate_loss_pct",
+    "hot_water_pct"
+   ],
+   "requires": [],
+   "excludes": [],
+   "interacts": [
+    "economizer"
+   ],
+   "upkeep": "Pumps and water quality",
+   "confidence": "MODEL_CHECKED_INPUTS_FROM_SITE",
+   "approvals": [
+    "Site engineer",
+    "Finance"
+   ],
+   "sources": [
+    "doe-steam-8",
+    "lbnl-3970e"
+   ],
+   "limits": [
+    "Condensate from dye baths can be dirty. It must be tested."
+   ],
+   "mv": {
+    "option": "Option B: meter in the return line",
+    "boundary": "Condensate network",
+    "instruments": "Flow and temperature of the returned condensate",
+    "normalise": "Steam output",
+    "interval": "Monthly for the first year, then yearly",
+    "baseline": "12 months before the work, same meters",
+    "reporting": "At least 12 months after commissioning",
+    "uncertainty": "To be worked out from the class of the meters and the sample; not known before measuring",
+    "retention": "As long as the report that uses it, at least 5 years"
+   }
+  },
+  {
+   "id": "wastewater_heat_recovery",
+   "version": "1.0",
+   "status": "QUANTIFIED",
+   "name": "Heat recovery from dyeing waste water",
+   "category": "Steam and heat",
+   "industries": [
+    "RMG/textile"
+   ],
+   "carriers": [
+    "natural_gas"
+   ],
+   "mechanism": "Hot waste water warms fresh process water. It covers a share of the heat for hot water before solar heat or a heat pump is counted.",
+   "inputs": [
+    "hot_water_covered_pct",
+    "capex",
+    "opex_change",
+    "life_years",
+    "lead_months",
+    "downtime_days"
+   ],
+   "survey": [
+    "boiler_fuel_pct",
+    "stack_loss_pct",
+    "other_loss_pct",
+    "distribution_loss_pct",
+    "trap_loss_pct",
+    "condensate_loss_pct",
+    "hot_water_pct"
+   ],
+   "requires": [],
+   "excludes": [],
+   "interacts": [
+    "solar_thermal",
+    "heat_pump"
+   ],
+   "upkeep": "Cleaning of the heat exchanger",
+   "confidence": "MODEL_CHECKED_INPUTS_FROM_SITE",
+   "approvals": [
+    "Site engineer",
+    "Finance"
+   ],
+   "sources": [
+    "lbnl-3970e"
+   ],
+   "limits": [
+    "Fouling lowers the effect.",
+    "Hot water that is not needed at that time needs a tank."
+   ],
+   "mv": {
+    "option": "Option B at the heat exchanger",
+    "boundary": "Heat exchanger",
+    "instruments": "Flow and temperatures on both sides",
+    "normalise": "Fabric produced",
+    "interval": "Monthly for the first year, then yearly",
+    "baseline": "12 months before the work, same meters",
+    "reporting": "At least 12 months after commissioning",
+    "uncertainty": "To be worked out from the class of the meters and the sample; not known before measuring",
+    "retention": "As long as the report that uses it, at least 5 years"
+   }
+  },
+  {
+   "id": "solar_thermal",
+   "version": "1.0",
+   "status": "QUANTIFIED",
+   "name": "Solar process heat",
+   "category": "Own energy",
+   "industries": [
+    "RMG/textile",
+    "cement",
+    "steel"
+   ],
+   "carriers": [
+    "natural_gas"
+   ],
+   "mechanism": "Collectors warm process water. Month by month they cover only what is left after heat recovery.",
+   "inputs": [
+    "collector_m2",
+    "collector_yield_kwh_per_m2",
+    "capex",
+    "opex_change",
+    "life_years",
+    "lead_months",
+    "downtime_days"
+   ],
+   "survey": [
+    "boiler_fuel_pct",
+    "stack_loss_pct",
+    "other_loss_pct",
+    "distribution_loss_pct",
+    "trap_loss_pct",
+    "condensate_loss_pct",
+    "hot_water_pct",
+    "roof_m2"
+   ],
+   "requires": [],
+   "excludes": [],
+   "interacts": [
+    "rooftop_pv",
+    "wastewater_heat_recovery",
+    "heat_pump"
+   ],
+   "upkeep": "Cleaning; pump; antifreeze",
+   "confidence": "MODEL_CHECKED_INPUTS_FROM_SITE",
+   "approvals": [
+    "Site engineer",
+    "Finance"
+   ],
+   "sources": [],
+   "limits": [
+    "Collectors and solar panels share the same roof.",
+    "Heat above the demand of a month is lost."
+   ],
+   "mv": {
+    "option": "Option B: heat meter",
+    "boundary": "Collector loop",
+    "instruments": "Heat meter",
+    "normalise": "Irradiation and hot-water demand",
+    "interval": "Monthly for the first year, then yearly",
+    "baseline": "12 months before the work, same meters",
+    "reporting": "At least 12 months after commissioning",
+    "uncertainty": "To be worked out from the class of the meters and the sample; not known before measuring",
+    "retention": "As long as the report that uses it, at least 5 years"
+   }
+  },
+  {
+   "id": "heat_pump",
+   "version": "1.0",
+   "status": "QUANTIFIED",
+   "name": "Heat pump for hot water (electrification)",
+   "category": "Fuel switching",
+   "industries": [
+    "RMG/textile",
+    "cement",
+    "steel"
+   ],
+   "carriers": [
+    "natural_gas",
+    "electricity"
+   ],
+   "mechanism": "A heat pump covers part of the remaining hot-water demand. Gas use and Scope 1 fall; electricity use and Scope 2 rise. The new load is added before solar power is counted.",
+   "inputs": [
+    "heat_pump_covered_pct",
+    "cop",
+    "capex",
+    "opex_change",
+    "life_years",
+    "lead_months",
+    "downtime_days"
+   ],
+   "survey": [
+    "boiler_fuel_pct",
+    "stack_loss_pct",
+    "other_loss_pct",
+    "distribution_loss_pct",
+    "trap_loss_pct",
+    "condensate_loss_pct",
+    "hot_water_pct",
+    "lighting_pct",
+    "motors_pct",
+    "compressed_air_pct",
+    "hvac_pct",
+    "operation"
+   ],
+   "requires": [],
+   "excludes": [],
+   "interacts": [
+    "wastewater_heat_recovery",
+    "solar_thermal",
+    "rooftop_pv"
+   ],
+   "upkeep": "Yearly service; refrigerant check",
+   "confidence": "MODEL_CHECKED_INPUTS_FROM_SITE",
+   "approvals": [
+    "Site engineer",
+    "Finance"
+   ],
+   "sources": [
+    "iea-annex58"
+   ],
+   "limits": [
+    "Whether emissions fall depends on the grid factor and the COP.",
+    "The COP falls as the temperature lift grows.",
+    "The grid connection must carry the new load. This is not checked."
+   ],
+   "mv": {
+    "option": "Option B: electricity and heat meter",
+    "boundary": "Heat pump",
+    "instruments": "Electricity meter; heat meter",
+    "normalise": "Hot-water demand; temperatures",
+    "interval": "Monthly for the first year, then yearly",
+    "baseline": "12 months before the work, same meters",
+    "reporting": "At least 12 months after commissioning",
+    "uncertainty": "To be worked out from the class of the meters and the sample; not known before measuring",
+    "retention": "As long as the report that uses it, at least 5 years"
+   }
+  },
+  {
+   "id": "refrigerant_leaks",
+   "version": "1.0",
+   "status": "QUANTIFIED",
+   "name": "Refrigerant leak repair",
+   "category": "Refrigerants",
+   "industries": [
+    "RMG/textile",
+    "cement",
+    "steel"
+   ],
+   "carriers": [
+    "refrigerant"
+   ],
+   "mechanism": "Less refrigerant escapes. The reduction applies to the amount recorded in the ledger.",
+   "inputs": [
+    "refrigerant_cut_pct",
+    "capex",
+    "opex_change",
+    "life_years",
+    "lead_months",
+    "downtime_days"
+   ],
+   "survey": [],
+   "requires": [],
+   "excludes": [],
+   "interacts": [
+    "refrigerant_replacement"
+   ],
+   "upkeep": "Leak test as the service plan says",
+   "confidence": "MODEL_CHECKED_INPUTS_FROM_SITE",
+   "approvals": [
+    "Site engineer",
+    "Finance"
+   ],
+   "sources": [
+    "ipcc-ar6-gwp"
+   ],
+   "limits": [
+    "A single year of leaks may not be typical."
+   ],
+   "mv": {
+    "option": "Mass balance of the refrigerant",
+    "boundary": "Cooling equipment",
+    "instruments": "Scales; service log",
+    "normalise": "Charge of the equipment",
+    "interval": "Monthly for the first year, then yearly",
+    "baseline": "12 months before the work, same meters",
+    "reporting": "At least 12 months after commissioning",
+    "uncertainty": "To be worked out from the class of the meters and the sample; not known before measuring",
+    "retention": "As long as the report that uses it, at least 5 years"
+   }
+  },
+  {
+   "id": "refrigerant_replacement",
+   "version": "1.0",
+   "status": "QUANTIFIED",
+   "name": "Refrigerant with a low warming potential",
+   "category": "Refrigerants",
+   "industries": [
+    "RMG/textile",
+    "cement",
+    "steel"
+   ],
+   "carriers": [
+    "refrigerant"
+   ],
+   "mechanism": "The leak that is left after repair counts with the lower warming potential of the new refrigerant.",
+   "inputs": [
+    "new_gwp",
+    "capex",
+    "opex_change",
+    "life_years",
+    "lead_months",
+    "downtime_days"
+   ],
+   "survey": [],
+   "requires": [],
+   "excludes": [],
+   "interacts": [
+    "refrigerant_leaks"
+   ],
+   "upkeep": "As the supplier says",
+   "confidence": "MODEL_CHECKED_INPUTS_FROM_SITE",
+   "approvals": [
+    "Cooling specialist",
+    "Safety officer",
+    "Finance"
+   ],
+   "sources": [
+    "ipcc-ar6-gwp"
+   ],
+   "limits": [
+    "Some refrigerants burn or are toxic. A specialist must check whether the equipment allows the change.",
+    "A change of the electricity use is not counted."
+   ],
+   "mv": {
+    "option": "Mass balance of the refrigerant",
+    "boundary": "Cooling equipment",
+    "instruments": "Scales; service log",
+    "normalise": "Charge of the equipment",
+    "interval": "Monthly for the first year, then yearly",
+    "baseline": "12 months before the work, same meters",
+    "reporting": "At least 12 months after commissioning",
+    "uncertainty": "To be worked out from the class of the meters and the sample; not known before measuring",
+    "retention": "As long as the report that uses it, at least 5 years"
+   }
+  },
+  {
+   "id": "metering",
+   "version": "1.0",
+   "status": "ENABLER",
+   "name": "Meters and monitoring",
+   "category": "Management",
+   "industries": [
+    "RMG/textile",
+    "cement",
+    "steel"
+   ],
+   "carriers": [
+    "electricity",
+    "natural_gas"
+   ],
+   "mechanism": "Sub-meters show where energy goes. By themselves they save nothing, so nothing is counted.",
+   "inputs": [
+    "capex",
+    "opex_change",
+    "life_years",
+    "lead_months",
+    "downtime_days"
+   ],
+   "survey": [],
+   "requires": [],
+   "excludes": [],
+   "interacts": [],
+   "upkeep": "Calibration",
+   "confidence": "MODEL_CHECKED_INPUTS_FROM_SITE",
+   "approvals": [
+    "Site engineer",
+    "Finance"
+   ],
+   "sources": [
+    "ipmvp"
+   ],
+   "limits": [
+    "It is the condition for energy management and for proving any saving."
+   ],
+   "mv": {
+    "option": "None: it provides the measurements",
+    "boundary": "Whole site",
+    "instruments": "Sub-meters",
+    "normalise": "None",
+    "interval": "Monthly for the first year, then yearly",
+    "baseline": "12 months before the work, same meters",
+    "reporting": "At least 12 months after commissioning",
+    "uncertainty": "To be worked out from the class of the meters and the sample; not known before measuring",
+    "retention": "As long as the report that uses it, at least 5 years"
+   }
+  },
+  {
+   "id": "energy_management",
+   "version": "1.0",
+   "status": "QUANTIFIED",
+   "name": "Energy management in daily operation",
+   "category": "Management",
+   "industries": [
+    "RMG/textile",
+    "cement",
+    "steel"
+   ],
+   "carriers": [
+    "electricity",
+    "natural_gas"
+   ],
+   "mechanism": "Operators act on what the meters show. The saving applies to the use that is left after all technical measures.",
+   "inputs": [
+    "electricity_saving_pct",
+    "fuel_saving_pct",
+    "capex",
+    "opex_change",
+    "life_years",
+    "lead_months",
+    "downtime_days"
+   ],
+   "survey": [
+    "lighting_pct",
+    "motors_pct",
+    "compressed_air_pct",
+    "hvac_pct",
+    "operation"
+   ],
+   "requires": [
+    "metering"
+   ],
+   "excludes": [],
+   "interacts": [],
+   "upkeep": "Weekly review",
+   "confidence": "LOW_BEHAVIOUR_DEPENDS_ON_PEOPLE",
+   "approvals": [
+    "Site engineer",
+    "Finance"
+   ],
+   "sources": [],
+   "limits": [
+    "It depends on people. Without steady work the saving is lost.",
+    "No general percentage is offered: the site must justify its own."
+   ],
+   "mv": {
+    "option": "Option C: whole facility",
+    "boundary": "Whole site",
+    "instruments": "Main meters; production records",
+    "normalise": "Production and weather",
+    "interval": "Monthly",
+    "baseline": "12 months before the work, same meters",
+    "reporting": "At least 12 months after commissioning",
+    "uncertainty": "To be worked out from the class of the meters and the sample; not known before measuring",
+    "retention": "As long as the report that uses it, at least 5 years"
+   }
+  },
+  {
+   "id": "kiln_waste_heat_power",
+   "version": "1.0",
+   "status": "DESCRIBED_ONLY",
+   "name": "Power from kiln or furnace waste heat",
+   "category": "Own energy",
+   "industries": [
+    "cement",
+    "steel"
+   ],
+   "carriers": [
+    "electricity"
+   ],
+   "mechanism": "Heat from a kiln or furnace drives a turbine.",
+   "inputs": [],
+   "survey": [],
+   "requires": [],
+   "excludes": [],
+   "interacts": [],
+   "upkeep": "",
+   "confidence": "NOT_MODELLED",
+   "approvals": [
+    "Site engineer",
+    "Finance"
+   ],
+   "sources": [],
+   "limits": [
+    "Needs an exergy balance of the kiln that this engine does not have."
+   ],
+   "mv": {
+    "option": "Option B",
+    "boundary": "Turbine",
+    "instruments": "Generation meter",
+    "normalise": "Clinker or steel produced",
+    "interval": "Monthly for the first year, then yearly",
+    "baseline": "12 months before the work, same meters",
+    "reporting": "At least 12 months after commissioning",
+    "uncertainty": "To be worked out from the class of the meters and the sample; not known before measuring",
+    "retention": "As long as the report that uses it, at least 5 years"
+   }
+  },
+  {
+   "id": "process_electrification",
+   "version": "1.0",
+   "status": "DESCRIBED_ONLY",
+   "name": "Electric furnace or electric steam boiler",
+   "category": "Fuel switching",
+   "industries": [
+    "RMG/textile",
+    "cement",
+    "steel"
+   ],
+   "carriers": [
+    "electricity",
+    "natural_gas"
+   ],
+   "mechanism": "Fuel is replaced by electricity in a high-temperature process.",
+   "inputs": [],
+   "survey": [],
+   "requires": [],
+   "excludes": [],
+   "interacts": [],
+   "upkeep": "",
+   "confidence": "NOT_MODELLED",
+   "approvals": [
+    "Site engineer",
+    "Finance"
+   ],
+   "sources": [],
+   "limits": [
+    "Needs a heat balance of the process and a check of the grid connection."
+   ],
+   "mv": {
+    "option": "Option B",
+    "boundary": "The process",
+    "instruments": "Electricity and fuel meters",
+    "normalise": "Production",
+    "interval": "Monthly for the first year, then yearly",
+    "baseline": "12 months before the work, same meters",
+    "reporting": "At least 12 months after commissioning",
+    "uncertainty": "To be worked out from the class of the meters and the sample; not known before measuring",
+    "retention": "As long as the report that uses it, at least 5 years"
+   }
+  },
+  {
+   "id": "battery_storage",
+   "version": "1.0",
+   "status": "DESCRIBED_ONLY",
+   "name": "Battery storage",
+   "category": "Own energy",
+   "industries": [
+    "RMG/textile",
+    "cement",
+    "steel"
+   ],
+   "carriers": [
+    "electricity"
+   ],
+   "mechanism": "A battery moves solar power to the evening.",
+   "inputs": [],
+   "survey": [],
+   "requires": [],
+   "excludes": [],
+   "interacts": [],
+   "upkeep": "",
+   "confidence": "NOT_MODELLED",
+   "approvals": [
+    "Site engineer",
+    "Finance"
+   ],
+   "sources": [],
+   "limits": [
+    "Needs hourly meter data of a whole year. Monthly bills cannot carry it."
+   ],
+   "mv": {
+    "option": "Option B",
+    "boundary": "Battery",
+    "instruments": "Meters on both sides",
+    "normalise": "Solar generation",
+    "interval": "Monthly for the first year, then yearly",
+    "baseline": "12 months before the work, same meters",
+    "reporting": "At least 12 months after commissioning",
+    "uncertainty": "To be worked out from the class of the meters and the sample; not known before measuring",
+    "retention": "As long as the report that uses it, at least 5 years"
+   }
+  }
+ ]
+}

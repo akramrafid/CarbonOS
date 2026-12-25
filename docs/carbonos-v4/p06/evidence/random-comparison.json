@@ -1,0 +1,16 @@
+{
+ "seeds": [
+  100000,
+  102099
+ ],
+ "cases": 2100,
+ "optimal": 1492,
+ "infeasible": 608,
+ "with_12_measures": 440,
+ "with_a_tie": 448,
+ "with_energy_management": 244,
+ "combinations_tried": 3042346,
+ "different": [],
+ "stopped": [],
+ "seconds": 35.9
+}

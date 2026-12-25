@@ -59,6 +59,9 @@ jobs:
           # The optional climate part: forecasts and unusual records.
           run en light 1 --climate
           run bn dark 1 --climate
+          # The optional part on measures and investment.
+          run en light 1 --studio
+          run bn dark 1 --studio
           kill "$service"
           SCRIPT
           sudo --preserve-env=PATH,BROWSER_NAME,HOME unshare --net bash -c "ip link set lo up && exec setpriv --reuid=$(id -u) --regid=$(id -g) --init-groups bash rehearsal/run.sh"

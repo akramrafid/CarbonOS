@@ -31,7 +31,7 @@ SOURCE = {
 }
 BY_ROUTE = {("rec_id", "activities"): "esg_activity_record", ("rec_id", "scope3-records"): "esg_scope3_record",
             ("row_id", "bill-parameters"): "esg_bill_parameter", ("row_id", "bill-profiles"): "esg_bill_profile"}
-SOURCE.update(forecast_id="esg_climate_forecast", alert_id="esg_climate_alert")
+SOURCE.update(forecast_id="esg_climate_forecast", alert_id="esg_climate_alert", scenario_id="esg_decarb_scenario")
 SOURCE.update(policy_id="esg_base_year_policy", change_id="esg_base_year_change", restatement_id="esg_base_year_restatement")
 WORDS = {"alert_action": "acknowledge", "page": "1", "action": "confirm", "framework": "GRI", "ref": "305-1", "decision": "approve"}
 ELSEWHERE = {f"{API}/documents/{{document_id}}/chunks/{{chunk_id}}"}  # document store: see test_document_chunk below
@@ -75,8 +75,8 @@ class TestCrossTenantSweep(ESGApiTestCase):
         self.other = self.client.post(f"{API}/demo/session").json()
 
     def rows(self, org):
-        with self.Session() as db:
-            return {t.name: [dict(r) for r in db.execute(select(t).where(t.c.organization_id == org)).mappings()]
+        with self.Session() as db:  # in a fixed order: PostgreSQL returns rows in another one after new table statistics
+            return {t.name: [dict(r) for r in db.execute(select(t).where(t.c.organization_id == org).order_by(*t.primary_key.columns)).mappings()]
                     for t in EsgBase.metadata.sorted_tables if "organization_id" in t.c}
 
     def as_(self, session, person):
@@ -118,6 +118,9 @@ class TestCrossTenantSweep(ESGApiTestCase):
         steps("POST", f"base-year-changes/{change}/approve", "reviewer", {})
         steps("POST", "base-year-restatements", "owner", {"reason": "sweep"})
         steps("POST", "climate/forecasts", "owner", {"target": "activity:onsite_renewable_generation", "horizon": 1})
+        plan = self.client.get(f"{API}/decarbonization/context", headers=h).json()["inputs"]
+        scenario = steps("POST", "decarbonization/scenarios", "owner", {"name": "sweep", "plan": plan})
+        steps("POST", f"decarbonization/scenarios/{scenario}/review", "reviewer", {"decision": "ASSUMPTIONS_CHECKED", "comment": "sweep"})
         self.assertGreater(self.client.post(f"{API}/climate/alerts/check", headers=h).json()["new"], 0)
 
     def test_no_route_reads_or_changes_another_organisation(self):

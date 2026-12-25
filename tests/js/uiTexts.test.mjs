@@ -5,13 +5,15 @@ import en from '../../src/content/ui/en.js';
 import bn from '../../src/content/ui/bn.js';
 import climateEn from '../../src/content/ui/climate.en.js';
 import climateBn from '../../src/content/ui/climate.bn.js';
+import studioEn from '../../src/content/ui/studio.en.js';
+import studioBn from '../../src/content/ui/studio.bn.js';
 import i18n, { i18nFor } from '../../src/i18n.js';
 
 const leaves = (node, path = []) => Object.entries(node).flatMap(([key, value]) => (typeof value === 'object' ? leaves(value, [...path, key]) : [[[...path, key].join('.'), value]]));
 
 // A page downloads one of the two files and there is no fallback, so a missing key would show its own name.
 test('English and Bangla have exactly the same keys, none of them empty, with the same placeholders', () => {
-  for (const pair of [[en, bn], [climateEn, climateBn]]) sameTexts(...pair);
+  for (const pair of [[en, bn], [climateEn, climateBn], [studioEn, studioBn]]) sameTexts(...pair);
 });
 
 function sameTexts(...pair) {

@@ -1,0 +1,227 @@
+{
+ "machine": "arm64, 11 CPUs",
+ "load_at_start": 15.3857421875,
+ "database": {
+  "kind": "postgresql+psycopg2",
+  "requests": {
+   "context": {
+    "statements": 26,
+    "in_the_database_ms": 0.5
+   },
+   "calculate": {
+    "statements": 23,
+    "in_the_database_ms": 0.5
+   },
+   "sensitivity": {
+    "statements": 23,
+    "in_the_database_ms": 0.4
+   },
+   "save": {
+    "statements": 27,
+    "in_the_database_ms": 0.5
+   },
+   "list": {
+    "statements": 3,
+    "in_the_database_ms": 0.2
+   },
+   "open": {
+    "statements": 26,
+    "in_the_database_ms": 0.5
+   },
+   "export": {
+    "statements": 26,
+    "in_the_database_ms": 0.4
+   }
+  }
+ },
+ "commit": "fc82b18c2dc0e93d5ea6d35e8c8047e831cd7e7e",
+ "engine": {
+  "import_ms": 358,
+  "1 facilities with 6 measures": {
+   "status": "OPTIMAL",
+   "reasons": [],
+   "median_ms": 7.0,
+   "combinations": 64,
+   "budget_steps": 9
+  },
+  "1 facilities with 12 measures": {
+   "status": "OPTIMAL",
+   "reasons": [],
+   "median_ms": 20.1,
+   "combinations": 4096,
+   "budget_steps": 45
+  },
+  "1 facilities with 14 measures": {
+   "status": "OPTIMAL",
+   "reasons": [],
+   "median_ms": 51.7,
+   "combinations": 16384,
+   "budget_steps": 56
+  },
+  "2 facilities with 12 measures": {
+   "status": "OPTIMAL",
+   "reasons": [],
+   "median_ms": 75.4,
+   "combinations": 8192,
+   "budget_steps": 181
+  },
+  "3 facilities with 10 measures": {
+   "status": "OPTIMAL",
+   "reasons": [],
+   "median_ms": 90.5,
+   "combinations": 3072,
+   "budget_steps": 394
+  },
+  "3 facilities with 14 measures": {
+   "status": "OPTIMAL",
+   "reasons": [],
+   "median_ms": 432.6,
+   "combinations": 49152,
+   "budget_steps": 578
+  },
+  "4 facilities with 15 measures": {
+   "status": "REFUSED",
+   "reasons": [
+    "PLAN_TOO_LARGE"
+   ],
+   "median_ms": 1.4,
+   "combinations": null,
+   "budget_steps": 0
+  }
+ },
+ "web_service_ready_s": 1.33,
+ "memory_before": {
+  "service_mb": 156,
+  "its_worker_mb": 35
+ },
+ "context": {
+  "n": 20,
+  "median_ms": 23.9,
+  "p95_ms": 36.5,
+  "max_ms": 36.5
+ },
+ "first_calculation_ms": 95.0,
+ "answer_kb": 71.5,
+ "another_budget": {
+  "n": 60,
+  "median_ms": 75.3,
+  "p95_ms": 111.2,
+  "max_ms": 134.0
+ },
+ "another_assumption": {
+  "n": 30,
+  "median_ms": 85.8,
+  "p95_ms": 108.0,
+  "max_ms": 115.9
+ },
+ "first_what_if_after_the_page_was_opened_ms": 303.3,
+ "what_if": {
+  "n": 15,
+  "median_ms": 293.2,
+  "p95_ms": 312.9,
+  "max_ms": 312.9
+ },
+ "what_if_known": {
+  "n": 15,
+  "median_ms": 20.6,
+  "p95_ms": 62.4,
+  "max_ms": 62.4
+ },
+ "ledger_alone": {
+  "n": 60,
+  "median_ms": 5.8,
+  "p95_ms": 10.7,
+  "max_ms": 14.3
+ },
+ "another_budget_4_at_once": {
+  "n": 120,
+  "median_ms": 335.1,
+  "p95_ms": 418.5,
+  "max_ms": 479.4,
+  "per_second": 12
+ },
+ "another_budget_10_at_once": {
+  "n": 120,
+  "median_ms": 1095.2,
+  "p95_ms": 1314.7,
+  "max_ms": 1593.7,
+  "per_second": 9
+ },
+ "another_budget_20_at_once": {
+  "n": 120,
+  "median_ms": 2709.1,
+  "p95_ms": 3386.6,
+  "max_ms": 3640.9,
+  "per_second": 7
+ },
+ "ledger_during_4_budget_sliders": {
+  "n": 30,
+  "median_ms": 44.7,
+  "p95_ms": 121.8,
+  "max_ms": 134.6
+ },
+ "sliders_still_moving_at_the_end": true,
+ "ledger_during_what_if": {
+  "n": 60,
+  "median_ms": 6.3,
+  "p95_ms": 8.8,
+  "max_ms": 14.8
+ },
+ "what_if_4_at_once": {
+  "n": 24,
+  "median_ms": 1107.5,
+  "p95_ms": 1144.3,
+  "max_ms": 1189.6
+ },
+ "save_after_the_page_asked_what_if": {
+  "n": 5,
+  "median_ms": 90.7,
+  "p95_ms": 379.0,
+  "max_ms": 379.0
+ },
+ "save_without_known_cases": {
+  "n": 5,
+  "median_ms": 364.1,
+  "p95_ms": 385.7,
+  "max_ms": 385.7
+ },
+ "open": {
+  "n": 10,
+  "median_ms": 28.5,
+  "p95_ms": 37.8,
+  "max_ms": 37.8,
+  "kb": 113.6
+ },
+ "list": {
+  "n": 10,
+  "median_ms": 12.0,
+  "p95_ms": 58.1,
+  "max_ms": 58.1,
+  "kb": 9.3
+ },
+ "verify": {
+  "n": 10,
+  "median_ms": 67.6,
+  "p95_ms": 104.3,
+  "max_ms": 104.3,
+  "kb": 0.3
+ },
+ "export_json": {
+  "n": 10,
+  "median_ms": 27.1,
+  "p95_ms": 48.8,
+  "max_ms": 48.8,
+  "kb": 152.6
+ },
+ "export_csv": {
+  "n": 10,
+  "median_ms": 22.0,
+  "p95_ms": 22.6,
+  "max_ms": 22.6,
+  "kb": 33.5
+ },
+ "memory_after": {
+  "service_mb": 182,
+  "its_worker_mb": 46
+ }
+}

@@ -70,6 +70,8 @@ input::placeholder, textarea::placeholder { color: var(--color-fg-muted); opacit
   body:has([data-report-document]) [data-report-document] * { visibility: visible; }
   body:has([data-report-document]) [data-report-document] { position: absolute; inset: 0 0 auto 0; }
   body:has([data-report-document]) [data-report-document] .overflow-x-auto { overflow: visible; }
+  body:has([data-report-document]) [data-report-document] :is(tr, li) { break-inside: avoid; }
+  body:has([data-report-document]) [data-report-document] h3 { break-after: avoid; }
 }
 
 /* Presentation mode (src/components/Presentation.jsx): the pages without their menus, and room for the caption. */
@@ -83,3 +85,11 @@ html[data-sidebar="rail"] aside[data-sidebar-pending] > * { visibility: hidden; 
 
 /* Links inside the map credits must be recognisable without colour. */
 .maplibregl-map .maplibregl-ctrl-attrib a { text-decoration: underline; }
+
+/* The budget control of the Decarbonization Studio: the browser's own slider, with a thumb as large as a finger needs. The
+   track ends where the curve above it ends, so the thumb stands below the point it chooses. */
+.cos-range { appearance: none; background: transparent; }
+.cos-range::-webkit-slider-runnable-track { height: 4px; background: linear-gradient(rgb(var(--color-fg-muted-rgb)) 0 0) center / calc(100% - 1.25rem) 100% no-repeat; }
+.cos-range::-moz-range-track { height: 4px; background: linear-gradient(rgb(var(--color-fg-muted-rgb)) 0 0) center / calc(100% - 1.25rem) 100% no-repeat; }
+.cos-range::-webkit-slider-thumb { appearance: none; width: 1.25rem; height: 1.25rem; margin-top: -8px; border: 3px solid rgb(var(--color-accent-default-rgb)); border-radius: 50%; background: rgb(var(--color-bg-surface-rgb)); }
+.cos-range::-moz-range-thumb { width: 1.25rem; height: 1.25rem; box-sizing: border-box; border: 3px solid rgb(var(--color-accent-default-rgb)); border-radius: 50%; background: rgb(var(--color-bg-surface-rgb)); }
