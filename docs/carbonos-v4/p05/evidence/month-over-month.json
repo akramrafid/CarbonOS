@@ -1,0 +1,33 @@
+{
+ "rule": "change from one month to the next, as a share of the earlier month",
+ "sets": {
+  "uci_selection_customers": {
+   "series": 172,
+   "months": 6863,
+   "above_20_pct": {
+    "share_of_months_pct": 6.7,
+    "flags_per_series_and_year": 0.8,
+    "series_with_a_flag_pct": 63.4
+   },
+   "above_50_pct": {
+    "share_of_months_pct": 0.9,
+    "flags_per_series_and_year": 0.11,
+    "series_with_a_flag_pct": 13.4
+   }
+  },
+  "eia_states": {
+   "series": 51,
+   "months": 6069,
+   "above_20_pct": {
+    "share_of_months_pct": 3.0,
+    "flags_per_series_and_year": 0.37,
+    "series_with_a_flag_pct": 52.9
+   },
+   "above_50_pct": {
+    "share_of_months_pct": 0.5,
+    "flags_per_series_and_year": 0.06,
+    "series_with_a_flag_pct": 7.8
+   }
+  }
+ }
+}

@@ -6,6 +6,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { canOpenSection, sectionHref } from '../../../config/workspaceSections';
+import { CapabilityStatus } from '../../../components/ui/CapabilityStatus';
 import { LoadingState } from '../../../components/ui/States';
 import { Panel } from './ui';
 
@@ -31,11 +32,12 @@ const Scope3Panel = dynamic(() => import('./Scope3Panel').then(panel), { loading
 const ComplianceAndBoundariesPanel = dynamic(() => import('./ComplianceAndBoundariesPanel').then(panel), { loading });
 const MetricsPanel = dynamic(() => import('./MetricsPanel').then(panel), { loading });
 const BillAnalysisPanel = dynamic(() => import('./BillAnalysisPanel').then(panel), { loading });
+const ClimatePanel = dynamic(() => import('./climate/ClimatePanel').then(panel), { loading });
 const SettingsPanel = dynamic(() => import('./SettingsPanel').then(panel), { loading });
 const AuditPanel = dynamic(() => import('./AuditPanel').then(panel), { loading });
 const MembersPanel = dynamic(() => import('./MembersPanel').then(panel), { loading });
 
-const PANELS = { overview: CommandCenter, setup: SetupPanel, factors: FactorsPanel, ledger: LedgerPanel, reports: ReportsPanel, scope3: Scope3Panel, compliance: ComplianceAndBoundariesPanel, metrics: MetricsPanel, copilot: EvidenceAssistantPanel, bills: BillAnalysisPanel, settings: SettingsPanel, audit: AuditPanel, members: MembersPanel };
+const PANELS = { overview: CommandCenter, setup: SetupPanel, factors: FactorsPanel, ledger: LedgerPanel, reports: ReportsPanel, scope3: Scope3Panel, compliance: ComplianceAndBoundariesPanel, metrics: MetricsPanel, climate: ClimatePanel, copilot: EvidenceAssistantPanel, bills: BillAnalysisPanel, settings: SettingsPanel, audit: AuditPanel, members: MembersPanel };
 
 // The introduction of a section does not depend on its data, so it is in the page from the start.
 const INTRODUCTION = { compliance: 'disclosurePage.description', scope3: 's3.description', audit: 'auditPage.description', members: 'teamPage.membersDescription', bills: 'evidence.registerDescription', copilot: 'copilot.readOnly' };
@@ -47,6 +49,7 @@ export function SectionOpening({ section, label, isDemo }) {
   return (
     <>
       {INTRODUCTION[section.panel] && <p className="mb-5 max-w-prose text-ui text-fg-secondary">{t(`workspace.${INTRODUCTION[section.panel]}`)}</p>}
+      {section.panel === 'climate' && <CapabilityStatus id={section.capability} withNote className="mb-5" />}
       {section.panel !== 'overview' && <LoadingState label={label} rows={6} />}
       {Section && <Section opening isDemo={isDemo} />}
     </>
@@ -92,6 +95,8 @@ export default function WorkspaceSection({ section, org, me, perms, refData, isD
       return <MetricsPanel me={me?.sub} can={can} periods={periods} facilities={facilities} />;
     case 'bills':
       return <BillAnalysisPanel facilities={facilities} periods={periods} isDemoWorkspace={isDemoWorkspace} canWrite={can.write} canReview={can.review} />;
+    case 'climate':
+      return <ClimatePanel me={me?.sub} can={can} facilities={facilities} types={types} />;
     case 'copilot':
       return <EvidenceAssistantPanel canWrite={can.write} isDemoWorkspace={isDemoWorkspace} />;
     case 'members':

@@ -37,6 +37,10 @@ The texts are in `src/content/ui/` and `src/content/marketing/`. `tests/js/uiTex
 | not known | জানা নেই | An uncertainty nobody stated. Never 0 | |
 | no record, not recorded | রেকর্ড নেই, নথিভুক্ত নয় | Missing data. Never 0 | |
 | missing (month) | অনুপস্থিত | | |
+| forecast | পূর্বাভাস | Since P05. The view and the act | yes |
+| estimate | আনুমানিক মান | A single forecast figure. Never the word for a record | yes |
+| unusual record | অস্বাভাবিক রেকর্ড | Never "wrong" or "suspicious" | yes |
+| flag | সতর্কতা | A question about one month, proof of nothing | yes |
 | assured, assurance | নিশ্চিত, নিশ্চয়তা | Only with a negation: nothing here is assured | yes |
 | verifier | যাচাইকারী | An outside, accredited verifier | |
 | auditor | নিরীক্ষক | Also the name of a role | |
@@ -47,6 +51,7 @@ The texts are in `src/content/ui/` and `src/content/marketing/`. `tests/js/uiTex
 | withdrawn | প্রত্যাহার করা হয়েছে | | |
 | Climate Atlas | ক্লাইমেট অ্যাটলাস | Product name | |
 | Climate Copilot | ক্লাইমেট কোপাইলট | Product name | |
+| Climate Intelligence | ক্লাইমেট ইন্টেলিজেন্স | Product name | |
 | CarbonOS | CarbonOS | Always in Latin letters | |
 
 ## Rules

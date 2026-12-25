@@ -1,0 +1,165 @@
+{
+  "commit": "44139e1",
+  "uncommitted_changes": false,
+  "fixture": "53e836042f39",
+  "dataset": {
+    "id": "shapla-textiles-demo",
+    "version": "1.0.0",
+    "sha256": "e3fbd5687c193da0f331af7112e0fbd40137482c647bf0d49138a1e7793942e4",
+    "notice": "Everything here is fictional: the company, the factories, the utilities, the bills and the readings. Do not use any value as a real factor or statistic."
+  },
+  "runtime": "offline_local",
+  "network": "refused",
+  "presenter": "automated browser, not a person",
+  "segment": "documents",
+  "browser": "chromium 141.0.7390.37",
+  "language": "bn",
+  "theme": "light",
+  "passed": 3,
+  "runs": [
+    {
+      "run": 1,
+      "pass": true,
+      "steps": [
+        {
+          "name": "open-workspace",
+          "ms": 403
+        },
+        {
+          "name": "1-upload-scan",
+          "ms": 1169
+        },
+        {
+          "name": "2-read",
+          "ms": 4326
+        },
+        {
+          "name": "3-evidence-of-each-value",
+          "ms": 399
+        },
+        {
+          "name": "4-people-decide",
+          "ms": 911
+        },
+        {
+          "name": "5-ledger",
+          "ms": 662
+        },
+        {
+          "name": "6-question",
+          "ms": 270
+        },
+        {
+          "name": "7-source",
+          "ms": 214
+        },
+        {
+          "name": "8-refusal",
+          "ms": 254
+        },
+        {
+          "name": "reset",
+          "ms": 1712
+        }
+      ],
+      "started": "2026-12-23T22:50:13.467Z",
+      "seconds": 11.994
+    },
+    {
+      "run": 2,
+      "pass": true,
+      "steps": [
+        {
+          "name": "open-workspace",
+          "ms": 445
+        },
+        {
+          "name": "1-upload-scan",
+          "ms": 1082
+        },
+        {
+          "name": "2-read",
+          "ms": 3821
+        },
+        {
+          "name": "3-evidence-of-each-value",
+          "ms": 418
+        },
+        {
+          "name": "4-people-decide",
+          "ms": 1016
+        },
+        {
+          "name": "5-ledger",
+          "ms": 710
+        },
+        {
+          "name": "6-question",
+          "ms": 270
+        },
+        {
+          "name": "7-source",
+          "ms": 199
+        },
+        {
+          "name": "8-refusal",
+          "ms": 256
+        },
+        {
+          "name": "reset",
+          "ms": 1813
+        }
+      ],
+      "started": "2026-12-23T22:50:25.461Z",
+      "seconds": 11.818
+    },
+    {
+      "run": 3,
+      "pass": true,
+      "steps": [
+        {
+          "name": "open-workspace",
+          "ms": 442
+        },
+        {
+          "name": "1-upload-scan",
+          "ms": 1050
+        },
+        {
+          "name": "2-read",
+          "ms": 3813
+        },
+        {
+          "name": "3-evidence-of-each-value",
+          "ms": 400
+        },
+        {
+          "name": "4-people-decide",
+          "ms": 1063
+        },
+        {
+          "name": "5-ledger",
+          "ms": 711
+        },
+        {
+          "name": "6-question",
+          "ms": 284
+        },
+        {
+          "name": "7-source",
+          "ms": 199
+        },
+        {
+          "name": "8-refusal",
+          "ms": 255
+        },
+        {
+          "name": "reset",
+          "ms": 1831
+        }
+      ],
+      "started": "2026-12-23T22:50:37.279Z",
+      "seconds": 11.778
+    }
+  ]
+}

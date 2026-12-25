@@ -1,0 +1,649 @@
+{
+ "stage": "select",
+ "protocol_sha256": "445f2a6ab588f1f601f22baf225c77cadca71bab8304a59f1fbaa189e5216669",
+ "runs": [
+  {
+   "scales": 3,
+   "share": 0.15,
+   "customers": 172,
+   "judged_customer_years": 328.2,
+   "flags_on_unchanged_data": {
+    "UNEXPECTED_HIGH": 48,
+    "UNEXPECTED_LOW": 25,
+    "LEVEL_SHIFT": 29,
+    "SCALE_JUMP": 12,
+    "REPEATED_VALUE": 1
+   },
+   "statistical_flags_per_customer_year": 0.311,
+   "customers_without_statistical_flag_pct": 70.3,
+   "planted": {
+    "spike_1.5": {
+     "tried": 169,
+     "found": 154,
+     "found_pct": 91.1,
+     "median_delay_months": 0.0
+    },
+    "spike_1.25": {
+     "tried": 169,
+     "found": 113,
+     "found_pct": 66.9,
+     "median_delay_months": 0.0
+    },
+    "drop_0.5": {
+     "tried": 168,
+     "found": 155,
+     "found_pct": 92.3,
+     "median_delay_months": 0.0
+    },
+    "drop_0.75": {
+     "tried": 170,
+     "found": 116,
+     "found_pct": 68.2,
+     "median_delay_months": 0.0
+    },
+    "zero": {
+     "tried": 170,
+     "found": 167,
+     "found_pct": 98.2,
+     "median_delay_months": 0.0
+    },
+    "decimal_10": {
+     "tried": 172,
+     "found": 170,
+     "found_pct": 98.8,
+     "median_delay_months": 0.0
+    },
+    "unit_1000": {
+     "tried": 172,
+     "found": 172,
+     "found_pct": 100.0,
+     "median_delay_months": 0.0
+    },
+    "shift_1.3": {
+     "tried": 164,
+     "found": 129,
+     "found_pct": 78.7,
+     "median_delay_months": 0.0
+    },
+    "copied": {
+     "tried": 172,
+     "found": 172,
+     "found_pct": 100.0,
+     "median_delay_months": 0.0
+    }
+   }
+  },
+  {
+   "scales": 3,
+   "share": 0.2,
+   "customers": 172,
+   "judged_customer_years": 328.2,
+   "flags_on_unchanged_data": {
+    "UNEXPECTED_HIGH": 32,
+    "UNEXPECTED_LOW": 9,
+    "LEVEL_SHIFT": 21,
+    "SCALE_JUMP": 12,
+    "REPEATED_VALUE": 1
+   },
+   "statistical_flags_per_customer_year": 0.189,
+   "customers_without_statistical_flag_pct": 81.4,
+   "planted": {
+    "spike_1.5": {
+     "tried": 169,
+     "found": 154,
+     "found_pct": 91.1,
+     "median_delay_months": 0.0
+    },
+    "spike_1.25": {
+     "tried": 169,
+     "found": 101,
+     "found_pct": 59.8,
+     "median_delay_months": 0.0
+    },
+    "drop_0.5": {
+     "tried": 169,
+     "found": 156,
+     "found_pct": 92.3,
+     "median_delay_months": 0.0
+    },
+    "drop_0.75": {
+     "tried": 171,
+     "found": 104,
+     "found_pct": 60.8,
+     "median_delay_months": 0.0
+    },
+    "zero": {
+     "tried": 171,
+     "found": 168,
+     "found_pct": 98.2,
+     "median_delay_months": 0.0
+    },
+    "decimal_10": {
+     "tried": 172,
+     "found": 170,
+     "found_pct": 98.8,
+     "median_delay_months": 0.0
+    },
+    "unit_1000": {
+     "tried": 172,
+     "found": 172,
+     "found_pct": 100.0,
+     "median_delay_months": 0.0
+    },
+    "shift_1.3": {
+     "tried": 166,
+     "found": 131,
+     "found_pct": 78.9,
+     "median_delay_months": 0.0
+    },
+    "copied": {
+     "tried": 172,
+     "found": 172,
+     "found_pct": 100.0,
+     "median_delay_months": 0.0
+    }
+   }
+  },
+  {
+   "scales": 3,
+   "share": 0.3,
+   "customers": 172,
+   "judged_customer_years": 328.2,
+   "flags_on_unchanged_data": {
+    "UNEXPECTED_HIGH": 21,
+    "UNEXPECTED_LOW": 8,
+    "LEVEL_SHIFT": 9,
+    "SCALE_JUMP": 12,
+    "REPEATED_VALUE": 1
+   },
+   "statistical_flags_per_customer_year": 0.116,
+   "customers_without_statistical_flag_pct": 88.4,
+   "planted": {
+    "spike_1.5": {
+     "tried": 168,
+     "found": 149,
+     "found_pct": 88.7,
+     "median_delay_months": 0.0
+    },
+    "spike_1.25": {
+     "tried": 170,
+     "found": 31,
+     "found_pct": 18.2,
+     "median_delay_months": 0.0
+    },
+    "drop_0.5": {
+     "tried": 169,
+     "found": 155,
+     "found_pct": 91.7,
+     "median_delay_months": 0.0
+    },
+    "drop_0.75": {
+     "tried": 172,
+     "found": 17,
+     "found_pct": 9.9,
+     "median_delay_months": 0.0
+    },
+    "zero": {
+     "tried": 171,
+     "found": 169,
+     "found_pct": 98.8,
+     "median_delay_months": 0.0
+    },
+    "decimal_10": {
+     "tried": 172,
+     "found": 170,
+     "found_pct": 98.8,
+     "median_delay_months": 0.0
+    },
+    "unit_1000": {
+     "tried": 172,
+     "found": 172,
+     "found_pct": 100.0,
+     "median_delay_months": 0.0
+    },
+    "shift_1.3": {
+     "tried": 169,
+     "found": 80,
+     "found_pct": 47.3,
+     "median_delay_months": 0.0
+    },
+    "copied": {
+     "tried": 172,
+     "found": 172,
+     "found_pct": 100.0,
+     "median_delay_months": 0.0
+    }
+   }
+  },
+  {
+   "scales": 4,
+   "share": 0.15,
+   "customers": 172,
+   "judged_customer_years": 328.2,
+   "flags_on_unchanged_data": {
+    "UNEXPECTED_HIGH": 20,
+    "UNEXPECTED_LOW": 12,
+    "LEVEL_SHIFT": 21,
+    "SCALE_JUMP": 12,
+    "REPEATED_VALUE": 1
+   },
+   "statistical_flags_per_customer_year": 0.161,
+   "customers_without_statistical_flag_pct": 81.4,
+   "planted": {
+    "spike_1.5": {
+     "tried": 170,
+     "found": 148,
+     "found_pct": 87.1,
+     "median_delay_months": 0.0
+    },
+    "spike_1.25": {
+     "tried": 170,
+     "found": 85,
+     "found_pct": 50.0,
+     "median_delay_months": 0.0
+    },
+    "drop_0.5": {
+     "tried": 169,
+     "found": 148,
+     "found_pct": 87.6,
+     "median_delay_months": 0.0
+    },
+    "drop_0.75": {
+     "tried": 170,
+     "found": 86,
+     "found_pct": 50.6,
+     "median_delay_months": 0.0
+    },
+    "zero": {
+     "tried": 172,
+     "found": 167,
+     "found_pct": 97.1,
+     "median_delay_months": 0.0
+    },
+    "decimal_10": {
+     "tried": 172,
+     "found": 170,
+     "found_pct": 98.8,
+     "median_delay_months": 0.0
+    },
+    "unit_1000": {
+     "tried": 172,
+     "found": 172,
+     "found_pct": 100.0,
+     "median_delay_months": 0.0
+    },
+    "shift_1.3": {
+     "tried": 167,
+     "found": 108,
+     "found_pct": 64.7,
+     "median_delay_months": 0.0
+    },
+    "copied": {
+     "tried": 172,
+     "found": 172,
+     "found_pct": 100.0,
+     "median_delay_months": 0.0
+    }
+   }
+  },
+  {
+   "scales": 4,
+   "share": 0.2,
+   "customers": 172,
+   "judged_customer_years": 328.2,
+   "flags_on_unchanged_data": {
+    "UNEXPECTED_HIGH": 15,
+    "UNEXPECTED_LOW": 6,
+    "LEVEL_SHIFT": 19,
+    "SCALE_JUMP": 12,
+    "REPEATED_VALUE": 1
+   },
+   "statistical_flags_per_customer_year": 0.122,
+   "customers_without_statistical_flag_pct": 86.6,
+   "planted": {
+    "spike_1.5": {
+     "tried": 170,
+     "found": 148,
+     "found_pct": 87.1,
+     "median_delay_months": 0.0
+    },
+    "spike_1.25": {
+     "tried": 170,
+     "found": 81,
+     "found_pct": 47.6,
+     "median_delay_months": 0.0
+    },
+    "drop_0.5": {
+     "tried": 169,
+     "found": 148,
+     "found_pct": 87.6,
+     "median_delay_months": 0.0
+    },
+    "drop_0.75": {
+     "tried": 171,
+     "found": 78,
+     "found_pct": 45.6,
+     "median_delay_months": 0.0
+    },
+    "zero": {
+     "tried": 172,
+     "found": 167,
+     "found_pct": 97.1,
+     "median_delay_months": 0.0
+    },
+    "decimal_10": {
+     "tried": 172,
+     "found": 170,
+     "found_pct": 98.8,
+     "median_delay_months": 0.0
+    },
+    "unit_1000": {
+     "tried": 172,
+     "found": 172,
+     "found_pct": 100.0,
+     "median_delay_months": 0.0
+    },
+    "shift_1.3": {
+     "tried": 168,
+     "found": 106,
+     "found_pct": 63.1,
+     "median_delay_months": 0.0
+    },
+    "copied": {
+     "tried": 172,
+     "found": 172,
+     "found_pct": 100.0,
+     "median_delay_months": 0.0
+    }
+   }
+  },
+  {
+   "scales": 4,
+   "share": 0.3,
+   "customers": 172,
+   "judged_customer_years": 328.2,
+   "flags_on_unchanged_data": {
+    "UNEXPECTED_HIGH": 15,
+    "UNEXPECTED_LOW": 6,
+    "LEVEL_SHIFT": 9,
+    "SCALE_JUMP": 12,
+    "REPEATED_VALUE": 1
+   },
+   "statistical_flags_per_customer_year": 0.091,
+   "customers_without_statistical_flag_pct": 90.1,
+   "planted": {
+    "spike_1.5": {
+     "tried": 169,
+     "found": 142,
+     "found_pct": 84.0,
+     "median_delay_months": 0.0
+    },
+    "spike_1.25": {
+     "tried": 171,
+     "found": 28,
+     "found_pct": 16.4,
+     "median_delay_months": 0.0
+    },
+    "drop_0.5": {
+     "tried": 169,
+     "found": 147,
+     "found_pct": 87.0,
+     "median_delay_months": 0.0
+    },
+    "drop_0.75": {
+     "tried": 172,
+     "found": 9,
+     "found_pct": 5.2,
+     "median_delay_months": 0.0
+    },
+    "zero": {
+     "tried": 172,
+     "found": 168,
+     "found_pct": 97.7,
+     "median_delay_months": 0.0
+    },
+    "decimal_10": {
+     "tried": 172,
+     "found": 170,
+     "found_pct": 98.8,
+     "median_delay_months": 0.0
+    },
+    "unit_1000": {
+     "tried": 172,
+     "found": 172,
+     "found_pct": 100.0,
+     "median_delay_months": 0.0
+    },
+    "shift_1.3": {
+     "tried": 169,
+     "found": 71,
+     "found_pct": 42.0,
+     "median_delay_months": 0.0
+    },
+    "copied": {
+     "tried": 172,
+     "found": 172,
+     "found_pct": 100.0,
+     "median_delay_months": 0.0
+    }
+   }
+  },
+  {
+   "scales": 5,
+   "share": 0.15,
+   "customers": 172,
+   "judged_customer_years": 328.2,
+   "flags_on_unchanged_data": {
+    "UNEXPECTED_HIGH": 13,
+    "UNEXPECTED_LOW": 6,
+    "LEVEL_SHIFT": 16,
+    "SCALE_JUMP": 12,
+    "REPEATED_VALUE": 1
+   },
+   "statistical_flags_per_customer_year": 0.107,
+   "customers_without_statistical_flag_pct": 88.4,
+   "planted": {
+    "spike_1.5": {
+     "tried": 170,
+     "found": 135,
+     "found_pct": 79.4,
+     "median_delay_months": 0.0
+    },
+    "spike_1.25": {
+     "tried": 171,
+     "found": 61,
+     "found_pct": 35.7,
+     "median_delay_months": 0.0
+    },
+    "drop_0.5": {
+     "tried": 169,
+     "found": 142,
+     "found_pct": 84.0,
+     "median_delay_months": 0.0
+    },
+    "drop_0.75": {
+     "tried": 171,
+     "found": 50,
+     "found_pct": 29.2,
+     "median_delay_months": 0.0
+    },
+    "zero": {
+     "tried": 172,
+     "found": 165,
+     "found_pct": 95.9,
+     "median_delay_months": 0.0
+    },
+    "decimal_10": {
+     "tried": 172,
+     "found": 170,
+     "found_pct": 98.8,
+     "median_delay_months": 0.0
+    },
+    "unit_1000": {
+     "tried": 172,
+     "found": 172,
+     "found_pct": 100.0,
+     "median_delay_months": 0.0
+    },
+    "shift_1.3": {
+     "tried": 169,
+     "found": 86,
+     "found_pct": 50.9,
+     "median_delay_months": 0.0
+    },
+    "copied": {
+     "tried": 172,
+     "found": 172,
+     "found_pct": 100.0,
+     "median_delay_months": 0.0
+    }
+   }
+  },
+  {
+   "scales": 5,
+   "share": 0.2,
+   "customers": 172,
+   "judged_customer_years": 328.2,
+   "flags_on_unchanged_data": {
+    "UNEXPECTED_HIGH": 10,
+    "UNEXPECTED_LOW": 4,
+    "LEVEL_SHIFT": 16,
+    "SCALE_JUMP": 12,
+    "REPEATED_VALUE": 1
+   },
+   "statistical_flags_per_customer_year": 0.091,
+   "customers_without_statistical_flag_pct": 90.1,
+   "planted": {
+    "spike_1.5": {
+     "tried": 170,
+     "found": 135,
+     "found_pct": 79.4,
+     "median_delay_months": 0.0
+    },
+    "spike_1.25": {
+     "tried": 171,
+     "found": 59,
+     "found_pct": 34.5,
+     "median_delay_months": 0.0
+    },
+    "drop_0.5": {
+     "tried": 169,
+     "found": 142,
+     "found_pct": 84.0,
+     "median_delay_months": 0.0
+    },
+    "drop_0.75": {
+     "tried": 171,
+     "found": 45,
+     "found_pct": 26.3,
+     "median_delay_months": 0.0
+    },
+    "zero": {
+     "tried": 172,
+     "found": 165,
+     "found_pct": 95.9,
+     "median_delay_months": 0.0
+    },
+    "decimal_10": {
+     "tried": 172,
+     "found": 170,
+     "found_pct": 98.8,
+     "median_delay_months": 0.0
+    },
+    "unit_1000": {
+     "tried": 172,
+     "found": 172,
+     "found_pct": 100.0,
+     "median_delay_months": 0.0
+    },
+    "shift_1.3": {
+     "tried": 169,
+     "found": 86,
+     "found_pct": 50.9,
+     "median_delay_months": 0.0
+    },
+    "copied": {
+     "tried": 172,
+     "found": 172,
+     "found_pct": 100.0,
+     "median_delay_months": 0.0
+    }
+   }
+  },
+  {
+   "scales": 5,
+   "share": 0.3,
+   "customers": 172,
+   "judged_customer_years": 328.2,
+   "flags_on_unchanged_data": {
+    "UNEXPECTED_HIGH": 13,
+    "UNEXPECTED_LOW": 3,
+    "LEVEL_SHIFT": 6,
+    "SCALE_JUMP": 12,
+    "REPEATED_VALUE": 1
+   },
+   "statistical_flags_per_customer_year": 0.067,
+   "customers_without_statistical_flag_pct": 91.3,
+   "planted": {
+    "spike_1.5": {
+     "tried": 169,
+     "found": 132,
+     "found_pct": 78.1,
+     "median_delay_months": 0.0
+    },
+    "spike_1.25": {
+     "tried": 172,
+     "found": 22,
+     "found_pct": 12.8,
+     "median_delay_months": 0.0
+    },
+    "drop_0.5": {
+     "tried": 169,
+     "found": 141,
+     "found_pct": 83.4,
+     "median_delay_months": 0.0
+    },
+    "drop_0.75": {
+     "tried": 172,
+     "found": 6,
+     "found_pct": 3.5,
+     "median_delay_months": 0.0
+    },
+    "zero": {
+     "tried": 172,
+     "found": 165,
+     "found_pct": 95.9,
+     "median_delay_months": 0.0
+    },
+    "decimal_10": {
+     "tried": 172,
+     "found": 170,
+     "found_pct": 98.8,
+     "median_delay_months": 0.0
+    },
+    "unit_1000": {
+     "tried": 172,
+     "found": 172,
+     "found_pct": 100.0,
+     "median_delay_months": 0.0
+    },
+    "shift_1.3": {
+     "tried": 171,
+     "found": 62,
+     "found_pct": 36.3,
+     "median_delay_months": 0.0
+    },
+    "copied": {
+     "tried": 172,
+     "found": 172,
+     "found_pct": 100.0,
+     "median_delay_months": 0.0
+    }
+   }
+  }
+ ],
+ "chosen": {
+  "scales": 3,
+  "share": 0.2
+ }
+}

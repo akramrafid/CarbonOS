@@ -37,6 +37,7 @@ export const navConfig = {
       title: 'Intelligence & planning',
       titleKey: 'nav.groups.intelligence',
       items: [
+        sectionItem('climate'),
         sectionItem('copilot'),
         sectionItem('supply-chain'),
       ],

@@ -1,0 +1,225 @@
+{
+  "commit": "e2ffb44",
+  "uncommitted_changes": false,
+  "fixture": "53e836042f39",
+  "dataset": {
+    "id": "shapla-textiles-demo",
+    "version": "1.0.0",
+    "sha256": "e3fbd5687c193da0f331af7112e0fbd40137482c647bf0d49138a1e7793942e4",
+    "notice": "Everything here is fictional: the company, the factories, the utilities, the bills and the readings. Do not use any value as a real factor or statistic."
+  },
+  "runtime": "offline_local",
+  "network": "refused",
+  "presenter": "automated browser, not a person",
+  "segment": "climate",
+  "browser": "chromium 141.0.7390.37",
+  "language": "bn",
+  "theme": "light",
+  "passed": 3,
+  "runs": [
+    {
+      "run": 1,
+      "pass": true,
+      "steps": [
+        {
+          "name": "open-workspace",
+          "ms": 538
+        },
+        {
+          "name": "1-estimate",
+          "ms": 241
+        },
+        {
+          "name": "2-method",
+          "ms": 37
+        },
+        {
+          "name": "3-no-estimate-for-everything",
+          "ms": 83
+        },
+        {
+          "name": "4-unusual-records",
+          "ms": 406
+        },
+        {
+          "name": "5-one-flag",
+          "ms": 76
+        },
+        {
+          "name": "upload",
+          "ms": 1199
+        },
+        {
+          "name": "check-values",
+          "ms": 458
+        },
+        {
+          "name": "send",
+          "ms": 171
+        },
+        {
+          "name": "own-record",
+          "ms": 21
+        },
+        {
+          "name": "approve",
+          "ms": 276
+        },
+        {
+          "name": "calculate",
+          "ms": 571
+        },
+        {
+          "name": "6-estimate-for-everything",
+          "ms": 162
+        },
+        {
+          "name": "7-flag-answered",
+          "ms": 311
+        },
+        {
+          "name": "reset",
+          "ms": 1888
+        }
+      ],
+      "started": "2026-12-23T21:32:34.958Z",
+      "seconds": 8.957
+    },
+    {
+      "run": 2,
+      "pass": true,
+      "steps": [
+        {
+          "name": "open-workspace",
+          "ms": 496
+        },
+        {
+          "name": "1-estimate",
+          "ms": 247
+        },
+        {
+          "name": "2-method",
+          "ms": 32
+        },
+        {
+          "name": "3-no-estimate-for-everything",
+          "ms": 81
+        },
+        {
+          "name": "4-unusual-records",
+          "ms": 359
+        },
+        {
+          "name": "5-one-flag",
+          "ms": 91
+        },
+        {
+          "name": "upload",
+          "ms": 1203
+        },
+        {
+          "name": "check-values",
+          "ms": 423
+        },
+        {
+          "name": "send",
+          "ms": 171
+        },
+        {
+          "name": "own-record",
+          "ms": 24
+        },
+        {
+          "name": "approve",
+          "ms": 283
+        },
+        {
+          "name": "calculate",
+          "ms": 501
+        },
+        {
+          "name": "6-estimate-for-everything",
+          "ms": 172
+        },
+        {
+          "name": "7-flag-answered",
+          "ms": 311
+        },
+        {
+          "name": "reset",
+          "ms": 1878
+        }
+      ],
+      "started": "2026-12-23T21:32:43.915Z",
+      "seconds": 8.699
+    },
+    {
+      "run": 3,
+      "pass": true,
+      "steps": [
+        {
+          "name": "open-workspace",
+          "ms": 559
+        },
+        {
+          "name": "1-estimate",
+          "ms": 247
+        },
+        {
+          "name": "2-method",
+          "ms": 35
+        },
+        {
+          "name": "3-no-estimate-for-everything",
+          "ms": 82
+        },
+        {
+          "name": "4-unusual-records",
+          "ms": 368
+        },
+        {
+          "name": "5-one-flag",
+          "ms": 90
+        },
+        {
+          "name": "upload",
+          "ms": 1205
+        },
+        {
+          "name": "check-values",
+          "ms": 444
+        },
+        {
+          "name": "send",
+          "ms": 169
+        },
+        {
+          "name": "own-record",
+          "ms": 22
+        },
+        {
+          "name": "approve",
+          "ms": 275
+        },
+        {
+          "name": "calculate",
+          "ms": 610
+        },
+        {
+          "name": "6-estimate-for-everything",
+          "ms": 176
+        },
+        {
+          "name": "7-flag-answered",
+          "ms": 324
+        },
+        {
+          "name": "reset",
+          "ms": 1882
+        }
+      ],
+      "started": "2026-12-23T21:32:52.614Z",
+      "seconds": 9.037
+    }
+  ]
+}

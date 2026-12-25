@@ -148,6 +148,16 @@ def drop_ledger_trigger_ddl(dialect: str):
         "DROP TRIGGER IF EXISTS trg_esg_factor_fixed ON esg_emission_factor", "DROP FUNCTION IF EXISTS esg_factor_fixed()"]
 
 
+def append_only_ddl(dialect: str, table: str):
+    """The same protection for one more table with an organization_id. On PostgreSQL the function exists since 0015."""
+    if dialect == "sqlite":
+        return [f"CREATE TRIGGER trg_{table}_no_update BEFORE UPDATE ON {table} BEGIN SELECT RAISE(ABORT, '{table} {_MESSAGE}'); END",
+                f"CREATE TRIGGER trg_{table}_no_delete BEFORE DELETE ON {table} WHEN {_NOT_DEMO} "
+                f"BEGIN SELECT RAISE(ABORT, '{table} {_MESSAGE}'); END"]
+    return [f"CREATE TRIGGER trg_{table}_append_only BEFORE UPDATE OR DELETE ON {table} FOR EACH ROW EXECUTE FUNCTION esg_append_only()",
+            f"CREATE TRIGGER trg_{table}_no_truncate BEFORE TRUNCATE ON {table} FOR EACH STATEMENT EXECUTE FUNCTION esg_append_only()"]
+
+
 def install_on_create_all(metadata):
     """Give databases built with create_all (tests) the same protection as migrated ones."""
     @event.listens_for(metadata, "after_create")

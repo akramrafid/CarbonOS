@@ -130,4 +130,29 @@ test.describe("Evidence Vault preview isolation", () => {
     await expect(review.getByRole("button", { name: "Download original file" })).toBeVisible();
     expect(await canaryTripped(page)).toEqual(page.frames().map(() => undefined));
   });
+
+  test("the way on to checking the values stays in its place while the slow parts of the page arrive", async ({ page, request }) => {
+    test.setTimeout(180_000);
+    const token = jwt(`preview-${randomUUID().slice(0, 8)}`);
+    const billId = await seedRetainedBill(request, token, randomUUID().slice(0, 6));
+    let arrive = () => {};
+    const late = new Promise<void>((resolve) => { arrive = resolve; });
+    for (const slow of ["**/document/pages/**", "**/extraction-suggestions", "**/document-intelligence/status", "**/evidence-documents/*"]) {
+      await page.route(slow, async (route) => { await late; await route.continue(); });
+    }
+    const review = await openReview(page, token);
+    const link = review.getByRole("link", { name: "Continue checking this bill" });
+    await link.scrollIntoViewIfNeeded();
+    const before = (await link.boundingBox())!;
+    // A press that starts before the picture arrives and ends after it: it has to reach the link.
+    await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
+    await page.mouse.down();
+    arrive();
+    await expect(review.locator('[data-page-image="1"]')).toBeVisible({ timeout: 60_000 });
+    await expect(review.locator("[data-evidence-record]")).toBeVisible();
+    const after = (await link.boundingBox())!;
+    expect(Math.abs(after.y - before.y), "the link moved under the pointer").toBeLessThan(1);
+    await page.mouse.up();
+    await expect(page).toHaveURL(new RegExp(`view=intake.*bill=${billId}|bill=${billId}.*view=intake`));
+  });
 });

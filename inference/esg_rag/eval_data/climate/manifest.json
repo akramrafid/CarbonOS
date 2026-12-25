@@ -1,0 +1,27 @@
+{
+ "about": "Real public consumption data for testing the forecasting engine. Not Bangladeshi and not only factories.",
+ "uci": {
+  "file": "uci_customers_monthly_kwh.csv",
+  "sha256": "5396a1a3bf6c59e06fe1a5a91464a9d74ca4ce8812cc7820b21a540e71824622",
+  "series": 370,
+  "months": 48,
+  "first": "2011-01",
+  "last": "2014-12",
+  "source_sha256": "f6c4d0e0df12ecdb9ea008dd6eef3518adb52c559d04a9bac2e1b81dcfc8d4e1",
+  "licence": "CC BY 4.0",
+  "source": "https://archive.ics.uci.edu/dataset/321/electricityloaddiagrams20112014",
+  "unit": "kWh"
+ },
+ "eia": {
+  "file": "eia_industrial_sales_monthly_mwh.csv",
+  "sha256": "c58cb1e26c05f664176c1a76d95adafbf15d7dc35352dfa7164c47a5f24e6262",
+  "series": 51,
+  "months": 120,
+  "first": "2016-01",
+  "last": "2025-12",
+  "source_sha256": "7e02418e61b9a0733f900e1cacf7ee0998b854a37328194ccfdae4bf45a4ddfd",
+  "licence": "Public domain (US government)",
+  "unit": "MWh",
+  "source": "https://www.eia.gov/electricity/data/eia861m/"
+ }
+}

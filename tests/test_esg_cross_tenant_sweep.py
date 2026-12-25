@@ -31,8 +31,9 @@ SOURCE = {
 }
 BY_ROUTE = {("rec_id", "activities"): "esg_activity_record", ("rec_id", "scope3-records"): "esg_scope3_record",
             ("row_id", "bill-parameters"): "esg_bill_parameter", ("row_id", "bill-profiles"): "esg_bill_profile"}
+SOURCE.update(forecast_id="esg_climate_forecast", alert_id="esg_climate_alert")
 SOURCE.update(policy_id="esg_base_year_policy", change_id="esg_base_year_change", restatement_id="esg_base_year_restatement")
-WORDS = {"page": "1", "action": "confirm", "framework": "GRI", "ref": "305-1", "decision": "approve"}
+WORDS = {"alert_action": "acknowledge", "page": "1", "action": "confirm", "framework": "GRI", "ref": "305-1", "decision": "approve"}
 ELSEWHERE = {f"{API}/documents/{{document_id}}/chunks/{{chunk_id}}"}  # document store: see test_document_chunk below
 WITHDRAWN = {f"{API}/periods/{{period_id}}/export/cbam"}  # answers 410 to everyone
 
@@ -116,6 +117,8 @@ class TestCrossTenantSweep(ESGApiTestCase):
             "reason": "sweep", "evidence_ref": "sweep"})
         steps("POST", f"base-year-changes/{change}/approve", "reviewer", {})
         steps("POST", "base-year-restatements", "owner", {"reason": "sweep"})
+        steps("POST", "climate/forecasts", "owner", {"target": "activity:onsite_renewable_generation", "horizon": 1})
+        self.assertGreater(self.client.post(f"{API}/climate/alerts/check", headers=h).json()["new"], 0)
 
     def test_no_route_reads_or_changes_another_organisation(self):
         self.fill_empty_tables(self.rows(self.owner["organization_id"]))

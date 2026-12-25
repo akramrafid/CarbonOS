@@ -141,6 +141,39 @@ class TestDemoFixture(ESGApiTestCase):
             self.ok(self.client.post(f"{API}/activities/{a['id']}/approve", headers=self.as_("reviewer")))
         self.assert_totals("fy2526", "fy2526_all_pending_approved")
 
+    def test_the_live_bill_completes_the_history_that_a_forecast_needs(self):
+        def ask(target, site=None, months=3):
+            return self.ok(self.client.get(f"{API}/climate/forecast", headers=self.as_("auditor"), params={
+                "target": target, "horizon": months, **({"facility_id": self.seed["facilities"][site]} if site else {})}))
+
+        ready = ask("scope2_location", "spinning", 6)
+        self.assertEqual((ready["status"], ready["data"]["origin"], ready["data"]["usable_months"]), ("FORECAST", "FICTIONAL_DEMONSTRATION", 24))
+        self.assertIn("FICTIONAL_DATA", [x["code"] for x in ready["limitations"]])
+        self.assertEqual(ask("scope2_location")["reasons"][0]["have"], 23)
+        self.assertEqual({r["code"] for r in ask("scope1")["reasons"]}, {"NOT_MONTHLY", "TOO_FEW_MONTHS_IN_PART"})
+        check = lambda: self.ok(self.client.post(f"{API}/climate/alerts/check", headers=self.as_("contributor")))
+        alerts = lambda: self.ok(self.client.get(f"{API}/climate/alerts", headers=self.as_("auditor")))["items"]
+        self.assertEqual(check()["new"], 3)
+        gap = next(a for a in alerts() if a["activity_type"] == "natural_gas" and a["month"] == "2026-02-01")
+        self.assertEqual((gap["rule"], gap["observed"], gap["severity"]), ("MISSING_MONTH", None, "medium"))
+        self.assertTrue(gap["expected_low"] < gap["expected"] < gap["expected_high"])
+
+        bill = self.ok(self.upload_live(), 201)
+        self.assertEqual(ask("scope2_location")["reasons"][0]["have"], 23)  # a value read from a bill is not a record yet
+        for v in bill["values"]:
+            self.ok(self.client.post(f"{API}/bill-values/{v['id']}/confirm", json={}, headers=self.as_("contributor")))
+        pid = self.seed["periods"]["fy2526"]
+        [rec] = self.ok(self.client.post(f"{API}/bills/{bill['id']}/post", json={"period_id": pid}, headers=self.as_("contributor")), 201)
+        self.ok(self.client.post(f"{API}/activities/{rec['id']}/submit", headers=self.as_("contributor")))
+        self.assertEqual(ask("scope2_location")["reasons"][0]["months"], [{"month": "2026-06-01", "status": "waiting"}])
+        self.ok(self.client.post(f"{API}/activities/{rec['id']}/approve", headers=self.as_("reviewer")))
+        self.assertEqual({r["code"] for r in ask("scope2_location")["reasons"]}, {"CALCULATION_OUT_OF_DATE"})
+        self.assert_totals("fy2526", "fy2526_after_live_bill")
+        whole = ask("scope2_location")
+        self.assertEqual((whole["status"], whole["data"]["records"]), ("FORECAST", 48))
+        self.assertEqual(check()["gone"], 1)
+        self.assertEqual([a["present"] for a in alerts()].count(False), 1)
+
     def test_scope3_total_matches_and_names_its_factors_as_invented(self):
         for period in ("fy2425", "fy2526"):
             items = self.ok(self.client.get(f"{API}/scope3-records", params={"period_id": self.seed["periods"][period]},

@@ -3,13 +3,19 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import en from '../../src/content/ui/en.js';
 import bn from '../../src/content/ui/bn.js';
+import climateEn from '../../src/content/ui/climate.en.js';
+import climateBn from '../../src/content/ui/climate.bn.js';
 import i18n, { i18nFor } from '../../src/i18n.js';
 
 const leaves = (node, path = []) => Object.entries(node).flatMap(([key, value]) => (typeof value === 'object' ? leaves(value, [...path, key]) : [[[...path, key].join('.'), value]]));
 
 // A page downloads one of the two files and there is no fallback, so a missing key would show its own name.
 test('English and Bangla have exactly the same keys, none of them empty, with the same placeholders', () => {
-  const [english, bangla] = [en, bn].map((texts) => Object.fromEntries(leaves(texts)));
+  for (const pair of [[en, bn], [climateEn, climateBn]]) sameTexts(...pair);
+});
+
+function sameTexts(...pair) {
+  const [english, bangla] = pair.map((texts) => Object.fromEntries(leaves(texts)));
   // Bangla uses one form for every number, so it has the plain key where English has key_one and key_other.
   for (const key of Object.keys(english).filter((k) => k.endsWith('_one') && !(k in bangla))) {
     const base = key.slice(0, -'_one'.length);
@@ -23,7 +29,7 @@ test('English and Bangla have exactly the same keys, none of them empty, with th
     assert.ok(String(text).trim() && String(bangla[key]).trim(), key);
     assert.deepEqual(names(bangla[key]), names(text), key);
   }
-});
+}
 
 test('every text the source asks for by its full key exists', () => {
   const exists = (key) => {

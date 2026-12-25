@@ -50,12 +50,15 @@ jobs:
           if curl -s -m 5 -o /dev/null https://example.com; then echo "the network is still reachable"; exit 1; fi
           scripts/demo/offline.sh & service=$!
           for _ in $(seq 60); do curl -sf -o /dev/null http://127.0.0.1:3000/ && curl -sf -o /dev/null http://127.0.0.1:8100/readyz && break; sleep 1; done
-          run() { node scripts/demo/rehearse.mjs --browser "$BROWSER_NAME" --no-network --out "rehearsal/$BROWSER_NAME-$1-$2.json" --shots "rehearsal/$BROWSER_NAME-$1-$2" --lang "$1" --theme "$2" --runs "$3" "${@:4}"; }
+          run() { local name="rehearsal/$BROWSER_NAME-$1-$2${4:+-${4#--}}"; node scripts/demo/rehearse.mjs --browser "$BROWSER_NAME" --no-network --out "$name.json" --shots "$name" --lang "$1" --theme "$2" --runs "$3" "${@:4}"; }
           run en light 3
           run bn dark 2
           # The optional document segment: the text of a scan is recognised here, without a network.
           run en dark 1 --documents
           run bn light 1 --documents
+          # The optional climate part: forecasts and unusual records.
+          run en light 1 --climate
+          run bn dark 1 --climate
           kill "$service"
           SCRIPT
           sudo --preserve-env=PATH,BROWSER_NAME,HOME unshare --net bash -c "ip link set lo up && exec setpriv --reuid=$(id -u) --regid=$(id -g) --init-groups bash rehearsal/run.sh"

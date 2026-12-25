@@ -27,11 +27,12 @@ OWNED = (  # organization_id NOT NULL
     "esg_scope3_record", "esg_calculation_run", "esg_calculation_line", "esg_report_snapshot",
     "esg_period_restatement_request", "esg_base_year_policy", "esg_base_year_change", "esg_base_year_restatement",
     "esg_metric_observation", "esg_disclosure_response", "esg_bill", "esg_bill_value",
-    "esg_evidence_document")
+    "esg_evidence_document", "esg_climate_forecast", "esg_climate_alert")
 SHARED = ("esg_emission_factor", "esg_bill_parameter", "esg_bill_profile")  # organization_id NULL = for everybody
 DOCUMENTS = ("esg_rag_document", "esg_rag_querylog")  # tenant_id; the global corpora have fixed owners
 GLOBAL_DOCUMENT_OWNERS = ("global_regulatory", "global_ef")
-APPEND_ONLY = ("esg_audit_event", "esg_report_snapshot", "esg_calculation_run", "esg_calculation_line")
+APPEND_ONLY = ("esg_audit_event", "esg_report_snapshot", "esg_calculation_run", "esg_calculation_line",
+               "esg_climate_forecast")
 OTHERS = ("esg_organization", "esg_membership", "esg_invitation", "esg_audit_event", "esg_rag_chunk")
 PROTECTED = OWNED + SHARED + DOCUMENTS + OTHERS
 READ_ONLY = ("esg_emission_factors", "esg_alembic_version")

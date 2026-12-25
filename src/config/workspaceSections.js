@@ -50,6 +50,13 @@ export const WORKSPACE_SECTIONS = Object.freeze([
     keywords: ['metrics', 'esg', 'social', 'governance', 'observation'],
   },
   {
+    id: 'climate', panel: 'climate', group: 'intelligence', icon: 'graph-new-up-bold-duotone',
+    capability: 'climate_forecast',
+    label: 'Climate Intelligence', labelKey: 'workspace.sections.climate',
+    summary: 'Forecasts and unusual records from approved data, each with its range and its limits.',
+    keywords: ['forecast', 'estimate', 'prediction', 'anomaly', 'alert', 'unusual', 'climate intelligence', 'monitoring'],
+  },
+  {
     id: 'copilot', panel: 'copilot', group: 'intelligence', icon: 'stars-bold-duotone',
     capability: 'climate_copilot',
     label: 'Climate Copilot', labelKey: 'workspace.sections.copilot',

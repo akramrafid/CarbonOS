@@ -192,6 +192,21 @@ class SqliteMigrationTest(unittest.TestCase):
         command.downgrade(alembic_config(self.url), "0017")
         self.assertEqual(rows(self.engine), before)
 
+    def test_0019_adds_two_tables_and_keeps_saved_forecasts(self):
+        command.upgrade(alembic_config(self.url), "0018")
+        before = rows(self.engine)
+        self.migrate()
+        self.assertEqual(rows(self.engine, {t: names for t, (names, _) in before.items()}), before)
+        org, = self.execute_one("SELECT id FROM esg_organization WHERE NOT is_demo LIMIT 1")
+        self.execute("INSERT INTO esg_climate_forecast (id, organization_id, target, horizon, last_month, model_id, model_version, data_sha256, "
+                     "data_origin, request_sha256, content, content_sha256, created_by, created_at) VALUES "
+                     f"('f', '{org}', 'scope1', 1, '2025-12-01', 'm', 'v', 'd', 'APPROVED_RECORDS', 'r', '{{}}', 'c', 'x', '2026-01-01')")
+        for sql in ("UPDATE esg_climate_forecast SET horizon = 3", "DELETE FROM esg_climate_forecast"):
+            with self.assertRaisesRegex(sa.exc.DBAPIError, "append-only"):
+                self.execute(sql)
+        with self.assertRaisesRegex(RuntimeError, "cannot hold them"):
+            command.downgrade(alembic_config(self.url), "0018")
+
     def execute_one(self, sql):
         with self.engine.connect() as c:
             return c.execute(sa.text(sql)).first()
