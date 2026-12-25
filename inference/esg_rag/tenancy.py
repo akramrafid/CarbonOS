@@ -17,10 +17,12 @@ model and are not part of the accounting ledger.
 """
 import os
 
-from sqlalchemy import event, text
-from sqlalchemy.orm import Session
+from functools import lru_cache
 
-SETTINGS = ("organization_id", "user_sub", "invitation_sha256", "operator", "demo_maintenance", "document_worker")
+from sqlalchemy import event, select, text
+from sqlalchemy.orm import Session, with_loader_criteria
+
+SETTINGS = ("organization_id", "user_sub", "invitation_sha256", "operator", "demo_maintenance", "document_worker", "facilities", "meter_watcher")
 OWNED = (  # organization_id NOT NULL
     "esg_legal_entity", "esg_facility", "esg_facility_ownership", "esg_equipment", "esg_equipment_event",
     "esg_gas_certificate", "esg_contractual_instrument", "esg_reporting_period", "esg_activity_record",
@@ -30,19 +32,29 @@ OWNED = (  # organization_id NOT NULL
     "esg_evidence_document", "esg_climate_forecast", "esg_climate_alert",
     "esg_decarb_scenario", "esg_decarb_review", "esg_compliance_record", "esg_compliance_review", "esg_supplier_link", "esg_supplier_request",
     "esg_supplier_submission", "esg_supplier_decision", "esg_supplier_share", "esg_supplier_proposal", "esg_geo_record", "esg_geo_review",
-    "esg_device", "esg_meter_point", "esg_meter_setting", "esg_meter_event", "esg_device_key", "esg_calibration", "esg_reading_batch", "esg_reading", "esg_incident")
+    "esg_device", "esg_meter_point", "esg_meter_setting", "esg_meter_event", "esg_device_key", "esg_calibration", "esg_reading_batch", "esg_reading", "esg_incident",
+    "esg_facility_assignment", "esg_meter_watch", "esg_meter_watch_run", "esg_notice", "esg_retention_policy", "esg_archive")
 SHARED = ("esg_emission_factor", "esg_bill_parameter", "esg_bill_profile")  # organization_id NULL = for everybody
 DOCUMENTS = ("esg_rag_document", "esg_rag_querylog")  # tenant_id; the global corpora have fixed owners
 GLOBAL_DOCUMENT_OWNERS = ("global_regulatory", "global_ef")
 APPEND_ONLY = ("esg_audit_event", "esg_report_snapshot", "esg_calculation_run", "esg_calculation_line",
                "esg_climate_forecast", "esg_decarb_scenario", "esg_decarb_review", "esg_compliance_record", "esg_compliance_review",
                "esg_supplier_request", "esg_supplier_submission", "esg_supplier_decision", "esg_supplier_proposal", "esg_geo_record", "esg_geo_review",
-               "esg_meter_point", "esg_meter_setting", "esg_meter_event", "esg_calibration", "esg_reading_batch", "esg_reading")
+               "esg_meter_point", "esg_meter_setting", "esg_meter_event", "esg_calibration", "esg_reading_batch", "esg_reading",
+               "esg_meter_watch_run", "esg_archive")
 OTHERS = ("esg_organization", "esg_membership", "esg_invitation", "esg_audit_event", "esg_rag_chunk")
 PROTECTED = OWNED + SHARED + DOCUMENTS + OTHERS
 READ_ONLY = ("esg_emission_factors", "esg_alembic_version")
 APP_ROLE = "carbonos_app"
 _KEY = "esg_tenancy"
+# People who are limited to facilities (esg_membership.facility_access). Tables with the facility in a column, and tables that follow
+# another one. A row without a facility belongs to the whole organization and is hidden from them.
+BY_FACILITY = {"esg_facility": "id", **{t: "facility_id" for t in (
+    "esg_device", "esg_meter_point", "esg_incident", "esg_evidence_document", "esg_activity_record", "esg_bill", "esg_equipment", "esg_facility_ownership",
+    "esg_facility_assignment", "esg_meter_watch", "esg_meter_watch_run", "esg_notice", "esg_archive")}}
+BY_PARENT = {"esg_meter_setting": ("point_id", "esg_meter_point"), "esg_reading": ("point_id", "esg_meter_point"), "esg_device_key": ("device_id", "esg_device"),
+             "esg_calibration": ("device_id", "esg_device"), "esg_reading_batch": ("device_id", "esg_device"),
+             "esg_bill_value": ("bill_id", "esg_bill"), "esg_equipment_event": ("equipment_id", "esg_equipment")}
 
 
 def _apply(connection, values: dict) -> None:
@@ -66,6 +78,31 @@ def enter(db: Session, organization_id: str) -> None:
     bind(db, **{**db.info.get(_KEY, {}), "organization_id": organization_id})
 
 
+def limit(db: Session, facilities) -> None:
+    """Narrow the session to these facilities, possibly to none. There is no way to widen it again within a request."""
+    known = db.info.get(_KEY, {})
+    bind(db, **{**known, "facilities": "|" + "".join(f"{f}|" for f in sorted(facilities))})
+
+
+@event.listens_for(Session, "do_orm_execute")
+def _only_these_facilities(state):
+    """The filter of the application, for every query of a limited session, whoever wrote it. Row-level security is the second lock."""
+    marked = state.session.info.get(_KEY, {}).get("facilities")
+    if marked and (state.is_select or state.is_update or state.is_delete):
+        state.statement = state.statement.options(*_criteria(tuple(marked.strip("|").split("|"))))
+
+
+@lru_cache(maxsize=256)
+def _criteria(facilities):
+    from .database import EsgBase
+    models = {m.class_.__tablename__: m.class_ for m in EsgBase.registry.mappers}
+    out = [with_loader_criteria(models[t], getattr(models[t], column).in_(facilities), include_aliases=True) for t, column in BY_FACILITY.items()]
+    for t, (column, parent) in BY_PARENT.items():
+        p = models[parent].__table__
+        out.append(with_loader_criteria(models[t], getattr(models[t], column).in_(select(p.c.id).where(p.c.facility_id.in_(facilities))), include_aliases=True))
+    return out
+
+
 @event.listens_for(Session, "after_begin")
 def _set_tenant(session, transaction, connection):
     if _KEY in session.info:  # a session without a binding keeps the empty settings: it sees no tenant row
@@ -80,6 +117,8 @@ _INVITE = "nullif(current_setting('app.invitation_sha256', true), '')"
 _OPERATOR = "current_setting('app.operator', true) = '1'"
 _MAINTENANCE = "current_setting('app.demo_maintenance', true) = '1'"
 _WORKER = "current_setting('app.document_worker', true) = '1'"
+_WATCHER = "current_setting('app.meter_watcher', true) = '1'"
+_LIMIT = "(SELECT coalesce(current_setting('app.facilities', true), ''))"  # a subquery, so that PostgreSQL asks once and not for every reading
 _GLOBAL_DOCS = "tenant_id IN ('" + "','".join(GLOBAL_DOCUMENT_OWNERS) + "')"
 
 
@@ -124,6 +163,8 @@ def policies():
     out.append(("esg_device_key", "holder_read", "SELECT", f"key_sha256 = {_INVITE}", None))
     # The reading service must see which organization has a file waiting. It then enters that organization to do the work.
     out.append(("esg_evidence_document", "queue_read", "SELECT", f"status IN ('UPLOADED','PROCESSING') AND {_WORKER}", None))
+    # The watcher sees which facility is due, and nothing else, before it enters that organization.
+    out.append(("esg_meter_watch", "due_read", "SELECT", f"enabled AND {_WATCHER}", None))
     for t in DOCUMENTS:
         out.append((t, "tenant", "ALL", f"tenant_id = {_ORG}", f"tenant_id = {_ORG}"))
         out.append((t, "operator", "ALL", f"{_GLOBAL_DOCS} AND {_OPERATOR}", f"{_GLOBAL_DOCS} AND {_OPERATOR}"))
@@ -134,6 +175,17 @@ def policies():
     out.append(("esg_rag_chunk", "read", "SELECT", chunk % "", None))
     out.append(("esg_rag_chunk", "write", "ALL", writable, writable))
     return out
+
+
+def facility_policies():
+    """[(table, rule)] on top of the others (RESTRICTIVE): who is limited to facilities sees and writes only there."""
+    own = [(t, f"{_LIMIT} = '' OR position('|' || {column} || '|' in {_LIMIT}) > 0") for t, column in BY_FACILITY.items()]
+    return own + [(t, f"{_LIMIT} = '' OR {column} IN (SELECT id FROM {parent})") for t, (column, parent) in BY_PARENT.items()]
+
+
+def facility_policy_ddl(only):
+    """For the given tables: a migration names those that exist at its revision."""
+    return [f"CREATE POLICY facility ON {t} AS RESTRICTIVE FOR ALL USING ({rule}) WITH CHECK ({rule})" for t, rule in facility_policies() if t in only]
 
 
 def policy_ddl(only=PROTECTED):

@@ -52,7 +52,7 @@ The origin is decided once, when the device is registered. It is part of the dev
 ## Personal and sensitive data
 
 - Readings carry no names. People appear only by their existing account number in the history.
-- A load curve shows shifts and standstill. **Everyone in the organization can see all its facilities.** Rights for single facilities do not exist in CarbonOS (T13 in [03](03_THREAT_MODEL.md)); the owner decides.
+- A load curve shows shifts and standstill. **Everyone in the organization can see all its facilities.** (Until P09-R01, which added access to single facilities: [06](../p09-r01/06_FACILITY_AUTHORIZATION.md).) Rights for single facilities do not exist in CarbonOS (T13 in [03](03_THREAT_MODEL.md)); the owner decides.
 - There is no automatic deletion of old readings. How long they are kept is a decision of the owner.
 
 ## Different from the plan in [02](02_ARCHITECTURE_AND_DECISIONS.md)

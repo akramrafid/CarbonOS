@@ -43,7 +43,7 @@ def _row(doc: EvidenceDocument) -> dict:
 @router.get("/evidence-documents")
 def list_documents(status: Optional[Status] = None, document_type: Optional[DocumentType] = None,
                    facility_id: Optional[str] = None, limit: int = Limit, offset: int = Offset,
-                   p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+                   p: Principal = Depends(require("read", facility=True)), db: Session = Depends(get_db)):
     filters = [column == value for column, value in ((EvidenceDocument.status, status), (EvidenceDocument.document_type, document_type),
                                                      (EvidenceDocument.facility_id, facility_id)) if value]
     listing = _list(db, EvidenceDocument, p, limit, offset, *filters, order=(EvidenceDocument.created_at.desc(), EvidenceDocument.id))
@@ -53,13 +53,13 @@ def list_documents(status: Optional[Status] = None, document_type: Optional[Docu
 
 
 @router.post("/evidence-documents", status_code=201)
-def create_document(body: DocumentIn, p: Principal = Depends(limited("upload", "write")), db: Session = Depends(get_db)):
+def create_document(body: DocumentIn, p: Principal = Depends(limited("upload", "write", facility=True)), db: Session = Depends(get_db)):
     """Step one of an upload: what the document is. It stays a DRAFT until its file arrives."""
     return _row(run(es.create, db, p, body.model_dump()))
 
 
 @router.post("/evidence-documents/{evidence_id}/file", status_code=202)
-def attach_file(evidence_id: str, file: UploadFile = File(...), p: Principal = Depends(limited("upload", "write")),
+def attach_file(evidence_id: str, file: UploadFile = File(...), p: Principal = Depends(limited("upload", "write", facility=True)),
                 db: Session = Depends(get_db)):
     """Step two: the file. It is checked, stored and queued; the reading service reads it in a process of its own."""
     run(es._get, db, EvidenceDocument, p, evidence_id)
@@ -74,14 +74,14 @@ def attach_file(evidence_id: str, file: UploadFile = File(...), p: Principal = D
 
 
 @router.get("/evidence-documents/{evidence_id}")
-def get_document(evidence_id: str, p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+def get_document(evidence_id: str, p: Principal = Depends(require("read", facility=True)), db: Session = Depends(get_db)):
     found = run(es.detail, db, p, evidence_id)
     return {**found, "document": _row(found["document"])}
 
 
 @router.post("/evidence-documents/{evidence_id}/{decision}")
 def decide(evidence_id: str, decision: Literal["approve", "reject", "archive"], body: DecisionIn = DecisionIn(),
-           p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+           p: Principal = Depends(require("read", facility=True)), db: Session = Depends(get_db)):
     return _row(run(es.decide, db, p, evidence_id, decision, body.comment))
 
 
@@ -95,14 +95,14 @@ def _file(db, p, evidence_id: str) -> tuple:
 
 
 @router.get("/evidence-documents/{evidence_id}/file")
-def get_file(evidence_id: str, p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+def get_file(evidence_id: str, p: Principal = Depends(require("read", facility=True)), db: Session = Depends(get_db)):
     doc, content = _file(db, p, evidence_id)
     db.commit()
     return _original_response(content, doc.filename)
 
 
 @router.get("/evidence-documents/{evidence_id}/file/pages/{page}")
-def get_page(evidence_id: str, page: int = Path(..., ge=1, le=es.MAX_PAGES), p: Principal = Depends(limited("preview", "read")),
+def get_page(evidence_id: str, page: int = Path(..., ge=1, le=es.MAX_PAGES), p: Principal = Depends(limited("preview", "read", facility=True)),
              db: Session = Depends(get_db)):
     """One page of the original as a newly drawn picture; the uploaded bytes themselves never open in the browser."""
     doc, content = _file(db, p, evidence_id)

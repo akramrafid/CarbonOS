@@ -2,7 +2,7 @@
 // whose parts have the size of the service's figures.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { addDays, around, at, daysIn, figure, flow, gaps, heat, incidentRows, instantIn, lastDays, localDay, openCount, percent, rateUnit, stepAt, stepFor, steps, tree, validRange, worst } from '../../src/views/platform/esg/monitoring/monitoringModel.js';
+import { addDays, around, at, byImportance, dayMarks, daysIn, figure, flow, gaps, heat, incidentRows, instantIn, lastDays, localDay, openCount, percent, rateUnit, stepAt, stepFor, steps, tree, validRange, worst } from '../../src/views/platform/esg/monitoring/monitoringModel.js';
 
 const HOUR = 3_600_000;
 const part = (start, hours, average, share = average === null ? 0 : 1) => ({ start: new Date(start).toISOString(), end: new Date(start + hours * HOUR).toISOString(), average, amount: average, share, reason: average === null ? 'GAP' : null });
@@ -82,6 +82,14 @@ test('incidents on a common line, and the days around one', () => {
   assert.deepEqual(around(i(1, '2026-03-03T10:00:00Z', '2026-03-04T10:00:00Z'), 'UTC', '2026-03-20T00:00:00Z'), { start: '2026-03-02', end: '2026-03-05' });
   assert.deepEqual(around(i(1, '2026-01-01T10:00:00Z', '2026-03-04T10:00:00Z'), 'UTC', '2026-03-04T12:00:00Z'), { start: '2026-02-19', end: '2026-03-04' });
   assert.deepEqual([worst({ low: 1, high: 2 }), worst({}), worst(null), openCount({ low: 1, high: 2 }), openCount(null)], ['high', null, null, 3, 0]);
+});
+
+test('days begin where the clocks of the facility say, and what needs a look comes first', () => {
+  const from = Date.parse('2026-03-01T18:00:00Z');
+  assert.deepEqual(dayMarks(from, from + 48 * HOUR, 'Asia/Dhaka').map((d) => [d.iso, Math.round(d.left)]), [['2026-03-02T18:00:00.000Z', 50]].reduce((a, x) => [...a, x], [['2026-03-01T18:00:00.000Z', 0]]));
+  assert.equal(dayMarks(Date.parse('2026-03-28T23:00:00Z'), Date.parse('2026-03-30T22:00:00Z'), 'Europe/Berlin')[1].iso, '2026-03-29T22:00:00.000Z'); // a day of 23 hours
+  const i = (id, state, severity, last_at) => ({ id, state, severity, last_at });
+  assert.deepEqual(byImportance([i(1, 'RESOLVED', 'high', '2026-03-05T00:00:00Z'), i(2, 'OPEN', 'low', '2026-03-05T00:00:00Z'), i(3, 'DETECTED', 'high', '2026-03-01T00:00:00Z'), i(4, 'OPEN', 'high', '2026-03-02T00:00:00Z')]).map((x) => x.id), [4, 3, 2, 1]);
 });
 
 test('the share of time that a comparison needs is the one the service uses', async () => {

@@ -273,7 +273,7 @@ Offset = Query(0, ge=0)
 
 
 @router.get("/activity-types")
-def activity_types(p: Principal = Depends(require("read"))):
+def activity_types(p: Principal = Depends(require("read", facility=True))):
     """Inventory and memo activity types with canonical and accepted input units."""
     from . import accounting
     accepted = lambda canon: sorted(u for u, (dim, _) in accounting.UNITS.items() if dim == accounting.UNITS[canon][0])
@@ -310,7 +310,7 @@ def create_facility(body: FacilityIn, p: Principal = Depends(require("read")), d
 
 
 @router.get("/facilities")
-def list_facilities(limit: int = Limit, offset: int = Offset, p: Principal = Depends(require("read")),
+def list_facilities(limit: int = Limit, offset: int = Offset, p: Principal = Depends(require("read", facility=True)),
                     db: Session = Depends(get_db)):
     return _list(db, Facility, p, limit, offset)
 
@@ -406,7 +406,7 @@ def create_period(body: PeriodIn, p: Principal = Depends(require("read")), db: S
 
 
 @router.get("/periods")
-def list_periods(limit: int = Limit, offset: int = Offset, p: Principal = Depends(require("read")),
+def list_periods(limit: int = Limit, offset: int = Offset, p: Principal = Depends(require("read", facility=True)),
                  db: Session = Depends(get_db)):
     return _list(db, ReportingPeriod, p, limit, offset, order=ReportingPeriod.start_date.desc())
 

@@ -2,11 +2,11 @@
 // measured is said to be not measured. Refusals of the service are in en.js (workspace.errors).
 export default {
   view: { site: 'Facility', meter: 'Meter', devices: 'Devices', incidents: 'Incidents', incidentsCount: 'Incidents ({{count}})', compare: 'Comparisons' }, views: 'Views of industrial monitoring',
-  notice: 'These pages show what meters counted. They change no reading, no record in the ledger and no machine, and they send no message to anybody.',
-  simulated: 'Simulated', simulatedNote: 'This factory was invented for the demonstration. Its readings were calculated by a program, not measured. They were loaded once, so its gateway is reported silent after some time. They never enter the ledger.',
+  notice: 'These pages show what meters counted. They change no reading, no record in the ledger and no machine, and no message leaves the platform.',
+  simulated: 'Simulated', simulatedNote: 'Invented factory. Its readings were calculated, not measured, and never enter the ledger.',
   facility: 'Facility', noFacility: 'No facility is registered yet. Add one under Organization & Facilities.', period: 'Period', today: 'Today', lastDays: 'Last {{count}} days', ownDays: 'Own dates', from: 'First day', to: 'Last day',
   tooLong: 'Choose at most {{days}} days.', notADay: 'Choose a first and a last day.', askedAt: 'Asked the service at {{at}}. It is asked again every minute.', clocks: 'Times on the clocks of {{zone}}',
-  yes: 'Yes', no: 'No', minutes: '{{count}} min', openIncidents_one: '{{count}} open incident', openIncidents_other: '{{count}} open incidents',
+  alsoOpen: 'Open incidents also at', yes: 'Yes', no: 'No', minutes: '{{count}} min', openIncidents_one: '{{count}} open incident', openIncidents_other: '{{count}} open incidents',
   empty: {
     title: 'No meter is registered for this facility', body: 'A meter is written down first, then a second person approves how it is set up. Only then are its readings accepted.',
     simulation: 'For the demonstration, an invented factory can be loaded: seven simulated meters with 28 days of calculated readings. Four faults were planted in them, so that you can see how they are found.',
@@ -18,7 +18,7 @@ export default {
   incident: {
     DETECTED: 'New', OPEN: 'Seen', INVESTIGATING: 'Being looked into', RESOLVED: 'Resolved', DISMISSED: 'Dismissed',
     seen: 'What was seen', detected: 'Found by the check', due: 'Look at it before', around: 'The readings around it', openMeter: 'Open the meter for these days', next: 'What to look at', noMachine: 'This page cannot switch a machine. Decide at the machine and follow its safety rules.',
-    closed: 'How it ended', outcome: 'What it was', by: 'Closed by', version: 'Rules: {{version}}',
+    before: 'Previous', after: 'Next', place: '{{place}} of {{all}}', closed: 'How it ended', outcome: 'What it was', by: 'Closed by', version: 'Rules: {{version}}',
   },
   quality: { VALID: 'Good and calibrated', NOT_CALIBRATED: 'Plausible, no certificate', SUSPECT: 'In question, not used', INVALID: 'Impossible, not used' },
   verdict: { AGREES: 'Agrees', DIFFERS: 'Differs', NO_JUDGEMENT: 'No judgement', NOT_COMPARABLE: 'Not comparable', PARTS_EXCEED_WHOLE: 'The parts are more than the whole', REST_NOT_MEASURED_SEPARATELY: 'Fits, with a rest' },
@@ -29,7 +29,7 @@ export default {
   site: {
     figures: 'Figures of the period', counted: '{{name}}, counted', peak: 'Highest quarter-hour', peakUnsure_one: '{{count}} quarter-hour was not fully measured. It could have been higher.', peakUnsure_other: '{{count}} quarter-hours were not fully measured. One of them could have been higher.',
     nothing: 'Not measured', complete: 'Covers the whole period.', measured: 'Covers {{share}} % of the period. The rest is not filled in.', heard: 'Meters heard recently', lastMessage: '{{name}}: last message {{at}}', lastReading: 'Last reading {{at}}', noReading: 'No reading yet',
-    strips: 'All meters at the same instant', stripsNote: 'Each curve has its own scale. Move over a curve or use the slider to read every meter at one instant.', instant: 'Instant', noInstant: 'Choose with the slider', upTo: 'up to {{value}} {{unit}}', stateOnly: 'Shows states, not amounts. Open the meter to see how long each lasted.', more: 'Show {{count}} more', toIncidents: 'What needs a look',
+    strips: 'All meters at the same instant', stripsNote: 'Each curve has its own scale. Move over a curve or use the slider to read every meter at one instant.', instant: 'Instant', noInstant: 'Choose with the slider', upTo: 'up to {{value}} {{unit}}', stateOnly: 'Shows states, not amounts. Open the meter to see how long each lasted.', more: 'Show {{count}} more', toIncidents: 'What needs a look', noIncident: 'No open incident', silentSimulated: 'Its readings were loaded once, so it falls silent after some time.',
   },
   flow: {
     title: 'Where it went', note: 'The meters stand behind each other as approved. What the meter in front counted and none behind it did is shown as its own part.', rest: 'Not measured separately', measured: 'covers {{share}} % of the period', nothing: '{{name}} counted nothing in this period.',
@@ -41,10 +41,11 @@ export default {
     sourceCounter: 'Calculated by the service from the counter, as the mean of each step. A counter goes on while readings are missing: the total includes hatched hours between two readings, only their course is not known.', sourceValue: 'Mean of the readings of each step, calculated by the service.', step: { quarter: 'One step is a quarter-hour.', hour: 'One step is an hour.', day: 'One step is a day.' }, openDay: 'Choose a step to open its day.',
   },
   heat: { title: 'At which hours', note: 'Each line is a day, each field an hour. Choose a day to open it. The table above has the same figures.' },
-  meter: { choose: 'Meter', behind: 'behind “{{name}}”', counted: 'Counted', average: 'Mean', measured: 'Time measured', covered: 'Covered by the counter', gapsStay: 'The rest is not filled with an estimate.' },
+  meter: { choose: 'Meter', inFront: 'Stands behind', behindIt: 'Behind it:', neighbours: 'Meters before and behind this one', toIncidents: 'See its incidents', counted: 'Counted', average: 'Mean', measured: 'Time measured', covered: 'Covered by the counter', gapsStay: 'The rest is not filled with an estimate.' },
   qualityPart: {
     title: 'How far these readings can be used', note: 'Every reading is kept as it came. Rules that people entered for this meter sort them.', states: 'Readings by quality', count_one: '{{count}} reading', count_other: '{{count}} readings', simulated: 'A simulated meter can never be calibrated.', calibrated: 'Only calibrated readings can be proposed for the ledger.',
-    readings: 'See the readings', none: 'The rules found nothing in this period.', found: 'What the rules found', look: 'See the day', lookAt: 'See the day: {{what}}, {{at}}', experimental: 'Experimental rule. In our test it missed its limits in seven of nine cases.', notJudged: 'Not checked, because nobody entered the limit: {{rules}}.',
+    readings: 'See the readings', none: 'The rules found nothing in this period.', found: 'What the rules found', look: 'See the day', lookAt: 'See the day: {{what}}, {{at}}', experimental: 'Experimental rule. On real plants and machines it met its requirements in none of our six final tests.', selfUntested: 'The rule for unusual hours says nothing about this meter: it has too few complete weeks to test itself.',
+    selfSilent: 'The rule for unusual hours stays silent for this meter. In its own test it noticed only {{high}} % of the hours raised by half and {{low}} % of those lowered by half.', selfJudges: 'In its own test on this meter, the rule for unusual hours noticed {{high}} % of the hours raised by half and {{low}} % of those lowered by half, with {{flags}} flags a week.', notJudged: 'Not checked, because nobody entered the limit: {{rules}}.',
   },
   finding: {
     MISSING: 'No reading', IMPOSSIBLE: 'Impossible value', STUCK: 'The same value for too long', JUMP: 'Sudden jump', LATE: 'Arrived late', COUNTER_FELL: 'Counter went backwards', MORE_THAN_POSSIBLE: 'More than possible', PASSED_ITS_END: 'Counter passed its end', NOT_CALIBRATED: 'Not calibrated',
@@ -60,14 +61,14 @@ export default {
   },
   contentHint: {
     ratio: 'As on the plate. Empty: 1.', transformer_pct: '95 %, from its certificate.', digits: 'Before the decimal point.', most: 'What the connection can carry.', least: 'What the sensor can show.', step: 'For one minute.', stuck_min: 'Empty: not checked.', high: 'Reported when an hour lies above.', low: 'Reported when an hour lies below.', idle: 'Reported when more is used outside working hours.',
-    meter_ref: 'Exactly as printed. It joins the meter to its bills.', unusual: 'Compares each hour with the six weeks before. In our test the rule missed its limits in seven of nine cases. It never opens an incident.',
+    meter_ref: 'Exactly as printed. It joins the meter to its bills.', unusual: 'Compares four hours at a time with the same hours of the last weeks, and tests itself on this meter first. On real plants and machines it met its requirements in none of our six final tests. It never opens an incident.',
   },
   weekday: { 0: 'Monday', 1: 'Tuesday', 2: 'Wednesday', 3: 'Thursday', 4: 'Friday', 5: 'Saturday', 6: 'Sunday' },
   table: '{{what}}: table',
   readings: { title: 'The readings themselves', asSent: 'As they were sent', note: 'These digits are the evidence. They cannot be changed or deleted here.', none: 'No reading was received for this time.', time: 'Time at the meter', state: 'What became of it', batch: 'Message {{batch}}', signed: 'signed', next: 'The next 200' },
   devices: {
     blockedTitle: 'Real devices are not released yet.', blocked: 'You can write them down to plan. They get no key and cannot send until the owner of the platform opens that step.', registered: '“{{name}}” is registered. A second person has to put it into service.', pointRegistered: '“{{name}}” is registered. Now propose how it is set up.',
-    gateways: 'Gateways', gatewaysNote: 'A gateway collects the meters behind it and sends their readings. Its state is read from its messages.', noGateway: 'No gateway is registered.', meters: 'Meters', metersNote: 'A device can be exchanged. The measuring point and its history stay.', noMeter: 'No meter is registered.',
+    heard: '{{heard}} of {{all}} meters were heard recently', gateways: 'Gateways', gatewaysNote: 'A gateway collects the meters behind it and sends their readings. Its state is read from its messages.', noGateway: 'No gateway is registered.', meters: 'Meters', metersNote: 'A device can be exchanged. The measuring point and its history stay.', noMeter: 'No meter is registered.',
     permission: 'Permission', last: 'Last message', never: 'None yet', clock: 'Its clock', clockUnknown: 'Too few messages to say', clockRight: 'Right within {{seconds}} s', clockWrong: 'Wrong by {{seconds}} s', day: 'Last 24 hours', dayCounts: '{{stored}} readings kept, {{refused}} refused, {{repeated}} sent again', key: 'Key', keyEnds: 'valid until {{at}}', noKey: 'No valid key',
     measures: 'Measures', nothingYet: 'Nothing yet', lastReading: 'Last reading', contact: 'State', one: 'Device', facts: 'Facts', enteredBy: 'Entered by', stateBy: 'Last changed by', otherStarts: 'Somebody other than the person who entered it has to put it into service.',
   },
@@ -105,9 +106,28 @@ export default {
   },
   outcome: { DEFECT_CONFIRMED: 'A defect was confirmed', DATA_FAULT: 'The data were wrong', EXPECTED: 'Expected and explained', NOT_EXPLAINED: 'Could not be explained' },
   incidents: {
-    intro: 'The rules look at the last seven days when somebody asks for it. No schedule runs and nobody is notified outside this page. An incident is a question, not proof of a defect.', check: 'Check the last seven days', done: 'Checked. New: {{found}}, still going on: {{continued}}.', show: 'Show', onlyOpen: 'Open incidents', all: 'All incidents', subject: 'Meter or gateway', every: 'All',
-    none: 'No incident is recorded for this choice.', noneYet: 'No incident is recorded for this choice. Start the check to look at the last seven days.', list: 'Incidents', line: 'When they were seen', severity: 'Importance', what: 'What', first: 'First seen', last: 'Last seen', state: 'State', overdue: 'Waiting too long', showing: '{{shown}} of {{total}} shown', openOne: 'Open: {{rule}}, {{name}}', one: 'Incident',
+    intro: 'Fixed rules look at the last seven days. An incident is a question, not proof of a defect.', check: 'Check the last seven days', done: 'Checked. New: {{found}}, still going on: {{continued}}.', show: 'Show', onlyOpen: 'Open incidents', all: 'All incidents', subject: 'Meter or gateway', every: 'All',
+    none: 'No incident is recorded for this choice.', noneYet: 'No incident is recorded for this choice. Start the check to look at the last seven days.', list: 'Incidents', line: 'When they were seen', severity: 'Importance', what: 'What', first: 'First seen', last: 'Last seen', since: 'since {{at}}', state: 'State', overdue: 'Waiting too long', showing: '{{shown}} of {{total}} shown', openOne: 'Open: {{rule}}, {{name}}', one: 'Incident',
     outcomes: 'How closed incidents ended', outcomesNote: 'As recorded by the people who closed them. Too few to judge a rule by.',
+  },
+  watch: {
+    title: 'Checks by a timer', note: 'The same fixed rules, for simulated meters only. The experimental rule is not among them.', start: 'Set up', change: 'Change', on: 'Switch on', save: 'Save', off: 'Switch off', OFF: 'Off', WAITING: 'On', RUNNING: 'Checking', LATE: 'Nobody came', FAILING: 'Failing',
+    say: {
+      OFF: 'The rules run only when somebody starts the check above.', WAITING: 'One check every {{every}}. The next is due {{at}}.', RUNNING: 'A check is running. One every {{every}}.',
+      LATE: 'A check was due {{at}} and has not begun. The program that does the checks may not be running.', FAILING: 'Failed {{count}} times in a row: {{error}}. The next attempt is {{at}}.',
+    },
+    notReleased: 'Released for simulated meters in a demonstration only.', every: 'One check every', notify: 'Write a notice for', quiet: 'Then quiet for', quietHint: 'For the same meter and rule. The incident is recorded all the same.', noQuiet: 'not at all', hours: '{{count}} h', days: '{{count}} d',
+    from: { high: 'High importance', medium: 'Medium and above', low: 'Every incident', none: 'No incident' }, set: 'Set by {{who}}, {{at}}. Notices: {{from}}. Quiet after a notice: {{quiet}}.',
+    runs: 'The last checks ({{count}})', runsTitle: 'Record of the checks', began: 'Began', result: 'Result', found: 'New incidents', continued: 'Still going on',
+    notices: 'Notices ({{count}})', noticesTitle: 'Notices', noticesNote: 'Notices are written to a test file on the computer of the platform. Nobody receives an email, a message or a call.', written: 'Written', kind: { OPENED: 'new', OVERDUE: 'waiting too long' },
+  },
+  run: { DONE: 'Complete', FAILED: 'Failed', INTERRUPTED: 'Broken off' }, sent: { WAITING: 'Waiting to be written', DELIVERED: 'Written to the test file', HELD_BACK: 'Held back, still quiet', FAILED: 'Could not be written' },
+  watchError: { TOO_LONG: 'it took too long', STOPPED: 'the program was stopped', DATABASE: 'the database did not answer', AUTOMATIC_ONLY_SIMULATED: 'this is not a demonstration', PLACE_LOST: 'another program took over' },
+  archive: { SAME: 'Whole, same as here', DIFFERS: 'Readings differ', CHANGED: 'File was changed', MISSING: 'File is missing' },
+  keep: {
+    title: 'How long readings are kept', note: 'For the whole organisation. A policy counts after a second person approved it.', open: 'Show', noPolicy: 'No policy is in force. Every reading is kept without an end.', forever: 'Keep every reading without an end.', archiveAfter: 'Copy readings into an archive after {{count}} days.', keptOn: 'Keep them here as well.', keepFor: 'They are needed for {{count}} days.', onHold: 'On hold: nothing counts as past its time.',
+    stored: 'Readings', since: 'Since', archivedUntil: 'In archives until', toArchive: 'To be archived', pastTime: 'Past their time', needed: '{{count}} of them still support a record or an incident', archive: 'Archive', archived: 'The archive is written. The readings stay here as well.', archives: 'Archives', check: 'Check',
+    never: 'Nothing here deletes a reading. Whether anything may ever be deleted is for the owner and the authorities to decide.', notReleased: 'Outside a demonstration a policy can be written down but not approved.', propose: 'Propose a policy', archiveDays: 'Archive after (days)', archiveDaysHint: 'Empty: no archive.', keepDays: 'Needed for (days)', keepDaysHint: 'At least 1,825 days (five years). Empty: without an end.', hold: 'On hold, for example during an audit',
   },
   detail: {
     offset_s: 'Difference of the clocks', seconds: '{{count}} s', expected_within_s: 'Expected within', last_message_at: 'Last message', last_reading_at: 'Last reading', ends_at: 'Ends', valid_until: 'Certificate until', amount: 'Counted in front', rest: 'Rest', meter: 'Meter', bill: 'Bill', difference_pct: 'Difference', record_id: 'Record', openRecord: 'Open the records of the facility', times: 'When', more: 'and {{count}} more',
@@ -120,7 +140,7 @@ export default {
   subject: { DEVICE: 'Device', KEY: 'Key', POINT: 'Measuring point', SETTING: 'Setting', CALIBRATION: 'Calibration', INCIDENT: 'Incident', BATCH: 'Message' },
   did: { REGISTERED: 'registered', IN_SERVICE: 'may send', PAUSED: 'paused', REMOVED: 'removed', CREATED: 'made', REVOKED: 'revoked', PROPOSED: 'proposed', APPROVED: 'approved', REJECTED: 'rejected', DETECTED: 'found', OPEN: 'seen or opened again', INVESTIGATING: 'being looked into', RESOLVED: 'resolved', DISMISSED: 'dismissed', COMMENTED: 'note added', BATCH_CHANGED: 'sent again with other content', SIGNATURE_MALFORMED: 'signature not readable', SIGNATURE_UNKNOWN_KEY: 'signed with an unknown key', SIGNATURE_BAD_SIGNATURE: 'signature did not fit', SIGNATURE_OUTSIDE_TIME_WINDOW: 'signature too old or too new', SIGNATURE_REPLAYED: 'signature used a second time' },
   compare: {
-    balance: 'The meters behind a meter', balanceNote: 'The rest is what the meter in front counted and none behind it did. It is stated only if every meter covers at least 99 % of the period.', noTree: 'No approved setting puts a meter behind another one.', meter: 'Meter', notKnown: 'Not stated', result: 'Result', changed: 'The wiring of these meters changed in the period, so they are left out: {{codes}}.',
+    balance: 'The meters behind a meter', balanceNote: 'The rest is what the meter in front counted and none behind it did. It is stated only if every meter covers at least 99 % of the period.', noTree: 'No approved setting puts a meter behind another one.', meter: 'Meter', part: 'Part', notKnown: 'Not stated', result: 'Result', changed: 'The wiring of these meters changed in the period, so they are left out: {{codes}}.',
     bills: 'Meter and bill', billsNote: 'Approved records from bills beside the supply meter with the same number. The bill stays the source. A judgement needs the accuracy of both.', noBills: 'No approved bill carries the number of one of these meters. Enter the number from the bill in the setting of the supply meter.', number: 'Number {{number}}', meterSays: 'Meter', billSays: 'Bill', difference: 'Difference',
     ledger: 'From a meter to the ledger', ledgerNote: 'No reading becomes a record by itself. A calibrated real meter can prepare a draft for days that no bill covers, and that draft is approved like any other. A meter that stands behind another one is refused, because its energy is already counted. Simulated meters are always refused. As long as real devices are not released, no draft can come from a meter.',
   },

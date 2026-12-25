@@ -1,0 +1,207 @@
+{
+ "when": "2026-12-25T10:58:48.569Z",
+ "conditions": "390x844, CPU 4x slower, 150 ms, 200 kB/s down, 94 kB/s up, empty cache",
+ "runs_each": 11,
+ "views": {
+  "site": {
+   "largest_content_ms": {
+    "median": 688,
+    "p75": 700,
+    "worst": 700
+   },
+   "first_content_ms": {
+    "median": 688,
+    "p75": 700,
+    "worst": 700
+   },
+   "figures_shown_ms": {
+    "median": 3615,
+    "p75": 3643,
+    "worst": 4190
+   },
+   "blocked_ms": {
+    "median": 17,
+    "p75": 22,
+    "worst": 28
+   },
+   "transferred_kB": 491,
+   "layout_shift_worst": 0,
+   "largest_element": [
+    "SPAN: Register, readings, energy figures and incidents were tested"
+   ],
+   "all_lcp": [
+    684,
+    688,
+    696,
+    700,
+    700,
+    688,
+    684,
+    676,
+    700,
+    696,
+    672
+   ]
+  },
+  "meter": {
+   "largest_content_ms": {
+    "median": 680,
+    "p75": 684,
+    "worst": 696
+   },
+   "first_content_ms": {
+    "median": 680,
+    "p75": 684,
+    "worst": 696
+   },
+   "figures_shown_ms": {
+    "median": 3616,
+    "p75": 3623,
+    "worst": 3656
+   },
+   "blocked_ms": {
+    "median": 7,
+    "p75": 14,
+    "worst": 26
+   },
+   "transferred_kB": 474,
+   "layout_shift_worst": 0,
+   "largest_element": [
+    "SPAN: Register, readings, energy figures and incidents were tested"
+   ],
+   "all_lcp": [
+    684,
+    676,
+    680,
+    676,
+    672,
+    676,
+    680,
+    672,
+    680,
+    696,
+    696
+   ]
+  },
+  "devices": {
+   "largest_content_ms": {
+    "median": 2972,
+    "p75": 2984,
+    "worst": 2996
+   },
+   "first_content_ms": {
+    "median": 684,
+    "p75": 684,
+    "worst": 692
+   },
+   "figures_shown_ms": {
+    "median": 3623,
+    "p75": 3638,
+    "worst": 3643
+   },
+   "blocked_ms": {
+    "median": 8,
+    "p75": 11,
+    "worst": 22
+   },
+   "transferred_kB": 467,
+   "layout_shift_worst": 0,
+   "largest_element": [
+    "SPAN: This factory was invented for the demonstration. Its reading"
+   ],
+   "all_lcp": [
+    2940,
+    2976,
+    2996,
+    2968,
+    2932,
+    2972,
+    2932,
+    2984,
+    2936,
+    2984,
+    2988
+   ]
+  },
+  "incidents": {
+   "largest_content_ms": {
+    "median": 2980,
+    "p75": 2996,
+    "worst": 3060
+   },
+   "first_content_ms": {
+    "median": 688,
+    "p75": 692,
+    "worst": 708
+   },
+   "figures_shown_ms": {
+    "median": 3495,
+    "p75": 3522,
+    "worst": 3623
+   },
+   "blocked_ms": {
+    "median": 11,
+    "p75": 22,
+    "worst": 34
+   },
+   "transferred_kB": 472,
+   "layout_shift_worst": 0,
+   "largest_element": [
+    "SPAN: This factory was invented for the demonstration. Its reading"
+   ],
+   "all_lcp": [
+    2984,
+    3060,
+    2992,
+    2944,
+    2996,
+    2968,
+    2980,
+    2980,
+    3012,
+    2964,
+    2956
+   ]
+  },
+  "compare": {
+   "largest_content_ms": {
+    "median": 692,
+    "p75": 696,
+    "worst": 712
+   },
+   "first_content_ms": {
+    "median": 692,
+    "p75": 696,
+    "worst": 712
+   },
+   "figures_shown_ms": {
+    "median": 3628,
+    "p75": 3633,
+    "worst": 3637
+   },
+   "blocked_ms": {
+    "median": 15,
+    "p75": 21,
+    "worst": 28
+   },
+   "transferred_kB": 464,
+   "layout_shift_worst": 0,
+   "largest_element": [
+    "SPAN: Register, readings, energy figures and incidents were tested"
+   ],
+   "all_lcp": [
+    692,
+    712,
+    696,
+    684,
+    684,
+    684,
+    696,
+    692,
+    700,
+    680,
+    680
+   ]
+  }
+ }
+}

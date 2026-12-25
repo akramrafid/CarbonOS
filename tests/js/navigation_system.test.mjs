@@ -5,7 +5,7 @@ import path from 'node:path';
 import { navConfig, findNavItemByRoute, getBreadcrumbs, getAllSearchableItems, routeCapability } from '../../src/config/nav.config.js';
 import { CAPABILITIES } from '../../src/config/capabilities.js';
 import { RETIRED_ROUTES } from '../../src/config/retiredRoutes.js';
-import { WORKSPACE_SECTIONS, sectionHref, resolveSection, canOpenSection } from '../../src/config/workspaceSections.js';
+import { WORKSPACE_SECTIONS, sectionHref, resolveSection, canFollow, canOpenSection, permissionsOf } from '../../src/config/workspaceSections.js';
 import { SOLAR_ICONS } from '../../src/components/ui/solarIcons.generated.js';
 
 const ALL_ITEMS = navConfig.groups.flatMap((group) => group.items.map((item) => ({ ...item, group })));
@@ -20,6 +20,12 @@ test('Phase 03 IA: every workspace section is reachable and role requirements ar
   const team = WORKSPACE_SECTIONS.find((s) => s.id === 'team');
   assert.equal(canOpenSection(team, ['read', 'write']), false);
   assert.equal(canOpenSection(team, ['read', 'admin']), true);
+  // Access to single facilities closes everything that is about the whole organisation, whatever the role could do there.
+  const limited = permissionsOf({ role: 'r', facility_access: 'ASSIGNED' }, { r: ['read', 'write', 'review'] });
+  assert.deepEqual(WORKSPACE_SECTIONS.filter((s) => canOpenSection(s, limited)).map((s) => s.id), ['evidence', 'monitoring', 'settings']);
+  assert.deepEqual(permissionsOf({ role: 'r', facility_access: 'ALL' }, { r: ['read'] }), ['read']);
+  assert.deepEqual([null, limited, ['read']].map((p) => canFollow({ route: sectionHref('ledger') }, p)), [true, false, true]); // unknown role: nothing is hidden
+  assert.equal(canFollow({ route: '/farmers-ai' }, limited), true); // not a page of the organisation
   assert.equal(resolveSection('no-such-section').id, 'overview', 'unknown sections fall back to the Command Center');
   assert.equal(sectionHref('overview'), '/platform/esg');
   assert.equal(sectionHref('ledger', { status: 'SUBMITTED' }), '/platform/esg?section=ledger&status=SUBMITTED');
@@ -68,9 +74,10 @@ test('Phase 4 Component Architecture: MobileTabBar implements touch targets and 
 
   assert.ok(content.includes('safe-area-inset-bottom'), 'MobileTabBar must respect safe-area-inset-bottom');
   assert.ok(content.includes('min-h-[48px]'), 'MobileTabBar must provide min 44px (48px) touch targets');
-  const tabs = [...content.matchAll(/^  \['([\w-]+)', 'nav\.short/gm)].map((m) => m[1]);
-  assert.equal(tabs.length, 4);
-  for (const id of tabs) assert.ok(ALL_ITEMS.some((i) => i.id === id), `the tab ${id} must be in the menu`);
+  // One list for people of the whole organisation and one for people of single facilities; a phone has room for four.
+  const lists = [...content.matchAll(/const \w+_TABS = \[\n([\s\S]*?)\];/g)].map((list) => [...list[1].matchAll(/^  \['([\w-]+)', 'nav\.short/gm)].map((m) => m[1]));
+  assert.deepEqual(lists.map((list) => list.length), [4, 3]);
+  for (const id of lists.flat()) assert.ok(ALL_ITEMS.some((i) => i.id === id), `the tab ${id} must be in the menu`);
   assert.ok(content.includes("aria-label={t('a11y.mobileBottom')}"), 'MobileTabBar must declare accessible nav landmark');
 });
 

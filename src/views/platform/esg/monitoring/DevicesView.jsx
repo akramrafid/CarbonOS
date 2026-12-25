@@ -6,10 +6,11 @@ import { EvidenceDrawer, EvidenceSection, Fact, FactList } from '../../../../com
 import { formatDates } from '../../../../lib/format';
 import { esgSend } from '../../../../lib/esgApi';
 import { Button, Input, Loading, Notice, Panel, Table, personName, useAction, useEsgData } from '../ui';
-import { figure } from './monitoringModel';
+import { figure, troubleFirst } from './monitoringModel';
 import { Chip, OpenIncidents, Simulated } from './parts';
 import { Decision } from './Decision';
 import { CalibrationForm, DeviceForm, PointForm } from './RegisterForms';
+import RetentionPanel from './RetentionPanel';
 import { METERS, useMonitoringTexts } from './texts';
 
 export default function DevicesView({ facility, devices, points, zone, can, me, isDemo, reload, choosePoint }) {
@@ -18,13 +19,14 @@ export default function DevicesView({ facility, devices, points, zone, can, me, 
   const [open, setOpen] = useState(null);
   const [said, setSaid] = useState(null);
   const gateways = devices.filter((d) => d.role === 'GATEWAY');
-  const meters = devices.filter((d) => d.role === 'METER');
   const done = (text) => (row) => { setForm(null); setSaid(M(text, { name: row.name })); reload(); };
   const pointOf = Object.fromEntries(points.map((p) => [p.device_id, p]));
-  const name = (d) => <><Button variant="link" className="text-left" onClick={() => setOpen(d.id)}>{d.name}</Button><span className="block text-caption text-fg-secondary">{d.maker} {d.model}, {d.serial}</span>{d.simulated && <Simulated />}</>;
+  const meters = troubleFirst(devices.filter((d) => d.role === 'METER').map((d) => ({ ...d, contact: pointOf[d.id]?.contact, incidents: pointOf[d.id]?.incidents })));
+  const heard = points.filter((p) => p.contact === 'HEARD').length;
+  const name = (d) => <><Button variant="link" className="text-left" onClick={() => setOpen(d.id)}>{d.name}</Button>{d.simulated && <Simulated className="ml-2 align-middle" />}{!d.name.includes(d.serial) && <span className="block text-caption text-fg-secondary">{d.maker} {d.model}, {d.serial}</span>}</>;
   return (
     <div className="space-y-10">
-      <p role="note" data-physical-blocked className="max-w-prose border-l-2 border-border-strong pl-4 text-ui text-fg-secondary"><span className="font-semibold text-fg-primary">{M('devices.blockedTitle')}</span> {M('devices.blocked')}</p>
+      {points.length > 0 && <p className="text-h3 font-semibold tabular-nums text-fg-primary" data-heard>{M('devices.heard', { heard, all: points.length })}</p>}
       <Notice message={said} />
       {can.write && (form === 'device' ? <DeviceForm {...{ facility, devices, isDemo }} onDone={done('devices.registered')} onCancel={() => setForm(null)} />
         : form === 'point' ? <PointForm {...{ facility, isDemo }} onDone={done('devices.pointRegistered')} onCancel={() => setForm(null)} />
@@ -47,11 +49,13 @@ export default function DevicesView({ facility, devices, points, zone, can, me, 
           <Table caption={M('table', { what: M('devices.meters') })} rows={meters} rowProps={(d) => ({ 'data-device': d.serial })} columns={[
             { key: 'name', label: M('form.name'), render: name },
             { key: 'point', label: M('devices.measures'), render: (d) => (pointOf[d.id] ? <Button variant="link" className="text-left" onClick={() => choosePoint(pointOf[d.id].id)}>{pointOf[d.id].name}</Button> : <span className="text-fg-secondary">{M('devices.nothingYet')}</span>) },
+            { key: 'contact', label: M('devices.contact'), render: (d) => (pointOf[d.id] ? <span className="flex flex-wrap gap-x-4 max-sm:justify-end"><Chip group="contact" value={pointOf[d.id].contact} /><OpenIncidents incidents={d.incidents} /></span> : '—') },
             { key: 'last', label: M('devices.lastReading'), render: (d) => <span className="tabular-nums">{pointOf[d.id]?.last_at ? when(pointOf[d.id].last_at, zone) : '—'}</span> },
-            { key: 'contact', label: M('devices.contact'), render: (d) => (pointOf[d.id] ? <Chip group="contact" value={pointOf[d.id].contact} /> : '—') },
-            { key: 'gateway', label: M('form.gateway'), render: (d) => gateways.find((g) => g.id === d.gateway_id)?.name || '—' },
+            ...(gateways.length > 1 ? [{ key: 'gateway', label: M('form.gateway'), render: (d) => gateways.find((g) => g.id === d.gateway_id)?.name || '—' }] : []),
           ]} />)}
       </Panel>
+      <p role="note" data-physical-blocked className="max-w-prose border-l-2 border-border-strong pl-4 text-ui text-fg-secondary"><span className="font-semibold text-fg-primary">{M('devices.blockedTitle')}</span> {M('devices.blocked')}</p>
+      {!can.facilityOnly && <RetentionPanel {...{ zone, can, me }} />}
       {open && <DeviceDrawer id={open} {...{ zone, can, me, reload }} onClose={() => setOpen(null)} />}
     </div>
   );

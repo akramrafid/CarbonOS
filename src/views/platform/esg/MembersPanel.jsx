@@ -1,4 +1,4 @@
-// Who belongs to the organisation, with which role, and the invitations that are still open.
+// Who belongs to the organisation, with which role and at which facilities, and the invitations that are still open.
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dialog } from '../../../components/ui/Dialog';
@@ -6,9 +6,11 @@ import { esgSend } from '../../../lib/esgApi';
 import { Button, Input, Loading, Notice, Panel, Select, Table, formValues, personName, useAction, useEsgData } from './ui';
 import { formatMoment } from '../../../lib/format';
 
-const ROLES = ['data_contributor', 'facility_manager', 'sustainability_controller', 'auditor', 'external_reviewer', 'executive_viewer', 'supplier_collaborator', 'esg_admin', 'org_owner'];
+const ROLES = ['data_contributor', 'facility_manager', 'facility_operator', 'sustainability_controller', 'auditor', 'external_reviewer', 'executive_viewer', 'supplier_collaborator', 'esg_admin', 'org_owner'];
 
-export default function MembersPanel({ me }) {
+const EVERYWHERE = ['org_owner', 'esg_admin']; // mirrors models.py: who decides about access sees everything
+
+export default function MembersPanel({ me, facilities }) {
   const { t, i18n } = useTranslation();
   const T = (key, options) => t(`workspace.teamPage.${key}`, options);
   const members = useEsgData('/api/esg/members');
@@ -17,6 +19,7 @@ export default function MembersPanel({ me }) {
   const [link, setLink] = useState(null);
   const [inviting, setInviting] = useState(false);
   const [removing, setRemoving] = useState(null);
+  const [placing, setPlacing] = useState(null);
   const roles = ROLES.map((role) => [role, t(`nav.roles.${role}`)]);
   const list = (state) => (Array.isArray(state.data) ? state.data : state.data?.items || []);
 
@@ -47,6 +50,7 @@ export default function MembersPanel({ me }) {
                 className="min-h-[44px] rounded-control border border-border-strong bg-bg-surface px-2 text-ui text-fg-primary sm:min-h-[32px]">
                 {roles.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
               </select>) },
+            { key: 'facilities', label: T('access'), render: (m) => <Places member={m} {...{ facilities, T }} onChange={() => setPlacing(m)} who={personName(m.user_sub, t)} /> },
             { key: 'remove', label: T('remove'), hideLabel: true, align: 'right', render: (m) => <Button size="sm" variant="ghost" aria-label={`${T('remove')}: ${personName(m.user_sub, t)}`} onClick={() => setRemoving(m)}>{T('remove')}</Button> },
           ]} />
         </Loading>
@@ -68,11 +72,13 @@ export default function MembersPanel({ me }) {
           <form onSubmit={invite} className="space-y-4" aria-label={T('invite')}>
             <Input label={T('email')} name="email" type="email" required maxLength={320} />
             <Select label={T('role')} name="role" options={roles} />
+            <Select label={T('accessInvite')} name="facility_access" hint={T('accessAdmins')} options={[['', T('accessByRole')], ['ASSIGNED', T('accessUsual')], ['ALL', T('accessAll')]]} />
             <Notice error={action.error} />
             <Button type="submit" disabled={action.busy}>{T('create')}</Button>
           </form>
         </Dialog>
       )}
+      {placing && <PlacesDialog member={placing} {...{ facilities, T }} who={personName(placing.user_sub, t)} onClose={() => setPlacing(null)} onDone={() => { setPlacing(null); members.reload(); }} />}
       {removing && (
         <Dialog onClose={() => setRemoving(null)} title={T('removeTitle', { who: personName(removing.user_sub, t) })} footer={<>
           <Button variant="ghost" onClick={() => setRemoving(null)}>{t('workspace.common.cancel')}</Button>
@@ -81,5 +87,45 @@ export default function MembersPanel({ me }) {
         </Dialog>
       )}
     </div>
+  );
+}
+
+function Places({ member, facilities, T, onChange, who }) {
+  if (EVERYWHERE.includes(member.role)) return <span className="text-fg-secondary">{T('accessAll')}</span>;
+  const names = facilities.filter((f) => member.facility_ids.includes(f.id)).map((f) => f.name);
+  return (
+    <span data-facility-access={member.facility_access}>{member.facility_access === 'ALL' ? T('accessAll') : names.join(', ') || T('accessNone')}{' '}
+      <Button size="sm" variant="link" aria-label={`${T('accessSet')}: ${who}`} onClick={onChange}>{T('accessSet')}</Button></span>
+  );
+}
+
+/** Everything, or a list of facilities. The list is saved first, so that nobody sees more for a moment than was chosen. */
+function PlacesDialog({ member, facilities, T, who, onClose, onDone }) {
+  const action = useAction();
+  const [access, setAccess] = useState(member.facility_access);
+  const [chosen, setChosen] = useState(member.facility_ids);
+  const save = async (e) => {
+    e.preventDefault();
+    const saved = await action.run(async () => {
+      if (access === 'ASSIGNED') await esgSend('PUT', `/api/esg/members/${member.id}/facilities`, { facility_ids: chosen });
+      return esgSend('PATCH', `/api/esg/members/${member.id}`, { facility_access: access });
+    });
+    if (saved) onDone();
+  };
+  return (
+    <Dialog onClose={onClose} title={T('accessFor', { who })}>
+      <form onSubmit={save} className="space-y-4" data-facility-form>
+        {[['ALL', 'accessWide'], ['ASSIGNED', 'accessSingle']].map(([value, label]) => (
+          <label key={value} className="flex min-h-[44px] items-center gap-3 text-ui text-fg-primary sm:min-h-0"><input type="radio" name="access" value={value} checked={access === value} onChange={() => setAccess(value)} />{T(label)}</label>))}
+        {access === 'ASSIGNED' && (
+          <fieldset className="space-y-2 border-l-2 border-border-strong pl-4"><legend className="sr-only">{T('access')}</legend>
+            {facilities.map((f) => (
+              <label key={f.id} className="flex min-h-[44px] items-center gap-3 text-ui text-fg-primary sm:min-h-0"><input type="checkbox" checked={chosen.includes(f.id)} onChange={(e) => setChosen((c) => (e.target.checked ? [...c, f.id] : c.filter((x) => x !== f.id)))} />{f.name}</label>))}
+          </fieldset>)}
+        <p className="text-caption text-fg-secondary">{T('accessNote')}</p>
+        <Notice error={action.error} />
+        <Button type="submit" disabled={action.busy}>{T('save')}</Button>
+      </form>
+    </Dialog>
   );
 }

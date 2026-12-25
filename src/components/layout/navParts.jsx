@@ -4,6 +4,7 @@
 import { useSearchParams } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { navConfig, routeCapability } from '../../config/nav.config';
+import { canFollow } from '../../config/workspaceSections';
 import { getCapability } from '../../config/capabilities';
 import { CapabilityStatus } from '../ui/CapabilityStatus';
 import { useWorkspace } from '../../context/WorkspaceContext';
@@ -27,7 +28,7 @@ export function useNavGroups() {
   return navConfig.groups
     .map((group) => ({
       ...group,
-      items: group.items.filter((item) => !item.requires || !permissions || permissions.includes(item.requires)),
+      items: group.items.filter((item) => canFollow(item, permissions)),
     }))
     .filter((group) => group.items.length > 0);
 }

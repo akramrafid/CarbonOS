@@ -192,18 +192,18 @@ def engines():
 
 
 def security():
-    gates = [("Sign-in", ["Who is it?"]), ("Membership", ["Which", "organization?"]), ("Role", ["May this role", "do this?"]), ("Second person", ["Not the one", "who prepared it"]), ("Database", ["Row-level", "security"]), ("Audit trail", ["Written once,", "chained"])]
+    gates = [("Sign-in", ["Who is it?"]), ("Membership", ["Organization,", "facilities"]), ("Role", ["May this role", "do this?"]), ("Second person", ["Not the one", "who prepared it"]), ("Database", ["Row-level", "security"]), ("Audit trail", ["Written once,", "chained"])]
     b = f'<path class="w" d="M20 196H1180"/><path class="f" d="M20 196H1180" stroke="{GREEN}"/>'
     for i, (a, r) in enumerate(gates):
         x = 40 + i * 190
         b += box(x, 128, 170, 136, a, r, GREEN) + f'<circle class="p" cx="{x + 150}" cy="246" r="5" fill="{GREEN}" style="animation-delay:-{i * .4}s"/>'
     b += "".join(f'<path d="M{125 + i * 190} 264v34" stroke="{RED}" stroke-width="2" stroke-dasharray="3 5"/>' for i in range(5)) + t(40, 326, "Whatever fails at a gate ends there. The organization always comes from the sign-in and never from the request.", "s")
-    b += t(40, 350, "The database checks once more by itself, so a forgotten filter in the program shows nothing of another organization.", "s")
+    b += t(40, 350, "The database checks once more by itself, so a forgotten filter in the program shows nothing of another organization or facility.", "s")
     save("security", 1200, 380, "Six locks between a request and a record", "Tested by trying every route of the service as a stranger. No outside penetration test has been done.", b)
 
 
 def monitoring():
-    row = [("Gateway", ["Simulated, with a key", "of its own"], AMBER), ("Entrance", ["Stored once, even if", "sent twice"], LINE), ("Readings", ["Kept as they came,", "never edited"], LINE), ("Quality", ["Impossible, stuck,", "late, missing"], LINE), ("Energy", ["Counters, balances,", "peaks, bills"], GREEN)]
+    row = [("Gateway", ["Simulated. The example", "speaks HTTPS only"], AMBER), ("Entrance", ["Stored once, even if", "sent twice"], LINE), ("Readings", ["Kept as they came,", "never edited"], LINE), ("Quality", ["Impossible, stuck,", "late, missing"], LINE), ("Energy", ["Counters, balances,", "peaks, bills"], GREEN)]
     b = ""
     for i, (a, r, tone) in enumerate(row):
         x = 40 + i * 228
@@ -213,7 +213,10 @@ def monitoring():
     b += box(268, 286, 208, 104, "Two people", ["Who set up a meter", "cannot close it"], GREEN)
     b += box(40, 286, 208, 104, "Never", ["No machine is", "switched from here"], RED)
     b += f'<path d="M1056 226V286" stroke="{RED}" stroke-width="2" stroke-dasharray="3 6"/><path d="M1044 248l24 16m0-16l-24 16" stroke="{RED}" stroke-width="3" stroke-linecap="round"/>' + box(952, 286, 208, 104, "Ledger", ["Closed to simulated", "readings"], RED)
-    save("monitoring", 1200, 420, "From a meter to a decision", "Software and an invented factory. No real device is connected.", b)
+    b += box(724, 450, 208, 104, "Timer", ["Looks every few", "minutes, if switched on"], GREEN) + flow("M828 450V390", GREEN, .3)
+    b += flow("M600 390V450", AMBER, .6) + box(496, 450, 208, 104, "Notice", ["A file on this computer,", "no message leaves it"], AMBER)
+    b += box(40, 450, 436, 104, "Kept, copied, checked", ["Old readings are copied into files that can be checked.", "Nothing is deleted. Two people set the time"], LINE)
+    save("monitoring", 1200, 584, "From a meter to a decision", "Software and an invented factory. No real device is connected.", b)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,828 @@
+{
+ "rule": {
+  "VERSION": "meter-flags-3",
+  "WEEKS": 6,
+  "LEAST_PAST": 4,
+  "LEVEL_HOURS": 72,
+  "TOGETHER": 4,
+  "OWN_PAST": 1344,
+  "OWN_FLAGS": 1.0,
+  "OWN_FOUND": 0.9,
+  "QUIET": 12
+ },
+ "data": "LoadProfile_30IPs_2017.csv",
+ "results": {
+  "left_out": [
+   "LG 12",
+   "LG 14",
+   "LG 17"
+  ],
+  "missing_0pct": {
+   "meters": 27,
+   "weeks": 1188,
+   "share_of_time_judged": 0.045,
+   "false_flags": 76,
+   "false_per_meter_week": 0.064,
+   "worst_meter_per_week": 0.55,
+   "found": {
+    "high50_4h": {
+     "tried": 162,
+     "found": 10,
+     "share": 0.062,
+     "tried_where_judged": 10,
+     "share_where_judged": 1.0,
+     "median_delay_h": 3.0
+    },
+    "low50_4h": {
+     "tried": 162,
+     "found": 7,
+     "share": 0.043,
+     "tried_where_judged": 8,
+     "share_where_judged": 0.875,
+     "median_delay_h": 3.0
+    },
+    "standstill_8h": {
+     "tried": 162,
+     "found": 5,
+     "share": 0.031,
+     "tried_where_judged": 6,
+     "share_where_judged": 0.833,
+     "median_delay_h": 2.0
+    },
+    "night_up": {
+     "tried": 162,
+     "found": 4,
+     "share": 0.025,
+     "tried_where_judged": 4,
+     "share_where_judged": 1.0,
+     "median_delay_h": 2.0
+    },
+    "drift_1pct_day": {
+     "tried": 162,
+     "found": 7,
+     "share": 0.043,
+     "tried_where_judged": 10,
+     "share_where_judged": 0.7,
+     "median_delay_h": 106.0
+    }
+   },
+   "passes": false,
+   "each": {
+    "LG 01": {
+     "judged": 0.14,
+     "false_per_week": 0.34,
+     "found_high_low": [
+      1,
+      0
+     ]
+    },
+    "LG 02": {
+     "judged": 0.05,
+     "false_per_week": 0.07,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 03": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 04": {
+     "judged": 0.55,
+     "false_per_week": 0.55,
+     "found_high_low": [
+      5,
+      4
+     ]
+    },
+    "LG 05": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 06": {
+     "judged": 0.3,
+     "false_per_week": 0.41,
+     "found_high_low": [
+      2,
+      3
+     ]
+    },
+    "LG 07": {
+     "judged": 0.18,
+     "false_per_week": 0.2,
+     "found_high_low": [
+      2,
+      0
+     ]
+    },
+    "LG 08": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 09": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 10": {
+     "judged": 0.02,
+     "false_per_week": 0.16,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 11": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 13": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 15": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 16": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 18": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 19": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 20": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 21": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 22": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 23": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 24": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 25": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 26": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 27": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 28": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 29": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 30": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "missing_5pct": {
+   "meters": 27,
+   "weeks": 1188,
+   "share_of_time_judged": 0.048,
+   "false_flags": 74,
+   "false_per_meter_week": 0.062,
+   "worst_meter_per_week": 0.57,
+   "found": {
+    "high50_4h": {
+     "tried": 162,
+     "found": 5,
+     "share": 0.031,
+     "tried_where_judged": 7,
+     "share_where_judged": 0.714,
+     "median_delay_h": 2.0
+    },
+    "low50_4h": {
+     "tried": 162,
+     "found": 8,
+     "share": 0.049,
+     "tried_where_judged": 8,
+     "share_where_judged": 1.0,
+     "median_delay_h": 3.0
+    },
+    "standstill_8h": {
+     "tried": 162,
+     "found": 6,
+     "share": 0.037,
+     "tried_where_judged": 6,
+     "share_where_judged": 1.0,
+     "median_delay_h": 2.0
+    },
+    "night_up": {
+     "tried": 162,
+     "found": 8,
+     "share": 0.049,
+     "tried_where_judged": 8,
+     "share_where_judged": 1.0,
+     "median_delay_h": 3.0
+    },
+    "drift_1pct_day": {
+     "tried": 162,
+     "found": 5,
+     "share": 0.031,
+     "tried_where_judged": 8,
+     "share_where_judged": 0.625,
+     "median_delay_h": 143.0
+    }
+   },
+   "passes": false,
+   "each": {
+    "LG 01": {
+     "judged": 0.14,
+     "false_per_week": 0.3,
+     "found_high_low": [
+      0,
+      1
+     ]
+    },
+    "LG 02": {
+     "judged": 0.05,
+     "false_per_week": 0.07,
+     "found_high_low": [
+      0,
+      1
+     ]
+    },
+    "LG 03": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 04": {
+     "judged": 0.57,
+     "false_per_week": 0.57,
+     "found_high_low": [
+      2,
+      2
+     ]
+    },
+    "LG 05": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 06": {
+     "judged": 0.34,
+     "false_per_week": 0.43,
+     "found_high_low": [
+      1,
+      4
+     ]
+    },
+    "LG 07": {
+     "judged": 0.18,
+     "false_per_week": 0.23,
+     "found_high_low": [
+      2,
+      0
+     ]
+    },
+    "LG 08": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 09": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 10": {
+     "judged": 0.02,
+     "false_per_week": 0.09,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 11": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 13": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 15": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 16": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 18": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 19": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 20": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 21": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 22": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 23": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 24": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 25": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 26": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 27": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 28": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 29": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 30": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "missing_20pct": {
+   "meters": 27,
+   "weeks": 1188,
+   "share_of_time_judged": 0.024,
+   "false_flags": 36,
+   "false_per_meter_week": 0.03,
+   "worst_meter_per_week": 0.59,
+   "found": {
+    "high50_4h": {
+     "tried": 162,
+     "found": 2,
+     "share": 0.012,
+     "tried_where_judged": 5,
+     "share_where_judged": 0.4,
+     "median_delay_h": 3.0
+    },
+    "low50_4h": {
+     "tried": 162,
+     "found": 3,
+     "share": 0.019,
+     "tried_where_judged": 3,
+     "share_where_judged": 1.0,
+     "median_delay_h": 3.0
+    },
+    "standstill_8h": {
+     "tried": 162,
+     "found": 2,
+     "share": 0.012,
+     "tried_where_judged": 2,
+     "share_where_judged": 1.0,
+     "median_delay_h": 3.0
+    },
+    "night_up": {
+     "tried": 162,
+     "found": 4,
+     "share": 0.025,
+     "tried_where_judged": 4,
+     "share_where_judged": 1.0,
+     "median_delay_h": 3.0
+    },
+    "drift_1pct_day": {
+     "tried": 162,
+     "found": 5,
+     "share": 0.031,
+     "tried_where_judged": 6,
+     "share_where_judged": 0.833,
+     "median_delay_h": 208.0
+    }
+   },
+   "passes": false,
+   "each": {
+    "LG 01": {
+     "judged": 0.05,
+     "false_per_week": 0.16,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 02": {
+     "judged": 0.05,
+     "false_per_week": 0.07,
+     "found_high_low": [
+      0,
+      1
+     ]
+    },
+    "LG 03": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 04": {
+     "judged": 0.55,
+     "false_per_week": 0.59,
+     "found_high_low": [
+      2,
+      2
+     ]
+    },
+    "LG 05": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 06": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 07": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 08": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 09": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 10": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 11": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 13": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 15": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 16": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 18": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 19": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 20": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 21": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 22": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 23": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 24": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 25": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 26": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 27": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 28": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 29": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    },
+    "LG 30": {
+     "judged": 0.0,
+     "false_per_week": 0.0,
+     "found_high_low": [
+      0,
+      0
+     ]
+    }
+   }
+  }
+ }
+}

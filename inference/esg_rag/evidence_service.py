@@ -91,6 +91,8 @@ def create(db, principal, data: dict) -> EvidenceDocument:
     _need(principal, "write")
     if data.get("facility_id"):
         _get(db, Facility, principal, data["facility_id"])
+    elif principal.facilities is not None:
+        raise CodedError(422, "FACILITY_NEEDED", "Name the facility this document belongs to")
     if data["document_type"] in BILL_TYPES and not data.get("facility_id"):
         raise CodedError(422, "FACILITY_NEEDED", "A bill or fuel record belongs to a facility")
     if data.get("period_start") and data.get("period_end") and data["period_end"] < data["period_start"]:

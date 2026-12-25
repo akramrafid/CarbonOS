@@ -9,19 +9,18 @@ to read more documents at once: each file is taken by exactly one of them. The q
 lost when a process stops.
 """
 import logging
-import signal
 import sys
-import threading
 import time
 
 from . import bill_extract as bx, document_reader, document_store, evidence_service as es, tenancy
 from .auth import Principal
 from .bills import OCRUnavailable
 from .database import SessionLocal
+from .stopping import Stop
 
 log = logging.getLogger("esg.reader")
 IDLE_S = 1.0
-stop = threading.Event()
+stop = Stop()
 
 
 def read_one(session=SessionLocal) -> bool:
@@ -68,8 +67,7 @@ def read_one(session=SessionLocal) -> bool:
 
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-    for name in (signal.SIGINT, signal.SIGTERM):
-        signal.signal(name, lambda *_: stop.set())
+    stop.on_signals()
     while not stop.is_set():
         try:
             busy = read_one()

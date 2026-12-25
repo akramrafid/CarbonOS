@@ -14,7 +14,7 @@ from esg_harness import TEST_DB, auth  # noqa: E402
 from test_esg_ledger import LedgerTestCase as _Ledger  # noqa: E402
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey  # noqa: E402
 from sqlalchemy.exc import OperationalError  # noqa: E402
-from esg_rag import demo, meter_entrance, meter_incidents, meter_registry, meter_signature, meter_simulator as sim  # noqa: E402
+from esg_rag import demo, meter_entrance, meter_incidents, meter_registry, meter_signature, meter_simulator as sim, meter_views  # noqa: E402
 from esg_rag.ledger_models import EvidenceDocument  # noqa: E402
 from esg_rag.meter_energy import micros  # noqa: E402
 from esg_rag.meter_tables import DeviceKey, Incident, MeterEvent, Reading, ReadingBatch  # noqa: E402
@@ -309,7 +309,7 @@ class LedgerAndMeters(MeterCase):
             while t <= end:
                 if n not in skip:
                     rows.append({"point_id": point, "at": t, "organization_id": self.org_a, "value": f"{value:f}", "origin": "PHYSICAL", "batch_id": b.id, "received_at": t})
-                t, value, n = t + QUARTER, value + Decimal(per_quarter), n + 1
+                t, value, n = t + QUARTER, value + Decimal(per_quarter(t) if callable(per_quarter) else per_quarter), n + 1
             db.execute(Reading.__table__.insert(), rows)
             db.commit()
 
@@ -361,6 +361,30 @@ class LedgerAndMeters(MeterCase):
         self.fill(self.point("OTHER", self.g), end=self.start + dt.timedelta(days=20))
         other = self.client.get(f"{M}/overview", headers=auth("user-a")).json()["points"][1]["id"]
         self.assertEqual(self.draft(other).headers["X-Error-Code"], "NOT_FULLY_MEASURED")
+
+    def test_the_experimental_rule_answers_for_itself_and_no_figure_waits_for_it(self):
+        begin, odd = self.start - dt.timedelta(weeks=16), dt.datetime(2025, 1, 15, 4, tzinfo=UTC)  # a Wednesday, 10:00 in Dhaka
+
+        def used(t):
+            local = t + dt.timedelta(hours=6)
+            return ("25" if local.weekday() != 4 and 8 <= local.hour < 20 else "5") if not odd <= t < odd + dt.timedelta(hours=6) else "50"
+        ask = lambda p, what, who="user-a", days="start=2025-01-10&end=2025-01-20": self.client.get(f"{M}/points/{p}/{what}?{days}", headers=auth(who))
+        calendar = {"days_off": [4], "opens": 8, "closes": 20, "digits": 9, "most": "1000"}
+        off = self.point("OFF", self.g, since="2024-08-01T00:00:00Z", **calendar)
+        on = self.point("ON", self.g, since="2024-08-01T00:00:00Z", unusual=True, **calendar)
+        self.fill(off, used, start=begin), self.fill(on, used, start=begin)
+        with mock.patch.object(meter_views.mf, "unusual", side_effect=AssertionError("asked")):
+            self.assertEqual((ask(off, "unusual").json()["flags"], ask(off, "unusual").json()["unusual"]), ([], None))
+            self.assertEqual(ask(on, "report").json()["flags"], [])  # switched on, and still not part of the report
+        a = ask(on, "unusual").json()
+        self.assertTrue(a["unusual"]["tested"] and a["unusual"]["judges"], a)
+        self.assertEqual([(f["rule"], f["direction"], f["experimental"]) for f in a["flags"]], [("UNUSUAL", "HIGH", True)])
+        self.assertTrue(dt.datetime.fromisoformat(a["flags"][0]["start"]) < odd + dt.timedelta(hours=6) and dt.datetime.fromisoformat(a["flags"][0]["end"]) > odd)
+        self.assertEqual(ask(on, "unusual", days="start=2025-01-14&end=2025-01-16").json()["flags"], a["flags"])  # whatever days are shown
+        self.assertEqual(ask(on, "unusual", days="start=2025-01-20&end=2025-01-22").json()["flags"], [])
+        self.assertEqual(ask(on, "unusual", days="start=2099-01-01&end=2099-01-02").json()["unusual"], None)
+        self.assertEqual(ask(on, "unusual", days="start=2020-01-01&end=2025-01-02").status_code, 422)
+        self.assertEqual(ask(on, "unusual", "user-b").status_code, 404)
 
     def test_a_meter_behind_another_is_no_supply_and_the_statement_does_not_help(self):
         main = self.point("MAIN", self.g, meter_ref="GRID-1")

@@ -138,6 +138,27 @@ services:
     networks:
       - carbonos-mesh
 
+  # Checks of simulated meters by a timer, for the facilities where somebody switched that on (only demonstration workspaces can). It has no
+  # port and sends nothing: notices go to a test file inside the container. Several of them may run beside each other.
+  meter-watch:
+    build:
+      context: .
+      dockerfile: inference/Dockerfile
+    profiles: ["meters"]
+    restart: unless-stopped
+    working_dir: /app/inference
+    command: ["python", "-m", "esg_rag.meter_watch"]
+    environment:
+      - ESG_ENV=${ESG_ENV:-production}
+      - DATABASE_URL=postgresql+psycopg2://carbonos_app:${APP_DB_PASSWORD}@db:5432/carbonos_db
+      - ESG_NOTICE_TEST_FILE=/tmp/notices-test.jsonl
+    mem_limit: 512m
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      - carbonos-mesh
+
   # Malware scanner: `docker compose --profile uploads up -d` with ESG_MALWARE_SCANNER=clamd://clamav:3310 in .env.
   clamav:
     image: clamav/clamav:1.4

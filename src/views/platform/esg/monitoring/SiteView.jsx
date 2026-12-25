@@ -6,13 +6,13 @@ import { MetricValue } from '../../../../components/ui/Metric';
 import { StatusChip } from '../../../../components/ui/StatusChip';
 import { formatDates } from '../../../../lib/format';
 import { Button, Loading, Panel, useEsgData } from '../ui';
-import { figure, flow, newest, percent, rateUnit, shownUnit, stepAt, stepFor, steps, worst } from './monitoringModel';
+import { TONE, figure, flow, newest, openCount, troubleFirst, percent, rateUnit, shownUnit, stepAt, stepFor, steps, worst } from './monitoringModel';
 import { Chip, Curve, Dates, HATCH, OpenIncidents, Simulated, useReports } from './parts';
 import { METERS, useMonitoringTexts } from './texts';
 
 const STRIPS = 12; // ponytail: every strip is a calculation of the service; more of them come with a button
 
-export default function SiteView({ facility, zone, range, points, devices, choosePoint, show }) {
+export default function SiteView({ facility, zone, range, points, devices, choosePoint, showIncidents }) {
   const { M, language, when } = useMonitoringTexts();
   const [time, setTime] = useState(null);
   const [all, setAll] = useState(false);
@@ -29,12 +29,13 @@ export default function SiteView({ facility, zone, range, points, devices, choos
     <div className="space-y-10">
       <section aria-label={M('site.figures')} className="grid gap-x-10 gap-y-6 sm:grid-cols-2 xl:grid-cols-[1.4fr_1.4fr_1fr_1fr]" data-site-figures>
         {main && <Amount point={main} report={reports[main.id]} zone={zone} peak />}
-        {second && <Amount point={second} report={reports[second.id]} zone={zone} />}
+        {second && <Amount point={second} report={reports[second.id]} zone={zone} size="lead" />}
         <div className="space-y-2">
           <MetricValue label={M('site.heard')} size="lead" value={`${heard} / ${points.length}`} />
           <Gateways devices={devices} zone={zone} when={when} />
         </div>
       </section>
+      <Attention {...{ points, devices, showIncidents }} />
       <Flows {...{ facility, range, choosePoint, period }} />
       <Panel title={M('site.strips')} description={M('site.stripsNote')} data-strips>
         <div className="space-y-1">
@@ -45,19 +46,35 @@ export default function SiteView({ facility, zone, range, points, devices, choos
           {points.length > STRIPS && !all && <Button onClick={() => setAll(true)}>{M('site.more', { count: points.length - STRIPS })}</Button>}
         </div>
       </Panel>
-      <Button variant="link" onClick={() => show('incidents')}>{M('site.toIncidents')}</Button>
     </div>
   );
 }
 
+/** What needs a look, before anything else is read: each meter or gateway with open incidents leads to them. */
+function Attention({ points, devices, showIncidents }) {
+  const { M } = useMonitoringTexts();
+  const list = troubleFirst([...points, ...devices].filter((x) => openCount(x.incidents)));
+  return (
+    <section aria-label={M('site.toIncidents')} data-attention={list.length} className="flex flex-wrap items-baseline gap-x-6 gap-y-2 border-y border-border-subtle py-3">
+      <h2 className="text-ui font-semibold text-fg-primary">{M('site.toIncidents')}</h2>
+      {list.length === 0 ? <StatusChip tone="neutral">{M('site.noIncident')}</StatusChip> : (
+        <ul className="flex flex-wrap gap-x-6 gap-y-2">{list.slice(0, 6).map((x) => (
+          <li key={x.id} className="flex items-baseline gap-2"><Button variant="link" className="!min-h-0" onClick={() => showIncidents(x.id)}>{x.name}</Button>
+            <StatusChip tone={TONE.severity[worst(x.incidents)]}>{M(`severity.${worst(x.incidents)}`)}{openCount(x.incidents) > 1 ? ` (${openCount(x.incidents)})` : ''}</StatusChip></li>))}
+          {list.length > 6 && <li><Button variant="link" className="!min-h-0" onClick={() => showIncidents('')}>{M('site.more', { count: list.length - 6 })}</Button></li>}
+        </ul>)}
+    </section>
+  );
+}
+
 /** What one supply meter counted in the period. A part that was not measured is said beside it, never filled in. */
-function Amount({ point, report, zone, peak }) {
+function Amount({ point, report, zone, peak, size = 'hero' }) {
   const { M, when } = useMonitoringTexts();
   const s = report?.data?.summary;
   const none = report ? report.error || M('site.nothing') : '…';
   return (
     <>
-      <MetricValue label={M('site.counted', { name: point.name })} size="hero" value={s?.amount && Number(s.measured_share) > 0 ? figure(s.amount) : null} unit={shownUnit(point.base)} missing={none} data-site-amount={s?.amount || ''}
+      <MetricValue label={M('site.counted', { name: point.name })} size={size} value={s?.amount && Number(s.measured_share) > 0 ? figure(s.amount) : null} unit={shownUnit(point.base)} missing={none} data-site-amount={s?.amount || ''}
         note={s && <span className="flex flex-wrap items-center gap-x-3 gap-y-1">{point.simulated && <Simulated />}{s.complete ? M('site.complete') : M('site.measured', { share: percent(s.measured_share) })}</span>} />
       {peak && <MetricValue label={M('site.peak')} size="lead" value={s?.peak ? figure(s.peak) : null} unit={rateUnit(point.nature, point.base)} missing={none}
         note={s?.peak_at && <>{when(s.peak_at, zone)}{s.quarters_not_measured > 0 && <span className="block text-caption">{M('site.peakUnsure', { count: s.quarters_not_measured })}</span>}</>} />}
@@ -68,7 +85,7 @@ function Amount({ point, report, zone, peak }) {
 function Gateways({ devices, zone, when }) {
   const { M } = useMonitoringTexts();
   return devices.filter((d) => d.role === 'GATEWAY' && d.state !== 'REMOVED').slice(0, 3).map((d) => (
-    <p key={d.id} className="text-ui text-fg-secondary" data-gateway={d.health?.contact}><Chip group="contact" value={d.health?.contact || 'NEVER_HEARD'} /><span className="block text-caption">{d.health?.last_message_at ? M('site.lastMessage', { name: d.name, at: when(d.health.last_message_at, zone) }) : d.name}</span></p>));
+    <p key={d.id} className="text-ui text-fg-secondary" data-gateway={d.health?.contact}><Chip group="contact" value={d.health?.contact || 'NEVER_HEARD'} /><span className="block text-caption">{d.health?.last_message_at ? M('site.lastMessage', { name: d.name, at: when(d.health.last_message_at, zone) }) : d.name}{d.simulated && d.health?.contact === 'SILENT' && <span className="block">{M('site.silentSimulated')}</span>}</span></p>));
 }
 
 /** Where the amount of a meter went: to the meters behind it, and the rest that none of them measured. */

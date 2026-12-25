@@ -72,7 +72,7 @@ Optional for each key. With a public key (Ed25519), only signed messages are acc
 
 | Way | State |
 |---|---|
-| HTTPS, messages as above | **Built and tested** with simulated gateways on one computer |
+| HTTPS, messages as above | Built, and tested with simulated gateways on one computer **over an open line only**. **Corrected on 25 December 2026 (P09-R01):** the first text said "built and tested". The encrypted way was tested later, on one computer with invented certificates ([P09-R01, 08](../p09-r01/08_ENCRYPTED_TRANSPORT.md)) |
 | MQTT, OPC UA, LoRaWAN, WebSocket | **Not supported.** No code. A bridge would send to this entrance |
 | Modbus | Only between meter and gateway inside a factory, reading functions only. Nothing in CarbonOS speaks it |
 | Blynk | **No connection**, on purpose |

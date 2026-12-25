@@ -12,6 +12,8 @@ import re
 import secrets
 from decimal import Decimal, InvalidOperation
 
+from sqlalchemy.exc import IntegrityError
+
 from . import meter_time
 from .evidence_service import CodedError
 from .ledger import _assert_independent_reviewer, _get, _jsonable, _need, _serialize, audit
@@ -44,6 +46,16 @@ def _reason(text) -> str:
     return text.strip()
 
 
+def _new(db, row, code, message):
+    """The database knows the rows of facilities this person cannot see; the answer does not say where the other one stands."""
+    db.add(row)
+    try:
+        db.flush()
+    except IntegrityError:
+        db.rollback()
+        raise CodedError(409, code, message) from None
+
+
 def _origin(principal, origin):
     if origin == SIMULATED and not principal.is_demo:
         raise CodedError(403, "SIMULATION_ONLY_IN_DEMO", "Simulated devices exist only in a demonstration workspace")
@@ -63,8 +75,7 @@ def create_device(db, principal, data) -> Device:
     if db.query(Device.id).filter(Device.organization_id == principal.organization_id, Device.maker == data["maker"], Device.serial == data["serial"]).first():
         raise CodedError(409, "DEVICE_EXISTS", "A device of this maker with this serial number is already registered")
     device = Device(organization_id=principal.organization_id, state="REGISTERED", created_by=principal.sub, created_at=_now(), **data)
-    db.add(device)
-    db.flush()
+    _new(db, device, "DEVICE_EXISTS", "A device of this maker with this serial number is already registered")
     note(db, principal, "DEVICE", device.id, "REGISTERED", **data)
     db.commit()
     return device
@@ -146,8 +157,7 @@ def create_point(db, principal, data) -> MeterPoint:
     if db.query(MeterPoint.id).filter(MeterPoint.organization_id == principal.organization_id, MeterPoint.code == data["code"]).first():
         raise CodedError(409, "CODE_EXISTS", "Another measuring point has this code")
     point = MeterPoint(organization_id=principal.organization_id, created_by=principal.sub, created_at=_now(), **data)
-    db.add(point)
-    db.flush()
+    _new(db, point, "CODE_EXISTS", "Another measuring point has this code")
     note(db, principal, "POINT", point.id, "REGISTERED", **data)
     db.commit()
     return point

@@ -10,7 +10,9 @@ Two metadata sets share one engine:
 import os
 import sys
 
-from sqlalchemy import inspect, text
+from fastapi import HTTPException
+from sqlalchemy import event, inspect, text
+from sqlalchemy.engine import Engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 from carbon_monitoring.database import engine, Base
 
@@ -18,6 +20,16 @@ EsgBase = declarative_base()
 
 # Share the same engine — tables live in the same DB
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+
+
+@event.listens_for(Engine, "handle_error")
+def _text_that_cannot_be_stored(context):
+    """A null character or half of a surrogate pair, in whatever field or address: PostgreSQL has no place for it. This is a mistake of the
+    request (422) and not of the service (500), for every route at once."""
+    e = context.original_exception
+    if isinstance(e, UnicodeEncodeError) or (isinstance(e, ValueError) and "NUL" in str(e)) or type(e).__name__ == "UntranslatableCharacter":
+        raise HTTPException(422, "The text contains a character that cannot be stored", headers={"X-Error-Code": "TEXT_NOT_STORABLE"})
+
 
 MIGRATIONS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "esg_migrations")
 

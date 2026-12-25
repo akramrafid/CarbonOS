@@ -45,7 +45,7 @@ from carbon_monitoring.forestry_router import router as dmrv_forestry_router
 from carbon_monitoring.solar_router import router as dmrv_solar_router
 from carbon_monitoring.database import init_db
 import carbon_monitoring.models  # ensure models are registered on Base.metadata
-from esg_rag.router import router as esg_router
+from esg_rag.router import plain_refusals, router as esg_router
 import esg_rag.models  # ensure ESG RAG models are registered on Base.metadata
 from esg_rag.database import init_db as init_esg_db
 
@@ -130,6 +130,7 @@ app.include_router(dmrv_biochar_router)
 app.include_router(dmrv_forestry_router)
 app.include_router(dmrv_solar_router)
 app.include_router(esg_router)
+plain_refusals(app)
 
 # Lazy-loaded Farmers AI local checkpoint state (avoids importing torch/cv2 & EfficientNet-B3 at boot)
 SPECIES_COUNTS = {

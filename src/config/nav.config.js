@@ -19,6 +19,7 @@ const sectionItem = (id) => {
     route: sectionHref(id),
     icon: section.icon,
     requires: section.requires,
+    facility: section.facility,
     keywords: section.keywords,
     capability: section.capability,
   };
@@ -165,6 +166,7 @@ export function getAllSearchableItems() {
         icon: item.icon,
         capability: item.capability,
         requires: item.requires,
+        facility: item.facility,
         keywords: item.keywords || [],
       });
     });

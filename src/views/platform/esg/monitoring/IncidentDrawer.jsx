@@ -14,7 +14,7 @@ import { TONE, around, figure, localDay, stepFor } from './monitoringModel';
 import { Chip, Curve, Simulated, useReports } from './parts';
 import { METERS, useMonitoringTexts } from './texts';
 
-export default function IncidentDrawer({ id, points, zone, can, now, choosePoint, chooseRange, onClose, onChanged }) {
+export default function IncidentDrawer({ id, list, onMove, points, zone, can, now, choosePoint, chooseRange, onClose, onChanged }) {
   const { M, t, when, code } = useMonitoringTexts();
   const found = useEsgData(`${METERS}/incidents/${id}`);
   const i = found.data?.incident;
@@ -22,11 +22,18 @@ export default function IncidentDrawer({ id, points, zone, can, now, choosePoint
   const point = points.find((p) => p.id === i?.subject_id);
   const changed = () => { found.reload(); onChanged(); };
   const days = i && around(i, zone, now);
+  const place = list.indexOf(id);
   const toMeter = () => { onClose(); chooseRange(days); choosePoint(point.id); };
   return (
     <EvidenceDrawer onClose={onClose} data-incident-drawer title={i ? code('rule', i.rule) : M('incidents.one')} subtitle={subject && `${subject.name}${subject.code ? ` (${subject.code})` : ''}`}>
       <Loading tall state={found}>{i && (
-        <div className="space-y-6">
+        <div className="space-y-6" key={id}>
+          {list.length > 1 && place >= 0 && (
+            <nav aria-label={M('incidents.list')} className="flex items-center justify-between gap-3 border-b border-border-subtle pb-3 text-ui text-fg-secondary" data-incident-nav>
+              <Button size="sm" disabled={place === 0} onClick={() => onMove(list[place - 1])}>{M('incident.before')}</Button>
+              <span className="tabular-nums" role="status">{M('incident.place', { place: place + 1, all: list.length })}</span>
+              <Button size="sm" disabled={place === list.length - 1} onClick={() => onMove(list[place + 1])}>{M('incident.after')}</Button>
+            </nav>)}
           <div className="flex flex-wrap gap-x-5 gap-y-1">
             <Chip group="incident" value={i.state} data-incident-state={i.state} /><StatusChip tone={TONE.severity[i.severity]}>{M(`severity.${i.severity}`)}</StatusChip>{i.simulated && <Simulated />}
           </div>
@@ -35,7 +42,7 @@ export default function IncidentDrawer({ id, points, zone, can, now, choosePoint
             <FactList>
               <Fact label={M('incidents.first')}>{when(i.first_at, zone, 'full')}</Fact><Fact label={M('incidents.last')}>{when(i.last_at, zone, 'full')}</Fact>
               <Fact label={M('incident.detected')}>{when(i.detected_at, zone, 'full')}</Fact><Fact label={M('incident.due')}>{when(i.due_at, zone, 'full')}{i.overdue && <span className="block text-caption font-semibold text-status-danger">{M('incidents.overdue')}</span>}</Fact>
-              <Details d={i.details} zone={zone} facilityId={i.facility_id} />
+              <Details d={i.details} zone={zone} facilityId={!can.facilityOnly && i.facility_id} />
             </FactList>
           </EvidenceSection>
           {point && point.nature !== 'STATE' && <Around key={`${days.start}${days.end}`} point={point} days={days} onOpen={toMeter} />}
@@ -70,7 +77,7 @@ function Details({ d, zone, facilityId }) {
   const say = {
     offset_s: (v) => M('detail.seconds', { count: figure(v) }), expected_within_s: (v) => M('minutes', { count: figure(v / 60) }), last_message_at: (v) => when(v, zone, 'full'), last_reading_at: (v) => when(v, zone, 'full'), ends_at: (v) => when(v, zone, 'full'),
     valid_until: (v) => formatDates(v, v, language), amount: figure, rest: figure, meter: figure, bill: figure, difference_pct: (v) => `${figure(v)} %`,
-    record_id: () => <Link href={sectionHref('ledger', { facility: facilityId })} className="text-accent underline underline-offset-4">{M('detail.openRecord')}</Link>,
+    record_id: facilityId && (() => <Link href={sectionHref('ledger', { facility: facilityId })} className="text-accent underline underline-offset-4">{M('detail.openRecord')}</Link>),
     times: (v) => <ul className="tabular-nums">{v.slice(0, 5).map(([a, b]) => <li key={a}>{when(a, zone)}{b !== a && ` – ${localDay(a, zone) === localDay(b, zone) ? when(b, zone, 'time') : when(b, zone)}`}</li>)}{v.length > 5 && <li className="text-caption text-fg-secondary">{M('detail.more', { count: v.length - 5 })}</li>}</ul>,
   };
   return Object.entries(d || {}).filter(([k, v]) => say[k] && v !== null).map(([k, v]) => <Fact key={k} wide={k === 'times'} label={M(`detail.${k}`)}>{say[k](v)}</Fact>);
@@ -84,7 +91,7 @@ function Actions({ i, can, onDone }) {
   const [note, setNote] = useState('');
   const [outcome, setOutcome] = useState('');
   const [document, setDocument] = useState('');
-  const works = can.write || can.review;
+  const works = can.operate;
   const documents = useEsgData(works ? '/api/esg/evidence-documents?status=APPROVED&limit=100' : null).data?.items || [];
   if (!works) return <p className="text-ui text-fg-secondary">{M('act.readOnly')}</p>;
   const closed = ['RESOLVED', 'DISMISSED'].includes(i.state);

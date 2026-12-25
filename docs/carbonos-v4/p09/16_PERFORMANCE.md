@@ -49,7 +49,7 @@ The new method is stricter: load and quiet alternate every half minute, and the 
 | Phone, slow processor, slow 4G: facility | 0.7 s | 0.7 s | 3.6 s | 0 |
 | Phone, slow processor, slow 4G: meter | 0.7 s | **2.9 s** | 3.6 s | 0 |
 
-The general goal of the roadmap for the largest element, 2.5 s, is missed on the slow phone in the view of one meter.
+The general goal of the roadmap for the largest element, 2.5 s, is missed on the slow phone in the view of one meter. **Corrected on 25 December 2026 (P09-R01):** repaired, see [P09-R01, 05](../p09-r01/05_MOBILE_PERFORMANCE.md).
 
 ## Supported so far
 

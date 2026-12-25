@@ -4,7 +4,9 @@
 
 export const WORKSPACE_PATH = '/platform/esg';
 
-/** @typedef {'read' | 'write' | 'review' | 'admin'} Permission */
+// `facility` opens a section to people who work at single facilities. Everything else is about the whole organisation.
+
+/** @typedef {'read' | 'operate' | 'write' | 'review' | 'admin' | 'facility_only'} Permission */
 
 export const WORKSPACE_SECTIONS = Object.freeze([
   {
@@ -20,7 +22,7 @@ export const WORKSPACE_SECTIONS = Object.freeze([
     keywords: ['ledger', 'activity', 'records', 'approve', 'reject', 'submit', 'correction'],
   },
   {
-    id: 'evidence', panel: 'bills', group: 'accounting', icon: 'bill-list-bold-duotone',
+    id: 'evidence', panel: 'bills', group: 'accounting', facility: true, icon: 'bill-list-bold-duotone',
     label: 'Evidence Vault', labelKey: 'workspace.sections.evidence',
     summary: 'Utility bills and source documents, extracted values and human review.',
     keywords: ['evidence', 'documents', 'bills', 'upload', 'extraction', 'ocr', 'review'],
@@ -84,7 +86,7 @@ export const WORKSPACE_SECTIONS = Object.freeze([
     keywords: ['atlas', 'map', 'gis', 'satellite', 'sentinel', 'landsat', 'copernicus', 'forest', 'mangrove', 'rice', 'field', 'plot', 'dmrv', 'mrv', 'biochar', 'climate atlas'],
   },
   {
-    id: 'monitoring', panel: 'monitoring', group: 'geospatial', icon: 'cpu-bolt-bold-duotone',
+    id: 'monitoring', panel: 'monitoring', group: 'geospatial', facility: true, icon: 'cpu-bolt-bold-duotone',
     capability: 'industrial_meters',
     label: 'Industrial Monitoring', labelKey: 'workspace.sections.monitoring',
     summary: 'What the meters of a facility counted, how far it can be used, and what needs a look.',
@@ -109,7 +111,7 @@ export const WORKSPACE_SECTIONS = Object.freeze([
     keywords: ['audit', 'trail', 'history', 'events', 'changes'],
   },
   {
-    id: 'settings', panel: 'settings', group: 'administration', icon: 'settings-bold-duotone',
+    id: 'settings', panel: 'settings', group: 'administration', facility: true, icon: 'settings-bold-duotone',
     label: 'Settings', labelKey: 'workspace.sections.settings',
     summary: 'Your role and permissions, language, theme and session.',
     keywords: ['settings', 'preferences', 'account', 'language', 'theme', 'role'],
@@ -137,10 +139,20 @@ export function sectionHref(id, params = {}) {
   return qs ? `${WORKSPACE_PATH}?${qs}` : WORKSPACE_PATH;
 }
 
-/** True when the role's permissions include what a section requires (no requirement: any member). */
+/** What a member may do, as the interface reads it. `facility_only` stands for access to single facilities. */
+export const permissionsOf = (org, byRole) => [...(byRole[org.role] || []), ...(org.facility_access === 'ASSIGNED' ? ['facility_only'] : [])];
+
+/** True when the role's permissions include what a section requires, and the section exists for people of single facilities. */
 export function canOpenSection(section, permissions) {
+  if (permissions?.includes('facility_only') && !section?.facility) return false;
   if (!section?.requires) return true;
   return Array.isArray(permissions) && permissions.includes(section.requires);
+}
+
+/** The same for an entry of the menu or the search. While no workspace is open the role is unknown, so nothing is hidden. */
+export function canFollow(item, permissions) {
+  if (!permissions) return true;
+  return canOpenSection({ requires: item.requires, facility: item.facility || !item.route?.startsWith(WORKSPACE_PATH) }, permissions);
 }
 
 /**

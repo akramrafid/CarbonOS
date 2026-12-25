@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 
 from . import tenancy
 from .database import get_db
-from .models import ESGMembership, ESGOrganization
+from .models import ALL, ESGMembership, ESGOrganization, FacilityAssignment
 
 log = logging.getLogger("esg.auth")
 
@@ -75,13 +75,14 @@ def mint_token(sub: str, exp_seconds: int = 7200, is_demo: bool = False, **extra
     return jwt.encode(claims, secret, algorithm="HS256")
 
 ROLE_PERMISSIONS = {
-    "org_owner": {"read", "write", "review", "admin", "lock"},
-    "esg_admin": {"read", "write", "review", "admin", "lock"},
-    "data_contributor": {"read", "write"},
-    "facility_manager": {"read", "write"},
-    "auditor": {"read", "review"},
-    "sustainability_controller": {"read", "review", "lock"},
-    "external_reviewer": {"read", "review"},
+    "org_owner": {"read", "write", "review", "operate", "admin", "lock"},
+    "esg_admin": {"read", "write", "review", "operate", "admin", "lock"},
+    "data_contributor": {"read", "write", "operate"},
+    "facility_manager": {"read", "write", "operate"},
+    "facility_operator": {"read", "operate"},  # looks after incidents, changes no register and no setting
+    "auditor": {"read", "review", "operate"},
+    "sustainability_controller": {"read", "review", "operate", "lock"},
+    "external_reviewer": {"read", "review", "operate"},
     "executive_viewer": {"read"},
     # A supplier works in its own organization (supplier_service.py). This role gives no access to a buyer's workspace.
     "supplier_collaborator": set(),
@@ -113,6 +114,7 @@ class Principal:
     is_demo: bool
     is_platform_operator: bool
     verified_email: Optional[str] = None
+    facilities: Optional[frozenset] = None  # None: every facility of the organization; otherwise only these, possibly none
 
     def can(self, permission: str) -> bool:
         return permission in ROLE_PERMISSIONS.get(self.role, set())
@@ -224,7 +226,13 @@ def get_principal(
             membership.verified_email = identity.verified_email
             membership.canonical_email = c_email
             db.commit()
+    facilities = None
+    if membership.facility_access != ALL:
+        facilities = frozenset(f for f, in db.query(FacilityAssignment.facility_id).filter(
+            FacilityAssignment.organization_id == org.id, FacilityAssignment.user_sub == identity.sub))
+        tenancy.limit(db, facilities)  # from here on this session sees nothing of another facility
     return Principal(
+        facilities=facilities,
         sub=identity.sub,
         organization_id=org.id,
         role=membership.role,
@@ -234,8 +242,16 @@ def get_principal(
     )
 
 
-def require(permission: str):
+def _only_facilities():
+    return HTTPException(403, "Your access is limited to single facilities", headers={"X-Error-Code": "FACILITY_ACCESS_ONLY"})
+
+
+def require(permission: str, facility: bool = False):
+    """`facility`: this route answers for single facilities. All others work on the whole organization and are closed to people who
+    are limited to facilities, so a new route is closed to them until somebody has thought about it."""
     def dependency(principal: Principal = Depends(get_principal)) -> Principal:
+        if principal.facilities is not None and not facility:
+            raise _only_facilities()
         if not principal.can(permission):
             raise HTTPException(403, f"Role '{principal.role}' lacks '{permission}' permission")
         return principal
@@ -244,6 +260,8 @@ def require(permission: str):
 
 def require_platform_operator():
     def dependency(principal: Principal = Depends(get_principal)) -> Principal:
+        if principal.facilities is not None:
+            raise _only_facilities()
         if not principal.is_platform_operator:
             raise HTTPException(403, "Only platform operators may perform this action")
         return principal
@@ -252,6 +270,8 @@ def require_platform_operator():
 
 def require_admin_or_platform_operator():
     def dependency(principal: Principal = Depends(get_principal)) -> Principal:
+        if principal.facilities is not None:
+            raise _only_facilities()
         if not (principal.can("admin") or principal.is_platform_operator):
             raise HTTPException(403, f"Role '{principal.role}' lacks 'admin' permission")
         return principal

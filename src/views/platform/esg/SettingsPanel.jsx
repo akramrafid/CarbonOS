@@ -12,9 +12,9 @@ import { StatusChip } from '../../../components/ui/StatusChip';
 import { Fact } from '../../../components/ui/EvidenceDrawer';
 import { sectionHref } from '../../../config/workspaceSections';
 
-const PERMISSIONS = ['read', 'write', 'review', 'admin'];
+const PERMISSIONS = ['read', 'operate', 'write', 'review', 'admin'];
 
-export default function SettingsPanel({ me, org, permissions, isDemo, onSignOut }) {
+export default function SettingsPanel({ me, org, permissions, facilities, isDemo, onSignOut }) {
   const { t, i18n } = useTranslation();
   const S = (key) => t(`workspace.settings.${key}`);
   const language = i18n.language?.startsWith('bn') ? 'bn' : 'en';
@@ -26,6 +26,7 @@ export default function SettingsPanel({ me, org, permissions, isDemo, onSignOut 
           <Fact label={S('signedInAs')}>{isDemo && me?.sub ? personName(me.sub, t) : me?.name || me?.email || me?.sub}</Fact>
           <Fact label={S('organization')}>{org.name}</Fact>
           <Fact label={S('role')}>{t(`nav.roles.${org.role}`)}</Fact>
+          <Fact label={S('facilities')}>{permissions.includes('facility_only') ? facilities.map((f) => f.name).join(', ') || S('noFacility') : S('everyFacility')}</Fact>
         </dl>
         <Table caption={S('permissionsCaption')} rowKey="key" rows={PERMISSIONS.map((key) => ({ key, granted: permissions.includes(key) }))} columns={[
           { key: 'permission', label: S('permission'), render: (r) => <span className="font-semibold">{S(`perm.${r.key}`)}</span> },

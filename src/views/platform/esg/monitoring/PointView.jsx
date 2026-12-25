@@ -8,23 +8,27 @@ import { ChartFrame } from '../../../../components/ui/charts/ChartFrame';
 import { EvidenceDrawer, EvidenceSection, Fact, FactList } from '../../../../components/ui/EvidenceDrawer';
 import { formatDates } from '../../../../lib/format';
 import { Button, Loading, Panel, Select, Table, personName, useEsgData } from '../ui';
-import { TONE, daysIn, figure, heat, localDay, newest, percent, rateUnit, shownUnit, stepFor, steps } from './monitoringModel';
+import { TONE, daysIn, figure, heat, localDay, newest, openCount, percent, rateUnit, shownUnit, stepFor, steps } from './monitoringModel';
 import { Chip, Curve, HATCH, OpenIncidents, Simulated, useReports } from './parts';
 import { Decision } from './Decision';
 import { SettingForm } from './RegisterForms';
 import { METERS, useMonitoringTexts } from './texts';
 
-export default function PointView({ point, points, devices, range, zone, can, me, now, choosePoint, chooseRange, show, reload }) {
+export default function PointView({ point, points, devices, range, zone, can, me, now, choosePoint, chooseRange, show, showIncidents, reload }) {
   const { M, language, when } = useMonitoringTexts();
   const [time, setTime] = useState(null);
   const [raw, setRaw] = useState(null);
   const step = stepFor(range);
   const answer = useReports([point.id], range, step, newest([point]))[point.id];
-  const r = answer?.data;
+  const report = answer?.data;
+  // The experimental rule reads fourteen weeks more. The figures do not wait for it, and it is asked only where a person switched it on.
+  const rule = useEsgData(report?.setting?.content?.unusual ? `${METERS}/points/${point.id}/unusual?${new URLSearchParams({ start: range.start, end: range.end })}` : null);
+  const r = useMemo(() => (report && rule.data ? { ...report, flags: [...report.flags, ...rule.data.flags], unusual: rule.data.unusual } : report), [report, rule.data]);
   const s = r?.summary;
   const period = formatDates(range.start, range.end, language);
   const device = devices.find((d) => d.id === point.device_id);
   const above = points.find((p) => p.id === point.parent_id);
+  const below = points.filter((p) => p.parent_id === point.id);
   const rate = rateUnit(point.nature, point.base);
   const openDay = (iso) => { const day = localDay(iso, zone); setTime(null); chooseRange({ start: day, end: day }); };
   return (
@@ -34,9 +38,14 @@ export default function PointView({ point, points, devices, range, zone, can, me
         <p className="flex flex-wrap items-center gap-x-4 gap-y-1 pb-2 text-ui text-fg-secondary" data-meter={point.code}>
           {point.simulated && <Simulated />}<Chip group="contact" value={point.contact} />
           <span>{point.last_at ? M('site.lastReading', { at: when(point.last_at, zone) }) : M('site.noReading')}</span>
-          {above && <span>{M('meter.behind', { name: above.name })}</span>}
           <OpenIncidents incidents={point.incidents} />
+          {openCount(point.incidents) > 0 && <Button variant="link" className="!min-h-0" onClick={() => showIncidents(point.id)}>{M('meter.toIncidents')}</Button>}
         </p>
+        {(above || below.length > 0) && (
+          <nav aria-label={M('meter.neighbours')} className="flex w-full flex-wrap items-baseline gap-x-4 gap-y-1 text-ui text-fg-secondary" data-neighbours>
+            {above && <span>{M('meter.inFront')} <Button variant="link" className="!min-h-0" onClick={() => choosePoint(above.id)}>{above.name}</Button></span>}
+            {below.length > 0 && <span className="flex flex-wrap items-baseline gap-x-3">{M('meter.behindIt')}{below.slice(0, 8).map((p) => <Button key={p.id} variant="link" className="!min-h-0" onClick={() => choosePoint(p.id)}>{p.name}</Button>)}</span>}
+          </nav>)}
       </div>
       <Loading tall state={{ data: r, error: answer?.error, loading: !answer }}>{r && (
         <>
@@ -53,7 +62,7 @@ export default function PointView({ point, points, devices, range, zone, can, me
               <CurveTable report={r} zone={zone} rate={rate} />
             </Curve>)}
           {step === 'hour' && point.nature !== 'STATE' && <Heat report={r} zone={zone} rate={rate} onDay={openDay} />}
-          <Quality {...{ r, zone, can }} onEvidence={(from, to) => setRaw({ from, to })} onDay={openDay} />
+          <Quality {...{ r, zone, rule }} onEvidence={(from, to) => setRaw({ from, to })} onDay={openDay} />
         </>)}</Loading>
       <Setup {...{ point, points, devices, device, can, me, zone, now, reload, show }} />
       {raw && <Readings point={point} zone={zone} from={raw.from} to={raw.to} onClose={() => setRaw(null)} />}
@@ -107,7 +116,7 @@ function Heat({ report, zone, rate, onDay }) {
 }
 
 /** How far the readings can be used, what the rules found, and which rules could not be applied. */
-function Quality({ r, zone, onEvidence, onDay }) {
+function Quality({ r, zone, rule, onEvidence, onDay }) {
   const { M, when, code } = useMonitoringTexts();
   const states = ['VALID', 'NOT_CALIBRATED', 'SUSPECT', 'INVALID'].map((id) => ({ id, label: M(`quality.${id}`), count: r.states[id] || 0, tone: TONE.quality[id] }));
   const found = [...r.findings.filter((f) => f.code !== 'NOT_CALIBRATED').map((f) => ({ ...f, id: `${f.code}${f.start}`, text: `finding.${f.code}` })),
@@ -122,6 +131,8 @@ function Quality({ r, zone, onEvidence, onDay }) {
           { key: 'end', label: M('chart.to'), render: (f) => <span className="whitespace-nowrap tabular-nums">{when(f.end, zone)}</span> },
           { key: 'look', label: M('qualityPart.look'), hideLabel: true, render: (f) => <Button size="sm" aria-label={M('qualityPart.lookAt', { what: code('finding', f.code), at: when(f.start, zone) })} onClick={() => onDay(f.start)}>{M('qualityPart.look')}</Button> },
         ]} />)}
+      {r.setting?.content.unusual && <Loading state={rule} />}
+      {r.unusual && <p className="max-w-prose text-ui text-fg-secondary" data-self-test={r.unusual.judges ? 'judges' : 'silent'}>{r.unusual.tested ? M(r.unusual.judges ? 'qualityPart.selfJudges' : 'qualityPart.selfSilent', { high: percent(r.unusual.noticed_high), low: percent(r.unusual.noticed_low), flags: figure(r.unusual.flags_a_week) }) : M('qualityPart.selfUntested')} {M('qualityPart.experimental')}</p>}
       {r.not_judged.length > 0 && <p className="text-ui text-fg-secondary" data-not-judged>{M('qualityPart.notJudged', { rules: r.not_judged.map((c) => code('finding', c)).join(', ') })}</p>}
     </Panel>
   );

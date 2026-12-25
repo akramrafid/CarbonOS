@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { canOpenSection, sectionHref } from '../../../config/workspaceSections';
 import { CapabilityStatus } from '../../../components/ui/CapabilityStatus';
 import { LoadingState } from '../../../components/ui/States';
+import EarlyView from './monitoring/views';
 import { Panel } from './ui';
 
 // Each section is its own chunk, so a section URL loads only the panel it shows instead of all thirteen (Phase 03-R:
@@ -55,22 +56,21 @@ export function SectionOpening({ section, label, isDemo }) {
       {['climate', 'studio', 'observatory', 'monitoring'].includes(section.panel) && <CapabilityStatus id={section.capability} withNote className="mb-5" />}
       {section.panel !== 'overview' && <LoadingState label={label} rows={6} />}
       {Section && <Section opening isDemo={isDemo} />}
+      {section.panel === 'monitoring' && <EarlyView />}
     </>
   );
 }
 
 export default function WorkspaceSection({ section, org, me, perms, refData, isDemoWorkspace, initialFilters, onPeriodsChanged, onSignOut }) {
   const { t } = useTranslation();
-  const can = { write: perms.includes('write'), review: perms.includes('review'), admin: perms.includes('admin'), lock: perms.includes('lock') };
+  const can = { operate: perms.includes('operate'), facilityOnly: perms.includes('facility_only'), write: perms.includes('write'), review: perms.includes('review'), admin: perms.includes('admin'), lock: perms.includes('lock') };
   const { periods, facilities, types } = refData;
 
   if (!canOpenSection(section, perms)) {
     return (
       <Panel title={t('workspace.denied.title', 'Not available for your role')}>
         <p className="text-ui text-fg-secondary">
-          {t('workspace.denied.body', {
-            permission: t(`workspace.settings.perm.${section.requires}`),
-          })}
+          {can.facilityOnly && !section.facility ? t('workspace.denied.facility') : t('workspace.denied.body', { permission: t(`workspace.settings.perm.${section.requires}`) })}
         </p>
         <Link href={sectionHref('settings')} className="inline-flex min-h-[44px] items-center text-ui font-semibold text-accent underline underline-offset-2">
           {t('workspace.denied.seeAccess', 'See what your role allows')}
@@ -109,11 +109,11 @@ export default function WorkspaceSection({ section, org, me, perms, refData, isD
     case 'copilot':
       return <EvidenceAssistantPanel canWrite={can.write} isDemoWorkspace={isDemoWorkspace} />;
     case 'members':
-      return <MembersPanel me={me?.sub} />;
+      return <MembersPanel me={me?.sub} facilities={facilities} />;
     case 'audit':
       return <AuditPanel />;
     case 'settings':
-      return <SettingsPanel me={me} org={org} permissions={perms} isDemo={isDemoWorkspace} onSignOut={onSignOut} />;
+      return <SettingsPanel me={me} org={org} permissions={perms} facilities={facilities} isDemo={isDemoWorkspace} onSignOut={onSignOut} />;
     default:
       return null;
   }

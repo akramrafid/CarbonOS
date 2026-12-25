@@ -11,7 +11,7 @@ OUTGOING = {"requests", "httpx", "aiohttp", "urllib", "http", "socket", "websock
 
 class NoWayOut(unittest.TestCase):
     def test_meter_modules_import_nothing_that_can_connect(self):
-        files = sorted((ROOT / "inference/esg_rag").glob("meter_*.py"))
+        files = [*sorted((ROOT / "inference/esg_rag").glob("meter_*.py")), ROOT / "inference/esg_rag/notice_sink.py", ROOT / "inference/esg_rag/stopping.py"]
         self.assertTrue(files)
         for f in files:
             for node in ast.walk(ast.parse(f.read_text())):

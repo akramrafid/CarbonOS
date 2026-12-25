@@ -546,6 +546,7 @@ class Invitation(EsgBase):
     organization_id = _org_fk()
     email = Column(String(320), nullable=False)
     role = Column(String(40), nullable=False)
+    facility_access = Column(String(10), nullable=False, default="ASSIGNED", server_default="ASSIGNED")
     token_sha256 = Column(String(64), nullable=False)
     expires_at = Column(DateTime(timezone=True), nullable=False)
     invited_by = Column(String(255), nullable=False)

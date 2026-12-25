@@ -33,3 +33,30 @@ test('it stays idle after signing out, and the text of the function stands alone
   run({}, { getItem: (k) => (k.endsWith('signed_out') ? 'true' : null) }, () => { calls += 1; });
   assert.equal(calls, 0);
 });
+
+test('the early requests of Industrial Monitoring are exactly those of its views', async () => {
+  const { lastDays, tree } = await import('../../src/views/platform/esg/monitoring/monitoringModel.js');
+  const at = '2026-03-01T19:30:00Z'; // already the next day in Dhaka
+  const point = (id, parent_id, nature = 'COUNTER', facility_id = 'f2') => ({ id, parent_id, nature, facility_id });
+  const overview = { now: at, facilities: [{ id: 'f1', time_zone: 'UTC' }, { id: 'f2', time_zone: 'Asia/Dhaka' }], points: [point('lone', null), point('b', 'main'), point('main', null), point('state', null, 'STATE')] };
+  const { start, end } = lastDays(7, at, 'Asia/Dhaka');
+  const run = async (search) => {
+    const asked = [];
+    const page = {};
+    const answer = (url) => ({ ok: true, clone: () => ({ json: async () => (url.endsWith('/overview') ? overview : url.endsWith('/session') ? { access_token: 't', tenant_id: 'o' } : { items: [] }) }) });
+    const f = new Function('window', 'sessionStorage', 'fetch', 'location', `(${workspaceStart})('')`);
+    f(page, { getItem: () => null }, (url) => { asked.push(url); return Promise.resolve(answer(url)); }, { search });
+    await new Promise((done) => setTimeout(done, 20));
+    return asked.filter((url) => url.includes('/meters/') && !url.endsWith('/overview')).map((url) => url.replace('/api/esg/meters/', '')).sort();
+  };
+  const days = `start=${start}&end=${end}`;
+  const report = (id) => `points/${id}/report?${days}&step=hour`;
+  const first = tree(overview.points)[0].id;
+  assert.equal(first, 'main');
+  assert.deepEqual(await run('?section=monitoring'), [`balance?facility_id=f2&${days}`, ...['b', 'lone', 'main'].map(report)]);
+  assert.deepEqual(await run('?section=monitoring&view=meter'), [`points/${first}`, report(first)]);
+  assert.deepEqual(await run('?section=monitoring&view=meter&meter=b'), ['points/b', report('b')]);
+  assert.deepEqual(await run('?section=monitoring&view=incidents'), ['incidents?facility_id=f2&limit=100&only_open=true']);
+  assert.deepEqual(await run('?section=monitoring&view=compare'), [`balance?facility_id=f2&${days}`, 'bills?facility_id=f2']);
+  for (const nothing of ['?section=monitoring&view=devices', '?section=monitoring&facility=f1', '?section=monitoring&from=2026-01-01&to=2026-01-02']) assert.deepEqual(await run(nothing), []);
+});

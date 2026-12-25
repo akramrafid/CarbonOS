@@ -1,4 +1,4 @@
-from sqlalchemy import Column, String, Float, Boolean, DateTime, Integer, Text, ForeignKey, JSON, UniqueConstraint, CheckConstraint, Index
+from sqlalchemy import Column, String, Float, Boolean, DateTime, Integer, Text, ForeignKey, ForeignKeyConstraint, JSON, UniqueConstraint, CheckConstraint, Index
 from sqlalchemy.orm import relationship
 from carbon_monitoring.database import Base
 from .database import EsgBase
@@ -11,8 +11,15 @@ def generate_uuid():
 ESG_ROLES = (
     "org_owner", "esg_admin", "data_contributor", "facility_manager",
     "auditor", "sustainability_controller", "external_reviewer",
-    "executive_viewer", "supplier_collaborator",
+    "executive_viewer", "supplier_collaborator", "facility_operator",
 )
+FACILITY_ROLES = ("facility_manager", "facility_operator")  # these people work at named facilities unless an administrator says "all"
+EVERYWHERE_ROLES = ("org_owner", "esg_admin")               # and these always see everything: they decide who sees what
+ALL, ASSIGNED = FACILITY_ACCESS = ("ALL", "ASSIGNED")
+
+
+def usual_access(role: str) -> str:
+    return ASSIGNED if role in FACILITY_ROLES else ALL
 
 
 class ESGOrganization(EsgBase):
@@ -33,6 +40,8 @@ class ESGMembership(EsgBase):
     __table_args__ = (
         UniqueConstraint('organization_id', 'user_sub', name='uq_esg_membership_org_user'),
         CheckConstraint("role IN ('" + "','".join(ESG_ROLES) + "')", name='ck_esg_membership_role'),
+        CheckConstraint("facility_access IN ('ALL','ASSIGNED')", name='ck_esg_membership_access'),
+        CheckConstraint("role NOT IN ('org_owner','esg_admin') OR facility_access = 'ALL'", name='ck_esg_membership_everywhere'),
         Index('ix_esg_membership_org_invited_by', 'organization_id', 'invited_by_sub'),
         Index('ix_esg_membership_org_canonical_email', 'organization_id', 'canonical_email'),
     )
@@ -41,10 +50,30 @@ class ESGMembership(EsgBase):
     organization_id = Column(String(36), ForeignKey('esg_organization.id', ondelete='CASCADE'), nullable=False, index=True)
     user_sub = Column(String(255), nullable=False, index=True)
     role = Column(String(40), nullable=False)
+    # ALL, or ASSIGNED: only the facilities of esg_facility_assignment. A writer that says nothing gives no access.
+    facility_access = Column(String(10), nullable=False, default=lambda c: usual_access(c.get_current_parameters()["role"]), server_default=ASSIGNED)
     invited_by_sub = Column(String(255), nullable=True)
     verified_email = Column(String(320), nullable=True)
     canonical_email = Column(String(320), nullable=True)
     created_at = Column(DateTime, default=datetime.datetime.utcnow, nullable=False)
+
+
+class FacilityAssignment(EsgBase):
+    """One person may work at one facility. It ends when the row is removed; who gave and took it stands in the audit chain."""
+    __tablename__ = 'esg_facility_assignment'
+    __table_args__ = (
+        UniqueConstraint('organization_id', 'user_sub', 'facility_id', name='uq_esg_facility_assignment'),
+        ForeignKeyConstraint(['organization_id', 'user_sub'], ['esg_membership.organization_id', 'esg_membership.user_sub'], ondelete='CASCADE', name='fk_esg_facility_assignment_member'),
+        ForeignKeyConstraint(['organization_id', 'facility_id'], ['esg_facility.organization_id', 'esg_facility.id'], name='fk_esg_facility_assignment_facility'),
+        Index('ix_esg_facility_assignment_facility', 'organization_id', 'facility_id'),
+    )
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    organization_id = Column(String(36), ForeignKey('esg_organization.id', ondelete='CASCADE'), nullable=False, index=True)
+    user_sub = Column(String(255), nullable=False)
+    facility_id = Column(String(36), nullable=False)
+    created_by = Column(String(255), nullable=False)
+    created_at = Column(DateTime(timezone=True), default=lambda: datetime.datetime.now(datetime.timezone.utc), nullable=False)
+
 
 class ESGDocument(Base):
     __tablename__ = 'esg_rag_document'

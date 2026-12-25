@@ -46,8 +46,8 @@ BUCKETS = {
 }
 
 
-def limited(bucket: str, permission: str):
-    def dependency(principal: Principal = Depends(require(permission))) -> Principal:
+def limited(bucket: str, permission: str, facility: bool = False):
+    def dependency(principal: Principal = Depends(require(permission, facility))) -> Principal:
         if not BUCKETS[bucket].hit(f"{principal.organization_id}:{principal.sub}"):
             raise HTTPException(429, "Too many requests; please retry in a minute", headers={"Retry-After": "60"})
         return principal

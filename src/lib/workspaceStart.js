@@ -1,6 +1,7 @@
 /**
  * Runs inside the page itself, while the code of the workspace is still downloading: asks the service for what every
- * section needs first, the session and the reference data. esgAuth.js and esgApi.js take each answer once; where there
+ * section needs first, the session and the reference data, and for the Command Center and Industrial Monitoring their first
+ * figures. esgAuth.js and esgApi.js take each answer once; where there
  * is none they ask themselves. It decides nothing and shows nothing. Self-contained, because the page carries its text.
  */
 export function workspaceStart(api) {
@@ -31,6 +32,31 @@ export function workspaceStart(api) {
       };
       ['/api/esg/me', '/api/esg/organizations', '/api/esg/activity-types', '/api/esg/facilities?limit=200'].forEach(ask);
       const periods = ask('/api/esg/periods?limit=200');
+      const address = new URLSearchParams(location.search);
+      if (address.get('section') === 'monitoring') {
+        // The meters, then what the open view shows first for the last seven days. The rules are those of MonitoringPanel
+        // (tests/js/workspaceStart.test.mjs compares the two); a wrong guess costs one request and shows nothing wrong.
+        const meters = '/api/esg/meters';
+        ask(`${meters}/overview`).then((res) => res.clone().json()).then((o) => {
+          const f = o.facilities.find((x) => x.id === address.get('facility')) || o.facilities.find((x) => o.points.some((p) => p.facility_id === x.id)) || o.facilities[0];
+          const points = o.points.filter((p) => p.facility_id === f?.id);
+          const view = address.get('view') || 'site';
+          if (!points.length || (address.get('from') && view !== 'incidents')) return;
+          const end = new Intl.DateTimeFormat('sv-SE', { timeZone: f.time_zone }).format(new Date(o.now));
+          const start = new Date(Date.parse(`${end}T00:00:00Z`) - 6 * 86_400_000).toISOString().slice(0, 10);
+          const report = (p) => p.nature !== 'STATE' && ask(`${meters}/points/${p.id}/report?start=${start}&end=${end}&step=hour`);
+          if (view === 'meter') {
+            const roots = points.filter((p) => !points.some((x) => x.id === p.parent_id));
+            const p = points.find((x) => x.id === address.get('meter')) || roots.find((x) => points.some((y) => y.parent_id === x.id)) || roots[0];
+            report(p);
+            ask(`${meters}/points/${p.id}`);
+          }
+          if (view === 'site' && points.length <= 12) points.forEach(report);
+          if (view === 'site' || view === 'compare') ask(`${meters}/balance?facility_id=${f.id}&start=${start}&end=${end}`);
+          if (view === 'compare') ask(`${meters}/bills?facility_id=${f.id}`);
+          if (view === 'incidents') ask(`${meters}/incidents?facility_id=${f.id}&limit=100&only_open=true`);
+        }).catch(() => {});
+      }
       if (/[?&]section=(?!overview)/.test(location.search)) return;
       // The Command Center opens with the latest calculation of up to eight periods.
       periods.then((res) => res.clone().json()).then((list) => {

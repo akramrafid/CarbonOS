@@ -199,7 +199,7 @@ def approve_parameter(row_id: str, p: Principal = Depends(require_admin_or_platf
 
 @router.get("/bill-parameters")
 def list_parameters(key: Optional[str] = None, status: Optional[str] = None, limit: int = Limit, offset: int = Offset,
-                    p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+                    p: Principal = Depends(require("read", facility=True)), db: Session = Depends(get_db)):
     q = db.query(BillParameter).filter(bill_service._visible(BillParameter, p))
     if key:
         q = q.filter(BillParameter.key == key)
@@ -227,7 +227,7 @@ def approve_profile(row_id: str, p: Principal = Depends(require_admin_or_platfor
 
 @router.get("/bill-profiles")
 def list_profiles(status: Optional[str] = None, limit: int = Limit, offset: int = Offset,
-                  p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+                  p: Principal = Depends(require("read", facility=True)), db: Session = Depends(get_db)):
     q = db.query(BillProfile).filter(bill_service._visible(BillProfile, p))
     if status:
         q = q.filter(BillProfile.status == status)
@@ -236,7 +236,7 @@ def list_profiles(status: Optional[str] = None, limit: int = Limit, offset: int 
 
 
 @router.post("/bills", status_code=201)
-def create_bill(body: BillIn, p: Principal = Depends(require("write")), db: Session = Depends(get_db)):
+def create_bill(body: BillIn, p: Principal = Depends(require("write", facility=True)), db: Session = Depends(get_db)):
     try:
         doc = bx.document_from_layout(body.document.model_dump())
     except (ValueError, KeyError, TypeError) as e:
@@ -248,7 +248,7 @@ def create_bill(body: BillIn, p: Principal = Depends(require("write")), db: Sess
 
 @router.post("/bills/upload", status_code=201)
 def upload_bill(facility_id: str = Form(...), file: UploadFile = File(...), ocr: bool = Form(False),
-                p: Principal = Depends(limited("upload", "write")), db: Session = Depends(get_db)):
+                p: Principal = Depends(limited("upload", "write", facility=True)), db: Session = Depends(get_db)):
     """PDF text layer (pdfplumber) or local OCR (Tesseract ben+eng), read in memory: the file is not kept, its SHA-256
     and words are. A plain def, so parsing runs in the worker thread pool, not on the event loop."""
     run(bill_service.check_upload, db, p, facility_id)  # role and facility before any parsing
@@ -295,7 +295,7 @@ def upload_bill(facility_id: str = Form(...), file: UploadFile = File(...), ocr:
 
 @router.get("/bills")
 def list_bills(facility_id: Optional[str] = None, status: Optional[str] = None, limit: int = Limit,
-               offset: int = Offset, p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+               offset: int = Offset, p: Principal = Depends(require("read", facility=True)), db: Session = Depends(get_db)):
     filters = [c for c in (Bill.facility_id == facility_id if facility_id else None,
                            Bill.status == status if status else None) if c is not None]
     listing = _list(db, Bill, p, limit, offset, *filters, order=Bill.created_at.desc())
@@ -303,49 +303,49 @@ def list_bills(facility_id: Optional[str] = None, status: Optional[str] = None, 
 
 
 @router.get("/bills/{bill_id}")
-def get_bill(bill_id: str, p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+def get_bill(bill_id: str, p: Principal = Depends(require("read", facility=True)), db: Session = Depends(get_db)):
     record = db.query(EvidenceDocument.id).filter_by(organization_id=p.organization_id, bill_id=bill_id).scalar()
     return {**_bill_out(run(bill_service.bill_detail, db, p, bill_id)), "evidence_document_id": record}
 
 
 @router.get("/bills/{bill_id}/gaps")
-def get_bill_gaps(bill_id: str, p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+def get_bill_gaps(bill_id: str, p: Principal = Depends(require("read", facility=True)), db: Session = Depends(get_db)):
     """Structured gap analysis, low confidence fields, and calculation blockers for a bill."""
     return run(bill_service.bill_gaps, db, p, bill_id)
 
 
 @router.post("/bills/{bill_id}/values", status_code=201)
-def enter_bill_value(bill_id: str, body: EnterValueIn, p: Principal = Depends(require("write")), db: Session = Depends(get_db)):
+def enter_bill_value(bill_id: str, body: EnterValueIn, p: Principal = Depends(require("write", facility=True)), db: Session = Depends(get_db)):
     """Enter a value for a missing field without an extracted row."""
     return out(run(bill_service.enter_value, db, p, bill_id, body.parameter_key, body.value,
                    body.unit, body.group_index, body.comment))
 
 
 @router.post("/bill-values/{value_id}/map")
-def map_value(value_id: int, body: MapIn, p: Principal = Depends(require("write")), db: Session = Depends(get_db)):
+def map_value(value_id: int, body: MapIn, p: Principal = Depends(require("write", facility=True)), db: Session = Depends(get_db)):
     return out(run(bill_service.map_value, db, p, value_id, body.parameter_key, body.group_index))
 
 
 @router.post("/bill-values/{value_id}/{action}")
 def review_value(value_id: int, action: Literal["confirm", "correct", "reject"], body: ReviewValueIn = ReviewValueIn(),
-                 p: Principal = Depends(require("write")), db: Session = Depends(get_db)):
+                 p: Principal = Depends(require("write", facility=True)), db: Session = Depends(get_db)):
     return out(run(bill_service.review_value, db, p, value_id, action, body.value, body.unit, body.comment))
 
 
 @router.post("/bills/{bill_id}/assign-profile")
-def assign_profile(bill_id: str, body: AssignIn, p: Principal = Depends(require("write")), db: Session = Depends(get_db)):
+def assign_profile(bill_id: str, body: AssignIn, p: Principal = Depends(require("write", facility=True)), db: Session = Depends(get_db)):
     bill = run(bill_service.assign_profile, db, p, bill_id, body.profile_id)
     return _bill_out(run(bill_service.bill_detail, db, p, bill.id))
 
 
 @router.post("/bills/{bill_id}/post", status_code=201)
-def post_bill(bill_id: str, body: PostIn, p: Principal = Depends(require("write")), db: Session = Depends(get_db)):
+def post_bill(bill_id: str, body: PostIn, p: Principal = Depends(require("write", facility=True)), db: Session = Depends(get_db)):
     return [out(r) for r in run(bill_service.post_bill, db, p, bill_id, body.period_id, body.separate_supply)]
 
 
 @router.get("/bill-analysis")
 def bill_analysis(keys: str = Query(..., max_length=2000), group_by: str = Query("", max_length=200),
-                  grain: Literal["month", "fiscal_year"] = "month", p: Principal = Depends(require("read")),
+                  grain: Literal["month", "fiscal_year"] = "month", p: Principal = Depends(require("read", facility=True)),
                   db: Session = Depends(get_db)):
     """Aggregate any confirmed parameter, base or derived: ?keys=energy.kwh.register&group_by=facility,band."""
     key_list = [k.strip() for k in keys.split(",") if k.strip()]
@@ -354,7 +354,7 @@ def bill_analysis(keys: str = Query(..., max_length=2000), group_by: str = Query
 
 
 @router.get("/bills/{bill_id}/document")
-def get_bill_document(bill_id: str, p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+def get_bill_document(bill_id: str, p: Principal = Depends(require("read", facility=True)), db: Session = Depends(get_db)):
     """Download or view retained source PDF with SHA-256 header."""
     bill = run(bill_service._get, db, Bill, p, bill_id)
     # file_sha256 = bill.filename.split("_")[0] if bill.filename and "_" in bill.filename else bill.document_sha256  # [COMMENTED OUT FOR PERSONAL REFERENCE — unvalidated split allowed arbitrary prefix/filename]
@@ -368,7 +368,7 @@ def get_bill_document(bill_id: str, p: Principal = Depends(require("read")), db:
 
 @router.get("/bills/{bill_id}/document/pages/{page}")
 def get_bill_document_page(bill_id: str, page: int = PathParam(..., ge=1, le=bill_service.MAX_PAGES),
-                           p: Principal = Depends(limited("preview", "read")), db: Session = Depends(get_db)):
+                           p: Principal = Depends(limited("preview", "read", facility=True)), db: Session = Depends(get_db)):
     """One page of the retained source document as a newly rendered PNG, for the Evidence Vault preview. The original
     bytes never reach the browser as a viewable document (see document_preview); download stays on /document."""
     bill = run(bill_service._get, db, Bill, p, bill_id)
@@ -421,7 +421,7 @@ class BillEstimateIn(BaseModel):
 
 @router.post("/bills/{bill_id}/estimate")
 def estimate_bill_emissions(bill_id: str, body: Optional[BillEstimateIn] = None,
-                            p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+                            p: Principal = Depends(require("read", facility=True)), db: Session = Depends(get_db)):
     """Indicative carbon footprint calculation for a bill (solo users / screening).
     Deterministic Python calculation on confirmed/corrected/entered values.
     Does NOT mutate the ledger or create approved records."""
@@ -432,7 +432,7 @@ def estimate_bill_emissions(bill_id: str, body: Optional[BillEstimateIn] = None,
 
 
 @router.get("/document-intelligence/status")
-def get_doc_intelligence_status(p: Principal = Depends(require("read"))):
+def get_doc_intelligence_status(p: Principal = Depends(require("read", facility=True))):
     """Read-only feature availability and model readiness registry for Evidence Vault."""
     return doc_intel.get_document_intelligence_status().model_dump()
 
@@ -441,7 +441,7 @@ def get_doc_intelligence_status(p: Principal = Depends(require("read"))):
 def get_bill_extraction_suggestions(
     bill_id: str,
     method: Optional[str] = Query(None, max_length=80),
-    p: Principal = Depends(require("read")),
+    p: Principal = Depends(require("read", facility=True)),
     db: Session = Depends(get_db),
 ):
     """Read-only, tenant-scoped document intelligence proposals for Evidence Vault review.
