@@ -66,7 +66,7 @@ def upgrade():
         check(WATCH, 'quiet', 'quiet_minutes BETWEEN 0 AND 10080'), check(WATCH, 'notify', "notify_from IN ('high','medium','low','none')"))
     op.create_index('ix_esg_meter_watch_due', WATCH, ['enabled', 'due_at'])
     op.create_table(
-        RUN, *key(), s('facility_id', 36), ts('due_at'), ts('started_at'), ts('finished_at'), s('result', 12), s('person', 255), whole('found'), whole('continued'), s('error', 60, True),
+        RUN, *key(), s('facility_id', 36), ts('due_at'), ts('started_at'), ts('finished_at'), s('result', 12), s('worker', 80), whole('found'), whole('continued'), s('error', 60, True),
         facility(RUN), check(RUN, 'result', "result IN ('DONE','FAILED','INTERRUPTED')"))
     done = sa.text("result = 'DONE'")
     op.create_index('uq_esg_meter_watch_run_done', RUN, ['organization_id', 'facility_id', 'due_at'], unique=True, postgresql_where=done, sqlite_where=done)

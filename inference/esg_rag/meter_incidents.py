@@ -1,12 +1,12 @@
 """
 Incidents: something about a meter that a person should look at.
 
-check() looks at the last days when somebody asks for it. It opens at most one incident for each point or device and rule, and adds to it
+check() looks at the last days when somebody asks for it; meter_watch does the same by a timer, where somebody has switched that on. It opens at most one incident for each point or device and rule, and adds to it
 while the reason continues. A silent gateway is one incident, not one for every meter behind it. An incident says what was seen. That
 something is defective is only ever said by the person who closes it, with a reason, and that is somebody who did not register the meter.
 
 DETECTED -> OPEN (seen by somebody) -> INVESTIGATING -> RESOLVED or DISMISSED -> OPEN again if needed. Nothing here writes to the
-ledger, changes a reading or switches a machine, and nobody is notified outside this platform.
+ledger, changes a reading or switches a machine, and no message leaves this platform.
 """
 import datetime as dt
 from collections import defaultdict
@@ -18,7 +18,7 @@ from .evidence_service import CodedError
 from .ledger import _assert_independent_reviewer, _get, _jsonable, _need, _serialize
 from .ledger_models import EvidenceDocument, Facility, _now
 from .meter_registry import _reason, approved_settings, note
-from .meter_tables import INCIDENT_CLOSED, INCIDENT_STATES, OUTCOMES, PHYSICAL, Device, Incident, MeterEvent, MeterPoint, MeterSetting
+from .meter_tables import INCIDENT_CLOSED, INCIDENT_STATES, ORIGINS, OUTCOMES, PHYSICAL, Device, Incident, MeterEvent, MeterPoint, MeterSetting
 from .models import ALL, ESGMembership, FacilityAssignment
 
 VERSION = f"{mq.VERSION}/{mf.VERSION}/incidents-1".replace("meter-", "")
@@ -36,8 +36,8 @@ MOVES = {"DETECTED": ("OPEN", "INVESTIGATING", "RESOLVED", "DISMISSED"), "OPEN":
 assert set(MOVES) == set(INCIDENT_STATES)
 
 
-def findings(db, principal, now):
-    """(subject, row, rule, first, last, count, details) for everything that applies now."""
+def findings(db, principal, now, tick=lambda: None):
+    """(subject, row, rule, first, last, count, details) for everything that applies now. `tick` is called before each meter and may stop the work."""
     org, begin = principal.organization_id, now - dt.timedelta(days=DAYS_BACK)
     points = {p.id: p for p in db.query(MeterPoint).filter(MeterPoint.organization_id == org)}
     devices = {d.id: d for d in db.query(Device).filter(Device.organization_id == org)}
@@ -70,6 +70,7 @@ def findings(db, principal, now):
     last = views.last_readings(db, principal, points.values())
     a, b = me.micros(begin), me.micros(now)
     for i, rows in settings.items():
+        tick()
         p, s = points[i], rows[-1]
         gateway = devices[s.device_id].gateway_id or s.device_id
         at = last.get(i, (None,))[0]
@@ -101,14 +102,24 @@ def findings(db, principal, now):
 
 
 def check(db, principal, now=None) -> dict:
+    """The look that a person asks for, at every facility this person sees."""
     _need(principal, "write")
+    found, continued, now = look(db, principal, now or _now())
+    db.commit()
+    return {"new": len(found), "continued": continued, "checked_at": now.isoformat(), "days_back": DAYS_BACK, "rules_version": VERSION}
+
+
+def look(db, principal, now, origins=ORIGINS, tick=lambda: None):
+    """(new incidents, how many others continue, now). The caller commits, so that the look and its record are one step."""
     _serialize(db, principal)
-    now, org = now or _now(), principal.organization_id
+    org = principal.organization_id
     still, closed = {}, {}
     for i in db.query(Incident).filter(Incident.organization_id == org).order_by(Incident.last_at):
         (closed if i.state in INCIDENT_CLOSED else still)[i.subject_id, i.rule] = i
-    new = continued = 0
-    for subject, row, rule, first, last, count, details in findings(db, principal, now):
+    new, continued = [], 0
+    for subject, row, rule, first, last, count, details in findings(db, principal, now, tick):
+        if row.origin not in origins:
+            continue
         old, done = still.get((row.id, rule)), closed.get((row.id, rule))
         if old is None and done is not None and last <= max(meter_time.stored(done.last_at), meter_time.stored(done.closed_at) if rule in ("GATEWAY_SILENT", "POINT_SILENT") else dt.datetime.min.replace(tzinfo=dt.timezone.utc)):
             continue  # a person has decided about exactly this
@@ -120,12 +131,11 @@ def check(db, principal, now=None) -> dict:
             db.flush()
             still[row.id, rule] = old
             note(db, principal, "INCIDENT", old.id, "DETECTED", rule=rule, subject_id=row.id)
-            new += 1
+            new.append(old)
         else:
             old.last_at, old.findings, old.details = max(meter_time.stored(old.last_at), last), max(old.findings, count), details
             continued += 1
-    db.commit()
-    return {"new": new, "continued": continued, "checked_at": now.isoformat(), "days_back": DAYS_BACK, "rules_version": VERSION}
+    return new, continued, now
 
 
 def act(db, principal, incident_id, action, comment=None, assigned_to=None, outcome=None, evidence_document_id=None) -> Incident:

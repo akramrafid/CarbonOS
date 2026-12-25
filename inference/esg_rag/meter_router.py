@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from . import demo_seed, meter_entrance as entrance, meter_incidents as incidents, meter_registry as registry, meter_simulator as simulator, meter_time, meter_views as views
+from . import demo_seed, meter_entrance as entrance, meter_incidents as incidents, meter_registry as registry, meter_simulator as simulator, meter_time, meter_views as views, meter_watch as watch
 from .auth import Principal, require
 from .database import get_db
 from .ledger import _get, _need
@@ -297,6 +297,26 @@ def incident(incident_id: str, p: Principal = Depends(require("read", facility=T
 def act(incident_id: str, body: IncidentIn, p: Principal = Depends(require("read", facility=True)), db: Session = Depends(get_db)):
     done = run(incidents.act, db, p, incident_id, body.action, body.comment, body.assigned_to, body.outcome, body.evidence_document_id)
     return run(incidents.detail, db, p, done.id)
+
+
+# --- checks by a timer ---------------------------------------------------------------------------------------------------------
+
+class WatchIn(Strict):
+    enabled: bool
+    every_minutes: int = Field(15, ge=5, le=1440)
+    quiet_minutes: int = Field(240, ge=0, le=10080)
+    notify_from: Literal["high", "medium", "low", "none"] = "high"
+
+
+@router.get("/watch/{facility_id}")
+def watch_status(facility_id: str, p: Principal = Depends(require("read", facility=True)), db: Session = Depends(get_db)):
+    return run(watch.status, db, p, facility_id)
+
+
+@router.put("/watch/{facility_id}")
+def set_watch(facility_id: str, body: WatchIn, p: Principal = Depends(require("write", facility=True)), db: Session = Depends(get_db)):
+    run(watch.configure, db, p, facility_id, body.model_dump())
+    return run(watch.status, db, p, facility_id)
 
 
 # --- simulation ------------------------------------------------------------------------------------------------------------------

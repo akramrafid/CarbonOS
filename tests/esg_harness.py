@@ -121,6 +121,8 @@ EVIDENCE = {"source_file_sha256": "0" * 64, "source_page_number": 1, "source_url
 
 
 class ESGApiTestCase(unittest.TestCase):
+    demo_a = False  # True: Org A is a demonstration workspace, the only place for simulated meters
+
     def setUp(self):
         demo._demo_session_limiter._hits.clear()  # one limiter per process: without this, a test pays for earlier ones
         self.engine = make_engine()
@@ -140,7 +142,7 @@ class ESGApiTestCase(unittest.TestCase):
         self.app = app
         self.client = TestClient(app)
 
-        self.org_a = self.client.post("/api/esg/organizations", json={"name": "Org A"}, headers=auth("user-a")).json()["id"]
+        self.org_a = self.client.post("/api/esg/organizations", json={"name": "Org A", "is_demo": self.demo_a}, headers=auth("user-a")).json()["id"]
         self.org_b = self.client.post("/api/esg/organizations", json={"name": "Org B"}, headers=auth("user-b")).json()["id"]
 
     def add_member(self, org, sub, role):

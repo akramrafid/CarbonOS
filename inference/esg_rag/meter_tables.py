@@ -303,7 +303,7 @@ class MeterWatch(EsgBase):
 
 
 class MeterWatchRun(EsgBase):
-    """One look, by the timer or by a person. A due time is finished once, whatever happens to the workers."""
+    """One look by the timer. A due time is finished once, whatever happens to the workers."""
     __tablename__ = "esg_meter_watch_run"
     __table_args__ = (
         _own("esg_meter_watch_run", "facility_id", "esg_facility", "facility"), CheckConstraint(_in("result", RUN_RESULTS), name="ck_esg_meter_watch_run_result"),
@@ -317,7 +317,7 @@ class MeterWatchRun(EsgBase):
     started_at = Column(DateTime(timezone=True), nullable=False)
     finished_at = Column(DateTime(timezone=True), nullable=False)
     result = _text(12)
-    person = _text(255)
+    worker = _text(80)
     found = Column(Integer, nullable=False, default=0)
     continued = Column(Integer, nullable=False, default=0)
     error = _text(60, null=True)
@@ -325,7 +325,7 @@ class MeterWatchRun(EsgBase):
 
 class Notice(EsgBase):
     """A message about an incident for somebody who is not looking. It is written with the incident and delivered afterwards, so that
-    neither a crash nor a dead address loses it or sends it twice."""
+    neither a crash nor a dead address loses it. After a crash it may go out a second time, with the same number."""
     __tablename__ = "esg_notice"
     __table_args__ = (
         UniqueConstraint("organization_id", "incident_id", "kind", name="uq_esg_notice_once"), _own("esg_notice", "facility_id", "esg_facility", "facility"),
