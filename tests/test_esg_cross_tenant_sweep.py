@@ -38,6 +38,8 @@ SOURCE.update(record_id="esg_compliance_record", link_id="esg_supplier_link", su
 BY_ROUTE["request_id", "suppliers"] = "esg_supplier_request"
 BY_ROUTE["record_id", "geo"] = "esg_geo_record"
 SOURCE.update(site_id="esg_geo_record", scene_id="esg_geo_record", before_id="esg_geo_record", after_id="esg_geo_record", confirm_id="esg_geo_record")
+SOURCE.update(device_id="esg_device", gateway_id="esg_device", point_id="esg_meter_point", parent_id="esg_meter_point", subject_id="esg_meter_point", setting_id="esg_meter_setting",
+              key_id="esg_device_key", calibration_id="esg_calibration", incident_id="esg_incident")
 WORDS = {"framework_id": "gri-climate-2016", "requirement_id": "gri-302-3", "source_id": "sweep-source", "alert_action": "acknowledge", "page": "1", "action": "confirm", "framework": "GRI", "ref": "305-1", "decision": "approve"}
 ELSEWHERE = {f"{API}/documents/{{document_id}}/chunks/{{chunk_id}}"}  # document store: see test_document_chunk below
 WITHDRAWN = {f"{API}/periods/{{period_id}}/export/cbam"}  # answers 410 to everyone
@@ -64,6 +66,8 @@ def example(schema, defs, name=""):
         return True
     if schema.get("format") == "date" or name.endswith("_date"):
         return "2026-01-01"
+    if schema.get("format") == "date-time":
+        return "2026-01-01T00:00:00Z" if name != "end" else "2026-01-02T00:00:00Z"
     return "x" * max(schema.get("minLength", 0), 3)
 
 
@@ -144,10 +148,16 @@ class TestCrossTenantSweep(ESGApiTestCase):
         steps("POST", f"geo/sites/{site}/field", "contributor", {"client_key": "sweep-0001", "record": {"type": "VISIT", "observed_on": "2026-01-01", "surveyor": "sweep"}})
         steps("POST", f"suppliers/submissions/{sent}/decision", "reviewer", {"decision": "INCOMPLETE", "comment": "sweep"})
 
+        self.assertEqual(self.client.post(f"{API}/meters/simulation", json={"facility_id": facility}, headers=self.as_(self.owner, "contributor")).status_code, 201)
+        self.assertGreater(self.client.post(f"{API}/meters/incidents/check", headers=h).json()["new"], 0)
+        real = steps("POST", "meters/devices", "contributor", {"facility_id": facility, "origin": "PHYSICAL", "role": "GATEWAY", "name": "sweep", "maker": "sweep", "model": "sweep", "serial": "sweep"})
+        steps("POST", f"meters/devices/{real}/calibrations", "contributor", {
+            "calibrated_on": "2026-01-01", "valid_until": "2027-01-01", "laboratory": "sweep", "certificate_no": "sweep", "evidence_id": mine["esg_evidence_document"][0]["id"]})
+
     def test_no_route_reads_or_changes_another_organisation(self):
         self.fill_empty_tables(self.rows(self.owner["organization_id"]))
         mine = self.both(self.owner)
-        ids = {t: [r["id"] for r in rows] for t, rows in mine.items()}
+        ids = {t: [r["id"] for r in rows if "id" in r] for t, rows in mine.items()}  # a reading has no id of its own
         secret = {i for rows in ids.values() for i in rows if isinstance(i, str)}
         spec = self.client.app.openapi()
         defs = spec["components"]["schemas"]

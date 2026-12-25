@@ -804,6 +804,16 @@ def _other_meter(db, principal, data, rec_id=None, supersedes_id=None, ignoring=
     return q.filter(ActivityRecord.id.notin_(list(ignoring))).order_by(ActivityRecord.id).first()
 
 
+def _wired_behind(db, principal, data, rec_id=None, supersedes_id=None):
+    """A person's statement of a separate connection does not count against the approved wiring of the meters."""
+    if data["activity_type"] not in METERED_SUPPLY or not data.get("meter_ref") or not Decimal(str(data["quantity"])):
+        return None
+    from .meter_registry import wired_behind  # it uses this module
+    others = {r for r, in _same_days(db, principal, rec_id, data, supersedes_id).filter(
+        ActivityRecord.meter_ref.isnot(None), ActivityRecord.meter_ref != data["meter_ref"], ActivityRecord.quantity != 0).with_entities(ActivityRecord.meter_ref)}
+    return next((w for r in sorted(others) if (w := wired_behind(db, principal, data["facility_id"], data["activity_type"], data["meter_ref"], r, data["activity_end"]))), None)
+
+
 def _unexplained_meters(acts):
     """Approved records of several meters for one supply and the same days, where the later one has no statement. They were
     entered before the ledger asked; the report waits until a person has looked."""
@@ -913,6 +923,11 @@ def refuse_double_counting(db, principal, data, rec_id=None, supersedes_id=None)
         raise DomainError(409, f"Record {other.id} of meter {other.meter_ref or 'not named'} covers the same supply and days. A meter behind it would be "
                                "counted twice (possible double counting). Keep the bill in the ledger and use the other reading as a comparison. Only a "
                                "meter with its own connection to the supplier may be added, with the statement separate_supply.", "OTHER_METER_SAME_DAYS")
+    behind = _wired_behind(db, principal, data, rec_id, supersedes_id)
+    if behind:
+        raise DomainError(409, f"The approved wiring says that meter {behind[0]} stands behind meter {behind[1]}. Its use is already in the other record (double "
+                               "counting). The statement separate_supply does not change that; if the wiring is wrong, correct the setting of the meter first.",
+                          "METER_BEHIND_OTHER")
     own = _own_supply_clash(db, principal, data, rec_id)
     if own:
         raise DomainError(409, f"Meter {data['meter_ref']} already carries {own.activity_type} record {own.id}: electricity "
