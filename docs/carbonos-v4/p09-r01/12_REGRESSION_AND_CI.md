@@ -8,7 +8,7 @@
 |---|---|
 | ESG service, SQLite, 92 modules | 1,170 started, 0 failed, 62 skipped |
 | ESG service, PostgreSQL 16, the same modules, five databases side by side | 1,170 started, 0 failed, 1 skipped |
-| Added afterwards: the experimental rule through the service, migration 0026 | Both pass on both databases; the modules they belong to were run again |
+| Added afterwards: the experimental rule through the service, migration 0026, five tests of the rules | All pass on both databases; the modules they belong to were run again |
 | Other Python tests, 26 modules | 170 run, 0 failed |
 | Django | 18 run, 0 failed |
 | JavaScript | 232 run, 0 failed |
@@ -31,6 +31,7 @@ A file cannot name the commit that contains it. **The result for the exact last 
 | Seven planted errors not noticed | Tests were missing | Tests added |
 | Process did not end after a test | A real fault, number 9 | Repaired, also in P04 |
 | Three browser tests failed with five at a time on SQLite | One writer at a time; one request gave up after 20 s | Not repaired: a limit of the development database ([14](14_REMAINING_LIMITS.md)). The same tests with the same number at a time pass on PostgreSQL |
+| **First run in CI: mutation score of the rules 79.15 %, limit 80 %** | The new version of the experimental rule had tests for its behaviour and too few for its exact borders | Five tests added, among them a second calculation written from the description. It gave the same results at once, so the rule itself was not changed. Score afterwards about 95 % on the laptop; the binding one comes from CI |
 | Timer test failed in all sizes on PostgreSQL | The private start script of the tester did not start the timer | Script corrected. The page had said "Nobody came", which was right |
 
 No test was removed, no limit was changed, and no test was marked to be skipped.
