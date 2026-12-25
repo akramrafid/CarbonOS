@@ -1,9 +1,11 @@
 """Members and tokens for the dMRV route tests. Access is granted by a membership row, never by a token claim."""
+import os
+import uuid
+
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
 
-from esg_harness import token as identity_token  # also configures the test environment
+from esg_harness import TMP, token as identity_token  # also configures the test environment
 
 from esg_rag.database import EsgBase, get_db as get_esg_db
 from esg_rag.models import ESGMembership, ESGOrganization
@@ -11,7 +13,8 @@ from esg_rag.models import ESGMembership, ESGOrganization
 
 class Members:
     def __init__(self, app):
-        engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+        # A file, so that requests at the same moment each have a connection of their own, as in the service.
+        engine = create_engine(f"sqlite:///{os.path.join(TMP, uuid.uuid4().hex)}.sqlite3", connect_args={"check_same_thread": False})
         EsgBase.metadata.create_all(engine)
         self.Session = sessionmaker(bind=engine)
 

@@ -5,7 +5,7 @@ import datetime
 import json
 from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel, Field
+from pydantic import AwareDatetime, BaseModel, Field, FiniteFloat, field_validator
 from sqlalchemy.orm import Session
 
 from .auth import CarbonUser, require_permission
@@ -57,14 +57,22 @@ class RegisterInstanceRequest(BaseModel):
 
 
 class GenerationIntervalItem(BaseModel):
-    interval_start_utc: datetime.datetime
-    interval_end_utc: datetime.datetime
-    net_mwh: float = Field(..., ge=0)
-    inverter_mwh: Optional[float] = Field(None, ge=0)
-    irradiance_wm2: Optional[float] = Field(None, ge=0)
-    cumulative_meter_kwh: Optional[float] = Field(None, ge=0)
-    source_type: str = "SMART_METER_CSV"
+    """The times need a zone (…Z or …+06:00) and are stored in UTC. source_type is what the person who sends it says; nothing here has checked a device."""
+    interval_start_utc: AwareDatetime
+    interval_end_utc: AwareDatetime
+    net_mwh: FiniteFloat = Field(..., ge=0)
+    inverter_mwh: Optional[FiniteFloat] = Field(None, ge=0)
+    irradiance_wm2: Optional[FiniteFloat] = Field(None, ge=0)
+    cumulative_meter_kwh: Optional[FiniteFloat] = Field(None, ge=0)
+    source_type: str = Field("SMART_METER_CSV", max_length=32)
     device_signature_hex: Optional[str] = None
+
+    @field_validator("device_signature_hex")
+    @classmethod
+    def no_unchecked_signature(cls, value):
+        if value is not None:  # until P09 any text was stored here and never checked
+            raise ValueError("Signatures are not accepted here: this entrance cannot check them")
+        return value
 
 
 class IngestIntervalsRequest(BaseModel):

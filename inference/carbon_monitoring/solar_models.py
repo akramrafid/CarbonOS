@@ -7,6 +7,7 @@ Implements:
 """
 import datetime
 import uuid
+from typing import List
 from sqlalchemy import (
     Boolean,
     Column,
@@ -18,6 +19,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    event,
 )
 from sqlalchemy.orm import relationship
 from .database import Base
@@ -105,7 +107,7 @@ class SolarGenerationInterval(Base):
     instance_id = Column(String(36), ForeignKey("solar_factory_instance.id", ondelete="CASCADE"), nullable=False, index=True)
     interval_start_utc = Column(DateTime, nullable=False, index=True)
     interval_end_utc = Column(DateTime, nullable=False)
-    net_mwh = Column(Float, nullable=False)  # Revenue-grade primary meter AC generation
+    net_mwh = Column(Float, nullable=False)  # AC generation as sent by a person; nothing here shows which meter it came from
     inverter_mwh = Column(Float, nullable=True)  # Secondary inverter cross-check
     irradiance_wm2 = Column(Float, nullable=True)
     cumulative_meter_kwh = Column(Float, nullable=True)
@@ -114,7 +116,10 @@ class SolarGenerationInterval(Base):
     qa_flag = Column(String(32), nullable=False, default="OK", index=True)
     qa_detail = Column(Text, nullable=True)
     raw_payload_sha256 = Column(String(64), nullable=False)
-    device_signature_hex = Column(String(128), nullable=True)
+    device_signature_hex = Column(String(128), nullable=True)  # old rows only: any text, never checked, never evidence
+    # The times as they were sent, with their zone. NULL on rows from before P09, whose zone was dropped without a word.
+    reported_start = Column(String(40), nullable=True)
+    reported_end = Column(String(40), nullable=True)
     recorded_by = Column(String(128), nullable=False)
     created_at = Column(DateTime, nullable=False, default=datetime.datetime.utcnow)
 
@@ -123,3 +128,32 @@ class SolarGenerationInterval(Base):
     )
 
     instance = relationship("SolarFactoryInstance", back_populates="intervals")
+
+
+def overlap_guard_ddl(dialect: str) -> List[str]:
+    """No writer, not even one past the service, can store two intervals of one meter that share a moment. A trigger and not a
+    constraint, because old rows may already overlap: they stay as they are. Used by migration 0008 and by create_all."""
+    table = "solar_generation_interval"
+    clash = (f"SELECT 1 FROM {table} o WHERE o.instance_id = NEW.instance_id AND o.id <> NEW.id "
+             "AND o.interval_start_utc < NEW.interval_end_utc AND o.interval_end_utc > NEW.interval_start_utc")
+    events = ("INSERT", "UPDATE OF instance_id, interval_start_utc, interval_end_utc")
+    if dialect == "sqlite":
+        return [f"CREATE TRIGGER IF NOT EXISTS trg_solar_interval_overlap_{e[:6].lower()} BEFORE {e} ON {table} "
+                f"WHEN NEW.interval_end_utc <= NEW.interval_start_utc OR EXISTS ({clash}) "
+                "BEGIN SELECT RAISE(ABORT, 'solar interval overlaps another one or has no length'); END" for e in events]
+    # The lock makes a second transaction wait; the query after it then sees what the first one committed.
+    return [f"""CREATE OR REPLACE FUNCTION solar_interval_no_overlap() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtext('solar_interval'), hashtext(NEW.instance_id));
+  IF NEW.interval_end_utc <= NEW.interval_start_utc OR EXISTS ({clash}) THEN
+    RAISE EXCEPTION 'solar interval overlaps another one or has no length' USING ERRCODE = 'exclusion_violation';
+  END IF;
+  RETURN NEW;
+END $$""", f"DROP TRIGGER IF EXISTS trg_solar_interval_overlap ON {table}",
+            f"CREATE TRIGGER trg_solar_interval_overlap BEFORE {' OR '.join(events)} ON {table} FOR EACH ROW EXECUTE FUNCTION solar_interval_no_overlap()"]
+
+
+@event.listens_for(SolarGenerationInterval.__table__, "after_create")
+def _guard_intervals(_table, connection, **_):
+    for sql in overlap_guard_ddl(connection.dialect.name):
+        connection.exec_driver_sql(sql)
