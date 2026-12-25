@@ -11,8 +11,7 @@ import json
 import re
 from collections import Counter, defaultdict
 
-from sqlalchemy import and_, or_, select
-from sqlalchemy.dialects import postgresql, sqlite
+from sqlalchemy import and_, insert, or_, select
 from sqlalchemy.exc import IntegrityError
 
 from . import meter_signature, meter_time, tenancy
@@ -196,11 +195,10 @@ def _store(db, principal, gateway, batch, content, fingerprint, sent, now, readi
     db.add(row)
     db.flush()
     if wanted:
-        insert = postgresql.insert if db.get_bind().dialect.name == "postgresql" else sqlite.insert
-        done = db.execute(insert(Reading.__table__).values([{"point_id": i, "at": at, "organization_id": org, "value": value, "origin": gateway.origin, "batch_id": row.id,
-                                                             "received_at": now} for (i, at), (_, value) in sorted(wanted.items())]).on_conflict_do_nothing())
-        if done.rowcount != len(wanted):
-            raise IntegrityError("another message stored the same instant", None, None)
+        # One statement and a list of rows: a statement with 1,000 rows written out took ten times as long to build as to run, while others waited.
+        # The same instant from another message at this moment breaks the primary key, and `receive` tries again.
+        db.execute(insert(Reading.__table__), [{"point_id": i, "at": at, "organization_id": org, "value": value, "origin": gateway.origin, "batch_id": row.id,
+                                                "received_at": now} for (i, at), (_, value) in sorted(wanted.items())])
     if refusals:
         audit(db, principal, "meter.readings.refused", "meter_batch", row.id, {"batch": batch, "codes": dict(Counter(r["code"] for r in refusals))})
     db.commit()

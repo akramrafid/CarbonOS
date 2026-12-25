@@ -19,7 +19,7 @@
 
 ## In CI, for the exact last commit
 
-Two earlier commits ran twice in CI. On `97eb436`, 49 of 50 jobs passed, see [below](#a-failed-job-whose-cause-is-not-known). On `bd25261` all 50 passed:
+Three earlier commits ran twice in CI. On `57cb29b` 48 of 50 jobs passed: one failed and one ran out of time. On `97eb436` it was 49. For both see [below](#a-failed-job-and-a-wrong-guess). On `bd25261` all 50 passed:
 
 | Suite | Result |
 |---|---|
@@ -69,30 +69,48 @@ After the repairs above, commit `97eb436` ran twice in CI. In WebKit, *a reviewe
 | Repair | Why it is safe |
 |---|---|
 | A **new** workspace is stored in pieces of about 0.3 s, and between two pieces the others can save | Nobody knows the workspace until it is complete. If the load fails, everything stored so far is removed. A test stores after every single step and compares the row counts of all tables |
-| Setting a workspace back and loading the simulated factory still happen in one piece | They already have readers, who must never see half of it |
+| The simulated factory writes its 18,683 readings with one prepared statement and a list of rows. Before, the program wrote out 19 statements with 1,000 rows each. **Building that text took about 1.2 of 1.25 s; storing took 0.1 s** | Still one piece: all or nothing. The key of the table refuses the same instant from two messages, as before. Real messages of a gateway take the same way |
+| Setting a workspace back still happens in one piece, about 1 s | It already has readers, who must never see half of it. The time is 5,351 small statements, with no single cause |
 
 | Measured on a laptop, two runs each | Before | After |
 |---|---|---|
 | Longest time one load of a workspace holds the writer | 0.9 s, the very first 1.6 s | 0.3 s, the very first 0.7 s |
 | Longest wait of a save, four visitors opening workspaces without a pause (`write_wait.py 25 workspaces`) | 0.96 and 1.05 s | 0.42 and 0.41 s |
-| The same, when each visitor also loads the simulated factory | 1.42 s | 1.47 s, **no gain** |
+| Longest time the simulated factory holds the writer | 1.25 s | 0.4 s |
+| Longest wait of a save when each visitor also loads the simulated factory | 1.42 s | 0.53 s. With the first repair alone: 1.47 s, **no gain** |
 
-**What stays:** the simulated factory holds the writer for about 1.25 s on a laptop. The browser tests of Industrial Monitoring load it, so a save beside them can still wait. This concerns the demonstration on SQLite. PostgreSQL has no limit of one writer.
+**What stays:** a reset holds the writer for about a second, for whoever shares the same SQLite file. PostgreSQL has no limit of one writer.
 
 No test was changed to wait longer.
 
-## A failed job whose cause is not known
+## A failed job, and a wrong guess
 
-On commit `97eb436`, 49 of 50 jobs passed. In one of the two runs on PostgreSQL the test *an expired certificate is refused* failed: its small test server did not start within 10 seconds. The same test passed in the other run of the same commit and in both runs before.
+On commit `97eb436`, 49 of 50 jobs passed. In one of the two runs on PostgreSQL the test *an expired certificate is refused* failed: its small test server did not start within 10 seconds. The log gave no reason.
 
-| Question | Answer |
+| Step | Result |
 |---|---|
-| Can it be repeated? | No. 1,422 starts on a loaded laptop, none failed, the slowest took 0.03 s |
-| Was a certificate accepted wrongly? | No. The test ended before any connection |
-| What is likely? | The server thread ended at once. That leaves no text in the log, as here, and the old test then waited 10 seconds for nothing. **This is a guess** |
-| What was changed? | The test now stops when the thread ends, and it reports the error or the line where the server hangs. Both were tried with a taken port and a server that hangs. The time limit is the same |
+| Repeated on a loaded laptop | 1,422 starts, none failed, the slowest took 0.03 s |
+| First guess, written on this page | The thread of the server ended at once. **This was wrong** |
+| The test was changed to report where a server stands, with the same time limit | On commit `57cb29b` it happened again in one of four runs, with another certificate test. **This time the log showed the place** |
+| Place | The server was still working. When a new program starts, the framework reads all 275 addresses and their conditions again |
+| Measured | 0.6 s for the first start of a program on a laptop, 0.01 s without this step. Each certificate test builds a new program |
+| Why the repetition missed it | It started the **same** program 1,422 times, and only the first start is slow |
 
-**The cause stays open.** If it happens again, the log will name it.
+**No certificate was accepted wrongly.** Both tests ended before any connection. The certificate tests now start their server without this step, which has nothing to do with encryption. The limit of 10 seconds is unchanged.
+
+One thing is not proven: why 0.6 s became more than 10 s. The machine in CI was slow in that hour (the same tests took 1,029 s there and 979 s in the other run), and all tests run there in one process, whose memory grows. The same single run on the laptop: 1,276 tests, no failure, 14 minutes, at most 389 open files, 11 network connections and 28 threads, and **up to 2.7 GB of memory**. So files, connections and threads do not run out; a program that searches such a memory for unused objects is slow.
+
+## A job that ran out of time
+
+On `57cb29b` one of two jobs for Firefox and WebKit was cancelled at its limit of 40 minutes, after 306 of 324 tests and with no failure. The other needed 28 minutes for the same tests. Each browser now has a job of its own. The limit is unchanged.
+
+## After these repairs, on the laptop
+
+| Check | Result |
+|---|---|
+| All tests on SQLite, and on PostgreSQL | 1,276 and 1,276, none failed, 70 and 3 skipped |
+| Browser tests of the parts that were touched, first try | Chromium desktop 25, phone 25; WebKit 18; all passed |
+| The same in Firefox | **Not evaluated here.** Firefox did not start on this laptop (180 s limit, before any page). CI runs it |
 
 ## A fault that P10 brought in
 
