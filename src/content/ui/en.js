@@ -98,6 +98,7 @@ export default {
       complianceSummary: 'Which requirements may apply, what evidence you have, what is missing and which supplier can provide it.', metrics: 'ESG Metrics',
       metricsSummary: 'Environmental, social and governance observations with review.', copilot: 'Climate Copilot',
       decarbonization: 'Decarbonization Studio', decarbonizationSummary: 'Which measures lower emissions most for the money, from your approved base year and your own assumptions.',
+      monitoring: 'Industrial Monitoring', monitoringSummary: 'What the meters of a facility counted, how far it can be used, and what needs a look.',
       observatory: 'Earth Observatory', observatorySummary: 'Dated satellite images of your land, what changed, records from the field, and what is still missing.',
       climate: 'Climate Intelligence', climateSummary: 'Forecasts and unusual records from approved data, each with its range and its limits.',
       copilotSummary: 'Read-only answers from your documents and records, with their source.', supplyChain: 'Supply Chain (Scope 3)',
@@ -413,6 +414,19 @@ export default {
       offlineBody: 'No figure is shown instead, and nothing you saved is lost. Check the connection, then try again.',
     },
     errors: {
+      METER_BEHIND_OTHER: 'This meter stands behind another one whose energy is already in the ledger. Its energy would count twice.', CALIBRATION_DATES: 'The dates of the certificate do not fit together.',
+      CODE_EXISTS: 'Another measuring point has this code.', CODE_NOT_PERMITTED: 'Use letters, digits, dot, hyphen and underscore only.',
+      DEVICE_DOES_NOT_FIT: 'Choose a device of the same facility and the same kind, real or simulated, that is not removed.', DEVICE_EXISTS: 'A device of this maker with this serial number is already registered.',
+      DEVICE_MOVED_ON: 'Somebody changed the state of this device. Load the page again.', DEVICE_NOT_IN_SERVICE: 'Only a gateway that may send gets a key.', EVIDENCE_NOT_APPROVED: 'The document of the certificate has to be approved first.',
+      GATEWAY_DOES_NOT_FIT: 'A meter and its gateway belong to the same facility and are both real or both simulated.', INCIDENT_MOVED_ON: 'Somebody else changed this incident. Load it again.', KEY_ALREADY_REVOKED: 'This key was revoked before.',
+      METERS_IN_A_CIRCLE: 'A meter cannot stand behind itself.', NEWER_INCIDENT_OPEN: 'A newer incident about the same thing is open. Continue there.', NOT_A_NUMBER: 'One of the limits is not a number that can be used here.',
+      NOT_A_SUPPLY_METER: 'Only a meter at the connection to the supplier can prepare a record.', NOT_CALIBRATED: 'The certificate does not cover these days, or some readings are in question.',
+      NOT_FULLY_MEASURED: 'Some of these days were not measured. The gap is not filled with an estimate.', OUTCOME_NEEDED: 'Say what it was before you close the incident.',
+      PARENT_DOES_NOT_FIT: 'The meter in front measures the same thing at the same facility.', PHYSICAL_DEVICES_BLOCKED: 'Real devices are not released yet.', RANGE_TOO_LONG: 'Choose fewer days or longer steps.',
+      SETTING_DOES_NOT_FIT: 'One of the limits does not belong to this kind of measurement.', SETTING_IS_OLDER: 'A setting has to begin after the one in force. The past keeps its own.',
+      SIMULATED_CANNOT_BE_CALIBRATED: 'Nobody can calibrate a device that does not exist.', SIMULATED_NEVER_IN_LEDGER: 'Simulated readings never enter the ledger.', SIMULATION_EXISTS: 'The simulated factory is already here.',
+      SIMULATION_ONLY_IN_DEMO: 'Simulated devices exist only in a demonstration workspace.', TIME_WITHOUT_ZONE: 'The time needs its time zone.', TOO_MANY_KEYS: 'A gateway has at most two keys. Revoke one first.',
+      UNIT_NOT_PERMITTED: 'This unit does not belong to this kind of measurement.', WORKING_HOURS: 'Give both hours, the beginning before the end.',
       LOCATION_PROTECTED: 'The exact place of this site is shown only to people who record or review evidence.', LAND_CONSENT_NEEDED: 'Record first that the landholder agreed to keep this outline here.', SITE_EXISTS_ALREADY: 'This land is already registered as another site.', SITE_NOT_FOUND: 'This site does not exist here.',
       TOO_MANY_SITES: 'The limit for sites of one organization is reached.', TOO_MANY_SCENES: 'The limit for images of one site is reached.', SCENE_NOT_FOUND: 'This image does not belong to the site.', SCENE_FILE_DAMAGED: 'The stored image is missing or was changed. Nothing is shown from it.',
       SCENE_OF_OLDER_OUTLINE: 'The outline was changed after this image was stored. Load the image again.', SCENE_BRIGHTNESS_UNCLEAR: 'The archive describes the brightness of this image wrongly. It is not used. Choose another date.', LAYER_NOT_IN_SCENE: 'This image does not have this layer.', INDEX_NOT_KNOWN: 'This measure is not offered.',
@@ -472,6 +486,7 @@ export default {
     },
     audit: {
       entity: {
+        meter: 'Meters',
         geo_site: 'Site', geo_scene: 'Satellite image', geo_result: 'Result from images', geo_field: 'Field record', geo_report: 'Monitoring summary', geo_record: 'Observatory record',
         compliance_profile: 'Statements about the organization', compliance_answer: 'Answer to a requirement', compliance_source: 'Regulatory source', compliance_cbam: 'CBAM supporting data', compliance_footprint: 'Product footprint', compliance_package: 'Preparation package', compliance_supplier_draft: 'Draft answer to a buyer', compliance_record: 'Compliance record',
         supplier: 'Supplier relationship', supplier_request: 'Request to a supplier', supplier_submission: 'Supplier answer', supplier_document: 'Shared document', supplier_decision: 'Decision about a supplier answer',
@@ -484,6 +499,7 @@ export default {
         base_year_change: 'Base-year change', base_year_policy: 'Base year', base_year_restatement: 'Base-year recalculation',
       },
       verb: {
+        device: 'device changed', key: 'key changed', point: 'measuring point registered', setting: 'setting changed', calibration: 'calibration changed', incident: 'incident changed', readings: 'readings refused',
         export: 'downloaded', invite: 'invited', decline: 'declined', end: 'ended', verification: 'check recorded', send: 'sent', share: 'shared', unshare: 'no longer shared', make: 'made',
         review: 'reviewed', check: 'checked for unusual months', acknowledge: 'seen', investigate: 'being looked into', comment: 'note added', resolve: 'resolved', dismiss: 'dismissed', reopen: 'reopened',
         draft: 'started', uploaded: 'uploaded', processing: 'reading started', extracted: 'read', needs_review: 'ready for review', approved: 'approved',

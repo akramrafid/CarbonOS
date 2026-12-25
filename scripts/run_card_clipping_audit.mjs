@@ -17,6 +17,7 @@ const CORE_ROUTES = [
   { name: 'how-it-works', path: '/how-it-works' },
   { name: 'saas-dashboard', path: '/platform/saas-dashboard' },
   { name: 'earth-observatory', path: '/platform/esg?section=observatory' },
+  { name: 'industrial-monitoring', path: '/platform/esg?section=monitoring' },
   { name: 'esg-workspace', path: '/platform/esg' },
   { name: 'impact', path: '/platform/impact' },
   { name: 'marketplace', path: '/platform/marketplace' },
