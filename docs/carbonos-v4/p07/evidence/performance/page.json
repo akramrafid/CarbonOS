@@ -1,0 +1,54 @@
+{
+ "laptop": {
+  "view_the_first_time": {
+   "n": 6,
+   "median_ms": 106,
+   "max_ms": 123
+  },
+  "view_again": {
+   "n": 12,
+   "median_ms": 36,
+   "max_ms": 61
+  },
+  "memory_of_the_page_mb": 11
+ },
+ "slow": {
+  "view_the_first_time": {
+   "n": 6,
+   "median_ms": 127,
+   "max_ms": 839
+  },
+  "view_again": {
+   "n": 12,
+   "median_ms": 71,
+   "max_ms": 104
+  },
+  "memory_of_the_page_mb": 10
+ },
+ "slow_phone_compliance": {
+  "until_the_data_are_shown": {
+   "n": 5,
+   "median_ms": 2995,
+   "max_ms": 2999
+  },
+  "largest_contentful_paint": {
+   "n": 5,
+   "median_ms": 2644,
+   "max_ms": 2660
+  },
+  "largest_layout_shift": 0
+ },
+ "slow_phone_ledger": {
+  "until_the_data_are_shown": {
+   "n": 5,
+   "median_ms": 3016,
+   "max_ms": 3022
+  },
+  "largest_contentful_paint": {
+   "n": 5,
+   "median_ms": 668,
+   "max_ms": 676
+  },
+  "largest_layout_shift": 0
+ }
+}

@@ -91,7 +91,7 @@ export default function WorkspaceSection({ section, org, me, perms, refData, isD
     case 'reports':
       return <ReportsPanel org={org} initialPeriod={initialFilters?.period} me={me?.sub} can={can} periods={periods} facilities={facilities} onPeriodsChanged={onPeriodsChanged} />;
     case 'compliance':
-      return <ComplianceAndBoundariesPanel me={me?.sub} can={can} periods={periods} facilities={facilities} />;
+      return <ComplianceAndBoundariesPanel me={me?.sub} can={can} periods={periods} facilities={facilities} types={types?.inventory || []} isDemo={isDemoWorkspace} />;
     case 'metrics':
       return <MetricsPanel me={me?.sub} can={can} periods={periods} facilities={facilities} />;
     case 'bills':

@@ -30,7 +30,7 @@ const SECTION_FOR_TAB: Record<string, string> = {
   "Activity Ledger": "ledger",
   "E/S/G Metrics": "metrics",
   "Calculations & Reports": "periods",
-  Disclosures: "compliance",
+  Disclosures: "compliance&view=disclosures",
   "Audit trail": "audit",
 };
 
@@ -38,7 +38,7 @@ async function openTab(page: Page, _group: string, tab: string) {
   const section = SECTION_FOR_TAB[tab];
   if (!section) throw new Error(`No workspace section mapped for "${tab}"`);
   await page.goto(`/platform/esg?section=${section}`);
-  await expect(page.locator(`[data-workspace-section="${section}"]`)).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator(`[data-workspace-section="${section.split("&")[0]}"]`)).toBeVisible({ timeout: 30_000 });
 }
 
 async function invite(owner: Page, email: string, role: string) {

@@ -83,7 +83,7 @@ ROLE_PERMISSIONS = {
     "sustainability_controller": {"read", "review", "lock"},
     "external_reviewer": {"read", "review"},
     "executive_viewer": {"read"},
-    # Supplier portal is not built yet: suppliers get no access to the tenant workspace.
+    # A supplier works in its own organization (supplier_service.py). This role gives no access to a buyer's workspace.
     "supplier_collaborator": set(),
 }
 

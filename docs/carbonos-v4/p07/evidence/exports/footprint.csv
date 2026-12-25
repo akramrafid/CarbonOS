@@ -1,0 +1,23 @@
+document,CARBONOS_PRODUCT_FOOTPRINT_PREPARATION
+notice,"Prepared from records in CarbonOS to help a person write a report. It is not a filing, not a declaration, not legal advice and not assurance, and it does not state that the organization complies with any law or standard. It claims no conformity with ISO 14067 or any other footprint standard."
+demonstration,"FICTIONAL DEMONSTRATION DATA. The company, its suppliers and every figure are invented."
+title,Example for the documents
+version,1
+content_sha256,c2b7adb419beac98e91fb5e674389596f2d0fdad2124b0fa0b2e4a7a821d23f0
+review_state,NOT_REVIEWED
+data_origin,FICTIONAL_DEMONSTRATION
+created_by,demo-9a0efee74a05-contributor
+created_at,2026-12-24 14:10:17.757721
+result,CALCULATED
+
+OPEN POINTS,0
+code,process,good,precursor,stage,field
+
+RESULT,6
+stage,kind,kg,part_pct,share_pct,rule,evidence
+Gas for steam and drying,facility,1875166.4352256004,37.59034054430513,64.0,mass,ledger
+Purchased electricity,facility,682884.8,13.689383354092177,65.0,machine_hours,ledger
+Diesel and refrigerant,facility,23095.70811015,0.46298585376927287,65.0,machine_hours,ledger
+Cotton yarn,material,2132800.0,42.75496660287035,,,not_checked
+Dyes and auxiliaries,material,271920.0,5.451017685039622,,,supplier_claim
+Yarn by road,transport,2559.36,0.051305959923444416,,,not_checked

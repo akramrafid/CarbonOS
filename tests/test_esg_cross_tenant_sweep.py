@@ -33,7 +33,10 @@ BY_ROUTE = {("rec_id", "activities"): "esg_activity_record", ("rec_id", "scope3-
             ("row_id", "bill-parameters"): "esg_bill_parameter", ("row_id", "bill-profiles"): "esg_bill_profile"}
 SOURCE.update(forecast_id="esg_climate_forecast", alert_id="esg_climate_alert", scenario_id="esg_decarb_scenario")
 SOURCE.update(policy_id="esg_base_year_policy", change_id="esg_base_year_change", restatement_id="esg_base_year_restatement")
-WORDS = {"alert_action": "acknowledge", "page": "1", "action": "confirm", "framework": "GRI", "ref": "305-1", "decision": "approve"}
+SOURCE.update(record_id="esg_compliance_record", link_id="esg_supplier_link", submission_id="esg_supplier_submission", decision_id="esg_supplier_decision",
+              share_id="esg_supplier_share", document_id="esg_evidence_document")
+BY_ROUTE["request_id", "suppliers"] = "esg_supplier_request"
+WORDS = {"framework_id": "gri-climate-2016", "requirement_id": "gri-302-3", "source_id": "sweep-source", "alert_action": "acknowledge", "page": "1", "action": "confirm", "framework": "GRI", "ref": "305-1", "decision": "approve"}
 ELSEWHERE = {f"{API}/documents/{{document_id}}/chunks/{{chunk_id}}"}  # document store: see test_document_chunk below
 WITHDRAWN = {f"{API}/periods/{{period_id}}/export/cbam"}  # answers 410 to everyone
 
@@ -79,6 +82,11 @@ class TestCrossTenantSweep(ESGApiTestCase):
             return {t.name: [dict(r) for r in db.execute(select(t).where(t.c.organization_id == org).order_by(*t.primary_key.columns)).mappings()]
                     for t in EsgBase.metadata.sorted_tables if "organization_id" in t.c}
 
+    def both(self, session):
+        """The records of a demonstration: its company, and what only the supplier's organization holds."""
+        company, supplier = self.rows(session["organization_id"]), self.rows(session["personas"]["supplier"]["organization_id"])
+        return {t: company[t] + [r for r in supplier[t] if t.startswith(("esg_supplier", "esg_evidence"))] for t in company}
+
     def as_(self, session, person):
         if person in session["personas"]:
             return {"Authorization": f"Bearer {session['personas'][person]['token']}"}
@@ -122,10 +130,16 @@ class TestCrossTenantSweep(ESGApiTestCase):
         scenario = steps("POST", "decarbonization/scenarios", "owner", {"name": "sweep", "plan": plan})
         steps("POST", f"decarbonization/scenarios/{scenario}/review", "reviewer", {"decision": "ASSUMPTIONS_CHECKED", "comment": "sweep"})
         self.assertGreater(self.client.post(f"{API}/climate/alerts/check", headers=h).json()["new"], 0)
+        asked = self.client.get(f"{API}/compliance/demo-examples", headers=h).json()["request"]
+        request = steps("POST", f"suppliers/links/{mine['esg_supplier_link'][0]['id']}/requests", "contributor", {**asked, "period_id": opened})
+        documents = self.client.get(f"{API}/evidence-documents", headers=self.as_(self.owner, "supplier")).json()["items"]
+        steps("POST", "suppliers/shares", "supplier", {"link_id": mine["esg_supplier_link"][0]["id"], "document_id": documents[0]["id"]})
+        sent = steps("POST", f"suppliers/requests/{request}/submissions", "supplier", {"content": {"lines": [{"item": "reactive_dyes"}]}, "idempotency_key": "sweep-0001"})
+        steps("POST", f"suppliers/submissions/{sent}/decision", "reviewer", {"decision": "INCOMPLETE", "comment": "sweep"})
 
     def test_no_route_reads_or_changes_another_organisation(self):
         self.fill_empty_tables(self.rows(self.owner["organization_id"]))
-        mine = self.rows(self.owner["organization_id"])
+        mine = self.both(self.owner)
         ids = {t: [r["id"] for r in rows] for t, rows in mine.items()}
         secret = {i for rows in ids.values() for i in rows if isinstance(i, str)}
         spec = self.client.app.openapi()
@@ -162,7 +176,7 @@ class TestCrossTenantSweep(ESGApiTestCase):
                 if not (record or query or hit):
                     continue
                 answers = []
-                for person in ("owner", "reviewer"):
+                for person in ("owner", "reviewer", "supplier"):
                     files = {"file": ("sweep.pdf", pdf_page("Sweep"))} if "multipart/form-data" in content else None
                     res = self.client.request(method.upper(), url, params={**choices, **query}, json=body, files=files,
                                               headers=self.as_(self.other, person))
@@ -177,8 +191,8 @@ class TestCrossTenantSweep(ESGApiTestCase):
                     problems.append(f"{method} {path}: accepted {hit} of another organisation")
         self.assertEqual(problems, [])
         self.assertGreater(tried, 100)
-        self.assertEqual(self.rows(self.owner["organization_id"]), mine, "another organisation changed these records")
-        kept = {t: r for t, r in self.rows(self.other["organization_id"]).items() if t != "esg_audit_event"}
+        self.assertEqual(self.both(self.owner), mine, "another organisation changed these records")
+        kept = {t: r for t, r in self.both(self.other).items() if t != "esg_audit_event"}
         self.assertFalse([i for i in secret if i in str(kept)], "a record of this organisation points at another one")
 
     def test_document_chunk(self):

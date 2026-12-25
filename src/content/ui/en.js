@@ -84,7 +84,7 @@ export default {
     demoBanner: {
       label: 'Demo notice', present: 'Present', title: 'Demonstration only', offline: 'Running offline on this device', hosted: 'Hosted demonstration', dataset: 'Dataset',
       body: 'Shapla Textiles is fictional. Its bills, factories and grid factor are invented. The calculation is real, and nothing here is assured.', persona: 'Acting as',
-      contributor: 'Contributor', reviewer: 'Reviewer', owner: 'Administrator', auditor: 'Auditor', resetDone: 'The demonstration data is back to its starting state.',
+      contributor: 'Contributor', reviewer: 'Reviewer', owner: 'Administrator', auditor: 'Auditor', supplier: 'Supplier', resetDone: 'The demonstration data is back to its starting state.',
       reset: 'Reset demo data', confirmQuestion: 'Reset demo workspace?',
       confirmBody: 'Everything added in this demonstration is removed and the fictional starting data comes back. Other visitors are not affected.', confirm: 'Confirm reset',
       cancel: 'Cancel',
@@ -94,8 +94,8 @@ export default {
       ledgerSummary: 'Activity records with their evidence, calculation lineage and approval history.', evidence: 'Evidence Vault',
       evidenceSummary: 'Utility bills and source documents, extracted values and human review.', factors: 'Emission Factors',
       factorsSummary: 'Factor values, sources, validity and dual-control approval.', periods: 'Reporting Periods',
-      periodsSummary: 'Calculations, locked snapshots, restatements and exports for each period.', compliance: 'Compliance Hub',
-      complianceSummary: 'Disclosure requirements, evidence coverage, and organisational boundaries.', metrics: 'ESG Metrics',
+      periodsSummary: 'Calculations, locked snapshots, restatements and exports for each period.', compliance: 'Compliance Command Center',
+      complianceSummary: 'Which requirements may apply, what evidence you have, what is missing and which supplier can provide it.', metrics: 'ESG Metrics',
       metricsSummary: 'Environmental, social and governance observations with review.', copilot: 'Climate Copilot',
       decarbonization: 'Decarbonization Studio', decarbonizationSummary: 'Which measures lower emissions most for the money, from your approved base year and your own assumptions.',
       climate: 'Climate Intelligence', climateSummary: 'Forecasts and unusual records from approved data, each with its range and its limits.',
@@ -119,7 +119,7 @@ export default {
     },
     person: {
       reader: 'Reading service',
-      contributor: 'Data contributor', reviewer: 'Reviewer', owner: 'Administrator', auditor: 'Auditor', steward: 'Second administrator',
+      contributor: 'Data contributor', reviewer: 'Reviewer', owner: 'Administrator', auditor: 'Auditor', steward: 'Second administrator', supplier: 'Supplier',
     },
     common: {
       loading: 'Loading…', unreachable: 'The accounting service cannot be reached. Nothing was changed or estimated. Check the connection and try again.',
@@ -409,6 +409,14 @@ export default {
       offlineBody: 'No figure is shown instead, and nothing you saved is lost. Check the connection, then try again.',
     },
     errors: {
+      RECORD_CHANGED_MEANWHILE: 'Somebody saved a newer version. Load it before you save yours.', NOT_THE_NEWEST_VERSION: 'There is a newer version. Open that one.', ALREADY_REVIEWED: 'This version was already reviewed. Save a new version to have it looked at again.',
+      SOURCE_STEP_NOT_ALLOWED: 'A source is checked first, then approved by another person, then made active.', TWO_PEOPLE_NEEDED: 'The person who checked the method cannot also approve the source.', DECISION_NOT_ALLOWED: 'Choose "reviewed" or "returned".', SOURCE_INCOMPLETE: 'A new source needs a title, a publisher and an identifier.',
+      FRAMEWORK_NOT_SUPPORTED: 'This framework or version is not in the register.', FRAMEWORK_ENDED: 'This version no longer applies to the dates of this report.', FRAMEWORK_NOT_YET: 'This version does not apply yet to the dates of this report.', FRAMEWORK_DATE_MISSING: 'Enter the expected publication date under Applicability first.',
+      FACT_UNKNOWN: 'This statement is not in the register.', REQUIREMENT_UNKNOWN: 'This requirement is not in the register.', FIELD_UNKNOWN: 'This requirement has no such field.', JUSTIFICATION_NEEDED: 'Say why this requirement does not apply.', PERIOD_DIFFERS: 'The footprint belongs to another reporting period.', PERIOD_MISSING: 'Choose a reporting period.', NOT_EXPORTABLE: 'Only packages and calculations can be exported.',
+      SUPPLIER_ALREADY_INVITED: 'This address already has an open invitation or relationship.', INVITATION_INVALID: 'This invitation cannot be used. It may have expired, been used, or been sent to another address.', CONSENT_NEEDED: 'Read and accept the current consent text.', SUPPLIER_ALREADY_LINKED: 'Your organization already works with this buyer.', NOT_FOUND: 'Not found. It may belong to another organization or no longer be shared.',
+      RELATIONSHIP_NOT_ACTIVE: 'This relationship is not active.', ITEM_TWICE: 'Each item needs its own code.', KEY_USED_FOR_OTHER_CONTENT: 'This answer was already sent with other content. Load the page again.', STILL_UNDER_REVIEW: 'The buyer has not decided about your last version yet.', REQUEST_CLOSED: 'The buyer has accepted an answer. This request is closed.', DOCUMENT_NOT_SHARED: 'Share each document you name with this buyer first.', SUBMITTED_MEANWHILE: 'Another version was sent in the meantime. Load the page again.',
+      DOCUMENT_NOT_SHAREABLE: 'This document has no valid file to share.', ALREADY_SHARED: 'This document is already shared with this buyer.', FILE_NOT_STORED: 'The original file is not stored.', CONFIDENTIAL: 'The supplier marked this as confidential. Your role cannot open it.', OPEN_FINDINGS: 'This answer has findings that stop acceptance.', ALREADY_DECIDED: 'This version was already decided.',
+      LINE_NOT_ACCEPTED: 'Only an accepted line can become a draft.', NO_EMISSIONS_IN_LINE: 'This line states no emissions. Add a Scope 3 record with an approved factor instead.', NO_CATEGORY: 'The request does not say which Scope 3 category this item belongs to.', ALREADY_PROPOSED: 'This line already became a draft.',
       TARGET_YEAR_OUTSIDE_PLAN: 'The target year must be one of the years of the plan.', PLAN_NOT_FOUND: 'This plan does not exist.', PLAN_CHANGED_MEANWHILE: 'Somebody saved a newer version of this plan. Open it before you save yours.',
       PLAN_WITHOUT_RESULT: 'There is no result to save.', PLAN_RESULT_CHANGED: 'Records or assumptions changed since this result was shown. Work the plan out again, then save.', PLAN_ALREADY_REVIEWED: 'This version was already reviewed. A new version can be reviewed again.',
       ALERT_MOVED_ON: 'This flag is in another state now. Open it again and look at what changed.', ALERT_REASON_NEEDED: 'Write a note that says why.',
@@ -427,7 +435,7 @@ export default {
       NEEDS_REVIEW_PERMISSION: 'Your role can look at documents but not decide about them.', OWN_UPLOAD: 'You uploaded this document. Somebody else must decide.',
       OWN_VALUES: 'You checked values of this document. Somebody else must decide.',
       VALUES_NOT_CHECKED: 'Some values still wait for a person to confirm, correct or reject them.',
-      BLOCKING_FINDINGS: 'The document has open problems that must be solved first.', REASON_NEEDED: 'Say why the document is rejected.',
+      BLOCKING_FINDINGS: 'The document has open problems that must be solved first.', REASON_NEEDED: 'Give a reason.',
       ALREADY_POSTED: 'Its values are already in the ledger. Correct or reject those records first.',
       DOCUMENT_NOT_APPROVED: 'The source document is not approved. A second person must approve it before its values go to the ledger.',
       '401': 'Your session has ended. Open the workspace again to continue.', '403': 'Your role does not allow this.',
@@ -446,6 +454,8 @@ export default {
     },
     audit: {
       entity: {
+        compliance_profile: 'Statements about the organization', compliance_answer: 'Answer to a requirement', compliance_source: 'Regulatory source', compliance_cbam: 'CBAM supporting data', compliance_footprint: 'Product footprint', compliance_package: 'Preparation package', compliance_supplier_draft: 'Draft answer to a buyer', compliance_record: 'Compliance record',
+        supplier: 'Supplier relationship', supplier_request: 'Request to a supplier', supplier_submission: 'Supplier answer', supplier_document: 'Shared document', supplier_decision: 'Decision about a supplier answer',
         decarb_scenario: 'Decarbonization plan', climate_alert: 'Unusual record', climate_alerts: 'Records', climate_forecast: 'Forecast',
         evidence_document: 'Document',
         activity: 'Activity record', bill: 'Bill', bill_value: 'Bill value', bill_parameter: 'Bill parameter', bill_document: 'Bill document', bill_profile: 'Bill layout',
@@ -455,6 +465,7 @@ export default {
         base_year_change: 'Base-year change', base_year_policy: 'Base year', base_year_restatement: 'Base-year recalculation',
       },
       verb: {
+        export: 'downloaded', invite: 'invited', decline: 'declined', end: 'ended', verification: 'check recorded', send: 'sent', share: 'shared', unshare: 'no longer shared', make: 'made',
         review: 'reviewed', check: 'checked for unusual months', acknowledge: 'seen', investigate: 'being looked into', comment: 'note added', resolve: 'resolved', dismiss: 'dismissed', reopen: 'reopened',
         draft: 'started', uploaded: 'uploaded', processing: 'reading started', extracted: 'read', needs_review: 'ready for review', approved: 'approved',
         rejected: 'rejected', archived: 'archived',
@@ -557,7 +568,7 @@ export default {
       thresholdBar: 'Approved changes against the threshold', noBase: 'No approved base year yet',
     },
     compliancePage: {
-      views: 'Parts of the Compliance Hub', disclosures: 'Disclosures', boundary: 'Boundary and ownership', baseYear: 'Base year', withdrawn: 'Withdrawn exports',
+      views: 'Parts of the Compliance Command Center', disclosures: 'Disclosures', boundary: 'Boundary and ownership', baseYear: 'Base year', withdrawn: 'Withdrawn exports',
     },
     disclosurePage: {
       title: 'Disclosure coverage',

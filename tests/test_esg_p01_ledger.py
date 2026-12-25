@@ -13,7 +13,7 @@ from sqlalchemy.exc import DBAPIError  # noqa: E402
 from esg_harness import TEST_DB  # noqa: E402
 from test_esg_ledger import LedgerTestCase as _Base  # noqa: E402
 
-from esg_rag import accounting as acc, audit_chain  # noqa: E402
+from esg_rag import accounting as acc, audit_chain, tenancy  # noqa: E402
 from esg_rag.ledger_models import AuditEvent  # noqa: E402
 
 FIXTURE = Path(__file__).parent / "fixtures/esg/locked_snapshot_v1_3.json"
@@ -168,7 +168,8 @@ class P01LedgerTest(_Base):
 
     def triggers(self, create=True):
         name = self.engine.dialect.name
-        later = ("esg_climate_forecast", "esg_decarb_scenario", "esg_decarb_review")  # since 0019 and 0020; triggers use the function of 0015
+        first = ("esg_audit_event", "esg_report_snapshot", "esg_calculation_run", "esg_calculation_line")
+        later = [t for t in tenancy.APPEND_ONLY if t not in first]  # since 0019; their triggers use the function of 0015
         parts = ("no_update", "no_delete") if name == "sqlite" else ("append_only", "no_truncate")
         with self.engine.begin() as c:
             drop = [f"DROP TRIGGER IF EXISTS trg_{t}_{x}" + ("" if name == "sqlite" else f" ON {t}") for t in later for x in parts] + audit_chain.drop_ledger_trigger_ddl(name) \

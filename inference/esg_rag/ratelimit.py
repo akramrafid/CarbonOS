@@ -37,6 +37,7 @@ BUCKETS = {
     "upload": SlidingWindow(int(os.getenv("ESG_RATE_UPLOAD_PER_MIN", "30"))),
     "calculate": SlidingWindow(int(os.getenv("ESG_RATE_CALCULATE_PER_MIN", "60"))),  # whole-period calculations
     "plan": SlidingWindow(int(os.getenv("ESG_RATE_PLAN_PER_MIN", "180"))),  # one recalculation for each move of a control
+    "supplier": SlidingWindow(int(os.getenv("ESG_RATE_SUPPLIER_PER_MIN", "30"))),  # invitations, answers and file permissions between organizations
     "preview": SlidingWindow(int(os.getenv("ESG_RATE_PREVIEW_PER_MIN", "60"))),  # server-side page renders
 }
 

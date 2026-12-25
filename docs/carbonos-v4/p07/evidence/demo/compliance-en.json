@@ -1,0 +1,281 @@
+{
+  "commit": "a45766b",
+  "uncommitted_changes": false,
+  "fixture": "53e836042f39",
+  "dataset": {
+    "id": "shapla-textiles-demo",
+    "version": "1.0.0",
+    "sha256": "e3fbd5687c193da0f331af7112e0fbd40137482c647bf0d49138a1e7793942e4",
+    "notice": "Everything here is fictional: the company, the factories, the utilities, the bills and the readings. Do not use any value as a real factor or statistic."
+  },
+  "runtime": "hosted",
+  "network": "refused",
+  "presenter": "automated browser, not a person",
+  "segment": "compliance",
+  "browser": "chromium 161.0.8219.4",
+  "language": "en",
+  "theme": "light",
+  "passed": 5,
+  "runs": [
+    {
+      "run": 1,
+      "pass": true,
+      "steps": [
+        {
+          "name": "1-command-center",
+          "ms": 2246
+        },
+        {
+          "name": "2-framework",
+          "ms": 104
+        },
+        {
+          "name": "3-evidence",
+          "ms": 205
+        },
+        {
+          "name": "4-missing",
+          "ms": 259
+        },
+        {
+          "name": "5-request",
+          "ms": 1469
+        },
+        {
+          "name": "6-supplier-answers",
+          "ms": 482
+        },
+        {
+          "name": "7-decision",
+          "ms": 295
+        },
+        {
+          "name": "8-readiness",
+          "ms": 1599
+        },
+        {
+          "name": "9-package",
+          "ms": 1771
+        },
+        {
+          "name": "10-what-stays-open",
+          "ms": 236
+        },
+        {
+          "name": "reset",
+          "ms": 1811
+        }
+      ],
+      "started": "2026-12-24T14:16:29.863Z",
+      "seconds": 12.4
+    },
+    {
+      "run": 2,
+      "pass": true,
+      "steps": [
+        {
+          "name": "1-command-center",
+          "ms": 528
+        },
+        {
+          "name": "2-framework",
+          "ms": 99
+        },
+        {
+          "name": "3-evidence",
+          "ms": 210
+        },
+        {
+          "name": "4-missing",
+          "ms": 259
+        },
+        {
+          "name": "5-request",
+          "ms": 1457
+        },
+        {
+          "name": "6-supplier-answers",
+          "ms": 436
+        },
+        {
+          "name": "7-decision",
+          "ms": 247
+        },
+        {
+          "name": "8-readiness",
+          "ms": 2433
+        },
+        {
+          "name": "9-package",
+          "ms": 1231
+        },
+        {
+          "name": "10-what-stays-open",
+          "ms": 225
+        },
+        {
+          "name": "reset",
+          "ms": 1788
+        }
+      ],
+      "started": "2026-12-24T14:16:42.263Z",
+      "seconds": 10.666
+    },
+    {
+      "run": 3,
+      "pass": true,
+      "steps": [
+        {
+          "name": "1-command-center",
+          "ms": 550
+        },
+        {
+          "name": "2-framework",
+          "ms": 100
+        },
+        {
+          "name": "3-evidence",
+          "ms": 206
+        },
+        {
+          "name": "4-missing",
+          "ms": 311
+        },
+        {
+          "name": "5-request",
+          "ms": 1488
+        },
+        {
+          "name": "6-supplier-answers",
+          "ms": 352
+        },
+        {
+          "name": "7-decision",
+          "ms": 244
+        },
+        {
+          "name": "8-readiness",
+          "ms": 4112
+        },
+        {
+          "name": "9-package",
+          "ms": 519
+        },
+        {
+          "name": "10-what-stays-open",
+          "ms": 215
+        },
+        {
+          "name": "reset",
+          "ms": 1791
+        }
+      ],
+      "started": "2026-12-24T14:16:52.929Z",
+      "seconds": 11.708
+    },
+    {
+      "run": 4,
+      "pass": true,
+      "steps": [
+        {
+          "name": "1-command-center",
+          "ms": 518
+        },
+        {
+          "name": "2-framework",
+          "ms": 97
+        },
+        {
+          "name": "3-evidence",
+          "ms": 214
+        },
+        {
+          "name": "4-missing",
+          "ms": 268
+        },
+        {
+          "name": "5-request",
+          "ms": 1471
+        },
+        {
+          "name": "6-supplier-answers",
+          "ms": 431
+        },
+        {
+          "name": "7-decision",
+          "ms": 290
+        },
+        {
+          "name": "8-readiness",
+          "ms": 2256
+        },
+        {
+          "name": "9-package",
+          "ms": 1732
+        },
+        {
+          "name": "10-what-stays-open",
+          "ms": 219
+        },
+        {
+          "name": "reset",
+          "ms": 1775
+        }
+      ],
+      "started": "2026-12-24T14:17:04.637Z",
+      "seconds": 11.025
+    },
+    {
+      "run": 5,
+      "pass": true,
+      "steps": [
+        {
+          "name": "1-command-center",
+          "ms": 540
+        },
+        {
+          "name": "2-framework",
+          "ms": 93
+        },
+        {
+          "name": "3-evidence",
+          "ms": 213
+        },
+        {
+          "name": "4-missing",
+          "ms": 260
+        },
+        {
+          "name": "5-request",
+          "ms": 1504
+        },
+        {
+          "name": "6-supplier-answers",
+          "ms": 420
+        },
+        {
+          "name": "7-decision",
+          "ms": 233
+        },
+        {
+          "name": "8-readiness",
+          "ms": 2368
+        },
+        {
+          "name": "9-package",
+          "ms": 566
+        },
+        {
+          "name": "10-what-stays-open",
+          "ms": 226
+        },
+        {
+          "name": "reset",
+          "ms": 1779
+        }
+      ],
+      "started": "2026-12-24T14:17:15.662Z",
+      "seconds": 10.024
+    }
+  ]
+}

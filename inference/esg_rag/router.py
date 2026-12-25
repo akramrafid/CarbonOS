@@ -861,6 +861,9 @@ from .climate_router import router as _climate_router  # noqa: E402
 router.include_router(_climate_router)
 from .decarb_router import router as _decarb_router  # noqa: E402
 router.include_router(_decarb_router)
+from .compliance_router import router as _compliance_router, suppliers as _supplier_router  # noqa: E402
+router.include_router(_compliance_router)
+router.include_router(_supplier_router)
 
 from .members import router as _members_router  # noqa: E402
 router.include_router(_members_router)

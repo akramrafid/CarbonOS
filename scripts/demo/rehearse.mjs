@@ -8,6 +8,8 @@
 // prevents one for the whole organisation, the same live bill as in the main walk, and what changes after its approval.
 // --studio rehearses the optional part on measures: the base year, the catalogue, a budget, the plan the service chooses, what a
 // tonne costs, one changed assumption, how savings would be measured, and the labelled document.
+// --compliance rehearses the optional part on requirements and suppliers: what applies, what is missing, a request that a supplier
+// answers from its own organization, a decision, and a draft package that starts with what is unresolved.
 // --video DIR records the run at a pace a person can follow, with version, data status and date on every frame (Plan C).
 // To take the network away from the service and the browser as well, start both under scripts/demo/no-network.sb (macOS).
 import fs from 'node:fs';
@@ -20,6 +22,8 @@ import CLIMATE_EN from '../../src/content/ui/climate.en.js';
 import CLIMATE_BN from '../../src/content/ui/climate.bn.js';
 import STUDIO_EN from '../../src/content/ui/studio.en.js';
 import STUDIO_BN from '../../src/content/ui/studio.bn.js';
+import COMPLIANCE_EN from '../../src/content/ui/compliance.en.js';
+import COMPLIANCE_BN from '../../src/content/ui/compliance.bn.js';
 import { PILOT_PROPOSAL } from '../../src/content/marketing/pilotProposal.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -36,12 +40,14 @@ const PACE = VIDEO ? Number(arg('pace', '4000')) : 0;
 const DOCUMENTS = process.argv.includes('--documents');
 const CLIMATE = process.argv.includes('--climate');
 const STUDIO = process.argv.includes('--studio');
+const COMPLIANCE = process.argv.includes('--compliance');
 const NO_NETWORK = process.argv.includes('--no-network');
 const COMMIT = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
 const T = WORKSPACE_I18N[LANG].workspace;
 const P = PILOT_PROPOSAL[LANG];
 const K = LANG === 'bn' ? CLIMATE_BN : CLIMATE_EN;
 const D = LANG === 'bn' ? STUDIO_BN : STUDIO_EN;
+const Q = LANG === 'bn' ? COMPLIANCE_BN : COMPLIANCE_EN;
 const EXPECTED = JSON.parse(fs.readFileSync(path.join(FIXTURE, 'expected_totals.json'), 'utf8')).stages;
 const FIXTURE_ID = fs.readFileSync(path.join(FIXTURE, 'SHA256SUMS'), 'utf8').split('\n').find((l) => l.includes('fixture.json')).slice(0, 12);
 const shown = (kg) => `${(Number(kg) / 1000).toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} tCO₂e`;
@@ -98,7 +104,7 @@ async function rehearse(browser, run) {
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${String(++shot).padStart(2, '0')}-${name}-${LANG}-${THEME}.png`), fullPage: true });
   };
   const persona = async (id) => {
-    await page.getByRole('tab', { name: T.demoBanner[id], exact: true }).click();
+    await page.getByRole('tablist', { name: T.demoBanner.persona }).getByRole('tab', { name: T.demoBanner[id], exact: true }).click();
     await page.locator('[data-workspace-section]').waitFor();
     await settled();
   };
@@ -395,7 +401,110 @@ async function rehearse(browser, run) {
     });
   };
 
+  // The optional part on requirements and suppliers (docs/carbonos-v4/p07/17_PM_DEMONSTRATION.md).
+  const complianceSegment = async () => {
+    const hub = page.locator('[data-workspace-section="compliance"]');
+    const go = async (group, id) => {
+      await hub.getByRole('tab', { name: Q.group[group], exact: true }).click();
+      await hub.getByRole('tab', { name: Q.view[id], exact: true }).click();
+      await page.locator(`[data-compliance-view="${id}"]`).waitFor();
+      await settled();
+    };
+    const row = page.locator('[data-requirement="gri-102-7"]');
+    const openRow = async () => { await row.getByRole('button').click(); await page.locator('dialog[open]').waitFor(); };
+    const entry = page.locator('dialog [data-need^="entry:"]').first();
+    await step('1-command-center', async () => {
+      await page.goto('/platform/esg?section=compliance');
+      await page.locator('[data-framework]').first().waitFor();
+      check((await hub.innerText()).includes(Q.notice), 'the page does not say what it is not');
+      check(await page.locator('[data-framework="gri-climate-2016"]').getAttribute('data-timing') === 'ENDED', 'a replaced standard counts as current');
+      await persona('contributor');
+    });
+    await step('2-framework', async () => {
+      await page.locator('[data-framework="gri-climate-2025"]').getByRole('button').click();
+      await row.waitFor();
+    });
+    await step('3-evidence', async () => {
+      await go('readiness', 'evidence');
+      check(await page.locator('[data-need="ledger:gases"]').getAttribute('data-need-state') === 'BLOCKED', 'the split by gas is not marked as impossible');
+    });
+    await step('4-missing', async () => {
+      await go('readiness', 'requirements');
+      check(await row.getAttribute('data-row-class') === 'PARTLY_SUPPORTED', 'the requirement on Scope 3 is not partly supported');
+      await openRow();
+      check(await entry.getAttribute('data-need-state') === 'MISSING', 'the entry is not missing');
+    });
+    await step('5-request', async () => {
+      await page.keyboard.press('Escape');
+      await go('suppliers', 'network');
+      await page.locator('[data-link-status="ACTIVE"]').getByRole('button').first().click();
+      const form = page.locator('[data-request-form]');
+      await button(Q.example, form).click();
+      await page.waitForFunction(() => document.querySelector('[data-request-form] textarea')?.value);
+      await button(Q.request.send, form).click();
+      await page.locator('[data-request-detail]').waitFor();
+    });
+    await step('6-supplier-answers', async () => {
+      await persona('supplier');
+      await page.locator('[data-share-form] select').selectOption({ label: 'meghna-dyes-statement-2025-26.pdf' });
+      await button(Q.share.send, page.locator('[data-share-form]')).click();
+      await page.locator('[data-share]').waitFor();
+      await button(Q.example).click();
+      await page.waitForFunction(() => [...document.querySelectorAll('[data-answer-form] input')].some((i) => i.value === '42000'));
+      await button(Q.answer.send).click();
+      await page.locator('[data-state="SUBMITTED"]').first().waitFor();
+    });
+    await step('7-decision', async () => {
+      await persona('reviewer');
+      await page.locator('[data-finding="CLAIM_NOT_VERIFIED"]').first().waitFor();
+      const form = page.locator('[data-decision-form]');
+      await form.locator('textarea').fill(LANG === 'bn' ? 'পরিমাণ বিবৃতির সঙ্গে মেলে' : 'Quantities match the statement');
+      await button(Q.decide.send, form).click();
+      await page.locator('[data-decision="ACCEPTED"]').waitFor();
+    });
+    await step('8-readiness', async () => {
+      await persona('contributor');
+      await page.locator('[data-line="1"]').getByRole('button').click();
+      await page.locator('[data-proposed="1"]').waitFor();
+      await go('readiness', 'requirements');
+      await openRow();
+      await page.locator('[data-entry-form] textarea').first().fill(LANG === 'bn' ? 'কাল্পনিক: বিভাগ 6 ও 7 বাদ, কারণ তথ্য এখনো সংগ্রহ হয়নি।' : 'Fictional: categories 6 and 7 are left out, because no data were collected yet.');
+      await button(Q.entry.save).click();
+      await page.locator('dialog [data-need^="entry:"][data-need-state="UNREVIEWED"]').first().waitFor();
+      await page.keyboard.press('Escape');
+      await persona('reviewer');
+      await openRow();
+      await page.locator('[data-review-form] input').fill(LANG === 'bn' ? 'রেকর্ডের সঙ্গে মিলিয়ে দেখা হয়েছে' : 'Compared with the records');
+      await button(Q.review.send).click();
+      await page.locator('dialog [data-need^="entry:"][data-need-state="MET"]').first().waitFor();
+      check(await page.locator('dialog [data-need="ledger:base_year"]').getAttribute('data-need-state') === 'MISSING', 'the missing base year disappeared');
+    });
+    await step('9-package', async () => {
+      await page.keyboard.press('Escape');
+      await persona('contributor');
+      await go('reports', 'packages');
+      await page.locator('[data-package-form] select').selectOption('gri-climate-2025');
+      await button(Q.package.make).click();
+      await page.locator('[data-package-status="DRAFT_WITH_OPEN_POINTS"]').waitFor();
+    });
+    await step('10-what-stays-open', async () => {
+      const paper = page.locator('[data-report-document="compliance"]');
+      check(await paper.locator('[data-unresolved]').count() >= 5, 'the package hides open points');
+      check((await paper.innerText()).includes(Q.notice), 'the package does not say what it is not');
+      check((await paper.innerText()).includes(Q.service['FICTIONAL DEMONSTRATION DATA. The company, its suppliers and every figure are invented.']), 'the package is not marked as fictional');
+      await go('readiness', 'worklist');
+      await page.locator('[data-requirement]').first().waitFor();
+    });
+    await step('reset', async () => {
+      await page.goto('/platform/esg');
+      await button(T.demoBanner.reset).click();
+      await button(T.demoBanner.confirm).click();
+      await page.getByText(T.demoBanner.resetDone).waitFor();
+    });
+  };
+
   try {
+    if (COMPLIANCE) { await complianceSegment(); return finish(); }
     if (STUDIO) { await studioSegment(); return finish(); }
     if (CLIMATE) { await climateSegment(); return finish(); }
     if (DOCUMENTS) { await documentSegment(); return finish(); }
@@ -473,7 +582,7 @@ const record = {
   commit: COMMIT,
   uncommitted_changes: execFileSync('git', ['status', '--porcelain', '--', 'src', 'inference', 'scripts'], { cwd: ROOT, encoding: 'utf8' }).trim() !== '',
   fixture: FIXTURE_ID, dataset: status.dataset, runtime: status.runtime, network: NO_NETWORK ? 'refused' : 'allowed', presenter: 'automated browser, not a person',
-  segment: STUDIO ? 'studio' : CLIMATE ? 'climate' : DOCUMENTS ? 'documents' : 'main', browser: `${BROWSER} ${browser.version()}`, language: LANG, theme: THEME, passed: results.filter((r) => r.pass).length, runs: results,
+  segment: COMPLIANCE ? 'compliance' : STUDIO ? 'studio' : CLIMATE ? 'climate' : DOCUMENTS ? 'documents' : 'main', browser: `${BROWSER} ${browser.version()}`, language: LANG, theme: THEME, passed: results.filter((r) => r.pass).length, runs: results,
 };
 if (arg('out', null)) fs.writeFileSync(arg('out'), `${JSON.stringify(record, null, 2)}\n`);
 process.exit(results.every((r) => r.pass) ? 0 : 1);

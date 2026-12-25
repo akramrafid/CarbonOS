@@ -62,6 +62,9 @@ jobs:
           # The optional part on measures and investment.
           run en light 1 --studio
           run bn dark 1 --studio
+          # The optional part on requirements and suppliers.
+          run en light 1 --compliance
+          run bn dark 1 --compliance
           kill "$service"
           SCRIPT
           sudo --preserve-env=PATH,BROWSER_NAME,HOME unshare --net bash -c "ip link set lo up && exec setpriv --reuid=$(id -u) --regid=$(id -g) --init-groups bash rehearsal/run.sh"

@@ -15,7 +15,7 @@ import uuid
 from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Request, Response
 from sqlalchemy.orm import Session
 
-from . import demo_seed, tenancy
+from . import compliance_demo, demo_seed, tenancy
 from .auth import Principal, expired_demo_subject, get_access_mode, mint_token, require
 from .config import CORPUS_TENANT_DOCS
 from .database import SessionLocal, get_db
@@ -153,6 +153,9 @@ def _session_response(sub: str, seeded: dict) -> dict:
         person_sub = demo_seed.subject(sub, person)
         personas[person] = {"sub": person_sub, "role": roles[person],
                             "token": mint_token(sub=person_sub, exp_seconds=TOKEN_SECONDS, is_demo=True, email_verified=False)}
+    other = compliance_demo.principal(sub, seeded["organization_id"])  # the fictional supplier: another organization of the same visitor
+    personas["supplier"] = {"sub": other.sub, "role": other.role, "organization_id": other.organization_id, "organization_name": compliance_demo.examples()["supplier"]["name"],
+                            "token": mint_token(sub=other.sub, exp_seconds=TOKEN_SECONDS, is_demo=True, email=other.verified_email, email_verified=True)}
     expires_at = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(seconds=TOKEN_SECONDS)
     return {
         "access_token": personas["owner"]["token"],
@@ -241,6 +244,8 @@ def reset_demo_session(
     """Put the demonstration workspace back to the dataset's starting state. Never available to a real organization."""
     if not principal.is_demo:
         raise HTTPException(403, "Reset operation is restricted to demo workspaces.")
+    if principal.sub.endswith(compliance_demo.SUFFIX):
+        raise HTTPException(403, "The fictional supplier is reset together with the factory's workspace.")
     with _one_workspace_at_a_time(db):
         seeded = demo_seed.seed_demo_organization(db, sub=principal.sub, org_id=principal.organization_id)
     log.info("Reset demo workspace org=%s sub=%s", principal.organization_id, principal.sub)

@@ -1,0 +1,164 @@
+{
+ "document": "CARBONOS_CBAM_SUPPORTING_DATA",
+ "notice": "Prepared from records in CarbonOS to help a person write a report. It is not a filing, not a declaration, not legal advice and not assurance, and it does not state that the organization complies with any law or standard. It is supporting data for an EU importer and not a CBAM declaration; an accredited verifier has not checked it.",
+ "demonstration": "FICTIONAL DEMONSTRATION DATA. The company, its suppliers and every figure are invented.",
+ "version": {
+  "title": "Example for the documents",
+  "version": 1,
+  "content_sha256": "1502d673a6aeb9bbc0f6de85b0b47acfff9224f877ac148957b67692a5b1dc94",
+  "review_state": "NOT_REVIEWED",
+  "reviews": [],
+  "created_by": "demo-9a0efee74a05-contributor",
+  "created_at": "2026-12-24T14:10:17.736625",
+  "data_origin": "FICTIONAL_DEMONSTRATION"
+ },
+ "inputs": {
+  "year": 2026,
+  "country": "BD",
+  "period_start": "2026-01-01",
+  "period_end": "2026-12-31",
+  "period_reason": null,
+  "installation": {
+   "name": "Karnaphuli Re-rolling (fictional)",
+   "direct_t": 1510.0,
+   "source": "Fictional gas meter log 2026"
+  },
+  "processes": [
+   {
+    "name": "Hot rolling",
+    "direct_t": 1500.0,
+    "source": "Fictional gas meter log 2026",
+    "heat_in_t": null,
+    "heat_out_t": null,
+    "waste_gas_in_t": null,
+    "waste_gas_out_t": null,
+    "electricity_out_t": null,
+    "electricity_mwh": 2100.0,
+    "electricity_t_per_mwh": 0.6,
+    "electricity_kind": "grid_default",
+    "electricity_source": "Invented value for the demonstration",
+    "electricity_evidence": null,
+    "n2o_included": false,
+    "pfc_included": false,
+    "co_products": false,
+    "goods": [
+     {
+      "name": "Reinforcing bar",
+      "cn": "7214 20 00",
+      "tonnes": 18000.0,
+      "source": "Fictional weighbridge log 2026",
+      "clinker_share": null,
+      "nitrogen_kg_per_t": null,
+      "route": null
+     },
+     {
+      "name": "Angles",
+      "cn": "7216 21 00",
+      "tonnes": 2000.0,
+      "source": "Fictional weighbridge log 2026",
+      "clinker_share": null,
+      "nitrogen_kg_per_t": null,
+      "route": null
+     }
+    ],
+    "precursors": [
+     {
+      "name": "Billets",
+      "cn": "7207 11 14",
+      "tonnes": 20600.0,
+      "country": "OTHER",
+      "basis": "default",
+      "direct_t_per_t": null,
+      "indirect_t_per_t": null,
+      "source": null
+     }
+    ]
+   }
+  ]
+ },
+ "result": {
+  "method": "eu-2025-2547/1",
+  "status": "CALCULATED",
+  "verification": "NOT_VERIFIED",
+  "year": 2026,
+  "goods": [
+   {
+    "process": "Hot rolling",
+    "good": "Reinforcing bar",
+    "cn": "72142000",
+    "sector": "iron_steel",
+    "tonnes": 18000.0,
+    "functional_units": 18000.0,
+    "own_direct": 0.075,
+    "direct": 4.602468,
+    "indirect": 0.0,
+    "indirect_for_information": 0.063,
+    "specific": 4.602468,
+    "embedded_t": 82844.424,
+    "default_share_pct": 98.37043951201834,
+    "default_value": {
+     "code": "72142000",
+     "table": "other_countries",
+     "value": 3.996,
+     "mark_up_pct": 10,
+     "with_mark_up": 4.3956
+    }
+   },
+   {
+    "process": "Hot rolling",
+    "good": "Angles",
+    "cn": "72162100",
+    "sector": "iron_steel",
+    "tonnes": 2000.0,
+    "functional_units": 2000.0,
+    "own_direct": 0.075,
+    "direct": 4.602468,
+    "indirect": 0.0,
+    "indirect_for_information": 0.063,
+    "specific": 4.602468,
+    "embedded_t": 9204.936,
+    "default_share_pct": 98.37043951201834,
+    "default_value": {
+     "code": "7216",
+     "table": "other_countries",
+     "value": 3.996,
+     "mark_up_pct": 10,
+     "with_mark_up": 4.3956
+    }
+   }
+  ],
+  "problems": [],
+  "notes": [
+   {
+    "code": "PRECURSORS",
+    "process": "Hot rolling",
+    "rows": [
+     {
+      "process": "Hot rolling",
+      "precursor": "Billets",
+      "tonnes": 20600.0,
+      "basis": "default",
+      "embedded_t": 90549.36,
+      "default": {
+       "code": "72071114",
+       "table": "other_countries",
+       "value": 3.996,
+       "mark_up_pct": 10,
+       "with_mark_up": 4.3956
+      }
+     }
+    ]
+   }
+  ],
+  "reconciliation": {
+   "installation_t": 1510.0,
+   "processes_t": 1500.0,
+   "difference_t": -10.0,
+   "difference_pct": 0.6622516556291391,
+   "factor": 1.0066666666666666,
+   "limit_pct": 5.0
+  },
+  "embedded_t": 92049.36,
+  "own_direct_t": 1500.0
+ }
+}

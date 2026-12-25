@@ -232,6 +232,28 @@ class SqliteMigrationTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "cannot hold them"):
             command.downgrade(alembic_config(self.url), "0019")
 
+    def test_0021_adds_compliance_and_supplier_tables_and_keeps_their_rows(self):
+        command.upgrade(alembic_config(self.url), "0020")
+        before = rows(self.engine)
+        self.migrate()
+        self.assertEqual(rows(self.engine, {t: names for t, (names, _) in before.items()}), before)
+        org, period = self.execute_one("SELECT organization_id, id FROM esg_reporting_period LIMIT 1")
+        record = ("INSERT INTO esg_compliance_record (id, organization_id, kind, record_key, version, title, data_origin, content, content_sha256, created_by, created_at) VALUES "
+                  f"('{{}}', '{org}', '{{}}', 'k', {{}}, 't', 'APPROVED_RECORDS', '{{{{}}}}', 'c', 'x', '2026-01-01')")
+        link = ("INSERT INTO esg_supplier_link (id, organization_id, supplier_organization_id, buyer_name, supplier_name, supplier_email, status, verification, token_sha256, expires_at, invited_by, invited_at, accepted_by) "
+                f"VALUES ('{{}}', '{org}', {{}}, 'b', 's', 'e', '{{}}', 'NOT_CHECKED', '{{}}', '2026-01-01', 'x', '2026-01-01', {{}})")
+        self.execute(record.format("r1", "PROFILE", 1))
+        self.execute(link.format("l1", "'other'", "ACTIVE", "t1", "'y'"))
+        for bad in (record.format("r2", "PROFILE", 1), record.format("r2", "CERTIFICATE", 1), record.format("r2", "PROFILE", 0), link.format("l2", "'other'", "ACTIVE", "t2", "'y'"),
+                    link.format("l2", "NULL", "ACTIVE", "t2", "'y'"), link.format("l2", f"'{org}'", "ACTIVE", "t2", "'y'"), link.format("l2", "NULL", "INVITED", "t1", "NULL")):
+            with self.assertRaises(sa.exc.IntegrityError):
+                self.execute(bad)
+        for sql in ("UPDATE esg_compliance_record SET title = 'x'", "DELETE FROM esg_compliance_record"):
+            with self.assertRaisesRegex(sa.exc.DBAPIError, "append-only"):
+                self.execute(sql)
+        with self.assertRaisesRegex(RuntimeError, "cannot hold them"):
+            command.downgrade(alembic_config(self.url), "0020")
+
     def execute_one(self, sql):
         with self.engine.connect() as c:
             return c.execute(sa.text(sql)).first()

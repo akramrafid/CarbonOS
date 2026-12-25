@@ -22,10 +22,11 @@ export function workspaceStart(api) {
       if (!session) return;
       const persona = (session.personas || {})[session.active_persona || 'owner'];
       const token = (persona && persona.token) || session.access_token;
+      const organization = (persona && persona.organization_id) || session.tenant_id; // the fictional supplier has its own
       const ask = (path) => {
-        const answer = fetch(api + path, { headers: { Authorization: `Bearer ${token}`, 'X-Organization-Id': session.tenant_id } });
+        const answer = fetch(api + path, { headers: { Authorization: `Bearer ${token}`, 'X-Organization-Id': organization } });
         answer.catch(() => {}); // the workspace asks again and reports it
-        start.answers[token + session.tenant_id + path] = answer;
+        start.answers[token + organization + path] = answer;
         return answer;
       };
       ['/api/esg/me', '/api/esg/organizations', '/api/esg/activity-types', '/api/esg/facilities?limit=200'].forEach(ask);

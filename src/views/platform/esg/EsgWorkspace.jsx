@@ -17,6 +17,7 @@ import {
   expireStoredDemoSession,
   completeSignIn,
   loadSession,
+  personaOrganization,
   resetDemoSession,
   resumeDemo,
   signIn,
@@ -50,7 +51,7 @@ export default function EsgWorkspace() {
   const section = resolveSection(searchParams.get('section'));
   // A new filter set remounts the section. These keys only record what an open section already shows, so keyboard focus
   // and unsaved input survive them.
-  const sectionQuery = [...searchParams].filter(([key]) => !['view', 'bill', 'step', 'period', 'facility', 'target', 'months'].includes(key)).join('&');
+  const sectionQuery = [...searchParams].filter(([key]) => !['view', 'bill', 'step', 'period', 'facility', 'target', 'months', 'framework', 'request'].includes(key)).join('&');
 
   const [loadError, setLoadError] = useState(null);
   const [bootstrapError, setBootstrapError] = useState(null);
@@ -101,8 +102,12 @@ export default function EsgWorkspace() {
     const role = d.personas?.[persona]?.role || d.role;
     const sub = d.personas?.[persona]?.sub;
     if (!role) return;
-    setOrgs((prev) => prev || [{ id: d.tenant_id, name: d.organization_name || 'Demo Enterprise', role, is_demo: Boolean(d.is_demo) }]);
-    setOrgId((prev) => prev || d.tenant_id);
+    const id = personaOrganization({ ...d, active_persona: persona });
+    // The fictional supplier (P07) is another organization: going there or coming back replaces what is open.
+    const apart = d.personas?.supplier?.organization_id;
+    const stays = (open) => open && (open === id || ![open, id].includes(apart));
+    setOrgs((prev) => (stays(prev?.[0]?.id) ? prev : [{ id, name: d.personas?.[persona]?.organization_name || d.organization_name || 'Demo Enterprise', role, is_demo: Boolean(d.is_demo) }]));
+    setOrgId((prev) => (stays(prev) ? prev : id));
     if (sub) setMe((prev) => prev || { sub });
   }, []);
 
@@ -222,6 +227,7 @@ export default function EsgWorkspace() {
 
   const handlePersonaChange = async (newPersona) => {
     try {
+      if ((newPersona === 'supplier') !== (user?.activePersona === 'supplier')) setRef(NOT_READ); // the periods of one organization never appear in the other
       switchDemoPersona(newPersona);
       await refreshAll();
       await loadRef();

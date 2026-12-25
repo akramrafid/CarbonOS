@@ -1,0 +1,19 @@
+document,CARBONOS_CBAM_SUPPORTING_DATA
+notice,"Prepared from records in CarbonOS to help a person write a report. It is not a filing, not a declaration, not legal advice and not assurance, and it does not state that the organization complies with any law or standard. It is supporting data for an EU importer and not a CBAM declaration; an accredited verifier has not checked it."
+demonstration,"FICTIONAL DEMONSTRATION DATA. The company, its suppliers and every figure are invented."
+title,Example for the documents
+version,1
+content_sha256,1502d673a6aeb9bbc0f6de85b0b47acfff9224f877ac148957b67692a5b1dc94
+review_state,NOT_REVIEWED
+data_origin,FICTIONAL_DEMONSTRATION
+created_by,demo-9a0efee74a05-contributor
+created_at,2026-12-24 14:10:17.736625
+result,CALCULATED
+
+OPEN POINTS,0
+code,process,good,precursor,stage,field
+
+RESULT,2
+good,cn,tonnes,direct,indirect,specific,embedded_t,default_share_pct
+Reinforcing bar,72142000,18000.0,4.602468,0.0,4.602468,82844.424,98.37043951201834
+Angles,72162100,2000.0,4.602468,0.0,4.602468,9204.936,98.37043951201834

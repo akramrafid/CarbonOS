@@ -170,6 +170,9 @@ export async function resetDemoSession() {
   return newSession;
 }
 
+/** The fictional supplier works in an organization of its own; everybody else in the factory's. */
+export const personaOrganization = (session) => session.personas?.[session.active_persona]?.organization_id || session.tenant_id;
+
 export function switchDemoPersona(personaName) {
   const session = getStoredDemoSession();
   if (!session || !session.personas || !session.personas[personaName]) {
@@ -178,7 +181,7 @@ export function switchDemoPersona(personaName) {
   session.active_persona = personaName;
   saveDemoSession(session);
   const personaToken = session.personas[personaName].token;
-  setEsgSession({ token: personaToken, organizationId: session.tenant_id });
+  setEsgSession({ token: personaToken, organizationId: personaOrganization(session) });
   return session;
 }
 
@@ -256,7 +259,7 @@ export async function loadSession() {
   if (demo) {
     const activePersona = demo.active_persona || 'owner';
     const activeToken = demo.personas?.[activePersona]?.token || demo.access_token;
-    setEsgSession({ token: activeToken, organizationId: demo.tenant_id });
+    setEsgSession({ token: activeToken, organizationId: personaOrganization(demo) });
     return {
       name: null, // shown as the active role, in the page's language
       email: null,
