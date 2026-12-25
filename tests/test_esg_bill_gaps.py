@@ -16,7 +16,7 @@ import unittest
 from decimal import Decimal
 
 sys.path.insert(0, os.path.dirname(__file__))
-from esg_harness import ESGApiTestCase, auth  # noqa: E402
+from esg_harness import pdf_page, ESGApiTestCase, auth  # noqa: E402
 from esg_rag import bill_extract as bx  # noqa: E402
 from esg_rag import bill_profiles as bp  # noqa: E402
 
@@ -162,7 +162,7 @@ class BillGapsAndIntakeTest(ESGApiTestCase):
         self.assertEqual(res.status_code, 422)
 
     def test_duplicate_upload_rejection_by_sha256(self):
-        pdf_bytes = b"%PDF-1.4\n1 0 obj\n<< /Title (Test Invoice) >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n"
+        pdf_bytes = pdf_page("Test Invoice")
         files = {"file": ("invoice_may.pdf", io.BytesIO(pdf_bytes), "application/pdf")}
         data = {"facility_id": self.facility_id}
 

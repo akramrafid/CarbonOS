@@ -1,0 +1,77 @@
+{
+ "machine": "arm64, 11 CPUs",
+ "database": "postgresql+psycopg2",
+ "reading_processes": 1,
+ "commit": "f9f1b97e5a5cc216d7b30ffd9acc7245c81a6a8e",
+ "web_service_ready_s": 1.49,
+ "web_service_idle_mb": 136,
+ "demo_workspace_ms": 2662,
+ "copilot_first_question_ms": 1117,
+ "copilot_first_question_on_a_second_table_ms": 28,
+ "copilot_one_person": {
+  "n": 60,
+  "median_ms": 18,
+  "p95_ms": 55,
+  "max_ms": 57
+ },
+ "copilot_4_at_once": {
+  "n": 120,
+  "median_ms": 102,
+  "p95_ms": 139,
+  "max_ms": 234,
+  "per_second": 43.3
+ },
+ "copilot_10_at_once": {
+  "n": 120,
+  "median_ms": 231,
+  "p95_ms": 279,
+  "max_ms": 314,
+  "per_second": 46.1
+ },
+ "copilot_20_at_once": {
+  "n": 120,
+  "median_ms": 421,
+  "p95_ms": 535,
+  "max_ms": 641,
+  "per_second": 45.7
+ },
+ "reading_service_start_to_first_result_s": 2.83,
+ "digital_pdf": {
+  "upload_ms": 14,
+  "until_ready_for_review_s": 1.46,
+  "status": "NEEDS_REVIEW"
+ },
+ "copilot_while_documents_are_read": {
+  "n": 30,
+  "median_ms": 14,
+  "p95_ms": 53,
+  "max_ms": 54
+ },
+ "scan": {
+  "kilobytes": 300,
+  "upload": {
+   "n": 8,
+   "median_ms": 12,
+   "p95_ms": 14,
+   "max_ms": 14
+  },
+  "queue_of": 8,
+  "all_ready_for_review_s": 18.1,
+  "statuses": [
+   "NEEDS_REVIEW"
+  ],
+  "seconds_per_page": 2.26
+ },
+ "scan_of_20_pages": {
+  "kilobytes": 4261,
+  "upload_ms": 31,
+  "until_ready_for_review_s": 40.5,
+  "status": "NEEDS_REVIEW"
+ },
+ "peak_memory_mb": {
+  "reading_service_1": 95,
+  "reading_service_1_children": 430,
+  "web_service": 185,
+  "web_service_children": 0
+ }
+}

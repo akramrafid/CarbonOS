@@ -29,7 +29,7 @@ from sqlalchemy.pool import StaticPool  # noqa: E402
 from carbon_monitoring.database import Base  # noqa: E402
 from esg_rag import models  # noqa: E402,F401
 from esg_rag.database import EsgBase, get_db, upgrade  # noqa: E402
-from esg_rag import ledger_models, tenancy  # noqa: E402,F401
+from esg_rag import demo, ledger_models, tenancy  # noqa: E402,F401
 from esg_rag.models import ESGMembership  # noqa: E402
 from esg_rag.router import router  # noqa: E402
 
@@ -100,12 +100,29 @@ def auth(sub, org=None):
     return h
 
 
+def pdf_page(*lines) -> bytes:
+    """A small PDF with one page of text, so that uploads in tests are real documents."""
+    text = " ".join(f"({line}) Tj 0 -16 Td" for line in lines)
+    stream = f"BT /F1 11 Tf 60 740 Td {text} ET".encode("latin-1")
+    objects = [b"<< /Type /Catalog /Pages 2 0 R >>", b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+               b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+               b"<< /Length %d >>\nstream\n%s\nendstream" % (len(stream), stream),
+               b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"]
+    out, at = b"%PDF-1.4\n", []
+    for n, body in enumerate(objects, start=1):
+        at.append(len(out))
+        out += b"%d 0 obj\n%s\nendobj\n" % (n, body)
+    table = b"".join(b"%010d 00000 n \n" % a for a in at)
+    return out + b"xref\n0 6\n0000000000 65535 f \n" + table + b"trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n" % len(out)
+
+
 # A Bangladesh grid factor needs its document before a real report may use it. Test values point at a test document.
 EVIDENCE = {"source_file_sha256": "0" * 64, "source_page_number": 1, "source_url": "https://example.org/test-fixture"}
 
 
 class ESGApiTestCase(unittest.TestCase):
     def setUp(self):
+        demo._demo_session_limiter._hits.clear()  # one limiter per process: without this, a test pays for earlier ones
         self.engine = make_engine()
         self.Session = sessionmaker(bind=self.engine)  # the tables' owner: sets up and inspects, sees every row
         self.ServiceSession = sessionmaker(bind=service_engine(self.engine), autoflush=False)  # as SessionLocal

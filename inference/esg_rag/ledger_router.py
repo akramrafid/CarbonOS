@@ -253,7 +253,8 @@ def run(fn, *args, **kwargs):
     try:
         return fn(*args, **kwargs)
     except DomainError as e:
-        raise HTTPException(e.status, e.message)
+        code = getattr(e, "code", None)
+        raise HTTPException(e.status, e.message, headers={"X-Error-Code": code} if code else None)
 
 
 def _list(db, model, principal, limit, offset, *filters, order=None):

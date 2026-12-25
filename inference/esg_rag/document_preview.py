@@ -81,7 +81,7 @@ def _render_pdf(data: bytes, page: int, extraction_source: str) -> PagePreview:
 
 
 def _render_raster(data: bytes, page: int) -> PagePreview:
-    from PIL import Image, UnidentifiedImageError
+    from PIL import Image, ImageOps, UnidentifiedImageError
 
     try:
         image = Image.open(io.BytesIO(data))
@@ -93,20 +93,36 @@ def _render_raster(data: bytes, page: int) -> PagePreview:
         width, height = image.size
         if width < 1 or height < 1 or width * height > MAX_OCR_PIXELS:
             raise PreviewUnavailable("image dimensions outside the limits")
-        if page != 1:  # OCR reads the first frame only, so that is the page the boxes refer to
+        frames = min(getattr(image, "n_frames", 1), MAX_PDF_PAGES) if image.format == "TIFF" else 1
+        if page > frames:
             raise PageNotFound(page)
         try:
-            image.seek(0)
+            image.seek(page - 1)
+            width, height = image.size
+            if width * height > MAX_OCR_PIXELS:
+                raise PreviewUnavailable("image dimensions outside the limits")
             image.draft("RGB", (MAX_EDGE_PX, MAX_EDGE_PX))  # JPEG decodes at a reduced scale; a no-op for other formats
             image.thumbnail((MAX_EDGE_PX, MAX_EDGE_PX))      # shrink before the RGB copy, so peak memory stays small
-            frame = image.convert("RGB")
+            turned = image.getexif().get(0x0112, 1) >= 5  # the phone was held upright; ocr.py reads it upright too
+            frame = ImageOps.exif_transpose(image).convert("RGB")
         except (OSError, ValueError, Image.DecompressionBombError) as e:
             raise PreviewUnavailable("image could not be decoded") from e
-    return PagePreview(_png(frame), 1, float(width), float(height))
+    return PagePreview(_png(frame), frames, float(height if turned else width), float(width if turned else height))
 
 
-def render_page(data: bytes, page: int, extraction_source: str) -> PagePreview:
-    """One page as a newly encoded PNG, plus the coordinate space of that page's extracted boxes."""
+def _turn(preview: PagePreview, rotation: int) -> PagePreview:
+    from PIL import Image
+    if rotation not in (90, 180, 270):
+        return preview
+    with Image.open(io.BytesIO(preview.png)) as image:
+        png = _png(image.rotate(-rotation, expand=True))
+    w, h = preview.coord_width, preview.coord_height
+    return PagePreview(png, preview.page_count, *((w, h) if rotation == 180 else (h, w)))
+
+
+def render_page(data: bytes, page: int, extraction_source: str, rotation: int = 0) -> PagePreview:
+    """One page as a newly encoded PNG, plus the coordinate space of that page's extracted boxes. rotation is the turn
+    OCR needed to read the page (Page.rotation), so the reader sees it upright and the boxes fit."""
     if page < 1:
         raise PageNotFound(page)
     if data[:5] == b"%PDF-":
@@ -121,6 +137,6 @@ def render_page(data: bytes, page: int, extraction_source: str) -> PagePreview:
     if not PDFIUM_LOCK.acquire(timeout=PREVIEW_LOCK_WAIT_S):
         raise PreviewBusy()
     try:
-        return render(data, page, extraction_source)
+        return _turn(render(data, page, extraction_source), rotation)
     finally:
         PDFIUM_LOCK.release()

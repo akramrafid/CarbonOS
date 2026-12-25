@@ -11,7 +11,7 @@ verbatim: false
 **Publisher**: World Resources Institute (WRI) & World Business Council for Sustainable Development (WBCSD)  
 **Year**: 2004 / 2015  
 **Version**: Corporate Standard (revised 2004), Scope 2 Guidance (2015), Scope 3 Standard (2011)  
-**License**: Creative Commons Attribution 4.0 International (CC-BY-4.0)  
+**License**: Summary written for this project by an AI agent. It gives no rights in the original documents.  
 **URL**: https://ghgprotocol.org/standards  
 
 ## 1. Accounting Principles

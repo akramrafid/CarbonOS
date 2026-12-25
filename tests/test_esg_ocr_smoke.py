@@ -17,8 +17,10 @@ from esg_rag.bill_text import to_ascii_digits  # noqa: E402
 REQUIRED = os.environ.get("ESG_REQUIRE_OCR") == "1"
 BENGALI_FONTS = ("/usr/share/fonts/truetype/noto/NotoSansBengali-Regular.ttf",
                  "/usr/share/fonts/truetype/lohit-bengali/Lohit-Bengali.ttf",
+                 "/System/Library/Fonts/Supplemental/Bangla Sangam MN.ttc",
                  r"C:\Windows\Fonts\Nirmala.ttf", r"C:\Windows\Fonts\Nirmala.ttc", r"C:\Windows\Fonts\vrinda.ttf")
-LATIN_FONTS = ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", r"C:\Windows\Fonts\arial.ttf")
+LATIN_FONTS = ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/System/Library/Fonts/Supplemental/Arial.ttf",
+               r"C:\Windows\Fonts\arial.ttf")
 
 
 def _first(paths):

@@ -41,6 +41,7 @@ from .doc_extraction_contract import (
     ExtractedFieldProposal,
 )
 from .ocr_fallback import is_vision_llm_enabled
+from .bill_extract import get_field_confidence_threshold
 
 
 def _safe_check_tesseract() -> Tuple[bool, str, List[str]]:
@@ -56,19 +57,6 @@ log = logging.getLogger("esg.doc_intel")
 # Default promoted after Gate E validation (`--split val`, 7/7 pre-registered promotion rules passed);
 # frozen prior to held-out `--split test` execution.
 DEFAULT_METHOD = "candidate_b_layout_guarded_v1"
-
-# Per-field OCR confidence thresholds matching bill_service.FIELD_CONFIDENCE_THRESHOLDS
-_OCR_THRESHOLDS: Dict[str, float] = {
-    "energy.kwh.total": 0.85,
-    "gas.volume.total": 0.85,
-    "gas.volume.corrected": 0.85,
-    "cost.total": 0.85,
-    "account.number": 0.80,
-    "meter.serial": 0.80,
-    "period.start": 0.80,
-    "period.end": 0.80,
-}
-_DEFAULT_OCR_THRESHOLD = 0.75
 
 # Canonical unit alias map (EN + BN + currency symbols) across dimensions so mismatches are caught cleanly
 _UNIT_ALIAS_TO_CANONICAL: Dict[str, str] = {
@@ -813,7 +801,7 @@ def _run_structured_candidate(
             chosen = valid_matches[0]
             _, val_obj, val_str, canon, raw_l, words, page, box, conf, _ = chosen
             used_ids.update(id(w) for w in words)
-            thresh = _OCR_THRESHOLDS.get(p.key, _DEFAULT_OCR_THRESHOLD)
+            thresh = get_field_confidence_threshold(p.key)
             if abstain_low_ocr and prep_doc.source == "ocr" and conf is not None and conf < thresh:
                 proposals.append(ExtractedFieldProposal(
                     parameter_key=p.key, group_index=path, state="abstained",

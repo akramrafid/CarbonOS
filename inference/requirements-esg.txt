@@ -18,5 +18,7 @@ pypdfium2>=5.9,<6  # PDFium page renderer: OCR rasterising and the inert Evidenc
 PyYAML>=6.0
 pint==0.24.4
 pytesseract==0.3.13  # local OCR; the tesseract binary with the ben and eng models is installed separately
+Pillow
+opencv-python-headless  # straightens and cleans a scanned page before OCR
 python-docx
 uvicorn>=0.34

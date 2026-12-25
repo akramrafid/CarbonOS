@@ -872,10 +872,12 @@ def build_default_registry(
     audited, coverage = inspect_official_manifest(official_manifest_path)
 
     if include_official:
+        from .corpus_governance import load, may_cite
+        governed = load()
         for entry in audited:
-            if not entry.get("sha256_verified"):
-                continue
             fname = str(entry["filename"])
+            if not entry.get("sha256_verified") or not may_cite(fname, str(entry["sha256"]), governed):
+                continue
             sid = Path(fname).stem.lower()
             reg.ingest_pdf(
                 pdf_path=Path(str(entry["file_path"])),

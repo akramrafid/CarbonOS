@@ -10,8 +10,9 @@ import { Button, Input, Notice, Panel, Select, StatusBadge, formatQuantity, keep
 import { esgDownloadBlob, esgFetch, esgSend } from '../../../lib/esgApi';
 import { getStoredDemoSession } from '../../../lib/esgAuth';
 import { sectionHref } from '../../../config/workspaceSections';
+import { Finding } from './evidence/Finding';
 import SourceRegionMap from './evidence/SourceRegionMap';
-import { PreviewStatus, usePagePreview } from './evidence/DocumentReview';
+import { PreviewStatus, usePagePreview } from './evidence/pagePreview';
 import { documentName, linkedActivityRecords, pagesWithBoxes, valueReviewState } from './evidence/evidenceModel';
 
 const SHOWN = new Set(['extracted', 'confirmed', 'corrected', 'entered', 'rejected']);
@@ -98,7 +99,7 @@ function ValueForm({ definition, initial, busy, onSave, onCancel }) {
   );
 }
 
-function ValueRow({ value, definition, label, selected, busy, onSelect, onReview }) {
+function ValueRow({ value, definition, label, selected, unsure, busy, onSelect, onReview }) {
   const { t } = useTranslation();
   const [editing, setEditing] = useState(false);
   const { state, status } = valueReviewState(value);
@@ -116,6 +117,7 @@ function ValueRow({ value, definition, label, selected, busy, onSelect, onReview
         <div><dt className="text-caption text-fg-secondary">{t('workspace.intake.printed')}</dt><dd className="break-words text-fg-primary">{value.raw_text || '—'}</dd></div>
         <div><dt className="text-caption text-fg-secondary">{t('workspace.intake.read')}</dt><dd className="break-words text-base font-semibold tabular-nums text-fg-primary">{readable ? `${value.unit ? formatQuantity(value.value_text) : value.value_text} ${value.unit || ''}` : t('workspace.intake.notRead')}</dd></div>
       </dl>
+      {unsure && state === 'awaiting' && <p className="text-ui text-status-warning" data-unsure>{t('workspace.intake.unsure')}</p>}
       {editing || (!readable && state === 'awaiting') ? (
         <ValueForm definition={definition} initial={value} busy={busy} onSave={(v, unit) => review('correct', { value: v, unit })} onCancel={readable ? () => setEditing(false) : null} />
       ) : (
@@ -140,9 +142,11 @@ function CheckStep({ bill, gaps, definitions, onChanged, onNext, onRestart }) {
   const selected = values.find((v) => v.id === selectedId);
   const [page, setPage] = useState(1);
   const shownPage = Number(selected?.page) || page;
-  const preview = usePagePreview(bill.id, shownPage);
+  const preview = usePagePreview(`/api/esg/bills/${bill.id}/document`, shownPage);
   const labelOf = (key, labels = definitions[key]?.labels) => labels?.[i18n.language] || labels?.en || key;
-  const missing = gaps?.missing_required || [];
+  // A required value that stands on the page but could not be read already has its row, with a place to type it.
+  const missing = (gaps?.missing_required || []).filter((m) => !waiting.some((v) => v.parameter_key === m.field));
+  const unsure = new Set((gaps?.low_confidence || []).map((f) => f.field));
   const problems = (bill.findings || []).filter((f) => f.blocking);
   const blocked = waiting.length > 0 || missing.length > 0 || problems.length > 0;
 
@@ -179,7 +183,7 @@ function CheckStep({ bill, gaps, definitions, onChanged, onNext, onRestart }) {
           <h3 className="text-base font-semibold text-fg-primary">{t('workspace.intake.values')}</h3>
           <ul ref={list} className="space-y-3">
             {values.map((v) => (
-              <ValueRow key={v.id} value={v} definition={definitions[v.parameter_key]} label={labelOf(v.parameter_key)} selected={v.id === selectedId}
+              <ValueRow key={v.id} value={v} definition={definitions[v.parameter_key]} label={labelOf(v.parameter_key)} selected={v.id === selectedId} unsure={unsure.has(v.parameter_key)}
                 busy={action.busy} onSelect={() => setSelectedId(v.id)} onReview={review} />
             ))}
             {missing.map((m) => (
@@ -194,7 +198,7 @@ function CheckStep({ bill, gaps, definitions, onChanged, onNext, onRestart }) {
           {problems.length > 0 && (
             <div role="alert" className="space-y-1 text-ui text-status-danger">
               <p className="font-semibold">{t('workspace.intake.problems')}</p>
-              <ul className="list-disc pl-5">{problems.map((f, i) => <li key={i}>{f.detail || f.code}</li>)}</ul>
+              <ul className="space-y-1">{problems.map((f, i) => <Finding key={i} finding={f} />)}</ul>
             </div>
           )}
           <MainButton onClick={onNext} disabled={blocked || action.busy}>{t('workspace.intake.toSend')}</MainButton>

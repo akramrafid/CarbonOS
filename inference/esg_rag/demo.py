@@ -19,7 +19,7 @@ from . import demo_seed, tenancy
 from .auth import Principal, expired_demo_subject, get_access_mode, mint_token, require
 from .config import CORPUS_TENANT_DOCS
 from .database import SessionLocal, get_db
-from .ledger_models import Bill
+from .ledger_models import EvidenceDocument
 from .models import ESGDocument, ESGOrganization
 
 log = logging.getLogger("esg.demo")
@@ -73,18 +73,13 @@ def enforce_demo_upload_limits(db: Session, principal: Principal, file_size_byte
         limit_label = f"{max_bytes // (1024 * 1024)} MB" if max_bytes >= 1024 * 1024 else f"{max_bytes} bytes"
         raise HTTPException(413, f"Demo workspace uploads are limited to {limit_label} per file.")
     max_uploads = max(1, int(os.getenv("ESG_DEMO_MAX_UPLOADS_PER_ORG", "5")))
-    doc_count = (
-        db.query(ESGDocument.id)
-        .filter(ESGDocument.tenant_id == principal.organization_id, ESGDocument.corpus == CORPUS_TENANT_DOCS)
-        .count()
-    )
-    bill_count = (
-        db.query(Bill.id)
-        .filter(Bill.organization_id == principal.organization_id)
-        .count()
-    )
-    # The bills that come with the dataset do not use up the visitor's allowance.
-    if doc_count + max(0, bill_count - demo_seed.seeded_bill_count()) >= max_uploads:
+    documents = db.query(ESGDocument.id).filter(ESGDocument.tenant_id == principal.organization_id, ESGDocument.corpus ==
+                                                CORPUS_TENANT_DOCS, ESGDocument.file_type != "evidence").count()
+    # The documents that come with the dataset do not use up the visitor's allowance.
+    evidence = db.query(EvidenceDocument.id).filter(EvidenceDocument.organization_id == principal.organization_id,
+                                                    EvidenceDocument.sha256.isnot(None),
+                                                    EvidenceDocument.origin != "demo_dataset").count()
+    if documents + evidence >= max_uploads:
         raise HTTPException(
             429,
             f"Demo workspace upload quota reached ({max_uploads} files max). Reset the demo workspace to test additional files.",
@@ -253,10 +248,12 @@ def reset_demo_session(
 
 
 @router.get("/sample-bill")
-def sample_bill(principal: Principal = Depends(require("read"))):
-    """The fictional bill the visitor uploads. Marked as a demonstration on the page itself."""
+def sample_bill(scan: bool = False, principal: Principal = Depends(require("read"))):
+    """The fictional bill the visitor uploads, as a file with text or as a scan. The page itself says it is not real."""
     if not principal.is_demo:
         raise HTTPException(403, "The sample bill is only for demo workspaces.")
     name = demo_seed.live_bill()["file"]
-    return Response((demo_seed.FIXTURE_DIR / "bills" / name).read_bytes(), media_type="application/pdf",
+    if scan:
+        name = name.replace(".pdf", "-scan.jpg")
+    return Response((demo_seed.FIXTURE_DIR / "bills" / name).read_bytes(), media_type="image/jpeg" if scan else "application/pdf",
                     headers={"Content-Disposition": f'attachment; filename="{name}"', "X-Content-Type-Options": "nosniff"})

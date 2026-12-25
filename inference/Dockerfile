@@ -37,7 +37,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     tesseract-ocr-eng \
     tesseract-ocr-ben \
     && rm -rf /var/lib/apt/lists/* \
-    && useradd --create-home --uid 10001 --shell /bin/bash carbonos
+    && useradd --create-home --uid 10001 --shell /bin/bash carbonos \
+    && mkdir -p /app/data/documents && chown -R carbonos /app/data
 
 COPY --from=builder /root/.local /home/carbonos/.local
 COPY --chown=carbonos:carbonos inference/ /app/inference/

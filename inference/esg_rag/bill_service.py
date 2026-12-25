@@ -11,14 +11,16 @@ import hashlib
 from decimal import Decimal, localcontext
 from typing import Dict, List, Optional, Sequence
 
-from sqlalchemy import or_, update
+from sqlalchemy import and_, or_, update
 
 from . import bill_extract as bx
+from .bill_extract import DEFAULT_OCR_CONFIDENCE_THRESHOLD, get_field_confidence_threshold  # noqa: F401 (used by tests and the reading evaluation)
 from . import bill_profiles as bp
 from . import bill_rules
 from . import ledger
 from .ledger import DomainError, _get, _jsonable, _need, audit
 from . import document_store
+from . import evidence_service
 
 from . import accounting, uncertainty
 
@@ -36,32 +38,6 @@ ANALYSED = ("confirmed", "corrected", "entered", "derived")
 DIMENSIONS = ("organization", "facility", "meter", "band", "period")
 EMPTY_PROFILE = {"parameters": {}, "groups": {"bill": None}, "fields": [], "tables": [], "sections": {},
                  "rules": [], "derived": []}
-
-FIELD_CONFIDENCE_THRESHOLDS = {
-    "energy.kwh.total": 0.85,
-    "gas.volume.total": 0.85,
-    "invoice.amount.total": 0.85,
-    "account.number": 0.80,
-    "meter.serial": 0.80,
-    "period.start": 0.80,
-    "period.end": 0.80,
-    "customer.name": 0.70,
-    "customer.address": 0.65,
-}
-DEFAULT_OCR_CONFIDENCE_THRESHOLD = 0.75
-
-
-def get_field_confidence_threshold(field_key: str, profile: Optional[BillProfile] = None) -> float:
-    """Return required OCR confidence threshold for a field, allowing profile override."""
-    if profile and isinstance(profile.definition, dict):
-        for f in profile.definition.get("fields") or []:
-            if f.get("key") == field_key and "min_confidence" in f:
-                try:
-                    return float(f["min_confidence"])
-                except (ValueError, TypeError):
-                    pass
-    return FIELD_CONFIDENCE_THRESHOLDS.get(field_key, DEFAULT_OCR_CONFIDENCE_THRESHOLD)
-
 
 # --- shared ------------------------------------------------------------------------------------
 
@@ -266,7 +242,9 @@ def approve_definition(db, principal, model, row_id: str):
 
 def _document_json(doc: bx.Document) -> dict:
     return {"source": doc.source, "pages": [{"words": [{"text": w.text, "bbox": list(w.bbox), "confidence": w.confidence}
-                                                       for w in page.words]} for page in doc.pages]}
+                                                       for w in page.words],
+                                             **({"rotation": page.rotation} if page.rotation else {}),
+                                             **({"state": page.state} if page.state != "read" else {})} for page in doc.pages]}
 
 
 def _approved_profiles(db, principal) -> List[BillProfile]:
@@ -289,8 +267,11 @@ def check_upload(db, principal, facility_id: str) -> None:
 
 
 def create_bill(db, principal, facility_id: str, doc: bx.Document, filename: Optional[str] = None,
-                profile_id: Optional[str] = None) -> Bill:
-    """Store the document's words, detect the profile among APPROVED versions (or use the one a person chose),
+                profile_id: Optional[str] = None, evidence: Optional[dict] = {"origin": "manual_entry"},
+                created_by: Optional[str] = None) -> Bill:
+    """evidence: how the source document came in, for its record. None when the caller keeps that record and commits.
+
+    Store the document's words, detect the profile among APPROVED versions (or use the one a person chose),
     extract long-form values and validate them. No profile → UNKNOWN_PROFILE, all numbers kept as candidates."""
     _need(principal, "write")
     _get(db, Facility, principal, facility_id)
@@ -300,14 +281,16 @@ def create_bill(db, principal, facility_id: str, doc: bx.Document, filename: Opt
     bill = Bill(organization_id=principal.organization_id, facility_id=facility_id, status="UNKNOWN_PROFILE",
                 source=doc.source, filename=(filename or "")[:255] or None,
                 document_sha256=hashlib.sha256(bp.canonical_json(document).encode()).hexdigest(),
-                document=document, findings=[], created_by=principal.sub)
+                document=document, findings=[], created_by=created_by or principal.sub)
     db.add(bill)
     db.flush()
     _read(db, principal, bill, doc, profile_id)
     audit(db, principal, "bill.create", "bill", bill.id, {"status": bill.status, "profile_key": bill.profile_key,
                                                           "profile_version": bill.profile_version,
                                                           "document_sha256": bill.document_sha256})
-    db.commit()
+    if evidence is not None:
+        evidence_service.register_bill(db, principal, bill, doc, **evidence)
+        db.commit()
     return bill
 
 
@@ -345,12 +328,18 @@ def _extracted(values: Sequence[BillValue], params) -> List[bx.Extracted]:
             for v in values if v.status in LIVE and v.parameter_key in params]
 
 
+def _unread_pages(bill: Bill) -> List[dict]:
+    pages = [str(n) for n, p in enumerate((bill.document or {}).get("pages") or [], start=1) if p.get("state") == "not_read"]
+    return [{"code": "PAGE_NOT_READ", "blocking": False, "group_index": "", "rule": "PAGE_NOT_READ",
+             "detail": f"No text could be read on page {', '.join(pages)}: look at it in the original"}] if pages else []
+
+
 def _refresh(db, principal, bill: Bill):
     """Recompute derived values (updated in place) and findings from the bill's current values."""
     profile = db.get(BillProfile, bill.profile_id) if bill.profile_id else None
     if profile is None:
         bill.findings = [{"code": bill.status, "blocking": True, "group_index": "", "rule": bill.status,
-                          "detail": "No approved profile matches this document: a person must assign one"}]
+                          "detail": "No approved profile matches this document: a person must assign one"}] + _unread_pages(bill)
         return
     values = _bill_rows(db, bill)
     params = bx.profile_parameters(profile.definition)
@@ -375,7 +364,7 @@ def _refresh(db, principal, bill: Bill):
                          "detail": f"{profile.profile_key} v{profile.version} is {profile.status}: values can be "
                                    "reviewed, but the bill cannot be posted to the ledger until a second person "
                                    "approves the profile"})
-    findings += _period_findings(db, principal, bill, rows)
+    findings += _period_findings(db, principal, bill, rows) + _unread_pages(bill)
     bill.findings = _jsonable(findings)
 
 
@@ -386,20 +375,39 @@ def _bill_period(rows) -> tuple:
 
 
 def _period_findings(db, principal, bill, rows) -> List[dict]:
-    """Overlap / gap against the other bills of the same profile and account."""
+    """Against the organization's other bills: the same bill number, an overlapping or missing period for the same
+    account, and one meter billed twice for the same days. The database finds the bills that share an identifier."""
     account, start, end = _bill_period(rows)
-    if not (account and isinstance(start, dt.date) and isinstance(end, dt.date)):
+    mine = {(r.key, r.value) for r in rows if r.key in ("account.number", "bill.number", "meter.serial") and r.value}
+    if not mine:
         return []
-    others = db.query(Bill).filter(Bill.organization_id == principal.organization_id, Bill.id != bill.id,
-                                   Bill.profile_key == bill.profile_key, Bill.status.in_(("EXTRACTED", "POSTED"))).all()
-    identity = (bill.profile_key, account)
-    series = [(identity, start, end)]
-    for other in others:
+    shared = db.query(BillValue).join(Bill, Bill.id == BillValue.bill_id).filter(
+        BillValue.organization_id == principal.organization_id, BillValue.bill_id != bill.id, BillValue.status.in_(LIVE),
+        Bill.status.in_(("EXTRACTED", "POSTED")),
+        or_(*(and_(BillValue.parameter_key == k, BillValue.value_text == _text(v)) for k, v in mine))).all()
+    others = {b.id: b for b in db.query(Bill).filter(Bill.id.in_({v.bill_id for v in shared}))} if shared else {}
+    same = lambda key: [others[i] for i in sorted({v.bill_id for v in shared if v.parameter_key == key})]
+    out = [bx._finding("DUPLICATE_BILL_NUMBER", True, "", f"bill {o.id} has the same bill number", "bill.number")
+           for o in same("bill.number") if o.profile_key == bill.profile_key]
+    if not (isinstance(start, dt.date) and isinstance(end, dt.date)):
+        return out
+
+    def period(other):
         profile = db.get(BillProfile, other.profile_id)
-        a, s, e = _bill_period(_extracted(_bill_rows(db, other), bx.profile_parameters(profile.definition)))
-        if a == account and isinstance(s, dt.date) and isinstance(e, dt.date):
-            series.append((identity, s, e))
-    return [f for f in bx.period_findings(series) if str(start) in f["detail"] or str(end) in f["detail"]]
+        _, s, e = _bill_period(_extracted(_bill_rows(db, other), bx.profile_parameters(profile.definition)))
+        return (s, e) if isinstance(s, dt.date) and isinstance(e, dt.date) else None
+
+    series, seen = [((bill.profile_key, account), start, end)], set()
+    for other in same("account.number"):
+        if other.profile_key == bill.profile_key and (span := period(other)):
+            seen.add(other.id)
+            series.append(((bill.profile_key, account), *span))
+    out += [f for f in bx.period_findings(series) if str(start) in f["detail"] or str(end) in f["detail"]]
+    for other in same("meter.serial"):
+        if other.id not in seen and (span := period(other)) and span[0] <= end and start <= span[1]:
+            out.append(bx._finding("METER_PERIOD_OVERLAP", True, "", f"bill {other.id} bills the same meter for "
+                                   f"{span[0]}..{span[1]}", "meter.serial"))
+    return out
 
 
 def _bill_profile_params(db, principal, bill) -> Dict[str, bp.Parameter]:
@@ -434,7 +442,7 @@ def review_value(db, principal, value_id: int, action: str, value: Optional[str]
     if action == "confirm":
         if v.value_text is None:
             raise DomainError(422, "Nothing was read for this value: correct it with the value printed on the bill")
-        v.status = "confirmed"
+        v.status = "corrected" if v.extracted_value_text not in (None, v.value_text) else "confirmed"  # what was read stays wrong
     elif action == "correct":
         if not (value or "").strip():
             raise DomainError(422, "A correction needs the value printed on the bill")
@@ -447,7 +455,7 @@ def review_value(db, principal, value_id: int, action: str, value: Optional[str]
         except (bx.BillParseError, ValueError, ArithmeticError, TypeError, AttributeError) as e:
             raise DomainError(422, f"{p.key}: {e}")
         if v.extracted_value_text is None:
-            v.extracted_value_text = v.value_text
+            v.extracted_value_text = v.value_text or ""  # "" = nothing was read
         v.value_text, v.unit, v.status = _text(normalised), canonical, "corrected"
     elif action == "reject":
         v.status = "rejected"
@@ -774,6 +782,7 @@ def post_bill(db, principal, bill_id: str, period_id: str) -> List:
     blocking = sorted({f["code"] for f in bill.findings if f["blocking"]})
     if blocking:
         raise DomainError(409, f"The bill has blocking findings: {', '.join(blocking)}")
+    evidence_service.may_post(db, principal, bill)
     values = _bill_rows(db, bill)
     pending = [v for v in values if v.status == "extracted"]
     if pending:

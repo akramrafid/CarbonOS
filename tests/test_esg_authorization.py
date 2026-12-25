@@ -17,7 +17,7 @@ import unittest
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(__file__))
-from esg_harness import ESGApiTestCase, auth, token  # noqa: E402
+from esg_harness import pdf_page, ESGApiTestCase, auth, token  # noqa: E402
 from esg_rag import bill_profiles as bp  # noqa: E402
 from esg_rag import document_store  # noqa: E402
 
@@ -25,14 +25,6 @@ API = "/api/esg"
 SHARED = bp.PROFILE_DIR.parent.parent.parent / "tests" / "fixtures" / "bill_cases" / "_shared" / "synthetic_grid_profile.yaml"
 GRID_YAML = SHARED.read_text(encoding="utf-8")
 PARAMS_YAML = (bp.PROFILE_DIR / "parameters.yaml").read_text(encoding="utf-8")
-
-
-def _pdf(text: str) -> bytes:
-    return (
-        f"%PDF-1.4\n1 0 obj\n<< /Title ({text}) >>\nendobj\n"
-        f"2 0 obj\n<< /Pages 1 0 R >>\nendobj\n"
-        f"xref\n0 3\n0000000000 65535 f \ntrailer\n<< /Root 1 0 R >>\nstartxref\n100\n%%EOF\n"
-    ).encode("utf-8")
 
 
 class ESGAuthorizationNegativeTest(ESGApiTestCase):
@@ -62,7 +54,7 @@ class ESGAuthorizationNegativeTest(ESGApiTestCase):
 
         # Create Bill in Org A
         with mock.patch.dict(os.environ, {"ESG_RETAIN_SOURCE_DOCUMENTS": "true"}):
-            pdf_bytes = _pdf("Test Bill A")
+            pdf_bytes = pdf_page("Test Bill A")
             self.pdf_bytes = pdf_bytes
             self.pdf_sha256 = hashlib.sha256(pdf_bytes).hexdigest()
             files = {"file": ("bill_a.pdf", io.BytesIO(pdf_bytes), "application/pdf")}

@@ -56,6 +56,18 @@ BILL_SOURCES = ("pdf_text", "ocr", "manual")
 BILL_VALUE_STATUSES = ("extracted", "confirmed", "corrected", "entered", "rejected", "unmapped", "derived", "superseded")
 
 
+DOCUMENT_STATUSES = ("DRAFT", "UPLOADED", "PROCESSING", "EXTRACTED", "NEEDS_REVIEW", "APPROVED", "REJECTED", "SUPERSEDED",
+                     "ARCHIVED")
+DOCUMENT_TYPES = ("electricity_bill", "gas_bill", "fuel_record", "refrigerant_record", "renewable_record", "meter_reading",
+                  "supplier_declaration", "factor_source", "environmental_compliance", "other")
+DOCUMENT_ORIGINS = ("upload", "guided_intake", "manual_entry", "demo_dataset")
+DOCUMENT_SENSITIVITY = ("internal", "confidential", "restricted")
+DOCUMENT_LANGUAGES = ("en", "bn", "mixed", "unknown")
+SCAN_STATUSES = ("NOT_SCANNED", "CLEAN")
+FILE_STATUSES = ("NONE", "RETAINED", "NOT_RETAINED", "DELETED")
+CLOSED_DOCUMENTS = "status NOT IN ('REJECTED','SUPERSEDED','ARCHIVED')"
+
+
 def _org_fk():
     return Column(String(36), ForeignKey("esg_organization.id", ondelete="CASCADE"), nullable=False, index=True)
 
@@ -691,6 +703,75 @@ class Bill(EsgBase):
     created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
     posted_by = Column(String(255))
     posted_at = Column(DateTime(timezone=True))
+
+
+class EvidenceDocument(EsgBase):
+    """One version of one source document: who brought it, what it is, how it was read and who decided about it.
+    evidence_service.TRANSITIONS says which status may follow which; every change is also an audit event."""
+    __tablename__ = "esg_evidence_document"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id", name="uq_esg_evidence_document_org_id"),
+        ForeignKeyConstraint(["organization_id", "facility_id"], ["esg_facility.organization_id", "esg_facility.id"],
+                             name="fk_esg_evidence_document_facility"),
+        ForeignKeyConstraint(["organization_id", "bill_id"], ["esg_bill.organization_id", "esg_bill.id"],
+                             name="fk_esg_evidence_document_bill"),
+        ForeignKeyConstraint(["organization_id", "supersedes_id"],
+                             ["esg_evidence_document.organization_id", "esg_evidence_document.id"],
+                             name="fk_esg_evidence_document_supersedes"),
+        CheckConstraint(_in("status", DOCUMENT_STATUSES), name="ck_esg_evidence_document_status"),
+        CheckConstraint(_in("document_type", DOCUMENT_TYPES), name="ck_esg_evidence_document_type"),
+        CheckConstraint(_in("origin", DOCUMENT_ORIGINS), name="ck_esg_evidence_document_origin"),
+        CheckConstraint(_in("sensitivity", DOCUMENT_SENSITIVITY), name="ck_esg_evidence_document_sensitivity"),
+        CheckConstraint(_in("language", DOCUMENT_LANGUAGES), name="ck_esg_evidence_document_language"),
+        CheckConstraint(_in("scan_status", SCAN_STATUSES), name="ck_esg_evidence_document_scan"),
+        CheckConstraint(_in("file_status", FILE_STATUSES), name="ck_esg_evidence_document_file"),
+        CheckConstraint("status = 'DRAFT' OR status = 'ARCHIVED' OR sha256 IS NOT NULL", name="ck_esg_evidence_document_hash"),
+        CheckConstraint("status NOT IN ('APPROVED','REJECTED') OR reviewed_by IS NOT NULL",
+                        name="ck_esg_evidence_document_reviewer"),
+        CheckConstraint("status <> 'APPROVED' OR reviewed_by <> uploaded_by", name="ck_esg_evidence_document_dual_control"),
+        CheckConstraint("version >= 1", name="ck_esg_evidence_document_version"),
+        Index("ix_esg_evidence_document_queue", "status", "queued_at"),
+        Index("uq_esg_evidence_document_file", "organization_id", "sha256", unique=True,
+              postgresql_where=text(f"origin = 'upload' AND {CLOSED_DOCUMENTS}"),
+              sqlite_where=text(f"origin = 'upload' AND {CLOSED_DOCUMENTS}")),
+        Index("uq_esg_evidence_document_successor", "organization_id", "supersedes_id", unique=True,
+              postgresql_where=text(CLOSED_DOCUMENTS), sqlite_where=text(CLOSED_DOCUMENTS)),
+    )
+
+    id = Column(String(36), primary_key=True, default=_id)
+    organization_id = _org_fk()
+    facility_id = Column(String(36))
+    bill_id = Column(String(36))
+    supersedes_id = Column(String(36))
+    version = Column(Integer, nullable=False, default=1)
+    document_type = Column(String(30), nullable=False)
+    suggested_type = Column(String(30))  # by the words on the document; shown to the reviewer, never applied
+    sensitivity = Column(String(12), nullable=False, default="confidential")
+    origin = Column(String(15), nullable=False)
+    source_note = Column(String(500))  # where the paper or file came from, in the uploader's words
+    filename = Column(String(255))
+    media_type = Column(String(40))
+    size_bytes = Column(Integer)
+    sha256 = Column(String(64))
+    language = Column(String(8), nullable=False, default="unknown")
+    period_start = Column(Date)
+    period_end = Column(Date)
+    status = Column(String(12), nullable=False)
+    scan_status = Column(String(12), nullable=False, default="NOT_SCANNED")
+    file_status = Column(String(12), nullable=False, default="NONE")
+    extraction_version = Column(String(80))
+    pages = Column(JSON)  # words with boxes, for documents that are not bills
+    findings = Column(JSON, nullable=False, default=list)
+    attempts = Column(Integer, nullable=False, default=0)
+    queued_at = Column(DateTime(timezone=True))
+    lease_until = Column(DateTime(timezone=True))
+    read_ms = Column(Integer)
+    uploaded_by = Column(String(255), nullable=False)
+    created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+    updated_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+    reviewed_by = Column(String(255))
+    reviewed_at = Column(DateTime(timezone=True))
+    review_comment = Column(Text)
 
 
 class BillValue(EsgBase):

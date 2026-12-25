@@ -17,7 +17,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 from . import bill_profiles as bp
 from . import bill_rules
-from .bill_text import BillParseError, normalise_token, parse_date, parse_number
+from .bill_text import AmbiguousNumber, BillParseError, day_first_unproven, normalise_token, parse_date, parse_number
 
 SOURCES = ("pdf_text", "ocr", "manual")
 CHAR_WIDTH, LINE_HEIGHT = 6.0, 14.0  # geometry of text-layout fixtures and manual entry, in points
@@ -34,6 +34,8 @@ class Word:
 class Page:
     number: int
     words: Tuple[Word, ...]
+    rotation: int = 0  # clockwise turn that made the page upright; the boxes are in the turned page
+    state: str = "read"  # read / blank / not_read (has content, but no text could be taken from it)
 
 
 @dataclass(frozen=True)
@@ -69,6 +71,20 @@ class _Line:
 
 # --- documents ----------------------------------------------------------------------------------
 
+UNMAPPED = "\ufffd"  # a glyph on the page for which the PDF's font names no letter
+DAMAGED_SHARE = 0.05
+
+
+def _text(raw) -> str:
+    """Such a glyph arrives as NUL, which PostgreSQL cannot store; it is kept as the standard mark for "unknown"."""
+    return str(raw).replace("\x00", UNMAPPED)
+
+
+def damaged(page: Page) -> bool:
+    """The text layer lost letters (usual for Bangla from a browser): figures may be fine, the wording cannot be quoted."""
+    return bool(page.words) and sum(UNMAPPED in w.text for w in page.words) > DAMAGED_SHARE * len(page.words)
+
+
 def document_from_layout(spec: dict) -> Document:
     """Pages of text lines (fixtures, manual entry) or of pre-extracted words with boxes (local OCR / Docling)."""
     source = spec.get("source", "manual")
@@ -79,16 +95,16 @@ def document_from_layout(spec: dict) -> Document:
         words = []
         for w in page.get("words") or []:
             conf = w.get("confidence")
-            words.append(Word(str(w["text"]), tuple(float(c) for c in w["bbox"]),
+            words.append(Word(_text(w["text"]), tuple(float(c) for c in w["bbox"]),
                               float(conf) if conf is not None else None))
         for row, line in enumerate(page.get("lines") or []):
             col = 0
             for part in str(line).split(" "):
                 if part:
-                    words.append(Word(part, (col * CHAR_WIDTH, row * LINE_HEIGHT, (col + len(part)) * CHAR_WIDTH,
+                    words.append(Word(_text(part), (col * CHAR_WIDTH, row * LINE_HEIGHT, (col + len(part)) * CHAR_WIDTH,
                                              row * LINE_HEIGHT + 10)))
                 col += len(part) + 1
-        pages.append(Page(n, tuple(words)))
+        pages.append(Page(n, tuple(words), int(page.get("rotation") or 0), str(page.get("state") or "read")))
     if not pages:
         raise ValueError("A document needs at least one page")
     return Document(tuple(pages), source)
@@ -108,25 +124,34 @@ def _source(source):
     return io.BytesIO(source) if isinstance(source, (bytes, bytearray)) else source
 
 
+OCR_SCALE = 300.0 / 72.0  # OCR boxes are pixels at 300 DPI, text-layer boxes are points at 72
+
+
 def document_from_pdf(source, max_pages: Optional[int] = None, auto_ocr: bool = True,
                       lang: str = "ben+eng") -> Document:
-    """Text layer of a PDF via pdfplumber, locally. Pages without text are scans: OCR them instead."""
+    """Text layer of a PDF via pdfplumber, locally. Each page without text is a scan and is read by OCR; a page that
+    could not be read is marked, never left out silently."""
     import pdfplumber
-    pages = []
+    pages, scans = [], []
     with pdfplumber.open(_source(source)) as pdf:
         if max_pages is not None and len(pdf.pages) > max_pages:
             raise ValueError(f"A bill may have at most {max_pages} pages")
-        total_words = 0
         for n, page in enumerate(pdf.pages, start=1):
-            words = [Word(w["text"], (float(w["x0"]), float(w["top"]), float(w["x1"]), float(w["bottom"])))
+            words = [Word(_text(w["text"]), (float(w["x0"]), float(w["top"]), float(w["x1"]), float(w["bottom"])))
                      for w in page.extract_words(keep_blank_chars=False)]
-            total_words += len(words)
-            pages.append(Page(n, tuple(words)))
-        if total_words == 0 and auto_ocr:
-            from .ocr import is_ocr_available, ocr_pdf_to_document
-            if is_ocr_available():
-                return ocr_pdf_to_document(source, lang=lang, max_pages=max_pages, preprocess=True)
-    return Document(tuple(pages), "pdf_text")
+            drawn = bool(page.images or page.curves or page.lines or page.rects)
+            if not words and drawn:
+                scans.append(n)
+            pages.append(Page(n, tuple(words), state="read" if words else "not_read" if drawn else "blank"))
+            page.close()  # pdfplumber keeps every parsed page otherwise
+    if not (scans and auto_ocr):
+        return Document(tuple(pages), "pdf_text")
+    from .ocr import is_ocr_available, ocr_pdf_pages
+    if not is_ocr_available():
+        return Document(tuple(pages), "pdf_text")
+    read = ocr_pdf_pages(source, scans, lang, max_pages)
+    scaled = lambda p: replace(p, words=tuple(replace(w, bbox=tuple(c * OCR_SCALE for c in w.bbox)) for w in p.words))
+    return Document(tuple(read.get(p.number) or scaled(p) for p in pages), "ocr")
 
 
 def document_from_image(source, lang: str = "ben+eng", preprocess: bool = True) -> Document:
@@ -139,15 +164,16 @@ def _lines(doc: Document) -> List[_Line]:
     out = []
     for page in doc.pages:
         current: List[Word] = []
-        top = None
-        for w in sorted(page.words, key=lambda w: (round(w.bbox[1], 1), w.bbox[0])):
+        at = None
+        # Words of one line share their middle, not their top: a Bangla word with a vowel sign above it starts higher.
+        middle = lambda w: (w.bbox[1] + w.bbox[3]) / 2
+        for w in sorted(page.words, key=lambda w: (round(middle(w), 1), w.bbox[0])):
             height = max(w.bbox[3] - w.bbox[1], 1.0)
-            if top is not None and abs(w.bbox[1] - top) > max(2.0, 0.5 * height):
+            if at is not None and abs(middle(w) - at) > max(2.0, 0.5 * height):
                 out.append(_Line(page.number, current))
                 current = []
-            if not current:
-                top = w.bbox[1]
             current.append(w)
+            at = sum(map(middle, current)) / len(current)
         if current:
             out.append(_Line(page.number, current))
     for line in out:
@@ -230,6 +256,17 @@ def normalise(p: bp.Parameter, raw: str, unit: Optional[str] = None):
     return raw.strip(), None
 
 
+def _is_number(text: str) -> bool:
+    """A number, also one whose separators are ambiguous: it is taken as found and then shown as not read."""
+    try:
+        parse_number(text)
+    except AmbiguousNumber:
+        return True
+    except BillParseError:
+        return False
+    return True
+
+
 def _unit_at(line: _Line, j: int, p: bp.Parameter) -> Optional[str]:
     if j >= len(line.words):
         return None
@@ -240,9 +277,39 @@ def _unit_at(line: _Line, j: int, p: bp.Parameter) -> Optional[str]:
     return None
 
 
-def _take(line: _Line, after: int, p: bp.Parameter, take: str):
-    """(raw text, value words, unit) after an anchor on this line, or None."""
-    rest = line.words[after:]
+FIELD_CONFIDENCE_THRESHOLDS = {
+    "energy.kwh.total": 0.85,
+    "gas.volume.corrected": 0.85,
+    "gas.volume.measured": 0.85,
+    "cost.total": 0.85,
+    "account.number": 0.80,
+    "meter.serial": 0.80,
+    "period.start": 0.80,
+    "period.end": 0.80,
+    "customer.name": 0.70,
+    "customer.address": 0.65,
+}
+DEFAULT_OCR_CONFIDENCE_THRESHOLD = 0.75
+
+
+def get_field_confidence_threshold(field_key: str, profile=None) -> float:
+    """Return required OCR confidence threshold for a field, allowing profile override."""
+    if profile and isinstance(profile.definition, dict):  # a BillProfile row
+        for f in profile.definition.get("fields") or []:
+            if f.get("key") == field_key and "min_confidence" in f:
+                try:
+                    return float(f["min_confidence"])
+                except (ValueError, TypeError):
+                    pass
+    return FIELD_CONFIDENCE_THRESHOLDS.get(field_key, DEFAULT_OCR_CONFIDENCE_THRESHOLD)
+
+
+IDENTIFIERS = ("account.number", "bill.number", "meter.serial")
+
+
+def _take(line: _Line, after: int, p: bp.Parameter, take: str, stop: Optional[int] = None, source: str = ""):
+    """(raw text, value words, unit) after an anchor on this line and before the next label on it, or None."""
+    rest = line.words[after:stop]
     if not rest:
         return None
     if take == "rest":
@@ -258,12 +325,15 @@ def _take(line: _Line, after: int, p: bp.Parameter, take: str):
         return None
     if p.dtype in bp.NUMERIC:
         for j, w in enumerate(rest):
-            try:
-                parse_number(w.text)
-            except BillParseError:
-                continue
-            return w.text, [w], _unit_at(line, after + j + 1, p)
+            if _is_number(w.text):
+                if source == "ocr" and j and rest[j - 1].text.endswith(","):
+                    return f"{rest[j - 1].text} {w.text}", [rest[j - 1], w], None  # "bb," before "29,000", as below
+                return w.text, [w], _unit_at(line, after + j + 1, p)
+            if source == "ocr" and any(ch.isdigit() for ch in w.text):
+                return w.text, [w], None  # "208," before "198": part of a number. The rest alone would be another number
         return None
+    if p.key in IDENTIFIERS and not any(ch.isdigit() for ch in rest[0].text):
+        return None  # a word of the next label, not a number of an account, a bill or a meter
     return rest[0].text, [rest[0]], None
 
 
@@ -311,6 +381,12 @@ class _Extraction:
             for path, start, end in self.instances(p.group):
                 self.field(f, p, path, start, end)
 
+    def next_label(self, line: _Line, after: int) -> Optional[int]:
+        """Where the next label on this line begins. In a layout with two columns its value belongs to that label."""
+        labels = [a for f in self.profile["fields"] for h in f["hints"] for a in h["anchor"]]
+        hits = [hit[0] + after for a in labels if (hit := _find(line.tokens[after:], a))]
+        return min(hits, default=None)
+
     def field(self, f, p, path, start, end):
         for hint in f["hints"]:
             for i in range(start, end + 1):
@@ -327,7 +403,7 @@ class _Extraction:
                         if i + 1 > end:
                             continue
                         target, after = self.lines[i + 1], 0
-                    got = _take(target, after, p, hint["take"])
+                    got = _take(target, after, p, hint["take"], self.next_label(target, after), self.doc.source)
                     if got:
                         raw, words, unit = got
                         self.add(p.key, path, raw, words, unit or f.get("unit"), target)
@@ -361,13 +437,7 @@ class _Extraction:
             n += 1
             path = f"{ppath}/{t['group']}:{n}" if ppath else f"{t['group']}:{n}"
             self.add(label_key, path, band[0], line.words[:band[1]], None, line, value=band[0])
-            numbers = []
-            for j in range(band[1], len(line.words)):
-                try:
-                    parse_number(line.words[j].text)
-                    numbers.append(j)
-                except BillParseError:
-                    continue
+            numbers = [j for j in range(band[1], len(line.words)) if _is_number(line.words[j].text)]
             for key, j in zip(t["columns"], numbers):
                 self.add(key, path, line.words[j].text, [line.words[j]], _unit_at(line, j + 1, self.params[key]), line)
             for key, markers in t["flags"].items():
@@ -384,6 +454,8 @@ class _Extraction:
                     continue
                 try:
                     value = parse_number(w.text)
+                except AmbiguousNumber:
+                    value = None
                 except BillParseError:
                     continue
                 self.out.append(Extracted(None, "", line.text, value, None, line.page, w.bbox, self.doc.source,
@@ -472,6 +544,15 @@ def evaluate_bill(rows: Sequence[Extracted], profile: dict) -> Tuple[List[Extrac
     params, groups = profile_parameters(profile), profile["groups"]
     values = Values(rows, params, groups)
     derived_rows, findings = [], []
+
+    for r in rows:
+        if r.value is None and r.raw_text and r.status == "extracted":
+            findings.append(_finding("VALUE_NOT_READ", True, r.group_index,
+                                     f"{r.key}: found, but its number or date can be read in more than one way", r.key))
+    dates = [r.raw_text for r in rows if isinstance(r.value, dt.date)]
+    if day_first_unproven(dates):
+        findings.append(_finding("DATE_ORDER_ASSUMED", False, "", "The dates are read day first; no date on this "
+                                 "document shows which number is the day", "DATE_ORDER_ASSUMED"))
 
     for d in profile["derived"]:
         expr = bill_rules.compile_expression(d["expr"], params)

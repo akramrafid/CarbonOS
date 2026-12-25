@@ -182,6 +182,27 @@ BILINGUAL_DOMAIN_GLOSSARY: Dict[str, Tuple[str, ...]] = {
     "সমীক্ষা": ("assessment", "eia"),
     "ট্যারিফ": ("tariff",),
     # Fuels, gases & industrial equipment
+    # Fuel names of IPCC Table 1.1 and the source types of Tables 2.6 to 2.10, as they are written in Bangla
+    "অয়েল": ("oil",), "শেল": ("shale",), "টার": ("tar",), "স্যান্ডস": ("sands",), "পিট": ("peat",), "চারকোল": ("charcoal",),
+    "কাঠকয়লা": ("charcoal",), "লুব্রিকেন্ট": ("lubricants", "lubricant"), "প্যারাফিন": ("paraffin",), "ওয়াক্স": ("waxes",),
+    "স্পিরিট": ("spirit",), "হোয়াইট": ("white",), "ফিডস্টক": ("feedstocks", "feedstock"), "ব্রিকেটস": ("briquettes",),
+    "ব্রিকেট": ("briquettes",), "প্যাটেন্ট": ("patent",), "ওভেন": ("oven", "ovens"), "ব্লাস্ট": ("blast",), "এভিয়েশন": ("aviation",),
+    "কেরোসিনের": ("kerosene",), "বায়োডিজেল": ("biodiesel", "biodiesels"), "বায়োগ্যাসোলিন": ("biogasoline",),
+    "বায়োগ্যাস": ("biogas", "gas", "biomass"), "ল্যান্ডফিল": ("landfill",), "স্লাজ": ("sludge",), "পৌর": ("municipal",),
+    "ব্রাউন": ("brown",), "কোল": ("coal",), "স্টোভ": ("stoves", "stove"), "চুলা": ("stoves", "stove"), "হিটার": ("heaters", "heater"),
+    "কম্বাস্টর": ("combustors", "combustor"), "টারবাইন": ("turbines", "turbine"), "সাইকেল": ("cycle",), "কম্বাইন্ড": ("combined",),
+    "প্ল্যান্ট": ("plant", "plants"), "বিদ্যুৎকেন্দ্র": ("power", "plant", "utility"), "ভাটা": ("kiln", "kilns"), "সিমেন্ট": ("cement",),
+    "চুন": ("lime",), "ড্রায়ার": ("dryer", "dryers"), "টেক্সটাইল": ("textile", "textiles"), "চামড়া": ("leather",),
+    "নির্মাণ": ("construction",), "মৎস্য": ("fishing", "fisheries"), "বন": ("forestry", "forest"), "সার্ভে": ("surveys", "survey"),
+    "এক্সট্রাপোলেশন": ("extrapolation",), "জৈব": ("biomass", "organic"), "সংজ্ঞা": ("definition", "definitions"),
+    "কোম্পানি": ("company", "utility"), "বিতরণ": ("distribution",), "ইউটিলিটি": ("utility",), "পরিবেশগত": ("environmental",),
+    "হ্রাস": ("reduction", "reduce"), "নীতিমালা": ("policy", "rules"), "সিস্টেম": ("system",), "বিল": ("bill", "bills"),
+    "অডিট": ("audit",), "লেজার": ("ledger",), "প্রাপ্যতা": ("availability",), "ভৌত": ("physical",), "আয়তন": ("volume",),
+    "পাতন": ("distillation",), "ব্যবসায়িক": ("business",), "প্রোফাইল": ("profile",), "অংশীদার": ("partner", "partners"),
+    "হাই": ("high",), "স্পিড": ("speed",), "পিভি": ("pv",),
+    # the words the workspace itself uses
+    "বাজার": ("market", "market-based"), "ইনস্ট্রুমেন্ট": ("instrument", "instruments", "contractual"), "অবস্থান": ("location", "location-based"), "ক্রয়": ("purchase", "purchased", "purchasing"),
+    "গ্রিনহাউস": ("greenhouse",), "ইনভেন্টরি": ("inventory",), "ডাইঅক্সাইড": ("dioxide",), "লিটার": ("litre", "liter"),
     "ডিজেল": ("diesel", "gas/diesel", "hsd"),
     "প্রাকৃতিক": ("natural",),
     "গ্যাস": ("gas",),
@@ -467,6 +488,13 @@ def _is_chunk_authorized(chunk: VersionedChunk, ctx: QueryContext) -> bool:
     return True
 
 
+def source_status(chunk: VersionedChunk) -> str:
+    """Only documents a second person approved in the evidence register carry an evidence_document_id."""
+    if chunk.namespace == "tenant_private":
+        return "TENANT_APPROVED" if chunk.evidence_document_id else "TENANT_UNREVIEWED"
+    return {"official": "OFFICIAL_VERBATIM_VERIFIED", "demo": "DEMO_SUMMARY_ONLY"}.get(chunk.namespace, "EXPERIMENTAL")
+
+
 class BilingualCorpusRetriever:
     """
     Pre-indexed bilingual retriever over a `VersionedCorpusRegistry` supporting B0, R1, ablations, and R2.
@@ -730,11 +758,6 @@ class BilingualCorpusRetriever:
             ch = authorized_pool[idx]
             if not _is_chunk_authorized(ch, ctx):
                 continue
-            source_status = (
-                "OFFICIAL_VERBATIM_VERIFIED"
-                if ch.namespace == "official"
-                else ("DEMO_SUMMARY_ONLY" if ch.namespace == "demo" else "TENANT_UNREVIEWED")
-            )
             hits.append(
                 RetrievalHit(
                     chunk_id=ch.chunk_id,
@@ -755,13 +778,15 @@ class BilingualCorpusRetriever:
                     effective_date=ch.effective_date,
                     jurisdiction=ch.jurisdiction,
                     license_ref=ch.license_ref,
-                    source_status=source_status,
+                    source_status=source_status(ch),
                     score=round(float(final_sc), 6),
                     dense_score=round(float(dense_scores[idx]), 6) if idx in dense_scores else None,
                     sparse_score=round(float(sparse_scores[idx]), 6) if idx in sparse_scores else None,
                     rerank_score=round(float(final_sc), 6) if method == "candidate_r2_cpu_bilingual_rerank" else None,
                     rank=rank_num,
                     is_table=ch.is_table,
+                    evidence_document_id=ch.evidence_document_id,
+                    facility_id=ch.facility_id,
                 )
             )
 

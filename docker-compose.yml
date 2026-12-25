@@ -74,7 +74,13 @@ services:
       - CHROMA_PERSIST_DIR=/app/data/chroma
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}
       - REDIS_URL=redis://:${REDIS_PASSWORD}@redis:6379/0
+      # Uploads: refused in production without a scanner, and originals are always stored encrypted.
+      - &scanner ESG_MALWARE_SCANNER=${ESG_MALWARE_SCANNER:-}
+      - &document_key ESG_STORAGE_ENCRYPTION_KEY=${ESG_STORAGE_ENCRYPTION_KEY:-}
+      - &retain ESG_RETAIN_SOURCE_DOCUMENTS=${ESG_RETAIN_SOURCE_DOCUMENTS:-false}
+      - &documents ESG_UPLOADS_DIR=/app/data/documents
     volumes:
+      - document_data:/app/data/documents
       - chroma_data:/app/data/chroma
       - ./inference/models:/app/inference/models:ro
     ports:
@@ -84,6 +90,39 @@ services:
         condition: service_completed_successfully
       redis:
         condition: service_healthy
+    networks:
+      - carbonos-mesh
+
+  # Reads uploaded documents (OCR), one after another. Start more of them to read more at once.
+  document-reader:
+    build:
+      context: .
+      dockerfile: inference/Dockerfile
+    restart: unless-stopped
+    working_dir: /app/inference
+    command: ["python", "-m", "esg_rag.document_worker"]
+    environment:
+      - ESG_ENV=${ESG_ENV:-production}
+      - DATABASE_URL=postgresql+psycopg2://carbonos_app:${APP_DB_PASSWORD}@db:5432/carbonos_db
+      - *document_key
+      - *retain
+      - *documents
+    volumes:
+      - document_data:/app/data/documents
+    mem_limit: 2g
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      - carbonos-mesh
+
+  # Malware scanner: `docker compose --profile uploads up -d` with ESG_MALWARE_SCANNER=clamd://clamav:3310 in .env.
+  clamav:
+    image: clamav/clamav:1.4
+    profiles: ["uploads"]
+    restart: unless-stopped
+    volumes:
+      - clamav_data:/var/lib/clamav
     networks:
       - carbonos-mesh
 
@@ -116,6 +155,8 @@ volumes:
   postgres_data:
   redis_data:
   chroma_data:
+  document_data:
+  clamav_data:
 
 networks:
   carbonos-mesh:

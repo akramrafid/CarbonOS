@@ -4,6 +4,7 @@ import time
 import datetime
 import hashlib
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form, Body
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import and_, or_
 from sqlalchemy.orm import Session
 from typing import List, Optional, Dict, Any
@@ -171,28 +172,36 @@ def esg_health_check():
 @router.get("/copilot/status")
 def get_copilot_status(principal: Principal = Depends(require("read"))):
     """Report Phase 04B Climate Copilot retrieval readiness, corpus coverage, and fixed read-only tool allow-list."""
-    from .copilot_tools import build_copilot_readiness_state
+    from .copilot_tools import TIER_METHODS, build_copilot_readiness_state, configured_retrieval_tier
     from .ingest import describe_embedding
-    state = build_copilot_readiness_state(embedding_info=describe_embedding())
-    return state.model_dump()
+    # Never builds the index or loads a model just to report a status.
+    tier = _LAZY_COPILOT[4] if _LAZY_COPILOT else configured_retrieval_tier()
+    method, notice = _LAZY_COPILOT[2:4] if _LAZY_COPILOT else (TIER_METHODS[tier], None)
+    info = describe_embedding() if tier == "r2" else {"model_name": "not used (sparse tier)", "is_fallback": False}
+    from .corpus_governance import public_list
+    return {**build_copilot_readiness_state(embedding_info=info, active_method=method, retrieval_tier=tier, retrieval_notice=notice).model_dump(),
+            "sources": public_list(bool(principal.is_demo))}
 
 
-_LAZY_COPILOT_RETRIEVER = None
-_LAZY_COPILOT_COVERAGE = None
+_LAZY_COPILOT = None  # (retriever, coverage, method, notice, tier)
 _LAZY_COPILOT_LOCK = threading.Lock()  # the first questions arrive in several threads; the index is built once
 
 
 def _get_lazy_copilot_retriever():
-    global _LAZY_COPILOT_RETRIEVER, _LAZY_COPILOT_COVERAGE
+    """The sparse tier (default) never loads the dense model; ESG_COPILOT_RETRIEVAL_TIER=r2 asks for it."""
+    global _LAZY_COPILOT
     with _LAZY_COPILOT_LOCK:
-        if _LAZY_COPILOT_RETRIEVER is None:
+        if _LAZY_COPILOT is None:
             from .bilingual_retrieval import BilingualCorpusRetriever
+            from .copilot_tools import active_retrieval_method, configured_retrieval_tier
             from .corpus_ingestion import build_default_registry
             reg, cov = build_default_registry(include_official=True, include_demo=True)
-            use_dense = os.getenv("ESG_FAST_EMBEDDING", "").strip().lower() not in ("1", "true", "yes")
-            _LAZY_COPILOT_RETRIEVER = BilingualCorpusRetriever(reg, use_dense_model=use_dense)
-            _LAZY_COPILOT_COVERAGE = cov
-    return _LAZY_COPILOT_RETRIEVER, _LAZY_COPILOT_COVERAGE
+            tier = configured_retrieval_tier()
+            fast = os.getenv("ESG_FAST_EMBEDDING", "").strip().lower() in ("1", "true", "yes")
+            retriever = BilingualCorpusRetriever(reg, use_dense_model=tier == "r2" and not fast)
+            method, notice = active_retrieval_method(tier, retriever.embedding_info if tier == "r2" else None)
+            _LAZY_COPILOT = (retriever, cov, method, notice, tier)
+    return _LAZY_COPILOT
 
 
 @router.post("/copilot/ask")
@@ -207,13 +216,14 @@ def copilot_ask(
     Never modifies database state or trusts model/query arguments for tenant identity.
     """
     from .copilot_tools import run_bounded_copilot_turn
-    retriever, coverage = _get_lazy_copilot_retriever()
+    retriever, coverage, method, notice, tier = _get_lazy_copilot_retriever()
     envelope = run_bounded_copilot_turn(
         query=request.query,
         principal=principal,
         db=db,
         retriever=retriever,
         coverage=coverage,
+        retrieval_method=method,
         corpus_filter=request.corpus or "all",
         document_ids=request.document_ids,
         reporting_period_id=request.reporting_period_id,
@@ -226,6 +236,7 @@ def copilot_ask(
     payload["corpus"] = request.corpus or "all"
     payload["model_used"] = "carbonos-policy-guard" if envelope.insufficient_data else "deterministic-extractive-fallback"
     payload["answer_mode"] = "retrieval_only"
+    payload["retrieval_tier"], payload["retrieval_notice"] = tier, notice
     payload["corpus_grounding_status"] = (
         "INSUFFICIENT_EVIDENCE"
         if envelope.insufficient_data
@@ -586,6 +597,8 @@ async def ingest_file(
 
     content = await _read_upload(file)
     enforce_demo_upload_limits(db, principal, len(content))
+    from .bill_router import scanned
+    await run_in_threadpool(scanned, content)
     doc, _pages, duplicate = _ingest(db, content, file.filename, corpus, tenant_id)
 
     return IngestResponse(
@@ -637,6 +650,19 @@ def get_emission_factors(
         for f in factors
     ]
 
+def _registry_passage(principal: Principal, document_id: str, chunk_id: str) -> dict:
+    """A passage of the shared references, which are not in the database. The same rule as for a search decides who sees it."""
+    from .bilingual_retrieval import _is_chunk_authorized
+    from .copilot_tools import build_query_context, source_status
+    chunk = next((c for c in _get_lazy_copilot_retriever()[0].registry.active_chunks()
+                  if c.chunk_id == chunk_id and c.document_id == document_id), None)
+    if chunk is None or chunk.namespace == "tenant_private" or not _is_chunk_authorized(chunk, build_query_context(principal)):
+        raise HTTPException(404, "Source passage not found")
+    return {"document_id": chunk.document_id, "chunk_id": chunk.chunk_id, "source": chunk.filename, "corpus": chunk.corpus,
+            "page": chunk.page_number, "section": chunk.section_heading, "source_status": source_status(chunk),
+            "content": chunk.verbatim_text, "content_sha256": chunk.chunk_sha256, "document_sha256": chunk.file_sha256}
+
+
 @router.get("/documents/{document_id}/chunks/{chunk_id}")
 def read_source_passage(
     document_id: str,
@@ -652,7 +678,7 @@ def read_source_passage(
         .first()
     )
     if row is None:
-        raise HTTPException(404, "Source passage not found")
+        return _registry_passage(principal, document_id, chunk_id)
     chunk, document = row
     return {
         "document_id": document.id,
@@ -829,6 +855,8 @@ router.include_router(_ledger_router)
 # Dynamic bill parameters: profiles, bills, long-form values, analysis.
 from .bill_router import router as _bill_router  # noqa: E402
 router.include_router(_bill_router)
+from .evidence_router import router as _evidence_router  # noqa: E402
+router.include_router(_evidence_router)
 
 from .members import router as _members_router  # noqa: E402
 router.include_router(_members_router)

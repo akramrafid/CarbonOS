@@ -25,8 +25,8 @@ def _get_aes_gcm():
     key = os.getenv("ESG_STORAGE_ENCRYPTION_KEY")
     is_prod = os.getenv("ESG_ENV") == "production" or os.getenv("ENVIRONMENT") == "production"
     if not key:
-        if is_prod and is_retention_enabled():
-            raise RuntimeError("ESG_STORAGE_ENCRYPTION_KEY must be configured in production environment when document retention is enabled")
+        if is_prod:
+            raise RuntimeError("ESG_STORAGE_ENCRYPTION_KEY must be configured in production before documents are stored")
         return None
     try:
         from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -73,13 +73,14 @@ def get_document_path(tenant_id: str, sha256: str) -> Path:
     return doc_path
 
 
-def save_document(tenant_id: str, data: bytes, sha256: Optional[str] = None) -> Optional[Path]:
+def save_document(tenant_id: str, data: bytes, sha256: Optional[str] = None, waiting: bool = False) -> Optional[Path]:
     """Saves document bytes content-addressed by SHA-256 under uploads/<tenant_id>/<sha256>.pdf.
     Encrypts at rest via AES-256-GCM if ESG_STORAGE_ENCRYPTION_KEY is set.
     Each write uses a fresh, random 12-byte nonce.
-    Returns the file Path if saved, or None if retention is disabled.
+    Returns the file Path if saved, or None if retention is disabled. A file that waits to be read is stored in any case;
+    without retention the reading service deletes it as soon as it has been read.
     """
-    if not is_retention_enabled():
+    if not (waiting or is_retention_enabled()):
         return None
     if sha256 is None:
         sha256 = hashlib.sha256(data).hexdigest()
@@ -96,7 +97,10 @@ def save_document(tenant_id: str, data: bytes, sha256: Optional[str] = None) -> 
         ct = aes.encrypt(nonce, data, aad)
         payload = nonce + ct
 
-    file_path.write_bytes(payload)
+    # Never a half-written file under its final name: the reading service is another process.
+    part = file_path.with_suffix(f".{os.getpid()}.part")
+    part.write_bytes(payload)
+    os.replace(part, file_path)
     return file_path
 
 

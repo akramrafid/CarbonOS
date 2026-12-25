@@ -8,6 +8,7 @@ import BenchmarkPanel from './BenchmarkPanel';
 import EvidenceAnswer from './EvidenceAnswer';
 import DocumentComparisonPanel from './DocumentComparisonPanel';
 import CopilotGuide from './copilot/CopilotGuide';
+import { outcomeKey } from './copilot/answerTexts';
 
 export default function EvidenceAssistantPanel({ canWrite, isDemoWorkspace = false }) {
   const { t } = useTranslation();
@@ -93,10 +94,9 @@ export default function EvidenceAssistantPanel({ canWrite, isDemoWorkspace = fal
   };
 
   const coverage = copilotStatus.data?.corpus_coverage;
-  const missing = coverage?.official_missing_filenames || [];
   const complete = coverage?.is_official_complete || corpusStatus.data?.grounding_readiness === 'READY_OFFICIAL_CORPUS';
   const counts = coverage && { present: coverage.official_present_verified, expected: coverage.official_expected };
-  const outcome = ({ response: r }) => P(r.insufficient_data ? 'insufficient' : r.answer_mode === 'supported_synthesis' ? 'synthesis' : 'grounded');
+  const outcome = ({ response }) => P(outcomeKey(response));
 
   return (
     <div className="space-y-8" data-copilot-panel>
@@ -110,7 +110,7 @@ export default function EvidenceAssistantPanel({ canWrite, isDemoWorkspace = fal
         <form onSubmit={ask} className="max-w-3xl space-y-4" aria-label={P('form')}>
           <Input label={C('askLabel')} name="question" required minLength={1} maxLength={2000} placeholder={C('askPlaceholder')} value={question} onChange={(e) => setQuestion(e.target.value)} />
           <div className="grid items-end gap-4 sm:grid-cols-2">
-            <Select label={C('sourcesLabel')} name="corpus" options={['tenant_docs', 'all', 'regulatory', 'emission_factors'].map((id) => [id, P(`corpus.${id}`)])} />
+            <Select label={C('sourcesLabel')} name="corpus" options={['all', 'tenant_docs', 'regulatory', 'emission_factors'].map((id) => [id, P(`corpus.${id}`)])} />
             <div className="flex flex-wrap items-center gap-2">
               <Button type="submit" variant="primary" disabled={query.busy}>{C(query.busy ? 'searching' : 'askSubmit')}</Button>
               {query.busy && <Button onClick={cancelSearch}>{C('cancelSearch')}</Button>}
@@ -120,7 +120,7 @@ export default function EvidenceAssistantPanel({ canWrite, isDemoWorkspace = fal
         <div role="status" aria-live="polite" className="text-ui text-fg-secondary empty:hidden">{statusMessage}</div>
         {query.error && <Notice error={query.error} />}
 
-        {answers.length > 1 && (
+        {answers.length > 0 && (
           <section aria-label={P('history')} className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-base font-semibold text-fg-primary">{P('history')}</h2>
@@ -148,11 +148,25 @@ export default function EvidenceAssistantPanel({ canWrite, isDemoWorkspace = fal
           <aside aria-label={C('corpusCoverageTitle')} data-copilot-corpus-status className={`max-w-prose space-y-1 border-l-2 py-1 pl-4 text-ui text-fg-secondary ${complete ? 'border-status-success' : 'border-status-warning'}`}>
             <p className="font-semibold text-fg-primary">{C('corpusCoverageTitle')}</p>
             <p>{coverage ? C(coverage.is_official_complete ? 'corpusOfficialComplete' : coverage.official_present_verified > 0 ? 'corpusOfficialPartial' : 'corpusDemoOnly', counts) : <span lang="en">{corpusStatus.data?.guidance}</span>}</p>
-            {missing.length > 0 && <p>{C('missingOfficialLabel')}: <span className="break-words">{missing.join(', ')}</span></p>}
             <p>{C('generationFallbackBadge')}. {corpusStatus.data && P('ownDocuments', { count: corpusStatus.data.tenant_documents_count })}</p>
           </aside>
         )}
       </section>
+
+      {copilotStatus.data?.sources && (
+        <Panel title={P('references.title')} description={P('references.description')}>
+          <Table caption={P('references.table')} rows={copilotStatus.data.sources} columns={[
+            { key: 'title', label: P('document'), render: (doc) => (
+              <span className="block max-w-prose break-words" lang={/[ঀ-৿]/.test(doc.title) ? 'bn' : 'en'}>
+                {doc.source_url ? <a href={doc.source_url} target="_blank" rel="noreferrer" className="font-medium text-accent underline underline-offset-4">{doc.title}</a> : <span className="font-medium">{doc.title}</span>}
+                <span className="block text-caption text-fg-secondary">{doc.publisher}. {doc.edition}</span>
+              </span>
+            ) },
+            { key: 'tier', label: P('references.kind'), render: (doc) => P(`references.tier.${doc.tier}`) },
+            { key: 'status', label: t('workspace.common.status'), render: (doc) => <StatusChip tone={doc.citation_eligible ? 'success' : 'waiting'}>{P(`references.status.${doc.status}`)}</StatusChip> },
+          ]} />
+        </Panel>
+      )}
 
       <DocumentComparisonPanel documents={documents} />
 
@@ -168,7 +182,7 @@ export default function EvidenceAssistantPanel({ canWrite, isDemoWorkspace = fal
         )}
         <Notice error={upload.error} message={upload.message} />
         <Loading state={documents} empty={P('noDocuments')}>
-          <Table caption={P('indexed')} rows={documents.data || []} columns={[
+          <Table caption={P('indexedTable')} rows={documents.data || []} columns={[
             { key: 'filename', label: P('document'), render: (doc) => <span className="break-words font-medium">{doc.filename}</span> },
             { key: 'corpus', label: P('collection'), render: (doc) => P(`corpus.${doc.corpus}`, doc.corpus) },
             { key: 'source_status', label: t('workspace.common.status'), render: (doc) => P(`sourceStatus.${doc.meta_info?.source_status || 'UNREVIEWED'}`, doc.meta_info?.source_status) },

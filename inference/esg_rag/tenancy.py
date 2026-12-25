@@ -20,13 +20,14 @@ import os
 from sqlalchemy import event, text
 from sqlalchemy.orm import Session
 
-SETTINGS = ("organization_id", "user_sub", "invitation_sha256", "operator", "demo_maintenance")
+SETTINGS = ("organization_id", "user_sub", "invitation_sha256", "operator", "demo_maintenance", "document_worker")
 OWNED = (  # organization_id NOT NULL
     "esg_legal_entity", "esg_facility", "esg_facility_ownership", "esg_equipment", "esg_equipment_event",
     "esg_gas_certificate", "esg_contractual_instrument", "esg_reporting_period", "esg_activity_record",
     "esg_scope3_record", "esg_calculation_run", "esg_calculation_line", "esg_report_snapshot",
     "esg_period_restatement_request", "esg_base_year_policy", "esg_base_year_change", "esg_base_year_restatement",
-    "esg_metric_observation", "esg_disclosure_response", "esg_bill", "esg_bill_value")
+    "esg_metric_observation", "esg_disclosure_response", "esg_bill", "esg_bill_value",
+    "esg_evidence_document")
 SHARED = ("esg_emission_factor", "esg_bill_parameter", "esg_bill_profile")  # organization_id NULL = for everybody
 DOCUMENTS = ("esg_rag_document", "esg_rag_querylog")  # tenant_id; the global corpora have fixed owners
 GLOBAL_DOCUMENT_OWNERS = ("global_regulatory", "global_ef")
@@ -72,6 +73,7 @@ _SUB = "nullif(current_setting('app.user_sub', true), '')"
 _INVITE = "nullif(current_setting('app.invitation_sha256', true), '')"
 _OPERATOR = "current_setting('app.operator', true) = '1'"
 _MAINTENANCE = "current_setting('app.demo_maintenance', true) = '1'"
+_WORKER = "current_setting('app.document_worker', true) = '1'"
 _GLOBAL_DOCS = "tenant_id IN ('" + "','".join(GLOBAL_DOCUMENT_OWNERS) + "')"
 
 
@@ -99,6 +101,8 @@ def policies():
     out.append(("esg_invitation", "tenant", "ALL", own, own))
     out.append(("esg_invitation", "holder_read", "SELECT", f"token_sha256 = {_INVITE}", None))
     out.append(("esg_invitation", "holder_accept", "UPDATE", f"token_sha256 = {_INVITE}", f"token_sha256 = {_INVITE}"))
+    # The reading service must see which organization has a file waiting. It then enters that organization to do the work.
+    out.append(("esg_evidence_document", "queue_read", "SELECT", f"status IN ('UPLOADED','PROCESSING') AND {_WORKER}", None))
     for t in DOCUMENTS:
         out.append((t, "tenant", "ALL", f"tenant_id = {_ORG}", f"tenant_id = {_ORG}"))
         out.append((t, "operator", "ALL", f"{_GLOBAL_DOCS} AND {_OPERATOR}", f"{_GLOBAL_DOCS} AND {_OPERATOR}"))
@@ -111,17 +115,20 @@ def policies():
     return out
 
 
-def policy_ddl():
-    out = [f"ALTER TABLE {t} ENABLE ROW LEVEL SECURITY" for t in PROTECTED]
+def policy_ddl(only=PROTECTED):
+    """Statements for the given tables: a migration names the tables that exist at its revision."""
+    out = [f"ALTER TABLE {t} ENABLE ROW LEVEL SECURITY" for t in PROTECTED if t in only]
     for table, name, command, using, check in policies():
+        if table not in only:
+            continue
         out.append(f"CREATE POLICY {name} ON {table} FOR {command} USING ({using})"
                    + (f" WITH CHECK ({check})" if check else ""))
     return out
 
 
-def drop_policy_ddl():
-    return [f"DROP POLICY IF EXISTS {name} ON {table}" for table, name, *_ in policies()] + [
-        f"ALTER TABLE {t} DISABLE ROW LEVEL SECURITY" for t in PROTECTED]
+def drop_policy_ddl(only=PROTECTED):
+    return [f"DROP POLICY IF EXISTS {name} ON {table}" for table, name, *_ in policies() if table in only] + [
+        f"ALTER TABLE {t} DISABLE ROW LEVEL SECURITY" for t in PROTECTED if t in only]
 
 
 def grant_ddl(role: str = APP_ROLE):

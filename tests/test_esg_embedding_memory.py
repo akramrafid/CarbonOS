@@ -52,7 +52,7 @@ class TestEmbeddingMemory(ESGApiTestCase):
             built.append(1)
             return object()
 
-        with mock.patch.object(router, "_LAZY_COPILOT_RETRIEVER", None), mock.patch.object(router, "_LAZY_COPILOT_COVERAGE", None), \
+        with mock.patch.object(router, "_LAZY_COPILOT", None), \
                 mock.patch.object(corpus_ingestion, "build_default_registry", return_value=(None, None)), \
                 mock.patch.object(bilingual_retrieval, "BilingualCorpusRetriever", side_effect=retriever):
             threads = [threading.Thread(target=router._get_lazy_copilot_retriever) for _ in range(6)]
