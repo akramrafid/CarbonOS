@@ -64,7 +64,7 @@ Read the [accounting method](docs/esg/ACCOUNTING_METHODOLOGY.md).
 
 <img src="docs/readme/security.svg" width="100%" alt="Six locks between a request and a record: sign-in, membership, role, second person, row-level security in the database, audit trail.">
 
-Our tests call the routes of the service as a member of another organisation. A new route that takes an identifier has to join this test. All checks are our own; there has been no outside penetration test. More in the [security report](docs/carbonos-v4/p09/18_SECURITY.md).
+Our tests call the routes of the service as a member of another organisation. A new route that takes an identifier has to join this test. People can be limited to single facilities: the service filters every query, and PostgreSQL filters once more. A new route is closed to them until somebody opens it by name. All checks are our own; there has been no outside penetration test. More in the [security report](docs/carbonos-v4/p09-r01/11_SECURITY.md).
 
 ## AI design
 
@@ -91,12 +91,14 @@ How it was tested: [reading bills](docs/carbonos-v4/p04/04_OCR_DATASET_AND_EVALU
 | **Decarbonization Studio** | Works out the energy balance again for every combination of measures, so no saving is counted twice | 2,100 random plans gave the same best choice in a second program. All costs shown are invented |
 | **Compliance** | GRI, IFRS S2, CBAM and rules of Bangladesh, each with version, provision and source | Lists gaps and never says that a company complies. No lawyer has checked it |
 | **Earth Observatory** | Sentinel-2 and Landsat with cloud masks; a hidden pixel stays hidden | Our own land-cover model reached 34 % agreement in a new region and was thrown away. No tonnes, no credits |
-| **Industrial Monitoring** | Counters, balances, peaks, comparison with bills, incidents | 100,000 simulated readings with faults: none lost, none stored twice. The rule for unusual use missed its limits and is off |
+| **Industrial Monitoring** | Counters, balances, peaks, comparison with bills, incidents | 100,000 simulated readings with faults: none lost, none stored twice. Checks run by a timer, for simulated meters only. The rule for unusual use missed its limits twice and is off |
 | **Supplier network** | A supplier shares single documents with one buyer and can take them back | Tested by the team; no real supplier has used it |
 
 ### From a meter to a decision
 
-<img src="docs/readme/monitoring.svg" width="100%" alt="The way of a reading: simulated gateway, entrance, stored reading, quality, energy. Fixed rules open an incident that two people close. The ledger is closed to simulated readings, and no machine is ever switched from here.">
+<img src="docs/readme/monitoring.svg" width="100%" alt="The way of a reading: simulated gateway, entrance, stored reading, quality, energy. Fixed rules, started by a person or by a timer, open an incident that two people close. Notices go to a file on the same computer. Old readings are copied into files that can be checked, and nothing is deleted. The ledger is closed to simulated readings, and no machine is ever switched from here.">
+
+The encrypted way was tested on one computer with invented certificates: expired, withdrawn, foreign and forged ones are refused, and a message that was cut off arrives once. Details: [transport](docs/carbonos-v4/p09-r01/08_ENCRYPTED_TRANSPORT.md), [timer](docs/carbonos-v4/p09-r01/07_AUTOMATED_INCIDENTS.md), [retention](docs/carbonos-v4/p09-r01/09_RETENTION.md), [the failed search for a better rule](docs/carbonos-v4/p09-r01/04_ANOMALY_EXPERIMENTS.md).
 
 ## What works today
 
@@ -167,6 +169,7 @@ CI also scans for secrets, audits the dependencies and checks the texts for clai
 | [P07](docs/carbonos-v4/p07/00_EXECUTIVE_SUMMARY.md) | Compliance and suppliers | Conditional pass |
 | [P08](docs/carbonos-v4/p08/00_EXECUTIVE_SUMMARY.md) | Earth Observatory | Conditional pass |
 | [P09](docs/carbonos-v4/p09/22_P09_ACCEPTANCE_REPORT.md) | Industrial Monitoring | Conditional pass for the software; **blocked** for real devices |
+| [P09-R01](docs/carbonos-v4/p09-r01/13_ACCEPTANCE_MATRIX.md) | Repairs to P09 | Seven of eight repairs meet their goals; finding unusual use does **not** |
 
 The project gives these results to itself. "Conditional pass" means that the software works in its tests, while some goals were missed or real data and outside review are still lacking. Each report says which.
 

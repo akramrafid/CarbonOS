@@ -289,6 +289,47 @@ class SqliteMigrationTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "cannot hold it"):
             command.downgrade(alembic_config(self.url), "0022")
 
+    def test_0026_keeps_everybodys_access_and_gives_nobody_new_any(self):
+        command.upgrade(alembic_config(self.url), "0025")
+        before = rows(self.engine)
+        self.migrate()
+        self.assertEqual(rows(self.engine, {t: names for t, (names, _) in before.items()}), before)
+        self.assertEqual(self.scalar("SELECT count(*) FROM esg_membership WHERE facility_access <> 'ALL'"), 0)
+        command.downgrade(alembic_config(self.url), "0025")
+        self.assertEqual(rows(self.engine), before)
+        self.migrate()
+        org, place = self.execute_one("SELECT organization_id, id FROM esg_facility WHERE organization_id IN (SELECT id FROM esg_organization WHERE NOT is_demo) LIMIT 1")
+        t = "'2026-01-01 00:00:00'"
+        member = "INSERT INTO esg_membership (id, organization_id, user_sub, role, created_at{0}) VALUES ('m', '" + org + "', 'new', '{1}', " + t + "{2})"
+        invitation = ("INSERT INTO esg_invitation (id, organization_id, email, role, token_sha256, expires_at, invited_by, created_at) VALUES "
+                      f"('i', '{org}', 'n@example.org', 'auditor', 'h', {t}, 'a', {t})")
+        for bad in (member.format(", facility_access", "auditor", ", 'SOME'"), member.format(", facility_access", "org_owner", ", 'ASSIGNED'"), member.format("", "king", "")):
+            with self.assertRaises(sa.exc.IntegrityError):
+                self.execute(bad)
+        back = lambda: command.downgrade(alembic_config(self.url), "0025")
+        for sql, table in ((member.format("", "auditor", ""), "esg_membership"), (invitation, "esg_invitation")):
+            self.execute(sql)  # a row that says nothing about facilities gives none
+            self.assertEqual(self.scalar(f"SELECT facility_access FROM {table} WHERE id IN ('m', 'i')"), "ASSIGNED")
+            with self.assertRaisesRegex(RuntimeError, "would show"):
+                back()
+            self.execute(f"DELETE FROM {table} WHERE id IN ('m', 'i')")
+        policy = "INSERT INTO esg_retention_policy (id, organization_id, version, archive_after_days, keep_days, hold, state, reason, created_by, created_at, decided_by) VALUES ('{0}', '" + org + "', {1}, {2}, {3}, {4}, '{5}', 'r', 'a', " + t + ", {6})"
+        no = "false" if self.engine.dialect.name == "postgresql" else "0"
+        for bad in ((90, 1000, no, "PROPOSED", "NULL"), ("NULL", 3650, no, "PROPOSED", "NULL"), (3, "NULL", no, "PROPOSED", "NULL"), (90, "NULL", no, "APPROVED", "NULL"), (90, "NULL", no, "APPROVED", "'a'")):
+            with self.assertRaises(sa.exc.IntegrityError):  # under five years, nothing archived first, too soon, decided by nobody, decided by the same person
+                self.execute(policy.format("p", 1, *bad))
+        self.execute(policy.format("p", 1, 90, 3650, no, "APPROVED", "'b'"),
+                     f"INSERT INTO esg_archive (id, organization_id, facility_id, policy_id, since, until, readings, content_sha256, file_sha256, bytes, created_by, created_at) VALUES ('x', '{org}', '{place}', 'p', {t}, '2026-01-02 00:00:00', 1, 'c', 'f', 1, 'a', {t})",
+                     f"INSERT INTO esg_meter_watch_run (id, organization_id, facility_id, due_at, started_at, finished_at, result, worker, found, continued) VALUES ('r', '{org}', '{place}', {t}, {t}, {t}, 'DONE', 'w', 0, 0)")
+        for table in ("esg_archive", "esg_meter_watch_run"):
+            for sql in (f"UPDATE {table} SET organization_id = organization_id", f"DELETE FROM {table}"):
+                with self.assertRaisesRegex(sa.exc.DBAPIError, "append-only"):
+                    self.execute(sql)
+        with self.assertRaises(sa.exc.IntegrityError):  # one due time is finished once
+            self.execute(f"INSERT INTO esg_meter_watch_run (id, organization_id, facility_id, due_at, started_at, finished_at, result, worker, found, continued) VALUES ('r2', '{org}', '{place}', {t}, {t}, {t}, 'DONE', 'w2', 0, 0)")
+        with self.assertRaisesRegex(RuntimeError, "cannot hold them"):
+            back()
+
     def test_0025_tables_that_grow_can_be_asked_who_points_to_a_row(self):
         """Without an index the removal of one ledger record read the whole table: 13 seconds for each new visitor of the demonstration."""
         self.migrate()

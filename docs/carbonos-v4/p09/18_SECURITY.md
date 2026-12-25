@@ -18,7 +18,7 @@ Plan: [03](03_THREAT_MODEL.md). **These are tests by the authors. They are no pe
 | T10 | Alarms switched off | Limits are settings: new version, second person, history | Two people, one decision | Refused for one person |
 | T11 | Readings changed later | Append-only by database rule | Direct change in the database | Refused, both databases |
 | T12 | Keys leak | Only the last four characters are shown | Planted key searched in answers, history, database, log of the service, page, browser storage, cookies, address and built program | 0 findings |
-| T13 | Load curve read by the wrong colleague | **Nothing.** Rights for single facilities do not exist | | **Open, owner decides** |
+| T13 | Load curve read by the wrong colleague | **Nothing.** Rights for single facilities do not exist | | **Open, owner decides.** Decided and built in [P09-R01](../p09-r01/06_FACILITY_AUTHORIZATION.md) |
 | T14 | Alarm goes to a wrong address | Nothing is sent | Meter code may not import anything that can connect | Holds |
 | T15 | Simulated values in a report | Origin fixed; refusal in service and database | Attempt through both | Refused |
 | T16 | Way back to a machine | Does not exist | No address and no command in the interface | Holds |

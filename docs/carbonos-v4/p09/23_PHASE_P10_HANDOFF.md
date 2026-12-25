@@ -13,6 +13,8 @@
 | A repeatable source of test data | `meter_simulator.produce()` |
 | Speed and load tools | `tests/validation/meter_speed.py`, `meter_reliability.py` |
 
+> **Added by P09-R01:** the up-to-date hand-over is [P09-R01, 16](../p09-r01/16_P10_HANDOFF.md). Rule 10 stays: planted errors and PostgreSQL tests after each change of `meter_*.py`.
+
 ## Rules to keep
 
 1. The rules of the [P08 hand-over](../p08/23_PHASE_P09_HANDOFF.md) stay in force.

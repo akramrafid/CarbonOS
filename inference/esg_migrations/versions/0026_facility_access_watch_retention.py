@@ -4,7 +4,7 @@ People: a membership says whether somebody sees every facility or only assigned 
 have; from now on facility managers and operators are limited unless an administrator says otherwise, and a row that says nothing
 gives no access. On PostgreSQL a second set of policies (RESTRICTIVE) holds the same border below the service.
 Six new tables, two of them append-only. No value, total, hash or reading is changed, and nothing here deletes a reading.
-Refuses to downgrade while anybody is limited to facilities or a new table has rows: the older schema would open or lose it.
+Refuses to downgrade while anybody is limited or invited to single facilities, or a new table has rows: the older schema would open or lose it.
 
 Revision ID: 0026
 Revises: 0025
@@ -106,6 +106,9 @@ def downgrade():
     limited = bind.execute(sa.text("SELECT count(*) FROM esg_membership WHERE facility_access <> 'ALL' OR role = 'facility_operator'")).scalar()
     if limited:
         raise RuntimeError(f'{limited} member(s) are limited to facilities; the schema before 0026 would show them everything')
+    invited = bind.execute(sa.text("SELECT count(*) FROM esg_invitation WHERE accepted_at IS NULL AND revoked_at IS NULL AND (facility_access <> 'ALL' OR role = 'facility_operator')")).scalar()
+    if invited:
+        raise RuntimeError(f'{invited} open invitation(s) are limited to facilities; the schema before 0026 would show these people everything')
     for table in TABLES:
         rows = bind.execute(sa.text(f'SELECT count(*) FROM {table}')).scalar()
         if rows:

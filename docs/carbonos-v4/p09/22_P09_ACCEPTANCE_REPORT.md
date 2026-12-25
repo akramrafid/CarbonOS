@@ -6,6 +6,13 @@ The software is built and tested with an invented factory: register, entrance fo
 
 The owner chose this way on 25 December 2026 ([ADR-0001](../../adr/0001-p09-software-first.md)).
 
+> **Added on 25 December 2026 (P09-R01).** This report describes P09 at its end and is kept as it was. Four of its lines are out of date or were not exact, and [P09-R01, 13](../p09-r01/13_ACCEPTANCE_MATRIX.md) replaces them:
+>
+> - *Rights for single facilities do not exist; no timer; no rule for how long readings are kept* (areas 3, incidents, conditions 8 to 10): built since then for the isolated software.
+> - *Page limits: Yes*: true for first content and shift. The goal of the roadmap for the largest element, 2.5 s, was missed with 2.9 s, and the table did not say so.
+> - *HTTPS interface met*: only the open line had been tested.
+> - *Nothing was merged*: true when it was written. The owner merged P00 to P09 into `main` on the same day.
+
 | # | Area | Result | Why |
 |---|---|---|---|
 | 1 | Software engineering | **Pass** for the isolated software | All limits of [05](05_VERIFICATION_PLAN.md) for engineering are met, two of them after a correction; see below |

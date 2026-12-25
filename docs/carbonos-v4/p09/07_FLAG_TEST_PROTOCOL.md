@@ -65,7 +65,7 @@ Also seen: one connection in four (A-new) or five (B-new) has more than one fals
 
 - it is switched off until a person switches it on for a measuring point;
 - its flags carry the word "experimental" everywhere;
-- the share of hours that could be compared is shown beside it;
+- the share of hours that could be compared is shown beside it; **Corrected on 25 December 2026 (P09-R01):** this was not true, the service sent it and no page showed it. Since then the page shows how the rule did in its own test on that meter;
 - it opens no incident by itself.
 
-The one steel works is the only real industrial plant in the test, and there the rule did worst. Nothing here shows that it works in a factory in Bangladesh. The numbers are not changed after this run. A better rule needs a new version and other unseen data.
+The one steel works is the only real industrial plant in the test, and there the rule did worst. Nothing here shows that it works in a factory in Bangladesh. The numbers are not changed after this run. A better rule needs a new version and other unseen data. **Corrected on 25 December 2026 (P09-R01):** a new version was tested on other unseen data and **missed the limits as well** ([P09-R01, 04](../p09-r01/04_ANOMALY_EXPERIMENTS.md)).

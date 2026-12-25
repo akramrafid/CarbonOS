@@ -49,7 +49,7 @@ trap stop EXIT; trap 'exit 0' INT TERM
 
 service() { ( cd inference && exec env DATABASE_URL="sqlite:///$DATA/esg.db" ESG_AUTH_JWT_SECRET="$(cat "$DATA/session.key")" \
     ESG_ACCESS_MODE=isolated_demo ESG_DEMO_PREPARE_NEXT=true ESG_DEMO_RUNTIME=offline_local ESG_GEO_LIVE=false ESG_DEMO_SESSION_RATE_LIMIT=120 \
-    ESG_RETAIN_SOURCE_DOCUMENTS=true ESG_UPLOADS_DIR="$DATA/uploads" CHROMA_PERSIST_DIR="$DATA/index" \
+    ESG_RETAIN_SOURCE_DOCUMENTS=true ESG_UPLOADS_DIR="$DATA/uploads" ESG_NOTICE_TEST_FILE="$DATA/notices.jsonl" CHROMA_PERSIST_DIR="$DATA/index" \
     GEMINI_API_KEY= HF_HUB_OFFLINE=1 TRANSFORMERS_NO_TF=1 USE_TF=0 ALLOWED_ORIGINS="$WEB,http://localhost:$WEB_PORT" \
     "$PY" -m "${@:2}" ) > "$DATA/$1.log" 2>&1 & pids+=($!); }
 service api uvicorn esg_app:app --host 127.0.0.1 --port "$API_PORT" --timeout-keep-alive 75
@@ -61,6 +61,7 @@ for url in "$API/readyz" "$WEB/"; do
   say "Did not start: $url. Logs: $DATA/api.log and $DATA/web.log"; exit 1
 done
 service reader esg_rag.document_worker  # reads uploaded documents, in a process of its own
+service watch esg_rag.meter_watch       # checks simulated meters by a timer, where a person switched that on; notices go to a file
 say "Ready: $WEB/platform/esg"
 say "Runs only on this computer. Stop with Ctrl+C. Logs: $DATA"
 wait -n 2>/dev/null || wait

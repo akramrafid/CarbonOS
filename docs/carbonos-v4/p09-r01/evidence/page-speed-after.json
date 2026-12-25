@@ -1,0 +1,207 @@
+{
+ "when": "2026-12-25T11:53:02.952Z",
+ "conditions": "390x844, CPU 4x slower, 150 ms, 200 kB/s down, 94 kB/s up, empty cache",
+ "runs_each": 11,
+ "views": {
+  "site": {
+   "largest_content_ms": {
+    "median": 660,
+    "p75": 664,
+    "worst": 672
+   },
+   "first_content_ms": {
+    "median": 660,
+    "p75": 664,
+    "worst": 672
+   },
+   "figures_shown_ms": {
+    "median": 3034,
+    "p75": 3103,
+    "worst": 3175
+   },
+   "blocked_ms": {
+    "median": 0,
+    "p75": 0,
+    "worst": 0
+   },
+   "transferred_kB": 499,
+   "layout_shift_worst": 0,
+   "largest_element": [
+    "SPAN: Register, readings, energy figures and incidents were tested"
+   ],
+   "all_lcp": [
+    672,
+    664,
+    656,
+    668,
+    660,
+    660,
+    660,
+    660,
+    660,
+    660,
+    660
+   ]
+  },
+  "meter": {
+   "largest_content_ms": {
+    "median": 660,
+    "p75": 664,
+    "worst": 672
+   },
+   "first_content_ms": {
+    "median": 660,
+    "p75": 664,
+    "worst": 672
+   },
+   "figures_shown_ms": {
+    "median": 2883,
+    "p75": 2911,
+    "worst": 3126
+   },
+   "blocked_ms": {
+    "median": 0,
+    "p75": 0,
+    "worst": 0
+   },
+   "transferred_kB": 481,
+   "layout_shift_worst": 0,
+   "largest_element": [
+    "SPAN: Register, readings, energy figures and incidents were tested"
+   ],
+   "all_lcp": [
+    664,
+    672,
+    660,
+    660,
+    660,
+    664,
+    660,
+    656,
+    660,
+    660,
+    656
+   ]
+  },
+  "devices": {
+   "largest_content_ms": {
+    "median": 660,
+    "p75": 672,
+    "worst": 676
+   },
+   "first_content_ms": {
+    "median": 660,
+    "p75": 672,
+    "worst": 676
+   },
+   "figures_shown_ms": {
+    "median": 2830,
+    "p75": 2841,
+    "worst": 3092
+   },
+   "blocked_ms": {
+    "median": 0,
+    "p75": 0,
+    "worst": 2
+   },
+   "transferred_kB": 477,
+   "layout_shift_worst": 0,
+   "largest_element": [
+    "SPAN: Register, readings, energy figures and incidents were tested"
+   ],
+   "all_lcp": [
+    656,
+    656,
+    660,
+    664,
+    660,
+    660,
+    660,
+    676,
+    672,
+    672,
+    668
+   ]
+  },
+  "incidents": {
+   "largest_content_ms": {
+    "median": 676,
+    "p75": 680,
+    "worst": 684
+   },
+   "first_content_ms": {
+    "median": 676,
+    "p75": 680,
+    "worst": 684
+   },
+   "figures_shown_ms": {
+    "median": 2888,
+    "p75": 2898,
+    "worst": 3114
+   },
+   "blocked_ms": {
+    "median": 0,
+    "p75": 0,
+    "worst": 3
+   },
+   "transferred_kB": 485,
+   "layout_shift_worst": 0,
+   "largest_element": [
+    "SPAN: Register, readings, energy figures and incidents were tested"
+   ],
+   "all_lcp": [
+    676,
+    676,
+    668,
+    676,
+    672,
+    672,
+    680,
+    684,
+    660,
+    680,
+    664
+   ]
+  },
+  "compare": {
+   "largest_content_ms": {
+    "median": 672,
+    "p75": 680,
+    "worst": 688
+   },
+   "first_content_ms": {
+    "median": 672,
+    "p75": 680,
+    "worst": 688
+   },
+   "figures_shown_ms": {
+    "median": 2824,
+    "p75": 2830,
+    "worst": 2836
+   },
+   "blocked_ms": {
+    "median": 0,
+    "p75": 0,
+    "worst": 3
+   },
+   "transferred_kB": 472,
+   "layout_shift_worst": 0,
+   "largest_element": [
+    "SPAN: Register, readings, energy figures and incidents were tested"
+   ],
+   "all_lcp": [
+    664,
+    656,
+    672,
+    684,
+    688,
+    668,
+    672,
+    668,
+    676,
+    680,
+    676
+   ]
+  }
+ }
+}

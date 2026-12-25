@@ -39,7 +39,7 @@ The experimental rule "unusual" ([07](07_FLAG_TEST_PROTOCOL.md)) opens none.
 
 ## Limits
 
-- **The check runs only when a person presses the button.** It looks at the last seven days. There is no timer, so a silent gateway at night is seen in the morning. The page says so.
+- *(Until P09-R01, which added [checks by a timer](../p09-r01/07_AUTOMATED_INCIDENTS.md) for simulated meters.)* **The check runs only when a person presses the button.** It looks at the last seven days. There is no timer, so a silent gateway at night is seen in the morning. The page says so.
 - **Nobody is notified** by mail, telephone or message. That needs addresses and an approval of the owner.
 - Nothing switches a machine. CarbonOS must not be used as a safety system.
 - Failures of machines are not predicted: there are no recorded failures to test it with.
