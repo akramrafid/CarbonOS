@@ -20,7 +20,7 @@ from . import ledger
 from .ledger import DomainError, _get, _jsonable, _need, audit
 from . import document_store
 
-from . import accounting
+from . import accounting, uncertainty
 
 from .grid_factor_service import wire_bd_grid_proposal
 
@@ -1000,7 +1000,7 @@ def estimate_bill(db, principal, bill_id: str, allow_provisional: bool = False,
             factor_id=None,
             meter_ref=_scalar_text(lookup, p.ledger.get("meter_ref_from")),
             data_quality="billed",
-            uncertainty_pct=Decimal("5.0"),
+            uncertainty_pct=None,  # a bill does not state its accuracy; the engine says what it assumes
             generator_ref=_scalar_text(lookup, p.ledger.get("generator_ref_from")),
             heating_value=hv_act,
             volume_correction=vol_corr,
@@ -1013,14 +1013,11 @@ def estimate_bill(db, principal, bill_id: str, allow_provisional: bool = False,
 
     fac_map = {}
     if facility:
-        fac_map[facility.id] = accounting.Facility(
-            facility.id, facility.grid_region, facility.operational_control,
-            facility.financial_control, Decimal(str(facility.equity_share_pct)), facility.legal_entity_id
-        )
+        fac_map = ledger._accounting_facilities([facility])
 
     approved_factors = db.query(EmissionFactor).filter(
         _visible(EmissionFactor, principal),
-        EmissionFactor.status == "APPROVED"
+        EmissionFactor.status.in_(("APPROVED", "RETIRED"))
     ).all()
 
     used_provisional = False
@@ -1029,7 +1026,7 @@ def estimate_bill(db, principal, bill_id: str, allow_provisional: bool = False,
 
     if "electricity" in consumption_acts and facility:
         has_approved_grid = any(
-            f.activity_type == "electricity" and f.kind == "grid_average"
+            f.activity_type == "electricity" and f.kind == "grid_average" and not f.retired
             and f.region == facility.grid_region
             and (start is None or f.valid_from <= start)
             and (end is None or f.valid_to is None or end <= f.valid_to)
@@ -1059,7 +1056,7 @@ def estimate_bill(db, principal, bill_id: str, allow_provisional: bool = False,
                     valid_to=max(provisional_factor_record.valid_to or end, end) if end else provisional_factor_record.valid_to,
                     kind=provisional_factor_record.factor_kind,
                     gases=(),
-                    uncertainty_pct=Decimal(str(provisional_factor_record.uncertainty_pct or 0))
+                    uncertainty_pct=ledger._dec(provisional_factor_record.uncertainty_pct)
                 )
                 factors_for_calc.append(prov_f)
 
@@ -1068,7 +1065,7 @@ def estimate_bill(db, principal, bill_id: str, allow_provisional: bool = False,
     is_demo = bool(getattr(org, "is_demo", False) or getattr(principal, "is_demo", False))
     disallowed_factors = [
         f for f in approved_factors
-        if getattr(f, "provenance_class", None) in ("SYNTHETIC", "TEST")
+        if f.status == "APPROVED" and getattr(f, "provenance_class", None) in ("SYNTHETIC", "TEST")
     ]
     if used_provisional and provisional_factor_record and getattr(provisional_factor_record, "provenance_class", None) in ("SYNTHETIC", "TEST"):
         disallowed_factors.append(provisional_factor_record)
@@ -1144,7 +1141,8 @@ def estimate_bill(db, principal, bill_id: str, allow_provisional: bool = False,
             "actions": actions
         }
 
-    res = accounting.calculate(activities, fac_map, factors_for_calc, boundary_method=boundary_method, gwp_basis="AR6")
+    res = accounting.calculate(activities, fac_map, factors_for_calc, boundary_method=boundary_method, gwp_basis="AR6",
+                               ownership=ledger._ownership_spans(db, principal))
 
     blocking_exceptions = [e.get("code") for e in res.exceptions if e.get("blocking")]
     if blocking_exceptions:
@@ -1226,7 +1224,7 @@ def estimate_bill(db, principal, bill_id: str, allow_provisional: bool = False,
                     })
 
     assumptions = [
-        f"Boundary method: {boundary_method} (100% operational control inclusion share)",
+        f"Boundary method: {boundary_method}, with the facility's share on the bill's dates",
         "GWP basis: IPCC AR6 100-year metric without climate-carbon feedback",
         "Scope 2 location-based calculated via national grid-average emission rate",
         "Scope 2 market-based falls back to location-based grid average in absence of contractual instruments",
@@ -1243,6 +1241,9 @@ def estimate_bill(db, principal, bill_id: str, allow_provisional: bool = False,
     s2_loc_kg = res.scope2_location_kg
     s2_mkt_kg = res.scope2_market_kg
     tot_kg = s1_kg + s2_loc_kg
+
+    spread = ledger._jsonable(uncertainty.propagate(
+        [(l.emissions_kg, l.details["uncertainty_sources"]) for l in res.lines if l.method != "market"], res.correlations))
 
     ret_flags = []
     if used_provisional:
@@ -1269,8 +1270,10 @@ def estimate_bill(db, principal, bill_id: str, allow_provisional: bool = False,
         "factor_citations": citations,
         "assumptions": assumptions,
         "uncertainty": {
-            "combined_uncertainty_pct": float(provisional_factor_record.uncertainty_pct) if used_provisional and provisional_factor_record else 5.0,
-            "method": "GHG Protocol / IPCC Tier 1 error propagation"
+            "combined_uncertainty_pct": spread["uncertainty_pct"],
+            "status": spread["status"],
+            "unknown_sources": spread["unknown_sources"],
+            "method": uncertainty.APPROACH,
         },
         "calc_blockers": [],
         "actions": actions

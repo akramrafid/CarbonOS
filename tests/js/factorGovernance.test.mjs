@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  approvalAction, bangladeshGridStatus, effectivePeriod, filterFactors, isBangladeshGridFactor,
+  approvalAction, bangladeshGridStatus, effectivePeriod, filterFactors, isBangladeshGridFactor, retirementAction,
 } from '../../src/views/platform/esg/factors/factorGovernance.js';
 
 const grid = (overrides) => ({
@@ -26,10 +26,26 @@ test('a synthetic proposal is awaiting approval, never approved — even if its 
   assert.equal(status.syntheticOnly, true);
 });
 
+const EVIDENCE = { source_file_sha256: 'a'.repeat(64), source_page_number: 3, source_url: 'https://example.test/factor.pdf' };
+
+test('an approved Bangladesh factor without document, page and fingerprint is not shown as usable', () => {
+  assert.equal(bangladeshGridStatus([grid({ status: 'APPROVED' })]).state, 'evidence-missing');
+  assert.equal(bangladeshGridStatus([grid({ status: 'APPROVED', ...EVIDENCE, source_page_number: null })]).state, 'evidence-missing');
+});
+
+test('retirement takes two administrators', () => {
+  const f = { status: 'APPROVED' };
+  assert.equal(retirementAction(f, { canAdmin: true, me: 'a' }), 'request');
+  assert.equal(retirementAction({ ...f, retire_requested_by: 'a' }, { canAdmin: true, me: 'a' }), 'own-request');
+  assert.equal(retirementAction({ ...f, retire_requested_by: 'a' }, { canAdmin: true, me: 'b' }), 'decide');
+  assert.equal(retirementAction(f, { canAdmin: false, me: 'b' }), 'none');
+  assert.equal(retirementAction({ status: 'RETIRED' }, { canAdmin: true, me: 'b' }), 'none');
+});
+
 test('the newest approved published factor wins', () => {
   const status = bangladeshGridStatus([
-    grid({ id: 'old', status: 'APPROVED', valid_from: '2023-07-01' }),
-    grid({ id: 'new', status: 'APPROVED', valid_from: '2024-07-01' }),
+    grid({ id: 'old', status: 'APPROVED', valid_from: '2023-07-01', ...EVIDENCE }),
+    grid({ id: 'new', status: 'APPROVED', valid_from: '2024-07-01', ...EVIDENCE }),
     grid({ id: 'draft' }),
   ]);
   assert.equal(status.state, 'approved');

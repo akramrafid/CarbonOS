@@ -22,7 +22,7 @@ from carbon_monitoring.database import Base
 from esg_rag.database import EsgBase
 from esg_rag.models import ESGOrganization, ESGMembership
 from esg_rag.ledger_models import LegalEntity, Facility, Bill, BillValue, BillProfile, EmissionFactor
-from esg_rag import ledger, bill_service
+from esg_rag import factor_service, ledger, bill_service
 from esg_rag.auth import Principal
 
 
@@ -52,7 +52,7 @@ class TestFactorProvenanceGuardrails(unittest.TestCase):
 
     def test_synthetic_factor_cannot_be_approved(self):
         """A factor with SYNTHETIC inputs must be flagged SYNTHETIC and rejected at approval."""
-        factor_synthetic = ledger.create_factor(self.db, self.p_author, {
+        factor_synthetic = factor_service.create_factor(self.db, self.p_author, {
             "family": "synthetic-test-factor",
             "activity_type": "electricity",
             "unit": "kWh",
@@ -71,13 +71,13 @@ class TestFactorProvenanceGuardrails(unittest.TestCase):
 
         # Approval must fail closed with 422 DomainError
         with self.assertRaises(ledger.DomainError) as ctx:
-            ledger.approve_factor(self.db, self.p_approver, factor_synthetic.id)
+            factor_service.approve_factor(self.db, self.p_approver, factor_synthetic.id)
         self.assertEqual(ctx.exception.status, 422)
         self.assertIn("Synthetic factors cannot be approved", ctx.exception.message)
 
     def test_published_factor_loading_and_dual_approval(self):
         """load_published_factor loads audited published data and permits dual approval."""
-        factor_published = ledger.load_published_factor(
+        factor_published = factor_service.load_published_factor(
             self.db, self.p_author,
             family="berc-grid-published",
             activity_type="electricity",
@@ -100,7 +100,7 @@ class TestFactorProvenanceGuardrails(unittest.TestCase):
         self.assertEqual(factor_published.kgco2e_per_unit, D("0.612000"))
 
         # Dual-control approval succeeds
-        approved = ledger.approve_factor(self.db, self.p_approver, factor_published.id)
+        approved = factor_service.approve_factor(self.db, self.p_approver, factor_published.id)
         self.assertEqual(approved.status, "APPROVED")
         self.assertEqual(approved.approved_by, "approver-real")
 

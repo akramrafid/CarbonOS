@@ -61,6 +61,10 @@ class TestDemoFixture(ESGApiTestCase):
         want = EXPECTED["stages"][stage]
         for key in ("scope1_kg", "scope2_location_kg", "scope2_market_kg"):
             self.assertLessEqual(abs(Decimal(run[key]) - Decimal(want[key])), TOLERANCE, f"{stage} {key}")
+        stated = run["uncertainty"]
+        for key, pct in want["uncertainty_pct"].items():
+            self.assertEqual(stated[key]["status"], "KNOWN", f"{stage} {key}")
+            self.assertAlmostEqual(Decimal(stated[key]["uncertainty_pct"]), Decimal(pct), delta=Decimal("0.0051"), msg=f"{stage} {key}")
         self.assertFalse(run["blocking"])
         detail = self.ok(self.client.get(f"{API}/calculations/{run['id']}", headers=self.as_("auditor")))
         names = {v: k for k, v in self.seed["facilities"].items()}

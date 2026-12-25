@@ -82,7 +82,7 @@ function LineageBlock({ record, run }) {
             </Fact>
             <Fact label={t('workspace.ledger.share', 'Inclusion share')}>{line.inclusion_share}</Fact>
             <Fact label={t('workspace.ledger.emissions', 'Emissions')}>{line.emissions_kg} kgCO₂e</Fact>
-            <Fact label={t('workspace.ledger.uncertainty', 'Uncertainty (95%)')}>{line.uncertainty_pct != null ? `±${line.uncertainty_pct}%` : '—'}</Fact>
+            <Fact label={t('workspace.ledger.uncertainty', 'Uncertainty (95%)')}>{line.uncertainty_pct != null ? `±${Number(line.uncertainty_pct)}%` : t('workspace.unc.unknown')}</Fact>
           </dl>
         </div>
       ))}

@@ -65,6 +65,27 @@ def _seed_bill_graph(session, org_id="org-m14", bill_id="bill-m14", suffix="1"):
     return org, fac, period, bill
 
 
+def _seed_bill_graph_0013(engine):
+    """The same rows written through the schema as it was: today's models have columns that 0013 does not."""
+    now = datetime.datetime.now(datetime.timezone.utc)
+    old = sa.MetaData()
+    old.reflect(engine)
+    org = {"organization_id": "org-m14", "created_at": now}
+    with engine.begin() as c:
+        for table, values in (
+            ("esg_organization", {"id": "org-m14", "name": "Migration Org", "created_by_sub": "user-a", "is_demo": False,
+                                  "created_at": now}),
+            ("esg_legal_entity", {"id": "le-1", "name": "Entity", "country": "BD", **org}),
+            ("esg_facility", {"id": "fac-1", "legal_entity_id": "le-1", "name": "Plant 1", "country": "BD",
+                              "grid_region": "BD-NATIONAL", "operational_control": True, "financial_control": True,
+                              "equity_share_pct": 100, **org}),
+            ("esg_bill", {"id": "bill-m14", "facility_id": "fac-1", "status": "EXTRACTED", "source": "manual",
+                          "filename": "bill.pdf", "document_sha256": "a" * 64, "document": {"pages": []}, "findings": [],
+                          "created_by": "user-a", **org}),
+        ):
+            c.execute(old.tables[table].insert().values(**values))
+
+
 class Migration0014UpgradeTest(unittest.TestCase):
     def test_incremental_upgrade_0013_to_0014_preserves_data_and_enables_entered_sqlite(self):
         with tempfile.TemporaryDirectory(prefix="esg-m14-") as td:
@@ -78,8 +99,8 @@ class Migration0014UpgradeTest(unittest.TestCase):
             try:
                 Session = sessionmaker(bind=engine)
 
+                _seed_bill_graph_0013(engine)
                 with Session() as db:
-                    _seed_bill_graph(db)
                     db.add(BillValue(
                         organization_id="org-m14", bill_id="bill-m14",
                         parameter_key="electricity_kwh", group_index="",

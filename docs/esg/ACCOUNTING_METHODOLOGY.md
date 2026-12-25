@@ -1,10 +1,19 @@
-# Accounting Methodology — `carbonos-ghg-scope12-1.4`
+# Accounting Methodology — `carbonos-ghg-scope12-1.5`
 
 Status: **CODE_COMPLETE, not METHODOLOGY_VALIDATED.** A qualified GHG practitioner must review this
-before any customer relies on it. No third-party certification or verification is claimed.
+before any customer relies on it. No third-party certification or verification is claimed. The P02 calculations are
+internally verified and independently implemented, not externally assured
+(`docs/carbonos-v4/p02/11_INDEPENDENT_SCIENTIFIC_VALIDATION.md`).
 
 Reference standards: GHG Protocol Corporate Accounting and Reporting Standard (revised edition) and
-GHG Protocol Scope 2 Guidance (2015). Implementation: `inference/esg_rag/accounting.py` (pure, no I/O).
+GHG Protocol Scope 2 Guidance (2015). Implementation: `inference/esg_rag/accounting.py`,
+`uncertainty.py`, `energy.py`, `base_year.py`, `scope3.py` and `replay.py` (pure, no I/O).
+
+**What 1.5 changed.** Scope 1 and Scope 2 totals are calculated as in 1.4. The uncertainty of a total now treats lines
+that share a factor as wrong together (1.4 treated every line as independent, which made ranges too narrow). A missing
+uncertainty makes the total's uncertainty unknown instead of being left out. The energy balance, the base-year test and
+Scope 3 by category are part of the calculation, its input hash and the locked report (schema `carbonos.esg.report/4`).
+Reports locked under 1.3 and 1.4 keep their figures and are checked by the rules they were locked under.
 
 ## Scope coverage
 
@@ -16,7 +25,7 @@ GHG Protocol Scope 2 Guidance (2015). Implementation: `inference/esg_rag/account
 | Scope 1 process emissions, SF6 switchgear | **Not yet** | |
 | Scope 2 electricity | location-based **and** market-based, reported separately | |
 | Scope 2 purchased steam | location-based only | Market-based dual reporting for steam/heat/cooling not implemented |
-| Scope 3 | **Not included** | Reports state `scope3_status: NOT_INCLUDED` |
+| Scope 3 | Records entered and approved, by category; category 3 derived from approved fuel and energy records when approved upstream factors exist | Not a complete Scope 3 inventory. A category without a record is `NOT_RECORDED`, not zero |
 
 ## Formula
 
@@ -94,7 +103,7 @@ Raw quantity and unit are stored alongside the normalised value.
   A selected factor that ranks below a level that applies is `MARKET_HIERARCHY_VIOLATION`; a selected factor for
   another grid region is `MARKET_FACTOR_OTHER_MARKET`. Both block. The market-based total is `null`
   (`MISSING_MARKET_BASED_INPUT`, report status `MISSING_INPUTS`) only when not even a grid average applies. The
-  report (schema `carbonos.esg.report/3`) has `scope2_market_based_disclosure`: kWh by level, every approved
+  report (schema `carbonos.esg.report/4`; `/3` up to 1.4) has `scope2_market_based_disclosure`: kWh by level, every approved
   instrument with the kWh applied and not applied, steam GJ by level, and the fallback statement.
   `scope2_market_based_status` is `COMPLETE`, `GRID_AVERAGE_FALLBACK`, `LOCATION_RATE_FALLBACK` (steam only) or
   `MISSING_INPUTS`.
@@ -152,14 +161,24 @@ must match it (`MIXED_GWP_BASIS`). GWP-100 values are pinned in `inference/esg_r
 AR6 — WG1 Ch. 7 Table 7.15 (CH4-fossil 29.8, CH4-non fossil 27.0, N2O 273) and Table 7.SM.7 (halocarbons);
 AR5 — WG1 Ch. 8 Table 8.A.1.
 
-**Data quality and uncertainty.** Every record carries a grade: metered, billed, estimated or default (an
-ungraded record is flagged `DATA_QUALITY_UNGRADED`). Activity uncertainty is the record's own value or the
-grade default (CarbonOS configuration informed by IPCC 2006 Vol. 2 Table 2.15, not IPCC values: metered 2 %,
-billed 2 %, estimated 15 %, default 30 %). Factor uncertainty is the factor's value, or for gas-level factors
-the gases combined with Eq. 3.2. Lines combine activity, heating value and factor with Eq. 3.1; totals use
-Eq. 3.2 (IPCC 2006 Vol. 1 Ch. 3, Approach 1), with coverage reported when some lines lack an uncertainty.
-For asymmetric IPCC ranges the larger half-range is used (Vol. 1 p. 3.29). No correction for large
-uncertainties (Section 3.7.3) is applied.
+**Data quality and uncertainty (methodology 1.5).** Every record carries a grade: metered, billed, estimated or default
+(an ungraded record is flagged `DATA_QUALITY_UNGRADED`). Activity uncertainty is the record's own value or the grade
+default (CarbonOS configuration informed by IPCC 2006 Vol. 2 Table 2.15, not IPCC values: metered 2 %, billed 2 %,
+estimated 15 %, default 30 %). Factor uncertainty is the factor's stated value, or its gases' values. All are 95 %
+half-widths in % of the value.
+
+Each line stores its error sources and their effect `e = line emissions x half-width / 100`:
+
+    E_s = sum of e over the lines that share source s          (one source is wrong in the same direction everywhere)
+    U^2 = sum E_s^2 + 2 x sum r_st x E_s x E_t                  (r = 0 unless an approved factor states a correlation)
+
+This is first-order propagation (JCGM 100:2008, Eq. 13 to 16). Without shared sources it is IPCC 2006 Vol. 1 Ch. 3,
+Approach 1. Twelve bills that share a factor with 10 % give 10 %, not 10/sqrt(12) = 2.9 %. A source without a stated
+half-width makes the total `UNKNOWN`; the known part is shown as a floor. The central total never changes. Above 100 %
+the interval is log-normal, because emissions cannot be negative (IPCC 2006 Vol. 1 section 3.7.3). For refrigerants the four stock
+terms are separate weighings; the nameplate charge of equipment is one source, so it cancels for a unit in service all
+period. GWP values, unit conversions and reporting shares are taken as exact. For asymmetric IPCC ranges the larger half-range is used
+(Vol. 1 p. 3.29). Monte Carlo checks this method and does not produce results.
 
 **Primary sources read for these values** (downloaded 2026-11-01 over verified HTTPS):
 
@@ -190,6 +209,46 @@ calculation blocks the lock. Reports locked under 1.3 are kept unchanged.
 
 Limitation: a facility without dated entries uses its current flags for every date.
 
+Since 1.5 a joint financial-control share can be stated on an ownership entry; it applies under financial control only.
+
+## Energy balance (methodology 1.5)
+
+    electricity used = bought + own solar or wind + own generators - exported            (kWh, each at the reporting share)
+    total energy     = fuels + bought electricity, steam and heat + own non-fuel generation - sold electricity and heat
+                       (GJ, net calorific value, GRI 302-1)
+
+Storage lies inside this boundary: charge and discharge are shown and not added. Fuel of an own generator is counted
+once, as fuel. Certificates are listed apart and never subtracted. A missing meter period makes the balance
+`INCOMPLETE`; more electricity leaving than entering makes it `INCONSISTENT` and blocks the lock. A flow without a record
+is shown as "no record", not zero. The balance does not replace Scope 1 or Scope 2.
+
+## Base year (methodology 1.5)
+
+A base-year policy has versions. One administrator proposes a version and another approves it. Changes (acquisition,
+divestment, control, equity share, outsourcing, methodology, correction) are recorded with a date and evidence, take
+their shares from the dated ownership entries, and are approved by a second person. All changes approved since the
+current version are tested together against the threshold (default 5 %, gross; net is shown too). At or above it a
+recalculated base year is needed; a restatement creates the next version and leaves earlier versions and locked reports
+as they are. A change whose size is not known makes the result `UNKNOWN`.
+
+## Scope 3 (methodology 1.5)
+
+Only approved records count. Each needs dates inside the period, a quantity, a factor with its source and matching units
+and GWP basis. A record at a facility takes that facility's share on the record's dates; a record of the whole
+organization must state how the share was applied under equity share. The same activity with overlapping dates is refused
+(409). Categories 8, 13, 14 and 15 reject a facility inside the boundary. Category 3 is derived from approved fuel and
+energy records with approved upstream or grid-loss factors that exclude combustion; energy without such a factor is
+listed as a gap. There are no default factors, for Bangladesh or anywhere else.
+
+## Factor lifecycle (methodology 1.5)
+
+`DRAFT -> APPROVED or REJECTED -> SUPERSEDED or RETIRED`. A second person approves. Retirement needs a reason, a request
+and a second person. A new version supersedes the older one when it starts on or before the older one's start; otherwise both stay approved,
+each for its own dates. A decided version is never
+edited. Locked reports keep the version they used. A retired factor stops new calculations with `FACTOR_RETIRED`. A
+Bangladesh grid or residual factor without a document link, page and SHA-256 blocks the lock of a real organization
+(`FACTOR_EVIDENCE_MISSING`); synthetic and test factors are refused there too.
+
 ## Double counting and data quality
 
 * A record overlapping an existing non-rejected record for the same facility, activity type and meter
@@ -200,7 +259,11 @@ Limitation: a facility without dated entries uses its current flags for every da
 
 ## Reproducibility
 
-* A calculation run stores `input_sha256` over activities, facilities, factors, boundary and methodology version.
+* A calculation run stores `input_sha256` over activities, facilities, factors, boundary, Scope 3 records, base-year state and
+  methodology version.
+* Every write that can change a report takes the organization's lock first, so two people cannot lock, approve or edit the
+  same state at the same time.
+* `replay.py` recalculates a locked report from its own lines by the rules of its methodology version.
 * Locking requires: no DRAFT/SUBMITTED records, no blocking exceptions, an unchanged input hash, and an
   approver different from the run's preparer.
 * The lock writes a `ReportSnapshot` with canonical JSON content and its SHA-256. Exports are rendered from

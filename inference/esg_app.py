@@ -17,6 +17,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
+from esg_rag import tenancy
 from esg_rag.database import SessionLocal, init_db
 from esg_rag.document_store import UPLOADS_DIR
 from esg_rag.router import router as esg_router
@@ -114,6 +115,9 @@ def readyz():
     try:
         with SessionLocal() as db:
             db.execute(text("SELECT 1"))
+            # Where tenants are kept apart: in the database as well, or by the application's own filters only.
+            checks["tenant_isolation"] = ("application_only" if tenancy.runtime_role_problems(db.connection())
+                                          else "row_level_security")
     except Exception:
         checks["database"] = "unavailable"
         ready = False

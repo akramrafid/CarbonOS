@@ -81,12 +81,79 @@ def drop_trigger_ddl(dialect: str):
         "DROP FUNCTION IF EXISTS esg_append_only()", "DROP FUNCTION IF EXISTS esg_demo_flag_fixed()"]
 
 
+# Since 0016. A calculation is evidence for the report locked from it, and a factor is evidence for both.
+CALCULATION_TABLES = ("esg_calculation_run", "esg_calculation_line")
+FACTOR_LIFECYCLE_COLUMNS = ("status", "approved_by", "approved_at", "reviewed_by", "review_comment", "superseded_by_id",
+                            "retire_requested_by", "retire_requested_at", "retire_reason", "retired_by", "retired_at")
+FACTOR_CONTENT_COLUMNS = (
+    "id", "organization_id", "family", "version", "activity_type", "unit", "kgco2e_per_unit", "region", "gwp_basis",
+    "method", "factor_kind", "provenance_class", "gas_components", "uncertainty_pct", "valid_from", "valid_to",
+    "source_publisher", "source_document", "source_url", "source_table_ref", "source_file_sha256", "source_page_number",
+    "source_year", "source_version", "methodology", "uncertainty_source", "correlations", "licence_note", "is_custom",
+    "created_by", "created_at")
+_NOT_DEMO = "NOT EXISTS (SELECT 1 FROM esg_organization o WHERE o.id = OLD.organization_id AND o.is_demo)"
+# A factor only moves forward: DRAFT to APPROVED or REJECTED, APPROVED to SUPERSEDED or RETIRED, SUPERSEDED to RETIRED.
+_BACKWARDS = ("NEW.status <> OLD.status AND NOT ((OLD.status = 'DRAFT' AND NEW.status IN ('APPROVED','REJECTED')) OR "
+              "(OLD.status = 'APPROVED' AND NEW.status IN ('SUPERSEDED','RETIRED')) OR "
+              "(OLD.status = 'SUPERSEDED' AND NEW.status = 'RETIRED'))")
+
+
+def ledger_trigger_ddl(dialect: str):
+    """Calculations are never edited; a factor's content is fixed from its first decision on. Used by migration 0016."""
+    out = []
+    if dialect == "sqlite":
+        changed = " OR ".join(f"NEW.{c} IS NOT OLD.{c}" for c in FACTOR_CONTENT_COLUMNS)
+        for t in CALCULATION_TABLES:
+            out.append(f"CREATE TRIGGER trg_{t}_no_update BEFORE UPDATE ON {t} "
+                       f"BEGIN SELECT RAISE(ABORT, '{t} {_MESSAGE}'); END")
+            out.append(f"CREATE TRIGGER trg_{t}_no_delete BEFORE DELETE ON {t} WHEN {_NOT_DEMO} "
+                       f"BEGIN SELECT RAISE(ABORT, '{t} {_MESSAGE}'); END")
+        out.append("CREATE TRIGGER trg_esg_factor_fixed BEFORE UPDATE ON esg_emission_factor "
+                   f"WHEN (OLD.status <> 'DRAFT' AND ({changed})) OR ({_BACKWARDS}) "
+                   "BEGIN SELECT RAISE(ABORT, 'a decided emission factor cannot be changed'); END")
+        out.append("CREATE TRIGGER trg_esg_factor_kept BEFORE DELETE ON esg_emission_factor "
+                   f"WHEN OLD.status <> 'DRAFT' AND {_NOT_DEMO} "
+                   "BEGIN SELECT RAISE(ABORT, 'a decided emission factor cannot be deleted'); END")
+        return out
+    changed = " OR ".join(f"NEW.{c}::text IS DISTINCT FROM OLD.{c}::text" for c in FACTOR_CONTENT_COLUMNS)
+    out.append(f"""
+CREATE FUNCTION esg_factor_fixed() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    IF OLD.status <> 'DRAFT' AND {_NOT_DEMO} THEN
+      RAISE EXCEPTION 'a decided emission factor cannot be deleted' USING ERRCODE = 'restrict_violation';
+    END IF;
+    RETURN OLD;
+  END IF;
+  IF (OLD.status <> 'DRAFT' AND ({changed})) OR ({_BACKWARDS}) THEN
+    RAISE EXCEPTION 'a decided emission factor cannot be changed' USING ERRCODE = 'restrict_violation';
+  END IF;
+  RETURN NEW;
+END $$""")
+    for t in CALCULATION_TABLES:
+        out.append(f"CREATE TRIGGER trg_{t}_append_only BEFORE UPDATE OR DELETE ON {t} "
+                   "FOR EACH ROW EXECUTE FUNCTION esg_append_only()")
+        out.append(f"CREATE TRIGGER trg_{t}_no_truncate BEFORE TRUNCATE ON {t} "
+                   "FOR EACH STATEMENT EXECUTE FUNCTION esg_append_only()")
+    out.append("CREATE TRIGGER trg_esg_factor_fixed BEFORE UPDATE OR DELETE ON esg_emission_factor "
+               "FOR EACH ROW EXECUTE FUNCTION esg_factor_fixed()")
+    return out
+
+
+def drop_ledger_trigger_ddl(dialect: str):
+    if dialect == "sqlite":
+        names = [f"trg_{t}_{s}" for t in CALCULATION_TABLES for s in ("no_update", "no_delete")]
+        return [f"DROP TRIGGER IF EXISTS {n}" for n in names + ["trg_esg_factor_fixed", "trg_esg_factor_kept"]]
+    return [f"DROP TRIGGER IF EXISTS trg_{t}_{s} ON {t}" for t in CALCULATION_TABLES for s in ("append_only", "no_truncate")] + [
+        "DROP TRIGGER IF EXISTS trg_esg_factor_fixed ON esg_emission_factor", "DROP FUNCTION IF EXISTS esg_factor_fixed()"]
+
+
 def install_on_create_all(metadata):
     """Give databases built with create_all (tests) the same protection as migrated ones."""
     @event.listens_for(metadata, "after_create")
     def _create(target, connection, tables=None, **_):
         if tables and {t.name for t in tables} >= set(PROTECTED_TABLES):
-            for sql in trigger_ddl(connection.dialect.name):
+            for sql in trigger_ddl(connection.dialect.name) + ledger_trigger_ddl(connection.dialect.name):
                 connection.execute(DDL(sql.replace("%", "%%")))
 
 

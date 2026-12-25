@@ -7,17 +7,18 @@ from decimal import Decimal
 from typing import Annotated, Dict, List, Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from fastapi.responses import PlainTextResponse
-from pydantic import BaseModel, Field, condecimal
+from fastapi.responses import PlainTextResponse, Response
+from pydantic import BaseModel, ConfigDict, Field, condecimal
 from sqlalchemy.orm import Session
 
-from . import audit_chain, ledger
+from . import audit_chain, base_year, base_year_service, factor_service, ledger, scope3
 from .auth import Principal, require
 from .capabilities import MODEL, withdrawn
 from .database import get_db
+from .ratelimit import limited
 from .ledger import DomainError
 from .ledger_models import (
-    ActivityRecord, AuditEvent, BaseYearPolicy, CalculationLine, CalculationRun, Equipment, Facility,
+    ActivityRecord, AuditEvent, BaseYearChange, BaseYearPolicy, BaseYearRestatement, CalculationLine, CalculationRun, Equipment, Facility,
     FacilityOwnership, LegalEntity, PeriodRestatementRequest, ReportingPeriod, ReportSnapshot, Scope3Record,
 )
 
@@ -26,6 +27,7 @@ router = APIRouter(tags=["ESG Ledger"])
 Boundary = Literal["operational_control", "financial_control", "equity_share"]
 NonNeg = condecimal(ge=0, max_digits=28, decimal_places=10)
 Pct = condecimal(ge=0, le=1000, max_digits=12, decimal_places=6)  # 95 % half-width, % of the value
+Decision = Literal["approve", "reject"]
 Grade = Literal["metered", "billed", "estimated", "default"]
 
 
@@ -44,6 +46,8 @@ class FacilityIn(BaseModel):
     operational_control: bool = True
     financial_control: bool = True
     equity_share_pct: condecimal(ge=0, le=100, max_digits=7, decimal_places=4) = Decimal(100)
+    # Joint financial control: the share consolidated under the financial control approach. Empty = not joint.
+    joint_financial_share_pct: Optional[condecimal(gt=0, lt=100, max_digits=7, decimal_places=4)] = None
 
 
 class EquipmentIn(BaseModel):
@@ -71,6 +75,12 @@ class GasComponentIn(BaseModel):
     uncertainty_pct: Optional[Pct] = None
 
 
+class CorrelationIn(BaseModel):
+    family: str = Field(..., min_length=1, max_length=120)  # the other factor family
+    r: condecimal(ge=0, le=1, max_digits=5, decimal_places=4)
+    reason: str = Field(..., min_length=1, max_length=1000)
+
+
 class FactorIn(BaseModel):
     family: str = Field(..., min_length=1, max_length=80, pattern=r"^[A-Za-z0-9._-]+$")
     activity_type: str
@@ -82,8 +92,9 @@ class FactorIn(BaseModel):
     region: str = Field(..., min_length=1, max_length=50)
     # AR6 by default: IFRS S2 requires the latest IPCC assessment. AR5/AR4 stay selectable for restatement.
     gwp_basis: Literal["AR4", "AR5", "AR6"] = "AR6"
-    method: Literal["direct", "location", "market"]
-    factor_kind: Optional[Literal["grid_average", "grid_combined_margin", "supplier_specific", "residual_mix"]] = None
+    method: Literal["direct", "location", "market", "scope3"]
+    factor_kind: Optional[Literal["grid_average", "grid_combined_margin", "supplier_specific", "residual_mix", "upstream_fuel",
+                                  "upstream_energy", "td_loss", "scope3_activity"]] = None
     valid_from: dt.date
     valid_to: Optional[dt.date] = None
     source_publisher: str = Field(..., min_length=1, max_length=200)
@@ -93,6 +104,10 @@ class FactorIn(BaseModel):
     source_file_sha256: Optional[str] = Field(None, pattern=r"^[0-9a-fA-F]{64}$")
     source_page_number: Optional[int] = Field(None, ge=1)
     source_year: int = Field(..., ge=1990, le=2100)
+    source_version: Optional[str] = Field(None, max_length=100)
+    methodology: Optional[str] = Field(None, max_length=4000)  # how the source calculated it, and what it includes
+    uncertainty_source: Optional[str] = Field(None, max_length=1000)
+    correlations: Optional[List[CorrelationIn]] = Field(None, max_length=20)
     licence_note: Optional[str] = Field(None, max_length=2000)
     provenance_class: Optional[Literal["SYNTHETIC", "PUBLISHED", "DERIVED_FROM_PUBLISHED"]] = "PUBLISHED"
 
@@ -158,6 +173,7 @@ class ContractualInstrumentIn(BaseModel):
     applies_from: dt.date
     applies_to: dt.date
     quality_criteria: Dict[str, Evidence]  # Scope 2 Quality Criterion → the evidence that it is met
+    uncertainty_pct: Optional[Pct] = None
     source_document_id: Optional[str] = Field(None, min_length=1, max_length=36)
     evidence_snippet: Optional[str] = Field(None, max_length=2000)
 
@@ -398,17 +414,47 @@ def _factor_out(r) -> dict:
 @router.post("/factors", status_code=201)
 def create_factor(body: FactorIn, platform_wide: bool = False, p: Principal = Depends(require("read")),
                   db: Session = Depends(get_db)):
-    return _factor_out(run(ledger.create_factor, db, p, body.model_dump(), platform_wide))
+    return _factor_out(run(factor_service.create_factor, db, p, body.model_dump(), platform_wide))
 
 
 @router.post("/factors/global", status_code=201)
 def create_global_factor(body: FactorIn, p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
-    return _factor_out(run(ledger.create_factor, db, p, body.model_dump(), True))
+    return _factor_out(run(factor_service.create_factor, db, p, body.model_dump(), True))
 
 
 @router.post("/factors/{factor_id}/approve")
-def approve_factor(factor_id: str, p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
-    return _factor_out(run(ledger.approve_factor, db, p, factor_id))
+def approve_factor(factor_id: str, body: ReviewIn = ReviewIn(), p: Principal = Depends(require("read")),
+                   db: Session = Depends(get_db)):
+    return _factor_out(run(factor_service.approve_factor, db, p, factor_id, body.comment))
+
+
+@router.post("/factors/{factor_id}/reject")
+def reject_factor(factor_id: str, body: ReviewIn, p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+    return _factor_out(run(factor_service.reject_factor, db, p, factor_id, body.comment))
+
+
+@router.post("/factors/{factor_id}/retirement")
+def request_factor_retirement(factor_id: str, body: RestateIn, p: Principal = Depends(require("read")),
+                              db: Session = Depends(get_db)):
+    return _factor_out(run(factor_service.request_retirement, db, p, factor_id, body.reason))
+
+
+@router.post("/factors/{factor_id}/retirement/{decision}")
+def decide_factor_retirement(factor_id: str, decision: Decision, body: ReviewIn = ReviewIn(),
+                             p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+    return _factor_out(run(factor_service.decide_retirement, db, p, factor_id, decision == "approve", body.comment))
+
+
+@router.get("/factors/{factor_id}/where-used")
+def factor_where_used(factor_id: str, p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+    return run(factor_service.where_used, db, p, factor_id)
+
+
+@router.get("/factors/{factor_id}/impact")
+def factor_impact(factor_id: str, action: Literal["approve", "retire"], p: Principal = Depends(limited("calculate", "read")),
+                  db: Session = Depends(get_db)):
+    """What approving or retiring the factor would change in the open periods. Nothing is stored."""
+    return run(factor_service.impact, db, p, factor_id, action)
 
 
 @router.get("/factors/global")
@@ -491,7 +537,7 @@ def list_activities(period_id: Optional[str] = None, facility_id: Optional[str] 
 # --- calculation, lock, report -------------------------------------------------------------
 
 @router.post("/periods/{period_id}/calculate", status_code=201)
-def calculate(period_id: str, p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+def calculate(period_id: str, p: Principal = Depends(limited("calculate", "read")), db: Session = Depends(get_db)):
     return out(run(ledger.calculate_period, db, p, period_id))
 
 
@@ -512,8 +558,14 @@ def list_calculations(period_id: str, limit: int = Limit, offset: int = Offset, 
 @router.get("/calculations/{run_id}")
 def get_calculation(run_id: str, p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
     calc = run(ledger._get, db, CalculationRun, p, run_id)
-    lines = db.query(CalculationLine).filter(CalculationLine.run_id == calc.id).order_by(CalculationLine.id).all()
-    return {**out(calc), "lines": [out(l) for l in lines]}
+    lines = db.query(*CalculationLine.__table__.columns).filter(CalculationLine.run_id == calc.id).order_by(CalculationLine.id).all()
+    scope12 = calc.scope1_kg + calc.scope2_location_kg
+    # A run older than methodology 1.5 does not contain Scope 3, so it has no total over all scopes.
+    total = None if calc.scope3 is None else scope12 + (calc.scope3_kg or 0)
+    # Written here: the framework would walk every nested value of every line once more before writing it.
+    return Response(ledger.canonical_json({
+        **ledger.row_dict(calc), "total_scope1_2_location_kg": scope12, "total_location_based_kg": total,
+        "lines": [dict(line._mapping) for line in lines]}), media_type="application/json")
 
 
 @router.post("/periods/{period_id}/lock", status_code=201)
@@ -719,6 +771,7 @@ class FacilityOwnershipIn(BaseModel):
     operational_control: bool = True
     financial_control: bool = True
     equity_share_pct: condecimal(ge=0, le=100, max_digits=7, decimal_places=4) = Decimal(100)
+    joint_financial_share_pct: Optional[condecimal(gt=0, lt=100, max_digits=7, decimal_places=4)] = None
     change_reason: Optional[str] = Field(None, max_length=1000)
 
 
@@ -729,10 +782,18 @@ class Scope3In(BaseModel):
     calculation_method: Literal["supplier_specific", "hybrid", "average_data", "spend_based"]
     supplier_name: Optional[str] = Field(None, max_length=200)
     activity_description: str = Field(..., min_length=1, max_length=500)
+    activity_start: Optional[dt.date] = None  # the whole reporting period when empty
+    activity_end: Optional[dt.date] = None
     quantity: NonNeg
     unit: str = Field(..., min_length=1, max_length=30)
-    factor_kgco2e_per_unit: NonNeg
-    factor_source: str = Field(..., min_length=1, max_length=400)
+    # An approved factor from the register, or a typed factor with its source.
+    factor_id: Optional[str] = Field(None, max_length=36)
+    factor_kgco2e_per_unit: Optional[NonNeg] = None
+    factor_source: Optional[str] = Field(None, max_length=400)
+    gwp_basis: Optional[Literal["AR4", "AR5", "AR6"]] = None
+    share_note: Optional[str] = Field(None, max_length=500)  # equity share without a facility: how the share was applied
+    source_ref: Optional[str] = Field(None, max_length=200)
+    source_document_id: Optional[str] = Field(None, min_length=1, max_length=36)
     data_quality: Optional[Grade] = None
     uncertainty_pct: Optional[Pct] = None
 
@@ -740,15 +801,34 @@ class Scope3In(BaseModel):
 class BaseYearPolicyIn(BaseModel):
     base_year_period_id: str
     significance_threshold_pct: condecimal(gt=0, le=100, max_digits=6, decimal_places=2) = Decimal("5.0")
-    base_year_scope1_tco2e: NonNeg = Decimal("0")
-    base_year_scope2_tco2e: NonNeg = Decimal("0")
-    base_year_scope3_tco2e: NonNeg = Decimal("0")
+    cumulative_basis: Literal["gross", "net"] = "gross"
+    # All empty: the figures come from the locked report of the base period. Scope 3 empty: not part of the base year.
+    base_year_scope1_tco2e: Optional[NonNeg] = None
+    base_year_scope2_tco2e: Optional[NonNeg] = None
+    base_year_scope3_tco2e: Optional[NonNeg] = None
+    evidence: Optional[str] = Field(None, max_length=2000)
+    reason: Optional[str] = Field(None, max_length=2000)
+
+
+Signed = condecimal(max_digits=22, decimal_places=6)
+
+
+class BaseYearChangeIn(BaseModel):
+    kind: Literal[base_year.KINDS]
+    ownership_id: Optional[str] = Field(None, max_length=36)
+    facility_id: Optional[str] = Field(None, max_length=36)
+    effective_date: Optional[dt.date] = None  # taken from the ownership entry when there is one
+    scope1_tco2e: Optional[Signed] = None  # empty = not known, which is not zero
+    scope2_tco2e: Optional[Signed] = None
+    scope3_tco2e: Optional[Signed] = None
+    reason: str = Field(..., min_length=1, max_length=2000)
+    evidence_ref: str = Field(..., min_length=1, max_length=2000)
 
 
 class BaseYearEvaluateIn(BaseModel):
-    structural_change_delta_tco2e: Decimal
+    model_config = ConfigDict(extra="forbid")  # `apply_restatement` is gone: a restatement needs two people
+    structural_change_delta_tco2e: Signed
     reason: str = Field(..., min_length=1, max_length=1000)
-    apply_restatement: bool = False
 
 
 
@@ -778,10 +858,9 @@ def list_facility_ownership(facility_id: str, limit: int = Limit, offset: int = 
 
 @router.get("/scope3/categories")
 def list_scope3_categories(p: Principal = Depends(require("read"))):
-    from .accounting import SCOPE3_CATEGORIES, SCOPE3_METHODS
     return {
-        "categories": [{"key": k, "name": v} for k, v in SCOPE3_CATEGORIES.items()],
-        "methods": list(SCOPE3_METHODS),
+        "categories": [{"key": k, "name": v} for k, v in scope3.CATEGORIES.items()],
+        "methods": list(scope3.METHODS),
     }
 
 
@@ -823,21 +902,73 @@ def exclude_scope3_record(rec_id: str, body: RestateIn, p: Principal = Depends(r
 
 
 @router.put("/base-year-policy")
-def upsert_base_year_policy(body: BaseYearPolicyIn, p: Principal = Depends(require("read")),
-                            db: Session = Depends(get_db)):
-    return out(run(ledger.set_base_year_policy, db, p, body.model_dump()))
+def propose_base_year_policy(body: BaseYearPolicyIn, p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+    """Propose the next version of the policy; it applies after another administrator approves it."""
+    return out(run(base_year_service.propose_policy, db, p, body.model_dump()))
 
 
 @router.get("/base-year-policy")
 def get_base_year_policy(p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
-    row = db.query(BaseYearPolicy).filter(BaseYearPolicy.organization_id == p.organization_id).first()
+    row = base_year_service.current(db, p)
     return out(row) if row else None  # an organisation that has not chosen a base year is a normal state, not an error
+
+
+@router.get("/base-year-policy/versions")
+def list_base_year_versions(limit: int = Limit, offset: int = Offset, p: Principal = Depends(require("read")),
+                            db: Session = Depends(get_db)):
+    return _list(db, BaseYearPolicy, p, limit, offset, order=BaseYearPolicy.version.desc())
+
+
+@router.post("/base-year-policy/versions/{policy_id}/{decision}")
+def review_base_year_policy(policy_id: str, decision: Decision, body: ReviewIn = ReviewIn(),
+                            p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+    return out(run(base_year_service.review_policy, db, p, policy_id, decision == "approve", body.comment))
+
+
+@router.get("/base-year-policy/assessment")
+def base_year_assessment(p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+    """All approved changes against the threshold, and ownership changes that nobody has measured yet."""
+    return run(base_year_service.assessment, db, p)
 
 
 @router.post("/base-year-policy/evaluate")
 def evaluate_base_year(body: BaseYearEvaluateIn, p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
-    return run(ledger.evaluate_base_year_trigger, db, p, body.structural_change_delta_tco2e,
-               body.reason, body.apply_restatement)
+    """What if: one more change of this size, on top of the approved ones. Nothing is stored."""
+    return run(base_year_service.what_if, db, p, body.structural_change_delta_tco2e, body.reason)
+
+
+@router.post("/base-year-changes", status_code=201)
+def create_base_year_change(body: BaseYearChangeIn, p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+    return out(run(base_year_service.record_change, db, p, body.model_dump()))
+
+
+@router.get("/base-year-changes")
+def list_base_year_changes(limit: int = Limit, offset: int = Offset, p: Principal = Depends(require("read")),
+                           db: Session = Depends(get_db)):
+    return _list(db, BaseYearChange, p, limit, offset, order=BaseYearChange.effective_date.desc())
+
+
+@router.post("/base-year-changes/{change_id}/{decision}")
+def review_base_year_change(change_id: str, decision: Decision, body: ReviewIn = ReviewIn(),
+                            p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+    return out(run(base_year_service.review_change, db, p, change_id, decision == "approve", body.comment))
+
+
+@router.post("/base-year-restatements", status_code=201)
+def request_base_year_restatement(body: RestateIn, p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+    return out(run(base_year_service.request_restatement, db, p, body.reason))
+
+
+@router.get("/base-year-restatements")
+def list_base_year_restatements(limit: int = Limit, offset: int = Offset, p: Principal = Depends(require("read")),
+                                db: Session = Depends(get_db)):
+    return _list(db, BaseYearRestatement, p, limit, offset, order=BaseYearRestatement.requested_at.desc())
+
+
+@router.post("/base-year-restatements/{restatement_id}/{decision}")
+def review_base_year_restatement(restatement_id: str, decision: Decision, body: ReviewIn = ReviewIn(),
+                                 p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+    return out(run(base_year_service.review_restatement, db, p, restatement_id, decision == "approve", body.comment))
 
 
 @router.post("/periods/{period_id}/export/cbam")

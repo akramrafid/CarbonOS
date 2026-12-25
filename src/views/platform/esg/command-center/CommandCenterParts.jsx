@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { ScopeBreakdownBar, EmissionsTrendChart } from '../../../../components/ui/ClimateCharts';
 import { formatTonnes } from '../overviewHelpers';
 import { Button } from '../../../../components/ui/Button';
+import { Uncertainty, UncertaintyNote } from '../reports/AccountingBlocks';
 import { UNATTRIBUTED_FACILITY } from './commandCenterModel';
 
 const tonnesText = (value, t) => (value === null || value === undefined ? t('workspace.cc.notCalculated', 'Not calculated') : `${formatTonnes(value)} tCO₂e`);
@@ -46,9 +47,9 @@ export function InventoryHero({ inventory: loaded, period, state }) {
   const ready = state === 'ready';
   const inventory = ready ? loaded : {};
   const scopes = [
-    { id: 'scope1', label: t('workspace.cc.scope1', 'Scope 1'), value: inventory.scope1Tonnes ?? null, unc: inventory.uncertainty?.scope1?.uncertainty_pct },
-    { id: 'scope2_location', label: t('workspace.cc.scope2Location', 'Scope 2 (location-based)'), value: inventory.scope2LocationTonnes ?? null, unc: inventory.uncertainty?.scope2_location?.uncertainty_pct },
-    { id: 'scope3', label: t('workspace.cc.scope3Approved', 'Scope 3 (approved records)'), value: inventory.scope3Tonnes ?? null, unc: null },
+    { id: 'scope1', label: t('workspace.cc.scope1', 'Scope 1'), value: inventory.scope1Tonnes ?? null, unc: inventory.uncertainty?.scope1 },
+    { id: 'scope2_location', label: t('workspace.cc.scope2Location', 'Scope 2 (location-based)'), value: inventory.scope2LocationTonnes ?? null, unc: inventory.uncertainty?.scope2_location },
+    { id: 'scope3', label: t('workspace.cc.scope3Approved', 'Scope 3 (approved records)'), value: inventory.scope3Tonnes ?? null, unc: inventory.uncertainty?.scope3 },
   ];
   return (
     <SectionCard
@@ -79,17 +80,17 @@ export function InventoryHero({ inventory: loaded, period, state }) {
             <tr key={s.id} className="border-t border-border-subtle">
               <th scope="row" className="py-2 pr-3 font-medium text-fg-primary">{s.label}</th>
               <td className="py-2 pr-3 text-right font-mono tabular-nums text-fg-primary">{s.value === null ? '—' : formatTonnes(s.value)}</td>
-              <td className="py-2 text-right font-mono tabular-nums text-fg-secondary">{s.unc != null ? `±${s.unc}%` : '—'}</td>
+              <td className="py-2 text-right text-fg-secondary">{s.value === null ? '—' : <Uncertainty value={s.unc} />}</td>
             </tr>
           ))}
           <tr className="border-t border-border-subtle">
             <th scope="row" className="py-2 pr-3 font-medium text-fg-secondary">{t('workspace.cc.scope2Market', 'Scope 2 (market-based, memo)')}</th>
             <td className="py-2 pr-3 text-right font-mono tabular-nums text-fg-secondary">{inventory.scope2MarketTonnes == null ? '—' : formatTonnes(inventory.scope2MarketTonnes)}</td>
-            <td className="py-2 text-right text-fg-muted">—</td>
+            <td className="py-2 text-right text-fg-secondary">{inventory.scope2MarketTonnes == null ? '—' : <Uncertainty value={inventory.uncertainty?.scope2_market} />}</td>
           </tr>
         </tbody>
       </table>
-      <p className="mt-2 text-xs text-fg-secondary">{t('workspace.common.uncertaintyNote')}</p>
+      <div className="mt-2"><UncertaintyNote uncertainty={inventory.uncertainty} /></div>
     </SectionCard>
   );
 }

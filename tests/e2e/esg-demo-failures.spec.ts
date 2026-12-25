@@ -75,7 +75,8 @@ test("F-04: on a slow mobile network the first workspace figures appear within 8
   expect(ms).toBeLessThan(8_000);
 });
 
-for (const [part, address] of [["calculation", "**/api/esg/calculations/*"], ["Scope 3 records", "**/api/esg/scope3-records?period_id=*"]]) {
+// The total of all scopes comes from the calculation itself, so this is the only request it depends on.
+for (const [part, address] of [["calculation", "**/api/esg/calculations/*"]]) {
   test(`when the ${part} cannot be read, no total is shown instead of a lower one`, async ({ page }) => {
     await page.route(address, (route) => route.fulfill({ status: 503, json: { detail: "The service is busy" } }));
     await page.goto("/platform/esg");

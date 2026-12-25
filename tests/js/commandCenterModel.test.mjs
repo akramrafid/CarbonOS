@@ -1,12 +1,12 @@
 // Command Center derivations: no zero-filling, no misattribution, no score, no derived reductions.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { extractRunScopeTotals } from '../../src/views/platform/esg/overviewHelpers.js';
 import {
   UNATTRIBUTED_FACILITY,
   activityStatusCounts,
   evidenceCoverage,
   facilityContribution,
-  inventoryState,
   readinessChecklist,
   trendSeries,
   workQueue,
@@ -77,14 +77,18 @@ test('readiness is a checklist of states, never a score', () => {
   assert.deepEqual(before, { activityApproved: 'unknown', calculated: 'unknown', noBlocking: 'unknown', disclosure: 'unknown', locked: 'todo', snapshot: 'unknown' });
 });
 
-test('a total is shown only when the run and every Scope 3 record were read', () => {
-  const all = { data: { items: [{}, {}], total: 2 } };
-  assert.equal(inventoryState({ runState: 'ready', scope3: all }), 'ready');
-  assert.equal(inventoryState({ runState: 'loading', scope3: all }), 'loading');
-  assert.equal(inventoryState({ runState: 'ready', scope3: { data: null } }), 'loading');
-  assert.equal(inventoryState({ runState: 'failed', scope3: all }), 'failed');
-  assert.equal(inventoryState({ runState: 'ready', scope3: { data: null, error: 'HTTP 500' } }), 'failed');
-  assert.equal(inventoryState({ runState: 'ready', scope3: { data: { items: [{}], total: 2 } } }), 'failed');
+test('totals are the ones the service calculated: nothing is added up here, and an older run has no overall total', () => {
+  const run = { id: 'r', scope1_kg: '1000', scope2_location_kg: '2000', scope2_market_kg: null, scope3: { total_kg: '500', uncertainty: { status: 'UNKNOWN' } },
+    total_location_based_kg: '3500', uncertainty: { scope1: { status: 'KNOWN', uncertainty_pct: '5' } } };
+  const totals = extractRunScopeTotals(run);
+  assert.equal(totals.totalTonnes, 3.5);
+  assert.equal(totals.scope3Tonnes, 0.5);
+  assert.equal(totals.scope2MarketTonnes, null);
+  assert.equal(totals.uncertainty.scope3.status, 'UNKNOWN');
+  const older = extractRunScopeTotals({ ...run, scope3: null, total_location_based_kg: null });
+  assert.equal(older.totalTonnes, null, 'a sum without Scope 3 is not the total');
+  assert.equal(older.scope3Tonnes, null);
+  assert.equal(extractRunScopeTotals(null).totalTonnes, null);
 });
 
 test('trend keeps periods without a run as gaps and derives no change between periods', () => {
@@ -92,7 +96,7 @@ test('trend keeps periods without a run as gaps and derives no change between pe
     { id: 'p2', name: 'FY2025', start_date: '2025-01-01' },
     { id: 'p1', name: 'FY2024', start_date: '2024-01-01' },
   ];
-  const series = trendSeries(periods, { p2: { id: 'r2', scope1_kg: '1000', scope2_location_kg: '2000' } });
+  const series = trendSeries(periods, { p2: { id: 'r2', scope1_kg: '1000', scope2_location_kg: '2000', total_scope1_2_location_kg: '3000' } });
   assert.deepEqual(series.map((p) => p.label), ['FY2024', 'FY2025']);
   assert.equal(series[0].value, null);
   assert.equal(series[1].value, 3);

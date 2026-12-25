@@ -15,6 +15,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from . import tenancy
 from .auth import Identity, Principal, canonicalize_email, get_identity, require
 from .database import get_db
 from .ledger import audit
@@ -142,6 +143,8 @@ def revoke_invitation(inv_id: str, p: Principal = Depends(require("admin")), db:
 
 @router.post("/invitations/accept")
 def accept_invitation(body: AcceptIn, identity: Identity = Depends(get_identity), db: Session = Depends(get_db)):
+    # Row-level security shows the one invitation whose token the caller holds, and nothing else of that organization.
+    tenancy.bind(db, user_sub=identity.sub, invitation_sha256=_hash(body.token))
     inv = db.query(Invitation).filter(Invitation.token_sha256 == _hash(body.token)).with_for_update().first()
     # One message for unknown, revoked, used, expired or wrong-recipient tokens: no oracle for guessing.
     invalid = HTTPException(404, "Invitation is invalid or has expired")
@@ -149,6 +152,7 @@ def accept_invitation(body: AcceptIn, identity: Identity = Depends(get_identity)
         raise invalid
     if identity.verified_email is None or identity.verified_email != inv.email:
         raise invalid
+    tenancy.enter(db, inv.organization_id)
     org = db.get(ESGOrganization, inv.organization_id)
     if org is None or org.archived_at is not None:
         raise invalid

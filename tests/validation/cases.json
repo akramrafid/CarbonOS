@@ -1,0 +1,1292 @@
+{
+ "status": "internally verified and independently implemented - not externally assured",
+ "u95_pct": "half-width of the 95 % interval in % of the value",
+ "cases": [
+  {
+   "id": "U01-shared-factor",
+   "type": "uncertainty",
+   "title": "Twelve monthly bills, one factor with 10 %",
+   "equation": "U = 10 %: a shared factor does not average out (independent lines would give 10/sqrt(12) = 2.89 %)",
+   "inputs": {
+    "month_01": {
+     "value": 1000,
+     "u95_pct": 0
+    },
+    "month_02": {
+     "value": 1000,
+     "u95_pct": 0
+    },
+    "month_03": {
+     "value": 1000,
+     "u95_pct": 0
+    },
+    "month_04": {
+     "value": 1000,
+     "u95_pct": 0
+    },
+    "month_05": {
+     "value": 1000,
+     "u95_pct": 0
+    },
+    "month_06": {
+     "value": 1000,
+     "u95_pct": 0
+    },
+    "month_07": {
+     "value": 1000,
+     "u95_pct": 0
+    },
+    "month_08": {
+     "value": 1000,
+     "u95_pct": 0
+    },
+    "month_09": {
+     "value": 1000,
+     "u95_pct": 0
+    },
+    "month_10": {
+     "value": 1000,
+     "u95_pct": 0
+    },
+    "month_11": {
+     "value": 1000,
+     "u95_pct": 0
+    },
+    "month_12": {
+     "value": 1000,
+     "u95_pct": 0
+    },
+    "factor": {
+     "value": 0.5,
+     "u95_pct": 10
+    }
+   },
+   "terms": [
+    {
+     "inputs": [
+      "month_01",
+      "factor"
+     ]
+    },
+    {
+     "inputs": [
+      "month_02",
+      "factor"
+     ]
+    },
+    {
+     "inputs": [
+      "month_03",
+      "factor"
+     ]
+    },
+    {
+     "inputs": [
+      "month_04",
+      "factor"
+     ]
+    },
+    {
+     "inputs": [
+      "month_05",
+      "factor"
+     ]
+    },
+    {
+     "inputs": [
+      "month_06",
+      "factor"
+     ]
+    },
+    {
+     "inputs": [
+      "month_07",
+      "factor"
+     ]
+    },
+    {
+     "inputs": [
+      "month_08",
+      "factor"
+     ]
+    },
+    {
+     "inputs": [
+      "month_09",
+      "factor"
+     ]
+    },
+    {
+     "inputs": [
+      "month_10",
+      "factor"
+     ]
+    },
+    {
+     "inputs": [
+      "month_11",
+      "factor"
+     ]
+    },
+    {
+     "inputs": [
+      "month_12",
+      "factor"
+     ]
+    }
+   ],
+   "expected": {
+    "total": 6000,
+    "u95_pct": 10,
+    "monte_carlo_u95_pct": 10
+   },
+   "tolerance": {
+    "total": 1e-06,
+    "u95_pct": 1e-09,
+    "monte_carlo_u95_pct": 0.15
+   },
+   "source": "Hand calculation; propagation law of JCGM 100:2008 (GUM), Eq. 13; required case of the P02 brief"
+  },
+  {
+   "id": "U02-activity-and-shared-factor",
+   "type": "uncertainty",
+   "title": "Twelve bills with 2 % each, one factor with 10 %",
+   "equation": "U = sqrt(10^2 + 2^2/12) = 10.016653 %",
+   "inputs": {
+    "month_01": {
+     "value": 1000,
+     "u95_pct": 2
+    },
+    "month_02": {
+     "value": 1000,
+     "u95_pct": 2
+    },
+    "month_03": {
+     "value": 1000,
+     "u95_pct": 2
+    },
+    "month_04": {
+     "value": 1000,
+     "u95_pct": 2
+    },
+    "month_05": {
+     "value": 1000,
+     "u95_pct": 2
+    },
+    "month_06": {
+     "value": 1000,
+     "u95_pct": 2
+    },
+    "month_07": {
+     "value": 1000,
+     "u95_pct": 2
+    },
+    "month_08": {
+     "value": 1000,
+     "u95_pct": 2
+    },
+    "month_09": {
+     "value": 1000,
+     "u95_pct": 2
+    },
+    "month_10": {
+     "value": 1000,
+     "u95_pct": 2
+    },
+    "month_11": {
+     "value": 1000,
+     "u95_pct": 2
+    },
+    "month_12": {
+     "value": 1000,
+     "u95_pct": 2
+    },
+    "factor": {
+     "value": 0.5,
+     "u95_pct": 10
+    }
+   },
+   "terms": [
+    {
+     "inputs": [
+      "month_01",
+      "factor"
+     ]
+    },
+    {
+     "inputs": [
+      "month_02",
+      "factor"
+     ]
+    },
+    {
+     "inputs": [
+      "month_03",
+      "factor"
+     ]
+    },
+    {
+     "inputs": [
+      "month_04",
+      "factor"
+     ]
+    },
+    {
+     "inputs": [
+      "month_05",
+      "factor"
+     ]
+    },
+    {
+     "inputs": [
+      "month_06",
+      "factor"
+     ]
+    },
+    {
+     "inputs": [
+      "month_07",
+      "factor"
+     ]
+    },
+    {
+     "inputs": [
+      "month_08",
+      "factor"
+     ]
+    },
+    {
+     "inputs": [
+      "month_09",
+      "factor"
+     ]
+    },
+    {
+     "inputs": [
+      "month_10",
+      "factor"
+     ]
+    },
+    {
+     "inputs": [
+      "month_11",
+      "factor"
+     ]
+    },
+    {
+     "inputs": [
+      "month_12",
+      "factor"
+     ]
+    }
+   ],
+   "expected": {
+    "total": 6000,
+    "u95_pct": 10.016652800877813,
+    "monte_carlo_u95_pct": 10.016652800877813
+   },
+   "tolerance": {
+    "total": 1e-06,
+    "u95_pct": 1e-09,
+    "monte_carlo_u95_pct": 0.15024979201316718
+   },
+   "source": "Hand calculation; propagation law of JCGM 100:2008 (GUM), Eq. 13"
+  },
+  {
+   "id": "U03-independent-factors",
+   "type": "uncertainty",
+   "title": "Two equal parts with independent factors of 10 %",
+   "equation": "U = 10/sqrt(2) = 7.071068 %",
+   "inputs": {
+    "a": {
+     "value": 1000,
+     "u95_pct": 0
+    },
+    "b": {
+     "value": 1000,
+     "u95_pct": 0
+    },
+    "factor_a": {
+     "value": 0.5,
+     "u95_pct": 10
+    },
+    "factor_b": {
+     "value": 0.5,
+     "u95_pct": 10
+    }
+   },
+   "terms": [
+    {
+     "inputs": [
+      "a",
+      "factor_a"
+     ]
+    },
+    {
+     "inputs": [
+      "b",
+      "factor_b"
+     ]
+    }
+   ],
+   "expected": {
+    "total": 1000,
+    "u95_pct": 7.0710678118654755,
+    "monte_carlo_u95_pct": 7.0710678118654755
+   },
+   "tolerance": {
+    "total": 1e-06,
+    "u95_pct": 1e-09,
+    "monte_carlo_u95_pct": 0.10606601717798213
+   },
+   "source": "Hand calculation; propagation law of JCGM 100:2008 (GUM), Eq. 13"
+  },
+  {
+   "id": "U04-fully-correlated-factors",
+   "type": "uncertainty",
+   "title": "The same with correlation 1",
+   "equation": "U = 10 %",
+   "inputs": {
+    "a": {
+     "value": 1000,
+     "u95_pct": 0
+    },
+    "b": {
+     "value": 1000,
+     "u95_pct": 0
+    },
+    "factor_a": {
+     "value": 0.5,
+     "u95_pct": 10
+    },
+    "factor_b": {
+     "value": 0.5,
+     "u95_pct": 10
+    }
+   },
+   "terms": [
+    {
+     "inputs": [
+      "a",
+      "factor_a"
+     ]
+    },
+    {
+     "inputs": [
+      "b",
+      "factor_b"
+     ]
+    }
+   ],
+   "expected": {
+    "total": 1000,
+    "u95_pct": 10,
+    "monte_carlo_u95_pct": 10
+   },
+   "tolerance": {
+    "total": 1e-06,
+    "u95_pct": 1e-09,
+    "monte_carlo_u95_pct": 0.15
+   },
+   "source": "Hand calculation; propagation law of JCGM 100:2008 (GUM), Eq. 13",
+   "correlations": [
+    {
+     "between": [
+      "factor_a",
+      "factor_b"
+     ],
+     "r": 1
+    }
+   ]
+  },
+  {
+   "id": "U05-partly-correlated-factors",
+   "type": "uncertainty",
+   "title": "The same with correlation 0.5",
+   "equation": "U = sqrt(50^2 + 50^2 + 2 x 0.5 x 50 x 50)/1000 = 8.660254 %",
+   "inputs": {
+    "a": {
+     "value": 1000,
+     "u95_pct": 0
+    },
+    "b": {
+     "value": 1000,
+     "u95_pct": 0
+    },
+    "factor_a": {
+     "value": 0.5,
+     "u95_pct": 10
+    },
+    "factor_b": {
+     "value": 0.5,
+     "u95_pct": 10
+    }
+   },
+   "terms": [
+    {
+     "inputs": [
+      "a",
+      "factor_a"
+     ]
+    },
+    {
+     "inputs": [
+      "b",
+      "factor_b"
+     ]
+    }
+   ],
+   "expected": {
+    "total": 1000,
+    "u95_pct": 8.660254037844387,
+    "monte_carlo_u95_pct": 8.660254037844387
+   },
+   "tolerance": {
+    "total": 1e-06,
+    "u95_pct": 1e-09,
+    "monte_carlo_u95_pct": 0.1299038105676658
+   },
+   "source": "Hand calculation; propagation law of JCGM 100:2008 (GUM), Eq. 13",
+   "correlations": [
+    {
+     "between": [
+      "factor_a",
+      "factor_b"
+     ],
+     "r": 0.5
+    }
+   ]
+  },
+  {
+   "id": "U06-gum-ten-resistors",
+   "type": "uncertainty",
+   "title": "Ten 1000 ohm resistors calibrated against one standard with 100 mohm",
+   "equation": "u = 10 x 0.1 ohm = 1 ohm of 10 000 ohm = 0.01 % (treated as independent it would be 0.32 ohm)",
+   "inputs": {
+    "resistor_01": {
+     "value": 1,
+     "u95_pct": 0
+    },
+    "resistor_02": {
+     "value": 1,
+     "u95_pct": 0
+    },
+    "resistor_03": {
+     "value": 1,
+     "u95_pct": 0
+    },
+    "resistor_04": {
+     "value": 1,
+     "u95_pct": 0
+    },
+    "resistor_05": {
+     "value": 1,
+     "u95_pct": 0
+    },
+    "resistor_06": {
+     "value": 1,
+     "u95_pct": 0
+    },
+    "resistor_07": {
+     "value": 1,
+     "u95_pct": 0
+    },
+    "resistor_08": {
+     "value": 1,
+     "u95_pct": 0
+    },
+    "resistor_09": {
+     "value": 1,
+     "u95_pct": 0
+    },
+    "resistor_10": {
+     "value": 1,
+     "u95_pct": 0
+    },
+    "standard": {
+     "value": 1000,
+     "u95_pct": 0.01
+    }
+   },
+   "terms": [
+    {
+     "inputs": [
+      "resistor_01",
+      "standard"
+     ]
+    },
+    {
+     "inputs": [
+      "resistor_02",
+      "standard"
+     ]
+    },
+    {
+     "inputs": [
+      "resistor_03",
+      "standard"
+     ]
+    },
+    {
+     "inputs": [
+      "resistor_04",
+      "standard"
+     ]
+    },
+    {
+     "inputs": [
+      "resistor_05",
+      "standard"
+     ]
+    },
+    {
+     "inputs": [
+      "resistor_06",
+      "standard"
+     ]
+    },
+    {
+     "inputs": [
+      "resistor_07",
+      "standard"
+     ]
+    },
+    {
+     "inputs": [
+      "resistor_08",
+      "standard"
+     ]
+    },
+    {
+     "inputs": [
+      "resistor_09",
+      "standard"
+     ]
+    },
+    {
+     "inputs": [
+      "resistor_10",
+      "standard"
+     ]
+    }
+   ],
+   "expected": {
+    "total": 10000,
+    "u95_pct": 0.01,
+    "monte_carlo_u95_pct": 0.01
+   },
+   "tolerance": {
+    "total": 1e-06,
+    "u95_pct": 1e-09,
+    "monte_carlo_u95_pct": 0.00015
+   },
+   "source": "Published: JCGM 100:2008 (GUM), 5.2.2, example after Eq. 16"
+  },
+  {
+   "id": "U07-gas-level-diesel",
+   "type": "uncertainty",
+   "title": "Diesel, 1000 L at 2 %, factor per gas (kg CO2e/L: CO2 2.6 at 3 %, CH4 0.004 at 100 %, N2O 0.006 at 100 %)",
+   "equation": "U = sqrt((2610 x 2 %)^2 + (2600 x 3 %)^2 + 4^2 + 6^2)/2610 = 3.606591 %",
+   "inputs": {
+    "litres": {
+     "value": 1000,
+     "u95_pct": 2
+    },
+    "co2": {
+     "value": 2.6,
+     "u95_pct": 3
+    },
+    "ch4": {
+     "value": 0.004,
+     "u95_pct": 100
+    },
+    "n2o": {
+     "value": 0.006,
+     "u95_pct": 100
+    }
+   },
+   "terms": [
+    {
+     "inputs": [
+      "litres",
+      "co2"
+     ]
+    },
+    {
+     "inputs": [
+      "litres",
+      "ch4"
+     ]
+    },
+    {
+     "inputs": [
+      "litres",
+      "n2o"
+     ]
+    }
+   ],
+   "expected": {
+    "total": 2610,
+    "u95_pct": 3.606591376615584,
+    "monte_carlo_u95_pct": 3.606591376615584
+   },
+   "tolerance": {
+    "total": 1e-06,
+    "u95_pct": 1e-09,
+    "monte_carlo_u95_pct": 0.05409887064923376
+   },
+   "source": "Hand calculation; propagation law of JCGM 100:2008 (GUM), Eq. 13; synthetic factor values"
+  },
+  {
+   "id": "U08-refrigerant-balance",
+   "type": "uncertainty",
+   "title": "Refrigerant (100 - 80) + (30 - 10) = 40 kg, four measurements at 2 %, GWP 2000",
+   "equation": "U = 2 % x sqrt(100^2 + 80^2 + 30^2 + 10^2)/40 = 6.595453 %",
+   "inputs": {
+    "stored_start": {
+     "value": 100,
+     "u95_pct": 2
+    },
+    "stored_end": {
+     "value": 80,
+     "u95_pct": 2
+    },
+    "purchased": {
+     "value": 30,
+     "u95_pct": 2
+    },
+    "returned": {
+     "value": 10,
+     "u95_pct": 2
+    }
+   },
+   "terms": [
+    {
+     "coefficient": 2000,
+     "inputs": [
+      "stored_start"
+     ]
+    },
+    {
+     "coefficient": -2000,
+     "inputs": [
+      "stored_end"
+     ]
+    },
+    {
+     "coefficient": 2000,
+     "inputs": [
+      "purchased"
+     ]
+    },
+    {
+     "coefficient": -2000,
+     "inputs": [
+      "returned"
+     ]
+    }
+   ],
+   "expected": {
+    "total": 80000,
+    "u95_pct": 6.595452979136459,
+    "monte_carlo_u95_pct": 6.595452979136459
+   },
+   "tolerance": {
+    "total": 1e-06,
+    "u95_pct": 1e-09,
+    "monte_carlo_u95_pct": 0.09893179468704688
+   },
+   "source": "Hand calculation; propagation law of JCGM 100:2008 (GUM), Eq. 13"
+  },
+  {
+   "id": "U09-large-uncertainty",
+   "type": "uncertainty",
+   "title": "One bill at 30 %, factor at 100 %: where first-order propagation starts to differ",
+   "equation": "First order: sqrt(30^2 + 100^2) = 104.403 %. Exact variance of a product adds (30 x 100/196)^2: 105.518 %",
+   "inputs": {
+    "bill": {
+     "value": 1000,
+     "u95_pct": 30
+    },
+    "factor": {
+     "value": 0.5,
+     "u95_pct": 100
+    }
+   },
+   "terms": [
+    {
+     "inputs": [
+      "bill",
+      "factor"
+     ]
+    }
+   ],
+   "expected": {
+    "total": 500,
+    "u95_pct": 104.4030650891055,
+    "monte_carlo_u95_pct": 105.51
+   },
+   "tolerance": {
+    "total": 1e-06,
+    "u95_pct": 1e-09,
+    "monte_carlo_u95_pct": 1.5826500000000001
+   },
+   "source": "Hand calculation; propagation law of JCGM 100:2008 (GUM), Eq. 13; exact product variance",
+   "note": "Monte Carlo is expected to be higher here. The gap is 1.1 percentage points at the largest uncertainties CarbonOS defaults allow, so the analytical method is reported and the gap documented."
+  },
+  {
+   "id": "E01-bought-generated-exported",
+   "type": "energy",
+   "title": "100 MWh bought, 50 MWh generated, 10 MWh exported",
+   "equation": "100 + 50 - 10 = 140 MWh; 140 000 x 0.0036 = 504 GJ",
+   "rows": [
+    {
+     "facility": "A",
+     "kind": "bought",
+     "quantity": 100000
+    },
+    {
+     "facility": "A",
+     "kind": "solar",
+     "quantity": 50000
+    },
+    {
+     "facility": "A",
+     "kind": "sold",
+     "quantity": 10000
+    }
+   ],
+   "expected": {
+    "used_kwh": 140000,
+    "total_gj": 504
+   },
+   "tolerance": {
+    "used_kwh": 1e-09,
+    "total_gj": 1e-09
+   },
+   "source": "Required case of the P02 brief; GRI 302-1 (2016)"
+  },
+  {
+   "id": "E02-own-generator",
+   "type": "energy",
+   "title": "The same 50 MWh from a diesel generator burning 14 000 L",
+   "equation": "Used 140 MWh. GJ: 14 000 L x 36.335 MJ/L = 508.69; + 100 MWh bought (360) - 10 MWh sold (36) = 832.69. Generator output is not added",
+   "rows": [
+    {
+     "facility": "A",
+     "kind": "bought",
+     "quantity": 100000
+    },
+    {
+     "facility": "A",
+     "kind": "generator",
+     "quantity": 50000
+    },
+    {
+     "facility": "A",
+     "kind": "sold",
+     "quantity": 10000
+    },
+    {
+     "facility": "A",
+     "kind": "fuel",
+     "fuel": "diesel",
+     "quantity": 14000,
+     "mj_per_unit": 36.335
+    }
+   ],
+   "expected": {
+    "used_kwh": 140000,
+    "total_gj": 832.69
+   },
+   "tolerance": {
+    "used_kwh": 1e-09,
+    "total_gj": 1e-09
+   },
+   "source": "Hand calculation; GRI 302-1 (2016), no double counting of fuel and its electricity"
+  },
+  {
+   "id": "E03-two-sites-heat-storage-share",
+   "type": "energy",
+   "title": "Two sites, one held at 40 %, with a battery, steam, heat bought and heat sold",
+   "equation": "A: 80 000 + 20 000 - 5 000 = 95 000 kWh; battery 3 000 in, 2 700 out stays inside. B x 0.4: 24 000 kWh. GJ: 119 000 x 0.0036 + 200 + 0.4 x 50 - 30 = 618.4",
+   "rows": [
+    {
+     "facility": "A",
+     "kind": "bought",
+     "quantity": 80000
+    },
+    {
+     "facility": "A",
+     "kind": "solar",
+     "quantity": 20000
+    },
+    {
+     "facility": "A",
+     "kind": "sold",
+     "quantity": 5000
+    },
+    {
+     "facility": "A",
+     "kind": "charge",
+     "quantity": 3000
+    },
+    {
+     "facility": "A",
+     "kind": "discharge",
+     "quantity": 2700
+    },
+    {
+     "facility": "A",
+     "kind": "steam",
+     "quantity": 200
+    },
+    {
+     "facility": "A",
+     "kind": "heat_sold",
+     "quantity": 30
+    },
+    {
+     "facility": "B",
+     "share": 0.4,
+     "kind": "bought",
+     "quantity": 60000
+    },
+    {
+     "facility": "B",
+     "share": 0.4,
+     "kind": "heat",
+     "quantity": 50
+    }
+   ],
+   "expected": {
+    "used_kwh": 119000,
+    "total_gj": 618.4
+   },
+   "tolerance": {
+    "used_kwh": 1e-09,
+    "total_gj": 1e-09
+   },
+   "source": "Hand calculation"
+  },
+  {
+   "id": "B01-gamma-acquisition",
+   "type": "base_year",
+   "title": "Company Gamma acquires facility C (15 t in the base year)",
+   "equation": "50 + 15 = 65 t; 15/50 = 30 %",
+   "base_tco2e": 50,
+   "threshold_pct": 10,
+   "changes": [
+    {
+     "kind": "acquisition",
+     "emissions_tco2e": 15,
+     "before": 0,
+     "after": 1
+    }
+   ],
+   "expected": {
+    "recalculated_tco2e": 65,
+    "gross_pct": 30,
+    "net_pct": 30,
+    "required": true
+   },
+   "tolerance": {
+    "recalculated_tco2e": 1e-09,
+    "gross_pct": 1e-09,
+    "net_pct": 1e-09
+   },
+   "source": "Published: GHG Protocol Corporate Standard (revised edition), ch. 5, Figure 6"
+  },
+  {
+   "id": "B02-beta-divestment",
+   "type": "base_year",
+   "title": "Company Beta divests unit C (25 t in the base year)",
+   "equation": "75 - 25 = 50 t; 25/75 = 33.333 %",
+   "base_tco2e": 75,
+   "threshold_pct": 10,
+   "changes": [
+    {
+     "kind": "divestment",
+     "emissions_tco2e": 25,
+     "before": 1,
+     "after": 0
+    }
+   ],
+   "expected": {
+    "recalculated_tco2e": 50,
+    "gross_pct": 33.333333333,
+    "net_pct": 33.333333333,
+    "required": true
+   },
+   "tolerance": {
+    "recalculated_tco2e": 1e-09,
+    "gross_pct": 1e-09,
+    "net_pct": 1e-09
+   },
+   "source": "Published: GHG Protocol Corporate Standard (revised edition), ch. 5, Figure 7"
+  },
+  {
+   "id": "B03-four-small-changes",
+   "type": "base_year",
+   "title": "Four changes of 4 % each against 10 %: none is significant alone, together they are",
+   "equation": "4 x 40/1000 = 16 % >= 10 %",
+   "base_tco2e": 1000,
+   "threshold_pct": 10,
+   "changes": [
+    {
+     "kind": "acquisition",
+     "emissions_tco2e": 40,
+     "before": 0,
+     "after": 1
+    },
+    {
+     "kind": "acquisition",
+     "emissions_tco2e": 40,
+     "before": 0,
+     "after": 1
+    },
+    {
+     "kind": "acquisition",
+     "emissions_tco2e": 40,
+     "before": 0,
+     "after": 1
+    },
+    {
+     "kind": "acquisition",
+     "emissions_tco2e": 40,
+     "before": 0,
+     "after": 1
+    }
+   ],
+   "expected": {
+    "recalculated_tco2e": 1160,
+    "gross_pct": 16,
+    "net_pct": 16,
+    "required": true
+   },
+   "tolerance": {
+    "recalculated_tco2e": 1e-09,
+    "gross_pct": 1e-09,
+    "net_pct": 1e-09
+   },
+   "source": "Rule: GHG Protocol Corporate Standard (revised edition), ch. 5 (cumulative effect of minor changes; California registry example: 10 %, cumulative)"
+  },
+  {
+   "id": "B04-offsetting-changes",
+   "type": "base_year",
+   "title": "Buying 60 t and selling 60 t: net zero, still two structural changes",
+   "equation": "gross 12 %, net 0 %",
+   "base_tco2e": 1000,
+   "threshold_pct": 10,
+   "changes": [
+    {
+     "kind": "acquisition",
+     "emissions_tco2e": 60,
+     "before": 0,
+     "after": 1
+    },
+    {
+     "kind": "divestment",
+     "emissions_tco2e": 60,
+     "before": 1,
+     "after": 0
+    }
+   ],
+   "expected": {
+    "recalculated_tco2e": 1000,
+    "gross_pct": 12,
+    "net_pct": 0,
+    "required": true
+   },
+   "tolerance": {
+    "recalculated_tco2e": 1e-09,
+    "gross_pct": 1e-09,
+    "net_pct": 1e-09
+   },
+   "source": "Hand calculation; CarbonOS policy: gross by default"
+  },
+  {
+   "id": "B05-equity-steps",
+   "type": "base_year",
+   "title": "Equity in one site rises 40 -> 55 -> 70 % (site: 200 t)",
+   "equation": "200 x 0.15 + 200 x 0.15 = 60 t = 6 %",
+   "base_tco2e": 1000,
+   "threshold_pct": 5,
+   "changes": [
+    {
+     "kind": "equity_share_change",
+     "emissions_tco2e": 200,
+     "before": 0.4,
+     "after": 0.55
+    },
+    {
+     "kind": "equity_share_change",
+     "emissions_tco2e": 200,
+     "before": 0.55,
+     "after": 0.7
+    }
+   ],
+   "expected": {
+    "recalculated_tco2e": 1060,
+    "gross_pct": 6,
+    "net_pct": 6,
+    "required": true
+   },
+   "tolerance": {
+    "recalculated_tco2e": 1e-09,
+    "gross_pct": 1e-09,
+    "net_pct": 1e-09
+   },
+   "source": "Hand calculation"
+  },
+  {
+   "id": "O01-holland-industries",
+   "type": "boundary",
+   "title": "Holland Industries: five operations of 1000 t each under three approaches",
+   "equation": "equity 1 + 0.83 + 0.415 + 0.6225 + 0.333; operational 1 + 1 + 0 + 1 + 1; financial 1 + 1 + 0.5 + 1 + 0.333",
+   "entities": [
+    {
+     "name": "Holland Switzerland",
+     "emissions_tco2e": 1000,
+     "operational_control": 1,
+     "financial_control": 1,
+     "equity_share": 1,
+     "joint_financial_share_pct": null
+    },
+    {
+     "name": "Holland America",
+     "emissions_tco2e": 1000,
+     "operational_control": 1,
+     "financial_control": 1,
+     "equity_share": 0.83,
+     "joint_financial_share_pct": null
+    },
+    {
+     "name": "BGB",
+     "emissions_tco2e": 1000,
+     "operational_control": 0,
+     "financial_control": 0.5,
+     "equity_share": 0.415,
+     "joint_financial_share_pct": 50
+    },
+    {
+     "name": "IRW",
+     "emissions_tco2e": 1000,
+     "operational_control": 1,
+     "financial_control": 1,
+     "equity_share": 0.6225,
+     "joint_financial_share_pct": null
+    },
+    {
+     "name": "Kahuna Chemicals",
+     "emissions_tco2e": 1000,
+     "operational_control": 1,
+     "financial_control": 0.333,
+     "equity_share": 0.333,
+     "joint_financial_share_pct": 33.3
+    }
+   ],
+   "expected": {
+    "operational_control": 4000,
+    "financial_control": 3833,
+    "equity_share": 3200.5
+   },
+   "tolerance": {
+    "operational_control": 1e-09,
+    "financial_control": 1e-09,
+    "equity_share": 1e-09
+   },
+   "source": "Published: GHG Protocol Corporate Standard (revised edition), ch. 3, Table 2 (shares); 1000 t per operation is our assumption"
+  },
+  {
+   "id": "S01-category-3-company-a",
+   "type": "scope3",
+   "title": "Company A buys electricity in five countries and heat in one",
+   "equation": "740 000 + 404 175 + 2 500 = 1 146 675 kg",
+   "rows": [
+    {
+     "region": "Australia",
+     "energy": "electricity",
+     "category": "upstream_electricity",
+     "quantity": 500000,
+     "share": 1,
+     "multiply": [
+      0.12
+     ]
+    },
+    {
+     "region": "Australia",
+     "energy": "electricity",
+     "category": "td_losses",
+     "quantity": 500000,
+     "share": 1,
+     "multiply": [
+      0.8,
+      0.1
+     ]
+    },
+    {
+     "region": "Canada",
+     "energy": "electricity",
+     "category": "upstream_electricity",
+     "quantity": 600000,
+     "share": 1,
+     "multiply": [
+      0.1
+     ]
+    },
+    {
+     "region": "Canada",
+     "energy": "electricity",
+     "category": "td_losses",
+     "quantity": 600000,
+     "share": 1,
+     "multiply": [
+      0.4,
+      0.13
+     ]
+    },
+    {
+     "region": "India",
+     "energy": "electricity",
+     "category": "upstream_electricity",
+     "quantity": 400000,
+     "share": 1,
+     "multiply": [
+      0.15
+     ]
+    },
+    {
+     "region": "India",
+     "energy": "electricity",
+     "category": "td_losses",
+     "quantity": 400000,
+     "share": 1,
+     "multiply": [
+      0.8,
+      0.15
+     ]
+    },
+    {
+     "region": "United States",
+     "energy": "electricity",
+     "category": "upstream_electricity",
+     "quantity": 5500000,
+     "share": 1,
+     "multiply": [
+      0.1
+     ]
+    },
+    {
+     "region": "United States",
+     "energy": "electricity",
+     "category": "td_losses",
+     "quantity": 5500000,
+     "share": 1,
+     "multiply": [
+      0.5,
+      0.1
+     ]
+    },
+    {
+     "region": "Turkey",
+     "energy": "electricity",
+     "category": "upstream_electricity",
+     "quantity": 200000,
+     "share": 1,
+     "multiply": [
+      0.05
+     ]
+    },
+    {
+     "region": "Turkey",
+     "energy": "electricity",
+     "category": "td_losses",
+     "quantity": 200000,
+     "share": 1,
+     "multiply": [
+      0.4,
+      0.12
+     ]
+    },
+    {
+     "region": "Canada",
+     "energy": "heat",
+     "category": "upstream_heat",
+     "quantity": 50000,
+     "share": 1,
+     "multiply": [
+      0.05
+     ]
+    },
+    {
+     "region": "Canada",
+     "energy": "heat",
+     "category": "td_losses",
+     "quantity": 50000,
+     "share": 1,
+     "multiply": [
+      0.15,
+      0.05
+     ]
+    }
+   ],
+   "expected": {
+    "upstream_electricity": 740000,
+    "td_losses": 404175,
+    "upstream_heat": 2500,
+    "total": 1146675
+   },
+   "tolerance": {
+    "upstream_electricity": 1e-09,
+    "td_losses": 1e-09,
+    "upstream_heat": 1e-09,
+    "total": 1e-09
+   },
+   "source": "Published: GHG Protocol Technical Guidance for Calculating Scope 3 Emissions, Example 3.1, formulas 3.2 and 3.3"
+  },
+  {
+   "id": "S02-shares-and-categories",
+   "type": "scope3",
+   "title": "Records at a 40 % site and at organization level, equity share",
+   "equation": "1000 x 2.5 x 0.4 + 500 x 2.5 x 0.4 + 400 x 0.2 = 1580 kg",
+   "rows": [
+    {
+     "category": "cat_1_purchased_goods",
+     "quantity": 1000,
+     "share": 0.4,
+     "multiply": [
+      2.5
+     ]
+    },
+    {
+     "category": "cat_1_purchased_goods",
+     "quantity": 500,
+     "share": 0.4,
+     "multiply": [
+      2.5
+     ]
+    },
+    {
+     "category": "cat_6_business_travel",
+     "quantity": 400,
+     "share": 1,
+     "multiply": [
+      0.2
+     ]
+    }
+   ],
+   "expected": {
+    "cat_1_purchased_goods": 1500,
+    "cat_6_business_travel": 80,
+    "total": 1580
+   },
+   "tolerance": {
+    "cat_1_purchased_goods": 1e-09,
+    "cat_6_business_travel": 1e-09,
+    "total": 1e-09
+   },
+   "source": "Hand calculation"
+  }
+ ]
+}

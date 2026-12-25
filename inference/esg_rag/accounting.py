@@ -19,8 +19,9 @@ Rules enforced here (see docs/esg/ACCOUNTING_METHODOLOGY.md):
 * Every Scope 2 electricity factor declares its kind. Location-based uses the grid AVERAGE
   emission rate only. Combined-margin factors (CDM Tool 07 project baselines) never produce a
   Scope 2 line: MARGIN_FACTOR_NOT_ALLOWED. The same rule is a database check constraint.
-* Memo items (electricity export, on-site renewable and captive generation) are reported, never
-  netted. Generator kWh are never also Scope 2: the generator's fuel is the Scope 1 line. A generator is
+* Memo items (on-site and captive generation, storage, exported electricity and heat) are reported at the
+  organization's share, never netted from emissions; energy.py balances them. Electricity recorded on the meter of
+  a generator, solar system or battery blocks (DOUBLE_COUNTED_ELECTRICITY). Generator kWh are never also Scope 2: the generator's fuel is the Scope 1 line. A generator is
   identified by (facility, generator_ref): the same reference at two facilities is two generators.
 * Natural gas on an energy basis: billed m3 × volume correction × GCV × NCV/GCV → GJ (NCV). No
   heating value → MISSING_HEATING_VALUE; a declared default heating value → HIGH_UNCERTAINTY.
@@ -30,10 +31,10 @@ Rules enforced here (see docs/esg/ACCOUNTING_METHODOLOGY.md):
   DATA_INCONSISTENT (blocking), never clamped to zero. Montreal Protocol gases (HCFCs) are reported
   separately, outside the Scope 1 total.
 * Biomass: CH4 and N2O are Scope 1; biogenic CO2 is reported outside the scopes.
-* Every line carries a data-quality grade and an uncertainty propagated with IPCC 2006 Vol. 1
-  Ch. 3 Approach 1 (Eq. 3.1 for products, Eq. 3.2 for sums).
-* Organizational boundary: operational control / financial control include 0 % or 100 %;
-  equity share applies the equity percentage. A facility with dated ownership uses the ownership in force on
+* Every line carries a data-quality grade and names its error sources. Lines that share a source (the same factor,
+  certificate or record) are wrong together: uncertainty.py. An unknown uncertainty is reported as unknown.
+* Organizational boundary: operational control / financial control include 0 % or 100 %, joint financial control the
+  share the group consolidates (Corporate Standard ch. 3, Tables 1 and 2); equity share applies the equity percentage. A facility with dated ownership uses the ownership in force on
   the dates of each record (since 1.4; 1.3 applied one day-weighted share to the whole period). Days outside
   every span are days the organization did not hold the facility. A record that crosses a change of share blocks
   (OWNERSHIP_CHANGES_WITHIN_RECORD) until it is split; contradictory spans block (AMBIGUOUS_OWNERSHIP).
@@ -46,9 +47,9 @@ from decimal import Decimal, ROUND_HALF_UP
 import datetime as dt
 from typing import Dict, List, Optional, Tuple
 
-from . import gwp
+from . import gwp, uncertainty as unc
 
-METHODOLOGY_VERSION = "carbonos-ghg-scope12-1.4"
+METHODOLOGY_VERSION = "carbonos-ghg-scope12-1.5"
 
 # activity_type -> (scope, canonical unit)
 ACTIVITY_TYPES: Dict[str, Tuple[str, str]] = {
@@ -62,20 +63,28 @@ ACTIVITY_TYPES: Dict[str, Tuple[str, str]] = {
     "refrigerant": ("1", "kg"),
     "electricity": ("2", "kWh"),
     "purchased_steam": ("2", "GJ"),
+    "purchased_heat": ("2", "GJ"),
 }
 # Reported separately; never added to or subtracted from inventory totals.
 MEMO_ACTIVITY_TYPES: Dict[str, str] = {
     "electricity_export": "kWh",
     "onsite_renewable_generation": "kWh",
     "captive_generation_output": "kWh",
+    "storage_charge": "kWh",
+    "storage_discharge": "kWh",
+    "heat_export": "GJ",
 }
+# Electricity on the meter of one of these is not bought from the grid.
+OWN_SUPPLY_TYPES = ("captive_generation_output", "onsite_renewable_generation", "storage_discharge")
 # Factor units accepted on an energy basis; the activity quantity is converted with a heating value.
 ENERGY_BASIS_UNITS: Dict[str, str] = {"natural_gas": "GJ"}
 # Biomass factors must be gas-level: biogenic CO2 is reported outside the scopes, never in Scope 1.
 BIOMASS_TYPES = ("wood", "solid_biomass")
 BOUNDARY_METHODS = ("operational_control", "financial_control", "equity_share")
 
-FACTOR_KINDS = ("grid_average", "grid_combined_margin", "supplier_specific", "residual_mix")
+# Scope 3 factors. The first three exclude combustion (Scope 1 or 2) and derive category 3; the last is for records.
+VALUE_CHAIN_KINDS = ("upstream_fuel", "upstream_energy", "td_loss", "scope3_activity")
+FACTOR_KINDS = ("grid_average", "grid_combined_margin", "supplier_specific", "residual_mix") + VALUE_CHAIN_KINDS
 # CDM Tool 07 margins answer "what does one added MWh displace?" for a project baseline, not
 # "how carbon-intensive is the grid I draw from?", so they are never inventory factors.
 MARGIN_FACTOR_KINDS = ("grid_combined_margin",)
@@ -85,7 +94,7 @@ FACTOR_KIND_ERRORS = ("MARGIN_FACTOR_NOT_ALLOWED", "UNKNOWN_FACTOR_KIND", "FACTO
 # the rest of each record takes the best of these factor levels, highest first.
 MARKET_HIERARCHY = ("supplier_specific", "residual_mix", "grid_average")
 ELECTRICITY_MARKET_LEVELS = ("contractual_instrument",) + MARKET_HIERARCHY
-# Purchased steam has no grid: without a selected supplier rate its market-based line uses the location-based rate.
+# Purchased steam and heat have no grid: without a selected supplier rate its market-based line uses the location-based rate.
 MARKET_LEVELS = ELECTRICITY_MARKET_LEVELS + ("location_rate",)
 FALLBACK_LEVELS = ("grid_average", "location_rate")
 _LEVEL_RANK = {level: rank for rank, level in enumerate(MARKET_LEVELS)}
@@ -93,6 +102,7 @@ _LEVEL_RANK = {level: rank for rank, level in enumerate(MARKET_LEVELS)}
 # does not identify, so the record must select it (market_factor_id).
 AUTO_MARKET_LEVELS = ("residual_mix", "grid_average")
 MARKET_BLOCKING_ERRORS = FACTOR_KIND_ERRORS + ("MARKET_HIERARCHY_VIOLATION", "MARKET_FACTOR_OTHER_MARKET")
+NO_FACTOR = ("MISSING_FACTOR", "FACTOR_RETIRED")
 MARKET_ERROR_DETAILS = {
     "MARKET_HIERARCHY_VIOLATION": "The selected factor ranks below an available {level} rate (Scope 2 Guidance hierarchy)",
     "MARKET_FACTOR_OTHER_MARKET": "The selected factor is for another grid region; market-based inputs must come from "
@@ -209,25 +219,6 @@ def to_tonnes(kg: Decimal) -> Decimal:
     return (kg / Decimal(1000)).quantize(TONNE_PRECISION, rounding=ROUND_HALF_UP)
 
 
-# --- uncertainty: IPCC 2006 Vol. 1 Ch. 3, Approach 1 ------------------------------------------
-
-def combine_product(*pcts: Optional[Decimal]) -> Optional[Decimal]:
-    """Eq. 3.1: uncertainty of a product of uncorrelated terms (all in %). None if any is unknown."""
-    if any(p is None for p in pcts):
-        return None
-    return sum((Decimal(p) ** 2 for p in pcts), Decimal(0)).sqrt()
-
-
-def combine_sum(terms: List[Tuple[Decimal, Optional[Decimal]]]) -> Optional[Decimal]:
-    """Eq. 3.2: uncertainty (%) of a sum of uncorrelated (value, %) terms. None if unknown or total 0."""
-    if any(p is None for _, p in terms):
-        return None
-    total = sum((v for v, _ in terms), Decimal(0))
-    if total == 0:
-        return None
-    return sum(((Decimal(p) * v) ** 2 for v, p in terms), Decimal(0)).sqrt() / abs(total)
-
-
 def _pct(p: Optional[Decimal]) -> Optional[Decimal]:
     return None if p is None else p.quantize(PCT_PRECISION, rounding=ROUND_HALF_UP)
 
@@ -242,6 +233,7 @@ class Facility:
     financial_control: bool
     equity_share_pct: Decimal
     legal_entity_id: Optional[str] = None
+    joint_financial_share_pct: Optional[Decimal] = None  # joint financial control: the share the group consolidates
 
 
 @dataclass(frozen=True)
@@ -261,12 +253,14 @@ class Factor:
     kgco2e_per_unit: Decimal
     region: str
     gwp_basis: str
-    method: str  # "direct" (Scope 1), "location" or "market" (Scope 2)
+    method: str  # "direct" (Scope 1), "location" or "market" (Scope 2), "scope3" (Scope 3)
     valid_from: dt.date
     valid_to: Optional[dt.date] = None
     kind: Optional[str] = None  # one of FACTOR_KINDS for Scope 2; None for Scope 1
     gases: Tuple[GasComponent, ...] = ()  # gas-level factor; CO2e is computed with gwp_basis
     uncertainty_pct: Optional[Decimal] = None  # used when there are no gas components
+    correlations: Tuple[Tuple[str, Decimal], ...] = ()  # (other family, r) stated with evidence and approved
+    retired: bool = False  # withdrawn: never used, and the version it replaced does not come back by itself
 
 
 @dataclass(frozen=True)
@@ -277,6 +271,10 @@ class HeatingValue:
     source: str  # certificate id or publication
     is_default: bool = False  # declared default, not a certificate → HIGH_UNCERTAINTY
     uncertainty_pct: Optional[Decimal] = None
+
+
+MASS_BALANCE_TERMS = ("stored_start", "stored_end", "purchased", "returned_or_sold", "equipment_charge_start",
+                      "equipment_charge_end")
 
 
 @dataclass(frozen=True)
@@ -343,6 +341,7 @@ class Instrument:
     applies_from: dt.date
     applies_to: dt.date
     criteria: Tuple[str, ...] = ()  # Scope 2 Quality Criteria attested with evidence (and approved)
+    uncertainty_pct: Optional[Decimal] = None  # of kg_per_kwh; unknown unless stated
 
 
 @dataclass
@@ -379,6 +378,7 @@ class Result:
     scope2_market_kg: Optional[Decimal] = None
     by_facility: Dict[str, Dict[str, Decimal]] = field(default_factory=dict)
     uncertainty: Dict[str, object] = field(default_factory=dict)
+    correlations: Dict[Tuple[str, str], Decimal] = field(default_factory=dict)
 
     @property
     def blocking(self) -> bool:
@@ -388,6 +388,11 @@ class Result:
 def inclusion_share(facility: Facility, boundary_method: str) -> Decimal:
     if boundary_method == "operational_control":
         return Decimal(1) if facility.operational_control else Decimal(0)
+    if boundary_method == "financial_control" and facility.joint_financial_share_pct is not None:
+        pct = Decimal(facility.joint_financial_share_pct)
+        if not Decimal(0) < pct < Decimal(100):
+            raise ValueError(f"Joint financial control share for facility {facility.id} must be between 0 and 100")
+        return pct / Decimal(100)
     if boundary_method == "financial_control":
         return Decimal(1) if facility.financial_control else Decimal(0)
     if boundary_method == "equity_share":
@@ -407,6 +412,7 @@ class FacilityOwnershipPeriod:
     operational_control: bool
     financial_control: bool
     equity_share_pct: Decimal
+    joint_financial_share_pct: Optional[Decimal] = None
 
 
 def activity_inclusion_share(a: Activity, facility: Facility, boundary_method: str,
@@ -426,7 +432,8 @@ def activity_inclusion_share(a: Activity, facility: Facility, boundary_method: s
     for day in sorted(starts):
         shares = {inclusion_share(replace(facility, operational_control=o.operational_control,
                                           financial_control=o.financial_control,
-                                          equity_share_pct=o.equity_share_pct), boundary_method)
+                                          equity_share_pct=o.equity_share_pct,
+                                          joint_financial_share_pct=o.joint_financial_share_pct), boundary_method)
                   for o in spans if o.effective_from <= day and (o.effective_to is None or day <= o.effective_to)}
         if len(shares) > 1:
             return None, "AMBIGUOUS_OWNERSHIP", f"Two ownership entries disagree on {day}; void the wrong one"
@@ -440,10 +447,22 @@ def activity_inclusion_share(a: Activity, facility: Facility, boundary_method: s
     return history[0][1], None, ""
 
 
-def activity_uncertainty(a: Activity) -> Optional[Decimal]:
+def activity_uncertainty(a: Activity) -> Tuple[Optional[Decimal], str]:
+    """(half-width in %, where it comes from) of the activity data."""
     if a.uncertainty_pct is not None:
-        return Decimal(a.uncertainty_pct)
-    return DEFAULT_ACTIVITY_UNCERTAINTY_PCT.get(a.data_quality)
+        return Decimal(a.uncertainty_pct), "stated on the record"
+    pct = DEFAULT_ACTIVITY_UNCERTAINTY_PCT.get(a.data_quality)
+    return pct, "not known" if pct is None else f"CarbonOS default for {a.data_quality} data"
+
+
+def factor_correlations(factors: List["Factor"]) -> Dict[Tuple[str, str], Decimal]:
+    """Stated correlations between factor families; when two factors state the same pair, the larger one holds."""
+    out: Dict[Tuple[str, str], Decimal] = {}
+    for f in factors:
+        for other, r in f.correlations:
+            pair = tuple(sorted((f"factor:{f.family}", f"factor:{other}")))
+            out[pair] = max(out.get(pair, Decimal(-1)), Decimal(r))
+    return out
 
 
 # --- factor selection --------------------------------------------------------------------------
@@ -452,6 +471,8 @@ def allowed_factor_kinds(activity_type: str, method: str) -> Tuple[Optional[str]
     """Factor kinds that may produce a line for this activity type and method (None = undeclared)."""
     if method == "direct":
         return (None,)
+    if method == "scope3":
+        return VALUE_CHAIN_KINDS
     if activity_type == "electricity":
         if method == "location":
             return ("grid_average",)
@@ -480,9 +501,10 @@ def _applicable(f: Factor, a: Activity, method: str) -> bool:
 
 def select_factor(a: Activity, region: str, method: str, factors: List[Factor],
                   explicit_id: Optional[str]) -> Tuple[Optional[Factor], Optional[str]]:
-    """Returns (factor, error_code). Latest version per family; >1 family is ambiguous."""
+    """Returns (factor, error_code). Latest version per family; >1 family is ambiguous. FACTOR_RETIRED: the latest
+    version for these dates was withdrawn and nothing approved replaces it."""
     if explicit_id:
-        f = next((f for f in factors if f.id == explicit_id), None)
+        f = next((f for f in factors if f.id == explicit_id and not f.retired), None)
         if f is None:
             return None, "SELECTED_FACTOR_NOT_APPROVED"
         if not _applicable(f, a, method):
@@ -501,6 +523,9 @@ def select_factor(a: Activity, region: str, method: str, factors: List[Factor],
             latest[f.family] = f
     if not latest:
         return None, "MISSING_FACTOR"
+    latest = {family: f for family, f in latest.items() if not f.retired}
+    if not latest:
+        return None, "FACTOR_RETIRED"
     if len(latest) > 1:
         return None, "AMBIGUOUS_FACTOR"
     return next(iter(latest.values())), None
@@ -536,7 +561,7 @@ def factor_pieces(a: Activity, region: str, method: str, factors: List[Factor],
     f, err = select_factor(a, region, method, factors, explicit_id)
     if not err:
         return [(a, f)], None
-    if err != "MISSING_FACTOR" or explicit_id or _one_month(a):
+    if err not in NO_FACTOR or explicit_id or _one_month(a):
         return [], err
     pieces = []
     for seg in month_segments(a):
@@ -554,7 +579,7 @@ def _level_for(a: Activity, region: str, factors: List[Factor], location_id: Opt
     the record's own location-based rate: 'grid_average' for electricity, 'location_rate' for purchased steam."""
     for kind in AUTO_MARKET_LEVELS:
         pieces, err = factor_pieces(a, region, "market", [f for f in factors if f.kind == kind], None)
-        if err != "MISSING_FACTOR":
+        if err not in NO_FACTOR:
             return pieces, err, kind
     pieces, err = factor_pieces(a, region, "location", factors, location_id)
     if err:
@@ -584,7 +609,7 @@ def market_pieces(a: Activity, region: str, factors: List[Factor], explicit_id: 
                   ) -> Tuple[List[Tuple[Activity, Factor, str]], Optional[str], Optional[str]]:
     """Market-based pieces [(segment, factor, level)] for the quantity no instrument covers: (pieces, error, level)."""
     if not explicit_id:
-        invalid = sorted((f for f in factors if f.region == region and _applicable(f, a, "market")
+        invalid = sorted((f for f in factors if not f.retired and f.region == region and _applicable(f, a, "market")
                           and factor_kind_error(f)), key=lambda f: f.id)
         if invalid:
             return [], factor_kind_error(invalid[0]), None
@@ -603,7 +628,7 @@ def market_pieces(a: Activity, region: str, factors: List[Factor], explicit_id: 
 
 
 def _unselected_supplier_rate(a: Activity, region: str, factors: List[Factor]) -> bool:
-    return any(f.kind == "supplier_specific" and f.region == region and _applicable(f, a, "market") for f in factors)
+    return any(not f.retired and f.kind == "supplier_specific" and f.region == region and _applicable(f, a, "market") for f in factors)
 
 
 def instrument_ref_key(ref: str) -> str:
@@ -661,10 +686,12 @@ def factor_quantity(a: Activity, f: Factor) -> Tuple[Optional[Decimal], Dict[str
                 "heating_value_is_default": hv.is_default}, None
 
 
-def factor_emissions(f: Factor, qty: Decimal) -> Tuple[Decimal, Dict[str, Decimal], Decimal, Optional[Decimal]]:
-    """(kg CO2e in scope, kg per gas, biogenic CO2 kg, factor uncertainty %) for qty in the factor's unit."""
+def factor_emissions(f: Factor, qty: Decimal
+                     ) -> Tuple[Decimal, Dict[str, Decimal], Decimal, List[Tuple[str, Decimal, Optional[Decimal]]]]:
+    """(kg CO2e in scope, kg per gas, biogenic CO2 kg, [(error source, kg CO2e it scales, %)]) for qty in f.unit."""
     if not f.gases:
-        return qty * f.kgco2e_per_unit, {}, Decimal(0), f.uncertainty_pct
+        kg = qty * f.kgco2e_per_unit
+        return kg, {}, Decimal(0), [(f"factor:{f.family}", kg, f.uncertainty_pct)]
     co2e, gases, biogenic, terms = Decimal(0), {}, Decimal(0), []
     for g in f.gases:
         kg = qty * g.kg_per_unit
@@ -674,8 +701,8 @@ def factor_emissions(f: Factor, qty: Decimal) -> Tuple[Decimal, Dict[str, Decima
             continue
         e = kg * gwp.GWP100[f.gwp_basis][g.gas]
         co2e += e
-        terms.append((e, g.uncertainty_pct))
-    return co2e, gases, biogenic, combine_sum(terms)
+        terms.append((f"factor:{f.family}|{g.gas}", e, g.uncertainty_pct))
+    return co2e, gases, biogenic, terms
 
 
 def gas_factor_co2e(gases: Tuple[GasComponent, ...], basis: str) -> Decimal:
@@ -706,11 +733,11 @@ def calculate(activities: List[Activity], facilities: Dict[str, Facility], facto
     has_scope2 = False
     gwp_bases = {gwp_basis} if gwp_basis else set()  # an explicit inventory basis must match every factor
     acts = sorted(activities, key=lambda x: x.id)
-    captive_meters = {(a.facility_id, a.meter_ref) for a in acts
-                      if a.activity_type == "captive_generation_output" and a.meter_ref}
+    own_meters = {(a.facility_id, a.meter_ref) for a in acts if a.activity_type in OWN_SUPPLY_TYPES and a.meter_ref}
+    res.correlations = factor_correlations(factors)
 
-    def captive(a):  # electricity from a captive generator: its fuel is the Scope 1 line, never also Scope 2
-        return bool(a.generator_ref) or (a.facility_id, a.meter_ref) in captive_meters
+    def captive(a):  # own supply is not bought: a generator's fuel is the Scope 1 line, never also Scope 2
+        return bool(a.generator_ref) or (a.facility_id, a.meter_ref) in own_meters
 
     shares = {a.id: activity_inclusion_share(a, facilities[a.facility_id], boundary_method, ownership)
               for a in acts if a.facility_id in facilities}
@@ -734,9 +761,24 @@ def calculate(activities: List[Activity], facilities: Dict[str, Facility], facto
     def memo_add(key, value):
         res.memo[key] = res.memo.get(key, Decimal(0)) + value
 
+    def source(a, key, kind, kg, pct, basis):
+        try:
+            return unc.source(key, kind, kg, pct, basis)
+        except unc.UncertaintyError as err:
+            if not any(e["code"] == "INVALID_UNCERTAINTY" and e["activity_id"] == a.id and e["detail"] == f"{key}: {err}"
+                       for e in res.exceptions):
+                exception("INVALID_UNCERTAINTY", a, detail=f"{key}: {err}")
+            return unc.source(key, kind, kg, None, basis)
+
+    def activity_source(a, kg, term=""):
+        pct, basis = activity_uncertainty(a)
+        return source(a, f"activity:{a.id}{term}", "activity_data", kg, pct, basis)
+
     def record(a, fac, scope, method, line):
         line.emissions_kg = line.emissions_kg.quantize(KG_PRECISION, rounding=ROUND_HALF_UP)
         line.data_quality = a.data_quality
+        line.uncertainty_pct = unc.propagate(
+            [(line.emissions_kg, line.details["uncertainty_sources"])], res.correlations)["uncertainty_pct"]
         res.lines.append(line)
         bucket = res.by_facility.setdefault(fac.id, {"scope1_kg": Decimal(0), "scope2_location_kg": Decimal(0),
                                                      "scope2_market_kg": Decimal(0)})
@@ -754,9 +796,8 @@ def calculate(activities: List[Activity], facilities: Dict[str, Facility], facto
         if any(g.gas != gwp.BIOGENIC and gwp.gas_gwp(g.gas, f.gwp_basis) is None for g in f.gases):
             exception("UNSUPPORTED_GWP_BASIS", a, detail=f"{f.id}: {f.gwp_basis}")
             return None
-        kg, gases, biogenic, f_unc = factor_emissions(f, qty)
+        kg, gases, biogenic, terms = factor_emissions(f, qty)
         hv = a.heating_value if details else None
-        act_unc = combine_product(activity_uncertainty(a), hv.uncertainty_pct) if hv else activity_uncertainty(a)
         if hv is not None and hv.is_default:
             exception("HIGH_UNCERTAINTY", a, blocking=False,
                       detail=f"Declared default heating value used ({hv.source}); replace with a certificate")
@@ -770,13 +811,20 @@ def calculate(activities: List[Activity], facilities: Dict[str, Facility], facto
         value = gas_factor_co2e(f.gases, f.gwp_basis) if f.gases else f.kgco2e_per_unit
         gwp_bases.add(f.gwp_basis)
         kg_line = kg * share
+        sources = [activity_source(a, kg_line)]
+        if hv is not None:
+            sources.append(source(a, f"heating_value:{instrument_ref_key(hv.source)}", "heating_value", kg_line,
+                                  hv.uncertainty_pct, "not known" if hv.uncertainty_pct is None else hv.source))
+        sources += [source(a, key, "emission_factor", e * share, pct,
+                           "not known" if pct is None else f"approved factor {f.family} v{f.version}")
+                    for key, e, pct in terms]
         return Line(
             activity_id=a.id, facility_id=a.facility_id, scope=scope, method=method, quantity=a.quantity,
             unit=a.unit, inclusion_share=share, factor_id=f.id, factor_version=f.version, factor_value=value,
             emissions_kg=kg_line,
             formula=(f"{a.quantity} {a.unit}{energy} × {value} kgCO2e/{f.unit} × {share} share = "
                      f"{kg_line.quantize(KG_PRECISION, rounding=ROUND_HALF_UP)} kgCO2e"),
-            uncertainty_pct=_pct(combine_product(act_unc, f_unc)), details=details)
+            details={**details, "uncertainty_sources": sources})
 
     def add(a, fac, scope, method, f, share):
         line = factor_line(a, fac, scope, method, f, share)
@@ -802,8 +850,11 @@ def calculate(activities: List[Activity], facilities: Dict[str, Facility], facto
             inclusion_share=share, factor_id=None, factor_version=None, factor_value=inst.kg_per_kwh, emissions_kg=kg,
             formula=(f"{kwh} kWh × {inst.kg_per_kwh} kgCO2e/kWh ({inst.instrument_type} {inst.ref}) × {share} share = "
                      f"{kg.quantize(KG_PRECISION, rounding=ROUND_HALF_UP)} kgCO2e"),
-            factor_ref=f"{inst.instrument_type} {inst.ref}", uncertainty_pct=_pct(activity_uncertainty(a)),
-            details={"market_level": "contractual_instrument", "instrument_id": inst.id}))
+            factor_ref=f"{inst.instrument_type} {inst.ref}",
+            details={"market_level": "contractual_instrument", "instrument_id": inst.id, "uncertainty_sources": [
+                activity_source(a, kg), source(a, f"instrument:{inst.id}", "contractual_instrument", kg,
+                                               inst.uncertainty_pct, "stated with the instrument"
+                                               if inst.uncertainty_pct is not None else "not known")]}))
 
     def refrigerant_line(a, fac, share):
         if a.mass_balance is None or not a.refrigerant:
@@ -825,15 +876,18 @@ def calculate(activities: List[Activity], facilities: Dict[str, Facility], facto
             res.excluded.append({"activity_id": a.id, "facility_id": fac.id,
                                  "reason": f"{a.refrigerant} is a Montreal Protocol gas: reported separately"})
             return
-        u = activity_uncertainty(a)
-        unc = combine_sum([(t, u) for t in mb.signed_terms()]) if net else None
+        # Four separate weighings. The charge at the start and at the end is one nameplate register read twice, so the
+        # error of a unit that stays in service cancels.
+        # ponytail: swapping one unit for another of equal charge cancels too; needs the charge per unit to tell apart.
+        sources = [activity_source(a, t * value * share, "|equipment_charge" if name.startswith("equipment") else f"|{name}")
+                   for name, t in zip(MASS_BALANCE_TERMS, mb.signed_terms()) if t]
         gwp_bases.add(basis)
         res.scope1_kg += record(a, fac, "1", "direct", Line(
             activity_id=a.id, facility_id=a.facility_id, scope="1", method="direct", quantity=net, unit="kg",
             inclusion_share=share, factor_id=None, factor_version=None, factor_value=value, emissions_kg=kg,
             formula=(f"{mb.formula()} kg {a.refrigerant} × GWP {value} ({basis}) × {share} share = {kg} kgCO2e"),
-            factor_ref=f"IPCC {basis} GWP-100 {a.refrigerant}", uncertainty_pct=_pct(unc),
-            details={"refrigerant": a.refrigerant, "net_kg": net, "stored_start_kg": mb.stored_start_kg,
+            factor_ref=f"IPCC {basis} GWP-100 {a.refrigerant}",
+            details={"uncertainty_sources": sources, "refrigerant": a.refrigerant, "net_kg": net, "stored_start_kg": mb.stored_start_kg,
                      "stored_end_kg": mb.stored_end_kg, "purchased_kg": mb.purchased_kg,
                      "returned_or_sold_kg": mb.returned_or_sold_kg,
                      "equipment_charge_start_kg": mb.equipment_charge_start_kg,
@@ -845,10 +899,7 @@ def calculate(activities: List[Activity], facilities: Dict[str, Facility], facto
         if fac is None:
             exception("UNKNOWN_FACILITY", a)
             continue
-        if a.activity_type in MEMO_ACTIVITY_TYPES:
-            memo_add(a.activity_type, a.quantity)
-            continue
-        if a.activity_type not in ACTIVITY_TYPES:
+        if a.activity_type not in ACTIVITY_TYPES and a.activity_type not in MEMO_ACTIVITY_TYPES:
             exception("UNKNOWN_ACTIVITY_TYPE", a)
             continue
         if a.unit != canonical_unit(a.activity_type):
@@ -862,6 +913,9 @@ def calculate(activities: List[Activity], facilities: Dict[str, Facility], facto
         if share == 0:
             res.excluded.append({"activity_id": a.id, "facility_id": fac.id,
                                  "reason": f"Facility outside {boundary_method} boundary"})
+            continue
+        if a.activity_type in MEMO_ACTIVITY_TYPES:
+            memo_add(a.activity_type, a.quantity * share)
             continue
 
         scope = ACTIVITY_TYPES[a.activity_type][0]
@@ -881,7 +935,8 @@ def calculate(activities: List[Activity], facilities: Dict[str, Facility], facto
         # Captive generator output is a memo item; its fuel is already Scope 1. Never also Scope 2.
         if a.activity_type == "electricity" and captive(a):
             exception("DOUBLE_COUNTED_ELECTRICITY", a,
-                      detail="Electricity from a captive generator is not Scope 2; its fuel is the Scope 1 line")
+                      detail="Electricity from an own generator, solar system or battery is not bought: it is not "
+                             "Scope 2, and a generator's fuel is already the Scope 1 line")
             continue
 
         # Scope 2: location-based always required; market-based only from explicit/approved inputs.
@@ -970,6 +1025,8 @@ def _generator_checks(acts: List[Activity], res: Result, bands: Dict[str, Tuple[
         if a.activity_type == "captive_generation_output":
             output[gen] += a.quantity
             continue
+        if ACTIVITY_TYPES.get(a.activity_type, ("",))[0] != "1":
+            continue  # electricity or steam is never a generator's fuel
         fuelled.add(gen)
         if a.activity_type == "diesel":
             fuel[gen]["diesel"] += a.quantity
@@ -999,306 +1056,20 @@ def _generator_checks(acts: List[Activity], res: Result, bands: Dict[str, Tuple[
                 flag("GENERATOR_EFFICIENCY_OUT_OF_BAND", gen, kind, True, f"{ratio} {unit} outside {low}–{high} {unit}")
 
 
+def _lines(res: Result, scope: str, method: str, facility_id: Optional[str] = None):
+    return [(l.emissions_kg, l.details["uncertainty_sources"]) for l in res.lines
+            if l.scope == scope and l.method == method and facility_id in (None, l.facility_id)]
+
+
 def uncertainty_summary(res: Result) -> Dict[str, object]:
-    """IPCC 2006 Vol. 1 Ch. 3 Approach 1 (Eq. 3.2) per total, without the large-uncertainty correction."""
-    def summarize(lines: List[Line]):
-        total = sum((l.emissions_kg for l in lines), Decimal(0))
-        known = [l for l in lines if l.uncertainty_pct is not None]
-        covered = sum((l.emissions_kg for l in known), Decimal(0))
-        return {
-            "uncertainty_pct": _pct(combine_sum([(l.emissions_kg, l.uncertainty_pct) for l in known])),
-            "coverage_pct": _pct(covered / total * 100) if total else None,
-            "lines_without_uncertainty": len(lines) - len(known),
-        }
-    pick = lambda scope, method: [l for l in res.lines if l.scope == scope and l.method == method]
-    return {
-        "approach": "IPCC 2006 Vol. 1 Ch. 3 Approach 1 (Eq. 3.1, 3.2); 95 % half-width in % of the total",
-        "scope1": summarize(pick("1", "direct")),
-        "scope2_location": summarize(pick("2", "location")),
-        "scope2_market": summarize(pick("2", "market")) if res.scope2_market_kg is not None else None,
-    }
-
-
-# GRI 302-1 Fuel Net Calorific Values (MJ per canonical unit):
-# Primary source: IPCC 2006 Guidelines Vol. 2 Ch. 1 Table 1.2 (TJ/Gg NCV) with API/IEA standard liquid densities.
-FUEL_NCV_MJ_PER_UNIT: Dict[str, Tuple[Decimal, str]] = {
-    "diesel": (Decimal("36.335"), "non_renewable_fuel"),    # 43.0 TJ/Gg * 0.845 kg/L
-    "petrol": (Decimal("33.0035"), "non_renewable_fuel"),   # 44.3 TJ/Gg * 0.745 kg/L
-    "lpg": (Decimal("47.3"), "non_renewable_fuel"),         # 47.3 TJ/Gg
-    "furnace_oil": (Decimal("38.784"), "non_renewable_fuel"),  # 40.4 TJ/Gg * 0.960 kg/L
-    "wood": (Decimal("15.6"), "renewable_biomass"),         # IPCC Vol. 2 Table 1.2 dry wood
-    "solid_biomass": (Decimal("15.6"), "renewable_biomass"),
-}
-DEFAULT_GAS_NCV_MJ_PER_M3 = Decimal("38.0")
-
-
-def energy_consumption_summary(
-    activities: List[Activity],
-    facilities: Dict[str, Facility],
-    boundary_method: str,
-    ownership: Tuple[FacilityOwnershipPeriod, ...] = (),
-) -> Dict[str, object]:
-    """
-    GRI 302-1 deterministic energy consumption summary within the organization (GJ and MWh).
-    Converts fuels via Net Calorific Values (IPCC 2006 Vol. 2 Ch. 1 Table 1.2 / verified gas certificates),
-    electricity via 0.0036 GJ/kWh, and purchased steam directly in GJ.
-    Captive generator fuels are included once via fuel input; generator output & exported power are memo items.
-    """
-    if boundary_method not in BOUNDARY_METHODS:
-        raise ValueError(f"Unknown boundary_method '{boundary_method}'")
-
-    buckets = {
-        "non_renewable_fuel_gj": Decimal(0),
-        "renewable_biomass_gj": Decimal(0),
-        "electricity_purchased_gj": Decimal(0),
-        "steam_purchased_gj": Decimal(0),
-        "onsite_renewable_generation_gj": Decimal(0),
-        "electricity_export_gj": Decimal(0),
-    }
-    uses_default_gas_ncv = False
-
-    for a in activities:
-        fac = facilities.get(a.facility_id)
-        if fac is None:
-            continue
-        share = activity_inclusion_share(a, fac, boundary_method, ownership)[0]
-        if not share:  # outside the boundary, or blocked by calculate()
-            continue
-        qty = Decimal(a.quantity) * share
-
-        if a.activity_type == "natural_gas":
-            if a.heating_value is not None:
-                gj = qty * a.volume_correction * a.heating_value.gcv_mj_per_m3 * a.heating_value.ncv_to_gcv / Decimal(1000)
-                if a.heating_value.is_default:
-                    uses_default_gas_ncv = True
-            else:
-                gj = qty * a.volume_correction * DEFAULT_GAS_NCV_MJ_PER_M3 / Decimal(1000)
-                uses_default_gas_ncv = True
-            buckets["non_renewable_fuel_gj"] += gj
-        elif a.activity_type in FUEL_NCV_MJ_PER_UNIT:
-            mj_per_unit, kind = FUEL_NCV_MJ_PER_UNIT[a.activity_type]
-            buckets[f"{kind}_gj"] += qty * mj_per_unit / Decimal(1000)
-        elif a.activity_type == "electricity":
-            buckets["electricity_purchased_gj"] += qty * Decimal("0.0036")
-        elif a.activity_type == "purchased_steam":
-            buckets["steam_purchased_gj"] += qty
-        elif a.activity_type == "onsite_renewable_generation":
-            buckets["onsite_renewable_generation_gj"] += qty * Decimal("0.0036")
-        elif a.activity_type == "electricity_export":
-            buckets["electricity_export_gj"] += qty * Decimal("0.0036")
-
-    total_gj = (
-        buckets["non_renewable_fuel_gj"]
-        + buckets["renewable_biomass_gj"]
-        + buckets["electricity_purchased_gj"]
-        + buckets["steam_purchased_gj"]
-    )
-    total_mwh = (total_gj / Decimal("3.6")).quantize(TONNE_PRECISION, rounding=ROUND_HALF_UP)
-
-    return {
-        "standard": "GRI 302-1 (Net Calorific Value basis)",
-        "source_citation": "IPCC 2006 Guidelines Vol. 2 Ch. 1 Table 1.2 (NCV) + approved gas heating certificates",
-        "non_renewable_fuel_gj": buckets["non_renewable_fuel_gj"].quantize(TONNE_PRECISION, rounding=ROUND_HALF_UP),
-        "renewable_biomass_gj": buckets["renewable_biomass_gj"].quantize(TONNE_PRECISION, rounding=ROUND_HALF_UP),
-        "electricity_purchased_gj": buckets["electricity_purchased_gj"].quantize(TONNE_PRECISION, rounding=ROUND_HALF_UP),
-        "steam_purchased_gj": buckets["steam_purchased_gj"].quantize(TONNE_PRECISION, rounding=ROUND_HALF_UP),
-        "total_energy_gj": total_gj.quantize(TONNE_PRECISION, rounding=ROUND_HALF_UP),
-        "total_energy_mwh": total_mwh,
-        "onsite_renewable_generation_gj": buckets["onsite_renewable_generation_gj"].quantize(TONNE_PRECISION, rounding=ROUND_HALF_UP),
-        "electricity_export_gj": buckets["electricity_export_gj"].quantize(TONNE_PRECISION, rounding=ROUND_HALF_UP),
-        "uses_default_gas_ncv": uses_default_gas_ncv,
-    }
-
-
-# --- Scope 3 (GHG Protocol Corporate Value Chain Standard, Categories 1–15) -------------------
-
-SCOPE3_CATEGORIES: Dict[str, str] = {
-    "cat_1_purchased_goods": "Category 1: Purchased goods and services",
-    "cat_2_capital_goods": "Category 2: Capital goods",
-    "cat_3_fuel_energy_related": "Category 3: Fuel- and energy-related activities (not in Scope 1 or 2)",
-    "cat_4_upstream_transport": "Category 4: Upstream transportation and distribution",
-    "cat_5_waste_generated": "Category 5: Waste generated in operations",
-    "cat_6_business_travel": "Category 6: Business travel",
-    "cat_7_employee_commuting": "Category 7: Employee commuting",
-    "cat_8_upstream_leased_assets": "Category 8: Upstream leased assets",
-    "cat_9_downstream_transport": "Category 9: Downstream transportation and distribution",
-    "cat_10_processing_sold_products": "Category 10: Processing of sold products",
-    "cat_11_use_sold_products": "Category 11: Use of sold products",
-    "cat_12_eol_sold_products": "Category 12: End-of-life treatment of sold products",
-    "cat_13_downstream_leased_assets": "Category 13: Downstream leased assets",
-    "cat_14_franchises": "Category 14: Franchises",
-    "cat_15_investments": "Category 15: Investments",
-}
-SCOPE3_METHODS = ("supplier_specific", "hybrid", "average_data", "spend_based")
-DEFAULT_SCOPE3_UNCERTAINTY_PCT: Dict[str, Decimal] = {
-    "supplier_specific": Decimal("10"),
-    "hybrid": Decimal("20"),
-    "average_data": Decimal("35"),
-    "spend_based": Decimal("50"),
-}
-
-
-def time_weighted_inclusion_share(
-    facility: Facility,
-    boundary_method: str,
-    period_start: dt.date,
-    period_end: dt.date,
-    ownership_history: List[FacilityOwnershipPeriod] = (),
-) -> Decimal:
-    """
-    Methodology 1.3 and earlier only, kept so that reports locked under it can be reproduced. Since 1.4 each record
-    uses the ownership in force on its own dates: see activity_inclusion_share.
-
-    Computes exact day-proportioned organizational inclusion share across [period_start, period_end]
-    from dated ownership spans (M&A acquisitions/divestments), falling back to current-state Facility
-    flags when no dated ownership spans cover this facility.
-    """
-    spans = [o for o in ownership_history if o.facility_id == facility.id]
-    if not spans:
-        return inclusion_share(facility, boundary_method)
-
-    total_days = (period_end - period_start).days + 1
-    if total_days <= 0:
-        return Decimal(0)
-
-    weighted_days = Decimal(0)
-    for o in spans:
-        span_end = o.effective_to or period_end
-        overlap_start = max(period_start, o.effective_from)
-        overlap_end = min(period_end, span_end)
-        if overlap_end < overlap_start:
-            continue
-        days = Decimal((overlap_end - overlap_start).days + 1)
-        temp_fac = replace(
-            facility,
-            operational_control=o.operational_control,
-            financial_control=o.financial_control,
-            equity_share_pct=o.equity_share_pct,
-        )
-        weighted_days += days * inclusion_share(temp_fac, boundary_method)
-
-    return min(Decimal(1), (weighted_days / Decimal(total_days)).quantize(Decimal("0.00000001"), rounding=ROUND_HALF_UP))
-
-
-def evaluate_base_year_recalculation(
-    base_year_tco2e: Decimal,
-    structural_change_delta_tco2e: Decimal,
-    reason: str,
-    significance_threshold_pct: Decimal = Decimal("5.0"),
-) -> Dict[str, object]:
-    """
-    GHG Protocol Corporate Standard Chapter 5 structural change significance test.
-    """
-    base = Decimal(base_year_tco2e)
-    delta = Decimal(structural_change_delta_tco2e)
-    threshold = Decimal(significance_threshold_pct)
-    if base <= 0:
-        pct_change = Decimal(100) if delta != 0 else Decimal(0)
-    else:
-        pct_change = (abs(delta) / base * Decimal(100)).quantize(PCT_PRECISION, rounding=ROUND_HALF_UP)
-
-    triggered = pct_change >= threshold
-    adjusted_base = (base + delta).quantize(TONNE_PRECISION, rounding=ROUND_HALF_UP) if triggered else base
-    return {
-        "standard": "GHG Protocol Corporate Standard Ch. 5 Base Year Recalculation",
-        "original_base_year_tco2e": base,
-        "structural_change_delta_tco2e": delta,
-        "pct_change": pct_change,
-        "significance_threshold_pct": threshold,
-        "recalculation_required": triggered,
-        "status": "BASE_YEAR_SIGNIFICANT_STRUCTURAL_CHANGE" if triggered else "BELOW_SIGNIFICANCE_THRESHOLD",
-        "recalculated_base_year_tco2e": adjusted_base,
-        "reason": reason,
-    }
-
-
-@dataclass(frozen=True)
-class Scope3Activity:
-    id: str
-    category: str
-    method: str
-    quantity: Decimal
-    unit: str
-    factor_kgco2e_per_unit: Optional[Decimal]
-    factor_source: str
-    facility_id: Optional[str] = None
-    uncertainty_pct: Optional[Decimal] = None
-
-
-def calculate_scope3(records: List[Scope3Activity]) -> Dict[str, object]:
-    """
-    Deterministic Scope 3 Value Chain calculation engine (all 15 GHG Protocol categories).
-    Requires an explicit cited factor per record (no unverified EEIO or generic defaults injected).
-    Propagates IPCC 2006 Approach 1 category & total uncertainty.
-    """
-    by_category: Dict[str, Decimal] = {cat: Decimal(0) for cat in SCOPE3_CATEGORIES}
-    by_method: Dict[str, Decimal] = {m: Decimal(0) for m in SCOPE3_METHODS}
-    uncertainty_terms: List[Tuple[Decimal, Optional[Decimal]]] = []
-    exceptions: List[dict] = []
-    total_kg = Decimal(0)
-
-    for r in sorted(records, key=lambda x: (x.category, x.id)):
-        if r.category not in SCOPE3_CATEGORIES:
-            exceptions.append({"code": "UNKNOWN_SCOPE3_CATEGORY", "record_id": r.id, "blocking": True,
-                               "detail": f"Unknown Scope 3 category '{r.category}'"})
-            continue
-        if r.method not in SCOPE3_METHODS:
-            exceptions.append({"code": "UNKNOWN_SCOPE3_METHOD", "record_id": r.id, "blocking": True,
-                               "detail": f"Unknown Scope 3 method '{r.method}'"})
-            continue
-        if r.factor_kgco2e_per_unit is None or not (r.factor_source or "").strip():
-            exceptions.append({"code": "MISSING_SCOPE3_FACTOR", "record_id": r.id, "blocking": True,
-                               "detail": "Scope 3 activity requires an explicit factor and source citation"})
-            continue
-        kg = (Decimal(r.quantity) * Decimal(r.factor_kgco2e_per_unit)).quantize(KG_PRECISION, rounding=ROUND_HALF_UP)
-        by_category[r.category] += kg
-        by_method[r.method] += kg
-        total_kg += kg
-        u = Decimal(r.uncertainty_pct) if r.uncertainty_pct is not None else DEFAULT_SCOPE3_UNCERTAINTY_PCT[r.method]
-        uncertainty_terms.append((kg, u))
-
-    combined_u = _pct(combine_sum(uncertainty_terms)) if uncertainty_terms else None
-    total_t = to_tonnes(total_kg)
-    supplier_pct = _pct((by_method["supplier_specific"] / total_kg * Decimal(100))) if total_kg else Decimal("0.00")
-
-    return {
-        "total_kg": total_kg,
-        "total_tco2e": total_t,
-        "by_category_kg": {k: v for k, v in by_category.items() if v > 0},
-        "by_category_tco2e": {k: to_tonnes(v) for k, v in by_category.items() if v > 0},
-        "by_method_kg": {k: v for k, v in by_method.items() if v > 0},
-        "supplier_specific_share_pct": supplier_pct,
-        "uncertainty_pct": combined_u,
-        "blocking": any(e["blocking"] for e in exceptions),
-        "exceptions": exceptions,
-    }
-
-
-def combine_scope123_uncertainty(
-    scope1_kg: Decimal,
-    scope1_u: Optional[Decimal],
-    scope2_loc_kg: Decimal,
-    scope2_loc_u: Optional[Decimal],
-    scope3_kg: Decimal,
-    scope3_u: Optional[Decimal],
-) -> Dict[str, object]:
-    """IPCC 2006 Approach 1 Eq. 3.2 quadrature propagation across Scope 1, Scope 2 location, and Scope 3."""
-    terms = []
-    if scope1_kg > 0 and scope1_u is not None:
-        terms.append((Decimal(scope1_kg), Decimal(scope1_u)))
-    if scope2_loc_kg > 0 and scope2_loc_u is not None:
-        terms.append((Decimal(scope2_loc_kg), Decimal(scope2_loc_u)))
-    if scope3_kg > 0 and scope3_u is not None:
-        terms.append((Decimal(scope3_kg), Decimal(scope3_u)))
-    combined = _pct(combine_sum(terms)) if terms else None
-    return {
-        "approach": "IPCC 2006 Vol. 1 Ch. 3 Approach 1 Quadrature (Scope 1 + 2 Location + 3)",
-        "combined_uncertainty_pct": combined,
-        "scopes_included": [
-            s for s, kg, u in (
-                ("scope1", scope1_kg, scope1_u),
-                ("scope2_location", scope2_loc_kg, scope2_loc_u),
-                ("scope3", scope3_kg, scope3_u),
-            ) if kg > 0 and u is not None
-        ],
-    }
+    """Uncertainty per total and per facility, with the shared error sources of the lines (uncertainty.py)."""
+    def totals(facility_id=None):
+        out = {"scope1": unc.propagate(_lines(res, "1", "direct", facility_id), res.correlations),
+               "scope2_location": unc.propagate(_lines(res, "2", "location", facility_id), res.correlations),
+               "scope2_market": None}
+        if res.scope2_market_kg is not None:
+            out["scope2_market"] = unc.propagate(_lines(res, "2", "market", facility_id), res.correlations)
+        return out
+    return {"model": unc.MODEL, "approach": unc.APPROACH, "assumptions": list(unc.ASSUMPTIONS),
+            "correlations": [{"between": list(pair), "r": r} for pair, r in sorted(res.correlations.items())],
+            **totals(), "by_facility": {fid: totals(fid) for fid in sorted(res.by_facility)}}

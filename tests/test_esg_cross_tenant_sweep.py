@@ -16,6 +16,7 @@ from esg_harness import ESGApiTestCase  # noqa: E402
 from sqlalchemy import select  # noqa: E402
 from esg_rag import demo, document_store  # noqa: E402
 from esg_rag.database import EsgBase  # noqa: E402
+from esg_rag.models import ESGMembership  # noqa: E402
 from esg_rag.ratelimit import SlidingWindow  # noqa: E402
 
 API = "/api/esg"
@@ -30,7 +31,8 @@ SOURCE = {
 }
 BY_ROUTE = {("rec_id", "activities"): "esg_activity_record", ("rec_id", "scope3-records"): "esg_scope3_record",
             ("row_id", "bill-parameters"): "esg_bill_parameter", ("row_id", "bill-profiles"): "esg_bill_profile"}
-WORDS = {"page": "1", "action": "confirm", "framework": "GRI", "ref": "305-1"}
+SOURCE.update(policy_id="esg_base_year_policy", change_id="esg_base_year_change", restatement_id="esg_base_year_restatement")
+WORDS = {"page": "1", "action": "confirm", "framework": "GRI", "ref": "305-1", "decision": "approve"}
 ELSEWHERE = {f"{API}/documents/{{document_id}}/chunks/{{chunk_id}}"}  # document store: see test_document_chunk below
 WITHDRAWN = {f"{API}/periods/{{period_id}}/export/cbam"}  # answers 410 to everyone
 
@@ -77,7 +79,12 @@ class TestCrossTenantSweep(ESGApiTestCase):
                     for t in EsgBase.metadata.sorted_tables if "organization_id" in t.c}
 
     def as_(self, session, person):
-        return {"Authorization": f"Bearer {session['personas'][person]['token']}"}
+        if person in session["personas"]:
+            return {"Authorization": f"Bearer {session['personas'][person]['token']}"}
+        with self.Session() as db:  # the steward has no token of their own in the demonstration
+            sub = db.query(ESGMembership.user_sub).filter(ESGMembership.organization_id == session["organization_id"],
+                                                          ESGMembership.role == "esg_admin").scalar()
+        return {"Authorization": "Bearer " + demo.mint_token(sub=sub, exp_seconds=300, is_demo=True, email_verified=False)}
 
     def fill_empty_tables(self, mine):
         """Records that the demonstration dataset has no example of."""
@@ -98,6 +105,17 @@ class TestCrossTenantSweep(ESGApiTestCase):
         ):
             res = self.client.post(f"{API}/{path}", json=body, headers=h)
             self.assertIn(res.status_code, (200, 201), f"{path}: {res.text}")
+            if path.endswith("ownership"):
+                entry = res.json()["id"]
+        steps = lambda method, path, person, body: self.client.request(method, f"{API}/{path}", json=body,
+                                                                       headers=self.as_(self.owner, person)).json()["id"]
+        policy = steps("PUT", "base-year-policy", "owner", {"base_year_period_id": locked})
+        steps("POST", f"base-year-policy/versions/{policy}/approve", "steward", {})
+        change = steps("POST", "base-year-changes", "owner", {
+            "kind": "acquisition", "ownership_id": entry, "scope1_tco2e": "1", "scope2_tco2e": "1", "scope3_tco2e": "1",
+            "reason": "sweep", "evidence_ref": "sweep"})
+        steps("POST", f"base-year-changes/{change}/approve", "reviewer", {})
+        steps("POST", "base-year-restatements", "owner", {"reason": "sweep"})
 
     def test_no_route_reads_or_changes_another_organisation(self):
         self.fill_empty_tables(self.rows(self.owner["organization_id"]))
@@ -131,13 +149,15 @@ class TestCrossTenantSweep(ESGApiTestCase):
                     url, record = url.replace(f"{{{name}}}", str(ids[table(name, path)][0])), True
                 query = {q["name"]: ids[table(q["name"], path)][0] for q in op.get("parameters", [])
                          if q["in"] == "query" and table(q["name"], path)}
+                choices = {q["name"]: q["schema"]["enum"][0] for q in op.get("parameters", [])
+                           if q["in"] == "query" and q.get("required") and "enum" in q["schema"]}
                 content = op.get("requestBody", {}).get("content", {})
                 body, hit = with_foreign_ids(content["application/json"]["schema"], path) if "application/json" in content else (None, [])
                 if not (record or query or hit):
                     continue
                 answers = []
                 for person in ("owner", "reviewer"):
-                    res = self.client.request(method.upper(), url, params=query, json=body, headers=self.as_(self.other, person))
+                    res = self.client.request(method.upper(), url, params={**choices, **query}, json=body, headers=self.as_(self.other, person))
                     tried += 1
                     empty = res.status_code == 200 and (res.json() == [] or (res.json() or {}).get("items") == [])
                     answers.append("empty list" if empty else res.status_code)

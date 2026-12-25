@@ -15,7 +15,7 @@ import unittest
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(__file__))
-from esg_harness import ESGApiTestCase, auth, token  # noqa: E402
+from esg_harness import EVIDENCE, ESGApiTestCase, auth, token  # noqa: E402
 
 API = "/api/esg"
 
@@ -45,7 +45,7 @@ class ApprovalSeparationTest(ESGApiTestCase):
         f_res = self.client.post(f"{API}/factors", json={
             "family": "grid-sep", "activity_type": "electricity", "unit": "kWh", "kgco2e_per_unit": "0.60",
             "region": "BD-NATIONAL", "gwp_basis": "AR6", "method": "location", "factor_kind": "grid_average",
-            "valid_from": "2025-01-01", "source_publisher": "TEST", "source_document": "TEST", "source_year": 2025,
+            "valid_from": "2025-01-01", "source_publisher": "TEST", "source_document": "TEST", "source_year": 2025, **EVIDENCE,
         }, headers=auth("user-a"))
         self.assertEqual(f_res.status_code, 201, f_res.text)
         self.assertEqual(self.client.post(f"{API}/factors/{f_res.json()['id']}/approve",

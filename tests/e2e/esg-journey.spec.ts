@@ -94,7 +94,7 @@ test("organization admin completes the Scope 2 journey to a locked, reproducible
 
   // Cited factor, created by admin and approved by sibling reviewer.
   await openTab(admin, "Accounting & Factors", "Emission Factors");
-  const ff = admin.getByRole("form", { name: "New emission factor" });
+  const ff = admin.getByRole("form", { name: "Add a factor" });
   await ff.getByLabel("Factor family").fill("test-grid");
   await ff.getByLabel("Activity").selectOption("electricity");
   await ff.getByLabel("Factor kind").selectOption("grid_average");
@@ -104,6 +104,10 @@ test("organization admin completes the Scope 2 journey to a locked, reproducible
   await ff.getByLabel("Publisher").fill("TEST FIXTURE");
   await ff.getByLabel("Document").fill("E2E fixture — not a real factor");
   await ff.getByLabel("Source year").fill("2024");
+  // A Bangladesh grid factor needs its document, page and file fingerprint before a report can be locked.
+  await ff.getByLabel("Source URL").fill("https://example.test/not-a-real-factor.pdf");
+  await ff.getByLabel("Page number").fill("1");
+  await ff.getByLabel("SHA-256 of the file").fill("0".repeat(64));
   await ff.getByRole("button", { name: "Save draft factor" }).click();
   await expect(admin.getByText(/saved as DRAFT/)).toBeVisible();
   await expect(admin.getByRole("button", { name: "Approve" })).toHaveCount(0); // author cannot approve

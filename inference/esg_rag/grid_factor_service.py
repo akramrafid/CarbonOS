@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Optional, List, Dict, Any
 
 from .ledger_models import EmissionFactor
-from . import ledger
+from . import factor_service
 from .ledger import DomainError, audit
 
 HERE = Path(__file__).resolve().parent
@@ -85,10 +85,14 @@ def get_pipeline_proposal_data(grid_region: str = "BD-NATIONAL") -> List[Dict[st
         return []
 
 
+PROPOSAL_ID = "proposal-bd-grid-average-supply"
+
+
 def wire_bd_grid_proposal(db, principal=None, grid_region: str = "BD-NATIONAL") -> Optional[EmissionFactor]:
     """
-    Ensure the Bangladesh grid-average emission factor exists as a platform-wide PENDING proposal (status='DRAFT').
-    Never marks it APPROVED. Dual control requires human review by someone other than created_by.
+    The Bangladesh grid-average proposal of the pipeline, as a platform-wide DRAFT that nothing can calculate with.
+    Only a platform operator's request stores it. For anybody else it is built for this answer and not saved: a customer's
+    request must never write a row that every customer sees.
     """
     family = "platform:bd-grid-average-supply"
     existing = db.query(EmissionFactor).filter(
@@ -109,6 +113,7 @@ def wire_bd_grid_proposal(db, principal=None, grid_region: str = "BD-NATIONAL") 
     derivation_hash = row.get("derivation_hash", "bd_grid_v1")[:16]
 
     proposal = EmissionFactor(
+        id=PROPOSAL_ID,
         organization_id=None,  # Platform-wide factor
         family=family,
         version=1,
@@ -120,7 +125,7 @@ def wire_bd_grid_proposal(db, principal=None, grid_region: str = "BD-NATIONAL") 
         method="location",
         factor_kind="grid_average",
         gas_components=None,
-        uncertainty_pct=Decimal(str(row.get("uncertainty_pct", "2.71"))),
+        uncertainty_pct=Decimal(str(row["uncertainty_pct"])) if row.get("uncertainty_pct") is not None else None,
         valid_from=dt.date.fromisoformat(row["valid_from"]),
         valid_to=dt.date.fromisoformat(row["valid_to"]) if row.get("valid_to") else None,
         source_publisher=row.get("source_publisher", "CarbonOS derivation, Method A fuel balance [UNVERIFIED - agent-written]"),
@@ -135,6 +140,8 @@ def wire_bd_grid_proposal(db, principal=None, grid_region: str = "BD-NATIONAL") 
         created_by="pipeline:bd_grid"
     )
 
+    if principal is not None and not principal.is_platform_operator:
+        return proposal
     db.add(proposal)
     db.flush()
     if principal:
@@ -223,4 +230,4 @@ def promote_bd_grid_to_global_factor(
         "licence_note": row.get("licence_note", "Empirically derived from cited national annual reports."),
         "provenance_class": "DERIVED_FROM_PUBLISHED",
     }
-    return ledger.create_factor(db, principal, payload, platform_wide=True)
+    return factor_service.create_factor(db, principal, payload, platform_wide=True)

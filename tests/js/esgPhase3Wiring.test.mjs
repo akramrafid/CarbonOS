@@ -25,6 +25,7 @@ test('Phase P3 ESG sections (Scope 3 Value Chain & Boundaries, CBAM & EUDR) are 
 
 test('Phase P3 Scope3Panel wires all 5 Scope 3 endpoints and dual-control reviewer guard', () => {
   const s3 = read('src/views/platform/esg/Scope3Panel.jsx');
+  assert.doesNotMatch(s3, /\.reduce\(/, 'Scope 3 totals come from the calculation run, never from a sum in the browser');
   assert.match(s3, /\/api\/esg\/scope3\/categories/);
   assert.match(s3, /\/api\/esg\/scope3-records/);
   assert.match(s3, /\/submit/);
@@ -34,18 +35,23 @@ test('Phase P3 Scope3Panel wires all 5 Scope 3 endpoints and dual-control review
 });
 
 test('Phase P3 ComplianceAndBoundariesPanel & RegulatoryExportsSection wire ownership and base year, and offer no CBAM or EUDR output', () => {
-  const cb = read('src/views/platform/esg/ComplianceAndBoundariesPanel.jsx');
+  const cb = ['ComplianceAndBoundariesPanel', 'boundaries/OwnershipPanel', 'boundaries/BaseYearPanel', 'boundaries/ChangeForm', 'boundaries/Decision']
+    .map((f) => read(`src/views/platform/esg/${f}.jsx`)).join('\n');
   const reg = read('src/views/platform/esg/RegulatoryExportsSection.jsx');
 
   assert.match(cb, /\/ownership/);
   assert.match(cb, /\/api\/esg\/base-year-policy/);
   assert.match(cb, /\/api\/esg\/base-year-policy\/evaluate/);
+  assert.match(cb, /base-year-changes/);
+  assert.match(cb, /base-year-restatements/);
+  assert.match(cb, /author === me/);
+  assert.doesNotMatch(cb, /apply_restatement/);
   assert.doesNotMatch(reg, /fetch|esgSend|esgGet|\/export\/|eudr-tnfd-check/);
   assert.match(reg, /cbam_export/);
 });
 
 test('Phase P3 ReportsPanel wires dual-control restatement requests, revision diff, and dynamic Scope 3 status', () => {
-  const rp = read('src/views/platform/esg/ReportsPanel.jsx');
+  const rp = read('src/views/platform/esg/ReportsPanel.jsx') + read('src/views/platform/esg/reports/RestatementPanel.jsx');
   assert.match(rp, /\/restatement-requests/);
   assert.match(rp, /\/revisions\/compare/);
   assert.match(rp, /requested_by === me/);

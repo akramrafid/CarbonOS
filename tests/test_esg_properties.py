@@ -175,8 +175,9 @@ class InventoryProperties(unittest.TestCase):
                          (bare.scope1_kg, bare.scope2_location_kg, bare.scope2_market_kg))
         expected = defaultdict(D)
         for a in acts:
-            if a.activity_type in acc.MEMO_ACTIVITY_TYPES:
-                expected[a.activity_type] += a.quantity
+            share = acc.inclusion_share(FACS[a.facility_id], boundary)  # at the organization's share since 1.5
+            if a.activity_type in acc.MEMO_ACTIVITY_TYPES and share:
+                expected[a.activity_type] += a.quantity * share
         self.assertEqual(full.memo, dict(expected))
 
     @given(activities(), st.sampled_from([D(2), D(3), D(10)]))
