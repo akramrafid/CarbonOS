@@ -147,20 +147,30 @@ def flags_of(series: Series, zone: str):
     return mf.check(*series.hours(), calendar_of(series.setting, zone), high=number("high"), low=number("low"), idle=number("idle"))
 
 
-def unusual_of(db, principal, series: Series, zone: str):
-    """(flags, what the rule says about itself) of the experimental rule, or ([], None) where nobody switched it on. It reads fourteen weeks more:
-    six for "usual" and eight to test itself. Its weeks begin at fixed times, so that the answer does not depend on the days that are shown."""
-    if series.setting is None or series.kind.nature == me.STATE or not series.setting.content.get("unusual"):
-        return [], None
+def unusual_report(db, principal, point_id, start: dt.date, end: dt.date) -> dict:
+    """The experimental rule and what it says about itself; `unusual` is None where nobody switched it on. A question of its own, because it reads
+    fourteen weeks more: six for "usual" and eight to test itself. No figure waits for it. Its weeks begin at fixed times, so that the answer does
+    not depend on the days that are shown."""
+    _need(principal, "read")
+    _range(start, end, "day")
+    point = _get(db, MeterPoint, principal, point_id)
+    zone = meter_time.zone_of(_get(db, Facility, principal, point.facility_id))
+    edges = edges_of(start, end, "day", zone)
+    first, last = edges[0], min(edges[-1], me.micros(_now()))
+    settings = approved_settings(db, principal, [point.id]).get(point.id, [])
+    setting = next((s for _, _, s in reversed(spans(settings, first, last)) if s), None) if first < last else None
+    out = {"flags": [], "unusual": None, "simulated": point.origin == SIMULATED, "version": mf.VERSION}
+    if setting is None or me.KINDS[point.kind].nature == me.STATE or not setting.content.get("unusual"):
+        return out
     week = mf.WEEK * me.HOUR
-    begin = (series.start - 14 * week) // week * week
-    times, amounts = Series(db, principal, series.point, begin, series.end).hours(0.5)
-    flags, tested = mf.unusual(times, amounts, calendar_of(series.setting, zone))
-    first = me.moment(series.start)
-    shown = [f for a, b, f in tested if times[b - 1] >= first]
-    last = shown[-1] if shown else mf.Fitness(None)
-    return [f for f in flags if f.end > first], {"judges": last.judges, "flags_a_week": round(last.flags_a_week, 2), "noticed_high": round(last.noticed_high, 3),
-                                                 "noticed_low": round(last.noticed_low, 3), "tested": last.limit is not None}
+    times, amounts = Series(db, principal, point, (first - 14 * week) // week * week, last, settings).hours(0.5)
+    flags, tested = mf.unusual(times, amounts, calendar_of(setting, zone))
+    begin = me.moment(first)
+    judged = [f for a, b, f in tested if times[b - 1] >= begin]
+    itself = judged[-1] if judged else mf.Fitness(None)
+    return {**out, "flags": [_flag(f) for f in flags if f.end > begin][:200],
+            "unusual": {"judges": itself.judges, "flags_a_week": round(itself.flags_a_week, 2), "noticed_high": round(itself.noticed_high, 3),
+                        "noticed_low": round(itself.noticed_low, 3), "tested": itself.limit is not None}}
 
 
 def _flag(f):
@@ -199,14 +209,13 @@ def point_report(db, principal, point_id, start: dt.date, end: dt.date, step="ho
             top, at, left_out = me.peak(s.parts(list(range(first, edges[-1] + 1, quarter)))) if edges[-1] - first >= quarter else (None, None, 0)
             summary.update(amount=text(whole.known.quantize(me.STEP)), total=text(whole.total), peak=text(top), peak_at=iso(at) if at else None, quarters_not_measured=left_out)
         summary.update(average=text(whole.average) if whole.measured else None)
-    experimental, itself = unusual_of(db, principal, s, zone)
-    flags = sorted(flags_of(s, zone) + experimental, key=lambda f: (f.start, f.rule))
+    flags = flags_of(s, zone)
     counts = Counter()
     for f in s.findings:
         counts[f.code] += 1
     return {**out, "parts": parts, "summary": summary, "states": dict(Counter(s.states)), "readings": len(s.rows),
             "findings": [{"code": f.code, "state": f.state, "start": iso(f.start), "end": iso(f.end), "count": f.count} for f in s.findings[:200]], "finding_counts": dict(counts),
-            "flags": [_flag(f) for f in flags[:200]], "unusual": itself, "not_judged": sorted(s.not_judged),
+            "flags": [_flag(f) for f in flags[:200]], "not_judged": sorted(s.not_judged),
             "setting": setting_out(s.setting) if s.setting else None, "settings_in_range": sum(x is not None for _, _, x in s.spans)}
 
 

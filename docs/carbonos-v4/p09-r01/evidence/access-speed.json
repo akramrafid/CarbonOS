@@ -1,0 +1,47 @@
+{
+ "rows": 4320000,
+ "points": 100,
+ "table_gb": 0.5,
+ "keys_gb": 0.52,
+ "filled_s": 21,
+ "readings_of_a_month": {
+  "n": 100,
+  "median_ms": 126.4,
+  "p95_ms": 129.7,
+  "p99_ms": 175.8,
+  "worst_ms": 175.8
+ },
+ "whole_report_of_a_month": {
+  "n": 60,
+  "median_ms": 297.6,
+  "p95_ms": 322.7,
+  "p99_ms": 330.5,
+  "worst_ms": 330.5
+ },
+ "machine": "arm64 Darwin 27.3.0, 11 processors",
+ "as_the_service_role": {
+  "organization": {
+   "n": 40,
+   "median_ms": 299.3,
+   "p95_ms": 321.7,
+   "p99_ms": 323.3,
+   "worst_ms": 323.3
+  },
+  "one_facility": {
+   "n": 40,
+   "median_ms": 303.5,
+   "p95_ms": 328.8,
+   "p99_ms": 328.8,
+   "worst_ms": 328.8
+  }
+ },
+ "month_of_a_foreign_facility_refused_ms": 4.3,
+ "experimental_rule_on_request": {
+  "n": 10,
+  "median_ms": 1161.2,
+  "p95_ms": 1192.2,
+  "p99_ms": 1192.2,
+  "worst_ms": 1192.2
+ },
+ "passes": true
+}

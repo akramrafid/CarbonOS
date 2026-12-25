@@ -243,6 +243,11 @@ def report(point_id: str, start: dt.date, end: dt.date, step: Literal["quarter",
     return run(views.point_report, db, p, point_id, start, end, step)
 
 
+@router.get("/points/{point_id}/unusual")
+def unusual(point_id: str, start: dt.date, end: dt.date, p: Principal = Depends(limited("map", "read", facility=True)), db: Session = Depends(get_db)):
+    return run(views.unusual_report, db, p, point_id, start, end)
+
+
 @router.get("/points/{point_id}/readings")
 def raw(point_id: str, start: dt.datetime, end: dt.datetime, limit: int = Query(200, ge=1, le=2000), p: Principal = Depends(limited("map", "read", facility=True)), db: Session = Depends(get_db)):
     if start.tzinfo is None or end.tzinfo is None:

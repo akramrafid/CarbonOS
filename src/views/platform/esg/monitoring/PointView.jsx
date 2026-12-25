@@ -20,7 +20,10 @@ export default function PointView({ point, points, devices, range, zone, can, me
   const [raw, setRaw] = useState(null);
   const step = stepFor(range);
   const answer = useReports([point.id], range, step, newest([point]))[point.id];
-  const r = answer?.data;
+  const report = answer?.data;
+  // The experimental rule reads fourteen weeks more. The figures do not wait for it, and it is asked only where a person switched it on.
+  const rule = useEsgData(report?.setting?.content?.unusual ? `${METERS}/points/${point.id}/unusual?${new URLSearchParams({ start: range.start, end: range.end })}` : null);
+  const r = useMemo(() => (report && rule.data ? { ...report, flags: [...report.flags, ...rule.data.flags], unusual: rule.data.unusual } : report), [report, rule.data]);
   const s = r?.summary;
   const period = formatDates(range.start, range.end, language);
   const device = devices.find((d) => d.id === point.device_id);
@@ -59,7 +62,7 @@ export default function PointView({ point, points, devices, range, zone, can, me
               <CurveTable report={r} zone={zone} rate={rate} />
             </Curve>)}
           {step === 'hour' && point.nature !== 'STATE' && <Heat report={r} zone={zone} rate={rate} onDay={openDay} />}
-          <Quality {...{ r, zone, can }} onEvidence={(from, to) => setRaw({ from, to })} onDay={openDay} />
+          <Quality {...{ r, zone, rule }} onEvidence={(from, to) => setRaw({ from, to })} onDay={openDay} />
         </>)}</Loading>
       <Setup {...{ point, points, devices, device, can, me, zone, now, reload, show }} />
       {raw && <Readings point={point} zone={zone} from={raw.from} to={raw.to} onClose={() => setRaw(null)} />}
@@ -113,7 +116,7 @@ function Heat({ report, zone, rate, onDay }) {
 }
 
 /** How far the readings can be used, what the rules found, and which rules could not be applied. */
-function Quality({ r, zone, onEvidence, onDay }) {
+function Quality({ r, zone, rule, onEvidence, onDay }) {
   const { M, when, code } = useMonitoringTexts();
   const states = ['VALID', 'NOT_CALIBRATED', 'SUSPECT', 'INVALID'].map((id) => ({ id, label: M(`quality.${id}`), count: r.states[id] || 0, tone: TONE.quality[id] }));
   const found = [...r.findings.filter((f) => f.code !== 'NOT_CALIBRATED').map((f) => ({ ...f, id: `${f.code}${f.start}`, text: `finding.${f.code}` })),
@@ -128,6 +131,7 @@ function Quality({ r, zone, onEvidence, onDay }) {
           { key: 'end', label: M('chart.to'), render: (f) => <span className="whitespace-nowrap tabular-nums">{when(f.end, zone)}</span> },
           { key: 'look', label: M('qualityPart.look'), hideLabel: true, render: (f) => <Button size="sm" aria-label={M('qualityPart.lookAt', { what: code('finding', f.code), at: when(f.start, zone) })} onClick={() => onDay(f.start)}>{M('qualityPart.look')}</Button> },
         ]} />)}
+      {r.setting?.content.unusual && <Loading state={rule} />}
       {r.unusual && <p className="max-w-prose text-ui text-fg-secondary" data-self-test={r.unusual.judges ? 'judges' : 'silent'}>{r.unusual.tested ? M(r.unusual.judges ? 'qualityPart.selfJudges' : 'qualityPart.selfSilent', { high: percent(r.unusual.noticed_high), low: percent(r.unusual.noticed_low), flags: figure(r.unusual.flags_a_week) }) : M('qualityPart.selfUntested')} {M('qualityPart.experimental')}</p>}
       {r.not_judged.length > 0 && <p className="text-ui text-fg-secondary" data-not-judged>{M('qualityPart.notJudged', { rules: r.not_judged.map((c) => code('finding', c)).join(', ') })}</p>}
     </Panel>

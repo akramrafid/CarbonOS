@@ -5,6 +5,9 @@ How long one month of one point takes when the table is large.
 
 Fills an empty PostgreSQL with that many readings (one a minute, 43,200 for each point) and then asks for a month of random points, with
 the question the service asks and through the service's own calculation. The data are numbers without meaning. Needs about 20 GB.
+At the end the same reports as the restricted role of the service, whom row-level security binds: for a person who sees the whole
+organization, and for one who is limited to the facility. Last, the experimental rule, which has a request of its own: it reads fourteen
+weeks more, therefore ten points get a longer past. It is off unless a person switches it on, and no figure waits for it.
 """
 import argparse
 import datetime as dt
@@ -65,7 +68,7 @@ t0 = time.time()
 if not args.keep:
     fill()
 filled = time.time() - t0
-from esg_rag import database, meter_views as v  # noqa: E402
+from esg_rag import database, meter_views as v, tenancy  # noqa: E402
 from esg_rag.auth import Principal  # noqa: E402
 who, r, read, whole = Principal("a", "o", "esg_admin", False, False), random.Random(3), [], []
 with database.engine.connect() as c:
@@ -83,7 +86,44 @@ for p in r.sample(range(1, points + 1), min(60, points)):
         out = v.point_report(db, who, f"point-{p}", dt.date(2026, 1, 1), dt.date(2026, 1, 30), "hour")
         whole.append(1000 * (time.perf_counter() - t))
         assert out["readings"] == MINUTES, out["readings"]
+
+APP = "speed_app"
+with database.engine.begin() as c:
+    if not c.execute(sa.text("SELECT 1 FROM pg_roles WHERE rolname = :r"), {"r": APP}).scalar():
+        c.execute(sa.text(f"CREATE ROLE {APP} LOGIN PASSWORD 'speed' NOSUPERUSER NOBYPASSRLS"))
+    for ddl in tenancy.grant_ddl(APP):
+        c.execute(sa.text(ddl))
+app, access, chosen = sa.create_engine(sa.make_url(args.database).set(username=APP, password="speed")), {"organization": [], "one_facility": []}, r.sample(range(1, points + 1), min(40, points))
+with Session(app) as db:
+    assert db.scalar(sa.select(sa.func.count()).select_from(v.MeterPoint)) == 0  # nobody is bound: the role sees nothing
+for p in chosen:
+    for name in access:
+        with Session(app) as db:
+            t = time.perf_counter()
+            tenancy.bind(db, user_sub="a", organization_id="o")
+            person = who
+            if name == "one_facility":
+                tenancy.limit(db, {"f"})
+                person = Principal("a", "o", "esg_admin", False, False, None, frozenset({"f"}))
+            assert v.point_report(db, person, f"point-{p}", dt.date(2026, 1, 1), dt.date(2026, 1, 30), "hour")["readings"] == MINUTES
+            access[name].append(1000 * (time.perf_counter() - t))
+with Session(app) as db:  # limited to another facility: not one row
+    tenancy.bind(db, user_sub="a", organization_id="o"), tenancy.limit(db, {"other"})
+    t = time.perf_counter()
+    assert db.execute(sa.text("SELECT count(*) FROM esg_reading WHERE point_id = 'point-1'")).scalar() == 0
+    foreign = round(1000 * (time.perf_counter() - t), 1)
+rule = []
+with database.engine.begin() as c:
+    c.execute(sa.text("SET session_replication_role = replica"))
+    c.execute(sa.text("INSERT INTO esg_reading (point_id, at, organization_id, value, origin, batch_id, received_at) SELECT 'point-' || p, cast(:s AS timestamptz) + m * interval '1 minute', 'o', (100000 + m * 0.6)::text, "
+                      "'PHYSICAL', md5(m || '-' || p), cast(:s AS timestamptz) + m * interval '1 minute' FROM generate_series(-150000, -1) m, generate_series(1, 10) p ON CONFLICT DO NOTHING"), {"s": START})
+for p in range(1, 11):
+    with Session(database.engine) as db:
+        t = time.perf_counter()
+        assert v.unusual_report(db, who, f"point-{p}", dt.date(2026, 1, 1), dt.date(2026, 1, 30))["unusual"]
+        rule.append(1000 * (time.perf_counter() - t))
 result = {"rows": rows, "points": points, "table_gb": round(table / 1e9, 2), "keys_gb": round(keys / 1e9, 2), "filled_s": round(filled), "readings_of_a_month": numbers(read), "whole_report_of_a_month": numbers(whole),
-          "machine": f"{platform.machine()} {platform.system()} {platform.release()}, {os.cpu_count()} processors", "passes": numbers(whole)["p95_ms"] < 500}
+          "machine": f"{platform.machine()} {platform.system()} {platform.release()}, {os.cpu_count()} processors", "as_the_service_role": {k: numbers(x) for k, x in access.items()}, "month_of_a_foreign_facility_refused_ms": foreign, "experimental_rule_on_request": numbers(rule),
+          "passes": all(numbers(x)["p95_ms"] < 500 for x in (whole, *access.values()))}
 Path(args.out).write_text(json.dumps(result, indent=1))
 print(json.dumps(result, indent=1))
