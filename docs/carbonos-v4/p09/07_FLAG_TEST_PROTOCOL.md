@@ -34,3 +34,12 @@ A client takes part if it has at least 1 kW on average and no more than 1 % zero
 | Missing readings | The same with 5 % and with 20 % of the readings taken out |
 
 Binding limits: at most **1** false flag for each meter and week, and at least **90 %** of the planted faults of 50 % and more for 4 hours found. If the one run on unseen data misses a limit, the result stays as it is, and the rule is switched off or marked "experimental".
+
+## Stated before the judging run
+
+Added after the rules were chosen on A-old and **before** any run on A-new, B-new or steel.
+
+- The binding limits apply to the complete data **and** to both stages of missing readings. An hour with one missing quarter counts as not measured, so with 20 % missing readings only 41 % of the hours are left. A 4-hour fault then has fewer than two measured hours on average, and a miss is expected there.
+- The first rule (8 weeks, 6 spreads, 40 %, three hours) found 42 % and 44 % of the binding faults on A-old and was replaced. Tried on A-old in five sweeps with 41 settings in all, most of them on every third connection.
+- Chosen: version `meter-flags-2`; past 6 weeks, at least 4 comparable hours, level of the last 72 measured hours, three hours in a row beyond 1.5 spreads and 30 %, or two beyond 2.5 spreads and 35 %.
+- This rule follows a lasting change. A slow drift is not expected to be found. That fault is not binding, and it is reported.
