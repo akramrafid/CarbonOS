@@ -51,6 +51,13 @@ Reset the demo data before the next audience.
 
 `node scripts/demo/rehearse.mjs --no-network --monitoring` walks these eight steps and the reset, and compares the shown amount with the answer of the service.
 
-@@REHEARSALS@@
+| Part | Language | Passed | Seconds | Record |
+|---|---|---|---|---|
+| Meters, eight steps | English, light | 3 of 3 | 11 to 16 | [monitoring-en](evidence/demo/monitoring-en.json) |
+| Meters, eight steps | Bangla, dark | 2 of 2 | 10 | [monitoring-bn](evidence/demo/monitoring-bn.json) |
+| Main walk of P03 | English, dark | 1 of 1 | 9 | [main-en](evidence/demo/main-en.json) |
+| Main walk of P03 | Bangla, dark | 1 of 1 | 9 | [main-bn](evidence/demo/main-bn.json) |
+
+No request left the computer. The first try of the part about meters stopped because the program addressed two fields with one name; the program was corrected, not the page.
 
 A program clicked, not a person. The four minutes are an estimate. The walk with a real projector: **NOT EVALUATED**.
