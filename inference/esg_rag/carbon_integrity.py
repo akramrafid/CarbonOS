@@ -93,18 +93,28 @@ def references(rows) -> list:
 def evidence(rows) -> list:
     """`rows`: [{"id", "project", "source", "source_id", "sha256", "first", "last", "facility"}]. The same measurement for two projects, and a meter beside
     the bill for the same electricity: both are fine for comparing, never for adding."""
+    groups = {}
+    for n, r in enumerate(rows):
+        groups.setdefault(("source", r["source"], r["source_id"]), []).append(n)
+        if r["sha256"]:
+            groups.setdefault(("sha", r["sha256"]), []).append(n)
+        if r["facility"] and r["source"] in ("BILL", "METER"):
+            groups.setdefault(("facility", r["facility"]), []).append(n)
+    pairs = {}
+    for (why, *_), members in groups.items():
+        for i, n in enumerate(members):
+            for m in members[i + 1:]:
+                if why != "facility" or rows[n]["source"] != rows[m]["source"]:
+                    pairs[n, m] = pairs.get((n, m), False) or why != "facility"
     out = []
-    for i, a in enumerate(rows):
-        for b in rows[i + 1:]:
-            same = (a["source"], a["source_id"]) == (b["source"], b["source_id"]) or (a["sha256"] and a["sha256"] == b["sha256"])
-            together = None in (a["first"], a["last"], b["first"], b["last"]) or overlap((a["first"], a["last"]), (b["first"], b["last"]))
-            if same and a["project"] != b["project"]:
-                measured = a["source"] in MEASURED and together
-                out.append(finding("EVIDENCE_USED_BY_TWO_PROJECTS", BLOCKS if measured else NOTE, a["id"], b["id"], projects=[a["project"], b["project"]]))
-            elif same and together:
-                out.append(finding("EVIDENCE_LISTED_TWICE", WARNING, a["id"], b["id"]))
-            elif {a["source"], b["source"]} == {"BILL", "METER"} and a["facility"] and a["facility"] == b["facility"] and together:
-                out.append(finding("METER_AND_BILL_FOR_THE_SAME_TIME", WARNING, a["id"], b["id"]))
+    for (n, m), same in sorted(pairs.items()):
+        a, b = rows[n], rows[m]
+        together = None in (a["first"], a["last"], b["first"], b["last"]) or overlap((a["first"], a["last"]), (b["first"], b["last"]))
+        if same and a["project"] != b["project"]:
+            measured = a["source"] in MEASURED and together
+            out.append(finding("EVIDENCE_USED_BY_TWO_PROJECTS", BLOCKS if measured else NOTE, a["id"], b["id"], projects=[a["project"], b["project"]]))
+        elif together:
+            out.append(finding("EVIDENCE_LISTED_TWICE" if same else "METER_AND_BILL_FOR_THE_SAME_TIME", WARNING, a["id"], b["id"]))
     return out
 
 

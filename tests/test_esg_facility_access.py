@@ -84,11 +84,16 @@ class Border(FacilityAccess):
                 if r.headers.get("X-Error-Code") != "FACILITY_ACCESS_ONLY":
                     opened.add(f"{method.upper()} {path[len(API):]}")
         prefixes = {o.split(" ")[1].split("/")[1] for o in opened}
-        self.assertEqual(prefixes - {"meters", "bills", "bill-values", "bill-analysis", "bill-parameters", "bill-profiles", "document-intelligence", "evidence-documents"},
+        self.assertEqual(prefixes - {"meters", "bills", "bill-values", "bill-analysis", "bill-parameters", "bill-profiles", "document-intelligence", "evidence-documents", "carbon"},
                          {"facilities", "periods", "activity-types",                    # lists the workspace needs; read only
                           "me", "organizations", "health", "invitations", "demo"})      # the person, not the organization
         self.assertEqual({o for o in opened if o.split(" ")[1].split("/")[1] in ("facilities", "periods", "activity-types", "organizations", "invitations")},
                          {"GET /facilities", "GET /periods", "GET /activity-types", "GET /organizations", "POST /organizations", "POST /invitations/accept"})
+        carbon = {f"{m.upper()} {p[len(API):]}" for p, ops in self.client.app.openapi()["paths"].items() if p.startswith(f"{API}/carbon") for m in ops}
+        self.assertEqual({o.replace("/carbon", "") for o in carbon - opened}, {  # they compare all projects, show totals of the organization, or give a file away
+            "POST /projects/{project_id}/step", "POST /projects/{project_id}/statements", "POST /projects/{project_id}/references", "POST /projects/{project_id}/assignments", "POST /projects/{project_id}/files", "POST /projects/{project_id}/units",
+            "POST /projects/{project_id}/invitations", "POST /projects/{project_id}/scenarios", "GET /records/{record_id}/trace", "GET /records/{record_id}/export", "POST /reviews/preview", "POST /reviews/answer", "GET /reviews", "GET /reviews/{grant_id}",
+            "GET /reviews/{grant_id}/export", "POST /reviews/{grant_id}/opinion", "POST /reviews/{grant_id}/end", "GET /prices", "POST /prices", "POST /scenarios", "POST /demonstration"})
         self.assertNotIn("POST /meters/devices/{device_id}/keys", opened)
         self.assertNotIn("DELETE /bills/{bill_id}/document", opened)
 

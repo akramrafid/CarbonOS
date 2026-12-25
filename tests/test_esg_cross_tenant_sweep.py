@@ -42,6 +42,9 @@ BY_ROUTE["record_id", "geo"] = "esg_geo_record"
 SOURCE.update(site_id="esg_geo_record", scene_id="esg_geo_record", before_id="esg_geo_record", after_id="esg_geo_record", confirm_id="esg_geo_record")
 SOURCE.update(device_id="esg_device", gateway_id="esg_device", point_id="esg_meter_point", parent_id="esg_meter_point", subject_id="esg_meter_point", setting_id="esg_meter_setting",
               key_id="esg_device_key", retention_id="esg_retention_policy", archive_id="esg_archive", calibration_id="esg_calibration", incident_id="esg_incident")
+SOURCE.update(project_id="esg_carbon_project", lot_id="esg_carbon_lot", entry_id="esg_carbon_entry", grant_id="esg_carbon_grant", dossier_id="esg_carbon_record", price_id="esg_carbon_record",
+              period_key="esg_carbon_record", report_key="esg_carbon_record", action_key="esg_carbon_record", evidence_key="esg_carbon_record", about_key="esg_carbon_record")
+BY_ROUTE["record_id", "carbon"] = "esg_carbon_record"
 WORDS = {"framework_id": "gri-climate-2016", "requirement_id": "gri-302-3", "source_id": "sweep-source", "alert_action": "acknowledge", "page": "1", "action": "confirm", "framework": "GRI", "ref": "305-1", "decision": "approve"}
 ELSEWHERE = {f"{API}/documents/{{document_id}}/chunks/{{chunk_id}}"}  # document store: see test_document_chunk below
 WITHDRAWN = {f"{API}/periods/{{period_id}}/export/cbam"}  # answers 410 to everyone
@@ -70,7 +73,10 @@ def example(schema, defs, name=""):
         return "2026-01-01"
     if schema.get("format") == "date-time":
         return "2026-01-01T00:00:00Z" if name != "end" else "2026-01-02T00:00:00Z"
-    return "x" * max(schema.get("minLength", 0), 3)
+    plain = "x" * max(schema.get("minLength", 0), 3)
+    if "pattern" in schema:
+        return next((v for v in (plain, "1", "USD", "0" * 64, "a.person@example.com", "https://example.org") if re.search(schema["pattern"], v)), plain)
+    return plain
 
 
 class TestCrossTenantSweep(ESGApiTestCase):
@@ -95,7 +101,7 @@ class TestCrossTenantSweep(ESGApiTestCase):
     def both(self, session):
         """The records of a demonstration: its company, and what only the supplier's organization holds."""
         company, supplier = self.rows(session["organization_id"]), self.rows(session["personas"]["supplier"]["organization_id"])
-        return {t: company[t] + [r for r in supplier[t] if t.startswith(("esg_supplier", "esg_evidence"))] for t in company}
+        return {t: company[t] + [r for r in supplier[t] if t.startswith(("esg_supplier", "esg_evidence", "esg_carbon"))] for t in company}
 
     def as_(self, session, person):
         if person in session["personas"]:
@@ -156,6 +162,7 @@ class TestCrossTenantSweep(ESGApiTestCase):
         steps("POST", f"meters/retention/policies/{kept}/decision", "reviewer", {"approve": True, "comment": "sweep"})
         steps("POST", "meters/retention/archives", "owner", {"facility_id": facility})
         self.assertEqual(self.client.put(f"{API}/meters/watch/{facility}", json={"enabled": True}, headers=h).status_code, 200)
+        self.assertEqual(self.client.post(f"{API}/carbon/demonstration", headers=self.as_(self.owner, "contributor")).status_code, 201)
         real = steps("POST", "meters/devices", "contributor", {"facility_id": facility, "origin": "PHYSICAL", "role": "GATEWAY", "name": "sweep", "maker": "sweep", "model": "sweep", "serial": "sweep"})
         steps("POST", f"meters/devices/{real}/calibrations", "contributor", {
             "calibrated_on": "2026-01-01", "valid_until": "2027-01-01", "laboratory": "sweep", "certificate_no": "sweep", "evidence_id": mine["esg_evidence_document"][0]["id"]})
