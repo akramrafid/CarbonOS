@@ -35,7 +35,13 @@ The first run noticed 58. Two tests were missing: a second value for a reading t
 
 A tool (mutmut 3.8.0) changes every line of three files automatically. CI fails below 80 %.
 
-@@MUTATION@@
+| File | Changes noticed |
+|---|---|
+| Energy (`meter_energy.py`) | **88.28 %** |
+| Quality (`meter_quality.py`) | **90.30 %** |
+| Flags (`meter_flags.py`) | **84.78 %** |
+
+From [CI](https://github.com/akramrafid/CarbonOS/actions/runs/51754328861). The six accounting files stay between 92.78 and 98.98 %. The changes that nobody noticed are kept with the run as a list; they were not examined one by one.
 
 ## Second program and known answers
 
