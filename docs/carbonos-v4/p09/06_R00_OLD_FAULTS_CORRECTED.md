@@ -57,6 +57,7 @@ Eight calls in three test modules used a second meter only to have a second reco
 |---|---|
 | All ESG tests, SQLite | 1,009 run, 0 failed |
 | All ESG tests, PostgreSQL 16 | 1,009 run. First run: 2 failed in `test_esg_p02_concurrency`, because these tests enter several meters on purpose. With the statement added, both pass. Without it, exactly one meter for each month was approved under full load, as the new rule demands |
+| A fault made by this correction itself | Approving a record now takes the lock of the organization first. Rejecting still took the record first, so an approval and a rejection at the same moment could wait for each other. PostgreSQL then ended one of them with an error. It appeared in 6 of 12 repetitions of `test_two_reviewers_give_one_decision`. Both now take the locks in the same order: 20 repetitions of the whole module, 0 failed |
 | Satellite tests, isolation, access, ownership of tables | 95 run in 22 modules, 0 failed |
 | Django | 18 run, 0 failed |
 | JavaScript | 221 run, 0 failed |

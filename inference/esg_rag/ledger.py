@@ -1066,8 +1066,8 @@ def review_activity(db, principal, rec_id, approve: bool, comment: Optional[str]
     _assert_independent_reviewer(db, principal, rec.created_by, noun="record")
     if not approve and not (comment or "").strip():
         raise DomainError(422, "A rejection needs a comment")
+    _serialize(db, principal)  # also for a rejection: every writer takes this lock before a row, or two of them wait for each other
     if approve:  # the rule for several meters is younger than some submitted records, and two approvals may meet
-        _serialize(db, principal)
         rec = _fresh(db, rec)
         other = rec.status == "SUBMITTED" and _other_meter(db, principal, _counted_keys(rec), rec.id, rec.supersedes_id)
         if other and other.status == "APPROVED":
