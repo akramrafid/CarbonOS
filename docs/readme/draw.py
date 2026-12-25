@@ -20,7 +20,7 @@ text{{font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,
 .p{{animation:p 3s ease-in-out infinite}} @keyframes p{{50%{{opacity:.35}}}}
 .scan{{animation:scan 5s ease-in-out infinite}} @keyframes scan{{0%,100%{{transform:translateY(0)}}50%{{transform:translateY(var(--d,190px))}}}}
 .a{{animation:a 12s linear infinite both}}
-@keyframes a{{0%{{opacity:.12}}4%{{opacity:1}}88%{{opacity:1}}96%,100%{{opacity:.12}}}}
+@keyframes a{{0%{{opacity:.4}}4%{{opacity:1}}88%{{opacity:1}}96%,100%{{opacity:.4}}}}
 .draw{{stroke-dasharray:1;stroke-dashoffset:0;animation:draw 7s ease-in-out infinite}} @keyframes draw{{0%{{stroke-dashoffset:1}}45%,90%{{stroke-dashoffset:0}}100%{{stroke-dashoffset:1}}}}
 .grow{{transform-box:fill-box;transform-origin:50% 100%;animation:grow 7s ease-in-out infinite both}} @keyframes grow{{0%{{transform:scaleY(0)}}25%,92%{{transform:scaleY(1)}}100%{{transform:scaleY(0)}}}}
 @media (prefers-reduced-motion:reduce){{*{{animation:none!important}}.f{{stroke-dasharray:none;stroke-width:2}}}}
