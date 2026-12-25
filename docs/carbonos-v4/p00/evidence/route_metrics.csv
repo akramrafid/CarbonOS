@@ -1,0 +1,161 @@
+viewport,theme,route,page_height_px,overflow_px,text_elements,text_under_12px,font_sizes,interactive,targets_under_24px,bordered_cards,console_or_page_errors,axe_violations
+1440x900,light,/,12456,0,466,151,17,110,11,20,0,
+1440x900,light,/solutions,3695,0,131,25,10,50,4,11,0,
+1440x900,light,/technology,2409,0,70,1,9,45,7,10,0,
+1440x900,light,/how-it-works,4201,0,94,11,12,43,4,14,0,
+1440x900,light,/pilot,2419,0,86,0,9,52,4,5,0,
+1440x900,light,/company/about,2156,0,62,1,11,42,4,8,0,
+1440x900,light,/company/trust,3137,0,79,1,10,45,6,5,0,
+1440x900,light,/company/framework-docs,2479,0,68,5,10,44,6,9,0,
+1440x900,light,/company/api-docs,2839,0,91,9,12,43,5,7,0,
+1440x900,light,/sectors/mangrove-carbon,2133,0,59,3,11,42,4,7,0,
+1440x900,light,/platform/esg,2070,0,122,33,8,58,2,12,0,
+1440x900,light,/platform/esg?section=ledger,1583,0,123,44,8,64,3,4,0,
+1440x900,light,/platform/esg?section=evidence,900,0,70,21,8,48,2,4,0,
+1440x900,light,/platform/esg?section=factors,2034,0,129,47,8,59,2,6,0,
+1440x900,light,/platform/esg?section=compliance,3156,0,194,68,8,85,4,14,1,
+1440x900,light,/platform/esg?section=copilot,2142,0,105,28,8,57,3,9,0,
+1440x900,light,/platform/esg?section=supply-chain,1299,0,88,35,8,56,2,7,0,
+1440x900,light,/platform/saas-dashboard,4066,0,298,150,13,105,7,34,0,color-contrast:serious:1 label:critical:3
+1440x900,light,/platform/mrv-dashboard,1553,0,92,31,8,45,2,15,0,
+1440x900,light,/platform/project-onboarding,900,0,69,21,7,45,2,3,1,
+1440x900,light,/platform/verification-workflow,900,0,71,22,8,46,2,3,0,
+1440x900,light,/platform/carbon-registry,1806,0,155,44,8,49,2,21,1,
+1440x900,light,/platform/marketplace,4450,0,492,274,10,110,2,47,1,
+1440x900,light,/platform/impact,2452,0,132,32,11,47,2,19,0,color-contrast:serious:4
+1440x900,light,/platform/ai-detection,900,0,68,22,7,45,2,2,0,color-contrast:serious:3
+1440x900,light,/carbon-monitoring,2143,0,171,59,9,57,2,20,2,
+1440x900,light,/farmers-ai,5143,0,129,13,11,80,5,35,1,color-contrast:serious:1 label:critical:3 select-name:critical:1 target-size:serious:4
+1440x900,light,/farmers-ai/camera,938,0,52,13,7,36,2,5,1,
+1440x900,light,/harvestguard/dashboard,900,0,40,11,6,29,2,5,0,label:critical:3 select-name:critical:1
+1440x900,light,/harvestguard/risk-map,914,0,47,11,6,44,4,3,0,target-size:serious:2
+1440x900,light,/dashboard/farmer,900,0,59,23,7,24,2,3,1,color-contrast:serious:8
+1440x900,light,/dev/design-system,2178,0,63,2,9,47,4,8,1,
+1440x900,dark,/,12456,0,466,151,17,110,11,20,0,
+1440x900,dark,/solutions,3695,0,131,25,10,50,4,11,0,
+1440x900,dark,/technology,2409,0,70,1,9,45,7,10,0,
+1440x900,dark,/how-it-works,4201,0,94,11,12,43,4,14,0,
+1440x900,dark,/pilot,2419,0,86,0,9,52,4,5,0,
+1440x900,dark,/company/about,2156,0,62,1,11,42,4,8,0,
+1440x900,dark,/company/trust,3137,0,79,1,10,45,6,5,0,
+1440x900,dark,/company/framework-docs,2479,0,68,5,10,44,6,9,0,
+1440x900,dark,/company/api-docs,2839,0,91,9,12,43,5,7,0,
+1440x900,dark,/sectors/mangrove-carbon,2133,0,59,3,11,42,4,7,0,
+1440x900,dark,/platform/esg,2070,0,122,33,8,58,2,12,0,
+1440x900,dark,/platform/esg?section=ledger,1583,0,123,44,8,64,3,4,0,
+1440x900,dark,/platform/esg?section=evidence,900,0,70,21,8,48,2,4,0,
+1440x900,dark,/platform/esg?section=factors,2034,0,129,47,8,59,2,6,0,
+1440x900,dark,/platform/esg?section=compliance,3156,0,194,68,8,85,4,14,1,
+1440x900,dark,/platform/esg?section=copilot,2142,0,105,28,8,57,3,9,0,
+1440x900,dark,/platform/esg?section=supply-chain,1299,0,88,35,8,56,2,7,0,
+1440x900,dark,/platform/saas-dashboard,4066,0,298,150,13,105,7,34,0,label:critical:3
+1440x900,dark,/platform/mrv-dashboard,1553,0,92,31,8,45,2,15,0,
+1440x900,dark,/platform/project-onboarding,900,0,69,21,7,45,2,3,1,
+1440x900,dark,/platform/verification-workflow,900,0,71,22,8,46,2,3,0,
+1440x900,dark,/platform/carbon-registry,1806,0,155,44,8,49,2,21,1,
+1440x900,dark,/platform/marketplace,4450,0,492,274,10,110,2,47,1,
+1440x900,dark,/platform/impact,2452,0,132,32,11,47,2,19,0,
+1440x900,dark,/platform/ai-detection,900,0,68,22,7,45,2,2,0,
+1440x900,dark,/carbon-monitoring,2143,0,171,59,9,57,2,20,2,
+1440x900,dark,/farmers-ai,5143,0,129,13,11,78,5,35,1,label:critical:3 select-name:critical:1 target-size:serious:3
+1440x900,dark,/farmers-ai/camera,938,0,52,13,7,36,2,5,1,
+1440x900,dark,/harvestguard/dashboard,900,0,40,11,6,29,2,5,0,label:critical:3 select-name:critical:1
+1440x900,dark,/harvestguard/risk-map,914,0,47,11,6,47,4,3,0,target-size:serious:6
+1440x900,dark,/dashboard/farmer,900,0,59,23,7,24,2,3,1,
+1440x900,dark,/dev/design-system,2178,0,63,2,9,47,4,8,1,
+390x844,light,/,22187,0,435,160,15,87,11,42,0,
+390x844,light,/solutions,6460,0,103,25,8,27,4,31,0,
+390x844,light,/technology,3316,0,42,1,8,22,7,13,0,
+390x844,light,/how-it-works,5852,0,66,11,10,20,4,17,0,
+390x844,light,/pilot,3553,0,58,0,7,29,4,8,0,
+390x844,light,/company/about,2742,0,34,1,8,19,4,11,0,
+390x844,light,/company/trust,4145,0,51,1,7,22,6,8,0,
+390x844,light,/company/framework-docs,3058,0,40,5,8,21,6,12,0,
+390x844,light,/company/api-docs,3484,0,63,9,9,20,5,10,0,scrollable-region-focusable:serious:1
+390x844,light,/sectors/mangrove-carbon,2154,0,31,3,8,19,4,10,0,
+390x844,light,/platform/esg,3662,0,85,23,8,32,1,12,0,
+390x844,light,/platform/esg?section=ledger,2918,0,86,34,8,38,2,4,0,
+390x844,light,/platform/esg?section=evidence,1307,0,33,11,8,22,1,4,0,
+390x844,light,/platform/esg?section=factors,3470,0,92,37,8,33,1,6,0,scrollable-region-focusable:serious:1
+390x844,light,/platform/esg?section=compliance,6107,0,157,58,8,59,3,14,1,
+390x844,light,/platform/esg?section=copilot,3117,0,68,18,8,31,2,9,0,
+390x844,light,/platform/esg?section=supply-chain,2541,0,51,25,8,30,1,7,0,
+390x844,light,/platform/saas-dashboard,8722,0,251,136,11,73,6,34,0,color-contrast:serious:1 label:critical:3
+390x844,light,/platform/mrv-dashboard,2690,0,57,23,8,19,1,11,0,
+390x844,light,/platform/project-onboarding,878,0,22,7,6,13,1,3,1,
+390x844,light,/platform/verification-workflow,937,0,24,8,7,14,1,3,0,
+390x844,light,/platform/carbon-registry,4030,0,120,36,8,23,1,17,1,
+390x844,light,/platform/marketplace,12123,0,445,260,8,78,1,43,1,
+390x844,light,/platform/impact,5288,0,85,18,12,15,1,19,0,color-contrast:serious:4
+390x844,light,/platform/ai-detection,888,0,21,8,6,13,1,2,0,color-contrast:serious:3
+390x844,light,/carbon-monitoring,4625,0,135,50,9,31,1,20,2,
+390x844,light,/farmers-ai,7769,0,107,7,9,68,4,27,1,color-contrast:serious:1 label:critical:3 select-name:critical:1 target-size:serious:5
+390x844,light,/farmers-ai/camera,1055,0,30,7,7,24,1,5,1,
+390x844,light,/harvestguard/dashboard,851,0,18,5,5,17,1,5,0,label:critical:3 select-name:critical:1
+390x844,light,/harvestguard/risk-map,1049,0,25,5,5,34,3,3,0,target-size:serious:4
+390x844,light,/dashboard/farmer,844,0,37,17,6,12,1,3,1,color-contrast:serious:8
+390x844,light,/dev/design-system,2214,0,35,2,7,24,4,11,1,
+2560x1300,light,/,12577,0,466,151,18,110,11,20,0,not run
+2560x1300,light,/solutions,3797,0,131,25,10,50,4,11,0,not run
+2560x1300,light,/technology,2510,0,70,1,9,45,7,10,0,not run
+2560x1300,light,/how-it-works,4302,0,94,11,12,43,4,14,0,not run
+2560x1300,light,/pilot,2520,0,86,0,9,52,4,5,0,not run
+2560x1300,light,/company/about,2554,0,62,1,11,42,4,8,0,not run
+2560x1300,light,/company/trust,3239,0,79,1,10,45,6,5,0,not run
+2560x1300,light,/company/framework-docs,2580,0,68,5,10,44,6,9,0,not run
+2560x1300,light,/company/api-docs,2940,0,91,9,12,43,5,7,0,not run
+2560x1300,light,/sectors/mangrove-carbon,2554,0,59,3,11,42,4,7,0,not run
+2560x1300,light,/platform/esg,2054,0,122,33,8,58,2,12,0,not run
+2560x1300,light,/platform/esg?section=ledger,1583,0,123,44,8,64,3,4,0,not run
+2560x1300,light,/platform/esg?section=evidence,1300,0,70,21,8,48,2,4,0,not run
+2560x1300,light,/platform/esg?section=factors,1854,0,129,47,8,59,2,6,0,not run
+2560x1300,light,/platform/esg?section=compliance,3087,0,194,68,8,85,4,14,1,not run
+2560x1300,light,/platform/esg?section=copilot,2110,0,105,28,8,57,3,9,0,not run
+2560x1300,light,/platform/esg?section=supply-chain,1300,0,88,35,8,56,2,7,0,not run
+2560x1300,light,/platform/saas-dashboard,3864,0,298,150,13,105,7,35,0,not run
+2560x1300,light,/platform/mrv-dashboard,1553,0,92,31,8,45,2,15,0,not run
+2560x1300,light,/platform/project-onboarding,1300,0,69,21,7,45,2,3,1,not run
+2560x1300,light,/platform/verification-workflow,1300,0,71,22,8,46,2,3,0,not run
+2560x1300,light,/platform/carbon-registry,1611,0,155,44,8,49,2,25,1,not run
+2560x1300,light,/platform/marketplace,4174,0,492,274,10,110,2,47,1,not run
+2560x1300,light,/platform/impact,2403,0,132,32,11,47,2,19,0,not run
+2560x1300,light,/platform/ai-detection,1300,0,68,22,7,45,2,2,0,not run
+2560x1300,light,/carbon-monitoring,1876,0,171,59,9,57,2,20,2,not run
+2560x1300,light,/farmers-ai,5120,0,129,13,11,82,5,35,1,not run
+2560x1300,light,/farmers-ai/camera,1300,0,52,13,7,36,2,5,1,not run
+2560x1300,light,/harvestguard/dashboard,1300,0,40,11,6,29,2,5,0,not run
+2560x1300,light,/harvestguard/risk-map,1300,0,47,11,6,51,4,3,0,not run
+2560x1300,light,/dashboard/farmer,1300,0,59,23,7,24,2,3,1,not run
+2560x1300,light,/dev/design-system,2619,0,63,2,9,47,4,8,1,not run
+320x700,light,/,23733,0,435,160,15,87,11,42,0,not run
+320x700,light,/solutions,7122,0,103,25,8,27,4,31,0,not run
+320x700,light,/technology,3652,0,42,1,8,22,7,13,0,not run
+320x700,light,/how-it-works,6468,0,66,11,10,20,4,17,0,not run
+320x700,light,/pilot,3774,0,58,0,7,29,4,8,0,not run
+320x700,light,/company/about,3135,0,34,1,8,19,4,11,0,not run
+320x700,light,/company/trust,4745,0,51,1,7,22,5,8,0,not run
+320x700,light,/company/framework-docs,3591,0,40,5,8,21,5,12,0,not run
+320x700,light,/company/api-docs,4119,0,63,9,9,20,4,10,0,not run
+320x700,light,/sectors/mangrove-carbon,2429,0,31,3,8,19,4,10,0,not run
+320x700,light,/platform/esg,4109,0,85,23,8,32,1,12,0,not run
+320x700,light,/platform/esg?section=ledger,3058,0,86,34,8,38,2,4,0,not run
+320x700,light,/platform/esg?section=evidence,1375,0,33,11,8,22,1,4,0,not run
+320x700,light,/platform/esg?section=factors,3722,0,92,37,8,33,1,6,0,not run
+320x700,light,/platform/esg?section=compliance,6441,0,157,58,8,59,3,14,1,not run
+320x700,light,/platform/esg?section=copilot,3547,0,68,18,8,31,1,9,0,not run
+320x700,light,/platform/esg?section=supply-chain,2657,0,51,25,8,30,1,7,0,not run
+320x700,light,/platform/saas-dashboard,9379,0,251,136,11,73,6,31,0,not run
+320x700,light,/platform/mrv-dashboard,2843,0,57,23,8,19,1,9,0,not run
+320x700,light,/platform/project-onboarding,1063,0,22,7,6,13,1,3,1,not run
+320x700,light,/platform/verification-workflow,1132,0,24,8,7,14,1,3,0,not run
+320x700,light,/platform/carbon-registry,4360,0,120,36,8,23,1,17,1,not run
+320x700,light,/platform/marketplace,12342,0,445,260,8,78,1,43,1,not run
+320x700,light,/platform/impact,5686,0,85,18,12,15,1,19,0,not run
+320x700,light,/platform/ai-detection,1022,0,21,8,6,13,1,2,0,not run
+320x700,light,/carbon-monitoring,5207,0,135,50,9,31,1,20,2,not run
+320x700,light,/farmers-ai,8170,0,107,7,9,67,4,21,1,not run
+320x700,light,/farmers-ai/camera,1088,0,30,7,7,24,1,5,1,not run
+320x700,light,/harvestguard/dashboard,899,0,18,5,5,17,1,5,0,not run
+320x700,light,/harvestguard/risk-map,1097,0,25,5,5,34,3,3,0,not run
+320x700,light,/dashboard/farmer,926,0,37,17,6,12,1,3,1,not run
+320x700,light,/dev/design-system,2393,0,35,2,7,24,4,11,1,not run
