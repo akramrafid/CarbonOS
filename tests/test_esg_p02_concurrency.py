@@ -68,7 +68,7 @@ class ConcurrencyTest(_Base):
 
     def test_an_edit_never_lands_on_an_approved_record(self):
         for n in range(6):
-            rec = self.activity(meter_ref=f"P{n}", quantity="100").json()
+            rec = self.activity(meter_ref=f"P{n}", quantity="100", separate_supply=True).json()
             patch, submit = self.together(("PATCH", "contrib-a", f"/activities/{rec['id']}", {"quantity": "999"}),
                                           ("POST", "contrib-a", f"/activities/{rec['id']}/submit", None))
             self.assertEqual(submit.status_code, 200)
@@ -200,7 +200,7 @@ class ConcurrencyTest(_Base):
             seen = Counter()
             for month in range(1, 7):
                 rec = self.call("POST", "contrib-a", "/activities", self.body(
-                    meter_ref=f"X{n % 4}", quantity=str(100 + n), activity_start=f"2025-{month:02d}-01", activity_end=f"2025-{month:02d}-28"))
+                    meter_ref=f"X{n % 4}", separate_supply=True, quantity=str(100 + n), activity_start=f"2025-{month:02d}-01", activity_end=f"2025-{month:02d}-28"))
                 seen[rec.status_code] += 1
                 if rec.status_code == 200:
                     seen[self.call("POST", "contrib-a", f"/activities/{rec.json()['id']}/submit").status_code] += 1

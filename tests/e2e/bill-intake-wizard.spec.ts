@@ -83,6 +83,34 @@ test.describe("Guided bill intake", () => {
     await expect(page.locator('[data-value][data-state="verified"]')).toHaveCount(1);
   });
 
+  test("a bill for days that another meter covers is sent only after a person says how it is wired", async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.goto(INTAKE);
+    await page.getByRole("button", { name: "Use the sample bill" }).click();
+    await page.getByRole("button", { name: "Read the bill" }).click();
+    const waiting = page.locator('[data-state="awaiting"] [data-confirm-value]');
+    await expect(waiting.first()).toBeVisible({ timeout: 30_000 });
+    for (let left = await waiting.count(); left > 0; left -= 1) {
+      await waiting.first().click();
+      await expect(waiting).toHaveCount(left - 1);
+    }
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    const sent: object[] = [];
+    await page.route(/\/bills\/[^/]+\/post$/, async (route) => { // the first answer is the one the ledger gives (test_esg_p09_boundaries)
+      if (route.request().method() === "POST" && sent.push(route.request().postDataJSON()) === 1) {
+        await route.fulfill({ status: 409, headers: { "X-Error-Code": "OTHER_METER_SAME_DAYS", "Access-Control-Allow-Origin": "*", "Access-Control-Expose-Headers": "X-Error-Code" }, json: { detail: "Record r of meter HALL-2 covers the same supply and days." } });
+      } else await route.fallback();
+    });
+    const send = page.getByRole("button", { name: "Send for review" });
+    await send.click();
+    await expect(page.locator("[data-separate-meter]")).toContainText("Another meter is recorded for these days");
+    await expect(send).toBeDisabled();
+    await page.getByRole("checkbox", { name: /this meter has its own connection/ }).check();
+    await send.click();
+    await expect(page.locator('[data-intake-sent] [data-status="SUBMITTED"]')).toBeVisible({ timeout: 15_000 });
+    expect(sent).toMatchObject([{ separate_supply: false }, { separate_supply: true }]);
+  });
+
   test("a document with an unknown layout produces no guessed values", async ({ page }) => {
     await page.goto(INTAKE);
     await page.locator('input[type="file"]').setInputFiles({
