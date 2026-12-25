@@ -145,14 +145,14 @@ npm run check:claims
 .venv/bin/python -m unittest discover -s tests -p "test_esg*.py"
 ```
 
-Results of phase P09 in CI ([report](docs/carbonos-v4/p09/21_REGRESSION_AND_CI.md)):
+Results of phase P10 in CI ([report](docs/carbonos-v4/p10/16_REGRESSION_AND_CI.md)):
 
 | Check | Result |
 |---|---|
-| Tests of the ESG service, on SQLite and on PostgreSQL 16 | 1,071 run on each, 0 failed |
-| Browser tests on a desktop | 274 passed, 3 skipped. Tablet, phone, Firefox and WebKit run too |
-| Rehearsals of the demonstration without a network | 51 of 51 |
-| Mutation tests: errors planted in the calculation and noticed | 92.78 to 98.98 % in the accounting files |
+| Tests of the ESG service, on SQLite and on PostgreSQL 16 | 1,274 run on each, 0 failed |
+| Browser tests | Desktop 287, tablet 276, phone 275, Firefox and WebKit 308 passed |
+| Rehearsals of the demonstration without a network | Passed in Chromium, Firefox and WebKit |
+| Mutation tests: errors planted in the calculation and noticed | 88.28 to 98.98 % in twelve files |
 
 CI also scans for secrets, audits the dependencies and checks the texts for claims that the software cannot support.
 

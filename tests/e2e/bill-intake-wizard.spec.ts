@@ -63,6 +63,15 @@ test.describe("Guided bill intake", () => {
     await expect(next).toBeDisabled();
   });
 
+  test("reading waits for the sample bill instead of asking for a file", async ({ page }) => {
+    await page.route(/\/demo\/sample-bill$/, async (route) => { await page.waitForTimeout(1500); await route.continue(); });
+    await page.goto(INTAKE);
+    await page.getByRole("button", { name: "Use the sample bill" }).click();
+    await expect(page.getByRole("button", { name: "Read the bill" })).toBeDisabled();
+    await page.getByRole("button", { name: "Read the bill" }).click(); // as soon as it can be pressed
+    await expect(page.locator('[data-intake-step="check"]')).toBeVisible({ timeout: 20_000 });
+  });
+
   test("a slow answer never takes the focus from somebody who is typing the next value", async ({ page }) => {
     await page.goto(INTAKE);
     await page.getByRole("button", { name: "Use the sample bill" }).click();

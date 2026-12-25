@@ -19,6 +19,17 @@
 
 ## In CI, for the exact last commit
 
+Before it, commit `bd25261` ran twice in CI. All 50 jobs passed:
+
+| Suite | Result |
+|---|---|
+| ESG service on SQLite and on PostgreSQL 16 | 1,274 run on each, 0 failed, 71 and 2 skipped |
+| Browser, desktop | 287 passed, 3 skipped. In the other run one of them needed a **second try**, see below |
+| Browser, tablet and phone | 276 and 275 passed, 14 and 15 skipped |
+| Firefox and WebKit | 308 passed, 13 skipped |
+| Mutation tests, twelve modules | 88.28 to 98.98 %. Carbon modules 96.64, 97.36 and 92.06 % |
+| Rehearsals without a network, Django, dMRV, lint, types, secrets, server image | Passed |
+
 A file cannot name the commit that contains it. **The result for the exact last commit stands in the pull request of P10**, with a link to each run. CI also runs Firefox, the rehearsals of the demonstration without a network, and the mutation tests on fresh machines.
 
 ## Second tries
@@ -44,6 +55,12 @@ The browser tests may try a failed test a second time. The brief asks to look fo
 | Longest wait of a save while four visitors load without a pause ([program](../../../tests/validation/write_wait.py)) | 5.0 s | 1.5 to 2.9 s |
 | Longest wait of a visitor, four at once, on a busy machine | 30 s, one refused | 7 s, none refused |
 | Three visitors within two seconds, each load slowed to CI speed | 5.0 s | 1.5 s |
+
+### One more, with another cause
+
+In CI for P10, one test of P03 needed a second try: *a slow answer never takes the focus from somebody who is typing the next value*. The picture that CI kept showed "Sample bill selected" beside the message "Choose a file first".
+
+**A real fault in an older page.** Whoever pressed "Read the bill" while the sample was still being fetched got a refusal, and nothing continued when the file arrived. The button now waits for the sample. A new test delays the sample by 1.5 seconds. It fails without the repair.
 
 No test was changed to wait longer. PostgreSQL has no limit of one writer.
 
