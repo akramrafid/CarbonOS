@@ -1,0 +1,197 @@
+{
+ "when": "2026-12-25T19:19:56.930Z",
+ "conditions": "390x844, CPU 4x slower, 150 ms, 200 kB/s down, 94 kB/s up, empty cache",
+ "runs_each": 9,
+ "views": {
+  "projects": {
+   "largest_content_ms": {
+    "median": 680,
+    "p75": 684,
+    "worst": 688
+   },
+   "first_content_ms": {
+    "median": 680,
+    "p75": 684,
+    "worst": 688
+   },
+   "useful_content_ms": {
+    "median": 3092,
+    "p75": 3105,
+    "worst": 3120
+   },
+   "blocked_ms": {
+    "median": 4,
+    "p75": 9,
+    "worst": 17
+   },
+   "transferred_kB": 473,
+   "layout_shift_worst": 0,
+   "largest_element": [
+    "SPAN: Records what a project states, its evidence, reviews and gap"
+   ],
+   "all_lcp": [
+    684,
+    680,
+    672,
+    668,
+    676,
+    660,
+    688,
+    684,
+    688
+   ]
+  },
+  "project": {
+   "largest_content_ms": {
+    "median": 676,
+    "p75": 684,
+    "worst": 692
+   },
+   "first_content_ms": {
+    "median": 676,
+    "p75": 684,
+    "worst": 692
+   },
+   "useful_content_ms": {
+    "median": 3529,
+    "p75": 3548,
+    "worst": 3552
+   },
+   "blocked_ms": {
+    "median": 4,
+    "p75": 13,
+    "worst": 55
+   },
+   "transferred_kB": 481,
+   "layout_shift_worst": 0,
+   "largest_element": [
+    "SPAN: Records what a project states, its evidence, reviews and gap"
+   ],
+   "all_lcp": [
+    692,
+    676,
+    664,
+    664,
+    676,
+    672,
+    684,
+    684,
+    664
+   ]
+  },
+  "units": {
+   "largest_content_ms": {
+    "median": 688,
+    "p75": 688,
+    "worst": 728
+   },
+   "first_content_ms": {
+    "median": 688,
+    "p75": 688,
+    "worst": 728
+   },
+   "useful_content_ms": {
+    "median": 3600,
+    "p75": 3643,
+    "worst": 3674
+   },
+   "blocked_ms": {
+    "median": 16,
+    "p75": 19,
+    "worst": 48
+   },
+   "transferred_kB": 479,
+   "layout_shift_worst": 0,
+   "largest_element": [
+    "SPAN: Records what a project states, its evidence, reviews and gap"
+   ],
+   "all_lcp": [
+    688,
+    684,
+    680,
+    688,
+    728,
+    680,
+    672,
+    688,
+    688
+   ]
+  },
+  "checks": {
+   "largest_content_ms": {
+    "median": 676,
+    "p75": 692,
+    "worst": 700
+   },
+   "first_content_ms": {
+    "median": 676,
+    "p75": 692,
+    "worst": 700
+   },
+   "useful_content_ms": {
+    "median": 3513,
+    "p75": 3526,
+    "worst": 3546
+   },
+   "blocked_ms": {
+    "median": 11,
+    "p75": 26,
+    "worst": 37
+   },
+   "transferred_kB": 474,
+   "layout_shift_worst": 0,
+   "largest_element": [
+    "SPAN: Records what a project states, its evidence, reviews and gap"
+   ],
+   "all_lcp": [
+    676,
+    668,
+    676,
+    672,
+    700,
+    692,
+    676,
+    668,
+    696
+   ]
+  },
+  "methods": {
+   "largest_content_ms": {
+    "median": 696,
+    "p75": 728,
+    "worst": 1028
+   },
+   "first_content_ms": {
+    "median": 696,
+    "p75": 728,
+    "worst": 1028
+   },
+   "useful_content_ms": {
+    "median": 3634,
+    "p75": 3826,
+    "worst": 4172
+   },
+   "blocked_ms": {
+    "median": 20,
+    "p75": 73,
+    "worst": 236
+   },
+   "transferred_kB": 482,
+   "layout_shift_worst": 0,
+   "largest_element": [
+    "SPAN: Records what a project states, its evidence, reviews and gap"
+   ],
+   "all_lcp": [
+    688,
+    696,
+    708,
+    684,
+    680,
+    668,
+    728,
+    1028,
+    744
+   ]
+  }
+ }
+}

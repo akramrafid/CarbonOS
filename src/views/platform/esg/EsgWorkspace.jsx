@@ -39,6 +39,8 @@ function safeStorage(fn) {
   try { return fn(); } catch { return null; }
 }
 
+const NOTE_ABOVE = { carbon: 'carbon_projects', studio: 'decarbonization_plans', compliance: 'compliance_preparation' };
+
 export default function EsgWorkspace() {
   const [user, setUser] = useState(undefined); // undefined = loading, null = signed out / offline
   const [me, setMe] = useState(null);
@@ -284,7 +286,7 @@ export default function EsgWorkspace() {
         </aside>
       )}
       {/* One element from the first paint on: drawn again by the panel, the same sentence would appear a second time two seconds later. */}
-      {section.panel === 'carbon' && <CapabilityStatus id={section.capability} withNote className="mb-5" />}
+      {NOTE_ABOVE[section.panel] && <CapabilityStatus id={NOTE_ABOVE[section.panel]} withNote className="mb-5" />}
       {children}
     </div>
   );

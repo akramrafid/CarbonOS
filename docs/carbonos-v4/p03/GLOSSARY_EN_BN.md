@@ -68,7 +68,7 @@ The texts are in `src/content/ui/` and `src/content/marketing/`. `tests/js/uiTex
 | baseline | ভিত্তিরেখা | | yes |
 | additionality | অতিরিক্ততা | Never say that a project "is additional" | yes |
 | permanence | স্থায়িত্ব | | yes |
-| leakage | লিকেজ | | yes |
+| leakage | অন্যত্র নিঃসরণ | | yes |
 | unit (of a registry) | ইউনিট | Not "credit" for anything in CarbonOS | yes |
 | retired | রিটায়ার করা | | yes |
 | vintage | ভিন্টেজ | | yes |

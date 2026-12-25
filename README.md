@@ -171,7 +171,7 @@ CI also scans for secrets, audits the dependencies and checks the texts for clai
 | [P08](docs/carbonos-v4/p08/00_EXECUTIVE_SUMMARY.md) | Earth Observatory | Conditional pass |
 | [P09](docs/carbonos-v4/p09/22_P09_ACCEPTANCE_REPORT.md) | Industrial Monitoring | Conditional pass for the software; **blocked** for real devices |
 | [P09-R01](docs/carbonos-v4/p09-r01/13_ACCEPTANCE_MATRIX.md) | Repairs to P09 | Seven of eight repairs meet their goals; finding unusual use does **not** |
-| [P10](docs/carbonos-v4/p10/17_ACCEPTANCE_MATRIX.md) | Carbon projects and integrity of units | See the report. Real credits, a registry and real reviewers stay **blocked** |
+| [P10](docs/carbonos-v4/p10/17_ACCEPTANCE_MATRIX.md) | Carbon projects and integrity of units | Conditional pass for the isolated software. Real credits, a registry and real reviewers stay **blocked** |
 
 The project gives these results to itself. "Conditional pass" means that the software works in its tests, while some goals were missed or real data and outside review are still lacking. Each report says which.
 

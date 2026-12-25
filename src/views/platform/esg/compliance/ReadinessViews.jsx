@@ -2,7 +2,6 @@
 
 // Overview, applicability and worklist. Every state comes from the service; this file counts rows and words them.
 import { useState } from 'react';
-import { CapabilityStatus } from '../../../../components/ui/CapabilityStatus';
 import { FilterBar } from '../../../../components/ui/FilterBar';
 import { StatusChip } from '../../../../components/ui/StatusChip';
 import { esgSend } from '../../../../lib/esgApi';
@@ -21,7 +20,6 @@ export function OverviewView({ state, open }) {
   const d = state.data;
   return (
     <div className="space-y-8">
-      <CapabilityStatus id="compliance_preparation" withNote />
       <Loading state={state} tall>
         {d && <>
           <Panel title={C('overview.title')} description={C('overview.note')}>

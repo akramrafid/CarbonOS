@@ -54,7 +54,7 @@ export function SectionOpening({ section, label, isDemo }) {
   return (
     <>
       {INTRODUCTION[section.panel] && <p className="mb-5 max-w-prose text-ui text-fg-secondary">{t(`workspace.${INTRODUCTION[section.panel]}`)}</p>}
-      {['climate', 'studio', 'observatory', 'monitoring'].includes(section.panel) && <CapabilityStatus id={section.capability} withNote className="mb-5" />}
+      {['climate', 'observatory', 'monitoring'].includes(section.panel) && <CapabilityStatus id={section.capability} withNote className="mb-5" />}
       {section.panel !== 'overview' && <LoadingState label={label} rows={6} />}
       {Section && <Section opening isDemo={isDemo} />}
       {section.panel === 'monitoring' && <EarlyView />}

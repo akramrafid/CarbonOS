@@ -8,12 +8,15 @@ are those of whole requests through the service, with row-level security on Post
 import argparse
 import datetime as dt
 import json
+import resource
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import test_esg_p10_projects as t  # noqa: E402
+from sqlalchemy import text  # noqa: E402
 from esg_rag.carbon_tables import CarbonEntry, CarbonEvent, CarbonProject, CarbonRecord  # noqa: E402
 from esg_rag.compliance_service import sha  # noqa: E402
 from esg_rag.ledger_models import ActivityRecord  # noqa: E402
@@ -75,6 +78,24 @@ class Speed(t.CarbonCase):
         files = []
         timed("P4 frozen file, made", 5, lambda n: files.append(self.call("writer", "POST", f"/projects/{big}/files", {"title": f"File {n}"})["id"]))
         timed("P4 frozen file, exported", 5, lambda n: self.call("writer", "GET", f"/records/{files[n]}/export", raw=True))
+        # No limit was set for these before the work, so they are reported and not judged.
+        waiting = [self.link(big, "ACTIVITY", f"act-{n:04d}", accept=False)["id"] for n in range(40)]
+        def review(i):
+            at = time.perf_counter()
+            self.accept(waiting[i])
+            return (time.perf_counter() - at) * 1000
+        at = time.perf_counter()
+        with ThreadPoolExecutor(10) as pool:
+            took = sorted(pool.map(review, range(40)))
+        also = {"40 reviews of one project, ten at a time": {"all_ms": round((time.perf_counter() - at) * 1000), "middle_ms": round(took[20]), "p95_ms": round(took[37])},
+                "memory of the process with service and test, highest": f"{resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1024 ** 2 if sys.platform == 'darwin' else 1024):.0f} MB"}
+        if t.TEST_DB:
+            with self.Session() as db:
+                also["size in the database, with indexes"] = {name: f"{size / 1024 ** 2:.1f} MB, {round(size / rows)} bytes a row" for name in ("esg_carbon_project", "esg_carbon_record", "esg_carbon_event", "esg_carbon_entry")
+                                                              if (rows := db.execute(text(f"SELECT count(*) FROM {name}")).scalar()) and (size := db.execute(text(f"SELECT pg_total_relation_size('{name}')")).scalar())}
+        for name, value in also.items():
+            print(name, value)
+        type(self).also = also
         for name, r in out.items():
             print(f"{'ok  ' if r['p95_ms'] < r['limit_ms'] else 'OVER'} {name}: middle {r['middle_ms']} ms, 95 % below {r['p95_ms']} ms, limit {r['limit_ms']} ms")
         type(self).out = out
@@ -92,5 +113,5 @@ if __name__ == "__main__":
     import unittest
     good = unittest.TextTestRunner(verbosity=0).run(Speed()).wasSuccessful()
     if a.json and good:
-        Path(a.json).write_text(json.dumps({"database": "PostgreSQL" if t.TEST_DB else "SQLite", "results": Speed.out}, indent=1) + "\n")
+        Path(a.json).write_text(json.dumps({"database": "PostgreSQL" if t.TEST_DB else "SQLite", "results": Speed.out, "also": Speed.also}, indent=1) + "\n")
     sys.exit(not good)

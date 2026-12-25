@@ -25,8 +25,9 @@ from esg_rag import carbon_rules as cr, carbon_service as cs  # noqa: E402
 from esg_rag.carbon_tables import STAGES, CarbonEvent, CarbonGrant, CarbonLot, CarbonOpinion, CarbonProject, CarbonRecord  # noqa: E402
 from esg_rag.climate_tables import ClimateForecast  # noqa: E402
 from esg_rag.compliance_service import sha  # noqa: E402
+from esg_rag.decarb_tables import DecarbScenario  # noqa: E402
 from esg_rag.geo_tables import GeoRecord, GeoReview  # noqa: E402
-from esg_rag.ledger_models import ActivityRecord, EvidenceDocument, Facility, LegalEntity, _now  # noqa: E402
+from esg_rag.ledger_models import ActivityRecord, EvidenceDocument, Facility, LegalEntity, ReportingPeriod, _now  # noqa: E402
 from esg_rag.models import ESGMembership, FacilityAssignment  # noqa: E402
 from esg_rag.ratelimit import BUCKETS  # noqa: E402
 
@@ -346,11 +347,15 @@ class Evidence(CarbonCase):
         p = self.project()
         with self.Session() as db:
             f = ClimateForecast(organization_id=self.org_a, target="activity:electricity", last_month=D(2025, 12, 1), horizon=1, model_id="m", model_version="1", request_sha256="c", data_sha256="d", content_sha256="s", content={}, data_origin="APPROVED_RECORDS", created_by="somebody")
-            db.add(f)
+            period = ReportingPeriod(organization_id=self.org_a, name="2025", start_date=D(2025, 1, 1), end_date=D(2025, 12, 31), boundary_method="operational_control", created_by="somebody")
+            db.add_all([f, period])
+            db.flush()
+            s = DecarbScenario(organization_id=self.org_a, plan_key="k", version=1, name="A plan", period_id=period.id, data_origin="APPROVED_RECORDS", scenario_sha256="a", result_sha256="b", content={}, content_sha256="s", created_by="somebody")
+            db.add(s)
             db.commit()
-            forecast = f.id
+            forecast, plan = f.id, s.id
         cases = [("ACTIVITY", self.activity(status="SUBMITTED"), "NOT_ACCEPTED_YET"), ("ACTIVITY", self.activity(quality="estimated"), "ESTIMATED"), ("ACTIVITY", self.activity(status="REJECTED"), "NO_LONGER_VALID"),
-                 ("DOCUMENT", self.document("a.pdf", status="NEEDS_REVIEW"), "NOT_ACCEPTED_YET"), ("DOCUMENT", self.document("b.pdf", status="REJECTED"), "NO_LONGER_VALID"), ("FORECAST", forecast, "FORECAST_NOT_MEASURED")]
+                 ("DOCUMENT", self.document("a.pdf", status="NEEDS_REVIEW"), "NOT_ACCEPTED_YET"), ("DOCUMENT", self.document("b.pdf", status="REJECTED"), "NO_LONGER_VALID"), ("FORECAST", forecast, "FORECAST_NOT_MEASURED"), ("PLAN", plan, "PLAN_NOT_MEASURED")]
         for source, i, reason in cases:
             r = self.link(p, source, i)  # even though a second person accepts the link
             e = next(e for e in self.get(p)["evidence"] if e["id"] == r["id"])
@@ -835,6 +840,11 @@ class LoadedExample(ESGApiTestCase):
 
 
 class NoIssuing(unittest.TestCase):
+    def test_no_earlier_engine_knows_carbon_projects(self):
+        """The ledger, the meters, the Observatory and the others give records to P10 and take nothing back."""
+        users = sorted(f.name for f in Path(cs.__file__).parent.glob("*.py") if not f.name.startswith("carbon_") and re.search(r"\bcarbon_(evidence|integrity|ledger|market|outside|prices|router|rules|service|tables|demo)\b|esg_carbon", f.read_text(encoding="utf-8")))
+        self.assertEqual(users, ["router.py", "tenancy.py"])
+
     def test_no_place_in_the_program_makes_a_number_or_an_issued_status(self):
         """R1. The only function that writes a block copies the numbers from the request."""
         root = Path(cs.__file__).parent

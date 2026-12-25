@@ -407,12 +407,13 @@ class LedgerIsNeverTouched(ClimateCase):
 
     def test_the_ledger_does_not_know_the_climate_engine(self):
         package = Path(climate_alerts.__file__).parent
-        users = sorted(p.name for p in package.glob("*.py") if not p.name.startswith(("climate_", "decarb_", "compliance_", "supplier_", "geo_"))
+        users = sorted(p.name for p in package.glob("*.py") if not p.name.startswith(("climate_", "decarb_", "compliance_", "supplier_", "geo_", "carbon_"))
                        and re.search(r"climate_(series|service|alerts|anomalies|forecast|tables|router)|esg_climate", p.read_text(encoding="utf-8")))
         self.assertEqual(users, ["router.py", "tenancy.py"])
         # The Studio (P06) and compliance work (P07) find the valid calculation through climate_series. Forecasts and alerts are no input of either.
         for name, allowed in (("decarb_*", {"climate_series", "climate_tables"}), ("compliance_*", {"climate_series", "climate_tables"}), ("supplier_*", {"climate_series"}),
-                              ("geo_*", {"climate_series", "climate_tables"})):  # the Observatory (P08) reads no forecast and no alert either
+                              ("geo_*", {"climate_series", "climate_tables"}),  # the Observatory (P08) reads no forecast and no alert either
+                              ("carbon_*", {"climate_series", "climate_tables"})):  # Carbon Projects (P10) can point at a saved forecast, which never counts as evidence
             self.assertEqual({m for p in package.glob(f"{name}.py") for m in re.findall(r"climate_\w+", p.read_text(encoding="utf-8"))} - {"climate_material"}, allowed)  # climate_material is a fact of the profile
 
 
