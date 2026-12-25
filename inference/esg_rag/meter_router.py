@@ -144,22 +144,22 @@ class CalibrationIn(Strict):
 
 
 @router.get("/kinds")
-def kinds(p: Principal = Depends(require("read"))):
+def kinds(p: Principal = Depends(require("read", facility=True))):
     return {k: {"nature": v.nature, "base": v.base, "units": list(v.units), "supply": v.supply} for k, v in KINDS.items()}
 
 
 @router.get("/overview")
-def overview(facility_id: Optional[str] = Query(None, max_length=36), p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+def overview(facility_id: Optional[str] = Query(None, max_length=36), p: Principal = Depends(require("read", facility=True)), db: Session = Depends(get_db)):
     return run(views.overview, db, p, facility_id)
 
 
 @router.post("/devices", status_code=201)
-def create_device(body: DeviceIn, p: Principal = Depends(require("write")), db: Session = Depends(get_db)):
+def create_device(body: DeviceIn, p: Principal = Depends(require("write", facility=True)), db: Session = Depends(get_db)):
     return views.device_out(run(registry.create_device, db, p, body.model_dump()))
 
 
 @router.get("/devices/{device_id}")
-def device(device_id: str, p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+def device(device_id: str, p: Principal = Depends(require("read", facility=True)), db: Session = Depends(get_db)):
     d = run(_get, db, Device, p, device_id)
     certificates = db.query(Calibration).filter(Calibration.organization_id == p.organization_id, Calibration.device_id == d.id).order_by(Calibration.calibrated_on.desc()).all()
     keys = db.query(DeviceKey).filter(DeviceKey.organization_id == p.organization_id, DeviceKey.device_id == d.id).order_by(DeviceKey.created_at.desc()).all()
@@ -180,7 +180,7 @@ def _calibration(c):
 
 
 @router.post("/devices/{device_id}/state")
-def move_device(device_id: str, body: MoveIn, p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+def move_device(device_id: str, body: MoveIn, p: Principal = Depends(require("read", facility=True)), db: Session = Depends(get_db)):
     return views.device_out(run(registry.move_device, db, p, device_id, body.state, body.reason))
 
 
@@ -197,22 +197,22 @@ def revoke_key(key_id: str, body: WhyIn, p: Principal = Depends(require("admin")
 
 
 @router.post("/devices/{device_id}/calibrations", status_code=201)
-def create_calibration(device_id: str, body: CalibrationIn, p: Principal = Depends(require("write")), db: Session = Depends(get_db)):
+def create_calibration(device_id: str, body: CalibrationIn, p: Principal = Depends(require("write", facility=True)), db: Session = Depends(get_db)):
     return _calibration(run(registry.create_calibration, db, p, device_id, body.model_dump()))
 
 
 @router.post("/calibrations/{calibration_id}/decision")
-def decide_calibration(calibration_id: str, body: DecisionIn, p: Principal = Depends(require("review")), db: Session = Depends(get_db)):
+def decide_calibration(calibration_id: str, body: DecisionIn, p: Principal = Depends(require("review", facility=True)), db: Session = Depends(get_db)):
     return _calibration(run(registry.decide, db, p, "CALIBRATION", calibration_id, body.approve, body.comment))
 
 
 @router.post("/points", status_code=201)
-def create_point(body: PointIn, p: Principal = Depends(require("write")), db: Session = Depends(get_db)):
+def create_point(body: PointIn, p: Principal = Depends(require("write", facility=True)), db: Session = Depends(get_db)):
     return views.point_out(run(registry.create_point, db, p, body.model_dump()))
 
 
 @router.get("/points/{point_id}")
-def point(point_id: str, p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+def point(point_id: str, p: Principal = Depends(require("read", facility=True)), db: Session = Depends(get_db)):
     row = run(_get, db, MeterPoint, p, point_id)
     settings = db.query(MeterSetting).filter(MeterSetting.organization_id == p.organization_id, MeterSetting.point_id == row.id).order_by(MeterSetting.version.desc()).all()
     decided = registry.decisions(db, p, [s.id for s in settings])
@@ -221,38 +221,38 @@ def point(point_id: str, p: Principal = Depends(require("read")), db: Session = 
 
 
 @router.post("/points/{point_id}/settings", status_code=201)
-def propose_setting(point_id: str, body: SettingIn, p: Principal = Depends(require("write")), db: Session = Depends(get_db)):
+def propose_setting(point_id: str, body: SettingIn, p: Principal = Depends(require("write", facility=True)), db: Session = Depends(get_db)):
     if body.valid_from.tzinfo is None:
         raise HTTPException(422, "The time needs its zone", headers={"X-Error-Code": "TIME_WITHOUT_ZONE"})
     return views.setting_out(run(registry.propose_setting, db, p, point_id, {**body.model_dump(exclude={"content"}), "content": body.content.model_dump(exclude_none=True)}), "WAITING")
 
 
 @router.post("/settings/{setting_id}/decision")
-def decide_setting(setting_id: str, body: DecisionIn, p: Principal = Depends(require("review")), db: Session = Depends(get_db)):
+def decide_setting(setting_id: str, body: DecisionIn, p: Principal = Depends(require("review", facility=True)), db: Session = Depends(get_db)):
     return views.setting_out(run(registry.decide, db, p, "SETTING", setting_id, body.approve, body.comment), "APPROVED" if body.approve else "REJECTED")
 
 
 # --- what the readings say ---------------------------------------------------------------------------------------------------
 
 @router.get("/points/{point_id}/report")
-def report(point_id: str, start: dt.date, end: dt.date, step: Literal["quarter", "hour", "day"] = "hour", p: Principal = Depends(limited("map", "read")), db: Session = Depends(get_db)):
+def report(point_id: str, start: dt.date, end: dt.date, step: Literal["quarter", "hour", "day"] = "hour", p: Principal = Depends(limited("map", "read", facility=True)), db: Session = Depends(get_db)):
     return run(views.point_report, db, p, point_id, start, end, step)
 
 
 @router.get("/points/{point_id}/readings")
-def raw(point_id: str, start: dt.datetime, end: dt.datetime, limit: int = Query(200, ge=1, le=2000), p: Principal = Depends(limited("map", "read")), db: Session = Depends(get_db)):
+def raw(point_id: str, start: dt.datetime, end: dt.datetime, limit: int = Query(200, ge=1, le=2000), p: Principal = Depends(limited("map", "read", facility=True)), db: Session = Depends(get_db)):
     if start.tzinfo is None or end.tzinfo is None:
         raise HTTPException(422, "The time needs its zone", headers={"X-Error-Code": "TIME_WITHOUT_ZONE"})
     return run(views.raw_readings, db, p, point_id, start, end, limit)
 
 
 @router.get("/balance")
-def balance(facility_id: str = Query(max_length=36), start: dt.date = Query(), end: dt.date = Query(), p: Principal = Depends(limited("calculate", "read")), db: Session = Depends(get_db)):
+def balance(facility_id: str = Query(max_length=36), start: dt.date = Query(), end: dt.date = Query(), p: Principal = Depends(limited("calculate", "read", facility=True)), db: Session = Depends(get_db)):
     return run(views.balance, db, p, facility_id, start, end)
 
 
 @router.get("/bills")
-def bills(facility_id: Optional[str] = Query(None, max_length=36), p: Principal = Depends(limited("calculate", "read")), db: Session = Depends(get_db)):
+def bills(facility_id: Optional[str] = Query(None, max_length=36), p: Principal = Depends(limited("calculate", "read", facility=True)), db: Session = Depends(get_db)):
     return run(views.bills, db, p, facility_id)
 
 
@@ -263,7 +263,7 @@ class DraftIn(Strict):
 
 
 @router.post("/points/{point_id}/draft", status_code=201)
-def draft(point_id: str, body: DraftIn, p: Principal = Depends(require("write")), db: Session = Depends(get_db)):
+def draft(point_id: str, body: DraftIn, p: Principal = Depends(require("write", facility=True)), db: Session = Depends(get_db)):
     return ledger_out(run(views.draft_activity, db, p, point_id, body.period_id, body.start, body.end))
 
 
@@ -279,22 +279,22 @@ class IncidentIn(Strict):
 
 @router.get("/incidents")
 def list_incidents(facility_id: Optional[str] = Query(None, max_length=36), subject_id: Optional[str] = Query(None, max_length=36), only_open: bool = False, limit: int = Limit,
-                   offset: int = Offset, p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+                   offset: int = Offset, p: Principal = Depends(require("read", facility=True)), db: Session = Depends(get_db)):
     return run(incidents.listing, db, p, facility_id, subject_id, only_open, limit, offset)
 
 
 @router.post("/incidents/check")
-def check_incidents(p: Principal = Depends(limited("calculate", "write")), db: Session = Depends(get_db)):
+def check_incidents(p: Principal = Depends(limited("calculate", "write", facility=True)), db: Session = Depends(get_db)):
     return run(incidents.check, db, p)
 
 
 @router.get("/incidents/{incident_id}")
-def incident(incident_id: str, p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+def incident(incident_id: str, p: Principal = Depends(require("read", facility=True)), db: Session = Depends(get_db)):
     return run(incidents.detail, db, p, incident_id)
 
 
 @router.post("/incidents/{incident_id}")
-def act(incident_id: str, body: IncidentIn, p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+def act(incident_id: str, body: IncidentIn, p: Principal = Depends(require("read", facility=True)), db: Session = Depends(get_db)):
     done = run(incidents.act, db, p, incident_id, body.action, body.comment, body.assigned_to, body.outcome, body.evidence_document_id)
     return run(incidents.detail, db, p, done.id)
 

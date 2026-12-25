@@ -16,7 +16,9 @@ from esg_harness import ESGApiTestCase, pdf_page  # noqa: E402
 from sqlalchemy import select  # noqa: E402
 from esg_rag import demo, document_store  # noqa: E402
 from esg_rag.database import EsgBase  # noqa: E402
-from esg_rag.models import ESGMembership  # noqa: E402
+from esg_rag import tenancy  # noqa: E402
+from esg_rag.ledger_models import Facility  # noqa: E402
+from esg_rag.models import ESGMembership, FacilityAssignment  # noqa: E402
 from esg_rag.ratelimit import SlidingWindow  # noqa: E402
 
 API = "/api/esg"
@@ -154,11 +156,8 @@ class TestCrossTenantSweep(ESGApiTestCase):
         steps("POST", f"meters/devices/{real}/calibrations", "contributor", {
             "calibrated_on": "2026-01-01", "valid_until": "2027-01-01", "laboratory": "sweep", "certificate_no": "sweep", "evidence_id": mine["esg_evidence_document"][0]["id"]})
 
-    def test_no_route_reads_or_changes_another_organisation(self):
-        self.fill_empty_tables(self.rows(self.owner["organization_id"]))
-        mine = self.both(self.owner)
-        ids = {t: [r["id"] for r in rows if "id" in r] for t, rows in mine.items()}  # a reading has no id of its own
-        secret = {i for rows in ids.values() for i in rows if isinstance(i, str)}
+    def try_every_route(self, ids, secret, people, expected):
+        """Every operation that takes a record, called by these people with the ids of others. `expected` names what is wrong with the answers."""
         spec = self.client.app.openapi()
         defs = spec["components"]["schemas"]
         tried, problems = 0, []
@@ -192,24 +191,71 @@ class TestCrossTenantSweep(ESGApiTestCase):
                 if not (record or query or hit):
                     continue
                 answers = []
-                for person in ("owner", "reviewer", "supplier"):
+                for person, headers in people.items():
                     files = {"file": ("sweep.pdf", pdf_page("Sweep"))} if "multipart/form-data" in content else None
-                    res = self.client.request(method.upper(), url, params={**choices, **query}, json=body, files=files,
-                                              headers=self.as_(self.other, person))
+                    res = self.client.request(method.upper(), url, params={**choices, **query}, json=body, files=files, headers=headers)
                     tried += 1
                     empty = res.status_code == 200 and (res.json() == [] or (res.json() or {}).get("items") == [])
                     answers.append("empty list" if empty else res.status_code)
                     if any(i in res.text for i in secret if i not in url and i not in str(body) and i not in str(query)):
-                        problems.append(f"{method} {path} as {person}: answer holds another organisation's record")
-                if record and not {404, "empty list"} & set(answers):
-                    problems.append(f"{method} {path}: {answers}, expected 404 or an empty list")
-                if hit and any(a in (200, 201) for a in answers):
-                    problems.append(f"{method} {path}: accepted {hit} of another organisation")
+                        problems.append(f"{method} {path} as {person}: the answer holds a record of others")
+                problems += expected(f"{method} {path}", record, hit, answers)
+        return tried, problems
+
+    def test_no_route_reads_or_changes_another_organisation(self):
+        self.fill_empty_tables(self.rows(self.owner["organization_id"]))
+        mine = self.both(self.owner)
+        ids = {t: [r["id"] for r in rows if "id" in r] for t, rows in mine.items()}  # a reading has no id of its own
+        secret = {i for rows in ids.values() for i in rows if isinstance(i, str)}
+        def expected(route, record, hit, answers):
+            if record and not {404, "empty list"} & set(answers):
+                yield f"{route}: {answers}, expected 404 or an empty list"
+            if hit and any(a in (200, 201) for a in answers):
+                yield f"{route}: accepted {hit} of another organisation"
+
+        tried, problems = self.try_every_route(ids, secret, {p: self.as_(self.other, p) for p in ("owner", "reviewer", "supplier")}, expected)
         self.assertEqual(problems, [])
         self.assertGreater(tried, 100)
         self.assertEqual(self.both(self.owner), mine, "another organisation changed these records")
         kept = {t: r for t, r in self.both(self.other).items() if t != "esg_audit_event"}
         self.assertFalse([i for i in secret if i in str(kept)], "a record of this organisation points at another one")
+
+    def test_nobody_limited_to_one_facility_reaches_another(self):
+        """The same calls inside one organisation: people of one facility with the ids of the others (P09-R01)."""
+        self.fill_empty_tables(self.rows(self.owner["organization_id"]))
+        org, people = self.owner["organization_id"], {}
+        with self.Session() as db:
+            own = Facility(organization_id=org, legal_entity_id=db.query(Facility.legal_entity_id).filter(Facility.organization_id == org).first()[0], name="Own site", country="BD", grid_region="BD")
+            db.add(own)
+            for role in ("facility_manager", "facility_operator", "auditor", "sustainability_controller"):
+                sub = f"limited-{role}"
+                db.add(ESGMembership(organization_id=org, user_sub=sub, role=role, facility_access="ASSIGNED"))
+                db.flush()
+                db.add(FacilityAssignment(organization_id=org, user_sub=sub, facility_id=own.id, created_by="test"))
+                people[role] = {"Authorization": "Bearer " + demo.mint_token(sub=sub, exp_seconds=300, is_demo=True, email_verified=False)}
+            own_id = own.id
+            db.commit()
+        mine = self.both(self.owner)
+        ids = {t: [r["id"] for r in rows if "id" in r and own_id not in (r["id"], r.get("facility_id"))] for t, rows in mine.items()}
+        hidden = {i for t in list(tenancy.BY_FACILITY) + list(tenancy.BY_PARENT) for i in ids[t] if isinstance(i, str)}
+        self.assertGreater(len(hidden), 50)
+
+        def expected(route, record, hit, answers):
+            whole = any(f"/{w}/" in route + "/" or route.endswith("/" + w) for w in ("bill-parameters", "bill-profiles"))  # definitions of the whole organisation
+            if not whole and set(answers) - {403, 404, 422, 413, "empty list"}:
+                yield f"{route}: {answers}"
+
+        tried, problems = self.try_every_route(ids, hidden, people, expected)
+        self.assertEqual(problems, [])
+        self.assertGreater(tried, 300)
+        after = self.both(self.owner)
+        for t in mine:
+            if t != "esg_audit_event":
+                self.assertEqual(after[t], mine[t], t)
+        for path in ("facilities", "meters/overview", "meters/incidents", "meters/bills", "evidence-documents", "bills"):
+            r = self.client.get(f"{API}/{path}", headers=people["auditor"])
+            self.assertEqual(r.status_code, 200, path)
+            self.assertFalse([i for i in hidden if i in r.text], path)
 
     def test_document_chunk(self):
         h = self.as_(self.owner, "contributor")

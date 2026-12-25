@@ -19,7 +19,7 @@ from .ledger import _assert_independent_reviewer, _get, _jsonable, _need, _seria
 from .ledger_models import EvidenceDocument, Facility, _now
 from .meter_registry import _reason, approved_settings, note
 from .meter_tables import INCIDENT_CLOSED, INCIDENT_STATES, OUTCOMES, PHYSICAL, Device, Incident, MeterEvent, MeterPoint, MeterSetting
-from .models import ESGMembership
+from .models import ALL, ESGMembership, FacilityAssignment
 
 VERSION = f"{mq.VERSION}/{mf.VERSION}/incidents-1".replace("meter-", "")
 DAYS_BACK = 7
@@ -132,8 +132,8 @@ def act(db, principal, incident_id, action, comment=None, assigned_to=None, outc
     closing = action in ("resolve", "dismiss")
     if closing or action == "reopen":
         _need(principal, "review")
-    elif not (principal.can("write") or principal.can("review")):
-        _need(principal, "write")
+    else:
+        _need(principal, "operate")
     _serialize(db, principal)
     incident = _get(db, Incident, principal, incident_id)
     text = _reason(comment) if closing or action in ("comment", "reopen") else (comment or "").strip() or None
@@ -149,8 +149,10 @@ def act(db, principal, incident_id, action, comment=None, assigned_to=None, outc
         to, values = "OPEN", seen
     elif action == "investigate":
         who = assigned_to or principal.sub
-        if db.query(ESGMembership.id).filter(ESGMembership.organization_id == principal.organization_id, ESGMembership.user_sub == who).first() is None:
-            raise CodedError(422, "NOT_A_MEMBER", "Only a member of this organization can be asked to look into an incident")
+        member = db.query(ESGMembership).filter(ESGMembership.organization_id == principal.organization_id, ESGMembership.user_sub == who).first()
+        if member is None or member.facility_access != ALL and db.query(FacilityAssignment.id).filter(
+                FacilityAssignment.organization_id == principal.organization_id, FacilityAssignment.user_sub == who, FacilityAssignment.facility_id == incident.facility_id).first() is None:
+            raise CodedError(422, "NOT_A_MEMBER", "Only a member of this organization who works at this facility can be asked to look into an incident")
         to, values = "INVESTIGATING", {**seen, "assigned_to": who}
         extra["assigned_to"] = who
     elif closing:

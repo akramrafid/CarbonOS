@@ -156,7 +156,7 @@ def list_my_organizations(identity: Identity = Depends(get_identity), db: Sessio
         .order_by(ESGOrganization.name)
         .all()
     )
-    return [{"id": o.id, "name": o.name, "is_demo": o.is_demo, "role": m.role} for m, o in rows]
+    return [{"id": o.id, "name": o.name, "is_demo": o.is_demo, "role": m.role, "facility_access": m.facility_access} for m, o in rows]
 
 @router.get("/health")
 def esg_health_check():

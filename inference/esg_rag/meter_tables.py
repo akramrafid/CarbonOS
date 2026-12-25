@@ -5,7 +5,7 @@ Two rules are held by the database itself, whatever the service does: a point, i
 or SIMULATED, that nobody can change; and no record of the ledger can come from a point that is not PHYSICAL. Everything except the
 state of a device, a key and an incident is append-only.
 """
-from sqlalchemy import JSON, CheckConstraint, Column, Date, DateTime, ForeignKey, ForeignKeyConstraint, Index, Integer, Numeric, PrimaryKeyConstraint, String, Text, UniqueConstraint, event, text
+from sqlalchemy import JSON, Boolean, CheckConstraint, Column, Date, DateTime, ForeignKey, ForeignKeyConstraint, Index, Integer, Numeric, PrimaryKeyConstraint, String, Text, UniqueConstraint, event, text
 
 from .compliance_tables import _own, _protect, _when
 from .database import EsgBase
@@ -266,6 +266,133 @@ class Incident(EsgBase):
     close_reason = Column(Text)
 
 
+# --- since migration 0026: checks by a timer, notices, how long readings are kept -------------------------------------
+
+RUN_RESULTS = ("DONE", "FAILED", "INTERRUPTED")
+SINKS = ("TEST_SINK",)  # where a notice may go. Mail, telephone and web addresses are not here: nobody has authorized them
+NOTICE_KINDS = ("OPENED", "OVERDUE")
+NOTICE_STATES = ("WAITING", "DELIVERED", "HELD_BACK", "FAILED")
+POLICY_STATES = ("PROPOSED", "APPROVED", "REJECTED")
+
+
+class MeterWatch(EsgBase):
+    """Whether and how often the rules look at one facility by themselves, and how the last look went. The queue is this table."""
+    __tablename__ = "esg_meter_watch"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "facility_id", name="uq_esg_meter_watch_facility"), _own("esg_meter_watch", "facility_id", "esg_facility", "facility"),
+        CheckConstraint("every_minutes BETWEEN 5 AND 1440", name="ck_esg_meter_watch_every"), CheckConstraint("quiet_minutes BETWEEN 0 AND 10080", name="ck_esg_meter_watch_quiet"),
+        CheckConstraint("notify_from IN ('high','medium','low','none')", name="ck_esg_meter_watch_notify"),
+        Index("ix_esg_meter_watch_due", "enabled", "due_at"),
+    )
+    id = Column(String(36), primary_key=True, default=_id)
+    organization_id = _org_fk()
+    facility_id = _text(36)
+    enabled = Column(Boolean, nullable=False, default=False)
+    every_minutes = Column(Integer, nullable=False, default=15)
+    quiet_minutes = Column(Integer, nullable=False, default=240)  # after a notice about a meter and rule, the next one waits
+    notify_from = _text(6)
+    due_at = Column(DateTime(timezone=True), nullable=False)
+    lease_until = _when(null=True)  # a worker has it until then; after that another one may take it
+    lease_by = _text(80, null=True)
+    failures = Column(Integer, nullable=False, default=0)  # in a row
+    last_error = _text(60, null=True)
+    last_run_at = _when(null=True)
+    last_done_at = _when(null=True)
+    changed_by = _text(255)
+    changed_at = _when()
+
+
+class MeterWatchRun(EsgBase):
+    """One look, by the timer or by a person. A due time is finished once, whatever happens to the workers."""
+    __tablename__ = "esg_meter_watch_run"
+    __table_args__ = (
+        _own("esg_meter_watch_run", "facility_id", "esg_facility", "facility"), CheckConstraint(_in("result", RUN_RESULTS), name="ck_esg_meter_watch_run_result"),
+        Index("uq_esg_meter_watch_run_done", "organization_id", "facility_id", "due_at", unique=True, postgresql_where=text("result = 'DONE'"), sqlite_where=text("result = 'DONE'")),
+        Index("ix_esg_meter_watch_run_time", "organization_id", "facility_id", "finished_at"),
+    )
+    id = Column(String(36), primary_key=True, default=_id)
+    organization_id = _org_fk()
+    facility_id = _text(36)
+    due_at = Column(DateTime(timezone=True), nullable=False)
+    started_at = Column(DateTime(timezone=True), nullable=False)
+    finished_at = Column(DateTime(timezone=True), nullable=False)
+    result = _text(12)
+    person = _text(255)
+    found = Column(Integer, nullable=False, default=0)
+    continued = Column(Integer, nullable=False, default=0)
+    error = _text(60, null=True)
+
+
+class Notice(EsgBase):
+    """A message about an incident for somebody who is not looking. It is written with the incident and delivered afterwards, so that
+    neither a crash nor a dead address loses it or sends it twice."""
+    __tablename__ = "esg_notice"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "incident_id", "kind", name="uq_esg_notice_once"), _own("esg_notice", "facility_id", "esg_facility", "facility"),
+        CheckConstraint(_in("kind", NOTICE_KINDS), name="ck_esg_notice_kind"), CheckConstraint(_in("state", NOTICE_STATES), name="ck_esg_notice_state"),
+        CheckConstraint(_in("sink", SINKS), name="ck_esg_notice_sink"), Index("ix_esg_notice_waiting", "organization_id", "facility_id", "state"),
+    )
+    id = Column(String(36), primary_key=True, default=_id)
+    organization_id = _org_fk()
+    facility_id = _text(36)
+    incident_id = Column(String(36), ForeignKey("esg_incident.id", ondelete="CASCADE"), nullable=False, index=True)
+    subject_id = _text(36)
+    rule = _text(40)
+    severity = _text(6)
+    kind = _text(10)
+    sink = _text(20)
+    state = _text(10)
+    attempts = Column(Integer, nullable=False, default=0)
+    error = _text(60, null=True)
+    created_at = _when()
+    next_at = _when()
+    delivered_at = _when(null=True)
+
+
+class RetentionPolicy(EsgBase):
+    """How long readings are kept, as a proposal of one person that another one approves. Nothing in this software deletes a reading."""
+    __tablename__ = "esg_retention_policy"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "version", name="uq_esg_retention_policy_version"), CheckConstraint(_in("state", POLICY_STATES), name="ck_esg_retention_policy_state"),
+        CheckConstraint("archive_after_days IS NULL OR archive_after_days >= 400", name="ck_esg_retention_policy_archive"),
+        CheckConstraint("keep_days IS NULL OR (keep_days >= 1825 AND archive_after_days IS NOT NULL AND keep_days > archive_after_days)", name="ck_esg_retention_policy_keep"),
+        CheckConstraint("(state = 'PROPOSED') = (decided_by IS NULL)", name="ck_esg_retention_policy_decided"),
+        CheckConstraint("decided_by IS NULL OR decided_by <> created_by", name="ck_esg_retention_policy_two_people"),
+    )
+    id = Column(String(36), primary_key=True, default=_id)
+    organization_id = _org_fk()
+    version = Column(Integer, nullable=False)
+    archive_after_days = Column(Integer)  # NULL: no archive
+    keep_days = Column(Integer)           # NULL: without end
+    hold = Column(Boolean, nullable=False, default=False)  # a dispute or an audit: nothing counts as "may go"
+    state = _text(10)
+    reason = Column(Text, nullable=False)
+    created_by = _text(255)
+    created_at = _when()
+    decided_by = _text(255, null=True)
+    decided_at = _when(null=True)
+    decision = Column(Text)
+
+
+class Archive(EsgBase):
+    """A copy of old readings of one facility in one file, with its checksum. The readings stay in the table."""
+    __tablename__ = "esg_archive"
+    __table_args__ = (_own("esg_archive", "facility_id", "esg_facility", "facility"), CheckConstraint("until > since", name="ck_esg_archive_time"),
+                      UniqueConstraint("organization_id", "facility_id", "until", name="uq_esg_archive_until"))
+    id = Column(String(36), primary_key=True, default=_id)
+    organization_id = _org_fk()
+    facility_id = _text(36)
+    policy_id = Column(String(36), ForeignKey("esg_retention_policy.id", ondelete="CASCADE"), nullable=False, index=True)
+    since = Column(DateTime(timezone=True), nullable=False)
+    until = Column(DateTime(timezone=True), nullable=False)
+    readings = Column(Integer, nullable=False)
+    content_sha256 = _text(64)
+    file_sha256 = _text(64)
+    bytes = Column(Integer, nullable=False)
+    created_by = _text(255)
+    created_at = _when()
+
+
 def rule_ddl(dialect: str):
     """The two rules of this module that no key can express. Used by migration 0024 and by create_all."""
     foreign = ("NEW.meter_point_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM esg_meter_point p WHERE p.id = NEW.meter_point_id "
@@ -286,7 +413,7 @@ def rule_ddl(dialect: str):
         "esg_device_fixed", "esg_device", "UPDATE", f"{changed} OR OLD.state = 'REMOVED'", fixed_text)
 
 
-for _model in (MeterPoint, MeterSetting, MeterEvent, Calibration, ReadingBatch, Reading):
+for _model in (MeterPoint, MeterSetting, MeterEvent, Calibration, ReadingBatch, Reading, MeterWatchRun, Archive):
     event.listen(_model.__table__, "after_create", _protect)
 
 
