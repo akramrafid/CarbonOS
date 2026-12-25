@@ -336,14 +336,12 @@ test('Phase 2 Enforcement: Inter-module vertical spacing capped at py-16 (64px) 
   );
 });
 
-test('Phase 2 Tailwind Config: maps semantic tokens and MFS brands', () => {
+test('Phase 2 Tailwind Config: maps semantic tokens, and has no payment brands', () => {
   const twPath = path.join(ROOT, 'tailwind.config.js');
   const twCode = fs.readFileSync(twPath, 'utf-8');
 
   assert.ok(twCode.includes("canvas: 'var(--color-bg-canvas)'"), 'tailwind.config.js must wire bg.canvas');
   assert.ok(twCode.includes("surface: 'var(--color-bg-surface)'"), 'tailwind.config.js must wire bg.surface');
   assert.ok(twCode.includes("primary: 'var(--color-fg-primary)'"), 'tailwind.config.js must wire fg.primary');
-  assert.ok(twCode.includes("bkash: 'var(--color-brand-bkash)'"), 'tailwind.config.js must wire brand bkash');
-  assert.ok(twCode.includes("nagad: 'var(--color-brand-nagad)'"), 'tailwind.config.js must wire brand nagad');
-  assert.ok(twCode.includes("rocket: 'var(--color-brand-rocket)'"), 'tailwind.config.js must wire brand rocket');
+  assert.doesNotMatch(twCode, /bkash|nagad|rocket/, 'no payment system exists');
 });

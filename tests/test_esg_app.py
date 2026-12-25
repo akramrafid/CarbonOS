@@ -43,6 +43,13 @@ class AppConfigTest(unittest.TestCase):
         self.assertEqual(client.get("/healthz").headers["x-content-type-options"], "nosniff")
         self.assertEqual(client.get("/api/esg/periods").status_code, 401)
 
+    def test_large_answers_are_compressed_and_small_ones_are_not(self):
+        client = TestClient(esg_app.app)
+        large = client.get("/openapi.json", headers={"Accept-Encoding": "gzip"})
+        self.assertEqual(large.headers["content-encoding"], "gzip")
+        self.assertIn("paths", large.json())
+        self.assertNotIn("content-encoding", client.get("/healthz").headers)
+
 
 if __name__ == "__main__":
     unittest.main()

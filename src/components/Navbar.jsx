@@ -18,7 +18,6 @@ import {
   SolarMapWave,
   SolarTable,
   SolarVerified,
-  SolarChartSquare,
   SolarLeaf,
   SolarLayers,
   SolarCpu,
@@ -44,81 +43,16 @@ const PRIMARY_NAV_LINKS = [
 ];
 
 const PLATFORM_CORE_MODULES = [
-  {
-    id: 'ESG Bill Intake',
-    key: 'esgIntake',
-    descKey: 'descEsgIntake',
-    fallbackDesc: 'Extract utility bills with page-level evidence and human sign-off.',
-    path: '/platform/esg',
-    Icon: SolarBillCheck,
-    studioIcon: 'evidence-vault',
-  },
-  {
-    id: 'GIS Biomass Heatmap',
-    key: 'biomassHeatmap',
-    descKey: 'descBiomassHeatmap',
-    fallbackDesc: 'Copernicus Sentinel satellite dMRV and pixel biomass inspector.',
-    path: '/carbon-monitoring',
-    Icon: SolarMapWave,
-    studioIcon: 'climate-atlas',
-  },
-  {
-    id: 'Carbon Ledger',
-    key: 'carbonLedger',
-    descKey: 'descCarbonLedger',
-    fallbackDesc: 'Scope 1–3 emissions ledger with reproducible calculation formulas.',
-    path: '/platform/carbon-registry',
-    Icon: SolarTable,
-    studioIcon: 'carbon-ledger',
-  },
-  {
-    id: 'Audit & Verification',
-    key: 'verification',
-    descKey: 'descVerification',
-    fallbackDesc: 'Approval separation, review logs, and assurance-ready evidence packs.',
-    path: '/platform/verification-workflow',
-    Icon: SolarVerified,
-    studioIcon: 'compliance-hub',
-  },
+  { key: 'carbonLedger', descKey: 'descCarbonLedger', path: '/platform/esg', Icon: SolarTable, studioIcon: 'carbon-ledger' },
+  { key: 'esgIntake', descKey: 'descEsgIntake', path: '/platform/esg?section=evidence', Icon: SolarBillCheck, studioIcon: 'evidence-vault' },
+  { key: 'reports', descKey: 'descReports', path: '/platform/esg?section=periods', Icon: SolarVerified, studioIcon: 'compliance-hub' },
 ];
 
 const PLATFORM_SYSTEM_MODULES = [
-  {
-    id: 'SaaS Accounting',
-    key: 'saasAccounting',
-    descKey: 'descSaasAccounting',
-    fallbackDesc: 'Facility-level inventory workspace and locked reporting periods.',
-    path: '/platform/saas-dashboard',
-    Icon: SolarChartSquare,
-    studioIcon: 'saas-analytics',
-  },
-  {
-    id: 'Farmers AI',
-    key: 'farmersAi',
-    descKey: 'descFarmersAi',
-    fallbackDesc: 'Field telemetry, crop diagnostics, and cooperative MFS payouts.',
-    path: '/farmers-ai',
-    Icon: SolarLeaf,
-    studioIcon: 'farmers-leaf',
-  },
-  {
-    id: 'How It Works',
-    key: 'howItWorks',
-    descKey: 'descHowItWorks',
-    fallbackDesc: 'End-to-end walkthrough from raw utility invoice to final disclosure.',
-    path: '/how-it-works',
-    Icon: SolarLayers,
-    studioIcon: 'how-it-works-layers',
-  },
-  {
-    id: 'Technology',
-    key: 'technology',
-    descKey: 'descTechnology',
-    fallbackDesc: 'Exact decimal engine, SHA-256 document hashing, and MRV stack.',
-    path: '/technology',
-    Icon: SolarCpu,
-    studioIcon: 'ai-processor',
-  },
+  { key: 'biomassHeatmap', descKey: 'descBiomassHeatmap', path: '/carbon-monitoring', Icon: SolarMapWave, studioIcon: 'climate-atlas' },
+  { key: 'cropCheck', descKey: 'descCropCheck', path: '/farmers-ai', Icon: SolarLeaf, studioIcon: 'farmers-leaf' },
+  { key: 'howItWorks', descKey: 'descHowItWorks', path: '/how-it-works', Icon: SolarLayers, studioIcon: 'how-it-works-layers' },
+  { key: 'technology', descKey: 'descTechnology', path: '/technology', Icon: SolarCpu, studioIcon: 'ai-processor' },
 ];
 
 const DRAWER_MODULES = [...PLATFORM_CORE_MODULES, ...PLATFORM_SYSTEM_MODULES];
@@ -384,7 +318,7 @@ const Navbar = () => {
       >
         <nav
           data-floating-nav="true"
-          aria-label="Primary navigation"
+          aria-label={t('a11y.primaryNav')}
           className="relative mx-auto flex h-16 lg:h-[72px] w-full max-w-7xl items-center justify-between gap-2 xl:gap-4 px-3 sm:px-6 lg:px-8"
         >
           {/* Left: Official CarbonZero Brand Lockup */}
@@ -535,7 +469,7 @@ const Navbar = () => {
               onClick={closePlatform}
               className="hidden sm:inline-flex lg:hidden xl:inline-flex items-center gap-1.5 font-sans text-[13px] font-medium text-fg-secondary hover:text-fg-primary hover:bg-bg-elevated px-3 rounded-full transition-[color,background-color,transform] duration-150 active:scale-[0.98] min-h-[44px] whitespace-nowrap focus-ring-standard"
             >
-              <span>{t('nav.signIn', 'Sign In')}</span>
+              <span>{t('nav.signIn')}</span>
               <LogIn size={15} aria-hidden="true" />
             </Link>
 
@@ -546,7 +480,7 @@ const Navbar = () => {
               aria-current={pathname === '/pilot' ? 'page' : undefined}
               className="hidden lg:inline-flex items-center gap-1.5 font-sans text-[13px] font-semibold text-fg-inverse bg-accent hover:bg-accent-hover px-4 xl:px-5 rounded-full whitespace-nowrap shrink-0 h-11 min-h-[44px] active:scale-[0.97] cos-header-cta focus-ring-standard"
             >
-              <span>{t('nav.requestPilot', 'Request a Pilot')}</span>
+              <span>{t('nav.requestPilot')}</span>
               <ArrowUpRight size={15} aria-hidden="true" className="cos-header-cta-arrow" />
             </Link>
 
@@ -576,14 +510,14 @@ const Navbar = () => {
                 {/* Top Architecture Strip */}
                 <div className="flex items-center justify-between border-b border-border-subtle px-5 py-3 bg-bg-muted/45">
                   <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-fg-muted">
-                    {t('nav.architectureLabel', 'CarbonOS Platform')}
+                    {t('nav.architectureLabel')}
                   </span>
                   <Link
                     href="/#platform"
                     onClick={(e) => handleHashClick(e, 'platform')}
                     className="group inline-flex items-center gap-1.5 font-sans text-xs font-semibold text-fg-accent hover:underline focus-ring-standard rounded px-1 py-0.5"
                   >
-                    <span>{t('nav.platformOverview', 'Platform overview')}</span>
+                    <span>{t('nav.platformOverview')}</span>
                     <ArrowRight
                       size={14}
                       aria-hidden="true"
@@ -597,7 +531,7 @@ const Navbar = () => {
                   {/* Column 1: Core Accounting & MRV */}
                   <div className="space-y-1">
                     <p className="px-2.5 pb-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-fg-muted">
-                      {t('nav.coreWorkspace', 'Core Accounting & MRV')}
+                      {t('nav.coreWorkspace')}
                     </p>
                     {PLATFORM_CORE_MODULES.map((item) => {
                       const isCurrent = pathname === item.path;
@@ -630,7 +564,7 @@ const Navbar = () => {
                               />
                             </span>
                             <span className="mt-0.5 block font-sans text-xs leading-snug text-fg-muted line-clamp-2">
-                              {t(`nav.${item.descKey}`, item.fallbackDesc)}
+                              {t(`nav.${item.descKey}`)}
                             </span>
                           </span>
                         </Link>
@@ -641,7 +575,7 @@ const Navbar = () => {
                   {/* Column 2: Field & Architecture */}
                   <div className="space-y-1 border-l border-border-subtle pl-5">
                     <p className="px-2.5 pb-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-fg-muted">
-                      {t('nav.fieldAndSystem', 'Field & Architecture')}
+                      {t('nav.fieldAndSystem')}
                     </p>
                     {PLATFORM_SYSTEM_MODULES.map((item) => {
                       const isCurrent = pathname === item.path;
@@ -674,7 +608,7 @@ const Navbar = () => {
                               />
                             </span>
                             <span className="mt-0.5 block font-sans text-xs leading-snug text-fg-muted line-clamp-2">
-                              {t(`nav.${item.descKey}`, item.fallbackDesc)}
+                              {t(`nav.${item.descKey}`)}
                             </span>
                           </span>
                         </Link>
@@ -688,7 +622,7 @@ const Navbar = () => {
                   <div className="flex items-center gap-2 min-w-0 text-xs text-fg-secondary">
                     <SolarShieldCheck size={16} aria-hidden="true" className="shrink-0 text-fg-accent" />
                     <span className="truncate font-sans">
-                      {t('nav.trustStrip', 'Deterministic decimal math · Human-reviewed evidence · Traceable provenance')}
+                      {t('nav.trustStrip')}
                     </span>
                   </div>
                   <Link
@@ -696,7 +630,7 @@ const Navbar = () => {
                     onClick={closePlatform}
                     className="group shrink-0 inline-flex items-center gap-1 font-sans text-xs font-semibold text-fg-primary hover:text-fg-accent transition-colors duration-150 focus-ring-standard rounded px-1 py-0.5"
                   >
-                    <span>{t('nav.industrySolutions', 'Industry solutions')}</span>
+                    <span>{t('nav.industrySolutions')}</span>
                     <ArrowUpRight
                       size={14}
                       aria-hidden="true"
@@ -729,7 +663,7 @@ const Navbar = () => {
             id="mobile-menu-drawer"
             role="dialog"
             aria-modal="true"
-            aria-label="Mobile navigation menu"
+            aria-label={t('a11y.mobileNav')}
             onClick={(e) => e.stopPropagation()}
             className="cos-drawer-sheet fixed inset-y-0 right-0 w-full max-w-sm bg-bg-surface border-l border-border-subtle shadow-2xl flex flex-col overflow-y-auto pt-[max(1rem,env(safe-area-inset-top,1rem))] pb-[max(1.5rem,env(safe-area-inset-bottom,1.5rem))] px-5"
           >
@@ -746,7 +680,7 @@ const Navbar = () => {
               <button
                 type="button"
                 onClick={closeMenu}
-                aria-label="Close navigation menu"
+                aria-label={t('a11y.closeNav')}
                 className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full border border-border-subtle bg-bg-muted/70 text-fg-secondary hover:text-fg-primary hover:bg-bg-elevated active:scale-[0.96] transition-[color,background-color,transform] duration-150 focus-ring-standard"
               >
                 <X size={20} aria-hidden="true" />
@@ -756,7 +690,7 @@ const Navbar = () => {
             {/* Primary Links */}
             <div className="py-4 space-y-1">
               <p className="px-2 pb-1.5 text-[11px] font-mono font-semibold uppercase tracking-[0.14em] text-fg-muted">
-                {t('nav.menuPrimary', 'Primary')}
+                {t('nav.menuPrimary')}
               </p>
               {PRIMARY_NAV_LINKS.map((item) => {
                 const NavIcon = item.Icon;
@@ -809,7 +743,7 @@ const Navbar = () => {
             {/* Platform Modules */}
             <div className="py-4 border-t border-border-subtle space-y-1">
               <p className="px-2 pb-1.5 text-[11px] font-mono font-semibold uppercase tracking-[0.14em] text-fg-muted">
-                {t('nav.menuModules', 'Platform & Modules')}
+                {t('nav.menuModules')}
               </p>
               {DRAWER_MODULES.map((item) => {
                 const ModuleIcon = item.Icon;
@@ -834,7 +768,7 @@ const Navbar = () => {
                         {t(`nav.${item.key}`, item.id)}
                       </span>
                       <span className="block text-xs text-fg-muted line-clamp-1">
-                        {t(`nav.${item.descKey}`, item.fallbackDesc)}
+                        {t(`nav.${item.descKey}`)}
                       </span>
                     </span>
                   </Link>
@@ -849,7 +783,7 @@ const Navbar = () => {
                 onClick={closeMenu}
                 className="w-full bg-accent hover:bg-accent-hover text-fg-inverse font-sans font-semibold text-sm px-5 py-3 rounded-full flex items-center justify-center gap-2 min-h-[48px] active:scale-[0.98] cos-header-cta focus-ring-standard"
               >
-                <span>{t('nav.requestPilot', 'Request a Pilot')}</span>
+                <span>{t('nav.requestPilot')}</span>
                 <ArrowUpRight size={16} aria-hidden="true" className="cos-header-cta-arrow" />
               </Link>
 
@@ -858,7 +792,7 @@ const Navbar = () => {
                 onClick={closeMenu}
                 className="w-full border border-border-strong bg-bg-muted hover:bg-bg-elevated text-fg-primary font-sans font-semibold text-sm px-5 py-3 rounded-full flex items-center justify-center gap-2 transition-[background-color,transform] duration-150 active:scale-[0.98] min-h-[48px] focus-ring-standard"
               >
-                <span>{t('nav.signInWorkspace', 'Sign In to Workspace')}</span>
+                <span>{t('nav.signInWorkspace')}</span>
                 <LogIn size={16} aria-hidden="true" />
               </Link>
             </div>

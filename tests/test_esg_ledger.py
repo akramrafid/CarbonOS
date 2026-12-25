@@ -104,7 +104,10 @@ class JourneyTest(LedgerTestCase):
 
         # Controlled restatement: new revision, old snapshot retained unchanged.
         self.call("POST", "user-a", f"/periods/{self.period}/restate", {"reason": ""}, status=422)
-        self.post("user-a", f"/periods/{self.period}/restate", {"reason": "Updated grid factor published"})
+        self.call("POST", "user-a", f"/periods/{self.period}/restate", {"reason": "Alone"}, status=409)
+        req = self.post("admin-a", f"/periods/{self.period}/restatement-requests",
+                        {"reason": "Updated grid factor published"})
+        self.post("user-a", f"/restatement-requests/{req['id']}/approve", {"comment": "Checked"})
         run2 = self.post("contrib-a", f"/periods/{self.period}/calculate")
         self.assertEqual(run2["scope2_location_kg"], "11110.500000")
         snap2 = self.post("admin-a", f"/periods/{self.period}/lock", {"calculation_run_id": run2["id"]})
@@ -114,7 +117,7 @@ class JourneyTest(LedgerTestCase):
         self.assertNotEqual(snap2["content_sha256"], snap["content_sha256"])
 
         actions = [e["action"] for e in self.call("GET", "user-a", "/audit-events?limit=200", status=200).json()["items"]]
-        for a in ("facility.create", "factor.approve", "activity.approve", "calculation.run", "period.lock", "period.restate"):
+        for a in ("facility.create", "factor.approve", "activity.approve", "calculation.run", "period.lock", "period.restate_approved"):
             self.assertIn(a, actions)
         self.call("GET", "contrib-a", "/audit-events", status=403)
 

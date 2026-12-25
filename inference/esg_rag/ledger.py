@@ -21,7 +21,7 @@ from sqlalchemy import or_, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from . import accounting, gwp
+from . import accounting, audit_chain, gwp
 from .auth import Principal, canonicalize_email
 from .ledger_models import (
     ActivityRecord, AuditEvent, BaseYearPolicy, CalculationLine, CalculationRun, ContractualInstrument,
@@ -31,7 +31,7 @@ from .ledger_models import (
 from .models import ESGMembership, ESGOrganization, ESGDocument
 from .evidence import visible_document_filter
 
-REPORT_SCHEMA = "carbonos.esg.report/2"
+REPORT_SCHEMA = "carbonos.esg.report/3"  # /3: by_facility fields are named for the tonnes they hold (/2 said _kg)
 DEMO_EXPORT_NOTICE = "DEMO WORKSPACE — SAMPLE DATA / NOT VERIFIED / NOT FOR REPORTING"
 DISCLAIMERS = [
     "Internal calculation prepared with CarbonOS. Not externally assured or verified.",
@@ -138,8 +138,8 @@ def _assert_independent_reviewer(
 
 
 def audit(db: Session, principal: Principal, action: str, entity_type: str, entity_id: Optional[str], data=None):
-    db.add(AuditEvent(organization_id=principal.organization_id, actor_sub=principal.sub, action=action,
-                      entity_type=entity_type, entity_id=entity_id, data=_jsonable(data)))
+    audit_chain.append(db, AuditEvent, organization_id=principal.organization_id, actor_sub=principal.sub,
+                       action=action, entity_type=entity_type, entity_id=entity_id, data=_jsonable(data))
 
 
 def _jsonable(obj):
@@ -217,6 +217,12 @@ def create_facility_ownership(db, principal, facility_id, data):
     _get(db, Facility, principal, facility_id)
     if data.get("effective_to") and data["effective_to"] < data["effective_from"]:
         raise DomainError(422, "effective_to must be on or after effective_from")
+    clash = next((o for o in _ownership_rows(db, principal) if o.facility_id == facility_id
+                  and o.effective_from <= (data.get("effective_to") or dt.date.max)
+                  and (o.effective_to or dt.date.max) >= data["effective_from"]), None)
+    if clash:
+        raise DomainError(409, f"Overlaps ownership entry {clash.id} ({clash.effective_from} to "
+                               f"{clash.effective_to or 'open'}): void it, or choose dates outside it")
     row = FacilityOwnership(
         organization_id=principal.organization_id,
         facility_id=facility_id,
@@ -229,6 +235,35 @@ def create_facility_ownership(db, principal, facility_id, data):
           {"facility_id": facility_id, **data})
     db.commit()
     return row
+
+
+def void_facility_ownership(db, principal, ownership_id, reason):
+    """Withdraw a wrong entry; it stays on record. Runs calculated with it can no longer be locked."""
+    _need(principal, "admin")
+    row = _get(db, FacilityOwnership, principal, ownership_id)
+    if row.voided_at is not None:
+        raise DomainError(409, "Ownership entry is already void")
+    row.voided_by, row.voided_at, row.void_reason = principal.sub, _now(), reason
+    audit(db, principal, "facility_ownership.void", "facility_ownership", row.id, {"reason": reason})
+    db.commit()
+    return row
+
+
+def _ownership_rows(db, principal):
+    return db.query(FacilityOwnership).filter(
+        FacilityOwnership.organization_id == principal.organization_id, FacilityOwnership.voided_at.is_(None),
+    ).order_by(FacilityOwnership.facility_id, FacilityOwnership.effective_from, FacilityOwnership.id).all()
+
+
+def _ownership_spans(db, principal):
+    return tuple(accounting.FacilityOwnershipPeriod(
+        r.facility_id, r.effective_from, r.effective_to, r.operational_control, r.financial_control,
+        Decimal(r.equity_share_pct)) for r in _ownership_rows(db, principal))
+
+
+def _accounting_facilities(facs):
+    return {f.id: accounting.Facility(f.id, f.grid_region, f.operational_control, f.financial_control,
+                                      Decimal(f.equity_share_pct), f.legal_entity_id) for f in facs}
 
 
 def create_scope3_record(db, principal, data):
@@ -261,7 +296,7 @@ def submit_scope3_record(db, principal, rec_id):
     _need(principal, "write")
     rec = _get(db, Scope3Record, principal, rec_id)
     _open_period(db, principal, rec.period_id)
-    if rec.status not in ("DRAFT", "REJECTED"):
+    if rec.status not in ("DRAFT", "REJECTED", "EXCLUDED"):
         raise DomainError(409, f"Cannot submit a {rec.status} Scope 3 record")
     _transition(db, principal, rec, rec.status, {"status": "SUBMITTED", "submitted_at": _now()}, "scope3.submit")
     db.commit()
@@ -286,6 +321,24 @@ def review_scope3_record(db, principal, rec_id, approve: bool, comment: Optional
         "scope3.approve" if approve else "scope3.reject",
         {"comment": comment},
     )
+    db.commit()
+    db.refresh(rec)
+    return rec
+
+
+def exclude_scope3_record(db, principal, rec_id, reason: str):
+    """An independent reviewer leaves an unapproved record out of the inventory, with a reason the report prints."""
+    _need(principal, "review")
+    rec = _get(db, Scope3Record, principal, rec_id)
+    _open_period(db, principal, rec.period_id)
+    _assert_independent_reviewer(db, principal, rec.created_by, noun="Scope 3 record")
+    if not (reason or "").strip():
+        raise DomainError(422, "An exclusion needs a reason")
+    if rec.status not in ("DRAFT", "SUBMITTED"):
+        raise DomainError(409, f"Cannot exclude a {rec.status} Scope 3 record")
+    _transition(db, principal, rec, rec.status,
+                {"status": "EXCLUDED", "reviewed_by": principal.sub, "reviewed_at": _now(),
+                 "review_comment": reason.strip()}, "scope3.exclude", {"reason": reason.strip()})
     db.commit()
     db.refresh(rec)
     return rec
@@ -843,8 +896,14 @@ def load_published_factor(db, principal, *, family: str, activity_type: str, uni
 
 # --- activity records -------------------------------------------------------------------
 
-def _open_period(db, principal, period_id):
-    period = _get(db, ReportingPeriod, principal, period_id)
+def _open_period(db, principal, period_id, exclusive=False):
+    """The period, held open until this transaction ends: writers share it, locking it waits for all of them.
+
+    Take this before the audit chain lock, never after, so two transactions cannot wait for each other.
+    """
+    _get(db, ReportingPeriod, principal, period_id)
+    period = db.query(ReportingPeriod).filter(ReportingPeriod.id == period_id).populate_existing() \
+        .with_for_update(read=not exclusive).one()
     if period.status != "OPEN":
         raise DomainError(409, "Reporting period is locked; restate it to make changes")
     return period
@@ -1037,14 +1096,20 @@ def update_activity(db, principal, rec_id, data):
     rec = _get(db, ActivityRecord, principal, rec_id)
     if rec.status not in ("DRAFT", "REJECTED"):
         raise DomainError(409, f"{rec.status} records cannot be edited; create a superseding record instead")
-    _open_period(db, principal, rec.period_id)
+    period = _open_period(db, principal, rec.period_id)
     before = row_dict(rec)
     merged = {**{k: before[k] for k in ("facility_id", "activity_type", "activity_start", "activity_end", "meter_ref",
                                         "refrigerant")},
               "quantity": before["quantity_raw"], "unit": before["unit_raw"], **data}
+    if merged["activity_end"] < merged["activity_start"]:
+        raise DomainError(422, "activity_end must not be before activity_start")
+    if merged["activity_start"] < period.start_date or merged["activity_end"] > period.end_date:
+        raise DomainError(422, "Activity dates must fall inside the reporting period")
     clash = _overlap(db, principal, rec.id, merged, rec.supersedes_id)
     if clash:
         raise DomainError(409, _overlap_message(clash, merged))
+    if _captive_meter_clash(db, principal, merged):
+        raise DomainError(409, "That meter carries both grid and captive generator electricity (double counting)")
     for key in ("factor_id", "market_factor_id"):
         if key in data:
             _check_factor_ref(db, principal, data[key], merged["activity_type"])
@@ -1103,6 +1168,47 @@ def review_activity(db, principal, rec_id, approve: bool, comment: Optional[str]
     return rec
 
 
+def period_coverage(db, principal, period_id):
+    """Which months have data, per facility and activity type. A month without a record is reported as missing,
+    never as zero. Only series the organization has recorded at that facility are listed: nothing is assumed."""
+    _need(principal, "read")
+    period = _get(db, ReportingPeriod, principal, period_id)
+    rows = db.query(ActivityRecord).filter(ActivityRecord.organization_id == principal.organization_id,
+                                           ActivityRecord.status != "SUPERSEDED").all()
+    months, day = [], period.start_date
+    while day <= period.end_date:
+        end = min((day.replace(day=1) + dt.timedelta(days=32)).replace(day=1) - dt.timedelta(days=1),
+                  period.end_date)
+        months.append((day, end))
+        day = end + dt.timedelta(days=1)
+    days = {}  # (facility, type) -> {"approved" | "pending" | "rejected": set of days}
+    states = {"APPROVED": "approved", "REJECTED": "rejected"}
+    for r in rows:
+        held = days.setdefault((r.facility_id, r.activity_type), {"approved": set(), "pending": set(), "rejected": set()})
+        if r.period_id == period.id:
+            held[states.get(r.status, "pending")].update(
+                r.activity_start + dt.timedelta(days=i) for i in range((r.activity_end - r.activity_start).days + 1))
+    today, series = dt.date.today(), []
+    for (facility_id, activity_type), held in sorted(days.items()):
+        cells = []
+        for start, end in months:
+            need = {start + dt.timedelta(days=i) for i in range((end - start).days + 1)}
+            if need <= held["approved"] and not need & held["pending"]:
+                status = "approved"
+            elif need & held["pending"]:
+                status = "pending"
+            elif need & held["approved"]:
+                status = "partial"
+            elif need & held["rejected"]:
+                status = "rejected"
+            else:
+                status = "missing" if start <= today else "not_due"
+            cells.append({"month": start.strftime("%Y-%m"), "status": status})
+        series.append({"facility_id": facility_id, "activity_type": activity_type, "months": cells})
+    return {"period_id": period.id, "series": series,
+            "missing": sum(c["status"] in ("missing", "partial", "rejected") for s in series for c in s["months"])}
+
+
 # --- calculation, locking, snapshots ----------------------------------------------------------
 
 def _calc_inputs(db, principal, period):
@@ -1120,6 +1226,12 @@ def _approved_metric_ids(db, principal, period):
         MetricObservation.status == "APPROVED").order_by(MetricObservation.id)]
 
 
+def _excluded_scope3_records(db, principal, period):
+    return db.query(Scope3Record).filter(
+        Scope3Record.organization_id == principal.organization_id, Scope3Record.period_id == period.id,
+        Scope3Record.status == "EXCLUDED").order_by(Scope3Record.category, Scope3Record.id).all()
+
+
 def _approved_scope3_records(db, principal, period):
     return db.query(Scope3Record).filter(
         Scope3Record.organization_id == principal.organization_id,
@@ -1128,8 +1240,18 @@ def _approved_scope3_records(db, principal, period):
     ).order_by(Scope3Record.category, Scope3Record.id).all()
 
 
+def _current_input_hash(db, principal, period) -> str:
+    """Hash of everything the calculation and its report depend on, read from the database now."""
+    return _input_hash(period, *_calc_inputs(db, principal, period), _approved_metric_ids(db, principal, period),
+                       _load_register(db, principal), _approved_certificates(db, principal),
+                       _approved_instruments(db, principal, period),
+                       [r.id for r in _approved_scope3_records(db, principal, period)],
+                       _ownership_spans(db, principal),
+                       [[r.id, r.review_comment] for r in _excluded_scope3_records(db, principal, period)])
+
+
 def _input_hash(period, acts, facs, factors, metric_ids=(), register=(), certificates=(), instruments=(),
-                scope3_ids=()) -> str:
+                scope3_ids=(), ownership=(), scope3_exclusions=()) -> str:
     payload = {
         "methodology": accounting.METHODOLOGY_VERSION,
         "boundary": period.boundary_method,
@@ -1142,6 +1264,10 @@ def _input_hash(period, acts, facs, factors, metric_ids=(), register=(), certifi
         "factors": [[f.id, f.version, f.kgco2e_per_unit, f.status, getattr(f, "source_file_sha256", None)] for f in factors],
         "metrics": list(metric_ids),  # approved E/S/G observations are immutable, so ids identify them
         "scope3_records": list(scope3_ids),
+        "scope3_exclusions": list(scope3_exclusions),
+        # Dated ownership decides which records count and at what share.
+        "facility_ownership": [[o.facility_id, o.effective_from, o.effective_to, o.operational_control,
+                                o.financial_control, o.equity_share_pct] for o in ownership],
         # A voided or new register event changes refrigerant equipment charges, so it invalidates a run.
         "equipment_register": [[e.id, e.equipment_id, e.event_type, e.event_date, e.refrigerant, e.charge_kg]
                                for e, _ in register],
@@ -1212,28 +1338,8 @@ def calculate_period(db, principal, period_id):
                             "detail": "Recorded before methodology 1.2 (opening/closing terms): supersede it with "
                                       "stored start/end, purchased and returned/sold kg"} for a in acts if a.id in legacy]
     scope3_ids = [r.id for r in _approved_scope3_records(db, principal, period)]
-    ownership_rows = db.query(FacilityOwnership).filter(FacilityOwnership.organization_id == principal.organization_id).all()
-    ownership_spans = [
-        accounting.FacilityOwnershipPeriod(
-            facility_id=r.facility_id, effective_from=r.effective_from, effective_to=r.effective_to,
-            operational_control=r.operational_control, financial_control=r.financial_control,
-            equity_share_pct=Decimal(r.equity_share_pct),
-        )
-        for r in ownership_rows
-    ]
-    calc_facilities = {}
-    for f in facs:
-        base_fac = accounting.Facility(f.id, f.grid_region, f.operational_control, f.financial_control,
-                                       Decimal(f.equity_share_pct), f.legal_entity_id)
-        if any(s.facility_id == f.id for s in ownership_spans):
-            eff_share = accounting.time_weighted_inclusion_share(
-                base_fac, period.boundary_method, period.start_date, period.end_date, ownership_spans
-            )
-            if period.boundary_method == "equity_share":
-                base_fac = replace(base_fac, equity_share_pct=eff_share * Decimal(100))
-            elif eff_share == 0:
-                base_fac = replace(base_fac, operational_control=False, financial_control=False)
-        calc_facilities[f.id] = base_fac
+    ownership = _ownership_spans(db, principal)
+    calc_facilities = _accounting_facilities(facs)
 
     result = accounting.calculate(
         [_with_certificate(_with_register(_accounting_activity(a), a, register, register_exceptions), a, certificates)
@@ -1241,7 +1347,7 @@ def calculate_period(db, principal, period_id):
         calc_facilities,
         [_accounting_factor(f) for f in factors],
         period.boundary_method, gwp_basis=period.gwp_basis,
-        instruments=[_accounting_instrument(i) for i in instruments],
+        instruments=[_accounting_instrument(i) for i in instruments], ownership=ownership,
     )
     org = db.get(ESGOrganization, principal.organization_id)
     is_demo = bool(getattr(org, "is_demo", False) or getattr(principal, "is_demo", False))
@@ -1253,7 +1359,7 @@ def calculate_period(db, principal, period_id):
                     "code": code,
                     "factor_id": f.id,
                     "blocking": True,
-                    "detail": f"Factor '{f.family}' v{f.version} has provenance '{f.provenance_class}' and cannot be used in audit-grade calculations outside demo tenants."
+                    "detail": f"Factor '{f.family}' v{f.version} has provenance '{f.provenance_class}' and cannot be used outside a demonstration workspace."
                 })
     result.exceptions.extend(register_exceptions)
     is_blocking = result.blocking or any(e.get("blocking") for e in register_exceptions)
@@ -1261,7 +1367,8 @@ def calculate_period(db, principal, period_id):
         organization_id=principal.organization_id, period_id=period.id, period_revision=period.revision,
         methodology_version=result.methodology_version, boundary_method=result.boundary_method,
         input_sha256=_input_hash(period, acts, facs, factors, _approved_metric_ids(db, principal, period), register,
-                                 certificates, instruments, scope3_ids),
+                                 certificates, instruments, scope3_ids, ownership,
+                                 [[r.id, r.review_comment] for r in _excluded_scope3_records(db, principal, period)]),
         scope1_kg=result.scope1_kg,
         scope2_location_kg=result.scope2_location_kg, scope2_market_kg=result.scope2_market_kg,
         blocking=is_blocking, exceptions=result.exceptions, excluded=result.excluded,
@@ -1281,7 +1388,9 @@ def calculate_period(db, principal, period_id):
 def lock_period(db, principal, period_id, run_id):
     """Lock with an up-to-date, exception-free run prepared by someone else; writes the snapshot."""
     _need(principal, "lock")
-    period = _open_period(db, principal, period_id)
+    period = _open_period(db, principal, period_id, exclusive=True)
+    # Ownership, factors and other inputs without a period: their writers need this lock before they can commit.
+    audit_chain.lock(db, principal.organization_id)
     run = _get(db, CalculationRun, principal, run_id)
     if run.period_id != period.id or run.period_revision != period.revision:
         raise DomainError(409, "Calculation run does not belong to the current period revision")
@@ -1293,13 +1402,16 @@ def lock_period(db, principal, period_id, run_id):
                                                   MetricObservation.status.in_(("DRAFT", "SUBMITTED"))).count()
     if pending:
         raise DomainError(409, f"{pending} activity record(s) or metric observation(s) are still DRAFT or SUBMITTED")
+    pending3 = db.query(Scope3Record).filter(Scope3Record.organization_id == principal.organization_id,
+                                             Scope3Record.period_id == period.id,
+                                             Scope3Record.status.in_(("DRAFT", "SUBMITTED"))).count()
+    if pending3:
+        raise DomainError(409, f"{pending3} Scope 3 record(s) are still DRAFT or SUBMITTED: approve, reject or "
+                               "exclude each with a reason before locking")
     if run.blocking:
         raise DomainError(409, "Calculation has blocking data-quality exceptions")
-    scope3_ids = [r.id for r in _approved_scope3_records(db, principal, period)]
-    if _input_hash(period, *_calc_inputs(db, principal, period), _approved_metric_ids(db, principal, period),
-                   _load_register(db, principal), _approved_certificates(db, principal),
-                   _approved_instruments(db, principal, period), scope3_ids) != run.input_sha256:
-        raise DomainError(409, "Data or factors changed since this calculation; recalculate before locking")
+    if _current_input_hash(db, principal, period) != run.input_sha256:
+        raise DomainError(409, "Data, ownership or factors changed since this calculation; recalculate before locking")
     _assert_independent_reviewer(db, principal, run.created_by, noun="calculation")
 
     n = db.execute(update(ReportingPeriod).where(ReportingPeriod.id == period.id, ReportingPeriod.status == "OPEN",
@@ -1322,27 +1434,10 @@ def lock_period(db, principal, period_id, run_id):
 
 
 def restate_period(db, principal, period_id, reason):
-    if os.getenv("ESG_STRICT_DUAL_RESTATEMENT", "").strip().lower() in ("true", "1", "yes"):
-        raise DomainError(
-            409,
-            "Single-actor restatement is disabled (ESG_STRICT_DUAL_RESTATEMENT=true). "
-            "Submit a dual-control restatement request for independent approval.",
-        )
-    _need(principal, "admin")
-    if not (reason or "").strip():
-        raise DomainError(422, "A restatement needs a reason")
-    period = _get(db, ReportingPeriod, principal, period_id)
-    n = db.execute(update(ReportingPeriod).where(ReportingPeriod.id == period.id, ReportingPeriod.status == "LOCKED",
-                                                 ReportingPeriod.revision == period.revision)
-                   .values(status="OPEN", revision=period.revision + 1)).rowcount
-    if n != 1:
-        db.rollback()
-        raise DomainError(409, "Only a LOCKED period can be restated")
-    audit(db, principal, "period.restate", "reporting_period", period.id,
-          {"reason": reason, "previous_revision": period.revision})
-    db.commit()
-    db.refresh(period)
-    return period
+    """One person can never reopen a locked period: see create_restatement_request / review_restatement_request."""
+    _get(db, ReportingPeriod, principal, period_id)
+    raise DomainError(409, "A locked period is reopened by two people: submit a restatement request, "
+                           "then an independent reviewer approves it")
 
 
 def create_restatement_request(db, principal, period_id, reason: str, trigger_category: str = "ERROR_CORRECTION"):
@@ -1488,6 +1583,27 @@ def _metric_delta(old_val, new_val):
         "delta": format(diff, "f"),
         "delta_pct": format(pct, "f") if pct is not None else None,
     }
+
+
+def verify_audit_trail(db, principal):
+    """Chain check plus, for each locked report, its digest and the chain head recorded when it was locked."""
+    chain = audit_chain.verify_chain(db, AuditEvent, principal.organization_id)
+    hashes = dict(db.query(AuditEvent.chain_seq, AuditEvent.event_hash)
+                  .filter(AuditEvent.organization_id == principal.organization_id))
+    reports = []
+    for s in db.query(ReportSnapshot).filter(ReportSnapshot.organization_id == principal.organization_id) \
+            .order_by(ReportSnapshot.created_at):
+        head = json.loads(s.content).get("audit_chain_head")
+        reports.append({
+            "snapshot_id": s.id, "period_id": s.period_id, "revision": s.revision,
+            "content_matches_digest": hashlib.sha256(s.content.encode()).hexdigest() == s.content_sha256,
+            # None: locked before the chain existed
+            "chain_head_matches": None if head is None else hashes.get(head["sequence"]) == head["event_hash"]})
+    return {"valid": chain["valid"] and all(r["content_matches_digest"] and r["chain_head_matches"] is not False
+                                            for r in reports),
+            "chain": chain, "locked_reports": reports,
+            "limitation": "Detects changes made through the application's database role. A database owner who drops the "
+                          "triggers and recomputes the chain is detectable only against a chain head kept elsewhere."}
 
 
 def compare_period_revisions(db, principal, period_id: str, from_revision: Optional[int] = None,
@@ -1649,9 +1765,10 @@ def _report_content(db, principal, period, run):
     acts_raw, facs_raw, _ = _calc_inputs(db, principal, period)
     certs = _approved_certificates(db, principal)
     calc_acts = [_with_certificate(_accounting_activity(a), a, certs) for a in acts_raw]
-    calc_facs = {f.id: accounting.Facility(f.id, f.grid_region, f.operational_control, f.financial_control,
-                                           Decimal(f.equity_share_pct), f.legal_entity_id) for f in facs_raw}
-    energy = _jsonable(accounting.energy_consumption_summary(calc_acts, calc_facs, period.boundary_method))
+    ownership = _ownership_spans(db, principal)
+    energy = _jsonable(accounting.energy_consumption_summary(calc_acts, _accounting_facilities(facs_raw),
+                                                             period.boundary_method, ownership))
+    excluded3 = _excluded_scope3_records(db, principal, period)
     s3_rows = _approved_scope3_records(db, principal, period)
     if s3_rows:
         s3_res = accounting.calculate_scope3([
@@ -1686,6 +1803,9 @@ def _report_content(db, principal, period, run):
             "Scope 3 emissions included in this report cover only the approved value-chain "
             "categories listed in scope3_by_category."
         )
+    if excluded3:
+        base_disclaimers.append(f"{len(excluded3)} Scope 3 record(s) were left out by an independent reviewer; "
+                                "scope3_exclusions gives each reason.")
     disclaimers = [*base_disclaimers, DEMO_EXPORT_NOTICE] if is_demo else base_disclaimers
     report = {
         "schema": REPORT_SCHEMA,
@@ -1712,12 +1832,18 @@ def _report_content(db, principal, period, run):
             "scope3_status": scope3_status,
         },
         "scope3_by_category": scope3_by_cat,
+        "scope3_exclusions": [{"record_id": r.id, "category": r.category, "description": r.activity_description,
+                               "unreviewed_estimate_tco2e": _t(r.emissions_kg), "reason": r.review_comment,
+                               "prepared_by": r.created_by, "excluded_by": r.reviewed_by} for r in excluded3],
+        "facility_ownership": [{**o.__dict__} for o in ownership],
+        # State of the audit trail when this report was locked; compare it with /audit-events/verify.
+        "audit_chain_head": audit_chain.chain_head(db, AuditEvent, principal.organization_id),
         "scope3_uncertainty_pct": scope3_unc,
         "combined_uncertainty_scope123": combined_unc,
         "energy_consumption": energy,
         "scope2_market_based_disclosure": market,
         "by_facility": [{"facility_id": fid, "facility_name": facilities[fid].name if fid in facilities else None,
-                         **{k: _t(v) for k, v in vals.items()}} for fid, vals in sorted(run.by_facility.items())],
+                         **{k.replace("_kg", "_tco2e"): _t(v) for k, v in vals.items()}} for fid, vals in sorted(run.by_facility.items())],
         "lines": [{k: getattr(l, k) for k in ("activity_id", "facility_id", "scope", "method", "quantity", "unit",
                                               "inclusion_share", "factor_id", "factor_version", "factor_value",
                                               "factor_ref", "emissions_kg", "formula", "data_quality",
@@ -1779,6 +1905,8 @@ def export_snapshot(snap: ReportSnapshot, fmt: str) -> str:
     statement = (c.get("scope2_market_based_disclosure") or {}).get("statement")
     if statement:  # snapshots locked before report schema 2 have no market-based disclosure
         w.writerow(["scope2_market_based_disclosure", statement])
+    for x in c.get("scope3_exclusions") or []:
+        w.writerow(["scope3_exclusion", x["category"], x["description"], x["reason"], x["excluded_by"]])
     w.writerow([])
     cols = ["activity_id", "facility_id", "scope", "method", "quantity", "unit", "inclusion_share", "factor_id",
             "factor_version", "factor_value", "factor_ref", "emissions_kg", "formula", "data_quality", "uncertainty_pct"]

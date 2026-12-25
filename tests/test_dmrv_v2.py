@@ -46,7 +46,6 @@ from inference.carbon_monitoring.tiering import (
     calculate_relative_uncertainty_width, flag_for_verification,
     complete_verification_task, list_verification_tasks
 )
-from inference.carbon_monitoring.registry_export import export_vm0047_stocking_index
 
 
 class TestDMRVv2TestSuite(unittest.TestCase):
@@ -505,37 +504,10 @@ class TestDMRVv2TestSuite(unittest.TestCase):
         self.db.commit()
         self.db.refresh(c_res)
 
-        bundle = export_vm0047_stocking_index(
-            project_id=vm_project_id,
-            db=self.db,
-            result_id=c_res.id,
-            buffer_pool_pct=18.0
-        )
-
-        # 1. Metadata check
-        self.assertIn("VM0047", bundle["metadata"]["standard"])
-        self.assertEqual(bundle["metadata"]["project_id"], vm_project_id)
-
-        # 2. Multi-pool check
-        pools = bundle["carbon_pools"]
-        self.assertEqual(pools["stratum"], "SUNDARBANS_MANGROVE")
-        self.assertEqual(pools["total_carbon_tc_ha"], 150.0)
-        self.assertEqual(pools["carbon_agb_tc_ha"], 75.0)
-        self.assertEqual(pools["carbon_bgb_tc_ha"], 25.0)
-        self.assertEqual(pools["carbon_soc_tc_ha"], 50.0)
-
-        # 3. Uncertainty & crediting check
-        crediting = bundle["uncertainty_and_crediting"]
-        self.assertEqual(crediting["confidence_level"], "90%")
-        self.assertEqual(crediting["carbon_lower_90_tc_ha"], 130.0)
-        self.assertEqual(crediting["carbon_upper_90_tc_ha"], 170.0)
-        self.assertEqual(crediting["buffer_pool_withholding_pct"], 18.0)
-        self.assertGreater(crediting["net_creditable_tco2e_ha"], 0.0)
-
-        # 4. API endpoint test
+        # The export is withdrawn: it filled missing pools and uncertainty with assumed values.
         api_resp = self.client.get(f"/api/carbon/registry-export/vm0047/{vm_project_id}?result_id={c_res.id}", headers=self.headers)
-        self.assertEqual(api_resp.status_code, 200)
-        self.assertEqual(api_resp.json()["metadata"]["project_id"], vm_project_id)
+        self.assertEqual(api_resp.status_code, 410)
+        self.assertEqual(api_resp.json()["detail"]["capability"], "registry_submission")
 
 
 if __name__ == "__main__":

@@ -525,11 +525,11 @@ def get_provenance_trust_status(record: EstimateProvenance, db: Session) -> dict
             else "CRITICAL: Provenance record hash mismatch. Underlying data may have been altered."
         )
     elif valid_count == 0:
-        summary = "Hash-chain integrity confirmed. No accredited independent validator signatures registered yet."
+        summary = "Hash-chain integrity confirmed. No validator has signed."
     elif not quorum_reached:
-        summary = f"Hash-chain integrity confirmed. {valid_count}/{quorum_target} accredited validator signatures registered (quorum pending)."
+        summary = f"Hash-chain integrity confirmed. {valid_count}/{quorum_target} signatures from validators that an administrator registered (quorum pending)."
     else:
-        summary = f"Hash-chain integrity confirmed. Quorum reached with {valid_count} accredited validator signatures."
+        summary = f"Hash-chain integrity confirmed. {valid_count} signatures from validators that an administrator registered. This is not an audit opinion."
 
     return {
         "record_id": record.id,

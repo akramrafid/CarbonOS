@@ -1,5 +1,7 @@
-import View from '@/views/sectors/MangroveCarbon';
+import PublicPage from '@/components/marketing/PublicPage';
+
+export const metadata = { title: 'Mangrove carbon', alternates: { canonical: '/sectors/mangrove-carbon' } };
 
 export default function Page() {
-  return <View />;
+  return <PublicPage page="sectors/mangrove-carbon" />;
 }

@@ -9,7 +9,6 @@ import {
   buildBillDemo,
   BILL_DEMO_STAGES,
 } from '../../src/lib/marketing/billToCarbon.js';
-import { getInitialDemoState } from '../../src/lib/esgDemoFixtures.js';
 
 const fixture = JSON.parse(fs.readFileSync(path.resolve('tests/fixtures/marketing_bill_demo.json'), 'utf-8'));
 
@@ -49,15 +48,9 @@ test('calculateFactorLine rejects a unit mismatch instead of guessing a conversi
   assert.throws(() => calculateFactorLine({ quantity: 'abc', unit: 'kWh', factorValue: '0.5', factorUnit: 'kWh' }));
 });
 
-test('buildBillDemo stays in sync with the workspace demo fixture and the engine fixture', () => {
+test('buildBillDemo stays in sync with the engine fixture', () => {
   const demo = buildBillDemo();
-  const state = getInitialDemoState();
-  const act = state.activities.find((a) => a.id === fixture.activity.id);
-  const fac = state.factors.find((f) => f.id === fixture.factor.id);
-
-  assert.equal(demo.activity.quantity, act.quantity);
   assert.equal(demo.activity.quantity, fixture.activity.quantity);
-  assert.equal(demo.factor.value, fac.kgco2e_per_unit);
   assert.equal(demo.factor.value, fixture.factor.kgco2e_per_unit);
   assert.match(demo.factor.source, /DEMO PLACEHOLDER/);
 

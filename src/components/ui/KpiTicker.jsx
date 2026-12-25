@@ -92,7 +92,7 @@ export function KpiTicker({
 
 /**
  * LivePulseDot (Phase 7.2)
- * Allowed continuous pulse indicator for real-time telemetry streams;
+ * Allowed continuous pulse indicator for a value that is still updating;
  * pauses under prefers-reduced-motion.
  */
 export function LivePulseDot({ label = 'Live', tone = 'emerald' }) {

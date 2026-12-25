@@ -16,11 +16,10 @@ class ESGSecurityTest(ESGApiTestCase):
 
     def test_every_esg_route_except_health_requires_auth(self):
         checked = 0
-        for route in self.app.routes:
-            if not route.path.startswith("/api/esg"):
+        for path, operations in self.app.openapi()["paths"].items():  # every mounted route, whatever the router nesting
+            if not path.startswith("/api/esg"):
                 continue
-            for method in getattr(route, "methods", set()) - {"HEAD", "OPTIONS"}:
-                path = route.path
+            for method in (m.upper() for m in operations):
                 res = self.client.request(method, path)
                 if path in ("/api/esg/health", "/api/esg/demo/status"):
                     self.assertEqual(res.status_code, 200)
@@ -30,7 +29,7 @@ class ESGSecurityTest(ESGApiTestCase):
                 else:
                     self.assertEqual(res.status_code, 401, f"{method} {path} returned {res.status_code}")
                     checked += 1
-        self.assertGreaterEqual(checked, 15)
+        self.assertGreaterEqual(checked, 100)
 
     def test_invalid_tokens_rejected(self):
         for bad in (token("user-a", secret="wrong-" + "y" * 40), token("user-a", exp_in=-10), token(None), "not-a-jwt"):

@@ -25,3 +25,9 @@
     document.documentElement.classList.toggle('light', fallback !== 'dark');
   }
 })();
+// The workspace sidebar starts as an icon rail when that was chosen before, or below 1280 px (see DashboardLayout.jsx).
+(function () {
+  var saved = null;
+  try { saved = localStorage.getItem('carbonos-sidebar-collapsed'); } catch (e) { /* storage off */ }
+  if (saved === null ? window.innerWidth < 1280 : saved === 'true') document.documentElement.setAttribute('data-sidebar', 'rail');
+})();

@@ -4,6 +4,7 @@ const eslintConfig = [
   {
     ignores: [
       '.next/**',
+      '.next-e2e/**',
       'node_modules/**',
       '.venv/**',
       'backend/**',

@@ -10,7 +10,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
-COPY inference/requirements.txt .
+COPY inference/requirements.txt inference/constraints.txt ./
 RUN pip install --no-cache-dir --user -r requirements.txt
 
 # Final runtime image

@@ -27,7 +27,7 @@ export function MobileTabBar({ onOpenDrawer }) {
 
   return (
     <nav
-      aria-label="Mobile Bottom Navigation"
+      aria-label={t('a11y.mobileBottom')}
       className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-bg-surface/95 backdrop-blur-md border-t border-border-subtle flex items-center justify-around px-2 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom,0.5rem))] shrink-0"
     >
       <Suspense fallback={<Tabs pathname={pathname} sectionId={null} />}>

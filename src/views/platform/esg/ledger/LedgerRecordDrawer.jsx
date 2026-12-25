@@ -6,7 +6,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { Drawer } from '../../../../components/ui/Drawer';
-import { StatusBadge, useEsgData } from '../ui';
+import { StatusBadge, formatQuantity, personName, useEsgData } from '../ui';
+import { billIdOf } from '../evidence/evidenceModel';
 import { hasEvidenceMetadata } from '../../../../lib/ledgerEvidence';
 import { sectionHref } from '../../../../config/workspaceSections';
 import { latestRun, lineageForRecord } from '../calculationRuns';
@@ -56,7 +57,7 @@ function LineageBlock({ record, run }) {
       <p className="text-sm text-fg-secondary">
         {record.status === 'APPROVED'
           ? t('workspace.ledger.approvedAfterRun', 'Approved after the latest calculation run. Run the calculation again to include it.')
-          : t('workspace.ledger.onlyApproved', { status: record.status, defaultValue: `Only approved records are calculated. This record is ${record.status}.` })}
+          : t('workspace.ledger.onlyApproved', { status: t(`workspace.status.${record.status}`) })}
       </p>
     );
   }
@@ -108,7 +109,7 @@ function AuditBlock({ recordId, canReview }) {
       {items.map((e) => (
         <li key={e.id} className="text-xs">
           <span className="font-mono text-fg-primary">{e.action}</span>
-          <span className="text-fg-secondary"> · {e.actor_sub} · {String(e.created_at).replace('T', ' ').slice(0, 19)}</span>
+          <span className="text-fg-secondary"> · {personName(e.actor_sub, t)} · {String(e.created_at).replace('T', ' ').slice(0, 19)}</span>
         </li>
       ))}
     </ol>
@@ -124,20 +125,22 @@ export default function LedgerRecordDrawer({ record, facilityName, canReview, on
       isOpen
       onClose={onClose}
       size="lg"
-      title={`${record.activity_type} · ${facilityName || record.facility_id}`}
-      subtitle={`${record.activity_start} → ${record.activity_end}`}
+      title={`${t(`workspace.activity.${record.activity_type}`)}, ${facilityName || record.facility_id}`}
+      subtitle={`${record.activity_start} – ${record.activity_end}`}
     >
       <div className="space-y-5" data-ledger-record={record.id}>
         <dl className="grid grid-cols-2 gap-3">
           <Fact label={t('workspace.ledger.status', 'Status')}><StatusBadge status={record.status} /></Fact>
           <Fact label={t('workspace.ledger.quantity', 'Quantity')}>
-            <span className="font-mono tabular-nums">{Number(record.quantity).toLocaleString()} {record.unit}</span>
+            <span className="font-mono tabular-nums">{formatQuantity(record.quantity)} {record.unit}</span>
             {record.unit_raw && record.unit_raw !== record.unit && (
-              <span className="block text-xs text-fg-secondary">{t('workspace.ledger.entered', 'entered')} {Number(record.quantity_raw).toLocaleString()} {record.unit_raw}</span>
+              <span className="block text-xs text-fg-secondary">{t('workspace.ledger.entered', 'entered')} {formatQuantity(record.quantity_raw)} {record.unit_raw}</span>
             )}
           </Fact>
           <Fact label={t('workspace.ledger.meter', 'Meter / account')}>{record.meter_ref}</Fact>
-          <Fact label={t('workspace.ledger.dataQuality', 'Data quality')}>{record.data_quality}</Fact>
+          <Fact label={t('workspace.ledger.dataQuality', 'Data quality')}>{record.data_quality ? t(`workspace.ledgerPage.${record.data_quality}`, record.data_quality) : null}</Fact>
+          <Fact label={t('workspace.ledgerPage.enteredBy')}>{personName(record.created_by, t)}</Fact>
+          <Fact label={t('workspace.ledgerPage.approvedBy')}>{record.reviewed_by ? `${personName(record.reviewed_by, t)}, ${String(record.reviewed_at).slice(0, 10)}` : null}</Fact>
           {record.review_comment && <Fact label={t('workspace.ledger.reviewComment', 'Review comment')}>{record.review_comment}</Fact>}
           {record.supersedes_id && <Fact label={t('workspace.ledger.supersedes', 'Corrects record')}><span className="font-mono">{String(record.supersedes_id).slice(0, 8)}</span></Fact>}
         </dl>
@@ -145,8 +148,12 @@ export default function LedgerRecordDrawer({ record, facilityName, canReview, on
         <Block title={t('workspace.ledger.evidence', 'Evidence')}>
           {hasEvidence ? (
             <dl className="grid grid-cols-2 gap-3">
-              <Fact label={t('workspace.ledger.sourceType', 'Source type')}>{record.source_type}</Fact>
-              <Fact label={t('workspace.ledger.sourceRef', 'Reference')}>{record.source_ref}</Fact>
+              <Fact label={t('workspace.ledger.sourceType', 'Source type')}>{t(`workspace.ledgerPage.${billIdOf(record) ? 'bill' : record.source_type}`, record.source_type)}</Fact>
+              <Fact label={t('workspace.ledger.sourceRef', 'Reference')}>
+                {billIdOf(record)
+                  ? <Link href={sectionHref('evidence', { bill: billIdOf(record) })} className="font-medium text-accent underline underline-offset-4">{t('workspace.ledgerPage.openBill')}</Link>
+                  : record.source_ref}
+              </Fact>
               {record.source_document_id && (
                 <Fact label={t('workspace.ledger.document', 'Document')}>
                   <Link href={sectionHref('evidence')} className="font-mono text-accent underline-offset-4 hover:underline">{String(record.source_document_id).slice(0, 8)}</Link>

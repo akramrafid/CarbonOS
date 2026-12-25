@@ -1,0 +1,801 @@
+{
+ "schema": "carbonos.demo_fixture/1",
+ "dataset": "shapla-textiles-demo",
+ "version": "1.0.0",
+ "notice": "Everything here is fictional: the company, the factories, the utilities, the bills and the readings. Do not use any value as a real factor or statistic.",
+ "organization": "Shapla Textiles — Demonstration Only",
+ "legal_entity": {
+  "name": "Shapla Textiles Ltd. (fictional)",
+  "country": "BD",
+  "registration_number": "DEMO-0000"
+ },
+ "people": {
+  "contributor": "data_contributor",
+  "reviewer": "sustainability_controller",
+  "owner": "org_owner",
+  "auditor": "auditor",
+  "steward": "esg_admin"
+ },
+ "facilities": [
+  {
+   "key": "spinning",
+   "name": "Shapla Spinning Mill (fictional)",
+   "country": "BD",
+   "grid_region": "BD-DEMO-GRID",
+   "address": "Fictional address, Gazipur",
+   "operational_control": true,
+   "financial_control": true,
+   "equity_share_pct": "100"
+  },
+  {
+   "key": "dyeing",
+   "name": "Shapla Dyeing Unit (fictional)",
+   "country": "BD",
+   "grid_region": "BD-DEMO-GRID",
+   "address": "Fictional address, Narayanganj",
+   "operational_control": true,
+   "financial_control": true,
+   "equity_share_pct": "100"
+  }
+ ],
+ "periods": [
+  {
+   "key": "fy2425",
+   "name": "FY2024-25 (demonstration)",
+   "start_date": "2024-07-01",
+   "end_date": "2025-06-30",
+   "boundary_method": "operational_control",
+   "gwp_basis": "AR6",
+   "lock": true
+  },
+  {
+   "key": "fy2526",
+   "name": "FY2025-26 (demonstration)",
+   "start_date": "2025-07-01",
+   "end_date": "2026-06-30",
+   "boundary_method": "operational_control",
+   "gwp_basis": "AR6",
+   "lock": false
+  }
+ ],
+ "factors": [
+  {
+   "family": "demo-grid-electricity",
+   "activity_type": "electricity",
+   "unit": "kWh",
+   "kgco2e_per_unit": "0.64",
+   "uncertainty_pct": "15",
+   "region": "BD-DEMO-GRID",
+   "gwp_basis": "AR6",
+   "method": "location",
+   "factor_kind": "grid_average",
+   "provenance_class": "TEST",
+   "valid_from": "2024-01-01",
+   "source_publisher": "Demonstration value. Not official.",
+   "source_document": "No source. No official grid average for Bangladesh has been approved in CarbonOS.",
+   "source_year": 2024
+  },
+  {
+   "family": "ipcc-diesel-stationary",
+   "activity_type": "diesel",
+   "unit": "L",
+   "region": "BD-DEMO-GRID",
+   "gwp_basis": "AR6",
+   "method": "direct",
+   "valid_from": "2024-01-01",
+   "gas_components": [
+    {
+     "gas": "CO2",
+     "kg_per_unit": "2.6924235",
+     "uncertainty_pct": "3"
+    },
+    {
+     "gas": "CH4_fossil",
+     "kg_per_unit": "0.000109005",
+     "uncertainty_pct": "100"
+    },
+    {
+     "gas": "N2O",
+     "kg_per_unit": "0.000021801",
+     "uncertainty_pct": "100"
+    }
+   ],
+   "source_publisher": "IPCC",
+   "source_document": "2006 IPCC Guidelines, Vol. 2 Energy: Table 2.3 (74,100 kg CO2, 3 kg CH4, 0.6 kg N2O per TJ) and Table 1.2 (43.0 TJ/Gg)",
+   "source_table_ref": "Tables 1.2 and 2.3; density 0.845 kg/L is a demonstration assumption",
+   "source_url": "https://www.ipcc-nggip.iges.or.jp/public/2006gl/vol2.html",
+   "source_year": 2006
+  },
+  {
+   "family": "ipcc-natural-gas-stationary",
+   "activity_type": "natural_gas",
+   "unit": "GJ",
+   "region": "BD-DEMO-GRID",
+   "gwp_basis": "AR6",
+   "method": "direct",
+   "valid_from": "2024-01-01",
+   "gas_components": [
+    {
+     "gas": "CO2",
+     "kg_per_unit": "56.1",
+     "uncertainty_pct": "4"
+    },
+    {
+     "gas": "CH4_fossil",
+     "kg_per_unit": "0.001",
+     "uncertainty_pct": "100"
+    },
+    {
+     "gas": "N2O",
+     "kg_per_unit": "0.0001",
+     "uncertainty_pct": "100"
+    }
+   ],
+   "source_publisher": "IPCC",
+   "source_document": "2006 IPCC Guidelines, Vol. 2 Energy: Table 2.3 (56,100 kg CO2, 1 kg CH4, 0.1 kg N2O per TJ)",
+   "source_table_ref": "Table 2.3",
+   "source_url": "https://www.ipcc-nggip.iges.or.jp/public/2006gl/vol2.html",
+   "source_year": 2006
+  }
+ ],
+ "gas_certificates": [
+  {
+   "facility": "spinning",
+   "distributor": "Demonstration Gas Co. (fictional)",
+   "certificate_ref": "DEMO-GCV-SPINNING",
+   "gcv": "37.5",
+   "gcv_unit": "MJ/m3",
+   "ncv_to_gcv": "0.90",
+   "reference_conditions": "15 °C, 101.325 kPa",
+   "valid_from": "2024-07-01",
+   "valid_to": "2026-06-30",
+   "uncertainty_pct": "2",
+   "evidence_snippet": "Fictional certificate. Demonstration only."
+  },
+  {
+   "facility": "dyeing",
+   "distributor": "Demonstration Gas Co. (fictional)",
+   "certificate_ref": "DEMO-GCV-DYEING",
+   "gcv": "37.5",
+   "gcv_unit": "MJ/m3",
+   "ncv_to_gcv": "0.90",
+   "reference_conditions": "15 °C, 101.325 kPa",
+   "valid_from": "2024-07-01",
+   "valid_to": "2026-06-30",
+   "uncertainty_pct": "2",
+   "evidence_snippet": "Fictional certificate. Demonstration only."
+  }
+ ],
+ "equipment": [
+  {
+   "facility": "spinning",
+   "equipment_ref": "CHILLER-S1",
+   "kind": "refrigeration",
+   "description": "Humidification chiller (fictional)",
+   "install": {
+    "event_date": "2022-03-01",
+    "refrigerant": "R-134a",
+    "charge_kg": "120"
+   }
+  },
+  {
+   "facility": "dyeing",
+   "equipment_ref": "AC-D1",
+   "kind": "refrigeration",
+   "description": "Laboratory air conditioning (fictional)",
+   "install": {
+    "event_date": "2023-05-15",
+    "refrigerant": "R-410A",
+    "charge_kg": "18"
+   }
+  }
+ ],
+ "monthly": [
+  {
+   "facility": "spinning",
+   "type": "electricity",
+   "unit": "kWh",
+   "meter_ref": "7700-1101",
+   "data_quality": "billed",
+   "source": "Electricity bill",
+   "values": {
+    "2024-07": "418200",
+    "2024-08": "424650",
+    "2024-09": "411900",
+    "2024-10": "406350",
+    "2024-11": "388700",
+    "2024-12": "372450",
+    "2025-01": "365800",
+    "2025-02": "358250",
+    "2025-03": "401600",
+    "2025-04": "419350",
+    "2025-05": "437900",
+    "2025-06": "428700",
+    "2025-07": "431150",
+    "2025-08": "436800",
+    "2025-09": "422300",
+    "2025-10": "415450",
+    "2025-11": "396200",
+    "2025-12": "380900",
+    "2026-01": "371650",
+    "2026-02": "363100",
+    "2026-03": "409750",
+    "2026-04": "426400",
+    "2026-05": "445200",
+    "2026-06": "434600"
+   }
+  },
+  {
+   "facility": "dyeing",
+   "type": "electricity",
+   "unit": "kWh",
+   "meter_ref": "7700-2202",
+   "data_quality": "billed",
+   "source": "Electricity bill",
+   "values": {
+    "2024-07": "152300",
+    "2024-08": "155100",
+    "2024-09": "149850",
+    "2024-10": "146200",
+    "2024-11": "139600",
+    "2024-12": "133750",
+    "2025-01": "130900",
+    "2025-02": "128400",
+    "2025-03": "144700",
+    "2025-04": "152650",
+    "2025-05": "160350",
+    "2025-06": "156900",
+    "2025-07": "157400",
+    "2025-08": "160800",
+    "2025-09": "154300",
+    "2025-10": "150950",
+    "2025-11": "143200",
+    "2025-12": "137600",
+    "2026-01": "134250",
+    "2026-02": "131800",
+    "2026-03": "148900",
+    "2026-04": "157250",
+    "2026-05": "165100",
+    "2026-06": "158400"
+   }
+  },
+  {
+   "facility": "spinning",
+   "type": "natural_gas",
+   "unit": "m3",
+   "meter_ref": "DG-M-311",
+   "data_quality": "billed",
+   "source": "Gas bill",
+   "values": {
+    "2024-07": "36400",
+    "2024-08": "36950",
+    "2024-09": "35800",
+    "2024-10": "35300",
+    "2024-11": "34650",
+    "2024-12": "34100",
+    "2025-01": "33800",
+    "2025-02": "32500",
+    "2025-03": "35100",
+    "2025-04": "35900",
+    "2025-05": "36800",
+    "2025-06": "36200",
+    "2025-07": "36900",
+    "2025-08": "37350",
+    "2025-09": "36100",
+    "2025-10": "35700",
+    "2025-11": "34900",
+    "2025-12": "34500",
+    "2026-01": "34050",
+    "2026-02": "32900",
+    "2026-03": "35600",
+    "2026-04": "36400",
+    "2026-05": "37250",
+    "2026-06": "36700"
+   }
+  },
+  {
+   "facility": "dyeing",
+   "type": "natural_gas",
+   "unit": "m3",
+   "meter_ref": "DG-M-422",
+   "data_quality": "billed",
+   "source": "Gas bill",
+   "values": {
+    "2024-07": "141800",
+    "2024-08": "143600",
+    "2024-09": "139200",
+    "2024-10": "137500",
+    "2024-11": "134900",
+    "2024-12": "132700",
+    "2025-01": "131200",
+    "2025-02": "126400",
+    "2025-03": "136800",
+    "2025-04": "140300",
+    "2025-05": "144100",
+    "2025-06": "142200",
+    "2025-07": "143900",
+    "2025-08": "146200",
+    "2025-09": "141000",
+    "2025-10": "139300",
+    "2025-11": "136100",
+    "2025-12": "134400",
+    "2026-01": "133000",
+    "2026-02": null,
+    "2026-03": "138700",
+    "2026-04": "142600",
+    "2026-05": "146400",
+    "2026-06": "144300"
+   }
+  },
+  {
+   "facility": "dyeing",
+   "type": "onsite_renewable_generation",
+   "unit": "kWh",
+   "meter_ref": "PV-D1",
+   "data_quality": "metered",
+   "source": "Rooftop solar meter log",
+   "values": {
+    "2024-07": "18900",
+    "2024-08": "18200",
+    "2024-09": "17600",
+    "2024-10": "19300",
+    "2024-11": "18700",
+    "2024-12": "17900",
+    "2025-01": "19100",
+    "2025-02": "20400",
+    "2025-03": "23800",
+    "2025-04": "24600",
+    "2025-05": "23900",
+    "2025-06": "19800",
+    "2025-07": "18600",
+    "2025-08": "18100",
+    "2025-09": "17400",
+    "2025-10": "19000",
+    "2025-11": "18500",
+    "2025-12": "17700",
+    "2026-01": "18800",
+    "2026-02": "20100",
+    "2026-03": "23500",
+    "2026-04": "24300",
+    "2026-05": "23600",
+    "2026-06": "19500"
+   }
+  }
+ ],
+ "monthly_exceptions": {
+  "spinning/natural_gas/2026-06": "SUBMITTED"
+ },
+ "other_activities": [
+  {
+   "facility": "spinning",
+   "type": "diesel",
+   "unit": "L",
+   "quantity": "5200",
+   "start": "2024-07-01",
+   "end": "2024-09-30",
+   "meter_ref": "GENSET-S1",
+   "data_quality": "billed",
+   "source_ref": "Fuel delivery register GENSET-S1, 2024-07 to 2024-09",
+   "state": "APPROVED"
+  },
+  {
+   "facility": "spinning",
+   "type": "diesel",
+   "unit": "L",
+   "quantity": "4850",
+   "start": "2024-10-01",
+   "end": "2024-12-31",
+   "meter_ref": "GENSET-S1",
+   "data_quality": "billed",
+   "source_ref": "Fuel delivery register GENSET-S1, 2024-10 to 2024-12",
+   "state": "APPROVED"
+  },
+  {
+   "facility": "spinning",
+   "type": "diesel",
+   "unit": "L",
+   "quantity": "4300",
+   "start": "2025-01-01",
+   "end": "2025-03-31",
+   "meter_ref": "GENSET-S1",
+   "data_quality": "billed",
+   "source_ref": "Fuel delivery register GENSET-S1, 2025-01 to 2025-03",
+   "state": "APPROVED"
+  },
+  {
+   "facility": "spinning",
+   "type": "diesel",
+   "unit": "L",
+   "quantity": "6100",
+   "start": "2025-04-01",
+   "end": "2025-06-30",
+   "meter_ref": "GENSET-S1",
+   "data_quality": "billed",
+   "source_ref": "Fuel delivery register GENSET-S1, 2025-04 to 2025-06",
+   "state": "APPROVED"
+  },
+  {
+   "facility": "spinning",
+   "type": "diesel",
+   "unit": "L",
+   "quantity": "5450",
+   "start": "2025-07-01",
+   "end": "2025-09-30",
+   "meter_ref": "GENSET-S1",
+   "data_quality": "billed",
+   "source_ref": "Fuel delivery register GENSET-S1, 2025-07 to 2025-09",
+   "state": "APPROVED"
+  },
+  {
+   "facility": "spinning",
+   "type": "diesel",
+   "unit": "L",
+   "quantity": "5050",
+   "start": "2025-10-01",
+   "end": "2025-12-31",
+   "meter_ref": "GENSET-S1",
+   "data_quality": "billed",
+   "source_ref": "Fuel delivery register GENSET-S1, 2025-10 to 2025-12",
+   "state": "APPROVED"
+  },
+  {
+   "facility": "spinning",
+   "type": "diesel",
+   "unit": "L",
+   "quantity": "4420",
+   "start": "2026-01-01",
+   "end": "2026-03-31",
+   "meter_ref": "GENSET-S1",
+   "data_quality": "billed",
+   "source_ref": "Fuel delivery register GENSET-S1, 2026-01 to 2026-03",
+   "state": "APPROVED"
+  },
+  {
+   "facility": "spinning",
+   "type": "diesel",
+   "unit": "L",
+   "quantity": "6350",
+   "start": "2026-04-01",
+   "end": "2026-06-30",
+   "meter_ref": "GENSET-S1",
+   "data_quality": "billed",
+   "source_ref": "Fuel delivery register GENSET-S1, 2026-04 to 2026-06",
+   "state": "SUBMITTED"
+  },
+  {
+   "facility": "dyeing",
+   "type": "diesel",
+   "unit": "L",
+   "quantity": "3100",
+   "start": "2024-07-01",
+   "end": "2024-09-30",
+   "meter_ref": "GENSET-D1",
+   "data_quality": "billed",
+   "source_ref": "Fuel delivery register GENSET-D1, 2024-07 to 2024-09",
+   "state": "APPROVED"
+  },
+  {
+   "facility": "dyeing",
+   "type": "diesel",
+   "unit": "L",
+   "quantity": "2950",
+   "start": "2024-10-01",
+   "end": "2024-12-31",
+   "meter_ref": "GENSET-D1",
+   "data_quality": "billed",
+   "source_ref": "Fuel delivery register GENSET-D1, 2024-10 to 2024-12",
+   "state": "APPROVED"
+  },
+  {
+   "facility": "dyeing",
+   "type": "diesel",
+   "unit": "L",
+   "quantity": "2700",
+   "start": "2025-01-01",
+   "end": "2025-03-31",
+   "meter_ref": "GENSET-D1",
+   "data_quality": "billed",
+   "source_ref": "Fuel delivery register GENSET-D1, 2025-01 to 2025-03",
+   "state": "APPROVED"
+  },
+  {
+   "facility": "dyeing",
+   "type": "diesel",
+   "unit": "L",
+   "quantity": "3650",
+   "start": "2025-04-01",
+   "end": "2025-06-30",
+   "meter_ref": "GENSET-D1",
+   "data_quality": "billed",
+   "source_ref": "Fuel delivery register GENSET-D1, 2025-04 to 2025-06",
+   "state": "APPROVED"
+  },
+  {
+   "facility": "dyeing",
+   "type": "diesel",
+   "unit": "L",
+   "quantity": "3250",
+   "start": "2025-07-01",
+   "end": "2025-09-30",
+   "meter_ref": "GENSET-D1",
+   "data_quality": "billed",
+   "source_ref": "Fuel delivery register GENSET-D1, 2025-07 to 2025-09",
+   "state": "APPROVED"
+  },
+  {
+   "facility": "dyeing",
+   "type": "diesel",
+   "unit": "L",
+   "quantity": "3080",
+   "start": "2025-10-01",
+   "end": "2025-12-31",
+   "meter_ref": "GENSET-D1",
+   "data_quality": "billed",
+   "source_ref": "Fuel delivery register GENSET-D1, 2025-10 to 2025-12",
+   "state": "APPROVED"
+  },
+  {
+   "facility": "dyeing",
+   "type": "diesel",
+   "unit": "L",
+   "quantity": "29000",
+   "start": "2026-01-01",
+   "end": "2026-03-31",
+   "meter_ref": "GENSET-D1",
+   "data_quality": "billed",
+   "source_ref": "Fuel delivery register GENSET-D1, 2026-01 to 2026-03",
+   "state": "REJECTED",
+   "comment": "The delivery slips add up to 2,900 L. This record says 29,000 L. Please correct it."
+  },
+  {
+   "facility": "dyeing",
+   "type": "diesel",
+   "unit": "L",
+   "quantity": "3900",
+   "start": "2026-04-01",
+   "end": "2026-06-30",
+   "meter_ref": "GENSET-D1",
+   "data_quality": "billed",
+   "source_ref": "Fuel delivery register GENSET-D1, 2026-04 to 2026-06",
+   "state": "APPROVED"
+  },
+  {
+   "facility": "spinning",
+   "type": "refrigerant",
+   "unit": "kg",
+   "refrigerant": "R-134a",
+   "start": "2024-07-01",
+   "end": "2025-06-30",
+   "data_quality": "metered",
+   "mass_balance": {
+    "stored_start_kg": "22.5",
+    "stored_end_kg": "19.0",
+    "purchased_kg": "15.0",
+    "returned_or_sold_kg": "1.5"
+   },
+   "source_ref": "Refrigerant cylinder stock count and purchase register, 2024-25",
+   "state": "APPROVED"
+  },
+  {
+   "facility": "spinning",
+   "type": "refrigerant",
+   "unit": "kg",
+   "refrigerant": "R-134a",
+   "start": "2025-07-01",
+   "end": "2026-06-30",
+   "data_quality": "metered",
+   "mass_balance": {
+    "stored_start_kg": "19.0",
+    "stored_end_kg": "20.5",
+    "purchased_kg": "18.0",
+    "returned_or_sold_kg": "0"
+   },
+   "source_ref": "Refrigerant cylinder stock count and purchase register, 2025-26",
+   "state": "APPROVED"
+  },
+  {
+   "facility": "dyeing",
+   "type": "refrigerant",
+   "unit": "kg",
+   "refrigerant": "R-410A",
+   "start": "2024-07-01",
+   "end": "2025-06-30",
+   "data_quality": "metered",
+   "mass_balance": {
+    "stored_start_kg": "4.0",
+    "stored_end_kg": "3.5",
+    "purchased_kg": "3.0",
+    "returned_or_sold_kg": "0"
+   },
+   "source_ref": "Refrigerant cylinder stock count and purchase register, 2024-25",
+   "state": "APPROVED"
+  },
+  {
+   "facility": "dyeing",
+   "type": "refrigerant",
+   "unit": "kg",
+   "refrigerant": "R-410A",
+   "start": "2025-07-01",
+   "end": "2026-06-30",
+   "data_quality": "metered",
+   "mass_balance": {
+    "stored_start_kg": "3.5",
+    "stored_end_kg": "2.8",
+    "purchased_kg": "3.2",
+    "returned_or_sold_kg": "0.4"
+   },
+   "source_ref": "Refrigerant cylinder stock count and purchase register, 2025-26",
+   "state": "APPROVED"
+  }
+ ],
+ "scope3": [
+  {
+   "period": "fy2425",
+   "facility": "dyeing",
+   "category": "cat_1_purchased_goods",
+   "calculation_method": "average_data",
+   "activity_description": "Cotton yarn bought from other mills",
+   "quantity": "1080000",
+   "unit": "kg",
+   "factor_kgco2e_per_unit": "3.1",
+   "factor_source": "Demonstration value. Not a published factor.",
+   "data_quality": "billed",
+   "state": "APPROVED"
+  },
+  {
+   "period": "fy2425",
+   "facility": null,
+   "category": "cat_3_fuel_energy_related",
+   "calculation_method": "average_data",
+   "activity_description": "Extraction and delivery of natural gas",
+   "quantity": "70000",
+   "unit": "GJ",
+   "factor_kgco2e_per_unit": "8.2",
+   "factor_source": "Demonstration value. Not a published factor.",
+   "data_quality": "estimated",
+   "state": "APPROVED"
+  },
+  {
+   "period": "fy2425",
+   "facility": null,
+   "category": "cat_4_upstream_transport",
+   "calculation_method": "average_data",
+   "activity_description": "Inbound cotton and yarn by road and sea",
+   "quantity": "4150000",
+   "unit": "tonne-km",
+   "factor_kgco2e_per_unit": "0.062",
+   "factor_source": "Demonstration value. Not a published factor.",
+   "data_quality": "estimated",
+   "state": "APPROVED"
+  },
+  {
+   "period": "fy2526",
+   "facility": "dyeing",
+   "category": "cat_1_purchased_goods",
+   "calculation_method": "average_data",
+   "activity_description": "Cotton yarn bought from other mills",
+   "quantity": "1125000",
+   "unit": "kg",
+   "factor_kgco2e_per_unit": "3.1",
+   "factor_source": "Demonstration value. Not a published factor.",
+   "data_quality": "billed",
+   "state": "APPROVED"
+  },
+  {
+   "period": "fy2526",
+   "facility": null,
+   "category": "cat_3_fuel_energy_related",
+   "calculation_method": "average_data",
+   "activity_description": "Extraction and delivery of natural gas",
+   "quantity": "67500",
+   "unit": "GJ",
+   "factor_kgco2e_per_unit": "8.2",
+   "factor_source": "Demonstration value. Not a published factor.",
+   "data_quality": "estimated",
+   "state": "APPROVED"
+  },
+  {
+   "period": "fy2526",
+   "facility": null,
+   "category": "cat_4_upstream_transport",
+   "calculation_method": "average_data",
+   "activity_description": "Inbound cotton and yarn by road and sea",
+   "quantity": "4320000",
+   "unit": "tonne-km",
+   "factor_kgco2e_per_unit": "0.062",
+   "factor_source": "Demonstration value. Not a published factor.",
+   "data_quality": "estimated",
+   "state": "APPROVED"
+  }
+ ],
+ "metrics": [
+  {
+   "period": "fy2526",
+   "facility": "dyeing",
+   "metric_key": "water_withdrawal",
+   "dimensions": {
+    "source": "groundwater"
+   },
+   "value": "186000",
+   "unit": "m3",
+   "evidence_ref": "Tubewell flowmeter log 2025-26 (fictional)"
+  },
+  {
+   "period": "fy2526",
+   "facility": "spinning",
+   "metric_key": "employees_headcount",
+   "dimensions": {
+    "gender": "female"
+   },
+   "value": "640",
+   "unit": "people",
+   "evidence_ref": "Payroll register, June 2026 (fictional)"
+  },
+  {
+   "period": "fy2526",
+   "facility": null,
+   "metric_key": "anti_bribery_policy",
+   "dimensions": {},
+   "value": "1",
+   "unit": "yes/no",
+   "evidence_ref": "Governance manual (fictional)"
+  }
+ ],
+ "bills": [
+  {
+   "file": "electricity-spinning-2026-05-en.pdf",
+   "kind": "electricity",
+   "language": "en",
+   "facility": "spinning",
+   "month": "2026-05",
+   "number": "DEMO-E-1101-2605",
+   "amount": "5342400"
+  },
+  {
+   "file": "electricity-dyeing-2026-05-bn.pdf",
+   "kind": "electricity",
+   "language": "bn",
+   "facility": "dyeing",
+   "month": "2026-05",
+   "number": "DEMO-E-2202-2605",
+   "amount": "1981200"
+  },
+  {
+   "file": "gas-spinning-2026-05-en.pdf",
+   "kind": "gas",
+   "language": "en",
+   "facility": "spinning",
+   "month": "2026-05",
+   "number": "DEMO-G-311-2605",
+   "amount": "1117500"
+  },
+  {
+   "file": "gas-dyeing-2026-05-bn.pdf",
+   "kind": "gas",
+   "language": "bn",
+   "facility": "dyeing",
+   "month": "2026-05",
+   "number": "DEMO-G-422-2605",
+   "amount": "4392000"
+  },
+  {
+   "file": "electricity-spinning-2026-06-en.pdf",
+   "kind": "electricity",
+   "language": "en",
+   "facility": "spinning",
+   "month": "2026-06",
+   "number": "DEMO-E-1101-2606",
+   "amount": "5215200"
+  },
+  {
+   "file": "electricity-dyeing-2026-06-bn.pdf",
+   "kind": "electricity",
+   "language": "bn",
+   "facility": "dyeing",
+   "month": "2026-06",
+   "number": "DEMO-E-2202-2606",
+   "amount": "1900800",
+   "upload_live": true
+  }
+ ]
+}

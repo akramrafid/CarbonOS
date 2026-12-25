@@ -1,7 +1,9 @@
-// Bill parameter analysis and guided intake wizard.
-// Toggle between step-by-step intake wizard (Upload -> Gaps -> Fill -> Confirm)
-// and parameter aggregation analysis.
+// Source documents, guided bill intake and bill analysis. The open tab and bill are in the URL (?view=, ?bill=), so a
+// reload or a link from the ledger returns to the same place.
 import { useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useTranslation } from 'react-i18next';
+import { sectionHref } from '../../../config/workspaceSections';
 import { Button, Loading, Panel, Select, Table, useEsgData } from './ui';
 import BillIntakeWizard from './BillIntakeWizard';
 import EvidenceVault from './evidence/EvidenceVault';
@@ -10,7 +12,13 @@ import { Tabs } from '../../../components/ui/Tabs';
 const DIMENSIONS = [['facility', 'Facility'], ['meter', 'Meter / account'], ['band', 'TOU band'], ['period', 'Period']];
 
 export default function BillAnalysisPanel({ facilities = [], periods = [], isDemoWorkspace = false, canWrite = false, canReview = false }) {
-  const [mode, setMode] = useState('documents'); // 'documents' | 'wizard' | 'analysis'
+  const { t } = useTranslation();
+  const router = useRouter();
+  const params = useSearchParams();
+  const views = canWrite ? ['documents', 'intake', 'analysis'] : ['documents', 'analysis'];
+  const mode = views.includes(params.get('view')) ? params.get('view') : 'documents';
+  const bill = params.get('bill');
+  const show = (view, billId = null) => router.replace(sectionHref('evidence', { view: view === 'documents' ? null : view, bill: billId }), { scroll: false });
   const [query, setQuery] = useState(null);
   const definitions = useEsgData('/api/esg/bill-parameters?status=APPROVED&limit=200');
   const result = useEsgData(query ? `/api/esg/bill-analysis?${new URLSearchParams(query)}` : null);
@@ -27,22 +35,20 @@ export default function BillAnalysisPanel({ facilities = [], periods = [], isDem
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-emerald/10 pb-3">
+      <div className="border-b border-border-subtle pb-3">
         <Tabs
-          tabs={[
-            { id: 'documents', label: 'Documents' },
-            { id: 'wizard', label: 'Guided Intake Wizard' },
-            { id: 'analysis', label: 'Bill Parameter Analysis' }
-          ]}
+          tabs={views.map((id) => ({ id, label: t(`workspace.intake.tabs.${id}`) }))}
           activeTab={mode}
-          onChange={setMode}
+          onChange={(view) => show(view)}
         />
       </div>
 
       {mode === 'documents' ? (
-        <EvidenceVault facilities={facilities} canWrite={canWrite} canReview={canReview} onUpload={() => setMode('wizard')} />
-      ) : mode === 'wizard' ? (
-        <BillIntakeWizard facilities={facilities} periods={periods} isDemoWorkspace={isDemoWorkspace} />
+        <EvidenceVault facilities={facilities} canWrite={canWrite} canReview={canReview} onUpload={() => show('intake')}
+          openId={bill} onOpen={(id) => show('documents', id)} />
+      ) : mode === 'intake' ? (
+        <BillIntakeWizard facilities={facilities} periods={periods} isDemoWorkspace={isDemoWorkspace}
+          billId={bill} onBill={(id) => show('intake', id)} />
       ) : (
         <Panel title="Bill analysis"
           description="Totals and ranges of confirmed bill values in each parameter's canonical unit. Extracted values count only after a person confirms or corrects them.">
@@ -51,9 +57,9 @@ export default function BillAnalysisPanel({ facilities = [], periods = [], isDem
               <Select label="Parameters" name="keys" multiple required size={Math.min(8, Math.max(keys.length, 2))}
                 hint="Hold Ctrl (Cmd on a Mac) to choose several" options={keys.map((k) => [k, k])} />
               <fieldset className="flex flex-col gap-1">
-                <legend className="font-mono text-[11px] uppercase tracking-wider text-mist">Group by</legend>
+                <legend className="font-mono text-[11px] uppercase tracking-wider text-fg-secondary">Group by</legend>
                 {DIMENSIONS.map(([value, label]) => (
-                  <label key={value} className="flex items-center gap-2 text-sm text-registry">
+                  <label key={value} className="flex items-center gap-2 text-sm text-fg-primary">
                     <input type="checkbox" name="group_by" value={value} defaultChecked={value === 'period'} /> {label}
                   </label>
                 ))}

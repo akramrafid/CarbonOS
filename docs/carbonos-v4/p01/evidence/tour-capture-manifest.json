@@ -1,0 +1,293 @@
+{
+  "capturedAt": "2026-12-22T21:42:17.249Z",
+  "commit": "e7685d1f0e25f2a7545f397a56be13ac62387021",
+  "workingTreeDirty": true,
+  "baseUrl": "http://127.0.0.1:3100",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "note": "Screenshots of CarbonOS routes in demo mode; values shown are demonstration fixtures, not customer data.",
+  "shots": [
+    {
+      "id": "overview",
+      "theme": "light",
+      "route": "/platform/esg",
+      "steps": [],
+      "files": [
+        {
+          "path": "public/marketing/tour/overview-light-640.avif",
+          "width": 640,
+          "bytes": 17255
+        },
+        {
+          "path": "public/marketing/tour/overview-light-640.webp",
+          "width": 640,
+          "bytes": 24288
+        },
+        {
+          "path": "public/marketing/tour/overview-light-1280.avif",
+          "width": 1280,
+          "bytes": 48642
+        },
+        {
+          "path": "public/marketing/tour/overview-light-1280.webp",
+          "width": 1280,
+          "bytes": 68782
+        }
+      ]
+    },
+    {
+      "id": "ledger",
+      "theme": "light",
+      "route": "/platform/esg?section=ledger",
+      "steps": [],
+      "files": [
+        {
+          "path": "public/marketing/tour/ledger-light-640.avif",
+          "width": 640,
+          "bytes": 16372
+        },
+        {
+          "path": "public/marketing/tour/ledger-light-640.webp",
+          "width": 640,
+          "bytes": 22974
+        },
+        {
+          "path": "public/marketing/tour/ledger-light-1280.avif",
+          "width": 1280,
+          "bytes": 47019
+        },
+        {
+          "path": "public/marketing/tour/ledger-light-1280.webp",
+          "width": 1280,
+          "bytes": 64568
+        }
+      ]
+    },
+    {
+      "id": "evidence",
+      "theme": "light",
+      "route": "/platform/esg?section=evidence",
+      "steps": [],
+      "files": [
+        {
+          "path": "public/marketing/tour/evidence-light-640.avif",
+          "width": 640,
+          "bytes": 17111
+        },
+        {
+          "path": "public/marketing/tour/evidence-light-640.webp",
+          "width": 640,
+          "bytes": 23460
+        },
+        {
+          "path": "public/marketing/tour/evidence-light-1280.avif",
+          "width": 1280,
+          "bytes": 48567
+        },
+        {
+          "path": "public/marketing/tour/evidence-light-1280.webp",
+          "width": 1280,
+          "bytes": 66342
+        }
+      ]
+    },
+    {
+      "id": "monitoring",
+      "theme": "light",
+      "route": "/carbon-monitoring",
+      "steps": [],
+      "files": [
+        {
+          "path": "public/marketing/tour/monitoring-light-640.avif",
+          "width": 640,
+          "bytes": 23929
+        },
+        {
+          "path": "public/marketing/tour/monitoring-light-640.webp",
+          "width": 640,
+          "bytes": 35718
+        },
+        {
+          "path": "public/marketing/tour/monitoring-light-1280.avif",
+          "width": 1280,
+          "bytes": 75549
+        },
+        {
+          "path": "public/marketing/tour/monitoring-light-1280.webp",
+          "width": 1280,
+          "bytes": 111758
+        }
+      ]
+    },
+    {
+      "id": "reporting",
+      "theme": "light",
+      "route": "/platform/esg?section=compliance",
+      "steps": [],
+      "files": [
+        {
+          "path": "public/marketing/tour/reporting-light-640.avif",
+          "width": 640,
+          "bytes": 16533
+        },
+        {
+          "path": "public/marketing/tour/reporting-light-640.webp",
+          "width": 640,
+          "bytes": 24186
+        },
+        {
+          "path": "public/marketing/tour/reporting-light-1280.avif",
+          "width": 1280,
+          "bytes": 49301
+        },
+        {
+          "path": "public/marketing/tour/reporting-light-1280.webp",
+          "width": 1280,
+          "bytes": 70988
+        }
+      ]
+    },
+    {
+      "id": "overview",
+      "theme": "dark",
+      "route": "/platform/esg",
+      "steps": [],
+      "files": [
+        {
+          "path": "public/marketing/tour/overview-dark-640.avif",
+          "width": 640,
+          "bytes": 17424
+        },
+        {
+          "path": "public/marketing/tour/overview-dark-640.webp",
+          "width": 640,
+          "bytes": 24434
+        },
+        {
+          "path": "public/marketing/tour/overview-dark-1280.avif",
+          "width": 1280,
+          "bytes": 49935
+        },
+        {
+          "path": "public/marketing/tour/overview-dark-1280.webp",
+          "width": 1280,
+          "bytes": 68866
+        }
+      ]
+    },
+    {
+      "id": "ledger",
+      "theme": "dark",
+      "route": "/platform/esg?section=ledger",
+      "steps": [],
+      "files": [
+        {
+          "path": "public/marketing/tour/ledger-dark-640.avif",
+          "width": 640,
+          "bytes": 16739
+        },
+        {
+          "path": "public/marketing/tour/ledger-dark-640.webp",
+          "width": 640,
+          "bytes": 22892
+        },
+        {
+          "path": "public/marketing/tour/ledger-dark-1280.avif",
+          "width": 1280,
+          "bytes": 48776
+        },
+        {
+          "path": "public/marketing/tour/ledger-dark-1280.webp",
+          "width": 1280,
+          "bytes": 64724
+        }
+      ]
+    },
+    {
+      "id": "evidence",
+      "theme": "dark",
+      "route": "/platform/esg?section=evidence",
+      "steps": [],
+      "files": [
+        {
+          "path": "public/marketing/tour/evidence-dark-640.avif",
+          "width": 640,
+          "bytes": 17187
+        },
+        {
+          "path": "public/marketing/tour/evidence-dark-640.webp",
+          "width": 640,
+          "bytes": 23926
+        },
+        {
+          "path": "public/marketing/tour/evidence-dark-1280.avif",
+          "width": 1280,
+          "bytes": 50066
+        },
+        {
+          "path": "public/marketing/tour/evidence-dark-1280.webp",
+          "width": 1280,
+          "bytes": 67606
+        }
+      ]
+    },
+    {
+      "id": "monitoring",
+      "theme": "dark",
+      "route": "/carbon-monitoring",
+      "steps": [],
+      "files": [
+        {
+          "path": "public/marketing/tour/monitoring-dark-640.avif",
+          "width": 640,
+          "bytes": 24393
+        },
+        {
+          "path": "public/marketing/tour/monitoring-dark-640.webp",
+          "width": 640,
+          "bytes": 35756
+        },
+        {
+          "path": "public/marketing/tour/monitoring-dark-1280.avif",
+          "width": 1280,
+          "bytes": 76770
+        },
+        {
+          "path": "public/marketing/tour/monitoring-dark-1280.webp",
+          "width": 1280,
+          "bytes": 112330
+        }
+      ]
+    },
+    {
+      "id": "reporting",
+      "theme": "dark",
+      "route": "/platform/esg?section=compliance",
+      "steps": [],
+      "files": [
+        {
+          "path": "public/marketing/tour/reporting-dark-640.avif",
+          "width": 640,
+          "bytes": 16698
+        },
+        {
+          "path": "public/marketing/tour/reporting-dark-640.webp",
+          "width": 640,
+          "bytes": 24434
+        },
+        {
+          "path": "public/marketing/tour/reporting-dark-1280.avif",
+          "width": 1280,
+          "bytes": 50570
+        },
+        {
+          "path": "public/marketing/tour/reporting-dark-1280.webp",
+          "width": 1280,
+          "bytes": 70878
+        }
+      ]
+    }
+  ]
+}

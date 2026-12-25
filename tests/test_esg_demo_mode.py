@@ -28,7 +28,7 @@ class TestEsgDemoMode(ESGApiTestCase):
             os.environ["ESG_ACCESS_MODE"] = self._old_access_mode
 
     def test_demo_session_creation_and_seeding(self):
-        """Zero-friction POST /api/esg/demo/session yields isolated tenant and Bangladesh benchmarks."""
+        """Zero-friction POST /api/esg/demo/session yields an isolated tenant with the fictional company."""
         res = self.client.post("/api/esg/demo/session")
         self.assertEqual(res.status_code, 200, res.text)
         data = res.json()
@@ -56,8 +56,9 @@ class TestEsgDemoMode(ESGApiTestCase):
         fac_res = self.client.get("/api/esg/facilities", headers=headers)
         self.assertEqual(fac_res.status_code, 200)
         facilities = fac_res.json().get("items", [])
-        self.assertGreaterEqual(len(facilities), 1)
-        self.assertIn("Savar Spinning", facilities[0]["name"])
+        self.assertEqual(sorted(f["name"] for f in facilities),
+                         ["Shapla Dyeing Unit (fictional)", "Shapla Spinning Mill (fictional)"])
+        self.assertEqual(data["organization_name"], "Shapla Textiles — Demonstration Only")
 
         # Verify seeded emission factors
         factor_res = self.client.get("/api/esg/factors", headers=headers)
@@ -66,7 +67,7 @@ class TestEsgDemoMode(ESGApiTestCase):
         self.assertGreaterEqual(len(factors), 1)
 
         # Verify seeded activities (including pre-approved electricity and submitted diesel)
-        act_res = self.client.get("/api/esg/activities", headers=headers)
+        act_res = self.client.get("/api/esg/activities?limit=200", headers=headers)
         self.assertEqual(act_res.status_code, 200)
         activities = act_res.json().get("items", [])
         self.assertGreaterEqual(len(activities), 2)
@@ -107,7 +108,7 @@ class TestEsgDemoMode(ESGApiTestCase):
     def test_dual_control_reviewer_persona_approval(self):
         """
         Demo mode preserves segregation of duties: submitter cannot approve own record;
-        switching to auditor/reviewer persona allows valid approval without bypass.
+        switching to the reviewer persona allows valid approval without bypass.
         """
         res = self.client.post("/api/esg/demo/session")
         data = res.json()
@@ -118,27 +119,28 @@ class TestEsgDemoMode(ESGApiTestCase):
         owner_headers = {"Authorization": f"Bearer {owner_token}"}
         reviewer_headers = {"Authorization": f"Bearer {reviewer_token}"}
 
-        # Verify reviewer role is auditor
+        # The reviewer is a different person with a reviewing role
         me_reviewer = self.client.get("/api/esg/me", headers=reviewer_headers).json()
         self.assertNotEqual(me_reviewer["sub"], data["personas"]["owner"]["sub"])
 
         orgs_reviewer = self.client.get("/api/esg/organizations", headers=reviewer_headers).json()
-        self.assertEqual(orgs_reviewer[0]["role"], "auditor")
+        self.assertEqual(orgs_reviewer[0]["role"], "sustainability_controller")
 
         # Find the submitted diesel record
-        acts = self.client.get("/api/esg/activities", headers=owner_headers).json().get("items", [])
+        acts = self.client.get("/api/esg/activities?limit=200", headers=owner_headers).json().get("items", [])
         submitted_acts = [a for a in acts if a["status"] == "SUBMITTED"]
         self.assertTrue(submitted_acts, "Demo seed must include a submitted record for dual-control demo")
         target_act = submitted_acts[0]
 
-        # 1. Owner attempts self-approval -> must fail with 403 (insufficient review permission or separation of duties)
+        # 1. The person who made the record cannot approve it (403), by role and by separation of duties
+        self.assertEqual(target_act["created_by"], data["personas"]["contributor"]["sub"])
         self_approve = self.client.post(
             f"/api/esg/activities/{target_act['id']}/approve",
-            headers=owner_headers,
+            headers={"Authorization": f"Bearer {data['personas']['contributor']['token']}"},
         )
-        self.assertIn(self_approve.status_code, (400, 403))
+        self.assertEqual(self_approve.status_code, 403)
 
-        # 2. Reviewer (Auditor) approves -> must succeed (200)
+        # 2. Reviewer approves -> must succeed (200)
         reviewer_approve = self.client.post(
             f"/api/esg/activities/{target_act['id']}/approve",
             headers=reviewer_headers,
@@ -210,6 +212,60 @@ class TestEsgDemoMode(ESGApiTestCase):
             res = self.client.get(path, headers=headers)
             self.assertEqual(res.status_code, 401, f"Expected 401 on {path}, got {res.status_code}")
 
+    def test_new_workspaces_are_loaded_one_after_another(self):
+        """Visitors who arrive together take turns; otherwise they starve every other write on SQLite."""
+        import threading
+        import time
+        from esg_rag import demo
+        loading, most, both_ready = [], [], threading.Barrier(3)
+
+        def visitor():
+            both_ready.wait(5)
+            with demo._one_workspace_at_a_time(mock.MagicMock()):
+                loading.append(1)
+                most.append(len(loading))
+                time.sleep(0.02)
+                loading.pop()
+
+        visitors = [threading.Thread(target=visitor) for _ in range(3)]
+        for v in visitors:
+            v.start()
+        for v in visitors:
+            v.join(5)
+        self.assertEqual(most, [1, 1, 1])
+
+    def test_expired_demo_session_is_renewed_without_losing_work(self):
+        from esg_rag import demo
+        from esg_rag.auth import mint_token
+        from esg_rag.demo import TOKEN_SECONDS
+        from esg_rag.ratelimit import SlidingWindow
+
+        limiter = mock.patch.object(demo, "_demo_session_limiter", SlidingWindow(limit=100, seconds=60.0))
+        limiter.start()
+        self.addCleanup(limiter.stop)
+
+        def renew(token):
+            return self.client.post("/api/esg/demo/renew", headers={"Authorization": f"Bearer {token}"})
+
+        session = self.client.post("/api/esg/demo/session").json()
+        sub = session["personas"]["owner"]["sub"]
+        expired = mint_token(sub=sub, exp_seconds=-60, is_demo=True)
+        self.assertEqual(self.client.get("/api/esg/me", headers={"Authorization": f"Bearer {expired}"}).status_code, 401)
+        res = renew(expired)
+        self.assertEqual(res.status_code, 200, res.text)
+        self.assertEqual(res.json()["tenant_id"], session["tenant_id"])
+        fresh = {"Authorization": f"Bearer {res.json()['access_token']}"}
+        self.assertGreater(len(self.client.get("/api/esg/activities", headers=fresh).json()["items"]), 0)
+
+        # Too old, another person of the workspace, a real user, no such workspace, a forged signature.
+        self.assertEqual(renew(mint_token(sub=sub, exp_seconds=-TOKEN_SECONDS - 60, is_demo=True)).status_code, 401)
+        self.assertEqual(renew(mint_token(sub=f"{sub}-reviewer", exp_seconds=-60, is_demo=True)).status_code, 404)
+        self.assertEqual(renew(mint_token(sub=sub, exp_seconds=-60, is_demo=False)).status_code, 403)
+        self.assertEqual(renew(mint_token(sub="demo-none", exp_seconds=-60, is_demo=True)).status_code, 404)
+        self.assertEqual(renew(expired[:-4] + "AAAA").status_code, 401)
+        with mock.patch.dict(os.environ, {"ESG_ACCESS_MODE": "protected"}):
+            self.assertEqual(renew(expired).status_code, 403)
+
     def test_demo_session_bootstrap_rate_limited(self):
         """POST /api/esg/demo/session enforces IP rate limit and returns 429 with Retry-After."""
         from esg_rag import demo as demo_mod
@@ -224,40 +280,28 @@ class TestEsgDemoMode(ESGApiTestCase):
 
     def test_demo_snapshot_export_carries_demo_labels(self):
         """Locked demo snapshot JSON & CSV exports must carry unmistakable demo/not-assured notices."""
-        from esg_rag.auth import mint_token
         from esg_rag.ledger import DEMO_EXPORT_NOTICE
-        from esg_rag.models import ESGMembership
 
         session_data = self.client.post("/api/esg/demo/session").json()
-        tenant_id = session_data["tenant_id"]
         owner_headers = {"Authorization": f"Bearer {session_data['personas']['owner']['token']}"}
         reviewer_headers = {"Authorization": f"Bearer {session_data['personas']['reviewer']['token']}"}
-        period_id = session_data["seed_summary"]["period_id"]
+        period_id = session_data["seed_summary"]["periods"]["fy2526"]
 
         # Approve seeded SUBMITTED activity via the demo reviewer persona before locking
-        acts = self.client.get("/api/esg/activities", headers=owner_headers).json().get("items", [])
+        acts = self.client.get("/api/esg/activities?limit=200", headers=owner_headers).json().get("items", [])
         for act in acts:
             if act["status"] == "SUBMITTED":
                 app_res = self.client.post(f"/api/esg/activities/{act['id']}/approve", headers=reviewer_headers)
                 self.assertEqual(app_res.status_code, 200, app_res.text)
 
-        db = self.Session()
-        try:
-            db.add(ESGMembership(organization_id=tenant_id, user_sub="demo-lock-ctrl", role="esg_admin"))
-            db.commit()
-        finally:
-            db.close()
-
         calc_res = self.client.post(f"/api/esg/periods/{period_id}/calculate", headers=owner_headers)
         self.assertEqual(calc_res.status_code, 201, calc_res.text)
         run_id = calc_res.json()["id"]
 
-        ctrl_token = mint_token(sub="demo-lock-ctrl", exp_seconds=3600, is_demo=True, email_verified=False)
-        ctrl_headers = {"Authorization": f"Bearer {ctrl_token}"}
         lock_res = self.client.post(
             f"/api/esg/periods/{period_id}/lock",
             json={"calculation_run_id": run_id},
-            headers=ctrl_headers,
+            headers=reviewer_headers,
         )
         self.assertEqual(lock_res.status_code, 201, lock_res.text)
         snap_id = lock_res.json()["id"]
@@ -278,7 +322,7 @@ class TestEsgDemoMode(ESGApiTestCase):
         """Demo workspaces enforce upload kill-switch, file size limit, and per-org upload quota without affecting non-demo orgs."""
         session_data = self.client.post("/api/esg/demo/session").json()
         demo_headers = {"Authorization": f"Bearer {session_data['access_token']}"}
-        fac_id = session_data["seed_summary"]["facility_id"]
+        fac_id = session_data["seed_summary"]["facilities"]["dyeing"]
 
         with mock.patch.dict(os.environ, {"ESG_DEMO_UPLOADS_ENABLED": "false"}):
             r_ingest = self.client.post(

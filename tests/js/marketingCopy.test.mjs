@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { en, bn, getMarketingCopy } from '../../src/content/marketing/index.js';
+import { CAPABILITIES } from '../../src/config/capabilities.js';
 
 function shape(value, path = '') {
   if (Array.isArray(value)) {
@@ -25,7 +26,7 @@ test('Bangla copy has exactly the same structure as English copy', () => {
 
 test('routes, ids and statuses are identical across languages (only prose is translated)', () => {
   const keyed = (copy) => JSON.stringify(copy, (key, value) => (
-    typeof value === 'string' && !['id', 'route', 'href', 'status', 'ref'].includes(key) ? '' : value
+    typeof value === 'string' && !['id', 'route', 'href', 'capability', 'ref'].includes(key) ? '' : value
   ));
   assert.equal(keyed(bn), keyed(en));
 });
@@ -47,13 +48,13 @@ test('copy never invents contact addresses, prices or endorsements', () => {
   }
 });
 
-test('every capability status is one of the three honest states', () => {
-  const statuses = [
-    ...en.platform.pillars.flatMap((p) => p.capabilities.map((c) => c.status)),
-    ...en.solutions.sections.flatMap((s) => s.support.map((c) => c.status)),
+test('every capability line names an entry in the shared capability model', () => {
+  const ids = [
+    ...en.platform.pillars.flatMap((p) => p.capabilities.map((c) => c.capability)),
+    ...en.solutions.sections.flatMap((s) => s.support.map((c) => c.capability)),
   ];
-  assert.ok(statuses.length > 0);
-  for (const status of statuses) assert.ok(['available', 'configured', 'planned'].includes(status), status);
+  assert.ok(ids.length > 0);
+  for (const id of ids) assert.ok(CAPABILITIES.some((c) => c.id === id), id);
 });
 
 test('internal links point at routes that exist in the app', async () => {

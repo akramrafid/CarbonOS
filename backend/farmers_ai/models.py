@@ -1,11 +1,14 @@
+from django.conf import settings
 from django.db import models
 import uuid
 
 class Diagnosis(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    # Null only on rows saved before ownership existed; those are visible to staff alone.
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True, blank=True, editable=False, related_name='diagnoses')
     species = models.CharField(max_length=100)
     disease = models.CharField(max_length=100)
-    confidence = models.FloatField()
+    confidence = models.FloatField(null=True, blank=True)
     severity = models.CharField(max_length=50)
     needs_agronomist_review = models.BooleanField(default=False)
     field_id = models.CharField(max_length=100, blank=True, null=True)
@@ -73,6 +76,8 @@ class AgronomistReview(models.Model):
 
 class CarbonTelemetry(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    # Null only on rows saved before ownership existed; those are visible to staff alone.
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True, blank=True, editable=False, related_name='telemetry')
     timestamp = models.DateTimeField(auto_now_add=True)
     temperature = models.FloatField()
     humidity = models.FloatField()

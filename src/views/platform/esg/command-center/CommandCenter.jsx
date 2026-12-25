@@ -7,14 +7,15 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { esgGet } from '../../../../lib/esgApi';
-import { Notice, Panel, Select, useEsgData } from '../ui';
+import { Notice, Panel, Select, keepInAddress, useEsgData } from '../ui';
 import { DataProvenanceBadge } from '../../../../components/ui/DataProvenanceBadge';
 import { CONNECTIVITY_STATES, PROVENANCE_ORIGINS, VERIFICATION_STATES, createProvenanceContract } from '../../../../lib/provenance';
 import { extractRunScopeTotals, summarizeDisclosureCoverage } from '../overviewHelpers';
 import { sectionHref } from '../../../../config/workspaceSections';
 import { latestRun } from '../calculationRuns';
+import CoverageTable from './CoverageTable';
 import {
-  TREND_PERIOD_LIMIT, evidenceCoverage, facilityContribution, readinessChecklist, trendSeries, workQueue,
+  TREND_PERIOD_LIMIT, evidenceCoverage, facilityContribution, inventoryState, readinessChecklist, trendSeries, workQueue,
 } from './commandCenterModel';
 import {
   EvidenceCoverage, FacilityContribution, InventoryHero, ReadinessChecklist, TextLink, TrendPanel, WorkQueue,
@@ -22,6 +23,7 @@ import {
 
 const ACTIVITY_PAGE = 200;
 const STATUSES = ['SUBMITTED', 'DRAFT', 'REJECTED', 'APPROVED'];
+const NO_ACTIVITY = { key: null, counts: null, page: null, error: null };
 
 /** Latest calculation run for each of the given periods; one failed request marks only that period unknown. */
 function useRunsByPeriod(periodIds, refreshKey) {
@@ -45,7 +47,8 @@ function useRunsByPeriod(periodIds, refreshKey) {
 
 /** Exact status counts (server totals) and one page of records for evidence coverage. */
 function useActivitySummary(periodId, facilityId) {
-  const [state, setState] = useState({ counts: null, page: null, loading: true, error: null });
+  const [state, setState] = useState(NO_ACTIVITY);
+  const key = `${periodId}|${facilityId}`;
   useEffect(() => {
     if (!periodId) return undefined;
     let live = true;
@@ -59,11 +62,11 @@ function useActivitySummary(periodId, facilityId) {
       if (!live) return;
       const counts = Object.fromEntries(STATUSES.map((s, i) => [s, results[i]?.total ?? 0]));
       counts.total = STATUSES.reduce((sum, s) => sum + counts[s], 0);
-      setState({ counts, page: results[STATUSES.length], loading: false, error: null });
-    }, (err) => { if (live) setState({ counts: null, page: null, loading: false, error: err.message }); });
+      setState({ key, counts, page: results[STATUSES.length], error: null });
+    }, (err) => { if (live) setState({ key, counts: null, page: null, error: err.message }); });
     return () => { live = false; };
-  }, [periodId, facilityId]);
-  return state;
+  }, [periodId, facilityId, key]);
+  return state.key === key ? state : NO_ACTIVITY; // never the counts of the period shown before
 }
 
 export default function CommandCenter({ periods, facilities, isDemoWorkspace, permissions = [] }) {
@@ -73,7 +76,7 @@ export default function CommandCenter({ periods, facilities, isDemoWorkspace, pe
   const defaultPeriod = periodList.find((p) => p.id === searchParams.get('period'))
     || periodList.find((p) => p.status === 'OPEN') || periodList[0];
   const [periodId, setPeriodId] = useState(defaultPeriod?.id || '');
-  const [facilityId, setFacilityId] = useState(searchParams.get('facility') || '');
+  const [facilityId, setFacilityId] = useState((facilities || []).find((f) => f.id === searchParams.get('facility'))?.id || '');
   const activePeriodId = periodList.some((p) => p.id === periodId) ? periodId : defaultPeriod?.id || '';
   const period = periodList.find((p) => p.id === activePeriodId) || null;
 
@@ -106,12 +109,14 @@ export default function CommandCenter({ periods, facilities, isDemoWorkspace, pe
 
   const run = runs.runs[activePeriodId] ?? null;
   const inventory = extractRunScopeTotals(run, scope3.data?.items || []);
+  const runState = activePeriodId in runs.runs ? 'ready' : runs.error ? 'failed' : 'loading';
+  const totalState = inventoryState({ runState, scope3 });
   const contribution = facilityContribution(facilities, run);
   const page = activity.page;
   const capped = Boolean(page && typeof page.total === 'number' && page.total > (page.items?.length ?? 0));
   const coverage = evidenceCoverage(page?.items || []);
   const disclosure = summarizeDisclosureCoverage(disclosureReport.data);
-  const snapshotCount = Array.isArray(snapshots.data) ? snapshots.data.length : (snapshots.data?.items?.length ?? snapshots.data?.total ?? 0);
+  const snapshotCount = Array.isArray(snapshots.data) ? snapshots.data.length : (snapshots.data?.items?.length ?? snapshots.data?.total ?? null);
   const queue = workQueue({
     counts: activity.counts,
     factorDrafts: typeof factorDrafts.data?.total === 'number' ? factorDrafts.data.total : null,
@@ -119,7 +124,7 @@ export default function CommandCenter({ periods, facilities, isDemoWorkspace, pe
     hasRun: inventory.hasRun,
     facilityId,
   });
-  const readiness = readinessChecklist({ period, inventory, counts: activity.counts, disclosure, snapshotCount });
+  const readiness = readinessChecklist({ period, inventory: runState === 'ready' ? inventory : null, counts: activity.counts, disclosure, snapshotCount });
   const series = trendSeries(periodList.filter((p) => trendIds.includes(p.id)), runs.runs);
 
   const contract = createProvenanceContract({
@@ -133,28 +138,28 @@ export default function CommandCenter({ periods, facilities, isDemoWorkspace, pe
 
   return (
     <div className="space-y-6" data-command-center>
-      <Notice error={runs.error || activity.error} />
+      <Notice error={runs.error || scope3.error || activity.error} />
 
       <section aria-label={t('workspace.cc.contextTitle', 'Period and facility')} className="flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-border-subtle bg-bg-surface p-4">
         <div className="flex flex-wrap items-end gap-3">
-          <div className="w-full sm:w-60">
+          <div className="w-full sm:w-72">
             <Select
               label={t('workspace.cc.period', 'Reporting period')}
               value={activePeriodId}
-              onChange={(e) => setPeriodId(e.target.value)}
-              options={periodList.map((p) => [p.id, `${p.name} (${p.status})`])}
+              onChange={(e) => { setPeriodId(e.target.value); keepInAddress('period', e.target.value); }}
+              options={periodList.map((p) => [p.id, `${p.name} (${t(`workspace.status.${p.status}`, p.status)})`])}
             />
           </div>
           <div className="w-full sm:w-60">
             <Select
               label={t('workspace.cc.facilityFilter', 'Facility')}
               value={facilityId}
-              onChange={(e) => setFacilityId(e.target.value)}
+              onChange={(e) => { setFacilityId(e.target.value); keepInAddress('facility', e.target.value); }}
               options={[['', t('workspace.cc.allFacilities', 'All facilities')], ...(facilities || []).map((f) => [f.id, f.name])]}
             />
           </div>
         </div>
-        <div className="flex flex-col items-start gap-1 text-[11px] text-fg-secondary sm:items-end">
+        <div className="flex min-h-[5.25rem] w-full flex-col items-start gap-1 text-[11px] text-fg-secondary lg:w-[31rem] lg:items-end">
           <DataProvenanceBadge
             contract={contract}
             label={isDemoWorkspace ? t('workspace.cc.provDemo', 'Demo sample') : t('workspace.cc.provCalculated', 'Calculated · approved records')}
@@ -169,19 +174,14 @@ export default function CommandCenter({ periods, facilities, isDemoWorkspace, pe
         </div>
       </section>
 
-      {isDemoWorkspace && (
-        <p role="note" className="rounded-xl border border-status-warning/40 bg-status-warning/10 px-4 py-2 text-xs text-fg-primary">
-          {t('workspace.cc.demoNote', 'Demonstration organisation: every figure here comes from fictional sample records.')}
-        </p>
-      )}
-
       <div className="grid gap-6 lg:grid-cols-12">
-        <InventoryHero inventory={inventory} period={period} loading={runs.loading} />
+        <InventoryHero inventory={inventory} period={period} state={totalState} />
         <ReadinessChecklist items={readiness} />
+        <CoverageTable periodId={activePeriodId} facilities={facilities} facilityId={facilityId} />
         <WorkQueue items={queue} permissions={permissions} />
-        <TrendPanel series={series} loading={runs.loading} />
-        <FacilityContribution contribution={contribution} selectedFacility={facilityId} onSelect={setFacilityId} />
-        <EvidenceCoverage coverage={coverage} capped={capped} href={sectionHref('evidence')} />
+        <TrendPanel series={series} state={runs.loading ? 'loading' : runs.error ? 'failed' : 'ready'} />
+        <FacilityContribution contribution={contribution} state={runState} selectedFacility={facilityId} onSelect={setFacilityId} />
+        <EvidenceCoverage coverage={coverage} capped={capped} state={page ? 'ready' : activity.error ? 'failed' : 'loading'} href={sectionHref('evidence')} />
       </div>
 
       <p className="text-xs text-fg-secondary">

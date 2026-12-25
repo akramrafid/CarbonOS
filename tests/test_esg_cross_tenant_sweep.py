@@ -1,0 +1,170 @@
+"""
+One organisation tries every record route of the API with another organisation's real ids (P00 C-07, P01 WP4).
+The routes come from the running application, so a new route is tested as soon as it exists.
+"""
+import os
+import re
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, os.path.dirname(__file__))
+from esg_harness import ESGApiTestCase  # noqa: E402
+
+from sqlalchemy import select  # noqa: E402
+from esg_rag import demo, document_store  # noqa: E402
+from esg_rag.database import EsgBase  # noqa: E402
+from esg_rag.ratelimit import SlidingWindow  # noqa: E402
+
+API = "/api/esg"
+# Path parameter -> the table that its id comes from.
+SOURCE = {
+    "equipment_id": "esg_equipment", "event_id": "esg_equipment_event", "cert_id": "esg_gas_certificate",
+    "instrument_id": "esg_contractual_instrument", "factor_id": "esg_emission_factor", "period_id": "esg_reporting_period",
+    "run_id": "esg_calculation_run", "request_id": "esg_period_restatement_request", "snapshot_id": "esg_report_snapshot",
+    "obs_id": "esg_metric_observation", "facility_id": "esg_facility", "ownership_id": "esg_facility_ownership",
+    "bill_id": "esg_bill", "value_id": "esg_bill_value", "member_id": "esg_membership", "inv_id": "esg_invitation",
+    "legal_entity_id": "esg_legal_entity", "parameter_id": "esg_bill_parameter", "profile_id": "esg_bill_profile",
+}
+BY_ROUTE = {("rec_id", "activities"): "esg_activity_record", ("rec_id", "scope3-records"): "esg_scope3_record",
+            ("row_id", "bill-parameters"): "esg_bill_parameter", ("row_id", "bill-profiles"): "esg_bill_profile"}
+WORDS = {"page": "1", "action": "confirm", "framework": "GRI", "ref": "305-1"}
+ELSEWHERE = {f"{API}/documents/{{document_id}}/chunks/{{chunk_id}}"}  # document store: see test_document_chunk below
+WITHDRAWN = {f"{API}/periods/{{period_id}}/export/cbam"}  # answers 410 to everyone
+
+
+def example(schema, defs, name=""):
+    """The smallest body that satisfies a JSON schema, so that a refusal is about access and not about the form."""
+    if "$ref" in schema:
+        return example(defs[schema["$ref"].split("/")[-1]], defs, name)
+    if "anyOf" in schema or "allOf" in schema:
+        return example((schema.get("anyOf") or schema["allOf"])[0], defs, name)
+    if "enum" in schema:
+        return schema["enum"][0]
+    kind = schema.get("type")
+    if kind == "object":
+        return {k: example(v, defs, k) for k, v in schema.get("properties", {}).items() if k in schema.get("required", [])}
+    if kind == "array":
+        return [example(schema.get("items", {}), defs)] * schema.get("minItems", 0)
+    if kind in ("integer", "number"):
+        return schema.get("minimum", 1)
+    if kind == "boolean":
+        return True
+    if schema.get("format") == "date" or name.endswith("_date"):
+        return "2026-01-01"
+    return "x" * max(schema.get("minLength", 0), 3)
+
+
+class TestCrossTenantSweep(ESGApiTestCase):
+    def setUp(self):
+        super().setUp()
+        for patch in (
+            mock.patch.dict(os.environ, {"ESG_ACCESS_MODE": "isolated_demo", "ESG_RETAIN_SOURCE_DOCUMENTS": "true",
+                                         "ESG_DEMO_RUNTIME": "offline_local"}),
+            mock.patch.object(document_store, "UPLOADS_DIR", Path(tempfile.mkdtemp(prefix="sweep-"))),
+            mock.patch.object(demo, "_demo_session_limiter", SlidingWindow(limit=100, seconds=60.0)),
+        ):
+            patch.start()
+            self.addCleanup(patch.stop)
+        self.owner = self.client.post(f"{API}/demo/session").json()
+        self.other = self.client.post(f"{API}/demo/session").json()
+
+    def rows(self, org):
+        with self.Session() as db:
+            return {t.name: [dict(r) for r in db.execute(select(t).where(t.c.organization_id == org)).mappings()]
+                    for t in EsgBase.metadata.sorted_tables if "organization_id" in t.c}
+
+    def as_(self, session, person):
+        return {"Authorization": f"Bearer {session['personas'][person]['token']}"}
+
+    def fill_empty_tables(self, mine):
+        """Records that the demonstration dataset has no example of."""
+        facility, h = mine["esg_facility"][0]["id"], self.as_(self.owner, "owner")
+        locked = next(p["id"] for p in mine["esg_reporting_period"] if p["status"] == "LOCKED")
+        opened = next(p["id"] for p in mine["esg_reporting_period"] if p["status"] == "OPEN")
+        criteria = self.client.app.openapi()["components"]["schemas"]["ContractualInstrumentIn"]
+        self.assertIn("quality_criteria", criteria["properties"])
+        for path, body in (
+            ("invitations", {"email": "a.person@example.com", "role": "auditor"}),
+            (f"periods/{locked}/restatement-requests", {"reason": "sweep"}),
+            (f"facilities/{facility}/ownership", {"effective_from": "2025-07-01"}),
+            ("contractual-instruments", {
+                "facility_id": facility, "period_id": opened, "instrument_type": "power_purchase_agreement",
+                "instrument_ref": "sweep-1", "generation_market": "BD", "generation_start": "2025-07-01",
+                "generation_end": "2025-12-31", "mwh": "1", "emission_rate_kg_per_kwh": "0",
+                "applies_from": "2025-07-01", "applies_to": "2025-12-31", "quality_criteria": {}}),
+        ):
+            res = self.client.post(f"{API}/{path}", json=body, headers=h)
+            self.assertIn(res.status_code, (200, 201), f"{path}: {res.text}")
+
+    def test_no_route_reads_or_changes_another_organisation(self):
+        self.fill_empty_tables(self.rows(self.owner["organization_id"]))
+        mine = self.rows(self.owner["organization_id"])
+        ids = {t: [r["id"] for r in rows] for t, rows in mine.items()}
+        secret = {i for rows in ids.values() for i in rows if isinstance(i, str)}
+        spec = self.client.app.openapi()
+        defs = spec["components"]["schemas"]
+        tried, problems = 0, []
+
+        def table(param, path):
+            return BY_ROUTE.get((param, path[len(API) + 1:].split("/")[0])) or SOURCE.get(param)
+
+        def with_foreign_ids(schema, path):
+            body = example(schema, defs)
+            props = (defs[schema["$ref"].split("/")[-1]] if "$ref" in schema else schema).get("properties", {})
+            hit = [k for k in props if table(k, path)]
+            return {**body, **{k: ids[table(k, path)][0] for k in hit}}, hit
+
+        for path, operations in spec["paths"].items():
+            if not path.startswith(API) or path in ELSEWHERE | WITHDRAWN:
+                continue
+            for method, op in operations.items():
+                params = re.findall(r"{(\w+)}", path)
+                url, record = path, False
+                for name in params:
+                    if name in WORDS:
+                        url = url.replace(f"{{{name}}}", WORDS[name])
+                        continue
+                    self.assertIsNotNone(table(name, path), f"{path}: say in SOURCE where {name} comes from")
+                    url, record = url.replace(f"{{{name}}}", str(ids[table(name, path)][0])), True
+                query = {q["name"]: ids[table(q["name"], path)][0] for q in op.get("parameters", [])
+                         if q["in"] == "query" and table(q["name"], path)}
+                content = op.get("requestBody", {}).get("content", {})
+                body, hit = with_foreign_ids(content["application/json"]["schema"], path) if "application/json" in content else (None, [])
+                if not (record or query or hit):
+                    continue
+                answers = []
+                for person in ("owner", "reviewer"):
+                    res = self.client.request(method.upper(), url, params=query, json=body, headers=self.as_(self.other, person))
+                    tried += 1
+                    empty = res.status_code == 200 and (res.json() == [] or (res.json() or {}).get("items") == [])
+                    answers.append("empty list" if empty else res.status_code)
+                    if any(i in res.text for i in secret if i not in url and i not in str(body) and i not in str(query)):
+                        problems.append(f"{method} {path} as {person}: answer holds another organisation's record")
+                if record and not {404, "empty list"} & set(answers):
+                    problems.append(f"{method} {path}: {answers}, expected 404 or an empty list")
+                if hit and any(a in (200, 201) for a in answers):
+                    problems.append(f"{method} {path}: accepted {hit} of another organisation")
+        self.assertEqual(problems, [])
+        self.assertGreater(tried, 100)
+        self.assertEqual(self.rows(self.owner["organization_id"]), mine, "another organisation changed these records")
+        kept = {t: r for t, r in self.rows(self.other["organization_id"]).items() if t != "esg_audit_event"}
+        self.assertFalse([i for i in secret if i in str(kept)], "a record of this organisation points at another one")
+
+    def test_document_chunk(self):
+        h = self.as_(self.owner, "contributor")
+        res = self.client.post(f"{API}/ingest", files={"file": ("note.txt", b"Private boiler note for the sweep test")},
+                               data={"corpus": "tenant_docs"}, headers=h)
+        self.assertEqual(res.status_code, 200, res.text)
+        with self.Session() as db:
+            from esg_rag.models import ESGChunk
+            chunk = db.query(ESGChunk).order_by(ESGChunk.created_at.desc()).first()
+            url = f"{API}/documents/{chunk.document_id}/chunks/{chunk.id}"
+        self.assertEqual(self.client.get(url, headers=h).status_code, 200)
+        self.assertEqual(self.client.get(url, headers=self.as_(self.other, "owner")).status_code, 404)
+
+
+if __name__ == "__main__":
+    unittest.main()

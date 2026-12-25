@@ -13,6 +13,7 @@ import uuid
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
@@ -58,6 +59,7 @@ validate_config()
 app = FastAPI(title="CarbonOS ESG API", version="1.0.0",
               docs_url=None if ENV == "production" else "/docs", redoc_url=None)
 
+app.add_middleware(GZipMiddleware, minimum_size=1024)  # a calculation run is 70 KB as text and 6 KB compressed
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[o.strip() for o in os.getenv("ALLOWED_ORIGINS", "http://localhost:5173,http://localhost:3000,http://127.0.0.1:3000").split(",") if o.strip()],

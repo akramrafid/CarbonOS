@@ -11,6 +11,7 @@ pytest_add_cli_args_test_selection = [
     "tests/test_esg_accounting_extended.py",
     "tests/test_esg_scope1.py",
     "tests/test_esg_market_based.py",
+    "tests/test_esg_inclusion_share.py",
     "tests/test_esg_properties.py",
     "-k", "not Ledger",
 ]

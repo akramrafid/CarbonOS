@@ -6,6 +6,7 @@ import {
   activityStatusCounts,
   evidenceCoverage,
   facilityContribution,
+  inventoryState,
   readinessChecklist,
   trendSeries,
   workQueue,
@@ -71,7 +72,19 @@ test('readiness is a checklist of states, never a score', () => {
   const states = Object.fromEntries(items.map((i) => [i.id, i.state]));
   assert.deepEqual(states, { activityApproved: 'todo', calculated: 'done', noBlocking: 'blocked', disclosure: 'todo', locked: 'todo', snapshot: 'todo' });
   assert.ok(items.every((i) => !('score' in i) && !('percent' in i)));
-  assert.equal(readinessChecklist({}).find((i) => i.id === 'noBlocking').state, 'unknown');
+  // Before anything has been read, nothing is reported as missing or to do.
+  const before = Object.fromEntries(readinessChecklist({ period: { status: 'OPEN' }, snapshotCount: null }).map((i) => [i.id, i.state]));
+  assert.deepEqual(before, { activityApproved: 'unknown', calculated: 'unknown', noBlocking: 'unknown', disclosure: 'unknown', locked: 'todo', snapshot: 'unknown' });
+});
+
+test('a total is shown only when the run and every Scope 3 record were read', () => {
+  const all = { data: { items: [{}, {}], total: 2 } };
+  assert.equal(inventoryState({ runState: 'ready', scope3: all }), 'ready');
+  assert.equal(inventoryState({ runState: 'loading', scope3: all }), 'loading');
+  assert.equal(inventoryState({ runState: 'ready', scope3: { data: null } }), 'loading');
+  assert.equal(inventoryState({ runState: 'failed', scope3: all }), 'failed');
+  assert.equal(inventoryState({ runState: 'ready', scope3: { data: null, error: 'HTTP 500' } }), 'failed');
+  assert.equal(inventoryState({ runState: 'ready', scope3: { data: { items: [{}], total: 2 } } }), 'failed');
 });
 
 test('trend keeps periods without a run as gaps and derives no change between periods', () => {

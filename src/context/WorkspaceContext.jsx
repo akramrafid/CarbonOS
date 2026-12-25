@@ -12,7 +12,7 @@ import React, { createContext, useContext, useEffect, useMemo, useState } from '
  * @property {string} role              ESG role, e.g. esg_admin, auditor
  * @property {string[]} permissions     subset of read, write, review, admin
  * @property {boolean} isDemo           demo organisation or demo session
- * @property {boolean} isOfflineDemo    local offline demo (no backend)
+ * @property {boolean} isOfflineDemo    the ESG service runs on this device, without internet
  * @property {'connected' | 'unreachable'} connection
  * @property {{ activities: number, scope3: number, metrics: number, factors: number } | null} reviewQueue
  */

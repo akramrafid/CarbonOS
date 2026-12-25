@@ -144,17 +144,11 @@ class TestDMRVOsmQuackOSM(unittest.TestCase):
             self.assertEqual(metrics["leakage_source"], "osm_vector_analysis")
             self.assertGreater(metrics["derived_leakage_loss_rate"], 0.008)
 
-            # Dynamic baseline picks up real OSM pressure when osm_context is supplied
-            baseline = run_dynamic_baseline_assessment(
-                job_id="TEST_OSM_BASELINE",
-                polygon_geojson=json.dumps(SUNDARBANS_AOI),
-                forest_area_ha=300.0,
-                project_carbon_tc_ha=135.0,
-                osm_context=ctx,
-            )
-            self.assertEqual(baseline["leakage_source"], "osm_vector_analysis")
-            self.assertEqual(baseline["osm_leakage_metrics"]["industrial_count"], 1)
-            self.assertIn("leakage_belt_geojson", baseline)
+            # Roads and industry are context, not a measured leakage rate.
+            pressure = LeakageMonitoringEngine.describe_osm_pressure(json.dumps(SUNDARBANS_AOI), osm_context=ctx)
+            self.assertEqual(pressure["leakage_status"], "NOT_ASSESSED")
+            self.assertEqual(pressure["osm_context_metrics"]["industrial_count"], 1)
+            self.assertNotIn("derived_leakage_loss_rate", pressure["osm_context_metrics"])
 
     def test_04_overpass_fallback_and_cache(self):
         overpass_payload = {
@@ -231,7 +225,6 @@ class TestDMRVOsmQuackOSM(unittest.TestCase):
                     json={
                         "polygon_geojson": SUNDARBANS_AOI,
                         "buffer_km": 10.0,
-                        "gross_additionality_tco2e": 10000.0,
                         "allow_overpass": False,
                         "ignore_cache": True,
                     },
@@ -246,15 +239,8 @@ class TestDMRVOsmQuackOSM(unittest.TestCase):
         self.assertEqual(data["layers"]["forest"]["features"], [])
         self.assertEqual(data["leakage_belt"]["metrics"]["leakage_source"], "fallback_default_no_osm")
         self.assertIn(data["leakage_belt"]["geojson"]["type"], ("Polygon", "MultiPolygon"))
-        self.assertEqual(data["leakage_assessment"]["leakage_source"], "fallback_default_no_osm")
-
-        fallback_direct = LeakageMonitoringEngine.assess_osm_leakage(
-            polygon_geojson=SUNDARBANS_AOI,
-            gross_additionality_tco2e=50000.0,
-            osm_context=data,
-        )
-        self.assertEqual(fallback_direct["leakage_source"], "fallback_default_no_osm")
-        self.assertFalse(fallback_direct["osm_available"])
+        self.assertEqual(data["leakage_assessment"]["leakage_status"], "NOT_ASSESSED")
+        self.assertNotIn("creditable", json.dumps(data["leakage_assessment"]))
 
     def test_06_pixel_inspect_endpoint_honest_provenance(self):
         with patch.dict(os.environ, {"DMRV_FORCE_SIMULATION": "1"}, clear=False):
@@ -280,8 +266,6 @@ class TestDMRVOsmQuackOSM(unittest.TestCase):
             forest_area_ha=450.0,
             project_carbon_tc_ha=140.0,
             stratum="SUNDARBANS_MANGROVE",
-            leakage_belt_loss_rate=0.014,
-            allow_live_overpass=False,
         )
         self.assertIn("donor_plots_geojson", report)
         feats = report["donor_plots_geojson"].get("features", [])

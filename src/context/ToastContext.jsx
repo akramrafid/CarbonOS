@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useCallback, useMemo, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { CheckCircle2, AlertCircle, AlertTriangle, Info, X } from '@/components/ui/icons';
 
 const ToastContext = createContext(null);
@@ -88,6 +89,7 @@ const TOAST_BORDER_COLORS = {
 };
 
 function SwipeableToastItem({ item, onDismiss }) {
+  const { t } = useTranslation();
   const isAlert = item.type === 'error';
   const startXRef = useRef(null);
   const [dragX, setDragX] = useState(0);
@@ -149,7 +151,7 @@ function SwipeableToastItem({ item, onDismiss }) {
         type="button"
         onClick={() => onDismiss(item.id)}
         className="text-fg-muted hover:text-fg-primary transition-colors p-1.5 -mr-1 -mt-1 rounded-lg focus-visible:ring-2 focus-visible:ring-emerald/60 focus:outline-none min-w-[44px] min-h-[44px] flex items-center justify-center"
-        aria-label="Close notification"
+        aria-label={t('a11y.closeNote')}
       >
         <X size={15} />
       </button>
@@ -158,13 +160,14 @@ function SwipeableToastItem({ item, onDismiss }) {
 }
 
 const ToastContainer = ({ toasts, onDismiss }) => {
+  const { t } = useTranslation();
   if (toasts.length === 0) return null;
 
   return (
     <div
       className="fixed bottom-5 right-5 z-[100] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"
       role="region"
-      aria-label="Notifications"
+      aria-label={t('a11y.notifications')}
     >
       {toasts.map((item) => (
         <SwipeableToastItem key={item.id} item={item} onDismiss={onDismiss} />

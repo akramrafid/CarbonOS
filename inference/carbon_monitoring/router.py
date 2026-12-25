@@ -2,36 +2,33 @@ import json
 import time
 import datetime
 from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks, UploadFile, File, Form
-from fastapi.responses import Response, StreamingResponse
+from fastapi.responses import Response
 from sqlalchemy.orm import Session
 from typing import Any, List, Optional
 
 from pydantic import BaseModel, Field
 
 from .database import get_db, SessionLocal
-from .models import (AnalysisJob, CarbonResult, SatelliteLayer, UploadedBoundary, CarbonReport,
+from .models import (AnalysisJob, CarbonResult, SatelliteLayer, UploadedBoundary,
                       CarbonAlert, GroundTruthPlot, EstimateProvenance, BaselineAssessment,
-                      VerificationTask, DroneSurveyResult, ValidatorSignature, AccreditedValidator)
+                      VerificationTask, AccreditedValidator)
 from esg_rag.auth import Principal, require
+from esg_rag.capabilities import capability, withdrawn
 from .rate_limiter import rate_limit_analyze, rate_limit_upload, rate_limit_standard
 from .satellite import SatelliteEngine, RASTERIO_AVAILABLE
 from .estimator import CarbonEstimator, XGB_AVAILABLE
 from .report_generator import ReportGenerator
 from . import provenance as provenance_utils
 from .calibration import run_recalibration
-from .baseline import run_dynamic_baseline_assessment, LeakageMonitoringEngine, RiskBufferCalculator
+from .baseline import run_dynamic_baseline_assessment, LeakageMonitoringEngine
 from .osm_intelligence import extract_osm_context
-from .uncertainty import (compute_conformal_verra_assessment, ConformalUncertaintyEngine,
-                          VerraPrecisionDeductionEngine)
+from .uncertainty import assess_stock_uncertainty
 from .tiering import flag_for_verification, complete_verification_task, list_verification_tasks
-from .registry_export import export_vm0047_stocking_index
 
 
 class OsmLayersRequest(BaseModel):
     polygon_geojson: Any
     buffer_km: float = Field(default=10.0, ge=1.0, le=25.0)
-    gross_additionality_tco2e: Optional[float] = Field(default=None, ge=0.0)
-    regional_control_loss_rate: float = Field(default=0.018, ge=0.0, le=1.0)
     allow_overpass: bool = True
     ignore_cache: bool = False
 
@@ -45,10 +42,11 @@ class PixelInspectRequest(BaseModel):
 class CompleteTaskRequest(BaseModel):
     measured_biomass_mg_ha: float
     measured_carbon_tc_ha: float
-    survey_date: Optional[str] = None
-    drone_platform: Optional[str] = "DJI Matrice 300 RTK + Zenmuse L1 LiDAR"
+    # Who measured, and when, must be stated: a default would invent a measurement record.
+    survey_date: datetime.date
+    collected_by: str = Field(min_length=1, max_length=255)
+    drone_platform: Optional[str] = None
     raw_imagery_path: Optional[str] = None
-    collected_by: Optional[str] = "Certified UAV Surveyor"
     data_source: Optional[str] = "drone_lidar"
 
 class SignProvenanceRequest(BaseModel):
@@ -155,24 +153,9 @@ def run_async_analysis(job_id: str):
         total_carbon = carbon_per_ha * forest_area_ha
         total_co2e = total_carbon * estimator_result["co2_multiplier"]
 
-        # Calculate dynamic confidence (slightly perturbs based on cloud cover or simulation)
-        confidence = 0.88 - (0.01 * sat_result.get("analysis_metadata", {}).get("cloud_cover_max", 10)/10.0)
-        # Ensure it stays in bounds
-        confidence = min(0.98, max(0.50, confidence))
-
-        # Save result
         interval = estimator_result.get("interval") or {}
-        c_low_90 = interval.get("carbon_lower_90") if interval.get("carbon_lower_90") is not None else (carbon_per_ha * 0.85)
-        c_high_90 = interval.get("carbon_upper_90") if interval.get("carbon_upper_90") is not None else (carbon_per_ha * 1.15)
-
-        # Conformal uncertainty & Verra precision discount evaluation on gross stock
-        initial_uncert = compute_conformal_verra_assessment(
-            net_creditable_tco2e=round(total_co2e, 2),
-            carbon_lower_90=c_low_90,
-            carbon_upper_90=c_high_90,
-            estimated_carbon_tc_ha=carbon_per_ha,
-            db=db
-        )
+        uncertainty = assess_stock_uncertainty(
+            interval.get("carbon_lower_90"), interval.get("carbon_upper_90"), carbon_per_ha, db=db)
 
         sat_meta = sat_result.get("analysis_metadata", {}) or {}
         eo_summary = {
@@ -196,7 +179,7 @@ def run_async_analysis(job_id: str):
             tonnes_co2e=round(total_co2e, 2),
             avg_ndvi=sat_result["average_ndvi"],
             forest_area_ha=forest_area_ha,
-            confidence=round(confidence, 2),
+            confidence=None,  # no calibrated confidence exists; the old value was a cloud-cover formula
             satellite_sources=sat_result["satellite_sources"],
             biomass_lower_90=interval.get("biomass_lower_90"),
             biomass_upper_90=interval.get("biomass_upper_90"),
@@ -207,9 +190,8 @@ def run_async_analysis(job_id: str):
             carbon_agb_tc_ha=estimator_result.get("carbon_agb_tc_ha"),
             carbon_bgb_tc_ha=estimator_result.get("carbon_bgb_tc_ha"),
             carbon_soc_tc_ha=estimator_result.get("carbon_soc_tc_ha"),
-            relative_margin_of_error=initial_uncert["relative_margin_of_error"],
-            verra_precision_discount_pct=initial_uncert["verra_precision_discount_pct"],
-            conservative_creditable_tco2e=initial_uncert["conservative_creditable_tco2e"],
+            relative_margin_of_error=uncertainty["relative_margin_of_error"],
+            verra_precision_discount_pct=None,
             indices_json=json.dumps(eo_summary),
         )
         db.add(result)
@@ -235,7 +217,7 @@ def run_async_analysis(job_id: str):
                 layer_url=json.dumps(grid_cells),
             ))
 
-        # Verra VM0047 Dynamic Synthetic Control Baseline & 10km Leakage Belt
+        # Experimental baseline comparison. Credit volumes are not calculated or stored.
         baseline_rec = None
         try:
             baseline_data = run_dynamic_baseline_assessment(
@@ -254,27 +236,10 @@ def run_async_analysis(job_id: str):
                 weights_json=json.dumps(baseline_data["donor_weights"]),
                 historical_trajectory_json=json.dumps(baseline_data["trajectory"]),
                 counterfactual_carbon_tc_ha=baseline_data["counterfactual_carbon_tc_ha"],
-                gross_additionality_tco2e=baseline_data["gross_additionality_tco2e"],
                 leakage_belt_area_ha=baseline_data["leakage_belt_area_ha"],
-                leakage_deduction_tco2e=baseline_data["leakage_deduction_tco2e"],
-                leakage_risk_rating=baseline_data["leakage_risk_rating"],
-                buffer_deduction_pct=baseline_data["buffer_deduction_pct"],
-                buffer_withheld_tco2e=baseline_data["buffer_withheld_tco2e"],
-                net_creditable_tco2e=baseline_data["net_creditable_tco2e"]
+                data_origin=baseline_data["data_origin"],
             )
             db.add(baseline_rec)
-
-            # Re-evaluate conformal uncertainty and Verra discount on net additionality credits
-            net_uncert = compute_conformal_verra_assessment(
-                net_creditable_tco2e=baseline_data["net_creditable_tco2e"],
-                carbon_lower_90=c_low_90,
-                carbon_upper_90=c_high_90,
-                estimated_carbon_tc_ha=carbon_per_ha,
-                db=db
-            )
-            result.relative_margin_of_error = net_uncert["relative_margin_of_error"]
-            result.verra_precision_discount_pct = net_uncert["verra_precision_discount_pct"]
-            result.conservative_creditable_tco2e = net_uncert["conservative_creditable_tco2e"]
         except Exception as e_base:
             print(f"[Baseline Warning] Could not construct baseline for job {job.id}: {e_base}")
 
@@ -313,12 +278,13 @@ def run_async_analysis(job_id: str):
         if sat_result["average_ndvi"] < 0.40 and forest_area_ha > 5.0:
             alert = CarbonAlert(
                 organization_id=job.organization_id,
-                alert_type="rapid_decline",
-                severity="critical" if sat_result["average_ndvi"] < 0.30 else "warning",
+                alert_type="low_vegetation_index",
+                severity="info",
                 location_lat=coords[0][0],
                 location_lng=coords[0][1],
-                message=f"Rapid vegetation decline detected. Average NDVI dropped to {sat_result['average_ndvi']}.",
-                suggested_action="Deploy drone inspections or local forestry patrol immediately."
+                message=f"Average NDVI for this period is {sat_result['average_ndvi']}, which is low for forest. "
+                        "One observation cannot show a decline.",
+                suggested_action="Compare with earlier dates and check for cloud, season and land cover before acting."
             )
             db.add(alert)
         elif evaluate_fire_risk_signal(
@@ -459,7 +425,6 @@ def _serialize_job(job: AnalysisJob) -> dict:
             "tonnes_co2e": job.result.tonnes_co2e,
             "avg_ndvi": job.result.avg_ndvi,
             "forest_area_ha": job.result.forest_area_ha,
-            "confidence": job.result.confidence,
             "satellite_sources": job.result.satellite_sources,
             "biomass_lower_90": job.result.biomass_lower_90,
             "biomass_upper_90": job.result.biomass_upper_90,
@@ -471,9 +436,9 @@ def _serialize_job(job: AnalysisJob) -> dict:
             "carbon_bgb_tc_ha": job.result.carbon_bgb_tc_ha,
             "carbon_soc_tc_ha": job.result.carbon_soc_tc_ha,
             "relative_margin_of_error": job.result.relative_margin_of_error,
-            "verra_precision_discount_pct": job.result.verra_precision_discount_pct,
-            "conservative_creditable_tco2e": job.result.conservative_creditable_tco2e,
             "eo_summary": indices_meta,
+            "tonnes_co2e_meaning": "Estimated standing stock. Not a removal, reduction or credit.",
+            "estimate_status": capability("forest_biomass"),
         }
 
     layers_data = []
@@ -499,13 +464,9 @@ def _serialize_job(job: AnalysisJob) -> dict:
             "donor_pool_count": job.baseline.donor_pool_count,
             "pre_treatment_rmse": job.baseline.pre_treatment_rmse,
             "counterfactual_carbon_tc_ha": job.baseline.counterfactual_carbon_tc_ha,
-            "gross_additionality_tco2e": job.baseline.gross_additionality_tco2e,
             "leakage_belt_area_ha": job.baseline.leakage_belt_area_ha,
-            "leakage_deduction_tco2e": job.baseline.leakage_deduction_tco2e,
-            "leakage_risk_rating": job.baseline.leakage_risk_rating,
-            "buffer_deduction_pct": job.baseline.buffer_deduction_pct,
-            "buffer_withheld_tco2e": job.baseline.buffer_withheld_tco2e,
-            "net_creditable_tco2e": job.baseline.net_creditable_tco2e
+            "data_origin": job.baseline.data_origin,
+            "crediting": capability("forest_crediting"),
         }
 
     return {
@@ -585,7 +546,6 @@ def get_result(
         "tonnes_co2e": res.tonnes_co2e,
         "avg_ndvi": res.avg_ndvi,
         "forest_area_ha": res.forest_area_ha,
-        "confidence": res.confidence,
         "satellite_sources": res.satellite_sources,
         "biomass_lower_90": res.biomass_lower_90,
         "biomass_upper_90": res.biomass_upper_90,
@@ -597,8 +557,6 @@ def get_result(
         "carbon_bgb_tc_ha": res.carbon_bgb_tc_ha,
         "carbon_soc_tc_ha": res.carbon_soc_tc_ha,
         "relative_margin_of_error": res.relative_margin_of_error,
-        "verra_precision_discount_pct": res.verra_precision_discount_pct,
-        "conservative_creditable_tco2e": res.conservative_creditable_tco2e,
         "created_at": res.created_at.isoformat() if res.created_at else None
     }
 
@@ -609,7 +567,7 @@ def get_baseline_assessment(
     db: Session = Depends(get_db),
 ):
     """
-    Retrieves the Verra VM0047 dynamic synthetic control baseline assessment for a tenant job.
+    Experimental synthetic-control baseline for a tenant job. Contains no credit volume.
     """
     job = _get_tenant_job(db, job_id, principal.organization_id)
     baseline = db.query(BaselineAssessment).filter(BaselineAssessment.job_id == job.id).first()
@@ -642,14 +600,10 @@ def get_baseline_assessment(
         "donor_weights": json.loads(baseline.weights_json),
         "trajectory": json.loads(baseline.historical_trajectory_json),
         "counterfactual_carbon_tc_ha": baseline.counterfactual_carbon_tc_ha,
-        "gross_additionality_tco2e": baseline.gross_additionality_tco2e,
         "leakage_belt_area_ha": baseline.leakage_belt_area_ha,
         "leakage_belt_geojson": belt_geo["leakage_belt_geojson"] if belt_geo else None,
-        "leakage_deduction_tco2e": baseline.leakage_deduction_tco2e,
-        "leakage_risk_rating": baseline.leakage_risk_rating,
-        "buffer_deduction_pct": baseline.buffer_deduction_pct,
-        "buffer_withheld_tco2e": baseline.buffer_withheld_tco2e,
-        "net_creditable_tco2e": baseline.net_creditable_tco2e,
+        "data_origin": baseline.data_origin,
+        "crediting": capability("forest_crediting"),
         "created_at": baseline.created_at.isoformat() if baseline.created_at else None
     }
 
@@ -670,21 +624,15 @@ def get_osm_vector_layers(
         allow_overpass=payload.allow_overpass,
         ignore_cache=payload.ignore_cache,
     )
-    leakage_assessment = LeakageMonitoringEngine.assess_osm_leakage(
-        polygon_geojson=payload.polygon_geojson,
-        gross_additionality_tco2e=payload.gross_additionality_tco2e if payload.gross_additionality_tco2e is not None else 0.0,
-        osm_context=osm_ctx,
-        regional_control_loss_rate=payload.regional_control_loss_rate,
-        allow_overpass=payload.allow_overpass,
-        buffer_km=payload.buffer_km,
-    )
+    leakage_assessment = LeakageMonitoringEngine.describe_osm_pressure(
+        payload.polygon_geojson, osm_context=osm_ctx, buffer_km=payload.buffer_km)
     return {
         **osm_ctx,
         "leakage_assessment": leakage_assessment,
     }
 
 
-@router.post("/pixel-inspect")
+@router.post("/pixel-inspect", dependencies=[Depends(rate_limit_standard)])
 def inspect_pixel_carbon(
     payload: PixelInspectRequest,
     principal: Principal = Depends(require("read")),
@@ -716,6 +664,8 @@ def inspect_pixel_carbon(
         include_tile=False,
     )
 
+    if sat_result.get("average_ndvi") is None:
+        raise HTTPException(503, "No cloud-free observation for this place and period, so there is nothing to estimate.")
     sanitized_ndvi = float(sat_result.get("average_ndvi") if sat_result.get("average_ndvi") is not None else 0.0)
     sanitized_ndwi = float(sat_result.get("average_ndwi") if sat_result.get("average_ndwi") is not None else 0.0)
     raw_h = sat_result.get("average_tree_height")
@@ -744,14 +694,11 @@ def inspect_pixel_carbon(
 
     # Honest provenance and verification label derived strictly from live engine metadata
     sat_meta = sat_result.get("analysis_metadata", {}) or {}
-    cloud_max = sat_meta.get("cloud_cover_max", 20)
-    confidence = min(0.98, max(0.50, 0.88 - (0.01 * cloud_max / 10.0)))
     trained_on = est.get("model_trained_on") or "unknown"
     model_used = est.get("model_used") or "random_forest"
     is_real_calibrated = str(trained_on).startswith("real-")
-    pct = round(confidence * 100)
     status_tag = f"calibrated on {trained_on}" if is_real_calibrated else f"{trained_on}, unverified"
-    confidence_label = f"{pct}% ({model_used} {est.get('model_version', '0.0.0')}; {status_tag})"
+    confidence_label = f"No calibrated confidence ({model_used} {est.get('model_version', '0.0.0')}; {status_tag})"
 
     matched_job_id = None
     if payload.job_id:
@@ -784,11 +731,11 @@ def inspect_pixel_carbon(
         "carbon_soc_tc_ha": round(float(est.get("carbon_soc_tc_ha", 0.0)), 2),
         "tonnes_co2e_ha": round(carbon_total * co2_mult, 2),
         "forest_stratum": est.get("forest_stratum", "COASTAL_AGROFORESTRY"),
-        "confidence": round(confidence, 2),
+        "confidence": None,
         "confidence_label": confidence_label,
         "data_source": sat_result.get("data_source", "unknown"),
         "pixel_extraction_mode": sat_result.get("pixel_extraction_mode", sat_result.get("data_source", "unknown")),
-        "eo_pixel_verified": bool(sat_result.get("eo_pixel_verified", True)),
+        "eo_pixel_verified": bool(sat_result.get("eo_pixel_verified", False)),
         "gedi_tree_height_source": sat_result.get("gedi_tree_height_source")
             or sat_meta.get("gedi_tree_height_source", "formula_estimate_not_gedi_l2b"),
         "average_tree_height_m": round(sanitized_h, 2),
@@ -816,12 +763,10 @@ def assess_baseline_direct(
     forest_area_ha: float = Form(...),
     project_carbon_tc_ha: float = Form(...),
     stratum: str = Form("SUNDARBANS_MANGROVE"),
-    leakage_belt_loss_rate: float = Form(0.015),
-    regional_control_loss_rate: float = Form(0.018),
     principal: Principal = Depends(require("read")),
 ):
     """
-    Direct simulation endpoint for Verra VM0047 dynamic baseline, leakage belt, and risk buffer.
+    Experimental baseline comparison for a drawn area. Contains no credit volume.
     """
     return run_dynamic_baseline_assessment(
         job_id="SIMULATED_BASELINE",
@@ -829,8 +774,6 @@ def assess_baseline_direct(
         forest_area_ha=forest_area_ha,
         project_carbon_tc_ha=project_carbon_tc_ha,
         stratum=stratum,
-        leakage_belt_loss_rate=leakage_belt_loss_rate,
-        regional_control_loss_rate=regional_control_loss_rate
     )
 
 @router.get("/uncertainty/{result_id}")
@@ -840,42 +783,21 @@ def get_uncertainty_assessment(
     db: Session = Depends(get_db),
 ):
     """
-    Retrieves finite-sample distribution-free conformal uncertainty intervals (90% CI)
-    and Verra VM0047 precision deduction evaluation for a carbon analysis result.
+    90% interval of the stored carbon stock (tC/ha). See assess_stock_uncertainty for when it is calibrated.
     """
     res = _get_tenant_result(db, result_id, principal.organization_id)
-
-    assessment = compute_conformal_verra_assessment(
-        net_creditable_tco2e=res.tonnes_co2e,
-        carbon_lower_90=res.carbon_lower_90 or (res.estimated_carbon * 0.85),
-        carbon_upper_90=res.carbon_upper_90 or (res.estimated_carbon * 1.15),
-        estimated_carbon_tc_ha=res.estimated_carbon,
-        db=db
-    )
-    assessment["result_id"] = res.id
-    assessment["job_id"] = res.job_id
-    assessment["verra_compliance_standard"] = "Verra VM0047 Section 8.4 & VCS Standard v4.5"
-    return assessment
+    return {**assess_stock_uncertainty(res.carbon_lower_90, res.carbon_upper_90, res.estimated_carbon, db=db),
+            "result_id": res.id, "job_id": res.job_id}
 
 @router.post("/uncertainty/assess")
 def assess_uncertainty_direct(
-    net_creditable_tco2e: float = Form(...),
     carbon_lower_90: float = Form(...),
     carbon_upper_90: float = Form(...),
     estimated_carbon_tc_ha: float = Form(...),
-    allowable_error: float = Form(0.15),
     principal: Principal = Depends(require("read")),
 ):
-    """
-    Direct simulation endpoint for Conformal Prediction bounds and Verra VM0047 precision deduction.
-    """
-    return compute_conformal_verra_assessment(
-        net_creditable_tco2e=net_creditable_tco2e,
-        carbon_lower_90=carbon_lower_90,
-        carbon_upper_90=carbon_upper_90,
-        estimated_carbon_tc_ha=estimated_carbon_tc_ha,
-        allowable_error=allowable_error
-    )
+    """90% interval of a carbon stock in tC/ha."""
+    return assess_stock_uncertainty(carbon_lower_90, carbon_upper_90, estimated_carbon_tc_ha)
 
 @router.get("/report/{job_id}")
 def get_report(
@@ -905,27 +827,12 @@ def get_report(
         "tonnes_co2e": job.result.tonnes_co2e,
         "avg_ndvi": job.result.avg_ndvi,
         "forest_area_ha": job.result.forest_area_ha,
-        "confidence": job.result.confidence,
         "satellite_sources": job.result.satellite_sources
     }
 
-    if format in ["dossier", "vvb-pdf", "audit-pdf"]:
-        provenance = db.query(EstimateProvenance).filter(EstimateProvenance.result_id == job.result.id).first()
-        dossier = ReportGenerator.build_vvb_audit_dossier(job, job.result, job.baseline, provenance, db=db)
-        return Response(
-            content=ReportGenerator.generate_vvb_dossier_pdf(dossier),
-            media_type="application/pdf",
-            headers={"Content-Disposition": f"attachment; filename=VVB_Audit_Dossier_{job_id[:8]}.pdf"}
-        )
-    elif format in ["dossier-md", "markdown", "md"]:
-        provenance = db.query(EstimateProvenance).filter(EstimateProvenance.result_id == job.result.id).first()
-        dossier = ReportGenerator.build_vvb_audit_dossier(job, job.result, job.baseline, provenance, db=db)
-        return Response(
-            content=ReportGenerator.generate_vvb_dossier_markdown(dossier),
-            media_type="text/markdown",
-            headers={"Content-Disposition": f"attachment; filename=VVB_Audit_Dossier_{job_id[:8]}.md"}
-        )
-    elif format == "csv":
+    if format in ("dossier", "vvb-pdf", "audit-pdf", "dossier-md", "markdown", "md"):
+        raise withdrawn("registry_submission")
+    if format == "csv":
         csv_content = ReportGenerator.generate_csv(job_data, result_data)
         return Response(
             content=csv_content,
@@ -954,33 +861,9 @@ def get_audit_dossier(
     principal: Principal = Depends(require("read")),
     db: Session = Depends(get_db),
 ):
-    """
-    Generates an institutional-grade Verra VM0047 Monitoring Dossier & VVB Audit Package.
-    Outputs: JSON (default), Markdown ('markdown' or 'md'), or PDF ('pdf').
-    """
-    job = _get_tenant_job(db, job_id, principal.organization_id)
-    if not job.result:
-        raise HTTPException(status_code=404, detail="Analysis result or job not found.")
-
-    provenance = db.query(EstimateProvenance).filter(EstimateProvenance.result_id == job.result.id).first()
-    dossier = ReportGenerator.build_vvb_audit_dossier(job, job.result, job.baseline, provenance, db=db)
-
-    if format in ["markdown", "md"]:
-        md_text = ReportGenerator.generate_vvb_dossier_markdown(dossier)
-        return Response(
-            content=md_text,
-            media_type="text/markdown",
-            headers={"Content-Disposition": f"attachment; filename=VVB_Audit_Dossier_{job_id[:8]}.md"}
-        )
-    elif format == "pdf":
-        pdf_bytes = ReportGenerator.generate_vvb_dossier_pdf(dossier)
-        return Response(
-            content=pdf_bytes,
-            media_type="application/pdf",
-            headers={"Content-Disposition": f"attachment; filename=VVB_Audit_Dossier_{job_id[:8]}.pdf"}
-        )
-    else:
-        return dossier
+    """Withdrawn: the dossier gave every project a certified status."""
+    _get_tenant_job(db, job_id, principal.organization_id)
+    raise withdrawn("registry_submission")
 
 @router.post("/boundary/upload", dependencies=[Depends(rate_limit_upload)])
 async def upload_boundary(
@@ -992,7 +875,7 @@ async def upload_boundary(
     Ingests and parses boundary spatial files (GeoJSON/KML) and extracts polygon paths.
     """
     # Enforce maximum file size check of 5MB
-    contents = await file.read()
+    contents = await file.read(5 * 1024 * 1024 + 1)
     if len(contents) > 5 * 1024 * 1024:
         raise HTTPException(status_code=413, detail="File size exceeds the maximum limit of 5MB.")
 
@@ -1111,14 +994,12 @@ def get_dashboard_summary(
 
     if len(results) > 0:
         avg_ndvi = sum([r.avg_ndvi for r in results]) / len(results)
-        avg_confidence = sum([r.confidence for r in results]) / len(results)
         avg_biomass = sum([r.estimated_biomass for r in results]) / len(results)
         avg_carbon = sum([r.estimated_carbon for r in results]) / len(results)
         latest_res = results[-1]
         latest_base = latest_res.job.baseline if getattr(latest_res, "job", None) else None
     else:
         avg_ndvi = None
-        avg_confidence = None
         avg_biomass = None
         avg_carbon = None
         latest_res = None
@@ -1136,8 +1017,7 @@ def get_dashboard_summary(
         "vegetation_index_ndvi": _round_or_none(avg_ndvi, 3),
         "forest_change_percent": forest_change_pct,
         "estimated_biomass_Mg_ha": _round_or_none(avg_biomass, 2),
-        # A cloud-cover heuristic, not a calibrated confidence; the scene acquisition date is not stored.
-        "confidence_score": _round_or_none(avg_confidence, 2),
+        # The scene acquisition date is not stored.
         "latest_satellite_date": None,
         "last_analysis_date": latest_res.created_at.date().strftime("%Y-%m-%d") if latest_res else None,
         "total_area_size_ha": _round_or_none(total_area, 2),
@@ -1150,16 +1030,8 @@ def get_dashboard_summary(
         "carbon_lower_90": latest_res.carbon_lower_90 if (latest_res and latest_res.carbon_lower_90 is not None) else None,
         "carbon_upper_90": latest_res.carbon_upper_90 if (latest_res and latest_res.carbon_upper_90 is not None) else None,
         "relative_margin_of_error": latest_res.relative_margin_of_error if (latest_res and latest_res.relative_margin_of_error is not None) else None,
-        "verra_precision_discount_pct": latest_res.verra_precision_discount_pct if (latest_res and latest_res.verra_precision_discount_pct is not None) else None,
-        "conservative_creditable_tco2e": latest_res.conservative_creditable_tco2e if (latest_res and latest_res.conservative_creditable_tco2e is not None) else None,
         "counterfactual_carbon_tc_ha": latest_base.counterfactual_carbon_tc_ha if latest_base else None,
-        "gross_additionality_tco2e": latest_base.gross_additionality_tco2e if latest_base else None,
         "leakage_belt_area_ha": latest_base.leakage_belt_area_ha if latest_base else None,
-        "leakage_risk_rating": latest_base.leakage_risk_rating if latest_base else None,
-        "leakage_deduction_tco2e": latest_base.leakage_deduction_tco2e if latest_base else None,
-        "buffer_deduction_pct": latest_base.buffer_deduction_pct if latest_base else None,
-        "buffer_withheld_tco2e": latest_base.buffer_withheld_tco2e if latest_base else None,
-        "net_creditable_tco2e": latest_base.net_creditable_tco2e if latest_base else None,
     }
     return payload
 
@@ -1512,31 +1384,9 @@ def complete_task(
         raise HTTPException(status_code=500, detail=f"Failed to complete task: {e}")
 
 
-# --- Verra VM0047 Dynamic Stocking Index Registry Export ---
+# --- Registry export (withdrawn) ---
 
 @router.get("/registry-export/vm0047/{project_id}")
-def get_vm0047_export(
-    project_id: str,
-    result_id: Optional[str] = None,
-    buffer_pool_pct: float = 18.0,
-    principal: Principal = Depends(require("read")),
-    db: Session = Depends(get_db)
-):
-    """
-    Exports a Verra VM0047-compliant Dynamic Stocking Index submission bundle scoped to caller's organization.
-    """
-    try:
-        bundle = export_vm0047_stocking_index(
-            project_id=project_id,
-            db=db,
-            result_id=result_id,
-            buffer_pool_pct=buffer_pool_pct,
-            organization_id=principal.organization_id,
-        )
-        return bundle
-    except ValueError as ve:
-        raise HTTPException(status_code=404, detail=str(ve))
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to generate VM0047 export: {e}")
-
-
+def get_vm0047_export(project_id: str, principal: Principal = Depends(require("read"))):
+    """Withdrawn: it filled missing pools and uncertainty with assumed values and called the result compliant."""
+    raise withdrawn("registry_submission")

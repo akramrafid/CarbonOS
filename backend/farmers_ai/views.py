@@ -4,12 +4,11 @@ from rest_framework.permissions import AllowAny, IsAuthenticated, IsAdminUser
 from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 from rest_framework import status
-from django.conf import settings as django_settings
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 import os
 import requests
-from .models import Diagnosis, WeatherRiskSnapshot, AgronomistReview, CarbonTelemetry
+from .models import Diagnosis, AgronomistReview, CarbonTelemetry
 from django.db.models import Count, Q
 from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync
@@ -18,6 +17,13 @@ from .risk_engine import calculate_disease_risk
 _BASE_INF = os.getenv("INFERENCE_SERVICE_URL") or os.getenv("FASTAPI_URL") or "http://127.0.0.1:8000"
 FASTAPI_URL = _BASE_INF.rstrip("/") if _BASE_INF.rstrip("/").endswith("/predict") else f"{_BASE_INF.rstrip('/')}/predict"
 MAX_IMAGE_UPLOAD_BYTES = 10 * 1024 * 1024
+NO_TREATMENT_BN = "এখানে চিকিৎসার পরামর্শ দেওয়া হয় না। কোনো ব্যবস্থা নেওয়ার আগে কৃষি সম্প্রসারণ কর্মকর্তার সাথে কথা বলুন।"
+NO_WEATHER = {'index': None, 'summary_bn': "আবহাওয়ার তথ্য পাওয়া যায়নি।", 'valid_until': None}
+
+
+def own(queryset, user):
+    """A farmer sees only their own rows; staff see all."""
+    return queryset if user.is_staff else queryset.filter(owner=user)
 
 
 class AuthRateThrottle(AnonRateThrottle):
@@ -78,77 +84,28 @@ def diagnose(request):
             
         result = fastapi_response.json()
         
-        # Find latest weather snapshot for this field
-        from django.utils import timezone
-        weather_snapshot = None
-        if field_id:
-            weather_snapshot = WeatherRiskSnapshot.objects.filter(
-                field_id=field_id,
-                valid_until__gte=timezone.now()
-            ).order_by('-created_at').first()
+        unavailable = result.get("status") == "MODEL_UNAVAILABLE"
+        text_bn = result.get('message_bn', NO_TREATMENT_BN) if unavailable else NO_TREATMENT_BN
 
-        # Phase 11.2 & Scenario E: Prohibit untrained inference
-        if result.get("status") == "MODEL_UNAVAILABLE":
-            diag = Diagnosis.objects.create(
-                species=result.get('species', species),
-                disease="Diagnosis Unavailable",
-                confidence=0.0,
-                severity="unknown",
-                needs_agronomist_review=True,
-                field_id=field_id,
-                model_version=request.data.get('model_version', 'v1.0.0-unavailable'),
-                treatment_shown=result.get('message_bn', 'মডেল অনুপলব্ধ। কৃষি কর্মকর্তার পরামর্শ নিন।'),
-                weather_snapshot=weather_snapshot
-            )
-            contract_payload = {
-                'status': 'MODEL_UNAVAILABLE',
-                'diagnosis_id': str(diag.id),
-                'species': diag.species,
-                'disease': 'Diagnosis Unavailable',
-                'confidence': 0.0,
-                'severity': 'unknown',
-                'needs_agronomist_review': True,
-                'heatmap_url': None,
-                'treatment_plan': {
-                    'text_bn': result.get('message_bn', 'বর্তমানে স্বয়ংক্রিয় রোগ নির্ণয় মডেল অনুপলব্ধ। অনুগ্রহ করে অভিজ্ঞ কৃষি কর্মকর্তার সাথে যোগাযোগ করুন।'),
-                    'voice_url': None
-                },
-                'weather_risk': {
-                    'index': 0.0,
-                    'summary_bn': "আবহাওয়া ঝুঁকি স্বাভাবিক",
-                    'valid_until': None
-                }
-            }
-            return Response(contract_payload, status=status.HTTP_200_OK)
-
-        # Save basic diagnosis to DB
         diag = Diagnosis.objects.create(
+            owner=request.user,
             species=result.get('species', species),
-            disease=result.get('disease', 'unknown'),
-            confidence=result.get('confidence', 0.0),
-            severity=result.get('severity', 'unknown'),
-            needs_agronomist_review=result.get('needs_agronomist_review', False),
+            disease="Diagnosis Unavailable" if unavailable else (result.get('disease') or "Not identified"),
+            confidence=0.0 if unavailable else result.get('confidence'),
+            severity="unknown" if unavailable else (result.get('severity') or "not_assessed"),
+            needs_agronomist_review=True,
             field_id=field_id,
-            model_version=request.data.get('model_version', 'v1.0.0-cloud'),
-            treatment_shown=request.data.get('treatment_shown', 'Client rendered treatment for: ' + result.get('disease', 'unknown')),
-            weather_snapshot=weather_snapshot
+            model_version=str(request.data.get('model_version', 'unrecorded'))[:50],
+            treatment_shown=text_bn,
         )
-        
-        # Phase 10: Structuring exact API contract payload
-        # host = request.get_host()  # [COMMENTED OUT FOR PERSONAL REFERENCE — Host header interpolation + dead HTTP audio link removed]
-        
-        # Calculate dynamic weather risk using device current coordinates (gps_lat, gps_lng)
-        risk_index = 0.0
-        summary_bn = "আবহাওয়া তথ্য নেই"
-        
-        if gps_lat and gps_lng:
+
+        weather = NO_WEATHER
+        if gps_lat and gps_lng and not unavailable:
             try:
                 risk_index, summary_bn, _ = calculate_disease_risk(float(gps_lat), float(gps_lng), diag.species)
-            except Exception:
+                weather = {'index': risk_index, 'summary_bn': summary_bn, 'valid_until': None}
+            except (TypeError, ValueError):
                 pass
-        elif weather_snapshot:
-            risk_index = weather_snapshot.risk_index
-            summary_bn = weather_snapshot.summary_bn
 
         contract_payload = {
             'diagnosis_id': str(diag.id),
@@ -156,21 +113,13 @@ def diagnose(request):
             'disease': diag.disease,
             'confidence': diag.confidence,
             'severity': diag.severity,
-            # 'needs_agronomist_review': diag.confidence < 80.0,  # [COMMENTED OUT FOR PERSONAL REFERENCE — confidence is normalized 0..1]
-            'needs_agronomist_review': diag.confidence < 0.80,
+            'needs_agronomist_review': True,
             'heatmap_url': result.get('heatmap_url'),
-            'treatment_plan': {
-                'text_bn': "জৈব পদ্ধতি: আক্রান্ত পাতা পুড়িয়ে ফেলুন এবং নিম পাতার নির্যাস ব্যবহার করুন।",
-                # 'voice_url': f"http://{host}/media/voice/treatment_dummy.mp3"
-                'voice_url': None
-            },
-            'weather_risk': {
-                'index': risk_index,
-                'summary_bn': summary_bn,
-                'valid_until': weather_snapshot.valid_until if weather_snapshot else None
-            }
+            'treatment_plan': {'text_bn': text_bn, 'voice_url': None},
+            'weather_risk': weather,
+            'status': 'MODEL_UNAVAILABLE' if unavailable else 'EXPERIMENTAL',
         }
-        
+
         # Phase 9: Broadcast done status to authenticated user group
         if channel_layer:
             try:
@@ -199,7 +148,7 @@ def get_journal(request):
     except (TypeError, ValueError):
         return Response({"error": "limit must be an integer"}, status=status.HTTP_400_BAD_REQUEST)
     
-    queryset = Diagnosis.objects.all().order_by('-created_at')
+    queryset = own(Diagnosis.objects.all(), request.user).order_by('-created_at')
     if field_id:
         queryset = queryset.filter(field_id=field_id)
     
@@ -248,14 +197,14 @@ def agronomist_review(request, diagnosis_id):
     except Diagnosis.DoesNotExist:
         return Response({"error": "Diagnosis not found"}, status=status.HTTP_404_NOT_FOUND)
     
-    agronomist_id = request.data.get('agronomist_id')
+    agronomist_id = request.user.get_username()  # the signed-in reviewer, never a name from the request
     verified_disease = request.data.get('verified_disease')
     confidence_override = request.data.get('confidence_override')
     review_notes = request.data.get('review_notes', '')
     
-    if not agronomist_id or not verified_disease:
+    if not verified_disease:
         return Response(
-            {"error": "agronomist_id and verified_disease are required"},
+            {"error": "verified_disease is required"},
             status=status.HTTP_400_BAD_REQUEST
         )
     
@@ -281,28 +230,13 @@ def agronomist_review(request, diagnosis_id):
     }, status=status.HTTP_200_OK)
 
 @api_view(['GET'])
-def get_weather_risk(request, field_id):
-    snapshot = WeatherRiskSnapshot.objects.filter(field_id=field_id).order_by('-created_at').first()
-    if snapshot:
-        return Response({
-            "field_id": snapshot.field_id,
-            "species": snapshot.species,
-            "disease_risk_type": snapshot.disease_risk_type,
-            "risk_index": snapshot.risk_index,
-            "summary_bn": snapshot.summary_bn,
-            "valid_until": snapshot.valid_until
-        }, status=status.HTTP_200_OK)
-    return Response({"error": "No risk data found for this field."}, status=status.HTTP_404_NOT_FOUND)
-
-@api_view(['GET'])
 def get_carbon_health_trends(request):
     """
-    Returns aggregated health trends for Tier B carbon-asset trees (Mango, Jackfruit, Guava, Citrus).
-    Used by the MRV Dashboard to verify long-term carbon stock health.
+    Counts of the caller's own fruit-tree diagnoses by region. Staff see every farmer's.
     """
     tier_b_species = ['mango', 'jackfruit', 'guava', 'citrus']
     
-    trends = Diagnosis.objects.filter(species__in=tier_b_species).values('region').annotate(
+    trends = own(Diagnosis.objects.filter(species__in=tier_b_species), request.user).values('region').annotate(
         total_diagnoses=Count('id'),
         at_risk=Count('id', filter=Q(carbon_asset_risk=True))
     )
@@ -334,6 +268,7 @@ def save_telemetry(request):
         co2 = int(request.data.get('co2'))
         
         reading = CarbonTelemetry.objects.create(
+            owner=request.user,
             temperature=temp,
             humidity=hum,
             air_quality=air,
@@ -344,17 +279,15 @@ def save_telemetry(request):
             "id": str(reading.id),
             "timestamp": reading.timestamp.isoformat()
         }, status=status.HTTP_201_CREATED)
-    except (TypeError, ValueError) as e:
+    except (TypeError, ValueError):
         return Response({"error": "Invalid data format or missing parameters"}, status=status.HTTP_400_BAD_REQUEST)
-    except Exception as e:
-        return Response({"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 @api_view(['GET'])
 def get_telemetry_history(request):
     """
     Returns the history of Carbon Monitor telemetry readings (max 50, newest first).
     """
-    readings = CarbonTelemetry.objects.all().order_by('-timestamp')[:50]
+    readings = own(CarbonTelemetry.objects.all(), request.user).order_by('-timestamp')[:50]
     result = []
     for r in readings:
         result.append({
@@ -400,10 +333,13 @@ def get_current_weather(request):
         "mymensingh": {"lat": 24.7471, "lon": 90.4203},
     }
 
-    selected_coords = CITY_COORDS.get(location.lower(), {"lat": 23.8103, "lon": 90.4125})
+    selected_coords = CITY_COORDS.get(location.lower())
+    if selected_coords is None and not (lat and lon):
+        return Response({"error": "Unknown place. Send lat and lon."}, status=status.HTTP_400_BAD_REQUEST)
+    selected_coords = selected_coords or {}
     try:
-        resolved_lat = float(lat) if lat is not None and lat != "" else selected_coords["lat"]
-        resolved_lon = float(lon) if lon is not None and lon != "" else selected_coords["lon"]
+        resolved_lat = float(lat) if lat else selected_coords["lat"]
+        resolved_lon = float(lon) if lon else selected_coords["lon"]
     except (TypeError, ValueError):
         return Response({"error": "Invalid lat/lon coordinates"}, status=status.HTTP_400_BAD_REQUEST)
     if not (-90.0 <= resolved_lat <= 90.0 and -180.0 <= resolved_lon <= 180.0):
@@ -428,7 +364,7 @@ def get_current_weather(request):
                     "source": "OpenWeather API (Proxied)",
                 }
         except Exception as e:
-            print(f"[Weather Proxy] OpenWeatherMap request failed: {e}")
+            print(f"[Weather Proxy] OpenWeatherMap request failed: {type(e).__name__}")
 
     # 2. Fallback to Open-Meteo (free, keyless, reliable)
     if not weather_payload:
@@ -442,26 +378,18 @@ def get_current_weather(request):
                 desc = "Clear sky" if w_code == 0 else "Partly cloudy" if w_code < 4 else "Overcast" if w_code < 50 else "Rain"
                 icon_code = "01d" if w_code == 0 else "02d" if w_code < 4 else "04d" if w_code < 50 else "10d"
                 weather_payload = {
-                    "temp": round(current.get("temperature_2m", 28)),
-                    "humidity": current.get("relative_humidity_2m", 65),
+                    "temp": round(current["temperature_2m"]),
+                    "humidity": current["relative_humidity_2m"],
                     "description": desc,
                     "icon": icon_code,
-                    "wind": current.get("wind_speed_10m", 2.5),
+                    "wind": current.get("wind_speed_10m"),
                     "source": "Open-Meteo (Keyless Fallback)",
                 }
         except Exception as e:
-            print(f"[Weather Proxy] Open-Meteo request failed: {e}")
+            print(f"[Weather Proxy] Open-Meteo request failed: {type(e).__name__}")
 
-    # 3. Static baseline fallback if offline
     if not weather_payload:
-        weather_payload = {
-            "temp": 28,
-            "humidity": 68,
-            "description": "partly cloudy",
-            "icon": "02d",
-            "wind": 3.2,
-            "source": "Historical Regional Baseline (Offline)",
-        }
+        return Response({"error": "Weather data is unavailable right now."}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
 
     try:
         from django.core.cache import cache

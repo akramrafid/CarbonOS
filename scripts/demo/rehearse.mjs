@@ -1,0 +1,210 @@
+// Rehearses the demonstration in a real browser and compares every shown total with expected_totals.json, which a
+// separate calculation produced. Nothing is mocked. Usage, with a demonstration running (scripts/demo/offline.sh):
+//   node scripts/demo/rehearse.mjs --runs 10 [--no-network] [--lang bn] [--theme light] [--browser firefox] [--shots DIR] [--out FILE]
+// --no-network refuses every request that leaves this computer, and fails the run if the page tried one.
+// --video DIR records the run at a pace a person can follow, with version, data status and date on every frame (Plan C).
+// To take the network away from the service and the browser as well, start both under scripts/demo/no-network.sb (macOS).
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import playwright from '@playwright/test';
+import { WORKSPACE_I18N } from '../../src/content/workspace/workspaceI18n.js';
+import { PILOT_PROPOSAL } from '../../src/content/marketing/pilotProposal.js';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const FIXTURE = path.join(ROOT, 'inference/esg_rag/demo_fixture');
+const arg = (name, fallback) => { const i = process.argv.indexOf(`--${name}`); return i < 0 ? fallback : process.argv[i + 1]; };
+const BASE = arg('base', 'http://127.0.0.1:3000');
+const RUNS = Number(arg('runs', '1'));
+const LANG = arg('lang', 'en');
+const THEME = arg('theme', 'dark');
+const BROWSER = arg('browser', 'chromium');
+const SHOTS = arg('shots', null);
+const VIDEO = arg('video', null);
+const PACE = VIDEO ? Number(arg('pace', '4000')) : 0;
+const NO_NETWORK = process.argv.includes('--no-network');
+const COMMIT = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
+const T = WORKSPACE_I18N[LANG].workspace;
+const P = PILOT_PROPOSAL[LANG];
+const EXPECTED = JSON.parse(fs.readFileSync(path.join(FIXTURE, 'expected_totals.json'), 'utf8')).stages;
+const FIXTURE_ID = fs.readFileSync(path.join(FIXTURE, 'SHA256SUMS'), 'utf8').split('\n').find((l) => l.includes('fixture.json')).slice(0, 12);
+const shown = (kg) => `${(Number(kg) / 1000).toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} tCO₂e`;
+
+function check(condition, message) { if (!condition) throw new Error(message); }
+
+async function rehearse(browser, run) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, baseURL: BASE, colorScheme: THEME,
+    ...(VIDEO ? { recordVideo: { dir: VIDEO, size: { width: 1440, height: 900 } } } : {}) });
+  await context.addCookies([{ name: 'carbonos-lang', value: LANG, url: BASE }]);
+  const outside = [];
+  const problems = [];
+  if (NO_NETWORK) {
+    await context.route((url) => !['127.0.0.1', 'localhost'].includes(url.hostname) && url.protocol.startsWith('http'), (route) => { outside.push(route.request().url()); return route.abort(); });
+  }
+  const page = await context.newPage();
+  await page.addInitScript((theme) => { try { localStorage.setItem('carbonos-theme', theme); } catch { /* storage off */ } }, THEME);
+  // WebKit reports a page that Next.js was loading in advance, and gave up when the visitor moved on, as an error.
+  page.on('pageerror', (e) => { if (!/[?&]_rsc=\S* due to access control checks/.test(e.message)) problems.push(`page error: ${e.message}`); });
+  page.on('console', (m) => { if (m.type() === 'error') problems.push(`console: ${m.text().slice(0, 200)}`); });
+  // Leaving a page while it still loads cancels its requests, and WebKit reports each one as a page error.
+  const open = new Set();
+  page.on('request', (r) => open.add(r));
+  for (const end of ['requestfinished', 'requestfailed']) page.on(end, (r) => open.delete(r));
+  const settled = async () => {
+    for (let quiet = 0, tries = 0; quiet < 3 && tries < 200; tries += 1) { await page.waitForTimeout(50); quiet = open.size ? 0 : quiet + 1; }
+  };
+  if (VIDEO) {
+    const label = `${LANG === 'bn' ? 'ধারণ করা প্রদর্শনী। প্রতিষ্ঠান ও সব তথ্য কাল্পনিক।' : 'Recorded demonstration. The company and all data are fictional.'} CarbonOS ${COMMIT} · ${new Date().toLocaleDateString('en-CA')}`;
+    await page.addInitScript((text) => addEventListener('load', () => setTimeout(() => {
+      const bar = document.createElement('div');
+      bar.textContent = text;
+      bar.style.cssText = 'position:fixed;inset:auto 0 0 0;z-index:2147483647;padding:6px 16px;background:#111;color:#fff;font:600 14px sans-serif;text-align:center;pointer-events:none';
+      document.documentElement.append(bar);
+    }, 300)), label);
+  }
+  const steps = [];
+  let shot = 0;
+  const step = async (name, work) => {
+    const start = Date.now();
+    await work();
+    steps.push({ name, ms: Date.now() - start });
+    await settled();
+    if (PACE) await page.waitForTimeout(PACE);
+    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${String(++shot).padStart(2, '0')}-${name}-${LANG}-${THEME}.png`), fullPage: true });
+  };
+  const persona = async (id) => {
+    await page.getByRole('tab', { name: T.demoBanner[id], exact: true }).click();
+    await page.locator('[data-workspace-section]').waitFor();
+    await settled();
+  };
+  const total = (id) => page.locator(`[data-run-total="${id}"]`);
+  const button = (name, scope = page) => scope.getByRole('button', { name, exact: true });
+
+  try {
+    await step('home', async () => {
+      await page.goto('/', { waitUntil: 'domcontentloaded' });
+      await page.locator('h1').first().waitFor();
+    });
+    await step('challenge', async () => {
+      await page.goto('/bangladesh-pilot');
+      check(await page.locator('#challenge a[href^="https://"]').count() === P.challenge.facts.length, 'a fact has no source');
+    });
+    await step('workspace', async () => {
+      await page.goto('/platform/esg');
+      const want = EXPECTED.fy2526_start;
+      const [s1, s2, s3] = [want.scope1_kg, want.scope2_location_kg, want.scope3_kg].map(Number);
+      const text = ((s1 + s2 + s3) / 1000).toLocaleString('en-US', { maximumFractionDigits: 3 });
+      await page.locator('[data-cc-total=ready]').filter({ hasText: text.split('.')[0] }).waitFor();
+      check(await page.locator('[data-demo-runtime]').count() > 0, 'the demonstration banner is missing');
+      await page.locator('[data-coverage="missing"][data-month="2026-02"]').waitFor(); // D-03
+    });
+    await step('upload', async () => {
+      await persona('contributor');
+      await page.goto('/platform/esg?section=evidence&view=intake');
+      await button(T.intake.sample).click();
+      await page.getByText(T.intake.sampleReady.split('{{')[0], { exact: false }).waitFor();
+      await button(T.intake.upload).click();
+      await page.locator('[data-intake-step="check"]').waitFor();
+      await page.locator('[data-page-image]').waitFor();
+    });
+    await step('check-values', async () => {
+      const kwh = page.locator('[data-value="energy.kwh.total"]');
+      check((await kwh.innerText()).includes('158,400 kWh'), 'the bill value was not read as 158,400 kWh'); // D-04
+      const values = page.locator('[data-value]');
+      const count = await values.count();
+      for (let i = 0; i < count; i += 1) {
+        const row = values.nth(i);
+        await row.locator('[data-confirm-value]').click();
+        await page.locator(`[data-value="${await row.getAttribute('data-value')}"][data-state="verified"]`).waitFor();
+      }
+      await button(T.intake.toSend).click();
+    });
+    await step('send', async () => {
+      await button(T.intake.previewRun).click();
+      await page.locator('[data-intake-preview]').getByText('101,376 kg').waitFor();
+      await button(T.intake.send).click();
+      await page.locator('[data-intake-sent] [data-status="SUBMITTED"]').waitFor();
+    });
+    await step('own-record', async () => {
+      await page.getByRole('link', { name: T.intake.openLedger }).click();
+      await page.locator('[data-status="SUBMITTED"]').first().waitFor();
+      check(await page.getByRole('button', { name: new RegExp(`^${T.ledgerPage.approve}`) }).count() === 0, 'the contributor was offered approval'); // D-05
+    });
+    await step('approve', async () => {
+      await persona('reviewer');
+      const row = page.getByRole('row').filter({ hasText: '158,400' });
+      await row.getByRole('button', { name: new RegExp(`^${T.ledgerPage.approve}`) }).click();
+      await page.getByText(T.ledgerPage.done.approve).waitFor();
+    });
+    await step('calculate', async () => {
+      await persona('contributor');
+      await page.goto('/platform/esg?section=periods');
+      await total('scope1').waitFor();
+      await button(T.reports.run).click();
+      const want = EXPECTED.fy2526_after_live_bill;
+      await total('scope2-location').filter({ hasText: shown(want.scope2_location_kg) }).waitFor(); // D-06
+      check((await total('scope1').innerText()).includes(shown(want.scope1_kg)), 'Scope 1 differs from the separate calculation');
+    });
+    await step('report', async () => {
+      await button(T.reports.view).first().click();
+      const report = page.locator('[data-report-document="open"]');
+      await report.getByRole('button', { name: new RegExp(T.activity.electricity) }).last().waitFor();
+      check((await report.innerText()).includes(T.report.demo), 'the report is not marked as a demonstration');
+    });
+    await step('evidence', async () => { // D-07
+      await page.locator('[data-report-document]').getByRole('button', { name: T.report.openRecord.replace('{{facility}}', 'Shapla Dyeing Unit (fictional)').replace('{{activity}}', T.activity.electricity).replace('{{from}}', '2026-06-01'), exact: true }).click();
+      const record = page.locator('[data-ledger-record]');
+      await record.getByText(T.person.contributor).first().waitFor();
+      await record.getByText(T.person.reviewer).first().waitFor();
+      await record.locator('[data-lineage-formula]').first().waitFor();
+      await record.getByRole('link', { name: T.ledgerPage.openBill }).click();
+      await page.locator('[data-document-review]').getByText('electricity-dyeing-2026-06-bn.pdf').waitFor();
+      await page.locator('[data-document-review] [data-page-image]').waitFor();
+    });
+    await step('project-file', async () => { // D-13
+      await page.goto('/bangladesh-pilot#project-file');
+      const field = (key) => page.locator(`[data-project-field="${key}"]`).innerText();
+      check((await field('status')) === P.project.status[1], 'the project is not waiting for a verifier');
+      check((await field('serial')) === P.project.serial[1], 'the project shows a serial number');
+    });
+    await step('proposal', async () => { // D-14
+      check((await page.locator('[data-proposal]').innerText()) === P.proposal, 'the pilot is not marked as a proposal');
+      await page.locator('#proposal').scrollIntoViewIfNeeded();
+    });
+    await step('reset', async () => { // D-15
+      await page.goto('/platform/esg');
+      await button(T.demoBanner.reset).click();
+      await button(T.demoBanner.confirm).click();
+      await page.getByText(T.demoBanner.resetDone).waitFor();
+    });
+    check(outside.length === 0, `requests left this computer: ${[...new Set(outside)].slice(0, 3).join(', ')}`);
+    check(problems.length === 0, problems.slice(0, 3).join(' | '));
+    return { run, pass: true, steps };
+  } catch (e) {
+    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `failed-${run}-${LANG}.png`), fullPage: true }).catch(() => {});
+    return { run, pass: false, error: String(e.message).split('\n').slice(0, 4).join(' '), problems: problems.slice(0, 5), steps };
+  } finally {
+    await context.close();
+  }
+}
+
+if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
+const browser = await playwright[BROWSER].launch();
+const status = await (await fetch(`${process.env.DEMO_API || 'http://127.0.0.1:8100'}/api/esg/demo/status`)).json();
+const results = [];
+for (let run = 1; run <= RUNS; run += 1) {
+  const started = new Date();
+  const result = await rehearse(browser, run);
+  results.push({ ...result, started: started.toISOString(), seconds: (Date.now() - started) / 1000 });
+  console.log(`${result.pass ? 'PASS' : 'FAIL'} run ${run} ${((Date.now() - started) / 1000).toFixed(1)} s ${result.error || ''}`);
+}
+await browser.close();
+const record = {
+  commit: COMMIT,
+  uncommitted_changes: execFileSync('git', ['status', '--porcelain', '--', 'src', 'inference', 'scripts'], { cwd: ROOT, encoding: 'utf8' }).trim() !== '',
+  fixture: FIXTURE_ID, dataset: status.dataset, runtime: status.runtime, network: NO_NETWORK ? 'refused' : 'allowed', presenter: 'automated browser, not a person',
+  browser: `${BROWSER} ${browser.version()}`, language: LANG, theme: THEME, passed: results.filter((r) => r.pass).length, runs: results,
+};
+if (arg('out', null)) fs.writeFileSync(arg('out'), `${JSON.stringify(record, null, 2)}\n`);
+process.exit(results.every((r) => r.pass) ? 0 : 1);

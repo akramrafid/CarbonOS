@@ -15,6 +15,9 @@ from pathlib import Path
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# The one list of what the product can and cannot do, shared with the ESG API and the web app.
+CAPABILITIES_FILE = BASE_DIR.parent / 'inference' / 'capabilities.json'
+
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/

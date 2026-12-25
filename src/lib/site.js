@@ -24,6 +24,7 @@ export const PUBLIC_ROUTES = [
   '/',
   '/solutions',
   '/pilot',
+  '/bangladesh-pilot',
   '/how-it-works',
   '/technology',
   '/company/about',

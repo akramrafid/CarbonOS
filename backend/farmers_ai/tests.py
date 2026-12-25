@@ -5,7 +5,7 @@ from rest_framework import status
 from unittest.mock import patch, MagicMock
 from io import BytesIO
 from django.core.files.uploadedfile import SimpleUploadedFile
-from .models import Diagnosis, WeatherRiskSnapshot
+from .models import CarbonTelemetry, Diagnosis
 
 class FarmersAITests(TestCase):
     def setUp(self):
@@ -101,14 +101,18 @@ class FarmersAITests(TestCase):
         self.assertEqual(data["disease"], "blast")
         self.assertAlmostEqual(data["confidence"], 92.5)
         self.assertEqual(data["severity"], "severe")
+        self.assertTrue(data["needs_agronomist_review"])
+        self.assertIn("চিকিৎসার পরামর্শ দেওয়া হয় না", data["treatment_plan"]["text_bn"])
+        self.assertIsNone(data["weather_risk"]["index"])
+        self.assertEqual(Diagnosis.objects.get().owner, self.user)
         self.assertIn("treatment_plan", data)
         self.assertIn("weather_risk", data)
 
     def test_get_journal_filtering(self):
         """Verify journal endpoint returns history filtered by field_id."""
-        Diagnosis.objects.create(species="rice", disease="blast", confidence=90.0, field_id="f1")
-        Diagnosis.objects.create(species="rice", disease="healthy", confidence=98.0, field_id="f1")
-        Diagnosis.objects.create(species="potato", disease="late_blight", confidence=88.0, field_id="f2")
+        Diagnosis.objects.create(owner=self.user, species="rice", disease="blast", confidence=90.0, field_id="f1")
+        Diagnosis.objects.create(owner=self.user, species="rice", disease="healthy", confidence=98.0, field_id="f1")
+        Diagnosis.objects.create(owner=self.user, species="potato", disease="late_blight", confidence=88.0, field_id="f2")
 
         resp = self.client.get('/api/farmers-ai/journal/?field_id=f1')
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
@@ -117,3 +121,43 @@ class FarmersAITests(TestCase):
         self.assertEqual(len(entries), 2)
         for e in entries:
             self.assertEqual(e["species"], "rice")
+
+    def test_farmers_cannot_see_each_others_records(self):
+        """C-08: any signed-in user could list every farmer's diagnoses."""
+        other = get_user_model().objects.create_user(username="other_farmer", password="TestPassword123!")
+        staff = get_user_model().objects.create_user(username="staff", password="TestPassword123!", is_staff=True)
+        mine = Diagnosis.objects.create(owner=self.user, species="mango", disease="anthracnose", confidence=0.9, field_id="f1", region="A")
+        theirs = Diagnosis.objects.create(owner=other, species="mango", disease="die_back", confidence=0.9, field_id="f1", region="B")
+        legacy = Diagnosis.objects.create(species="mango", disease="healthy", confidence=0.9, field_id="f1", region="C")
+        CarbonTelemetry.objects.create(owner=other, temperature=30, humidity=70, air_quality=40, co2=410)
+
+        def ids(user):
+            self.client.force_authenticate(user=user)
+            return {e["diagnosis_id"] for e in self.client.get("/api/farmers-ai/journal/?field_id=f1").json()["entries"]}
+
+        self.assertEqual(ids(self.user), {str(mine.id)})
+        self.assertEqual(ids(other), {str(theirs.id)})
+        self.assertEqual(ids(staff), {str(mine.id), str(theirs.id), str(legacy.id)})
+
+        self.client.force_authenticate(user=self.user)
+        trends = self.client.get("/api/farmers-ai/mrv/carbon-health-trends/").json()
+        self.assertEqual([t["region"] for t in trends], ["A"])
+        self.assertEqual(self.client.get("/api/farmers-ai/mrv/telemetry/history/").json(), [])
+        for path in ("journal/", "mrv/carbon-health-trends/", "mrv/telemetry/history/"):
+            self.assertEqual(APIClient().get(f"/api/farmers-ai/{path}").status_code, 403, path)
+        review = self.client.post(f"/api/farmers-ai/agronomist-review/{theirs.id}/", {"verified_disease": "x"})
+        self.assertEqual(review.status_code, 403)
+
+    def test_reviewer_identity_comes_from_the_session(self):
+        staff = get_user_model().objects.create_user(username="reviewer", password="TestPassword123!", is_staff=True)
+        d = Diagnosis.objects.create(owner=self.user, species="rice", disease="blast", confidence=0.9)
+        self.client.force_authenticate(user=staff)
+        r = self.client.post(f"/api/farmers-ai/agronomist-review/{d.id}/", {"verified_disease": "blast", "agronomist_id": "someone-else"})
+        self.assertEqual(r.status_code, 200)
+        d.refresh_from_db()
+        self.assertEqual(d.agronomist_review.agronomist_id, "reviewer")
+
+    @patch('requests.get', side_effect=ConnectionError("https://api.example/?appid=SECRET"))
+    def test_weather_is_unavailable_rather_than_invented(self, _get):
+        self.assertEqual(self.client.get("/api/farmers-ai/weather/current/?location=Dhaka").status_code, 503)
+        self.assertEqual(self.client.get("/api/farmers-ai/weather/current/?location=Atlantis").status_code, 400)

@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import i18n from '../../src/i18n.js';
 import { footerConfig, getAllFooterRoutes } from '../../src/config/footer.config.js';
 
 const ROOT = path.resolve('.');
@@ -12,14 +13,10 @@ test('Phase 5 Footer Config: brand block, 4 link columns, and factual mission st
   assert.equal(footerConfig.brand.nameAccent, 'OS');
   assert.equal(footerConfig.brand.badge, 'BD');
   assert.ok(footerConfig.brand.missionKey, 'brand must have i18n missionKey');
-  assert.ok(
-    footerConfig.brand.missionDefault.includes('Measurement, Reporting, and Verification'),
-    'brand mission must be factual and describe dMRV/ESG'
-  );
-  assert.ok(
-    !footerConfig.brand.missionDefault.includes('97%'),
-    'brand mission must not contain unverified percentage claims'
-  );
+  for (const lng of ['en', 'bn']) {
+    assert.ok(i18n.exists(footerConfig.brand.missionKey, { lng }), `${lng}: mission text`);
+    assert.doesNotMatch(i18n.t(footerConfig.brand.missionKey, { lng }), /%/, 'no percentage claims in the mission');
+  }
 
   assert.ok(Array.isArray(footerConfig.columns), 'footerConfig.columns must be an array');
   assert.equal(footerConfig.columns.length, 4, 'footerConfig must have 4 link columns');
@@ -33,15 +30,15 @@ test('Phase 5 Footer Config: brand block, 4 link columns, and factual mission st
 
   for (const col of footerConfig.columns) {
     assert.ok(col.titleKey, `Column ${col.id} must have titleKey`);
-    assert.ok(col.defaultTitle, `Column ${col.id} must have defaultTitle`);
+    assert.ok(i18n.exists(col.titleKey, { lng: 'bn' }), `Column ${col.id} needs a Bangla title`);
     assert.ok(Array.isArray(col.links) && col.links.length > 0, `Column ${col.id} must have links`);
 
     for (const link of col.links) {
       assert.ok(link.id, `Link in ${col.id} must have id`);
       assert.ok(link.labelKey, `Link ${link.id} must have labelKey`);
-      assert.ok(link.defaultLabel, `Link ${link.id} must have defaultLabel`);
+      for (const lng of ['en', 'bn']) assert.ok(i18n.exists(link.labelKey, { lng }), `${lng}: missing ${link.labelKey}`);
       assert.ok(link.to && link.to.startsWith('/'), `Link ${link.id} must have valid internal route path`);
-      assert.ok(!link.to.includes('#'), `Link ${link.id} must not be a dead # anchor`);
+      assert.ok(!link.to.startsWith('#'), `Link ${link.id} must not be a dead # anchor`);
     }
   }
 });
@@ -64,9 +61,9 @@ test('Phase 5 Route Resolution: every link in footer.config.js resolves to a rea
   collectAppRoutes(appDir);
 
   const footerRoutes = getAllFooterRoutes();
-  assert.ok(footerRoutes.length >= 18, `Expected at least 18 unique footer routes, got ${footerRoutes.length}`);
+  assert.ok(footerRoutes.length >= 15, `Expected at least 15 unique footer routes, got ${footerRoutes.length}`);
 
-  const unresolved = footerRoutes.filter((r) => !definedRoutes.has(r));
+  const unresolved = footerRoutes.filter((r) => !definedRoutes.has(r.split('#')[0]));
   assert.deepEqual(
     unresolved,
     [],

@@ -3,15 +3,17 @@
 # Usage:
 #   python3 -m venv .venv
 #   .venv/bin/pip install -r requirements-test.txt
+-c inference/constraints.txt
 
 -r inference/requirements-esg-dev.txt
 -r backend/requirements.txt
-pytest>=8.3,<9.0
+pytest==9.0.3  # not in constraints.txt: the CI mutation job needs pytest<9 for mutmut
 scipy>=1.13
 shapely>=2.0
 scikit-learn>=1.5
 xgboost>=2.0
 joblib>=1.4
+sentence-transformers  # retrieval evaluation harness
 Pillow>=10.0
 pypdf>=4.0
 cryptography>=42.0

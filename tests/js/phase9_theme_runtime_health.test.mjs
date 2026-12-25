@@ -94,26 +94,3 @@ test('Phase 9.3 WCAG AA Contrast Audit: all 74 token pairs pass >= 4.5:1 across 
   );
 });
 
-test('Phase 9.4 Visibility-Aware Polling & Effect Cleanup: all recurring timers pause when document.visibilityState === "hidden"', () => {
-  const pollingFiles = [
-    'src/components/Hero.jsx',
-    'src/components/CorporateSaaSPipeline.jsx',
-    'src/components/LiveMetrics.jsx',
-    'src/views/platform/Impact.jsx',
-    'src/views/platform/MRVDashboard.jsx',
-    'src/hooks/useRealtimeStatus.js',
-  ];
-
-  for (const relPath of pollingFiles) {
-    const content = fs.readFileSync(path.join(ROOT, relPath), 'utf8');
-    assert.ok(
-      content.includes("document.visibilityState === 'hidden'"),
-      `${relPath} must pause polling/timers when document.visibilityState === 'hidden'`
-    );
-    assert.ok(
-      content.includes('clearInterval') || content.includes('clearTimeout'),
-      `${relPath} must clean up its timers on unmount`
-    );
-  }
-});
-

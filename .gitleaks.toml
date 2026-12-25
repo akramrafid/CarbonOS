@@ -1,0 +1,17 @@
+# Secret scanning rules for CI and local use:  gitleaks dir . --redact
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Reviewed false positives: prose and identifiers, not credentials"
+condition = "AND"
+targetRules = ["generic-api-key"]
+paths = [
+  '''agents/senior-security-engineer\.md$''',
+  '''CarbonOS_ESG_Full_Completion_No_Login_(Claude)?\.md$''',
+  '''docs/carbonos-v3/phase-04b/00_EXECUTIVE_SUMMARY\.md$''',
+  '''inference/esg_rag/esg_metrics\.py$''',
+  '''tests/test_esg_phase04a_security\.py$''',
+]
+regexes = ['''readiness''', '''access,''', '''creds,''', '''key ==''', '''profile_key''']
+regexTarget = "line"

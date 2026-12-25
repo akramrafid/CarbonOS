@@ -2,6 +2,9 @@
 
 > Project Blueprint for CarbonOS Bangladesh.
 > Revised only through the disciplined akstack multi-agent change protocol.
+>
+> **Historical document. Do not quote it.** Several statements below were never true (government standing, registry,
+> live sensors, credits). For what works today, read [README.md](README.md).
 
 ## 0. Track
 

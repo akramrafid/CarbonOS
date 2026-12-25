@@ -11,8 +11,9 @@ from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field, condecimal
 from sqlalchemy.orm import Session
 
-from . import ledger
+from . import audit_chain, ledger
 from .auth import Principal, require
+from .capabilities import MODEL, withdrawn
 from .database import get_db
 from .ledger import DomainError
 from .ledger_models import (
@@ -494,6 +495,12 @@ def calculate(period_id: str, p: Principal = Depends(require("read")), db: Sessi
     return out(run(ledger.calculate_period, db, p, period_id))
 
 
+@router.get("/periods/{period_id}/coverage")
+def period_coverage(period_id: str, p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+    """Months with approved, pending, rejected or no data, per facility and activity type."""
+    return run(ledger.period_coverage, db, p, period_id)
+
+
 @router.get("/periods/{period_id}/calculations")
 def list_calculations(period_id: str, limit: int = Limit, offset: int = Offset, p: Principal = Depends(require("read")),
                       db: Session = Depends(get_db)):
@@ -589,6 +596,20 @@ def list_audit_events(entity_id: Optional[str] = None, limit: int = Limit, offse
                       p: Principal = Depends(require("review")), db: Session = Depends(get_db)):
     filters = [AuditEvent.entity_id == entity_id] if entity_id else []
     return _list(db, AuditEvent, p, limit, offset, *filters, order=AuditEvent.id.desc())
+
+
+@router.get("/audit-events/verify")
+def verify_audit_events(p: Principal = Depends(require("review")), db: Session = Depends(get_db)):
+    """Recompute the audit hash chain and check every locked report against its own digest and recorded chain head."""
+    return run(ledger.verify_audit_trail, db, p)
+
+
+@router.get("/audit-events/export")
+def export_audit_events(p: Principal = Depends(require("review")), db: Session = Depends(get_db)):
+    """The whole chain, oldest first, for scripts/verify_audit_chain.py or an auditor's own tool."""
+    rows = db.query(AuditEvent).filter(AuditEvent.organization_id == p.organization_id).order_by(AuditEvent.chain_seq)
+    return {"format": "carbonos.audit-chain/1", "organization_id": p.organization_id,
+            "events": [audit_chain.as_dict(e) for e in rows]}
 
 
 # --- E/S/G metrics and disclosures -------------------------------------------------------------
@@ -730,16 +751,6 @@ class BaseYearEvaluateIn(BaseModel):
     apply_restatement: bool = False
 
 
-class CbamGoodIn(BaseModel):
-    cn_code: str = Field(..., min_length=4, max_length=12)
-    good_name: str = Field(..., min_length=1, max_length=200)
-    facility_id: str
-    produced_tonnes: condecimal(gt=0, max_digits=20, decimal_places=4)
-
-
-class CbamExportIn(BaseModel):
-    goods_declarations: List[CbamGoodIn] = Field(..., min_length=1, max_length=100)
-
 
 class EudrTnfdIn(BaseModel):
     polygon_geojson: dict
@@ -750,6 +761,12 @@ class EudrTnfdIn(BaseModel):
 def add_facility_ownership(facility_id: str, body: FacilityOwnershipIn, p: Principal = Depends(require("read")),
                            db: Session = Depends(get_db)):
     return out(run(ledger.create_facility_ownership, db, p, facility_id, body.model_dump()))
+
+
+@router.post("/facility-ownership/{ownership_id}/void")
+def void_facility_ownership(ownership_id: str, body: RestateIn, p: Principal = Depends(require("read")),
+                            db: Session = Depends(get_db)):
+    return out(run(ledger.void_facility_ownership, db, p, ownership_id, body.reason))
 
 
 @router.get("/facilities/{facility_id}/ownership")
@@ -799,6 +816,12 @@ def reject_scope3_record(rec_id: str, body: ReviewIn, p: Principal = Depends(req
     return out(run(ledger.review_scope3_record, db, p, rec_id, False, body.comment))
 
 
+@router.post("/scope3-records/{rec_id}/exclude")
+def exclude_scope3_record(rec_id: str, body: RestateIn, p: Principal = Depends(require("read")),
+                          db: Session = Depends(get_db)):
+    return out(run(ledger.exclude_scope3_record, db, p, rec_id, body.reason))
+
+
 @router.put("/base-year-policy")
 def upsert_base_year_policy(body: BaseYearPolicyIn, p: Principal = Depends(require("read")),
                             db: Session = Depends(get_db)):
@@ -808,9 +831,7 @@ def upsert_base_year_policy(body: BaseYearPolicyIn, p: Principal = Depends(requi
 @router.get("/base-year-policy")
 def get_base_year_policy(p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
     row = db.query(BaseYearPolicy).filter(BaseYearPolicy.organization_id == p.organization_id).first()
-    if row is None:
-        raise HTTPException(404, "No base year policy configured")
-    return out(row)
+    return out(row) if row else None  # an organisation that has not chosen a base year is a normal state, not an error
 
 
 @router.post("/base-year-policy/evaluate")
@@ -820,42 +841,26 @@ def evaluate_base_year(body: BaseYearEvaluateIn, p: Principal = Depends(require(
 
 
 @router.post("/periods/{period_id}/export/cbam")
-def export_cbam_report(period_id: str, body: CbamExportIn, format: Literal["json", "xml"] = "json",
-                       p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
-    from . import regulatory_exports
-    period = run(ledger._get, db, ReportingPeriod, p, period_id)
-    calc = db.query(CalculationRun).filter(
-        CalculationRun.organization_id == p.organization_id,
-        CalculationRun.period_id == period.id,
-        CalculationRun.period_revision == period.revision,
-    ).order_by(CalculationRun.created_at.desc()).first()
-    if calc is None:
-        raise HTTPException(409, "No calculation run found for period")
-    org = db.get(ledger.ESGOrganization, p.organization_id)
-    facs = db.query(Facility).filter(Facility.organization_id == p.organization_id).all()
-    by_fac = {}
-    for fid, vals in (calc.by_facility or {}).items():
-        by_fac[fid] = {
-            "scope1": str(ledger._t(vals.get("scope1_kg")) or Decimal(0)),
-            "scope2_location_based": str(ledger._t(vals.get("scope2_location_kg")) or Decimal(0)),
-        }
-    payload = regulatory_exports.build_cbam_payload(
-        organization={"id": org.id, "name": org.name},
-        period=out(period),
-        calculation_run={**out(calc), "by_facility": by_fac},
-        facilities=[out(f) for f in facs],
-        goods_declarations=[g.model_dump() for g in body.goods_declarations],
-    )
-    if format == "xml":
-        return PlainTextResponse(regulatory_exports.render_cbam_xml(payload), media_type="application/xml")
-    return payload
+def export_cbam_report(period_id: str, p: Principal = Depends(require("read")), db: Session = Depends(get_db)):
+    """Withdrawn. The period, its calculation and its evidence are unchanged."""
+    run(ledger._get, db, ReportingPeriod, p, period_id)
+    raise withdrawn("cbam_export")
 
 
 @router.post("/periods/{period_id}/eudr-tnfd-check")
 def check_eudr_tnfd(period_id: str, body: EudrTnfdIn, p: Principal = Depends(require("read")),
                     db: Session = Depends(get_db)):
     run(ledger._get, db, ReportingPeriod, p, period_id)
-    from carbon_monitoring.eudr_tnfd import evaluate_eudr_tnfd_compliance
-    from carbon_monitoring.satellite import SatelliteEngine
-    sat = SatelliteEngine()
-    return evaluate_eudr_tnfd_compliance(body.polygon_geojson, satellite_engine=sat, cutoff_date=body.cutoff_date)
+    try:
+        from carbon_monitoring.eudr_tnfd import evaluate_eudr_tnfd_compliance
+        from carbon_monitoring.satellite import SatelliteEngine
+    except ImportError:  # the ESG-only service has no satellite libraries
+        raise HTTPException(503, "Satellite screening is not installed on this server")
+    return evaluate_eudr_tnfd_compliance(body.polygon_geojson, satellite_engine=SatelliteEngine(),
+                                         cutoff_date=body.cutoff_date)
+
+
+@router.get("/capabilities")
+def list_capabilities(p: Principal = Depends(require("read"))):
+    """What this product does, does not do, and has withdrawn."""
+    return MODEL

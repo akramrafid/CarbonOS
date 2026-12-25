@@ -26,7 +26,6 @@ CO2_PER_C = D("44") / D("12")
 MAX_HC_ORG_RATIO = D("0.70")
 DIESEL_EF_KG_PER_L = D("2.68")
 FREIGHT_EF_KG_PER_TKM = D("0.105")
-DEFAULT_GRID_EF_KG_PER_KWH = D("0.62")
 UNFLARED_CH4_PENALTY_TCO2E_PER_T_FEEDSTOCK = D("0.18")
 Q6 = D("0.000001")
 Q4 = D("0.0001")
@@ -322,7 +321,7 @@ def record_soil_application(
 def calculate_batch_removals(
     db: Session,
     batch: BiocharPyrolysisBatch,
-    grid_ef_kg_per_kwh: Decimal = DEFAULT_GRID_EF_KG_PER_KWH,
+    grid_ef_kg_per_kwh: Optional[Decimal] = None,
     leakage_tco2e: Decimal = D("0"),
 ) -> Dict[str, Any]:
     lot = db.query(BiocharFeedstockLot).filter(BiocharFeedstockLot.id == batch.feedstock_lot_id).first()
@@ -375,7 +374,10 @@ def calculate_batch_removals(
     transport_km = D(str(lot.transport_km)) if lot else D("0")
     e_transport_t = (input_t * transport_km * FREIGHT_EF_KG_PER_TKM) / D("1000")
     e_aux_fuel_t = (D(str(batch.aux_fuel_liters)) * DIESEL_EF_KG_PER_L) / D("1000")
-    e_grid_t = (D(str(batch.grid_kwh)) * grid_ef_kg_per_kwh) / D("1000")
+    grid_kwh = D(str(batch.grid_kwh))
+    if grid_kwh > 0 and grid_ef_kg_per_kwh is None:
+        blockers.append("MISSING_GRID_EMISSION_FACTOR")  # there is no default: a guess would change the result
+    e_grid_t = (grid_kwh * (grid_ef_kg_per_kwh or D("0"))) / D("1000")
     e_unflared_ch4_t = D("0") if batch.syngas_flared_verified else (input_t * UNFLARED_CH4_PENALTY_TCO2E_PER_T_FEEDSTOCK)
     e_project_t = e_transport_t + e_aux_fuel_t + e_grid_t + e_unflared_ch4_t
 

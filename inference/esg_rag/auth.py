@@ -135,7 +135,7 @@ def _jwks_client(url: str) -> jwt.PyJWKClient:
     return jwt.PyJWKClient(url, cache_keys=True)
 
 
-def _decode(token: str) -> dict:
+def _decode(token: str, leeway: int = 0) -> dict:
     jwks_url = os.getenv("ESG_AUTH_JWKS_URL")
     secret = get_jwt_secret()
     issuer = os.getenv("ESG_AUTH_ISSUER") or None
@@ -153,7 +153,7 @@ def _decode(token: str) -> dict:
         # Fail closed: an unconfigured deployment must never serve tenant data.
         raise HTTPException(503, "ESG authentication is not configured")
 
-    return jwt.decode(token, key, algorithms=algorithms, audience=audience, issuer=issuer, options=options)
+    return jwt.decode(token, key, algorithms=algorithms, audience=audience, issuer=issuer, options=options, leeway=leeway)
 
 
 def get_identity(authorization: Optional[str] = Header(None)) -> Identity:
@@ -174,6 +174,19 @@ def get_identity(authorization: Optional[str] = Header(None)) -> Identity:
     return Identity(sub=sub, is_platform_operator=sub in _operator_subs(),
                     verified_email=email.strip().lower() if isinstance(email, str) else None,
                     is_demo=is_demo)
+
+
+def expired_demo_subject(authorization: Optional[str], seconds: int) -> str:
+    """Subject of a demonstration token that this service signed and that expired at most `seconds` ago."""
+    try:
+        claims = _decode((authorization or "")[7:].strip(), leeway=seconds)
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(401, "Invalid or expired token", headers={"WWW-Authenticate": "Bearer"})
+    if claims.get("is_demo") is not True or os.getenv("ESG_ENV") == "production":
+        raise HTTPException(403, "Only a demonstration session can be renewed")
+    return str(claims["sub"])
 
 
 def get_principal(

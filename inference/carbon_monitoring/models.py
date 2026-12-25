@@ -39,7 +39,7 @@ class CarbonResult(Base):
     tonnes_co2e = Column(Float, nullable=False)
     avg_ndvi = Column(Float, nullable=False)
     forest_area_ha = Column(Float, nullable=False)
-    confidence = Column(Float, nullable=False)
+    confidence = Column(Float, nullable=True)  # NULL since P01: no calibrated confidence exists
     satellite_sources = Column(String(255), default='Sentinel-2')
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
 
@@ -52,7 +52,7 @@ class CarbonResult(Base):
     carbon_upper_90 = Column(Float, nullable=True)
     interval_method = Column(String(50), nullable=True)  # e.g. 'rf_tree_quantile'
 
-    # --- Multi-pool carbon stock vector (Sprint 2: IPCC Tier-3 / Verra VM0047) ---
+    # --- Multi-pool carbon stock vector (modelled, no field calibration) ---
     forest_stratum = Column(String(50), default="SUNDARBANS_MANGROVE", nullable=True)
     carbon_agb_tc_ha = Column(Float, nullable=True)  # Aboveground Biomass Carbon (tC/ha)
     carbon_bgb_tc_ha = Column(Float, nullable=True)  # Belowground Biomass Carbon (tC/ha)
@@ -60,7 +60,7 @@ class CarbonResult(Base):
 
     # --- Verra VM0047 Conformal Uncertainty & Precision Deductions (Sprint 4) ---
     relative_margin_of_error = Column(Float, nullable=True)
-    verra_precision_discount_pct = Column(Float, default=0.0, nullable=True)
+    verra_precision_discount_pct = Column(Float, nullable=True)
     conservative_creditable_tco2e = Column(Float, nullable=True)
 
     # Optional convenient fields for parcels and JSON bundles
@@ -216,17 +216,20 @@ class BaselineAssessment(Base):
     
     historical_trajectory_json = Column(Text, nullable=False)  # JSON of pre/post project vs synthetic baseline
     counterfactual_carbon_tc_ha = Column(Float, nullable=False)
-    gross_additionality_tco2e = Column(Float, nullable=False)
+    # simulated | measured_imagery | unknown (stored before the origin was recorded)
+    data_origin = Column(String(32), nullable=False, default="unknown", server_default="unknown")
+    # Withdrawn in P01: old values are kept, new rows leave them NULL and no endpoint returns them.
+    gross_additionality_tco2e = Column(Float, nullable=True)
     
     # 10 km Leakage Belt Monitoring
     leakage_belt_area_ha = Column(Float, nullable=False)
-    leakage_deduction_tco2e = Column(Float, default=0.0)
-    leakage_risk_rating = Column(String(20), default="LOW")
+    leakage_deduction_tco2e = Column(Float, nullable=True)
+    leakage_risk_rating = Column(String(20), nullable=True)
     
     # Non-Permanence Risk Buffer Pool (Verra AFOLU)
-    buffer_deduction_pct = Column(Float, default=0.18) # e.g. 18% for coastal delta
-    buffer_withheld_tco2e = Column(Float, nullable=False)
-    net_creditable_tco2e = Column(Float, nullable=False)
+    buffer_deduction_pct = Column(Float, nullable=True)
+    buffer_withheld_tco2e = Column(Float, nullable=True)
+    net_creditable_tco2e = Column(Float, nullable=True)
     
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
  
@@ -276,7 +279,7 @@ class DroneSurveyResult(Base):
     measured_biomass_mg_ha = Column(Float, nullable=False)
     measured_carbon_tc_ha = Column(Float, nullable=False)
     survey_date = Column(Date, nullable=False)
-    drone_platform = Column(String(255), default='DJI Matrice 300 RTK + Multispectral LiDAR')
+    drone_platform = Column(String(255), default='Not recorded')
     raw_imagery_path = Column(Text, nullable=True)
     collected_by = Column(String(255), nullable=False)  # Organization / Operator
     data_source = Column(String(50), default='drone_survey', nullable=False)

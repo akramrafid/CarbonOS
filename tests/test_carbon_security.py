@@ -1,23 +1,26 @@
-"""
-tests/test_carbon_security.py - Security, Auth, RBAC, Ownership, and Rate Limiting Tests.
-Verifies HTTP 401, 403, and 429 enforcement for Phase 1.2, plus Phase 1.4 thread safety.
-"""
-import time
+"""Sign-in, forged claims, roles, tenant isolation and rate limits on the dMRV routes."""
+import os
 import unittest
-import threading
-from concurrent.futures import ThreadPoolExecutor
 from unittest import mock
-from fastapi import HTTPException, Request
 
-from inference.carbon_monitoring.auth import (
-    CarbonUser,
-    get_current_user,
-    require_permission,
-    verify_job_ownership,
-    verify_boundary_ownership,
-    mint_carbon_token,
-)
-from inference.carbon_monitoring.rate_limiter import SlidingWindowRateLimiter
+from fastapi import FastAPI, HTTPException
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
+
+from carbon_auth_harness import Members
+from esg_harness import token as identity_token
+
+from carbon_monitoring import models, project_models  # noqa: F401
+from carbon_monitoring.biochar_router import router as biochar_router
+from carbon_monitoring.database import Base, get_db
+from carbon_monitoring.forestry_router import router as forestry_router
+from carbon_monitoring.rate_limiter import SlidingWindowRateLimiter
+from carbon_monitoring.solar_router import router as solar_router
+from carbon_monitoring.spine_router import router as spine_router
+
+PROJECTS = "/api/dmrv/v2/projects"
 
 
 class MockRequest:
@@ -29,118 +32,75 @@ class MockRequest:
         self.state.user = None
 
 
+def bearer(tok, **extra):
+    return {"Authorization": f"Bearer {tok}", **extra}
+
+
 class TestCarbonSecuritySuite(unittest.TestCase):
-    # -------------------------------------------------------------------------
-    # 1. HTTP 401: Authentication Required & Invalid Token Enforcement
-    # -------------------------------------------------------------------------
+    def setUp(self):
+        engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+        Base.metadata.create_all(engine)
+        Session = sessionmaker(bind=engine)
 
-    def test_401_missing_authorization_header(self):
-        req = MockRequest()
-        with self.assertRaises(HTTPException) as ctx:
-            get_current_user(request=req, authorization=None)
-        self.assertEqual(ctx.exception.status_code, 401)
-        self.assertIn("missing Bearer token", ctx.exception.detail)
-        self.assertEqual(ctx.exception.headers.get("WWW-Authenticate"), "Bearer")
+        def override():
+            with Session() as db:
+                yield db
 
-    def test_401_invalid_authorization_format(self):
-        req = MockRequest()
-        for invalid in ["Basic abc123", "Token xyz", "bearer", "JustAToken"]:
-            with self.assertRaises(HTTPException) as ctx:
-                get_current_user(request=req, authorization=invalid)
-            self.assertEqual(ctx.exception.status_code, 401)
+        self.app = FastAPI()
+        for r in (spine_router, biochar_router, forestry_router, solar_router):
+            self.app.include_router(r)
+        self.app.dependency_overrides[get_db] = override
+        self.client = TestClient(self.app)
+        self.members = Members(self.app)
 
-    def test_401_empty_token(self):
-        req = MockRequest()
-        with self.assertRaises(HTTPException) as ctx:
-            get_current_user(request=req, authorization="Bearer   ")
-        self.assertEqual(ctx.exception.status_code, 401)
+    def create_project(self, tok):
+        return self.client.post(PROJECTS, headers=bearer(tok), json={
+            "project_code": "PLOT-1", "project_name": "Plot", "project_type": "BIOCHAR", "methodology_code": "PURO_BIOCHAR"})
 
-    def test_401_tampered_or_invalid_signature(self):
-        req = MockRequest()
-        bad_token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLTEifQ.invalid_sig"
-        with self.assertRaises(HTTPException) as ctx:
-            get_current_user(request=req, authorization=f"Bearer {bad_token}")
-        self.assertEqual(ctx.exception.status_code, 401)
-        self.assertIn("Invalid token", ctx.exception.detail)
+    def test_missing_malformed_expired_and_tampered_tokens_are_401(self):
+        good = self.members.token("u", "org-a", "org_owner")
+        for header in (None, "Basic abc123", "bearer", "Bearer   ", f"Bearer {good[:-4]}AAAA",
+                       f"Bearer {identity_token('u', exp_in=-60)}",
+                       f"Bearer {identity_token('u', secret='z' * 40)}",
+                       "Bearer demo-owner-token", "Bearer test-operator"):
+            with mock.patch.dict(os.environ, {"CARBON_ALLOW_INSECURE_DEMO_TOKENS": "true"}):
+                r = self.client.get(PROJECTS, headers={"Authorization": header} if header else {})
+            self.assertEqual(r.status_code, 401, (header, r.text))
 
-    def test_401_expired_token(self):
-        req = MockRequest()
-        # Mint token with negative expiration (-60 seconds)
-        expired_token = mint_carbon_token(sub="test-user", exp_seconds=-60)
-        with self.assertRaises(HTTPException) as ctx:
-            get_current_user(request=req, authorization=f"Bearer {expired_token}")
-        self.assertEqual(ctx.exception.status_code, 401)
-        self.assertIn("expired", ctx.exception.detail)
+    def test_forged_claims_do_not_grant_a_tenant_a_role_or_operator_rights(self):
+        victim = self.members.token("victim", "org-victim", "org_owner")
+        project = self.create_project(victim)
+        self.assertEqual(project.status_code, 201, project.text)
+        pid = project.json()["id"]
 
-    def test_valid_token_authenticated(self):
-        req = MockRequest()
-        valid_token = mint_carbon_token(sub="researcher-01", organization_id="forest-lab", role="data_contributor")
-        user = get_current_user(request=req, authorization=f"Bearer {valid_token}")
-        self.assertIsInstance(user, CarbonUser)
-        self.assertEqual(user.sub, "researcher-01")
-        self.assertEqual(user.organization_id, "forest-lab")
-        self.assertEqual(user.role, "data_contributor")
+        forged = dict(organization_id="org-victim", tenant_id="org-victim", role="platform_operator",
+                      is_platform_operator=True)
+        outsider = identity_token("outsider", **forged)  # signed correctly, but a member of nothing
+        self.assertEqual(self.client.get(PROJECTS, headers=bearer(outsider)).status_code, 403)
+        self.assertEqual(self.client.get(
+            PROJECTS, headers=bearer(outsider, **{"X-Organization-Id": "org-victim"})).status_code, 403)
 
-    # -------------------------------------------------------------------------
-    # 2. HTTP 403: Role-Based Access Control (RBAC) & IDOR Ownership
-    # -------------------------------------------------------------------------
+        self.members.token("reader", "org-other", "executive_viewer")
+        reader = identity_token("reader", **forged)  # a real read-only member with the same forged claims
+        self.assertEqual(self.client.get(PROJECTS, headers=bearer(reader)).status_code, 200)
+        self.assertNotIn(pid, self.client.get(PROJECTS, headers=bearer(reader)).text)
+        self.assertEqual(self.create_project(reader).status_code, 403)
 
-    def test_403_role_permission_forbidden(self):
-        # Viewer role attempting admin action (e.g. recalibration or updating settings)
-        viewer = CarbonUser(sub="guest-01", organization_id="org-public", role="viewer")
-        admin_guard = require_permission("admin")
-        with self.assertRaises(HTTPException) as ctx:
-            admin_guard(user=viewer)
-        self.assertEqual(ctx.exception.status_code, 403)
-        self.assertIn("lacks 'admin' permission", ctx.exception.detail)
-
-        # Data contributor attempting admin action
-        contributor = CarbonUser(sub="contributor-01", organization_id="org-1", role="data_contributor")
-        with self.assertRaises(HTTPException) as ctx:
-            admin_guard(user=contributor)
-        self.assertEqual(ctx.exception.status_code, 403)
-
-    def test_403_ownership_violation_idor_across_organizations(self):
-        # User in Org A attempts to access AnalysisJob belonging to Org B
-        job_mock = mock.Mock()
-        job_mock.organization_id = "org-green-delta"
-        job_mock.user_id = "user-100"
-
-        caller_other_org = CarbonUser(sub="user-200", organization_id="org-coastal-mangrove", role="org_owner")
-        with self.assertRaises(HTTPException) as ctx:
-            verify_job_ownership(job_mock, caller_other_org)
-        self.assertEqual(ctx.exception.status_code, 403)
-        self.assertIn("belongs to another organization", ctx.exception.detail)
-
-    def test_403_ownership_violation_idor_across_users(self):
-        # Job without organization assigned, owned by user-100, caller is user-200
-        job_mock = mock.Mock()
-        job_mock.organization_id = None
-        job_mock.user_id = "user-100"
-
-        caller_wrong_user = CarbonUser(sub="user-200", organization_id="org-unrelated", role="org_owner")
-        with self.assertRaises(HTTPException) as ctx:
-            verify_job_ownership(job_mock, caller_wrong_user)
-        self.assertEqual(ctx.exception.status_code, 403)
-        self.assertIn("do not have permission to access", ctx.exception.detail)
-
-    def test_ownership_allowed_for_owner_and_platform_operator(self):
-        job_mock = mock.Mock()
-        job_mock.organization_id = "org-green-delta"
-        job_mock.user_id = "user-100"
-
-        # Matching organization
-        matching_user = CarbonUser(sub="user-101", organization_id="org-green-delta", role="project_developer")
-        # Should not raise
-        verify_job_ownership(job_mock, matching_user)
-
-        # Platform operator has universal superuser access
-        operator = CarbonUser(sub="operator-super", organization_id="any-org", role="viewer", is_platform_operator=True)
-        # Should not raise
-        verify_job_ownership(job_mock, operator)
+    def test_every_dmrv_route_refuses_a_caller_without_a_membership(self):
+        outsider = bearer(identity_token("outsider", organization_id="org-a", role="org_owner", is_platform_operator=True))
+        checked = 0
+        for path, methods in self.app.openapi()["paths"].items():
+            if "/vvb/" in path or not path.startswith("/api/dmrv"):
+                continue  # verifier links use their own revocable token
+            url = path.replace("{", "").replace("}", "")
+            for method in methods:
+                self.assertEqual(self.client.request(method, url).status_code, 401, (method, path))
+                self.assertEqual(self.client.request(method, url, headers=outsider).status_code, 403, (method, path))
+                checked += 1
+        self.assertGreater(checked, 30)
 
     # -------------------------------------------------------------------------
-    # 3. HTTP 429: Sliding Window Rate Limiting Enforcement
+    # HTTP 429: Sliding Window Rate Limiting Enforcement
     # -------------------------------------------------------------------------
 
     def test_429_rate_limit_exceeded(self):
@@ -169,35 +129,6 @@ class TestCarbonSecuritySuite(unittest.TestCase):
         limiter.reset()
         limiter.check(req)
 
-    # -------------------------------------------------------------------------
-    # 4. Phase 1.4: Grad-CAM Thread-Safety Concurrency Validation
-    # -------------------------------------------------------------------------
-
-    def test_gradcam_thread_safety_isolated_executions(self):
-        """
-        Verify that multiple concurrent threads simulating forward/backward passes
-        with local locks do not cross-pollute gradients or corrupt shared states.
-        """
-        results = {}
-        lock = threading.Lock()
-
-        def worker(thread_id: int):
-            with lock:
-                # Simulate thread-isolated execution
-                local_grad = f"grad-tensor-{thread_id}"
-                time.sleep(0.005)
-                results[thread_id] = local_grad
-
-        with ThreadPoolExecutor(max_workers=5) as executor:
-            futures = [executor.submit(worker, i) for i in range(10)]
-            for f in futures:
-                f.result()
-
-        self.assertEqual(len(results), 10)
-        for i in range(10):
-            self.assertEqual(results[i], f"grad-tensor-{i}")
-
 
 if __name__ == "__main__":
     unittest.main()
-

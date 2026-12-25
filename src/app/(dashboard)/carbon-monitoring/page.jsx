@@ -5,7 +5,7 @@ import PageSkeleton from '@/components/layout/PageSkeleton';
 
 const View = dynamic(() => import('@/views/platform/CarbonMonitoring'), {
   ssr: false,
-  loading: () => <PageSkeleton mode="dashboard" />,
+  loading: () => <PageSkeleton />,
 });
 
 export default function Page() {

@@ -1,13 +1,13 @@
 'use client';
 
-import React, { Suspense, useEffect, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { SolarCloseCircle as X, SolarExternalLink as ExternalLink } from '../ui/PremiumIcon';
-import { getAppForPath, isNavItemActive } from '../../config/nav.config';
-import { AppSwitcher, NavStatusChip, WithActiveSection, WorkspaceStatusCard, useNavGroups } from './navParts';
+import { isNavItemActive } from '../../config/nav.config';
+import { NavStatusChip, WithActiveSection, WorkspaceStatusCard, useNavGroups } from './navParts';
 import BrandLogo from '../BrandLogo';
 import { PremiumIcon } from '../ui/PremiumIcon';
 import { BRAND } from '../../config/brand';
@@ -21,7 +21,6 @@ export function MobileDrawer({ isOpen, onClose }) {
   const pathname = usePathname() || '/';
   const drawerRef = useRef(null);
   const previousFocusRef = useRef(null);
-  const [app, setApp] = useState(() => getAppForPath(pathname));
 
   // Close on Escape key and trap Tab focus inside open drawer
   useEffect(() => {
@@ -80,7 +79,7 @@ export function MobileDrawer({ isOpen, onClose }) {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Mobile Navigation Menu"
+      aria-label={t('a11y.mobileMenu')}
       className="fixed inset-0 z-[9999] flex md:hidden bg-black/60 backdrop-blur-sm animate-fade-in"
       onClick={onClose}
     >
@@ -97,20 +96,16 @@ export function MobileDrawer({ isOpen, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close menu"
+            aria-label={t('a11y.closeMenu')}
             className="p-2 rounded-lg min-w-[44px] min-h-[44px] flex items-center justify-center text-fg-secondary hover:text-fg-primary hover:bg-bg-elevated transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="pb-3 shrink-0">
-          <AppSwitcher app={app} onChange={setApp} />
-        </div>
-
-        <Suspense fallback={<DrawerGroups app={app} pathname={pathname} sectionId={null} onClose={onClose} />}>
+        <Suspense fallback={<DrawerGroups pathname={pathname} sectionId={null} onClose={onClose} />}>
           <WithActiveSection>
-            {(sectionId) => <DrawerGroups app={app} pathname={pathname} sectionId={sectionId} onClose={onClose} />}
+            {(sectionId) => <DrawerGroups pathname={pathname} sectionId={sectionId} onClose={onClose} />}
           </WithActiveSection>
         </Suspense>
 
@@ -131,9 +126,9 @@ export function MobileDrawer({ isOpen, onClose }) {
   );
 }
 
-function DrawerGroups({ app, pathname, sectionId, onClose }) {
+function DrawerGroups({ pathname, sectionId, onClose }) {
   const { t } = useTranslation();
-  const groups = useNavGroups(app);
+  const groups = useNavGroups();
   return (
     <nav aria-label={t('nav.primary', 'Workspace sections')} className="flex-1 overflow-y-auto space-y-4 pr-1 scrollbar-thin">
       {groups.map((group) => (
@@ -143,15 +138,6 @@ function DrawerGroups({ app, pathname, sectionId, onClose }) {
           </h2>
           {group.items.map((item) => {
             const label = t(item.labelKey, item.label);
-            if (!item.route) {
-              return (
-                <div key={item.id} aria-disabled="true" className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-fg-muted min-h-[44px]">
-                  <PremiumIcon name={item.icon} className="w-4 h-4 shrink-0 opacity-60" />
-                  <span className="truncate flex-1">{label}</span>
-                  <NavStatusChip status={item.status} />
-                </div>
-              );
-            }
             const isActive = isNavItemActive(item, pathname, sectionId);
             return (
               <Link
@@ -164,8 +150,8 @@ function DrawerGroups({ app, pathname, sectionId, onClose }) {
                 }`}
               >
                 <PremiumIcon name={item.icon} className="w-4 h-4 shrink-0" />
-                <span className="truncate flex-1">{label}</span>
-                <NavStatusChip status={item.status} isActive={isActive} />
+                <span className="flex-1 leading-snug">{label}</span>
+                <NavStatusChip capability={item.capability} isActive={isActive} />
               </Link>
             );
           })}

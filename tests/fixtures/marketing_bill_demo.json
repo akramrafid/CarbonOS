@@ -1,5 +1,5 @@
 {
-  "_note": "Homepage bill-to-carbon demonstration. Inputs mirror act-demo-1 / fac-f-1 in src/lib/esgDemoFixtures.js. The factor is a DEMO PLACEHOLDER, not a published Bangladesh grid factor. Expected values are what esg_rag.accounting.calculate produces for these inputs.",
+  "_note": "Homepage bill-to-carbon demonstration. Inputs mirror ACTIVITY and FACTOR in src/lib/marketing/billToCarbon.js. The factor is a DEMO PLACEHOLDER, not a published Bangladesh grid factor. Expected values are what esg_rag.accounting.calculate produces for these inputs.",
   "activity": {
     "id": "act-demo-1",
     "facility_id": "fac-demo-1",

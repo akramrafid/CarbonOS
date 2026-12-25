@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   formatEmissions,
   isValidNumeric,
@@ -9,91 +10,44 @@ import {
 import { DataProvenanceBadge } from './DataProvenanceBadge';
 
 /**
- * ScopeBreakdownBar — Accessible stacked emissions composition chart.
- * Never coerces missing scopes to 0; explicitly lists unrecorded scopes.
+ * Stacked composition of the recorded scopes. A scope without a value is listed as not recorded, never drawn as zero.
+ * The exact values belong in the table beside it, so the legend carries only name and share.
  */
-export function ScopeBreakdownBar({
-  title = 'Emissions by GHG Protocol Scope',
-  scopes = [],
-  unit = 'tCO2e',
-  provenance,
-}) {
-  const validScopes = scopes.filter((s) => isValidNumeric(s.value) && Number(s.value) > 0);
-  const missingScopes = scopes.filter((s) => !isValidNumeric(s.value));
-  const total = validScopes.reduce((acc, s) => acc + Number(s.value), 0);
-
+export function ScopeBreakdownBar({ title, scopes = [], unit = 'tCO₂e', pending = false }) {
+  const { t } = useTranslation();
+  const none = pending ? '—' : t('workspace.cc.notRecorded'); // not read yet is not the same as not recorded
+  const valid = scopes.filter((s) => isValidNumeric(s.value) && Number(s.value) > 0);
+  const total = valid.reduce((acc, s) => acc + Number(s.value), 0);
+  const share = (s) => `${((Number(s.value) / total) * 100).toFixed(1)}%`;
+  const color = (s) => SCOPE_SERIES_SPEC[s.id].cssVar;
   return (
-    <figure className="rounded-2xl border border-border-subtle bg-bg-surface p-5 space-y-4">
-      <div className="flex items-start justify-between gap-3 flex-wrap">
-        <div>
-          <figcaption className="text-sm font-bold text-fg-primary">{title}</figcaption>
-          <p className="text-xs text-fg-muted mt-0.5">
-            Total recorded: <span className="font-mono tabular-nums font-semibold text-fg-primary">{formatEmissions(total > 0 ? total : null, { unit }).text}</span>
-          </p>
-        </div>
-        {provenance && <DataProvenanceBadge contract={provenance} />}
+    <figure className="space-y-3">
+      <figcaption className="text-sm font-semibold text-fg-primary">{title}</figcaption>
+      <div className="flex h-4 w-full gap-0.5 overflow-hidden rounded" role="img"
+        aria-label={`${title}: ${valid.map((s) => `${s.label} ${formatEmissions(s.value, { unit }).text}`).join(', ') || none}`}>
+        {valid.length === 0 && <div className="h-full w-full bg-bg-muted" />}
+        {valid.map((s) => (
+          <div key={s.id} data-scope={s.id} className="h-full" style={{ width: share(s), backgroundColor: color(s) }} title={`${s.label}: ${formatEmissions(s.value, { unit }).text} (${share(s)})`} />
+        ))}
       </div>
-
-      {/* Stacked bar */}
-      <div
-        className="w-full h-4 rounded-full bg-bg-muted overflow-hidden flex border border-border-subtle"
-        role="img"
-        aria-label={`${title}: ${validScopes
-          .map((s) => `${(SCOPE_SERIES_SPEC[s.id]?.label || s.label)} ${formatEmissions(s.value, { unit }).text}`)
-          .join(', ') || 'No scope data recorded'}`}
-      >
-        {total > 0 ? (
-          validScopes.map((s) => {
-            const spec = SCOPE_SERIES_SPEC[s.id] || SCOPE_SERIES_SPEC.scope1;
-            const pct = (Number(s.value) / total) * 100;
-            return (
-              <div
-                key={s.id}
-                style={{ width: `${pct}%`, backgroundColor: spec.cssVar }}
-                className="h-full border-r border-bg-surface last:border-r-0 transition-all duration-300"
-                title={`${spec.label}: ${formatEmissions(s.value, { unit }).text} (${pct.toFixed(1)}%)`}
-              />
-            );
-          })
-        ) : (
-          <div className="w-full h-full bg-bg-muted" />
-        )}
-      </div>
-
-      {/* Accessible Legend + Tabular Values */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        {scopes.map((s) => {
-          const spec = SCOPE_SERIES_SPEC[s.id] || SCOPE_SERIES_SPEC.scope1;
-          const fmt = formatEmissions(s.value, { unit });
-          const pct = !fmt.missing && total > 0 ? `${((Number(s.value) / total) * 100).toFixed(1)}%` : '—';
-          return (
-            <div key={s.id} className="rounded-lg border border-border-subtle bg-bg-muted/60 px-3 py-2">
-              <div className="flex items-center gap-2 text-xs font-semibold text-fg-primary">
-                <span
-                  aria-hidden="true"
-                  className="w-2.5 h-2.5 rounded-xs shrink-0"
-                  style={{ backgroundColor: spec.cssVar }}
-                />
-                <span className="truncate">{s.label || spec.label}</span>
-              </div>
-              <div className="mt-1 flex items-baseline justify-between gap-2 font-mono tabular-nums text-xs">
-                <span className={fmt.missing ? 'text-fg-muted' : 'text-fg-primary font-bold'}>
-                  {fmt.missing ? 'Not recorded' : fmt.text}
-                </span>
-                <span className="text-fg-muted">{pct}</span>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {missingScopes.length > 0 && (
-        <p className="text-[11px] font-mono text-fg-muted">
-          Missing observations ({missingScopes.map((m) => m.label || SCOPE_SERIES_SPEC[m.id]?.shortLabel).join(', ')}) are displayed as &ldquo;Not recorded&rdquo; and never coerced to zero.
-        </p>
-      )}
+      <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-fg-secondary">
+        {scopes.map((s) => (
+          <li key={s.id} className="flex items-center gap-2">
+            <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ backgroundColor: color(s) }} />
+            <span>{s.label}</span>
+            <span className="tabular-nums text-fg-primary">{isValidNumeric(s.value) && total > 0 ? share(s) : none}</span>
+          </li>
+        ))}
+      </ul>
     </figure>
   );
+}
+
+/** A round axis step, so gridlines sit on numbers people read (2,000 and not 2,315). */
+function niceStep(max, count = 4) {
+  const raw = max / count;
+  const power = 10 ** Math.floor(Math.log10(raw));
+  return [1, 2, 2.5, 5, 10].map((m) => m * power).find((v) => v >= raw);
 }
 
 /**
@@ -101,15 +55,16 @@ export function ScopeBreakdownBar({
  * envelope and explicit missing-observation breaks (never connects across gaps as zero).
  */
 export function EmissionsTrendChart({
-  title = 'Emissions Trajectory',
+  title,
   points = [],
-  unit = 'tCO2e',
+  unit = 'tCO₂e',
   provenance,
 }) {
+  const { t: tr } = useTranslation();
   const [activeIdx, setActiveIdx] = useState(null);
   const width = 560;
   const height = 200;
-  const pad = { top: 20, right: 20, bottom: 32, left: 48 };
+  const pad = { top: 20, right: 20, bottom: 32, left: 52 };
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
 
@@ -120,7 +75,9 @@ export function EmissionsTrendChart({
       const u = isValidNumeric(p.uncertaintyPct) ? (v * Math.abs(Number(p.uncertaintyPct))) / 100 : 0;
       return [v + u, Math.max(0, v - u)];
     });
-  const maxVal = numericValues.length ? Math.max(...numericValues) * 1.12 : 100;
+  const step = niceStep(numericValues.length ? Math.max(...numericValues) : 100);
+  const ticks = Array.from({ length: Math.ceil((numericValues.length ? Math.max(...numericValues) : 100) / step) + 1 }, (_, i) => i * step);
+  const maxVal = ticks[ticks.length - 1];
   const xStep = points.length > 1 ? plotW / (points.length - 1) : 0;
 
   const toX = (idx) => pad.left + idx * xStep;
@@ -142,7 +99,7 @@ export function EmissionsTrendChart({
   const activePoint = activeIdx !== null ? points[activeIdx] : null;
 
   return (
-    <figure className="rounded-2xl border border-border-subtle bg-bg-surface p-5 space-y-3">
+    <figure className="space-y-3">
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
           <figcaption className="text-sm font-bold text-fg-primary">{title}</figcaption>
@@ -151,7 +108,7 @@ export function EmissionsTrendChart({
               ? `${activePoint.label}: ${formatEmissions(activePoint.value, { unit }).text}${
                   isValidNumeric(activePoint.uncertaintyPct) ? ` (±${activePoint.uncertaintyPct}%)` : ''
                 }`
-              : 'Focus or hover any observation point to inspect value and uncertainty.'}
+              : tr('workspace.cc.trendHint')}
           </p>
         </div>
         {provenance && <DataProvenanceBadge contract={provenance} />}
@@ -161,22 +118,21 @@ export function EmissionsTrendChart({
         <svg
           viewBox={`0 0 ${width} ${height}`}
           className="w-full min-w-[320px] h-auto"
-          role="img"
-          aria-label={`${title} across ${points.length} periods`}
+          role="group"
+          aria-label={`${title}: ${points.map((p) => `${p.label} ${formatEmissions(p.value, { unit }).text}`).join(', ')}`}
         >
           {/* Horizontal reference gridlines */}
-          {[0, 0.25, 0.5, 0.75, 1].map((t) => {
-            const y = pad.top + plotH * (1 - t);
-            const val = (maxVal * t).toFixed(0);
+          {ticks.map((tick) => {
+            const y = toY(tick);
+            const val = tick.toLocaleString('en-US');
             return (
-              <g key={t}>
+              <g key={tick}>
                 <line
                   x1={pad.left}
                   y1={y}
                   x2={width - pad.right}
                   y2={y}
                   stroke="var(--color-border-subtle)"
-                  strokeDasharray="3 3"
                 />
                 <text
                   x={pad.left - 8}
@@ -234,10 +190,9 @@ export function EmissionsTrendChart({
                 <text
                   x={x}
                   y={height - 10}
-                  textAnchor="middle"
-                  fontSize="10"
-                  fill="var(--color-fg-muted)"
-                  fontFamily="var(--font-data)"
+                  textAnchor={points.length === 1 ? 'middle' : idx === 0 ? 'start' : idx === points.length - 1 ? 'end' : 'middle'}
+                  fontSize="11"
+                  fill="var(--color-fg-secondary)"
                 >
                   {p.label}
                 </text>
@@ -281,8 +236,8 @@ export function EmissionsTrendChart({
         <caption>{title}</caption>
         <thead>
           <tr>
-            <th>Period</th>
-            <th>Emissions ({unit})</th>
+            <th>{tr('workspace.common.period')}</th>
+            <th>{unit}</th>
           </tr>
         </thead>
         <tbody>

@@ -20,10 +20,11 @@ import os
 import sys
 from typing import Callable, List
 
-from sqlalchemy import (
-    JSON, Column, DateTime, Integer, MetaData, String, Table, and_, create_engine, func, inspect, make_url, or_, select,
-    update,
-)
+from sqlalchemy import MetaData, Table, and_, create_engine, func, inspect, make_url, or_, select, update
+from sqlalchemy.orm import Session
+
+from esg_rag import audit_chain
+from esg_rag.ledger_models import AuditEvent
 
 BRANCH = "esg/bd-scope12-verifier-inventory"
 TABLE = "esg_emission_factors"
@@ -36,12 +37,6 @@ REASON = (f"Withdrawn on branch {BRANCH} (commit fc64850): 0.55 kg CO2e/kWh is a
           "for audit and is never deleted.")
 SHOWN = ("id", "category", "fuel_or_activity", "region", "factor_value", "unit", "source_citation", "year",
          "confidence_rating")
-
-_audit = Table(  # the columns this migration writes; the table itself is created by Alembic migration 0001
-    "esg_audit_event", MetaData(),
-    Column("id", Integer, primary_key=True, autoincrement=True), Column("organization_id", String(36)),
-    Column("actor_sub", String(255)), Column("action", String(60)), Column("entity_type", String(40)),
-    Column("entity_id", String(36)), Column("data", JSON), Column("created_at", DateTime(timezone=True)))
 
 
 def _scope2_rows(conn, t):
@@ -121,12 +116,14 @@ def _run(engine, apply, actor, out) -> int:
             if changed != 1:
                 raise RuntimeError(f"Row {r['id']} changed concurrently; transaction rolled back")
             if has_audit:
-                conn.execute(_audit.insert().values(
-                    organization_id=None, actor_sub=actor, action=ACTION, entity_type="legacy_emission_factor",
-                    entity_id=r["id"], created_at=now,
-                    data={"table": TABLE, "branch": BRANCH, "reason": REASON,
-                          "before": {"status": r.get("status")}, "after": {"status": "RETIRED"},
-                          "unchanged": {k: r[k] for k in ("factor_value", "unit", "source_citation")}}))
+                with Session(bind=conn, join_transaction_mode="create_savepoint") as db:  # same transaction as the update
+                    audit_chain.append(
+                        db, AuditEvent, organization_id=None, actor_sub=actor, action=ACTION,
+                        entity_type="legacy_emission_factor", entity_id=r["id"],
+                        data={"table": TABLE, "branch": BRANCH, "reason": REASON,
+                              "before": {"status": r.get("status")}, "after": {"status": "RETIRED"},
+                              "unchanged": {k: r[k] for k in ("factor_value", "unit", "source_citation")}})
+                    db.commit()
     out(f"Retired {len(targets)} row(s) at {now.isoformat()} by {actor}.")
     return 0
 

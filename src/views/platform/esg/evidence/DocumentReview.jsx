@@ -8,24 +8,24 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { esgDownloadBlob, esgSaveDownload, esgSend } from '../../../../lib/esgApi';
-import { Button, Input, Notice, Panel, Table, useAction, useEsgData } from '../ui';
+import { Button, Input, Notice, Panel, StatusBadge, Table, formatQuantity, personName, useAction, useEsgData } from '../ui';
 import { sectionHref } from '../../../../config/workspaceSections';
 import SourceRegionMap from './SourceRegionMap';
-import { linkedActivityRecords, modelConfidence, pagesWithBoxes, summarizeValues, valueReviewState } from './evidenceModel';
+import { documentName, linkedActivityRecords, modelConfidence, pagesWithBoxes, summarizeValues, valueReviewState } from './evidenceModel';
 
 const ExtractionSuggestionsPanel = dynamic(() => import('./ExtractionSuggestionsPanel'), { ssr: false });
 
 // One page of the retained original, rendered by the server to a fresh PNG (see inference/esg_rag/document_preview.py).
 // The uploaded bytes themselves are never rendered in this origin: an <iframe> of a blob: URL would run with the
 // application's origin, and the document route's CSP / attachment headers do not carry over to a blob.
-function usePagePreview(billId, page) {
-  const key = `${billId}:${page}`;
+export function usePagePreview(billId, page, version = 0) {
+  const key = `${billId}:${page}:${version}`;
   const [state, setState] = useState({ key: null });
   useEffect(() => {
     const controller = new AbortController();
     let url = null;
     esgDownloadBlob(`/api/esg/bills/${billId}/document/pages/${page}`, { signal: controller.signal }).then(
-      ({ blob, headers }) => {
+      async ({ blob, headers }) => {
         if (controller.signal.aborted) return;
         const width = Number(headers?.get('X-Coord-Width'));
         const height = Number(headers?.get('X-Coord-Height'));
@@ -35,6 +35,10 @@ function usePagePreview(billId, page) {
           return;
         }
         url = URL.createObjectURL(blob);
+        const image = new Image();
+        image.src = url;
+        await image.decode().catch(() => {}); // until the image can be drawn the page says it is loading, not a blank sheet
+        if (controller.signal.aborted) return;
         setState({ key, status: 'ready', url, width, height, pageCount: Math.max(1, Number(headers.get('X-Page-Count')) || 1) });
       },
       (err) => {
@@ -49,7 +53,7 @@ function usePagePreview(billId, page) {
   return state.key === key ? state : { status: 'loading' }; // a new page shows loading, never the previous page
 }
 
-function PreviewStatus({ preview }) {
+export function PreviewStatus({ preview }) {
   const { t } = useTranslation();
   const box = 'rounded-lg border border-dashed border-border-subtle p-4 text-sm text-fg-secondary';
   if (preview.status === 'loading') return <p role="status" className="text-sm text-fg-secondary">{t('workspace.evidence.loadingDocument', 'Loading the original document…')}</p>;
@@ -57,6 +61,23 @@ function PreviewStatus({ preview }) {
   if (preview.status === 'unavailable') return <p className={box} data-preview-unavailable>{t('workspace.evidence.notPreviewable', 'This page cannot be shown here. Download the original file to view it in your own viewer. The extracted values and their source regions are still listed.')}</p>;
   if (preview.status === 'error') return <p role="alert" className="text-sm text-status-danger">{preview.message}</p>;
   return <p className="text-xs text-fg-secondary">{t('workspace.evidence.previewNote', 'Pages are shown as images rendered by CarbonOS; links and embedded content in the original are not active here.')}</p>;
+}
+
+// Removes the stored file only. The values, their review history and the ledger keep their record; the server refuses
+// when a locked period depends on the file.
+function DeleteOriginal({ billId, onDeleted }) {
+  const { t } = useTranslation();
+  const action = useAction();
+  const remove = async () => {
+    if (!window.confirm(t('workspace.evidence.deleteConfirm'))) return;
+    if (await action.run(() => esgSend('DELETE', `/api/esg/bills/${billId}/document`))) onDeleted();
+  };
+  return (
+    <div className="space-y-1">
+      <Button variant="ghost" size="sm" onClick={remove} disabled={action.busy}>{t('workspace.evidence.delete')}</Button>
+      <Notice error={action.error} />
+    </div>
+  );
 }
 
 function DownloadOriginal({ billId, filename }) {
@@ -114,15 +135,19 @@ function ReviewControls({ value, canWrite, onDone }) {
 }
 
 export default function DocumentReview({ billId, facilityName, canWrite, canReview, onBack }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const bill = useEsgData(`/api/esg/bills/${billId}`);
+  const parameters = useEsgData('/api/esg/bill-parameters?status=APPROVED&limit=200');
+  const labels = Object.fromEntries((parameters.data?.items || []).map((p) => [p.key, p.definition.labels]));
+  const labelOf = (key) => labels[key]?.[i18n.language] || labels[key]?.en || key;
   const values = bill.data?.values || [];
   const pages = pagesWithBoxes(values);
   const [page, setPage] = useState(null);
   const [selectedId, setSelectedId] = useState(null);
   const [highlightRegion, setHighlightRegion] = useState(null);
   const activePage = page ?? pages[0] ?? 1;
-  const preview = usePagePreview(billId, activePage);
+  const [previewVersion, setPreviewVersion] = useState(0); // asks the server again after the file is deleted
+  const preview = usePagePreview(billId, activePage, previewVersion);
   const linked = useEsgData(bill.data?.posted_at ? `/api/esg/activities?facility_id=${bill.data.facility_id}&limit=200` : null);
   const history = useEsgData(canReview ? `/api/esg/audit-events?entity_id=${billId}&limit=50` : null);
   const summary = summarizeValues(values);
@@ -148,9 +173,9 @@ export default function DocumentReview({ billId, facilityName, canWrite, canRevi
     <div className="space-y-4" data-document-review={billId}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold text-fg-primary">{b.filename || b.id}</h2>
+          <h2 className="text-lg font-bold text-fg-primary">{documentName(b)}</h2>
           <p className="text-xs text-fg-secondary">
-            {facilityName || b.facility_id} · {b.status} · {t('workspace.evidence.uploadedBy', 'uploaded by')} {b.created_by} · {String(b.created_at).slice(0, 10)}
+            {facilityName || b.facility_id} · <StatusBadge status={b.status} /> · {t('workspace.evidence.uploadedBy', 'uploaded by')} {personName(b.created_by, t)} · {String(b.created_at).slice(0, 10)}
             {b.document_sha256 ? <span className="font-mono"> · SHA-256 {b.document_sha256.slice(0, 12)}…</span> : null}
           </p>
         </div>
@@ -172,7 +197,8 @@ export default function DocumentReview({ billId, facilityName, canWrite, canRevi
               highlightRegion={highlightRegion}
             />
           )}
-          {preview.status !== 'not-retained' && preview.status !== 'loading' && <DownloadOriginal billId={billId} filename={b.filename} />}
+          {preview.status !== 'not-retained' && preview.status !== 'loading' && <DownloadOriginal billId={billId} filename={documentName(b)} />}
+          {canWrite && preview.status !== 'not-retained' && preview.status !== 'loading' && <DeleteOriginal billId={billId} onDeleted={() => setPreviewVersion((n) => n + 1)} />}
         </Panel>
 
         <Panel
@@ -186,16 +212,16 @@ export default function DocumentReview({ billId, facilityName, canWrite, canRevi
             })}
           </p>
           <Table caption={t('workspace.evidence.valuesPane', 'Extracted values')} rows={values} columns={[
-            { key: 'parameter_key', label: t('workspace.evidence.parameter', 'Parameter'), render: (v) => v.parameter_key || <span className="text-fg-muted">{t('workspace.evidence.unmapped', 'Not mapped')}</span> },
+            { key: 'parameter_key', label: t('workspace.evidence.parameter', 'Parameter'), render: (v) => (v.parameter_key ? labelOf(v.parameter_key) : null) || <span className="text-fg-muted">{t('workspace.evidence.unmapped', 'Not mapped')}</span> },
             { key: 'raw_text', label: t('workspace.evidence.found', 'Found in document'), render: (v) => <q className="text-xs">{v.raw_text || '—'}</q> },
-            { key: 'value_text', label: t('workspace.evidence.value', 'Value'), render: (v) => <span className="font-mono tabular-nums">{v.value_text ?? '—'} {v.unit || ''}</span> },
-            { key: 'confidence', label: t('workspace.evidence.modelConfidence', 'Model confidence'), render: (v) => (modelConfidence(v) === null ? '—' : `${modelConfidence(v)}%`) },
+            { key: 'value_text', label: t('workspace.evidence.value', 'Value'), render: (v) => <span className="tabular-nums">{v.unit ? formatQuantity(v.value_text) : v.value_text ?? '—'} {v.unit || ''}</span> },
+            ...(values.some((v) => modelConfidence(v) !== null) ? [{ key: 'confidence', label: t('workspace.evidence.modelConfidence', 'Model confidence'), render: (v) => (modelConfidence(v) === null ? '—' : `${modelConfidence(v)}%`) }] : []),
             { key: 'status', label: t('workspace.evidence.review', 'Review'), render: (v) => {
               const s = valueReviewState(v);
-              return <span className="text-xs">{t(STATE_TEXT[s.state][0], STATE_TEXT[s.state][1])}<span className="block font-mono text-[10px] text-fg-muted">{s.status}</span></span>;
+              return <span className="text-xs">{t(STATE_TEXT[s.state][0], STATE_TEXT[s.state][1])}</span>;
             } },
             { key: 'select', label: '', render: (v) => (
-              <Button variant="link" size="sm" onClick={() => select(v.id)} aria-pressed={v.id === selectedId}>
+              <Button variant="link" size="sm" onClick={() => select(v.id)} aria-pressed={v.id === selectedId} aria-label={`${t('workspace.evidence.inspect', 'Inspect')}: ${v.parameter_key ? labelOf(v.parameter_key) : v.raw_text}`}>
                 {t('workspace.evidence.inspect', 'Inspect')}
               </Button>
             ) },
@@ -204,25 +230,28 @@ export default function DocumentReview({ billId, facilityName, canWrite, canRevi
         </Panel>
       </div>
 
-      <ExtractionSuggestionsPanel
+      {!b.posted_at && <ExtractionSuggestionsPanel
         billId={billId}
         billStatus={b.status}
         existingValues={values}
         canWrite={canWrite}
         onLocate={locateSuggestion}
         onEntered={bill.reload}
-      />
+      />}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Panel title={t('workspace.evidence.linkedTitle', 'Linked ledger records')}>
           {!b.posted_at ? (
-            <p className="text-sm text-fg-secondary">{t('workspace.evidence.notPosted', 'Not posted to the ledger yet. Posting happens in the guided intake after values are reviewed.')}</p>
+            <div className="space-y-2">
+              <p className="text-sm text-fg-secondary">{t('workspace.evidence.notPosted', 'Not posted to the ledger yet. Posting happens in the guided intake after values are reviewed.')}</p>
+              {canWrite && <Link href={sectionHref('evidence', { view: 'intake', bill: billId })} className="text-sm font-medium text-accent underline underline-offset-4">{t('workspace.evidence.continueIntake')}</Link>}
+            </div>
           ) : (
             <>
-              <p className="text-xs text-fg-secondary">{t('workspace.evidence.postedBy', 'Posted by')} {b.posted_by} · {String(b.posted_at).slice(0, 10)}</p>
+              <p className="text-xs text-fg-secondary">{t('workspace.evidence.postedBy', 'Posted by')} {personName(b.posted_by, t)} · {String(b.posted_at).slice(0, 10)}</p>
               <ul className="space-y-1 text-sm">
                 {linkedActivityRecords(linked.data?.items, billId).map((a) => (
-                  <li key={a.id}><Link href={sectionHref('ledger')} className="text-accent underline-offset-4 hover:underline">{a.activity_type}</Link> <span className="font-mono text-xs text-fg-secondary">{a.quantity} {a.unit} · {a.status}</span></li>
+                  <li key={a.id}><Link href={sectionHref('ledger')} className="text-accent underline underline-offset-4">{t(`workspace.activity.${a.activity_type}`)}</Link> <span className="tabular-nums text-fg-secondary">{formatQuantity(a.quantity)} {a.unit}</span> <StatusBadge status={a.status} /></li>
                 ))}
               </ul>
             </>
@@ -234,7 +263,7 @@ export default function DocumentReview({ billId, facilityName, canWrite, canRevi
           ) : (
             <ol className="space-y-1 text-xs">
               {(history.data?.items || []).map((e) => (
-                <li key={e.id}><span className="font-mono text-fg-primary">{e.action}</span><span className="text-fg-secondary"> · {e.actor_sub} · {String(e.created_at).replace('T', ' ').slice(0, 19)}</span></li>
+                <li key={e.id}><span className="font-mono text-fg-primary">{e.action}</span><span className="text-fg-secondary"> · {personName(e.actor_sub, t)} · {String(e.created_at).replace('T', ' ').slice(0, 19)}</span></li>
               ))}
               {!history.loading && !(history.data?.items || []).length && <li className="text-fg-secondary">{t('workspace.evidence.noHistory', 'No recorded events for this document.')}</li>}
             </ol>

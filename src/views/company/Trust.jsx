@@ -2,68 +2,110 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { useTranslation } from 'react-i18next';
 import { PageHeader } from '../../components/ui/PageHeader';
-import { Badge } from '../../components/ui/Badge';
-// import CompanyPage from '../../components/CompanyPage'; // [COMMENTED OUT FOR PERSONAL REFERENCE]
+import { CapabilityStatus } from '../../components/ui/CapabilityStatus';
+import { CAPABILITIES, CAPABILITY_STATUSES, getCapability } from '../../config/capabilities';
+
+const TEXT = {
+  en: {
+    title: 'What works, and what does not',
+    intro: 'CarbonOS is a working prototype. This page lists every capability with its real status, including the ones we withdrew because their results were wrong.',
+    capabilities: 'Capabilities',
+    groups: { ledger: 'Carbon accounting', assurance: 'Assurance and exports', nature: 'Forests, biochar and solar', farm: 'Farming', market: 'Credits and payments', connections: 'Outside connections' },
+    statusTitle: 'What each status means',
+    controlsTitle: 'Controls in the ledger',
+    controls: [
+      ['Organisation boundaries', 'What you can see comes from your membership record on the server. A role or organisation written in a sign-in token is ignored.'],
+      ['Two people', 'The person who submits a record cannot approve it. The person who prepares a calculation cannot lock it.'],
+      ['Reproducible figures', 'Exact decimals, approved factors and the formula for each line. Missing data is listed, never filled in.'],
+      ['History that cannot be edited', 'The database refuses changes to locked reports and the audit trail. A hash chain shows if someone bypassed it. A hash is not an audit opinion.'],
+      ['Limited AI', 'Text recognition and the Copilot only suggest. They cannot approve, calculate or change a record.'],
+    ],
+    dataTitle: 'Where your documents go',
+    data: [
+      'Files are stored by the ESG service under your organisation.',
+      'Reading and searching run on that service. If an outside AI model is switched on, the relevant text is sent to that provider.',
+      'Hosting location, retention, deletion and provider terms are not agreed yet. They must be before real company data is used.',
+    ],
+    links: ['How data is used', 'Service status and terms', 'How it works'],
+  },
+  bn: {
+    title: 'কী কাজ করে, আর কী করে না',
+    intro: 'CarbonOS একটি কার্যকর প্রোটোটাইপ। এই পাতায় প্রতিটি সক্ষমতার আসল অবস্থা আছে। ফল ভুল হতো বলে যেগুলো আমরা প্রত্যাহার করেছি, সেগুলোও আছে।',
+    capabilities: 'সক্ষমতা',
+    groups: { ledger: 'কার্বন হিসাব', assurance: 'নিশ্চয়তা ও রপ্তানি ফাইল', nature: 'বন, বায়োচার ও সৌরবিদ্যুৎ', farm: 'কৃষি', market: 'ক্রেডিট ও অর্থপ্রদান', connections: 'বাইরের সংযোগ' },
+    statusTitle: 'কোন অবস্থার মানে কী',
+    controlsTitle: 'লেজারের নিয়ন্ত্রণ',
+    controls: [
+      ['প্রতিষ্ঠানের সীমানা', 'আপনি কী দেখতে পাবেন তা ঠিক হয় সার্ভারে থাকা সদস্যপদ থেকে। সাইন-ইন টোকেনে লেখা ভূমিকা বা প্রতিষ্ঠান মানা হয় না।'],
+      ['দুজন মানুষ', 'যিনি রেকর্ড জমা দেন তিনি অনুমোদন দিতে পারেন না। যিনি হিসাব তৈরি করেন তিনি লক করতে পারেন না।'],
+      ['পুনরুৎপাদনযোগ্য সংখ্যা', 'নির্ভুল দশমিক, অনুমোদিত গুণক ও প্রতিটি লাইনের সূত্র। তথ্য না থাকলে তা জানানো হয়, বসিয়ে দেওয়া হয় না।'],
+      ['ইতিহাস বদলানো যায় না', 'লক করা প্রতিবেদন ও নিরীক্ষা রেকর্ড ডেটাবেস বদলাতে দেয় না। কেউ পাশ কাটালে হ্যাশ চেইন তা দেখায়। হ্যাশ কোনো নিরীক্ষা মতামত নয়।'],
+      ['সীমিত এআই', 'লেখা শনাক্তকরণ ও কোপাইলট শুধু প্রস্তাব দেয়। এগুলো রেকর্ড অনুমোদন, গণনা বা বদল করতে পারে না।'],
+    ],
+    dataTitle: 'আপনার নথি কোথায় যায়',
+    data: [
+      'ফাইল ইএসজি সেবায় আপনার প্রতিষ্ঠানের অধীনে সংরক্ষিত হয়।',
+      'পড়া ও খোঁজা ওই সেবাতেই চলে। বাইরের এআই মডেল চালু থাকলে প্রাসঙ্গিক লেখা সেই প্রতিষ্ঠানের কাছে পাঠানো হয়।',
+      'হোস্টিংয়ের স্থান, সংরক্ষণের মেয়াদ, মুছে ফেলা ও সেবাদাতার শর্ত এখনো ঠিক হয়নি। আসল কোম্পানির তথ্য ব্যবহারের আগে তা ঠিক করতে হবে।',
+    ],
+    links: ['তথ্য কীভাবে ব্যবহার হয়', 'সেবার অবস্থা ও শর্ত', 'কীভাবে কাজ করে'],
+  },
+};
+const LINKS = ['/company/privacy', '/company/terms', '/how-it-works'];
+const H2 = ({ children, ...props }) => <h2 {...props} className="mt-12 scroll-mt-24 text-xl font-bold text-fg-primary">{children}</h2>;
 
 export default function Trust() {
+  const { i18n } = useTranslation();
+  const lang = i18n.language?.startsWith('bn') ? 'bn' : 'en';
+  const text = TEXT[lang];
   return (
-    <div className="pt-12 pb-8 sm:pt-16 sm:pb-12 min-h-[80dvh] flex flex-col items-center noise-overlay">
-      <div className="max-w-4xl w-full mx-auto px-6 lg:px-12 space-y-8">
-        <PageHeader
-          title="Traceability you can inspect. A release state you can understand."
-          description="CarbonOS is a working prototype for evidence-led Scope 1 and 2 reporting. These notes describe implemented controls and the decisions still required before a business pilot."
-          badge={<Badge variant="emerald">TRUST & DATA</Badge>}
-        />
+    <div className="mx-auto w-full max-w-4xl px-6 pb-16 pt-12 sm:pt-16 lg:px-12">
+      <PageHeader title={text.title} description={text.intro} />
 
-        <div className="bg-bg-canvas registry-border p-6 md:p-10 rounded-3xl space-y-8 font-sans text-mist text-sm sm:text-base leading-relaxed">
-          <section aria-labelledby="release-state">
-            <h2 id="release-state" className="font-sans font-bold text-2xl text-registry">Current release state</h2>
-            <p className="mt-3">The demo uses synthetic factory activity and custom sample factors. It establishes no customer results, independent assurance, official registry role, security certification, or commercial service-level agreement. Scope 3, scanned-invoice OCR, and automated regulatory filings are outside this demo.</p>
-          </section>
-
-          <section aria-labelledby="controls">
-            <h2 id="controls" className="font-sans font-bold text-2xl text-registry">Controls in the working workflow</h2>
-            <dl className="mt-4 divide-y divide-mist/20">
-              {[
-                ['Organization boundaries', 'The API derives access from authenticated organization membership and role permissions. Private document retrieval is scoped before an answer is generated.'],
-                ['Separate review', 'The submitter cannot approve their own activity record. A calculation preparer cannot approve their own period lock. Demo persona switching simulates these different people.'],
-                ['Traceable calculations', 'The ledger uses Decimal arithmetic, canonical units, versioned approved factors, and explicit exceptions. Missing evidence remains visible.'],
-                ['Reproducible reports', 'A separate approver locks a report snapshot. Repeated CSV/JSON exports reproduce its stored content; a hash is not an external audit opinion.'],
-                ['Visible AI boundaries', 'The assistant returns source references and method/model labels. Invalid generated evidence falls back to a labeled excerpt. Quote checks do not prove semantic correctness.'],
-              ].map(([title, description]) => (
-                <div key={title} className="grid gap-2 py-4 sm:grid-cols-[0.8fr_1.4fr]">
-                  <dt className="font-semibold text-registry">{title}</dt>
-                  <dd className="text-sm leading-relaxed">{description}</dd>
+      <H2 id="capabilities">{text.capabilities}</H2>
+      {Object.entries(text.groups).map(([group, label]) => (
+        <section key={group} aria-label={label} className="mt-6">
+          <h3 className="text-sm font-semibold text-fg-secondary">{label}</h3>
+          <dl className="mt-2 divide-y divide-border-subtle border-y border-border-subtle">
+            {CAPABILITIES.filter((c) => c.group === group).map((c) => {
+              const { name, note } = getCapability(c.id, lang);
+              return (
+                <div key={c.id} className="grid gap-x-6 gap-y-1 py-3 sm:grid-cols-[14rem_1fr]">
+                  <dt className="font-semibold text-fg-primary">{name}<CapabilityStatus id={c.id} className="mt-1 flex" /></dt>
+                  <dd className="text-base leading-relaxed text-fg-secondary">{note}</dd>
                 </div>
-              ))}
-            </dl>
-          </section>
+              );
+            })}
+          </dl>
+        </section>
+      ))}
 
-          <section aria-labelledby="data-path">
-            <h2 id="data-path" className="font-sans font-bold text-2xl text-registry">Where document data goes</h2>
-            <ol className="mt-4 list-decimal space-y-3 pl-6">
-              <li>Supported files are uploaded to the configured ESG service and indexed under the organization. Questions and responses can be recorded in its audit trail.</li>
-              <li>Rules and local retrieval operate on the service. If external model extraction or answering is enabled, the relevant document text or passages are sent to the configured model provider.</li>
-              <li>Human confirmation, review, and lock approval remain separate from model output. No model can approve the inventory through the evidence assistant.</li>
-            </ol>
-            <p className="mt-4 text-sm">Hosting location, retention/deletion, provider processing terms, and organizational privacy responsibilities depend on the deployment. They have not been established as a commercial commitment here.</p>
-          </section>
+      <H2>{text.statusTitle}</H2>
+      <dl className="mt-3 space-y-2 text-base leading-relaxed">
+        {Object.entries(CAPABILITY_STATUSES).map(([key, s]) => (
+          <div key={key}><dt className="inline font-semibold text-fg-primary">{s[lang]}: </dt><dd className="inline text-fg-secondary">{s[`meaning_${lang}`]}</dd></div>
+        ))}
+      </dl>
 
-          <section aria-labelledby="pilot-decisions">
-            <h2 id="pilot-decisions" className="font-sans font-bold text-2xl text-registry">Before using real business data</h2>
-            <ul className="mt-4 list-disc space-y-2 pl-6">
-              <li>Confirm the accountable team, contact, hosting, retention/deletion process, access setup, and model-processing terms.</li>
-              <li>Evaluate consented, representative documents and queries. Agree accuracy, abstention, review-effort, and traceability acceptance checks.</li>
-              <li>Validate factor provenance, methodology, database operations, backups, and the presentation or pilot environment.</li>
-            </ul>
-            <p className="mt-5 text-sm">
-              Read the <Link href="/company/privacy" className="text-emerald underline">prototype data-use notice</Link> and <Link href="/company/terms" className="text-emerald underline">service-status notes</Link>. For calculation background, consult the{' '}
-              <a href="https://ghgprotocol.org/calculation-tools-faq" target="_blank" rel="noreferrer" className="text-emerald underline">GHG Protocol calculation guidance</a>; a reference link does not certify this product.
-            </p>
-          </section>
-        </div>
-      </div>
+      <H2>{text.controlsTitle}</H2>
+      <dl className="mt-3 divide-y divide-border-subtle border-y border-border-subtle">
+        {text.controls.map(([title, body]) => (
+          <div key={title} className="grid gap-x-6 gap-y-1 py-3 sm:grid-cols-[14rem_1fr]">
+            <dt className="font-semibold text-fg-primary">{title}</dt>
+            <dd className="text-base leading-relaxed text-fg-secondary">{body}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <H2>{text.dataTitle}</H2>
+      <ul className="mt-3 max-w-prose list-disc space-y-2 pl-5 text-base leading-relaxed text-fg-secondary">
+        {text.data.map((line) => <li key={line}>{line}</li>)}
+      </ul>
+      <p className="mt-8 flex flex-wrap gap-x-6 text-sm font-semibold">
+        {LINKS.map((href, i) => <Link key={href} href={href} className="inline-flex min-h-[44px] items-center text-accent underline underline-offset-4 focus-ring-standard">{text.links[i]}</Link>)}
+      </p>
     </div>
   );
 }

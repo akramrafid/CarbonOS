@@ -2,7 +2,8 @@
 
 import React from 'react';
 import { useMarketingCopy } from '../useMarketingCopy';
-import { CtaLink, StatusChip } from '../MarketingPrimitives';
+import { CtaLink } from '../MarketingPrimitives';
+import { CapabilityStatus } from '../../ui/CapabilityStatus';
 import { StudioIcon } from '../../ui/PremiumIcon';
 
 const SOLUTION_STUDIO_ICONS = {
@@ -12,9 +13,9 @@ const SOLUTION_STUDIO_ICONS = {
   agriculture: 'farmers-leaf',
 };
 
-/** /solutions: concrete workflows per audience, with what is available, needs configuration, or is planned. */
+/** /solutions: concrete workflows per audience, each line with its status from inference/capabilities.json. */
 export default function SolutionsView() {
-  const { solutions, common } = useMarketingCopy();
+  const { solutions } = useMarketingCopy();
 
   return (
     <div className="w-full">
@@ -87,7 +88,7 @@ export default function SolutionsView() {
                   {section.support.map((item) => (
                     <li key={item.text} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                       <span className="text-sm text-fg-primary">{item.text}</span>
-                      <StatusChip status={item.status} labels={common} />
+                      <CapabilityStatus id={item.capability} />
                     </li>
                   ))}
                 </ul>

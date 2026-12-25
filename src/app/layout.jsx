@@ -1,8 +1,9 @@
 import React from 'react';
-import Script from 'next/script';
+import { cookies } from 'next/headers';
 import { Inter, Plus_Jakarta_Sans, JetBrains_Mono, Noto_Sans_Bengali } from 'next/font/google';
 import Providers from '../components/Providers';
 import { SITE_URL } from '../lib/site';
+import { LANGUAGE_COOKIE, normalizeLanguage } from '../lib/language';
 import { BRAND, BRAND_TITLE, BRAND_TITLE_TEMPLATE } from '../config/brand';
 import '../styles/tokens.css';
 import '../index.css';
@@ -52,9 +53,9 @@ export const metadata = {
     template: BRAND_TITLE_TEMPLATE,
   },
   description:
-    'Evidence-driven carbon intelligence for industrial organizations, climate projects, and sustainable supply chains. Measure. Verify. Transform.',
+    'Evidence-linked Scope 1, 2 and 3 accounting for industry in Bangladesh, in English and Bangla. A working prototype; not externally assured.',
   keywords:
-    'CarbonOS, Climate Intelligence, Carbon Accounting, GHG Protocol, ISO 14064, Digital MRV, Bangladesh, Supply Chain Sustainability',
+    'CarbonOS, Climate Intelligence, Carbon Accounting, GHG Protocol, Bangladesh, Bangla, Supply Chain Sustainability',
   authors: [{ name: BRAND.productName }],
   robots: 'index, follow',
   icons: {
@@ -72,14 +73,14 @@ export const metadata = {
     images: [SOCIAL_IMAGE],
     title: BRAND_TITLE,
     description:
-      'Evidence-driven carbon intelligence for industrial organizations, climate projects, and sustainable supply chains.',
+      'Evidence-linked carbon accounting for industry in Bangladesh, in English and Bangla.',
   },
   twitter: {
     card: 'summary_large_image',
     images: [SOCIAL_IMAGE.url],
     title: BRAND_TITLE,
     description:
-      'Evidence-driven carbon intelligence for industrial organizations, climate projects, and sustainable supply chains.',
+      'Evidence-linked carbon accounting for industry in Bangladesh, in English and Bangla.',
   },
 };
 
@@ -88,16 +89,20 @@ export const viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const language = normalizeLanguage((await cookies()).get(LANGUAGE_COOKIE)?.value);
   const fontVars = `${inter.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} ${notoBengali.variable}`;
   return (
-    <html lang="en" className={fontVars} suppressHydrationWarning>
+    <html lang={language} className={fontVars} suppressHydrationWarning>
       <head>
         <meta name="referrer" content="strict-origin-when-cross-origin" />
-        <Script src="/theme-init.js" strategy="beforeInteractive" />
+        {/* A plain blocking script on purpose: next/script runs it after the first paint, so the page flashed in the
+            wrong theme and the workspace moved sideways. */}
+        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+        <script src="/theme-init.js" />
       </head>
       <body>
-        <Providers>{children}</Providers>
+        <Providers language={language}>{children}</Providers>
       </body>
     </html>
   );

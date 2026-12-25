@@ -77,7 +77,8 @@ test('Phase 6 Route Chunk Prefetch Registry: covers all routes and supports hove
         checkAppRoutes(path.join(dir, entry.name), nextSegs);
       } else if (entry.isFile() && entry.name === 'page.jsx') {
         const routePath = '/' + segments.map((s) => s.replace(/^\[(.+)\]$/, ':$1')).join('/');
-        if (!ROUTE_CHUNK_LOADERS[routePath]) {
+        // Dynamic segments here are only the taken-down prototype addresses, which nothing links to.
+        if (!routePath.includes(':') && !ROUTE_CHUNK_LOADERS[routePath]) {
           missingLoaders.push(routePath);
         }
       }
@@ -91,8 +92,7 @@ test('Phase 6 Route Chunk Prefetch Registry: covers all routes and supports hove
     `Missing chunk loaders in routePrefetch.js for routes: ${missingLoaders.join(', ')}`
   );
 
-  assert.equal(normalizeRoutePath('/platform/saas-dashboard?tab=overview#top'), '/platform/saas-dashboard');
-  assert.equal(normalizeRoutePath('/harvestguard/risk-analysis/B-102'), '/harvestguard/risk-analysis/:batchId');
+  assert.equal(normalizeRoutePath('/platform/esg?section=ledger#top'), '/platform/esg');
   assert.equal(normalizeRoutePath('https://external.example.com/page'), null);
 
   const prefetchCode = fs.readFileSync(path.join(ROOT, 'src/lib/routePrefetch.js'), 'utf-8');
@@ -102,7 +102,7 @@ test('Phase 6 Route Chunk Prefetch Registry: covers all routes and supports hove
   assert.ok(prefetchCode.includes('requestIdleCallback'), 'Must schedule viewport prefetch in idle time');
 });
 
-test('Phase 6 No Blank Flash, 150ms Progress Bar, and Layout-Matched Skeleton', () => {
+test('Phase 6 No Blank Flash and 150ms Progress Bar', () => {
   const outletCode = fs.readFileSync(
     path.join(ROOT, 'src/components/layout/RouteTransitionOutlet.jsx'),
     'utf-8'
@@ -110,7 +110,7 @@ test('Phase 6 No Blank Flash, 150ms Progress Bar, and Layout-Matched Skeleton', 
   assert.ok(outletCode.includes('useTransition'), 'RouteTransitionOutlet must use React useTransition');
   assert.ok(outletCode.includes('startTransition'), 'RouteTransitionOutlet must wrap route updates in startTransition');
   assert.ok(outletCode.includes('<TopProgressBar'), 'RouteTransitionOutlet must render TopProgressBar');
-  assert.ok(outletCode.includes('<PageSkeleton'), 'RouteTransitionOutlet must use PageSkeleton as Suspense fallback');
+  assert.ok(!outletCode.includes('<Suspense'), 'A Suspense boundary here makes the server send a placeholder before the page');
 
   const progressCode = fs.readFileSync(
     path.join(ROOT, 'src/components/layout/TopProgressBar.jsx'),
@@ -121,15 +121,6 @@ test('Phase 6 No Blank Flash, 150ms Progress Bar, and Layout-Matched Skeleton', 
     'TopProgressBar must wait 150ms before showing'
   );
   assert.ok(progressCode.includes('role="progressbar"'), 'TopProgressBar must have accessible progressbar role');
-
-  const skeletonCode = fs.readFileSync(
-    path.join(ROOT, 'src/components/layout/PageSkeleton.jsx'),
-    'utf-8'
-  );
-  assert.ok(
-    skeletonCode.includes("mode === 'marketing'"),
-    'PageSkeleton must support marketing and dashboard layout shapes'
-  );
 });
 
 test('Phase 6 Scroll Restoration, Heading Focus, Aria-Live Announcement, and Shared-Element LayoutId', () => {
@@ -153,9 +144,11 @@ test('Phase 6 Scroll Restoration, Heading Focus, Aria-Live Announcement, and Sha
     path.join(ROOT, 'src/components/layout/DashboardSidebar.jsx'),
     'utf-8'
   );
+  // The active row carries its own background. A highlight that slid between rows left the new label in the inverse
+  // colour on the page background, unreadable, until it arrived.
   assert.ok(
-    sidebarCode.includes("getSharedElementLayoutId('sidebar', 'active-pill')"),
-    'DashboardSidebar must use shared-element layoutId for active pill indicator'
+    sidebarCode.includes("isActive ? 'bg-accent text-fg-inverse font-semibold'") && !sidebarCode.includes('layoutId'),
+    'the active sidebar row must have its own background'
   );
 });
 

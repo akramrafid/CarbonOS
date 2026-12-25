@@ -33,7 +33,10 @@ Rules enforced here (see docs/esg/ACCOUNTING_METHODOLOGY.md):
 * Every line carries a data-quality grade and an uncertainty propagated with IPCC 2006 Vol. 1
   Ch. 3 Approach 1 (Eq. 3.1 for products, Eq. 3.2 for sums).
 * Organizational boundary: operational control / financial control include 0 % or 100 %;
-  equity share applies the equity percentage.
+  equity share applies the equity percentage. A facility with dated ownership uses the ownership in force on
+  the dates of each record (since 1.4; 1.3 applied one day-weighted share to the whole period). Days outside
+  every span are days the organization did not hold the facility. A record that crosses a change of share blocks
+  (OWNERSHIP_CHANGES_WITHIN_RECORD) until it is split; contradictory spans block (AMBIGUOUS_OWNERSHIP).
 * Mixed GWP bases across factors used in one run are a blocking exception.
 """
 import unicodedata
@@ -45,7 +48,7 @@ from typing import Dict, List, Optional, Tuple
 
 from . import gwp
 
-METHODOLOGY_VERSION = "carbonos-ghg-scope12-1.3"
+METHODOLOGY_VERSION = "carbonos-ghg-scope12-1.4"
 
 # activity_type -> (scope, canonical unit)
 ACTIVITY_TYPES: Dict[str, Tuple[str, str]] = {
@@ -395,6 +398,48 @@ def inclusion_share(facility: Facility, boundary_method: str) -> Decimal:
     raise ValueError(f"Unknown boundary method '{boundary_method}'")
 
 
+@dataclass(frozen=True)
+class FacilityOwnershipPeriod:
+    """Dated ownership and control of a facility; both dates are inclusive."""
+    facility_id: str
+    effective_from: dt.date
+    effective_to: Optional[dt.date]
+    operational_control: bool
+    financial_control: bool
+    equity_share_pct: Decimal
+
+
+def activity_inclusion_share(a: Activity, facility: Facility, boundary_method: str,
+                             ownership: Tuple["FacilityOwnershipPeriod", ...] = (),
+                             ) -> Tuple[Optional[Decimal], Optional[str], str]:
+    """(share, error code, detail) for one record, from the ownership in force on the record's own dates."""
+    spans = [o for o in ownership if o.facility_id == facility.id]
+    if not spans:
+        return inclusion_share(facility, boundary_method), None, ""
+    starts = {a.period_start}  # first day of every stretch with unchanged ownership
+    for o in spans:
+        if a.period_start < o.effective_from <= a.period_end:
+            starts.add(o.effective_from)
+        if o.effective_to is not None and a.period_start <= o.effective_to < a.period_end:
+            starts.add(o.effective_to + dt.timedelta(days=1))
+    history: List[Tuple[dt.date, Decimal]] = []
+    for day in sorted(starts):
+        shares = {inclusion_share(replace(facility, operational_control=o.operational_control,
+                                          financial_control=o.financial_control,
+                                          equity_share_pct=o.equity_share_pct), boundary_method)
+                  for o in spans if o.effective_from <= day and (o.effective_to is None or day <= o.effective_to)}
+        if len(shares) > 1:
+            return None, "AMBIGUOUS_OWNERSHIP", f"Two ownership entries disagree on {day}; void the wrong one"
+        share = shares.pop() if shares else Decimal(0)
+        if not history or history[-1][1] != share:
+            history.append((day, share))
+    if len(history) > 1:
+        return None, "OWNERSHIP_CHANGES_WITHIN_RECORD", (
+            f"The {boundary_method} share changes on {', '.join(str(d) for d, _ in history[1:])}; "
+            "split the record there using a meter reading or bill for each part")
+    return history[0][1], None, ""
+
+
 def activity_uncertainty(a: Activity) -> Optional[Decimal]:
     if a.uncertainty_pct is not None:
         return Decimal(a.uncertainty_pct)
@@ -650,7 +695,8 @@ def _gwp_basis(factors: List[Factor], requested: Optional[str]) -> str:
 def calculate(activities: List[Activity], facilities: Dict[str, Facility], factors: List[Factor],
               boundary_method: str, gwp_basis: Optional[str] = None,
               generator_bands: Optional[Dict[str, Tuple[Decimal, Decimal, str]]] = None,
-              instruments: Optional[List[Instrument]] = None) -> Result:
+              instruments: Optional[List[Instrument]] = None,
+              ownership: Tuple[FacilityOwnershipPeriod, ...] = ()) -> Result:
     """Calculate Scope 1 and Scope 2 for approved activities. `factors` and `instruments` must be APPROVED only."""
     if boundary_method not in BOUNDARY_METHODS:
         raise ValueError(f"Unknown boundary method '{boundary_method}'")
@@ -666,6 +712,8 @@ def calculate(activities: List[Activity], facilities: Dict[str, Facility], facto
     def captive(a):  # electricity from a captive generator: its fuel is the Scope 1 line, never also Scope 2
         return bool(a.generator_ref) or (a.facility_id, a.meter_ref) in captive_meters
 
+    shares = {a.id: activity_inclusion_share(a, facilities[a.facility_id], boundary_method, ownership)
+              for a in acts if a.facility_id in facilities}
     instruments = sorted(instruments or [], key=lambda i: (i.applies_from, i.id))
     failures: Dict[str, List[str]] = {}
     claimed: Dict[Tuple[str, str], str] = {}
@@ -677,7 +725,7 @@ def calculate(activities: List[Activity], facilities: Dict[str, Facility], facto
         [i for i in instruments if not failures[i.id]],
         [a for a in acts if a.activity_type == "electricity" and a.facility_id in facilities
          and a.unit == canonical_unit(a.activity_type)
-         and inclusion_share(facilities[a.facility_id], boundary_method) != 0 and not captive(a)])
+         and shares[a.id][0] and not captive(a)])
 
     def exception(code, activity, blocking=True, detail=""):
         res.exceptions.append({"code": code, "activity_id": activity.id, "facility_id": activity.facility_id,
@@ -807,7 +855,10 @@ def calculate(activities: List[Activity], facilities: Dict[str, Facility], facto
             exception("NON_CANONICAL_UNIT", a, detail=a.unit)
             continue
 
-        share = inclusion_share(fac, boundary_method)
+        share, share_error, share_detail = shares[a.id]
+        if share_error:
+            exception(share_error, a, detail=share_detail)
+            continue
         if share == 0:
             res.excluded.append({"activity_id": a.id, "facility_id": fac.id,
                                  "reason": f"Facility outside {boundary_method} boundary"})
@@ -985,6 +1036,7 @@ def energy_consumption_summary(
     activities: List[Activity],
     facilities: Dict[str, Facility],
     boundary_method: str,
+    ownership: Tuple[FacilityOwnershipPeriod, ...] = (),
 ) -> Dict[str, object]:
     """
     GRI 302-1 deterministic energy consumption summary within the organization (GJ and MWh).
@@ -1009,8 +1061,8 @@ def energy_consumption_summary(
         fac = facilities.get(a.facility_id)
         if fac is None:
             continue
-        share = inclusion_share(fac, boundary_method)
-        if share == 0:
+        share = activity_inclusion_share(a, fac, boundary_method, ownership)[0]
+        if not share:  # outside the boundary, or blocked by calculate()
             continue
         qty = Decimal(a.quantity) * share
 
@@ -1086,17 +1138,6 @@ DEFAULT_SCOPE3_UNCERTAINTY_PCT: Dict[str, Decimal] = {
 }
 
 
-@dataclass(frozen=True)
-class FacilityOwnershipPeriod:
-    """Dated organizational ownership/control span enabling GHG Protocol Ch. 5 time-proportioned inclusion."""
-    facility_id: str
-    effective_from: dt.date
-    effective_to: Optional[dt.date]
-    operational_control: bool
-    financial_control: bool
-    equity_share_pct: Decimal
-
-
 def time_weighted_inclusion_share(
     facility: Facility,
     boundary_method: str,
@@ -1105,6 +1146,9 @@ def time_weighted_inclusion_share(
     ownership_history: List[FacilityOwnershipPeriod] = (),
 ) -> Decimal:
     """
+    Methodology 1.3 and earlier only, kept so that reports locked under it can be reproduced. Since 1.4 each record
+    uses the ownership in force on its own dates: see activity_inclusion_share.
+
     Computes exact day-proportioned organizational inclusion share across [period_start, period_end]
     from dated ownership spans (M&A acquisitions/divestments), falling back to current-state Facility
     flags when no dated ownership spans cover this facility.

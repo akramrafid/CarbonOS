@@ -99,16 +99,12 @@ class RagAuthenticityTest(ESGApiTestCase):
         self.assertEqual(res.json()["citations"], [])
 
 
-class DemoSegregationTest(ESGApiTestCase):
-    def test_sample_payloads_only_in_demo_workspaces(self):
-        for path in ("/api/esg/entity-tree", "/api/esg/satellite-insets"):
-            self.assertEqual(self.client.get(path, headers=auth("user-a")).status_code, 404)
-        demo = self.client.post("/api/esg/organizations", json={"name": "Demo", "is_demo": True},
-                                headers=auth("demo-user")).json()["id"]
-        for path in ("/api/esg/entity-tree", "/api/esg/satellite-insets"):
-            res = self.client.get(path, headers=auth("demo-user", demo))
-            self.assertEqual(res.status_code, 200)
-            self.assertEqual(res.json()["data_classification"], "DEMO_SAMPLE")
+class RetiredCalculatorTest(ESGApiTestCase):
+    def test_sample_payloads_and_the_second_calculator_are_gone(self):
+        """M-15, C-06: invented group totals, a third party's rating, and a calculator beside the ledger."""
+        for method, path in (("get", "entity-tree"), ("get", "satellite-insets"), ("post", "duckdb-calculate"),
+                             ("get", "emission-factors/registry"), ("post", "emission-factors/regression-test")):
+            self.assertIn(getattr(self.client, method)(f"/api/esg/{path}", headers=auth("user-a")).status_code, (404, 405))
 
 
 class UtilitySegmentTest(unittest.TestCase):

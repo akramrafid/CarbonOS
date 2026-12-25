@@ -73,3 +73,9 @@ export function isManualEntryEligible(proposal, { canWrite, billStatus, liveKeys
   if (proposal.human_verification_status && proposal.human_verification_status !== 'unverified') return false;
   return !(liveKeys && liveKeys.has(proposal.parameter_key));
 }
+
+/** The name the person gave the file. The server stores it behind the file's SHA-256. */
+export const documentName = (bill) => String(bill?.filename || bill?.id || '').replace(/^[0-9a-f]{64}_/, '');
+
+/** The bill a ledger record was read from, or null when it did not come from one. */
+export const billIdOf = (record) => String(record?.source_ref || '').match(/^bill ([0-9a-f-]{36}) /)?.[1] || null;

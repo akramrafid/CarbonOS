@@ -249,12 +249,10 @@ export default function DesignSystemShowcase() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <ScopeBreakdownBar scope1={412.6} scope2={682.4} scope3={1290.0} provenanceStatus="DEMO" />
+          <ScopeBreakdownBar title="Composition by scope (sample)" scopes={[{ id: 'scope1', label: 'Scope 1', value: 412.6 }, { id: 'scope2_location', label: 'Scope 2', value: 682.4 }, { id: 'scope3', label: 'Scope 3', value: null }]} />
           <EmissionsTrendChart
             title="Annual Emissions Trend (Demo Fixture)"
-            subtitle="Note the explicit gap at 2023 when observations are missing."
-            series={DEMO_TREND_SERIES}
-            provenanceStatus="DEMO"
+            points={DEMO_TREND_SERIES}
           />
         </div>
       </Card>

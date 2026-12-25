@@ -3,7 +3,6 @@
 // `requires` hides a section from roles the API would refuse; the API still enforces every permission.
 
 export const WORKSPACE_PATH = '/platform/esg';
-export const LEGACY_WORKSPACE_PATH = '/esg';
 
 /** @typedef {'read' | 'write' | 'review' | 'admin'} Permission */
 
@@ -41,8 +40,8 @@ export const WORKSPACE_SECTIONS = Object.freeze([
   {
     id: 'compliance', panel: 'compliance', group: 'accounting', icon: 'clipboard-check-bold-duotone',
     label: 'Compliance Hub', labelKey: 'workspace.sections.compliance',
-    summary: 'Disclosure requirements, evidence coverage, boundaries and regulatory export preparation.',
-    keywords: ['compliance', 'disclosure', 'gri', 'ghg protocol', 'cbam', 'eudr', 'boundary', 'framework'],
+    summary: 'Disclosure requirements, evidence coverage, and organisational boundaries.',
+    keywords: ['compliance', 'disclosure', 'gri', 'ghg protocol', 'boundary', 'framework'],
   },
   {
     id: 'metrics', panel: 'metrics', group: 'accounting', icon: 'checklist-minimalistic-bold-duotone',
@@ -52,6 +51,7 @@ export const WORKSPACE_SECTIONS = Object.freeze([
   },
   {
     id: 'copilot', panel: 'copilot', group: 'intelligence', icon: 'stars-bold-duotone',
+    capability: 'climate_copilot',
     label: 'Climate Copilot', labelKey: 'workspace.sections.copilot',
     summary: 'Read-only answers grounded in your organisation’s documents, with citations.',
     keywords: ['copilot', 'assistant', 'ai', 'ask', 'question', 'rag', 'citations'],
@@ -125,5 +125,5 @@ export function resolveSection(value) {
 }
 
 export function isWorkspacePath(pathname) {
-  return pathname === WORKSPACE_PATH || pathname === LEGACY_WORKSPACE_PATH;
+  return pathname === WORKSPACE_PATH;
 }

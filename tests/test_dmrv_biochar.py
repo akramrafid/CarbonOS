@@ -26,7 +26,7 @@ INF_DIR = os.path.join(BASE_DIR, "inference")
 if INF_DIR not in sys.path:
     sys.path.insert(0, INF_DIR)
 
-from carbon_monitoring.auth import mint_carbon_token
+from carbon_auth_harness import Members
 from carbon_monitoring.biochar_router import router as biochar_router
 from carbon_monitoring.database import Base, get_db
 from carbon_monitoring import models  # noqa: F401
@@ -72,10 +72,11 @@ class TestBoichitraBiocharPilot(unittest.TestCase):
 
         app.dependency_overrides[get_db] = override_get_db
         self.client = TestClient(app)
+        members = Members(app)
 
-        self.tok_field = mint_carbon_token(sub="boichitra-field", organization_id="org-boichitra", role="project_developer")
-        self.tok_reviewer = mint_carbon_token(sub="cz-reviewer", organization_id="org-boichitra", role="auditor")
-        self.tok_other = mint_carbon_token(sub="intruder", organization_id="org-other", role="org_owner")
+        self.tok_field = members.token(sub="boichitra-field", organization_id="org-boichitra", role="data_contributor")
+        self.tok_reviewer = members.token(sub="cz-reviewer", organization_id="org-boichitra", role="auditor")
+        self.tok_other = members.token(sub="intruder", organization_id="org-other", role="org_owner")
 
         # Create BIOCHAR spine project
         r = self.client.post(
@@ -428,7 +429,12 @@ class TestBoichitraBiocharPilot(unittest.TestCase):
         # Net = 0.704025 tCO2e
         trace = self.client.get("/api/dmrv/v2/biochar/trace/BCH-CHT-2026-0001", headers=self._h(self.tok_field))
         self.assertEqual(trace.status_code, 200, trace.text)
-        res = trace.json()
+        # M-13: the run used grid power and no factor was given, so there is no result (0.62 used to be assumed)
+        self.assertEqual(trace.json()["blockers"], ["MISSING_GRID_EMISSION_FACTOR"])
+        self.assertEqual(trace.json()["emissions_and_removals_tco2e"]["net_draft_removals_tco2e"], "0.000000")
+        calc = self.client.get(f"/api/dmrv/v2/biochar/batches/{b1_id}/calculate?grid_ef_kg_per_kwh=0.62",
+                               headers=self._h(self.tok_field))
+        res = calc.json()
         self.assertTrue(res["eligible"])
         self.assertEqual(res["verification_status"], "DRAFT_PENDING_VVB_VERIFICATION")
         self.assertEqual(res["lab_quality"]["permanence_factor_f_perm"], "0.754")
@@ -475,15 +481,15 @@ class TestBoichitraBiocharPilot(unittest.TestCase):
         self.assertEqual(calc2["emissions_and_removals_tco2e"]["net_draft_removals_tco2e"], "0.000000")
         self.assertTrue(any("HC_ORG_EXCEEDS_0_70" in b for b in calc2["blockers"]))
 
-        # 12. Project summary rolls up ONLY eligible batches & cross-tenant org-other gets 404
+        # 12. Neither batch counts: one lacks a grid factor, the other fails the lab limit; & cross-tenant org-other gets 404
         summary = self.client.get(
             f"/api/dmrv/v2/biochar/projects/{self.project_id}/summary",
             headers=self._h(self.tok_field),
         ).json()
         self.assertEqual(summary["batches_total"], 2)
-        self.assertEqual(summary["batches_eligible"], 1)
-        self.assertEqual(summary["batches_blocked"], 1)
-        self.assertEqual(summary["total_net_draft_removals_tco2e"], "0.704025")
+        self.assertEqual(summary["batches_eligible"], 0)
+        self.assertEqual(summary["batches_blocked"], 2)
+        self.assertEqual(summary["total_net_draft_removals_tco2e"], "0.000000")
 
         cross = self.client.get("/api/dmrv/v2/biochar/trace/BCH-CHT-2026-0001", headers=self._h(self.tok_other))
         self.assertEqual(cross.status_code, 404)

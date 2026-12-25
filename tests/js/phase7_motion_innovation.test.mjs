@@ -63,79 +63,14 @@ test('Phase 7.2: KpiTicker parses formatted telemetry values and exposes sr-only
   assert.match(tickerSrc, /tabular-nums/, 'Must enforce tabular-nums');
 });
 
-test('Phase 7.3: Hero features interactive Bangladesh satellite scan SVG and 4-stage storytelling', () => {
-  const heroSrc = fs.readFileSync(path.join(ROOT, 'src/components/Hero.jsx'), 'utf8');
-  const svgSrc = fs.readFileSync(
-    path.join(ROOT, 'src/components/hero/BangladeshSatelliteScanSvg.jsx'),
-    'utf8'
-  );
-
-  assert.match(heroSrc, /BangladeshSatelliteScanSvg/);
-  assert.match(heroSrc, /KpiTicker/);
-  assert.match(svgSrc, /label:\s*'Upload'/);
-  assert.match(svgSrc, /label:\s*'Verify'/);
-  assert.match(svgSrc, /label:\s*'Credit'/);
-  assert.match(svgSrc, /label:\s*'Registry'/);
-  assert.match(svgSrc, /Sundarbans Mangrove Reserve/);
-});
-
-test('Phase 7.4: Asymmetric 12-column Bento Grid with varied spans and micro-visuals', () => {
-  const bentoSrc = fs.readFileSync(
-    path.join(ROOT, 'src/components/platform-modules/BentoModulesGrid.jsx'),
-    'utf8'
-  );
-  assert.match(bentoSrc, /lg:col-span-7/);
-  assert.match(bentoSrc, /lg:col-span-5/);
-  assert.match(bentoSrc, /md:col-span-4/);
-  assert.match(bentoSrc, /ndvi-curve/);
-  assert.match(bentoSrc, /esg-stepper/);
-  assert.match(bentoSrc, /hash-chain/);
-  assert.match(bentoSrc, /mfs-bars/);
-  assert.match(bentoSrc, /crop-gauge/);
-
-  const platformModulesSrc = fs.readFileSync(
-    path.join(ROOT, 'src/components/PlatformModules.jsx'),
-    'utf8'
-  );
-  assert.match(platformModulesSrc, /BentoModulesGrid/);
-});
-
-test('Phase 7.5: Guided ESG Flow driven by real state and expandable HowCalculatedPanel', () => {
-  const wizardSrc = fs.readFileSync(
-    path.join(ROOT, 'src/views/platform/esg/BillIntakeWizard.jsx'),
-    'utf8'
-  );
-  const step3Src = fs.readFileSync(
-    path.join(ROOT, 'src/views/platform/esg/bill-wizard/Step3FillGaps.jsx'),
-    'utf8'
-  );
-  const howCalcSrc = fs.readFileSync(
-    path.join(ROOT, 'src/views/platform/esg/bill-wizard/HowCalculatedPanel.jsx'),
-    'utf8'
-  );
-
-  assert.match(wizardSrc, /fields complete/);
-  assert.match(wizardSrc, /esg-semantic-stepper/);
-  assert.match(wizardSrc, /esg-scan-shimmer/);
-  assert.match(step3Src, /firstInput\.focus/);
-  assert.match(step3Src, /handleFieldBlur/);
-  assert.match(howCalcSrc, /How was this calculated\?/);
-  assert.match(howCalcSrc, /KpiTicker/);
-});
-
-test('Phase 7.6: Satellite dMRV & Crop AI self-drawing polygon, layer crossfade, and Grad-CAM opacity slider', () => {
-  const gradCamSrc = fs.readFileSync(
-    path.join(ROOT, 'src/features/carbon-monitoring/components/GradCamComparisonCard.jsx'),
-    'utf8'
-  );
-  const diagnosisSrc = fs.readFileSync(
-    path.join(ROOT, 'src/views/farmers-ai/DiagnosisResult.jsx'),
-    'utf8'
-  );
-
-  assert.match(gradCamSrc, /strokeDasharray="600"/);
-  assert.match(gradCamSrc, /Grad-CAM heatmap opacity/);
-  assert.match(diagnosisSrc, /Crop Grad-CAM heatmap opacity/);
+test('Phase 7.5: guided bill intake reports only state that the service confirmed', () => {
+  const wizard = fs.readFileSync(path.join(ROOT, 'src/views/platform/esg/BillIntakeWizard.jsx'), 'utf8');
+  // Every value needs a person's decision, and the page image is beside the value it was read from.
+  assert.match(wizard, /waiting\.length > 0 \|\| missing\.length > 0 \|\| problems\.length > 0/);
+  assert.match(wizard, /SourceRegionMap/);
+  // No provisional factors, no client-side arithmetic, no timed or simulated progress.
+  assert.doesNotMatch(wizard, /allow_provisional|setTimeout|setInterval|animate-/);
+  assert.doesNotMatch(wizard, /emissions_kg\s*[*+/-]|quantity\s*\*/);
 });
 
 test('Phase 7.7: Micro-interactions, @media (hover: hover), swipeable Toast, and EmptyState', () => {

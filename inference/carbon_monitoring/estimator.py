@@ -190,7 +190,7 @@ STRATUM_ALLOMETRY = {
         "soc_ndvi_factor": 0.6,
         "soc_pct_cv": 0.18,
         "allometry_cv": 0.105,        # Chave et al. 2014 pantropical allometric error
-        "description": "Sundarbans Estuarine Mangrove Complex (Tier-3 Blue Carbon)"
+        "description": "Sundarbans mangroves; synthetic training values, not field data"
     },
     "TROPICAL_MOIST_FOREST": {
         "root_shoot_ratio": 0.235,    # Mokany et al. 2006 / IPCC 2006 AFOLU
@@ -267,7 +267,8 @@ def calculate_multi_pool(
     soil_core_override: dict | None = None,
 ) -> dict:
     """
-    Computes IPCC Tier-3 / Verra VM0047 multi-pool carbon stocks:
+    Computes modelled carbon stocks for several pools. Not a Tier 3 inventory and not VM0047: no field calibration.
+
     1. Aboveground Biomass (AGB) Carbon: carbon_agb
     2. Belowground Biomass (BGB) Carbon: carbon_agb * root_shoot_ratio
     3. Soil Organic Carbon (SOC): bulk_density * soc_depth_cm * soc_pct (preferring measured core data)
@@ -406,12 +407,11 @@ def propagate_multipool_uncertainty(
 class CarbonEstimator:
     def __init__(self):
         base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        self.model_dir = os.path.join(base_dir, "models")
-        self.rf_path = os.path.join(self.model_dir, "carbon_rf_model.joblib")
-        self.xgb_path = os.path.join(self.model_dir, "carbon_xgb_model.joblib")
-        self.xgb_biomass_ubj_path = os.path.join(self.model_dir, "carbon_xgb_biomass.ubj")
-        self.xgb_carbon_ubj_path = os.path.join(self.model_dir, "carbon_xgb_carbon.ubj")
-        self.meta_path = os.path.join(self.model_dir, "carbon_model_meta.json")
+        self.packaged_model_dir = packaged_dir = os.path.join(base_dir, "models")
+        # Retrained models go here, never over the tracked files in inference/models.
+        self.model_cache_dir = os.getenv("CARBON_MODEL_CACHE_DIR") or os.path.join(base_dir, ".model_cache")
+        cached = os.path.exists(os.path.join(self.model_cache_dir, "carbon_model_meta.json"))
+        self._use_model_dir(self.model_cache_dir if cached else packaged_dir)
         # Honest default: until a recalibration run promotes a real-data model,
         # every estimate must say plainly that it came from a synthetic-trained model.
         self.model_meta = {"version": "0.0.0-unset", "trained_on": "synthetic-v1",
@@ -425,7 +425,7 @@ class CarbonEstimator:
         self.xgb_model = None
         self._models_loaded = False
         self._model_load_lock = threading.Lock()
-        self.fusion_estimator = _LazyFusionProxy(self.model_dir)
+        self.fusion_estimator = _LazyFusionProxy(packaged_dir)
         # Load lightweight JSON metadata immediately for /api/carbon/settings;
         # defer loading RF/XGBoost model weights (+240 MB RSS) until first estimation.
         if os.path.exists(self.meta_path):
@@ -434,6 +434,14 @@ class CarbonEstimator:
                     self.model_meta = json.load(f)
             except Exception as e:
                 print(f"[AI Module] Could not read model metadata, using default: {e}")
+
+    def _use_model_dir(self, path):
+        self.model_dir = path
+        self.rf_path = os.path.join(path, "carbon_rf_model.joblib")
+        self.xgb_path = os.path.join(path, "carbon_xgb_model.joblib")
+        self.xgb_biomass_ubj_path = os.path.join(path, "carbon_xgb_biomass.ubj")
+        self.xgb_carbon_ubj_path = os.path.join(path, "carbon_xgb_carbon.ubj")
+        self.meta_path = os.path.join(path, "carbon_model_meta.json")
 
     def _ensure_models_loaded(self):
         if self._models_loaded:
@@ -507,7 +515,6 @@ class CarbonEstimator:
 
         # Retrain deterministic synthetic baseline ONLY when missing or legacy synthetic needs version resync
         if self.rf_model is None or (XGB_AVAILABLE and self.xgb_model is None) or (needs_resync and is_synthetic_artifact):
-            os.makedirs(self.model_dir, exist_ok=True)
             self._train_models()
 
     def _train_models(self):
@@ -637,6 +644,8 @@ class CarbonEstimator:
         rf = RandomForestRegressor(n_estimators=100, max_depth=14, random_state=42, n_jobs=-1)
         rf.fit(X_train, y_train)
         self.rf_model = rf
+        self._use_model_dir(self.model_cache_dir)
+        os.makedirs(self.model_dir, exist_ok=True)
         joblib.dump(rf, self.rf_path)
         print(f"[AI Module] Trained RandomForest. Test R2: {rf.score(X_test, y_test):.4f}")
 
@@ -679,7 +688,7 @@ class CarbonEstimator:
                 return False
             if model_name == "fusion":
                 if not hasattr(self, "fusion_estimator") or self.fusion_estimator is None:
-                    self.fusion_estimator = _LazyFusionProxy(self.model_dir)
+                    self.fusion_estimator = _LazyFusionProxy(self.packaged_model_dir)
                 if not self.fusion_estimator.is_loaded:
                     print(f"[AI Module] Fusion model status: {self.fusion_estimator.meta.get('status')}. Will operate with baseline fallback until gate is cleared.")
             self.model_type = model_name
@@ -745,7 +754,7 @@ class CarbonEstimator:
 
     def estimate_carbon_stock(self, indices_data, lat=None, lng=None, soil_core_override=None):
         """
-        Runs model inference for aggregate statistics with IPCC Tier-3 Multi-Pool Allometry
+        Runs model inference for aggregate statistics with literature allometry for several pools
         and IPCC Approach 2 Monte Carlo multi-pool error propagation.
         Uses measured EO bands directly when present in `indices_data['average_bands']` instead
         of overwriting spectral channels from scalar NDVI.
@@ -778,7 +787,7 @@ class CarbonEstimator:
             biomass_agb = 0.0
             carbon_agb = 0.0
 
-        # Multi-pool calculation (IPCC Tier-3 / Verra VM0047)
+        # Several carbon pools, from literature ratios
         multi_pool = calculate_multi_pool(
             biomass_agb,
             carbon_agb,
@@ -1097,6 +1106,8 @@ class CarbonEstimator:
         final_rf = RandomForestRegressor(n_estimators=200, max_depth=14, random_state=42, n_jobs=-1)
         final_rf.fit(X_real, y_real)
         self.rf_model = final_rf
+        self._use_model_dir(self.model_cache_dir)
+        os.makedirs(self.model_dir, exist_ok=True)
         joblib.dump(self.rf_model, self.rf_path)
 
         prev_version = self.model_meta.get("version", "0.0.0")
@@ -1108,7 +1119,7 @@ class CarbonEstimator:
             "version": f"0.{major}.0-real-calibrated",
             "trained_on": f"real-plots-blend-v{major}",
             "sklearn_version": sklearn.__version__,
-            "vvb_eligible": True,
+            "vvb_eligible": False,  # a verification body decides this, never a validation score
             "trained_at": datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None).isoformat(),
             "validation": validation
         }

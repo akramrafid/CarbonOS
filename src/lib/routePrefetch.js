@@ -17,57 +17,34 @@ export const ROUTE_CHUNK_LOADERS = {
   '/': () => import('../components/marketing/home/BillToCarbonDemo'),
   '/solutions': () => import('../components/marketing/solutions/SolutionsView'),
   '/pilot': () => import('../components/marketing/pilot/PilotRequest'),
+  '/bangladesh-pilot': () => import('../components/marketing/pilot/PilotProposal'),
   '/how-it-works': () => import('../views/HowItWorks'),
-  '/technology': () => import('../views/Technology'),
+  '/technology': () => import('../components/marketing/PublicPage'),
 
   // Sector Pages
-  '/sectors/solar-irrigation': () => import('../views/sectors/SolarIrrigation'),
-  '/sectors/rice-methane': () => import('../views/sectors/RiceMethane'),
-  '/sectors/clean-cookstoves': () => import('../views/sectors/CleanCookstoves'),
-  '/sectors/waste-to-energy': () => import('../views/sectors/WasteToEnergy'),
-  '/sectors/mangrove-carbon': () => import('../views/sectors/MangroveCarbon'),
-  '/sectors/brick-kilns': () => import('../views/sectors/BrickKilns'),
+  '/sectors/solar-irrigation': () => import('../components/marketing/PublicPage'),
+  '/sectors/rice-methane': () => import('../components/marketing/PublicPage'),
+  '/sectors/clean-cookstoves': () => import('../components/marketing/PublicPage'),
+  '/sectors/waste-to-energy': () => import('../components/marketing/PublicPage'),
+  '/sectors/mangrove-carbon': () => import('../components/marketing/PublicPage'),
+  '/sectors/brick-kilns': () => import('../components/marketing/PublicPage'),
 
   // Company & Edge Pages
-  '/company/about': () => import('../views/company/About'),
-  '/company/framework-docs': () => import('../views/company/FrameworkDocs'),
+  '/company/about': () => import('../components/marketing/PublicPage'),
+  '/company/framework-docs': () => import('../components/marketing/PublicPage'),
   '/company/api-docs': () => import('../views/company/APIDocs'),
-  '/company/careers': () => import('../views/company/Careers'),
-  '/company/privacy': () => import('../views/company/Privacy'),
-  '/company/terms': () => import('../views/company/Terms'),
+  '/company/careers': () => import('../components/marketing/PublicPage'),
+  '/company/privacy': () => import('../components/marketing/PublicPage'),
+  '/company/terms': () => import('../components/marketing/PublicPage'),
   '/company/trust': () => import('../views/company/Trust'),
   '/forbidden': () => import('../views/Forbidden'),
   '/unauthorized': () => import('../views/Forbidden'),
 
-  // Product / Dashboard Pages
-  '/platform/project-onboarding': () => import('../views/platform/ProjectOnboarding'),
-  '/platform/mrv-dashboard': () => import('../views/platform/MRVDashboard'),
-  '/platform/carbon-registry': () => import('../views/platform/CarbonRegistry'),
-  '/carbon-registry': () => import('../views/platform/CarbonRegistry'),
-  '/platform/verification-workflow': () => import('../views/platform/VerificationWorkflow'),
-  '/platform/marketplace': () => import('../components/marketplace/MarketplaceBrowse'),
-  '/platform/ai-detection': () => import('../views/platform/AIDetection'),
-  '/platform/saas-dashboard': () => import('../views/platform/SaaSDashboard'),
-  '/platform/saas': () => import('../views/platform/SaaSDashboard'),
-  '/demo-showcase': () => import('../views/platform/SaaSDashboard'),
-  '/esg': () => import('../views/platform/esg/EsgWorkspace'),
+  // Product pages
   '/platform/esg': () => import('../views/platform/esg/EsgWorkspace'),
   '/platform/esg/callback': () => import('../views/platform/esg/EsgWorkspace'),
-  '/platform/impact': () => import('../views/platform/Impact'),
   '/carbon-monitoring': () => import('../views/platform/CarbonMonitoring'),
-
-  // Farmer's AI & HarvestGuard
-  '/farmers-ai': () => import('../views/farmers-ai/FarmersAILanding'),
-  '/farmers-ai/camera': () => import('../views/farmers-ai/CameraCapture'),
-  '/farmers-ai/result': () => import('../views/farmers-ai/DiagnosisResult'),
-  '/harvestguard/dashboard': () => import('../views/farmers-ai/HarvestGuardDashboard'),
-  '/harvestguard/register-batch': () => import('../views/farmers-ai/BatchRegistration'),
-  '/harvestguard/risk-analysis/:batchId': () => import('../components/farmers-ai/WeatherRiskWidget'),
-  '/harvestguard/risk-map': () => import('../components/farmers-ai/LocalRiskMap'),
-
-  // Direct Farmer Ledger
-  '/dashboard/farmer': () => import('../components/dashboard/FarmerCreditsWidget'),
-  '/dashboard/farmer/earnings': () => import('../views/platform/FarmerEarnings'),
+  '/farmers-ai': () => import('../views/farmers-ai/CropCheck'),
 
   // Development-Only Design System Showcase (404 in production)
   '/dev/design-system': () => import('../views/dev/DesignSystemShowcase'),
@@ -121,10 +98,6 @@ export function normalizeRoutePath(rawHref) {
 
     if (ROUTE_CHUNK_LOADERS[pathname]) {
       return pathname;
-    }
-
-    if (pathname.startsWith('/harvestguard/risk-analysis/')) {
-      return '/harvestguard/risk-analysis/:batchId';
     }
 
     return null;

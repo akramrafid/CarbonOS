@@ -7,11 +7,11 @@ const text = (value) => String(value ?? '').toLowerCase();
 
 /**
  * @param {Array<object>} rows
- * @param {{ query?: string, sort?: 'date' | 'date-desc' | 'quantity-desc' | 'status', facilityName?: Record<string, string> }} options
+ * @param {{ query?: string, sort?: 'date' | 'date-desc' | 'quantity-desc' | 'status', facilityName?: Record<string, string>, activityName?: (type: string) => string }} options
  */
-export function filterAndSortPage(rows = [], { query = '', sort = 'date', facilityName = {} } = {}) {
+export function filterAndSortPage(rows = [], { query = '', sort = 'date', facilityName = {}, activityName = (type) => type } = {}) {
   const q = query.trim().toLowerCase();
-  const matches = (r) => !q || [r.activity_type, r.meter_ref, r.source_ref, r.evidence_snippet, facilityName[r.facility_id], r.status]
+  const matches = (r) => !q || [r.activity_type, activityName(r.activity_type), r.meter_ref, r.source_ref, r.evidence_snippet, facilityName[r.facility_id], r.status]
     .some((field) => text(field).includes(q));
   const list = (Array.isArray(rows) ? rows : []).filter(matches);
 

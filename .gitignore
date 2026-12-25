@@ -9,6 +9,7 @@ lerna-debug.log*
 
 node_modules
 .next/
+.next-e2e/
 out/
 next-env.d.ts
 tsconfig.tsbuildinfo
@@ -37,6 +38,8 @@ backend/db.sqlite3
 
 # Python
 __pycache__/
+*.py[cod]
+inference/.model_cache/
 *.py[cod]
 *.egg-info/
 venv/
@@ -74,3 +77,6 @@ inference/.qa_uploads/
 
 # Hypothesis caches (unicode tables, temp files; the example database is disabled in tests/test_esg_properties.py)
 .hypothesis/
+
+# Local data of the offline demonstration (scripts/demo/offline.sh)
+.demo-offline/

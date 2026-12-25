@@ -11,7 +11,8 @@ import {
   SolarArrowLeft as CornerDownLeft,
   SolarSparkles as Sparkles,
 } from '../ui/PremiumIcon';
-import { getAllSearchableItems, NAV_STATUS } from '../../config/nav.config';
+import { getAllSearchableItems } from '../../config/nav.config';
+import { getCapability } from '../../config/capabilities';
 import { sectionHref } from '../../config/workspaceSections';
 import { useWorkspace } from '../../context/WorkspaceContext';
 import { PremiumIcon } from '../ui/PremiumIcon';
@@ -26,7 +27,7 @@ const ACTIONS = [
   { id: 'action-switch-facility', label: 'Filter the ledger by facility', labelKey: 'nav.actions.switchFacility', route: sectionHref('ledger'), icon: 'buildings-2-bold-duotone', keywords: ['facility', 'site', 'plant', 'switch'] },
   { id: 'action-ask-copilot', label: 'Ask the Climate Copilot', labelKey: 'nav.actions.askCopilot', route: sectionHref('copilot'), icon: 'stars-bold-duotone', keywords: ['ask', 'question', 'copilot', 'explain'] },
   { id: 'action-methodology', label: 'View methodology', labelKey: 'nav.actions.methodology', route: '/company/framework-docs', icon: 'book-2-bold-duotone', keywords: ['methodology', 'ghg protocol', 'iso 14064', 'framework'] },
-].map((action) => ({ ...action, category: 'Actions', categoryKey: 'nav.actions.category', status: 'available' }));
+].map((action) => ({ ...action, category: 'Actions', categoryKey: 'nav.actions.category' }));
 
 /**
  * Universal Command Palette (Ctrl+K / Cmd+K)
@@ -39,7 +40,7 @@ export function CommandPalette({ isOpen, onClose }) {
   const inputRef = useRef(null);
   const listRef = useRef(null);
   const router = useRouter();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const workspace = useWorkspace();
   const permissions = workspace?.permissions;
@@ -147,7 +148,7 @@ export function CommandPalette({ isOpen, onClose }) {
               type="button"
               onClick={() => setQuery('')}
               className="p-1 rounded text-fg-muted hover:text-fg-primary"
-              aria-label="Clear query"
+              aria-label={t('a11y.clearQuery')}
             >
               <X className="w-4 h-4" />
             </button>
@@ -162,7 +163,7 @@ export function CommandPalette({ isOpen, onClose }) {
           id="command-palette-listbox"
           ref={listRef}
           role="listbox"
-          aria-label="Navigation results"
+          aria-label={t('a11y.navResults')}
           className="flex-1 overflow-y-auto p-2 space-y-1 scrollbar-thin"
         >
           {filteredItems.length === 0 ? (
@@ -173,8 +174,6 @@ export function CommandPalette({ isOpen, onClose }) {
           ) : (
             filteredItems.map((item, index) => {
               const isSelected = index === selectedIndex;
-              const statusMeta = NAV_STATUS[item.status];
-
               return (
                 <div
                   key={item.id}
@@ -199,7 +198,7 @@ export function CommandPalette({ isOpen, onClose }) {
                           {item.labelKey ? t(item.labelKey, item.label) : item.label}
                         </span>
                         <span className={`text-[11px] font-mono truncate ${isSelected ? 'text-fg-inverse/80' : 'text-fg-muted'}`}>
-                          {statusMeta ? t(statusMeta.labelKey, statusMeta.label) : item.route}
+                          {item.capability ? getCapability(item.capability, i18n.language).statusLabel : item.route}
                         </span>
                       </div>
                     </div>

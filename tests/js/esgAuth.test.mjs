@@ -130,10 +130,33 @@ test('network failure propagates status 0 and remains recoverable on retry', asy
   assert.equal((await loadSession()).isDemo, true);
 });
 
-test('expired stored demo sessions are discarded cleanly', () => {
-  window.sessionStorage.setItem(
-    DEMO_SESSION_KEY,
-    JSON.stringify({ ...remoteSession, expires_at: Math.floor(Date.now() / 1000) - 60 })
-  );
+const storeExpired = () => window.sessionStorage.setItem(DEMO_SESSION_KEY, JSON.stringify({
+  ...remoteSession, active_persona: 'reviewer', seed_summary: { live_bill: 'bill' }, expires_at: Math.floor(Date.now() / 1000) - 60,
+}));
+
+test('an expired demo session is renewed in the same workspace, with the same role', async () => {
+  storeExpired();
+  assert.equal(getStoredDemoSession(), null);
+  const urls = [];
+  globalThis.fetch = async (url) => { urls.push(url); return Response.json({ ...remoteSession, access_token: 'new-token', seed_summary: {} }); };
+  const user = await loadSession();
+  assert.deepEqual(urls.map((u) => new URL(u).pathname), ['/api/esg/demo/renew']);
+  assert.equal(user.activePersona, 'reviewer');
+  assert.equal(getStoredDemoSession().access_token, 'new-token');
+  assert.equal(getStoredDemoSession().seed_summary.live_bill, 'bill');
+});
+
+test('when the workspace is gone a new one opens; when the service is away nothing is lost', async () => {
+  storeExpired();
+  globalThis.fetch = async () => { throw new TypeError('network failed'); };
+  await assert.rejects(loadSession(), (e) => e.status === 0);
+  assert.ok(window.sessionStorage.getItem(DEMO_SESSION_KEY));
+  globalThis.fetch = async (url) => (String(url).endsWith('/renew') ? new Response('{}', { status: 404 }) : Response.json({ ...remoteSession, tenant_id: 'second' }));
+  assert.equal((await loadSession()).demoSession.tenant_id, 'second');
+});
+
+test('without a configured service there is no demo session and no stand-in data', async () => {
+  delete process.env.NEXT_PUBLIC_FASTAPI_API_URL;
+  await assert.rejects(loadSession(), (e) => e.status === 0);
   assert.equal(getStoredDemoSession(), null);
 });

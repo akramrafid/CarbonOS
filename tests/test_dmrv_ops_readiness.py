@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "inference"))
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from carbon_monitoring.auth import mint_carbon_token
+from carbon_auth_harness import Members
 from carbon_monitoring.evidence_vault import (
     LocalVaultStorageBackend,
     S3CompatibleStorageBackend,
@@ -163,14 +163,14 @@ class TestDmrvOpsReadiness(unittest.TestCase):
         app = FastAPI()
         app.include_router(spine_router)
         client = TestClient(app)
+        members = Members(app)
         with mock.patch.dict(os.environ, {
-            "CARBON_AUTH_JWT_SECRET": "x" * 40,
             "DMRV_EVIDENCE_DIR": str(self.tmp_dir / "vault_api"),
             "DMRV_QUEUE_DB_PATH": str(self.tmp_dir / "queue_api.db"),
             "DMRV_STORAGE_BACKEND": "local",
             "DMRV_QUEUE_BACKEND": "sqlite_wal",
         }):
-            token = mint_carbon_token(sub="ops-checker", organization_id="org-ops", role="esg_admin")
+            token = members.token(sub="ops-checker", organization_id="org-ops", role="esg_admin")
             res = client.get("/api/dmrv/v2/system/readiness", headers={"Authorization": f"Bearer {token}"})
             self.assertEqual(res.status_code, 200, res.text)
             body = res.json()

@@ -3,7 +3,7 @@ Phase P3 ESG Production Hardening Tests:
 - Dual-control period restatement request / reject / approve lifecycle
 - Independent reviewer enforcement (403 on self-approval, 403 for data_contributor requester)
 - Snapshot immutability across revisions + exact Decimal revision delta comparison
-- ESG_STRICT_DUAL_RESTATEMENT=true guard on legacy single-actor /restate
+- Single-actor /restate is always refused
 - Dynamic Scope 3 disclaimer honesty when Scope 3 records are approved
 - Official regulatory corpus status endpoint & query corpus grounding classification
 """
@@ -200,11 +200,12 @@ class EsgDualRestatementAndCorpusTest(ESGApiTestCase):
         for act in ("period.restate_request", "period.restate_rejected", "period.restate_approved"):
             self.assertIn(act, events)
 
-    def test_strict_dual_restatement_flag_blocks_single_actor_restate(self):
+    def test_one_person_can_never_reopen_a_locked_period(self):
         self._seed_and_lock_rev1()
-        with mock.patch.dict(os.environ, {"ESG_STRICT_DUAL_RESTATEMENT": "true"}):
-            res = self._call("POST", "user-a", f"/periods/{self.period}/restate", {"reason": "Direct bypass"}, status=409)
-            self.assertIn("ESG_STRICT_DUAL_RESTATEMENT", res.json()["detail"])
+        for flag in ("", "false", "true"):  # the 1.3 opt-in flag no longer matters
+            with mock.patch.dict(os.environ, {"ESG_STRICT_DUAL_RESTATEMENT": flag}):
+                res = self._call("POST", "user-a", f"/periods/{self.period}/restate", {"reason": "Direct"}, status=409)
+                self.assertIn("two people", res.json()["detail"])
 
     def test_corpus_status_and_query_grounding_warning(self):
         # Status endpoint reports grounding readiness accurately for non-demo tenant

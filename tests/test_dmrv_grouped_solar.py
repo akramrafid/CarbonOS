@@ -24,7 +24,7 @@ INF_DIR = os.path.join(BASE_DIR, "inference")
 if INF_DIR not in sys.path:
     sys.path.insert(0, INF_DIR)
 
-from carbon_monitoring.auth import mint_carbon_token
+from carbon_auth_harness import Members
 from carbon_monitoring.database import Base, get_db
 from carbon_monitoring import models  # noqa: F401
 from carbon_monitoring.solar_engine import compute_merkle_root
@@ -56,7 +56,8 @@ class TestGroupedFactorySolar(unittest.TestCase):
 
         app.dependency_overrides[get_db] = override_get_db
         self.client = TestClient(app)
-        self.tok = mint_carbon_token(sub="solar-mgr", organization_id="org-rmg-solar", role="org_owner")
+        members = Members(app)
+        self.tok = members.token(sub="solar-mgr", organization_id="org-rmg-solar", role="org_owner")
 
         proj = self.client.post(
             "/api/dmrv/v2/projects",

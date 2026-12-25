@@ -47,7 +47,6 @@ services:
       - ESG_ACCESS_MODE=${ESG_ACCESS_MODE:-protected}
       - DATABASE_URL=postgresql://carbonos_admin:${POSTGRES_PASSWORD}@db:5432/carbonos_db
       - ESG_AUTH_JWT_SECRET=${ESG_AUTH_JWT_SECRET:-}
-      - CARBON_AUTH_JWT_SECRET=${CARBON_AUTH_JWT_SECRET:-}
       - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-https://carbon-os-beta.vercel.app}
       - CHROMA_PERSIST_DIR=/app/data/chroma
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}

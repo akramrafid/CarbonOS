@@ -158,7 +158,7 @@ select option {
 }
 
 /* ---- TEXT COLORS (Context-Aware with Contrast Preservation) ---- */
-[data-theme="light"] .text-white:not(.keep-white):not(.keep-white *):not(#footer-section *):not(.toast-surface *):not(.modal-dark *):not([class*="bg-slate-900"]):not([class*="bg-slate-900"] *):not([class*="bg-accent"]):not([class*="bg-accent"] *):not([class*="bg-bkash"]):not([class*="bg-nagad"]):not([class*="bg-rocket"]):not([class*="bg-emerald-500"]):not([class*="bg-green-500"]):not([class*="from-emerald-950"]):not([class*="from-emerald-950"] *),
+[data-theme="light"] .text-white:not(.keep-white):not(.keep-white *):not(#footer-section *):not(.toast-surface *):not(.modal-dark *):not([class*="bg-slate-900"]):not([class*="bg-slate-900"] *):not([class*="bg-accent"]):not([class*="bg-accent"] *):not([class*="bg-emerald-500"]):not([class*="bg-green-500"]):not([class*="from-emerald-950"]):not([class*="from-emerald-950"] *),
 [data-theme="light"] [class*="text-[#E0EFE7]"]:not(.keep-white):not(#footer-section *),
 [data-theme="light"] [class*="text-[#F0F4F1]"]:not(.keep-white):not(#footer-section *),
 [data-theme="light"] [class*="text-[#F0F4F1]/"]:not(.keep-white):not(#footer-section *),
@@ -1593,3 +1593,18 @@ textarea:focus-visible,
 .dark .esg-tone-warning {
   color: #fcd34d;
 }
+
+/* Printing a report prints the report alone. */
+@media print {
+  body:has([data-report-document]) * { visibility: hidden; }
+  body:has([data-report-document]) [data-report-document],
+  body:has([data-report-document]) [data-report-document] * { visibility: visible; }
+  body:has([data-report-document]) [data-report-document] { position: absolute; inset: 0 0 auto 0; }
+  body:has([data-report-document]) [data-report-document] .overflow-x-auto { overflow: visible; }
+}
+
+/* The sidebar's width before React runs (public/theme-init.js decides), so the page does not move sideways. */
+html[data-sidebar="rail"] aside[data-sidebar-pending] { width: 4rem; overflow: hidden; }
+
+/* Links inside the map credits must be recognisable without colour. */
+.maplibregl-map .maplibregl-ctrl-attrib a { text-decoration: underline; }

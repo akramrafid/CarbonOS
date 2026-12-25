@@ -10,10 +10,7 @@ const issuer = process.env.NEXT_PUBLIC_OIDC_ISSUER;
 const clientId = process.env.NEXT_PUBLIC_OIDC_CLIENT_ID;
 const audience = process.env.NEXT_PUBLIC_OIDC_AUDIENCE;
 const API_BASE = process.env.NEXT_PUBLIC_FASTAPI_API_URL || 'http://localhost:8000';
-const OFFLINE_DEMO_ALLOWED =
-  process.env.NODE_ENV !== 'production' || process.env.NEXT_PUBLIC_ALLOW_OFFLINE_DEMO === 'true';
 
-export const isOfflineDemoAllowed = OFFLINE_DEMO_ALLOWED;
 export const authConfigured = Boolean(issuer && clientId);
 export const DEMO_SESSION_KEY = 'carbonos.esg.demo_session';
 const DEMO_SIGNED_OUT_KEY = 'carbonos.esg.demo_signed_out';
@@ -27,11 +24,7 @@ export function getStoredDemoSession() {
   try {
     const s = JSON.parse(raw);
     if (!s || !s.access_token) return null;
-    if (s.expires_at && Math.floor(Date.now() / 1000) > s.expires_at) {
-      safeRemoveItem(DEMO_SESSION_KEY, 'session');
-      return null;
-    }
-    return s;
+    return s.expires_at && Math.floor(Date.now() / 1000) > s.expires_at ? null : s; // an expired one can be renewed
   } catch {
     return null;
   }
@@ -41,6 +34,31 @@ export function saveDemoSession(sessionData) {
   safeSetItem(DEMO_SESSION_KEY, JSON.stringify(sessionData), 'session');
 }
 
+/** The service rejected the session: keep it only so that openDemoSession can renew it. */
+export function expireStoredDemoSession() {
+  const s = getStoredDemoSession();
+  if (s) saveDemoSession({ ...s, expires_at: 1 });
+}
+
+/** Continue the expired workspace while the service still has it; otherwise open a new one. */
+export async function openDemoSession() {
+  const raw = safeGetItem(DEMO_SESSION_KEY, null, 'session');
+  let old = null;
+  try { old = raw && JSON.parse(raw); } catch { /* unreadable: open a new one */ }
+  if (old?.access_token) {
+    const res = await fetch(`${API_BASE}/api/esg/demo/renew`, { method: 'POST', headers: { Authorization: `Bearer ${old.access_token}` } }).catch(() => null);
+    if (res?.ok) {
+      const data = await res.json();
+      const renewed = { ...old, ...data, seed_summary: old.seed_summary, expires_at: Math.floor(Date.now() / 1000) + data.expires_in };
+      saveDemoSession(renewed);
+      return renewed;
+    }
+    if (!res) throw Object.assign(new Error('Unable to reach the ESG backend service.'), { status: 0 }); // keep it for the next try
+    clearStoredDemoSession();
+  }
+  return requestDemoSession();
+}
+
 export function clearStoredDemoSession() {
   safeRemoveItem(DEMO_SESSION_KEY, 'session');
 }
@@ -48,55 +66,15 @@ export function clearStoredDemoSession() {
 /** @type {Promise<any> | null} */
 let pendingDemoSession = null;
 
-export function createLocalOfflineDemoSession() {
-  if (!OFFLINE_DEMO_ALLOWED) {
-    return null;
-  }
-  const demoId = `offline-${Math.random().toString(36).slice(2, 10)}`;
-  const tenantId = 'org-demo-bangladesh-benchmark';
-  const ownerToken = `demo-offline-owner-${demoId}`;
-  const reviewerToken = `demo-offline-reviewer-${demoId}`;
-  const expiresAt = Math.floor(Date.now() / 1000) + 7200;
-
-  const sessionData = {
-    access_token: ownerToken,
-    token: ownerToken,
-    token_type: 'bearer',
-    expires_in: 7200,
-    tenant_id: tenantId,
-    organization_id: tenantId,
-    organization_name: 'Dhaka Apparel Mills Ltd [SAMPLE DATA]',
-    role: 'org_owner',
-    reviewer_token: reviewerToken,
-    reviewer_role: 'auditor',
-    is_demo: true,
-    isOfflineDemo: true,
-    expires_at: expiresAt,
-    active_persona: 'owner',
-    personas: {
-      owner: {
-        sub: `demo-user-${demoId}`,
-        role: 'org_owner',
-        token: ownerToken,
-      },
-      reviewer: {
-        sub: `demo-user-${demoId}-reviewer`,
-        role: 'auditor',
-        token: reviewerToken,
-      },
-    },
-    disclaimer: 'DEMO WORKSPACE — SAMPLE DATA / NOT ASSURED. Dual-control approval simulation available via reviewer persona.',
-  };
-  saveDemoSession(sessionData);
-  return sessionData;
-}
-
 export async function requestDemoSession() {
   const hasExplicitBackend = Boolean(
     process.env.NEXT_PUBLIC_FASTAPI_API_URL || process.env.NEXT_PUBLIC_E2E_TEST_HOOK === 'true'
   );
   if (!hasExplicitBackend) {
-    return createLocalOfflineDemoSession();
+    /** @type {Error & { status?: number }} */
+    const unconfigured = new Error('No ESG service is configured for this site.');
+    unconfigured.status = 0;
+    throw unconfigured;
   }
   if (pendingDemoSession) {
     return pendingDemoSession;
@@ -106,7 +84,8 @@ export async function requestDemoSession() {
     let res;
     try {
       const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const timeout = controller ? setTimeout(() => controller.abort(), 4000) : null;
+      // The service lets new visitors queue for up to 30 s (demo.py); giving up sooner would call a busy service unreachable.
+      const timeout = controller ? setTimeout(() => controller.abort(), 40000) : null;
       // No body and no custom headers: a CORS "simple" request, so the browser skips a preflight round trip.
       res = await fetch(`${API_BASE}/api/esg/demo/session`, {
         method: 'POST',
@@ -168,14 +147,6 @@ export async function requestDemoSession() {
 
 export async function resetDemoSession() {
   const current = getStoredDemoSession();
-  if (current?.isOfflineDemo) {
-    clearStoredDemoSession();
-    const newSession = createLocalOfflineDemoSession();
-    if (newSession) {
-      setEsgSession({ token: newSession.access_token, organizationId: newSession.tenant_id });
-    }
-    return newSession;
-  }
   const token = current?.access_token;
   if (token) {
     try {
@@ -289,49 +260,22 @@ export async function loadSession() {
 
   // 2. Demo session in sessionStorage
   if (isDemoSignedOut()) return null;
-  let demo = getStoredDemoSession();
-  if (!demo) {
-    // [COMMENTED OUT FOR PERSONAL REFERENCE — let bootstrap errors propagate to UI instead of silently mocking]
-    // try {
-    //   demo = await requestDemoSession();
-    // } catch (err) {
-    //   console.warn('Could not auto-provision remote ESG demo session:', err);
-    //   demo = createLocalOfflineDemoSession();
-    //   if (demo) saveDemoSession(demo);
-    // }
-    demo = await requestDemoSession();
-  }
+  const demo = getStoredDemoSession() || await openDemoSession();
 
   if (demo) {
     const activePersona = demo.active_persona || 'owner';
     const activeToken = demo.personas?.[activePersona]?.token || demo.access_token;
     setEsgSession({ token: activeToken, organizationId: demo.tenant_id });
-    const personaLabel = activePersona === 'reviewer' ? 'Demo Auditor (Reviewer)' : 'Demo Manager (Owner)';
     return {
-      name: `${personaLabel}`,
+      name: null, // shown as the active role, in the page's language
       email: null,
       isDemo: true,
-      isOfflineDemo: Boolean(demo.isOfflineDemo),
+      isOfflineDemo: demo.runtime === 'offline_local', // the real service, running on this device
       activePersona,
       demoSession: demo,
     };
   }
 
-  // [COMMENTED OUT FOR PERSONAL REFERENCE — explicit offline launch only when backend absent or user chooses it]
-  // demo = createLocalOfflineDemoSession();
-  // if (!demo) {
-  //   return null;
-  // }
-  // saveDemoSession(demo);
-  // setEsgSession({ token: demo.access_token, organizationId: demo.tenant_id });
-  // return {
-  //   name: 'Demo Manager (Owner)',
-  //   email: null,
-  //   isDemo: true,
-  //   isOfflineDemo: true,
-  //   activePersona: 'owner',
-  //   demoSession: demo,
-  // };
   return null;
 }
 

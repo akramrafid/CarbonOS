@@ -1,4 +1,5 @@
 import React, { useEffect, useCallback, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { createPortal } from 'react-dom';
 import { X } from '@/components/ui/icons';
 
@@ -15,6 +16,7 @@ export const Modal = ({
   footer = null,
   className = '',
 }) => {
+  const { t } = useTranslation();
   const modalRef = useRef(null);
   const previousActiveElement = useRef(null);
 
@@ -132,7 +134,7 @@ export const Modal = ({
               <button
                 onClick={onClose}
                 className="p-2 -mr-2 -mt-2 rounded-xl text-gray-500 hover:text-gray-900 hover:bg-gray-100 dark:text-white/60 dark:hover:text-white dark:hover:bg-white/10 transition-colors focus-visible:ring-2 focus-visible:ring-emerald/60 focus:outline-none min-w-[44px] min-h-[44px] flex items-center justify-center"
-                aria-label="Close modal"
+                aria-label={t('a11y.closeModal')}
               >
                 <X size={20} />
               </button>

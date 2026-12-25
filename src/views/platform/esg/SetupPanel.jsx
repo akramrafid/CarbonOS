@@ -24,6 +24,10 @@ export default function SetupPanel({ canAdmin }) {
   const entityOptions = (entities.data?.items || []).map((le) => [le.id, le.name]);
   const entityName = Object.fromEntries(entityOptions);
 
+  // The three lists appear together, so that none of them pushes the next one down.
+  const waiting = [entities, facilities, periods].find((list) => list.loading && !list.data);
+  if (waiting) return <Loading tall state={waiting} />;
+
   return (
     <div className="space-y-6">
       <Notice error={action.error} message={action.message} />

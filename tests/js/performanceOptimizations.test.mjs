@@ -36,12 +36,7 @@ test('Bangla language-toggle font subset stays under 5 KB while full Bangla font
   assert.ok(tokensCss.includes('.lang-toggle-bn'), 'tokens.css must define .lang-toggle-bn class');
 });
 
-test('ESG offline demo handler and oidc-client-ts stay lazily imported out of the initial workspace chunk', () => {
-  const esgApiSrc = fs.readFileSync(path.join(ROOT, 'src/lib/esgApi.js'), 'utf8');
-  assert.ok(
-    !esgApiSrc.includes("from './esgDemoFixtures'"),
-    'esgApi.js must not statically import esgDemoFixtures; load esgOfflineHandler on demand'
-  );
+test('oidc-client-ts stays lazily imported out of the initial workspace chunk', () => {
   const esgAuthSrc = fs.readFileSync(path.join(ROOT, 'src/lib/esgAuth.js'), 'utf8');
   assert.ok(
     !esgAuthSrc.includes("from 'oidc-client-ts'"),

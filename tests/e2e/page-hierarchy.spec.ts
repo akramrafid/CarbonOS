@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 
 const ROUTES = [
   { name: 'home', path: '/' },
+  { name: 'bangladesh-pilot', path: '/bangladesh-pilot' },
   { name: 'solutions', path: '/solutions' },
   { name: 'pilot', path: '/pilot' },
   { name: 'how-it-works', path: '/how-it-works' },

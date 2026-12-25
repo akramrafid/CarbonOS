@@ -49,7 +49,13 @@ def make_engine():
             upgrade(TEST_DB)
         names = ", ".join(list(EsgBase.metadata.tables) + list(LEGACY_TABLES))
         with _pg_engine.begin() as conn:
+            # Append-only triggers also refuse TRUNCATE; only the table owner can lift them, as this test role does.
+            guarded = ("esg_audit_event", "esg_report_snapshot")
+            for t in guarded:
+                conn.execute(text(f"ALTER TABLE {t} DISABLE TRIGGER USER"))
             conn.execute(text(f"TRUNCATE {names} RESTART IDENTITY CASCADE"))
+            for t in guarded:
+                conn.execute(text(f"ALTER TABLE {t} ENABLE TRIGGER USER"))
         return _pg_engine
     engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
     event.listen(engine, "connect", lambda conn, _: conn.execute("PRAGMA foreign_keys=ON"))
@@ -74,7 +80,8 @@ def auth(sub, org=None):
 
 class ESGApiTestCase(unittest.TestCase):
     def setUp(self):
-        self.Session = sessionmaker(bind=make_engine())
+        self.engine = make_engine()
+        self.Session = sessionmaker(bind=self.engine)
 
         def override_db():
             db = self.Session()

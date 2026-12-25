@@ -61,7 +61,7 @@ export default function FactorsPanel({ canAdmin, me, types }) {
             options={[['', tr('workspace.factors.allActivities', 'All activities')], ...inventory.map((it) => [it.activity_type, it.activity_type])]}
           />
         </div>
-        <Loading state={factors} empty={tr('workspace.factors.empty', 'No factors yet. CarbonOS does not ship default factors: add the factors your organization has sourced.')}>
+        <Loading tall state={factors} empty={tr('workspace.factors.empty', 'No factors yet. CarbonOS does not ship default factors: add the factors your organization has sourced.')}>
           <FactorTable factors={shown} caption={tr('workspace.factors.title', 'Emission factors')} canAdmin={canAdmin} me={me} busy={action.busy} onApprove={approve} />
           {truncated && <p className="text-xs text-fg-secondary">{tr('workspace.factors.truncated', 'Showing the first 200 factors.')}</p>}
         </Loading>

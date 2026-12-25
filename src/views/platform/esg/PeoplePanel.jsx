@@ -33,7 +33,7 @@ export function MembersPanel() {
     <div className="space-y-6">
       <Notice error={action.error} message={action.message} />
       <Panel title="Members" description="Roles decide who can enter data, review, approve, lock and administer.">
-        <Loading state={members} empty="No members.">
+        <Loading tall state={members} empty="No members.">
           <Table caption="Members" rows={Array.isArray(members.data) ? members.data : (members.data?.items || [])} columns={[
             { key: 'user_sub', label: 'User' },
             {

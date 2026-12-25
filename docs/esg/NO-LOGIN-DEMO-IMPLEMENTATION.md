@@ -1,5 +1,7 @@
 # CarbonOS ESG SaaS — No-Login Ephemeral Demo Mode Architecture
 
+> Written before P01. The dataset, the four people and the session renewal are described in `docs/carbonos-v4/p01/07_OFFLINE_AND_HOSTED_DEMO_ARCHITECTURE.md`, which applies where the two differ.
+
 ## 1. Executive Summary & Design Rationale
 
 Per owner decision and architectural specification, CarbonOS ESG SaaS delivers **immediate, zero-friction access to the full ESG workspace (`/platform/esg`) without requiring user registration, login, or external identity provider setup (Auth0, Supabase, Keycloak, etc.)**.

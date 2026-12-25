@@ -1,4 +1,5 @@
 import React, { useMemo, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Accessible Tablist Navigation Component
@@ -13,6 +14,7 @@ export function Tabs({
   size = 'md',
   className = ''
 }) {
+  const { t } = useTranslation();
   const tabRefs = useRef({});
   const isCompact = size === 'sm';
 
@@ -57,7 +59,7 @@ export function Tabs({
         {/* Primary Category Strip */}
         <div
           role="tablist"
-          aria-label="Workspace sections"
+          aria-label={t('a11y.sections')}
           aria-orientation="horizontal"
           className="inline-flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-bg-elevated/85 border border-border-subtle w-full sm:w-auto"
         >

@@ -36,6 +36,7 @@ env_path = os.path.join(inference_dir, '.env')
 load_dotenv(dotenv_path=env_path)
 
 from carbon_monitoring.auth import CarbonUser, get_current_user
+from esg_rag.capabilities import capability
 from carbon_monitoring.rate_limiter import rate_limit_predict
 from carbon_monitoring.router import router as carbon_router
 from carbon_monitoring.spine_router import router as dmrv_spine_router
@@ -78,9 +79,9 @@ async def startup_event():
             raise RuntimeError("Missing required environment variable: GEMINI_API_KEY")
         log.warning("GEMINI_API_KEY is unset; cloud LLM/vision fallback unavailable unless local checkpoint or deterministic RAG fallback serves.")
     if is_prod:
-        from carbon_monitoring.auth import get_jwt_secret
+        from esg_rag.auth import get_jwt_secret
         if not get_jwt_secret() and not os.getenv("ESG_AUTH_JWKS_URL"):
-            raise RuntimeError("Production deployment requires CARBON_AUTH_JWT_SECRET or ESG_AUTH_JWKS_URL")
+            raise RuntimeError("Production deployment requires ESG_AUTH_JWT_SECRET or ESG_AUTH_JWKS_URL")
 
 # Tighten CORS: bearer-token API, disallow wildcard/cookies and expose download headers
 allowed_origins_str = os.getenv(
@@ -248,12 +249,12 @@ However, if the leaf is clearly from a different crop, auto-detect the correct c
 Here are the supported crops and their permitted disease classes:
 {crops_info}
 
-You MUST choose one of the supported crops and one of its permitted disease classes.
+If the image is not a plant, is unclear, or matches none of the permitted classes, answer "Not identified" for the disease.
 Return your response in JSON format matching this schema:
 {{
   "species": "<the auto-detected or selected crop species, must be one of: rice, potato, tomato, maize, mango, jackfruit, guava, citrus>",
   "disease": "<the exact disease class string from the permitted list for that crop, case-sensitive match>",
-  "confidence": <float confidence score between 0.0 and 1.0>,
+  "confidence": <float between 0.0 and 1.0, your own rating>,
   "explanation": "<brief diagnostic explanation>"
 }}
 """
@@ -298,29 +299,32 @@ Return your response in JSON format matching this schema:
     if parsed is None:
         raise RuntimeError(f"All Gemini models failed. Last error: {last_err}")
 
-    # Normalize response to match exact keys
-    det_species = parsed.get("species", selected_species).lower()
-    if det_species not in DISEASE_MAPS:
-        det_species = selected_species
+    return normalize_crop_answer(parsed, selected_species)
 
-    permitted = DISEASE_MAPS[det_species]
-    # Find closest match case-insensitively
-    predicted_disease = parsed.get("disease", "")
-    matched_disease = None
-    for item in permitted:
-        if item.lower() == predicted_disease.lower():
-            matched_disease = item
-            break
-    
-    if not matched_disease:
-        matched_disease = permitted[0]
 
+NOT_IDENTIFIED = "Not identified"
+# ponytail: fixed cut-off, not calibrated on Bangladeshi field photos; calibrate before this leaves EXPERIMENTAL.
+MIN_LOCAL_CONFIDENCE = 0.55
+
+
+def normalize_crop_answer(parsed: dict, selected_species: str) -> dict:
+    """Keep only labels the product knows. Anything else is "Not identified", never a guess."""
+    species = str(parsed.get("species") or selected_species).strip().lower()
+    label = str(parsed.get("disease") or "").strip().lower()
+    disease = next((d for d in DISEASE_MAPS.get(species, []) if d.lower() == label), None)
+    try:
+        confidence = float(parsed.get("confidence"))
+    except (TypeError, ValueError):
+        confidence = None
+    if disease is None or confidence is None or not 0.0 <= confidence <= 1.0:
+        confidence = None
     return {
-        "species": det_species,
-        "disease": matched_disease,
-        "confidence": float(parsed.get("confidence", 0.8)),
-        "explanation": parsed.get("explanation", "")
+        "species": species if species in DISEASE_MAPS else selected_species,
+        "disease": disease or NOT_IDENTIFIED,
+        "confidence": confidence,
+        "explanation": str(parsed.get("explanation") or ""),
     }
+
 
 @app.post("/predict", dependencies=[Depends(rate_limit_predict)])
 async def predict(
@@ -350,7 +354,7 @@ async def predict(
     gemini_success = False
     best_species = species
     predicted_class = None
-    conf_val = 0.0
+    conf_val = None
 
     try:
         gemini_res = predict_with_gemini(pil_img, species)
@@ -410,15 +414,15 @@ async def predict(
         predicted_class = DISEASE_MAPS[best_species][best_idx_local]
         conf_val = max_conf / 1.15 if best_species == species else max_conf
 
-    # Run Grad-CAM hook on the predicted class of the detected species (from Gemini or local fallback)
-    try:
-        predicted_idx = DISEASE_MAPS[best_species].index(predicted_class)
-    except ValueError:
-        predicted_idx = 0
+        if conf_val < MIN_LOCAL_CONFIDENCE:
+            predicted_class, conf_val = NOT_IDENTIFIED, None
+
+    identified = predicted_class != NOT_IDENTIFIED
+    predicted_idx = DISEASE_MAPS[best_species].index(predicted_class) if identified else None
 
     # Thread-safe Grad-CAM inference execution (only when trained local checkpoint is loaded; avoid random-weight heatmaps)
     heatmap_url = None
-    if has_checkpoint and local_model is not None and input_tensor is not None:
+    if identified and has_checkpoint and local_model is not None and input_tensor is not None:
         import torch
         import torch.nn.functional as F
         import cv2
@@ -457,18 +461,15 @@ async def predict(
                     dummy_heatmap_b64 = base64.b64encode(buffer).decode('utf-8')
                     heatmap_url = f"data:image/jpeg;base64,{dummy_heatmap_b64}" 
 
-    severity = "mild"
-    if conf_val > 0.8: severity = "moderate"
-    if conf_val > 0.9: severity = "severe"
-    if "healthy" in predicted_class.lower(): severity = "none"
-
+    # A model's confidence says nothing about how badly a plant is affected, so severity is not reported.
     return {
         "species": best_species,
         "disease": predicted_class,
         "confidence": conf_val,
-        "severity": severity,
-        "needs_agronomist_review": conf_val < 0.55,
-        "heatmap_url": heatmap_url
+        "severity": "not_assessed",
+        "needs_agronomist_review": True,
+        "heatmap_url": heatmap_url,
+        **{k: v for k, v in capability("crop_diagnosis").items() if k != "capability"},
     }
 
 @app.get("/health")

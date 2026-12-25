@@ -1,12 +1,11 @@
 from django.contrib import admin
-from django.utils import timezone
 from .models import (
     RegistryProject,
     PositiveNegativeRule,
     MonitoringReportSubmission,
     CorrespondingAdjustment
 )
-from .positive_negative_list import evaluate_and_update_project, bootstrap_default_rules
+from .positive_negative_list import evaluate_and_update_project
 
 
 @admin.register(RegistryProject)
@@ -25,7 +24,7 @@ class RegistryProjectAdmin(admin.ModelAdmin):
     search_fields = ("project_name", "external_project_id", "company_tax_id")
     actions = ["check_eligibility_action"]
 
-    @admin.action(description="Check & Update eligibility against current DOE Positive/Negative List")
+    @admin.action(description="Check projects against the rules entered here")
     def check_eligibility_action(self, request, queryset):
         updated_count = 0
         for project in queryset:
@@ -53,12 +52,6 @@ class PositiveNegativeRuleAdmin(admin.ModelAdmin):
     list_filter = ("status", "is_active", "ndc_commitment_type", "sector")
     search_fields = ("sector", "mitigation_type", "regulatory_reference", "notes")
     list_editable = ("status", "is_active")
-    actions = ["bootstrap_default_rules_action"]
-
-    @admin.action(description="Bootstrap default Bangladesh DOE benchmark rules")
-    def bootstrap_default_rules_action(self, request, queryset):
-        bootstrap_default_rules()
-        self.message_user(request, "Default benchmark rules initialized if table was empty.")
 
 
 @admin.register(MonitoringReportSubmission)
@@ -121,14 +114,12 @@ class CorrespondingAdjustmentAdmin(admin.ModelAdmin):
         "adjustment_confirmation_id",
         "monitoring_report_submission__registry_project__project_name"
     )
-    actions = ["confirm_adjustment_action"]
+    # Old drafts only: nobody can record an official adjustment here.
+    def has_add_permission(self, request):
+        return False
 
-    @admin.action(description="Confirm Corresponding Adjustment applied to National GHG Inventory")
-    def confirm_adjustment_action(self, request, queryset):
-        now = timezone.now()
-        count = queryset.update(
-            adjustment_applied=True,
-            adjustment_applied_at=now,
-            reconciliation_status="adjusted_confirmed"
-        )
-        self.message_user(request, f"Marked {count} adjustment(s) as officially confirmed and applied.")
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
