@@ -29,6 +29,13 @@ class SolarReadings(_Solar):
         with engine.begin() as c:
             c.execute(sa.text(f"DROP SCHEMA IF EXISTS {SCHEMA} CASCADE"))
             c.execute(sa.text(f"CREATE SCHEMA {SCHEMA}"))
+
+        def leave_nothing():  # other modules look at every table of this database by its name
+            engine.dispose()
+            with engine.begin() as c:
+                c.execute(sa.text(f"DROP SCHEMA {SCHEMA} CASCADE"))
+            engine.dispose()
+        self.addCleanup(leave_nothing)
         Base.metadata.create_all(engine)
         return engine
 

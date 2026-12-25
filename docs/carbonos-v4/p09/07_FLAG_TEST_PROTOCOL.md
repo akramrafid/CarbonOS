@@ -43,3 +43,29 @@ Added after the rules were chosen on A-old and **before** any run on A-new, B-ne
 - The first rule (8 weeks, 6 spreads, 40 %, three hours) found 42 % and 44 % of the binding faults on A-old and was replaced. Tried on A-old in five sweeps with 41 settings in all, most of them on every third connection.
 - Chosen: version `meter-flags-2`; past 6 weeks, at least 4 comparable hours, level of the last 72 measured hours, three hours in a row beyond 1.5 spreads and 30 %, or two beyond 2.5 spreads and 35 %.
 - This rule follows a lasting change. A slow drift is not expected to be found. That fault is not binding, and it is reported.
+
+## Result of the one judging run
+
+Rules at commit `984c78f`, run once on 2026-12-25. Numbers: [electricity](evidence/flags-judged-once.json), [steel](evidence/flags-steel-once.json).
+
+| Data | Missing readings | False flags per meter and week (limit 1) | 50 % too high found (limit 90 %) | 50 % too low found (limit 90 %) | Within the limits |
+|---|---|---|---|---|---|
+| A-new, 164 connections | none | 0.77 | 93.0 % | 94.9 % | yes |
+| B-new, 162 connections | none | 0.64 | 92.9 % | 97.3 % | yes |
+| A-new | 5 % | 0.68 | 84.8 % | 90.2 % | **no** |
+| B-new | 5 % | 0.57 | 84.9 % | 92.5 % | **no** |
+| A-new | 20 % | 0.30 | 31.1 % | 35.5 % | **no** |
+| B-new | 20 % | 0.26 | 32.4 % | 35.7 % | **no** |
+| Steel works, 1 connection | none | **4.28** | 83.3 % of 6 | 83.3 % of 6 | **no** |
+| Steel works | 5 % / 20 % | 3.53 / 1.18 | 83.3 % / 66.7 % of 6 | 16.7 % / 0 % of 6 | **no** |
+
+Also seen: one connection in four (A-new) or five (B-new) has more than one false flag a week, the worst about five. A slow drift is found in about one case of three, after eleven days or more. Half of the found faults are found three hours after they begin.
+
+**Consequence.** The limits were missed in seven of nine cases, so the rule "unusual" is **experimental**:
+
+- it is switched off until a person switches it on for a measuring point;
+- its flags carry the word "experimental" everywhere;
+- the share of hours that could be compared is shown beside it;
+- it opens no incident by itself.
+
+The one steel works is the only real industrial plant in the test, and there the rule did worst. Nothing here shows that it works in a factory in Bangladesh. The numbers are not changed after this run. A better rule needs a new version and other unseen data.

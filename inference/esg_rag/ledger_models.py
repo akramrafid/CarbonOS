@@ -400,6 +400,7 @@ class ActivityRecord(EsgBase):
     activity_start = Column(Date, nullable=False)
     activity_end = Column(Date, nullable=False)
     meter_ref = Column(String(100))
+    meter_point_id = Column(String(36))  # drafted from a meter; a trigger refuses any point that is not PHYSICAL (meter_tables)
     separate_supply = Column(Boolean)  # a person's statement: this meter is a connection of its own, not behind another one
     source_type = Column(String(10), nullable=False)
     source_document_id = Column(String(36))
