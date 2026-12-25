@@ -3,7 +3,7 @@
 // appears that the service did not send.
 import { test, expect, type Page } from "@playwright/test";
 
-const API = "http://127.0.0.1:8100/**";
+const API = `${process.env.E2E_API_URL ?? "http://127.0.0.1:8100"}/**`;
 const UNREACHABLE = /The accounting service cannot be reached\. Nothing was changed or estimated\./;
 
 async function readSampleBill(page: Page) {

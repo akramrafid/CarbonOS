@@ -19,7 +19,6 @@ export const PAGE_TITLES = {
   '/sectors/waste-to-energy': ['Waste to energy', 'বর্জ্য থেকে শক্তি'],
   '/sectors/mangrove-carbon': ['Mangrove carbon', 'ম্যানগ্রোভের কার্বন'],
   '/sectors/brick-kilns': ['Brick kilns', 'ইটভাটা'],
-  '/carbon-monitoring': ['Climate Atlas', 'ক্লাইমেট অ্যাটলাস'],
   '/farmers-ai': ['Check a crop leaf', 'ফসলের পাতা পরীক্ষা'],
   '/forbidden': ['Access restricted', 'প্রবেশের অনুমতি নেই'],
   retired: ['Page taken down', 'পাতাটি সরিয়ে নেওয়া হয়েছে'],

@@ -12,8 +12,10 @@ import threading
 import time
 import uuid
 
+from anyio import from_thread
 from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Request, Response
 from sqlalchemy.orm import Session
+from starlette.requests import ClientDisconnect
 
 from . import compliance_demo, demo_seed, tenancy
 from .auth import Principal, expired_demo_subject, get_access_mode, mint_token, require
@@ -90,12 +92,21 @@ def enforce_demo_upload_limits(db: Session, principal: Principal, file_size_byte
 _spare: list = []  # at most one workspace that nobody has been given yet: (sub, seeded)
 
 
-def _new_workspace(db: Session) -> tuple:
+def _load(db: Session) -> tuple:
     sub = f"demo-{uuid.uuid4().hex[:12]}"
     tenancy.bind(db, user_sub=sub, demo_maintenance="1")
+    demo_seed.purge_expired(db, older_than=datetime.timedelta(seconds=2 * TOKEN_SECONDS))
+    return sub, demo_seed.seed_demo_organization(db, sub=sub)
+
+
+def _new_workspace(db: Session, gone=lambda: False) -> tuple:
+    """A visitor who had to wait looks again whether a workspace was prepared meanwhile. Without this look every visit in a run of
+    visitors cost two workspaces, their own and a prepared one, and the last ones waited half a minute. For somebody who has left
+    the page while waiting nothing is loaded: the people behind would wait for it."""
     with _one_workspace_at_a_time(db):
-        demo_seed.purge_expired(db, older_than=datetime.timedelta(seconds=2 * TOKEN_SECONDS))
-        return sub, demo_seed.seed_demo_organization(db, sub=sub)
+        if gone():
+            raise HTTPException(503, "The visitor has left")
+        return _take_spare(db) or _load(db)
 
 
 def prepare_spare() -> None:
@@ -106,8 +117,9 @@ def prepare_spare() -> None:
     if os.getenv("ESG_DEMO_PREPARE_NEXT", "").lower() != "true" or get_access_mode() != "isolated_demo" or _spare:
         return
     try:
-        with SessionLocal() as db:
-            _spare.append(_new_workspace(db))
+        with SessionLocal() as db, _one_workspace_at_a_time(db):
+            if not _spare:
+                _spare.append(_load(db))
     except Exception:  # the next visitor's own request loads the workspace, and reports what is wrong
         log.exception("No demo workspace could be prepared")
 
@@ -197,6 +209,14 @@ def _limit_new_sessions(request: Request) -> None:
         raise HTTPException(429, "Too many demo sessions created; retry in a minute", headers={"Retry-After": "60"})
 
 
+async def _has_left(request: Request) -> bool:
+    try:
+        await request.body()  # the layers around the service hand over the empty body first, and only then that the visitor is gone
+        return await request.is_disconnected()
+    except ClientDisconnect:
+        return True
+
+
 @router.post("/session")
 def create_demo_session(request: Request, background: BackgroundTasks, db: Session = Depends(get_db)):
     """
@@ -216,7 +236,7 @@ def create_demo_session(request: Request, background: BackgroundTasks, db: Sessi
 
     _limit_new_sessions(request)
 
-    sub, seeded = _take_spare(db) or _new_workspace(db)
+    sub, seeded = _take_spare(db) or _new_workspace(db, gone=lambda: from_thread.run(_has_left, request))
     background.add_task(prepare_spare)
     log.info("Provisioned demo workspace org_id=%s sub=%s", seeded["organization_id"], sub)
     return _session_response(sub, seeded)

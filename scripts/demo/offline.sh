@@ -48,7 +48,7 @@ stop() { trap - EXIT INT TERM; signal TERM; for _ in $(seq 20); do busy "$API_PO
 trap stop EXIT; trap 'exit 0' INT TERM
 
 service() { ( cd inference && exec env DATABASE_URL="sqlite:///$DATA/esg.db" ESG_AUTH_JWT_SECRET="$(cat "$DATA/session.key")" \
-    ESG_ACCESS_MODE=isolated_demo ESG_DEMO_PREPARE_NEXT=true ESG_DEMO_RUNTIME=offline_local ESG_DEMO_SESSION_RATE_LIMIT=120 \
+    ESG_ACCESS_MODE=isolated_demo ESG_DEMO_PREPARE_NEXT=true ESG_DEMO_RUNTIME=offline_local ESG_GEO_LIVE=false ESG_DEMO_SESSION_RATE_LIMIT=120 \
     ESG_RETAIN_SOURCE_DOCUMENTS=true ESG_UPLOADS_DIR="$DATA/uploads" CHROMA_PERSIST_DIR="$DATA/index" \
     GEMINI_API_KEY= HF_HUB_OFFLINE=1 TRANSFORMERS_NO_TF=1 USE_TF=0 ALLOWED_ORIGINS="$WEB,http://localhost:$WEB_PORT" \
     "$PY" -m "${@:2}" ) > "$DATA/$1.log" 2>&1 & pids+=($!); }

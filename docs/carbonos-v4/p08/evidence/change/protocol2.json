@@ -1,0 +1,20 @@
+{
+  "title": "Change map after the first test: does the added cloud test help at places it has not seen?",
+  "written": "2026-12-25",
+  "written_before": "any image of the areas below was read. It was written after the first test (result.json), which showed clouds that the Sentinel-2 classification had marked as ground",
+  "changed": "Method 1.1 also treats usable pixels as cloud where blue - 0.5 red - 0.08 > 0 (haze test of Zhu and Woodcock 2012), and warns when the threshold had to rise above 0.15 because the two images differ almost everywhere. Neither number was fitted to the first test",
+  "areas": {
+    "mangrove_west": {"west": 89.25, "south": 21.95, "east": 89.28, "north": 21.98, "what": "Western Sundarbans"},
+    "hill_forest_north": {"west": 92.20, "south": 22.55, "east": 92.23, "north": 22.58, "what": "Hill country near the lake of Kaptai"},
+    "sal_forest": {"west": 90.08, "south": 24.66, "east": 90.11, "north": 24.69, "what": "Sal forest and fields on the Madhupur tract"},
+    "sandy_coast": {"west": 91.97, "south": 21.38, "east": 92.00, "north": 21.41, "what": "Beach, town and sea in the south-east. Shows whether bright sand is lost"}
+  },
+  "forest_areas": ["mangrove_west", "hill_forest_north", "sal_forest"],
+  "imagery": "As in protocol.json",
+  "pairs": "As in protocol.json",
+  "method": "geo-raster-1.0 and geo-raster-1.1 on the same pairs",
+  "measured": "As in protocol.json, and the share of the area that the added test leaves out in each first scene",
+  "planted": "As in protocol.json, in the forest areas",
+  "seed": 20261226,
+  "reading": "Version 1.1 stays only if the highest marked share in forest pairs without a warning is at most 1 percent and the found share of planted squares of 30 m and more does not fall below 0.9. Whatever comes out is stated on the page of methods"
+}

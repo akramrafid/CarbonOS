@@ -5,7 +5,6 @@ Bilingual Bangla/English Farmer Agreements, Feedstock -> Pyrolysis -> ISO 17025 
 GPS Soil Application, Deterministic VM0044/Puro Calculation, and QR Serial Traceability.
 """
 import datetime
-from decimal import Decimal
 from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -13,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from .auth import CarbonUser, require_permission
 from .biochar_engine import (
-    calculate_batch_removals,
+    assess_batch,
     record_feedstock_lot,
     record_lab_certificate,
     record_pyrolysis_batch,
@@ -375,8 +374,6 @@ def api_record_application(
 @router.get("/batches/{batch_id}/calculate")
 def api_calculate_batch(
     batch_id: str,
-    grid_ef_kg_per_kwh: Optional[float] = None,
-    leakage_tco2e: float = 0.0,
     db: Session = Depends(get_db),
     user: CarbonUser = Depends(require_permission("read")),
 ):
@@ -384,8 +381,7 @@ def api_calculate_batch(
     if not batch:
         raise HTTPException(status_code=404, detail="Pyrolysis batch not found")
     _assert_tenant(batch, user, "Pyrolysis batch")
-    ef = Decimal(str(grid_ef_kg_per_kwh)) if grid_ef_kg_per_kwh is not None else None
-    return calculate_batch_removals(db, batch, grid_ef_kg_per_kwh=ef, leakage_tco2e=Decimal(str(max(0.0, leakage_tco2e))))
+    return assess_batch(db, batch)
 
 
 @router.get("/trace/{batch_serial}")
@@ -398,7 +394,7 @@ def api_trace_serial(
     if not batch:
         raise HTTPException(status_code=404, detail="Biochar batch serial not found")
     _assert_tenant(batch, user, "Biochar batch")
-    return calculate_batch_removals(db, batch)
+    return assess_batch(db, batch)
 
 
 @router.get("/projects/{project_id}/summary")
@@ -412,12 +408,11 @@ def api_project_biochar_summary(
     parcels = db.query(BiocharLandParcel).filter(BiocharLandParcel.project_id == proj.id).all()
     batches = db.query(BiocharPyrolysisBatch).filter(BiocharPyrolysisBatch.project_id == proj.id).all()
 
-    batch_results = [calculate_batch_removals(db, b) for b in batches]
-    total_net = sum((Decimal(r["emissions_and_removals_tco2e"]["net_draft_removals_tco2e"]) for r in batch_results), Decimal("0"))
+    batch_results = [assess_batch(db, b) for b in batches]
     return {
         "project_id": proj.id,
         "project_code": proj.project_code,
-        "verification_status": "DRAFT_PENDING_VVB_VERIFICATION",
+        "verification_status": "NOT_VERIFIED",
         "farmers_total": len(farmers),
         "farmers_approved": sum(1 for f in farmers if f.file_check_status == "APPROVED"),
         "farmers_rejected_category_c": sum(1 for f in farmers if f.file_check_status == "REJECTED_CATEGORY_C"),
@@ -427,7 +422,7 @@ def api_project_biochar_summary(
             "CATEGORY_C": sum(1 for p in parcels if p.land_category == "CATEGORY_C"),
         },
         "batches_total": len(batch_results),
-        "batches_eligible": sum(1 for r in batch_results if r["eligible"]),
-        "batches_blocked": sum(1 for r in batch_results if not r["eligible"]),
-        "total_net_draft_removals_tco2e": str(total_net.quantize(Decimal("0.000001"))),
+        "batches_with_complete_evidence": sum(1 for r in batch_results if r["evidence_complete"]),
+        "batches_blocked": sum(1 for r in batch_results if not r["evidence_complete"]),
+        "removal_tco2e": None,
     }

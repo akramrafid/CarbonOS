@@ -13,6 +13,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -174,6 +175,11 @@ class TestForestryArrAndMangrove(unittest.TestCase):
         add_plots(p1["id"], st_brack["id"], [21.5, 22.0, 22.5], salinity=12.5, soc_c_pct=2.2, mdate="2026-11-15")
         add_plots(p1["id"], st_saline["id"], [21.5, 22.0, 22.5], salinity=22.0, soc_c_pct=2.2, mdate="2026-11-16")
 
+        with mock.patch.dict(os.environ, {"CARBON_RESEARCH_MODEL": "0"}):  # closed in the product (P08)
+            closed = self.client.post(f"/api/dmrv/v2/forestry/projects/{pid}/epoch-deltas", headers=self._h(), json={"baseline_period_id": p0["id"], "current_period_id": p1["id"]})
+            self.assertEqual((closed.status_code, closed.headers["x-error-code"]), (409, "NO_TESTED_MODEL"))
+            self.assertEqual(self.client.post(f"/api/dmrv/v2/forestry/projects/{pid}/epoch-deltas", json={}).status_code, 401)
+        self.enterContext(mock.patch.dict(os.environ, {"CARBON_RESEARCH_MODEL": "1"}))
         delta = self.client.post(
             f"/api/dmrv/v2/forestry/projects/{pid}/epoch-deltas",
             headers=self._h(),

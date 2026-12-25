@@ -1,7 +1,7 @@
 """
-Phase P2.1 — Deterministic Boichitra Biochar Supply Chain & VM0044 / Puro.earth 2025 Engine.
-Enforces strict mass-balance conservation (Feedstock -> Pyrolysis -> Soil Application)
-and exact Decimal carbon removal calculations with fail-closed H/C_org <= 0.70 gating.
+Biochar supply chain: evidence and mass balance (feedstock, pyrolysis, soil application), with the H/C_org limit of VM0044 v1.2.
+It gives no amount of removed carbon (P08): the earlier formula mixed two standards, its permanence term is not the one of
+VM0044 v1.2, and three of its emission factors had no source.
 """
 import datetime
 from decimal import Decimal, ROUND_HALF_UP
@@ -22,17 +22,9 @@ from .biochar_models import (
 from .spine_service import _assert_tenant, _get_project_scoped
 
 D = Decimal
-CO2_PER_C = D("44") / D("12")
 MAX_HC_ORG_RATIO = D("0.70")
-DIESEL_EF_KG_PER_L = D("2.68")
-FREIGHT_EF_KG_PER_TKM = D("0.105")
-UNFLARED_CH4_PENALTY_TCO2E_PER_T_FEEDSTOCK = D("0.18")
-Q6 = D("0.000001")
+WITHHELD = ["PERMANENCE_NOT_BY_VM0044_1_2", "BASELINE_AND_LIFECYCLE_NOT_ASSESSED", "NO_INDEPENDENT_VERIFICATION"]
 Q4 = D("0.0001")
-
-
-def _q6(val: Decimal) -> Decimal:
-    return val.quantize(Q6, rounding=ROUND_HALF_UP)
 
 
 def _q4(val: Decimal) -> Decimal:
@@ -318,12 +310,11 @@ def record_soil_application(
     return app_row
 
 
-def calculate_batch_removals(
+def assess_batch(
     db: Session,
     batch: BiocharPyrolysisBatch,
-    grid_ef_kg_per_kwh: Optional[Decimal] = None,
-    leakage_tco2e: Decimal = D("0"),
 ) -> Dict[str, Any]:
+    """What is on file for a batch, whether its masses fit together, and what is missing. No tonnes of CO2."""
     lot = db.query(BiocharFeedstockLot).filter(BiocharFeedstockLot.id == batch.feedstock_lot_id).first()
     farmer = db.query(BiocharFarmerProfile).filter(BiocharFarmerProfile.id == lot.farmer_id).first() if lot else None
     parcel = db.query(BiocharLandParcel).filter(BiocharLandParcel.id == lot.parcel_id).first() if lot else None
@@ -370,33 +361,6 @@ def calculate_batch_removals(
     if total_applied_dry_kg <= D("0"):
         blockers.append("NO_VERIFIED_SOIL_APPLICATION")
 
-    input_t = D(str(batch.input_dry_kg)) / D("1000")
-    transport_km = D(str(lot.transport_km)) if lot else D("0")
-    e_transport_t = (input_t * transport_km * FREIGHT_EF_KG_PER_TKM) / D("1000")
-    e_aux_fuel_t = (D(str(batch.aux_fuel_liters)) * DIESEL_EF_KG_PER_L) / D("1000")
-    grid_kwh = D(str(batch.grid_kwh))
-    if grid_kwh > 0 and grid_ef_kg_per_kwh is None:
-        blockers.append("MISSING_GRID_EMISSION_FACTOR")  # there is no default: a guess would change the result
-    e_grid_t = (grid_kwh * (grid_ef_kg_per_kwh or D("0"))) / D("1000")
-    e_unflared_ch4_t = D("0") if batch.syngas_flared_verified else (input_t * UNFLARED_CH4_PENALTY_TCO2E_PER_T_FEEDSTOCK)
-    e_project_t = e_transport_t + e_aux_fuel_t + e_grid_t + e_unflared_ch4_t
-
-    f_perm = D("0")
-    gross_stored_tco2e = D("0")
-    net_draft_tco2e = D("0")
-
-    if not blockers and lab is not None:
-        hc = D(str(lab.h_c_org_molar_ratio))
-        avg_soil_temp = sum((D(str(a.soil_temp_c)) for a in applications), D("0")) / D(len(applications))
-        temp_adj = D("0.03") if avg_soil_temp > D("20") else D("0")
-        raw_fp = D("1.04") - D("0.64") * hc - temp_adj
-        f_perm = max(D("0.50"), min(D("0.89"), raw_fp.quantize(D("0.001"), rounding=ROUND_HALF_UP)))
-
-        applied_t = total_applied_dry_kg / D("1000")
-        c_frac = D(str(lab.organic_carbon_pct)) / D("100")
-        gross_stored_tco2e = applied_t * c_frac * CO2_PER_C * f_perm
-        net_draft_tco2e = max(D("0"), gross_stored_tco2e - e_project_t - leakage_tco2e)
-
     source_refs = [
         ref
         for ref in [
@@ -414,9 +378,9 @@ def calculate_batch_removals(
     return {
         "batch_id": batch.id,
         "batch_serial": batch.batch_serial,
-        "methodology": "Verra VM0044 / Puro.earth Biochar 2025",
-        "verification_status": "DRAFT_PENDING_VVB_VERIFICATION",
-        "eligible": len(blockers) == 0,
+        "methodology": "VM0044 v1.2 (list of evidence only)",
+        "verification_status": "NOT_VERIFIED",
+        "evidence_complete": len(blockers) == 0,
         "blockers": blockers,
         "mass_balance": {
             "feedstock_dry_kg": str(_q4(D(str(batch.input_dry_kg)))),
@@ -432,18 +396,10 @@ def calculate_batch_removals(
             "h_c_org_molar_ratio": str(lab.h_c_org_molar_ratio),
             "heavy_metals_pass": lab.heavy_metals_pass,
             "pah_pass": lab.pah_pass,
-            "permanence_factor_f_perm": str(f_perm),
         } if lab else None,
-        "emissions_and_removals_tco2e": {
-            "gross_stored_tco2e": str(_q6(gross_stored_tco2e)),
-            "project_transport_tco2e": str(_q6(e_transport_t)),
-            "project_aux_fuel_tco2e": str(_q6(e_aux_fuel_t)),
-            "project_grid_electricity_tco2e": str(_q6(e_grid_t)),
-            "project_unflared_ch4_tco2e": str(_q6(e_unflared_ch4_t)),
-            "project_emissions_total_tco2e": str(_q6(e_project_t)),
-            "leakage_tco2e": str(_q6(leakage_tco2e)),
-            "net_draft_removals_tco2e": str(_q6(net_draft_tco2e)),
-        },
+        "energy": {"grid_kwh": str(_q4(D(str(batch.grid_kwh)))), "aux_fuel_liters": str(_q4(D(str(batch.aux_fuel_liters)))), "syngas_flared_verified": batch.syngas_flared_verified, "transport_km": str(lot.transport_km) if lot else None},
+        "removal_tco2e": None,
+        "withheld_because": WITHHELD,
         "traceability": {
             "farmer_code": farmer.farmer_code if farmer else None,
             "parcel_code": parcel.parcel_code if parcel else None,

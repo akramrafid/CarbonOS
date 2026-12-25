@@ -16,7 +16,7 @@ import { Dialog } from './ui/Dialog';
 const LINKS = [['demo', '/#demo'], ['solutions', '/solutions'], ['methodology', '/company/framework-docs'], ['trust', '/company/trust']];
 const PLATFORM = [
   ['coreWorkspace', [['carbonLedger', 'descCarbonLedger', '/platform/esg'], ['esgIntake', 'descEsgIntake', '/platform/esg?section=evidence'], ['reports', 'descReports', '/platform/esg?section=periods']]],
-  ['fieldAndSystem', [['biomassHeatmap', 'descBiomassHeatmap', '/carbon-monitoring'], ['cropCheck', 'descCropCheck', '/farmers-ai'], ['howItWorks', 'descHowItWorks', '/how-it-works'], ['technology', 'descTechnology', '/technology']]],
+  ['fieldAndSystem', [['biomassHeatmap', 'descBiomassHeatmap', '/platform/esg?section=observatory'], ['cropCheck', 'descCropCheck', '/farmers-ai'], ['howItWorks', 'descHowItWorks', '/how-it-works'], ['technology', 'descTechnology', '/technology']]],
 ];
 const target = 'inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-control text-fg-secondary transition-colors duration-micro hover:text-fg-primary';
 const cta = 'inline-flex min-h-[44px] items-center justify-center rounded-control bg-accent px-4 text-ui font-semibold text-fg-inverse transition-colors duration-micro hover:bg-accent-hover';

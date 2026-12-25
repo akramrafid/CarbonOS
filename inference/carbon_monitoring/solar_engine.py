@@ -4,7 +4,7 @@ Implements:
   - Grouped PoA eligibility & double-counting inclusion gate (I-REC, buyer Scope 3, carbon rights, additionality)
   - Blueprint Section 6.1 automated 6-rule QA/QC anomaly detection
   - Lightweight SHA-256 Merkle Root batch anchoring (Blueprint Sec 9.3-9.5)
-  - Exact Decimal Tool 07 Combined Margin emission reduction math (ER_y = EG_PJ * EF_CM - PE - LE)
+  - Metered generation only: no emission reduction is worked out here (P08)
   - VVB risk-based sampling tier assignment (HIGH_RISK / MEDIUM_RISK / LOW_RISK)
 """
 import datetime
@@ -25,7 +25,6 @@ from .solar_models import (
 from .spine_service import _assert_tenant, _get_project_scoped
 
 D = Decimal
-Q6 = D("0.000001")
 Q4 = D("0.0001")
 EXCLUDED_QA_FLAGS = frozenset({
     "CALIBRATION_EXPIRED",
@@ -34,10 +33,6 @@ EXCLUDED_QA_FLAGS = frozenset({
     "METER_ROLLBACK_OR_RESET",
     "METER_INVERTER_MISMATCH",
 })
-
-
-def _q6(v: Decimal) -> Decimal:
-    return v.quantize(Q6, rounding=ROUND_HALF_UP)
 
 
 def _q4(v: Decimal) -> Decimal:
@@ -328,25 +323,18 @@ def ingest_generation_intervals(
     }
 
 
-def calculate_grouped_solar_reductions(
-    db: Session,
-    user: CarbonUser,
-    project_id: str,
-    period_id: Optional[str] = None,
-    project_emissions_tco2e: Decimal = D("0"),
-    leakage_tco2e: Decimal = D("0"),
-) -> Dict[str, Any]:
+def metered_generation(db: Session, user: CarbonUser, project_id: str, period_id: Optional[str] = None) -> Dict[str, Any]:
     """
-    Deterministic Decimal UNFCCC AMS-I.D / ACM0002 calculation:
-      ER_y = (Sum of clean MWh across INCLUDED CPAs) * EF_grid_CM - PE_y - LE_y
-    Conservatively excludes all EXCLUDED factories and all QA-flagged intervals.
+    Metered generation of the included factories, without flagged intervals. No tonnes of CO2 (P08).
+
+    The same kilowatt hours already lower a factory's purchased electricity (P02) and can be part of a plan (P06). Turning them into
+    a reduction here as well would count them twice, and the grid factor of a program was entered without anybody's approval.
     """
     proj = _get_project_scoped(db, user, project_id)
     prog = db.query(SolarGroupedProgram).filter(SolarGroupedProgram.project_id == proj.id).first()
     if not prog:
         raise HTTPException(status_code=404, detail="SolarGroupedProgram not found for project.")
 
-    ef_cm = D(str(prog.ef_grid_cm_tco2e_mwh))
     instances = db.query(SolarFactoryInstance).filter(SolarFactoryInstance.program_id == prog.id).order_by(SolarFactoryInstance.cpa_code).all()
 
     total_clean_mwh = D("0")
@@ -374,7 +362,6 @@ def calculate_grouped_solar_reductions(
         total_clean_mwh += clean_mwh
         total_excluded_mwh += flagged_mwh
 
-        cpa_be = clean_mwh * ef_cm
         cpa_breakdown.append({
             "instance_id": inst.id,
             "cpa_code": inst.cpa_code,
@@ -383,39 +370,32 @@ def calculate_grouped_solar_reductions(
             "inclusion_status": inst.inclusion_status,
             "inclusion_deficiencies": json.loads(inst.inclusion_deficiencies_json) if inst.inclusion_deficiencies_json else [],
             "vvb_risk_tier": inst.vvb_risk_tier,
-            "clean_creditable_mwh": str(_q4(clean_mwh)),
+            "metered_mwh": str(_q4(clean_mwh)),
             "excluded_or_flagged_mwh": str(_q4(flagged_mwh)),
             "qa_flag_counts": qa_counts,
-            "baseline_emissions_be_tco2e": str(_q6(cpa_be)),
         })
-
-    baseline_be = total_clean_mwh * ef_cm
-    net_draft_er = max(D("0"), baseline_be - project_emissions_tco2e - leakage_tco2e)
 
     return {
         "project_id": proj.id,
         "project_code": proj.project_code,
         "methodology_code": prog.methodology_code,
-        "verification_status": "DRAFT_PENDING_VVB_VERIFICATION",
+        "verification_status": "NOT_VERIFIED",
         "grid_factor": {
             "region": prog.grid_region,
             "factor_kind": prog.grid_factor_kind,
-            "ef_grid_cm_tco2e_mwh": str(ef_cm),
+            "ef_grid_cm_tco2e_mwh": str(prog.ef_grid_cm_tco2e_mwh),
+            "approved": False,
             "source_ref": prog.grid_factor_source_ref,
         },
         "generation_summary": {
             "instances_total": len(instances),
             "instances_included": sum(1 for i in instances if i.inclusion_status == "INCLUDED"),
             "instances_excluded": sum(1 for i in instances if i.inclusion_status != "INCLUDED"),
-            "clean_creditable_mwh": str(_q4(total_clean_mwh)),
+            "metered_mwh": str(_q4(total_clean_mwh)),
             "excluded_or_flagged_mwh": str(_q4(total_excluded_mwh)),
         },
-        "emissions_reductions_tco2e": {
-            "baseline_emissions_be_tco2e": str(_q6(baseline_be)),
-            "project_emissions_pe_tco2e": str(_q6(project_emissions_tco2e)),
-            "leakage_le_tco2e": str(_q6(leakage_tco2e)),
-            "net_draft_er_tco2e": str(_q6(net_draft_er)),
-        },
+        "reduction_tco2e": None,
+        "withheld_because": ["ELECTRICITY_ALREADY_COUNTED_IN_SCOPE_2", "GRID_FACTOR_NOT_APPROVED", "NO_INDEPENDENT_VERIFICATION"],
         "integrity_anchoring": {
             "interval_leaf_count": len(all_leaf_hashes),
             "merkle_root_sha256": compute_merkle_root(all_leaf_hashes),

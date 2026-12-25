@@ -1,0 +1,199 @@
+{
+ "machine": "arm64, 11 CPUs",
+ "load_at_start": 4.1,
+ "database": "postgresql+psycopg2",
+ "commit": "16e5437acca6318e5b76b8884491b39fe93c3b40",
+ "largest_site": {
+  "open_stored_file": {
+   "n": 5,
+   "median_ms": 22.5,
+   "p95_ms": 24.1,
+   "max_ms": 24.1
+  },
+  "true_colour_picture": {
+   "n": 5,
+   "median_ms": 209.7,
+   "p95_ms": 245.0,
+   "max_ms": 245.0
+  },
+  "ndvi_picture": {
+   "n": 5,
+   "median_ms": 141.5,
+   "p95_ms": 152.4,
+   "max_ms": 152.4
+  },
+  "change": {
+   "n": 5,
+   "median_ms": 142.8,
+   "p95_ms": 163.5,
+   "max_ms": 163.5
+  },
+  "stored_mb": 4.3,
+  "in_memory_mb": 19.1,
+  "pixels": 1960000
+ },
+ "open_a_demonstration_workspace": {
+  "first_ms": 2017,
+  "next": {
+   "n": 3,
+   "median_ms": 1092.0,
+   "p95_ms": 1110.4,
+   "max_ms": 1110.4
+  }
+ },
+ "memory_before_mb": 275,
+ "first_picture_of_each_scene": {
+  "n": 7,
+  "median_ms": 31.8,
+  "p95_ms": 32.7,
+  "max_ms": 32.7
+ },
+ "layer_true_colour": {
+  "n": 15,
+  "median_ms": 26.7,
+  "p95_ms": 40.1,
+  "max_ms": 40.1,
+  "kb": 34
+ },
+ "layer_false_colour": {
+  "n": 15,
+  "median_ms": 27.5,
+  "p95_ms": 56.8,
+  "max_ms": 56.8,
+  "kb": 43
+ },
+ "layer_ndvi": {
+  "n": 15,
+  "median_ms": 23.8,
+  "p95_ms": 24.5,
+  "max_ms": 24.5,
+  "kb": 286
+ },
+ "layer_mndwi": {
+  "n": 15,
+  "median_ms": 10.6,
+  "p95_ms": 11.1,
+  "max_ms": 11.1,
+  "kb": 87
+ },
+ "layer_quality": {
+  "n": 15,
+  "median_ms": 6.4,
+  "p95_ms": 55.3,
+  "max_ms": 55.3,
+  "kb": 2
+ },
+ "overview": {
+  "n": 15,
+  "median_ms": 4.5,
+  "p95_ms": 5.4,
+  "max_ms": 5.4,
+  "kb": 12.5
+ },
+ "scenes": {
+  "n": 15,
+  "median_ms": 5.1,
+  "p95_ms": 5.9,
+  "max_ms": 5.9,
+  "kb": 27.4
+ },
+ "series": {
+  "n": 6,
+  "median_ms": 906.1,
+  "p95_ms": 914.9,
+  "max_ms": 914.9,
+  "kb": 3.2
+ },
+ "point": {
+  "n": 15,
+  "median_ms": 31.4,
+  "p95_ms": 41.0,
+  "max_ms": 41.0,
+  "kb": 1.6
+ },
+ "change": {
+  "n": 10,
+  "median_ms": 131.8,
+  "p95_ms": 141.2,
+  "max_ms": 141.2,
+  "kb": 0.6
+ },
+ "change_confirmed": {
+  "n": 10,
+  "median_ms": 144.4,
+  "p95_ms": 188.6,
+  "max_ms": 188.6,
+  "kb": 0.6
+ },
+ "change_layer": {
+  "n": 10,
+  "median_ms": 138.5,
+  "p95_ms": 139.5,
+  "max_ms": 139.5,
+  "kb": 9.2
+ },
+ "assessment": {
+  "n": 15,
+  "median_ms": 3.1,
+  "p95_ms": 4.1,
+  "max_ms": 4.1,
+  "kb": 0.7
+ },
+ "gate": {
+  "n": 15,
+  "median_ms": 4.9,
+  "p95_ms": 6.1,
+  "max_ms": 6.1,
+  "kb": 1.1
+ },
+ "save_a_field_record": {
+  "n": 20,
+  "median_ms": 4.9,
+  "p95_ms": 6.5,
+  "max_ms": 6.5
+ },
+ "ask_for_a_review": {
+  "n": 20,
+  "median_ms": 5.7,
+  "p95_ms": 6.2,
+  "max_ms": 6.2
+ },
+ "make_a_summary": {
+  "n": 3,
+  "median_ms": 915.1,
+  "p95_ms": 915.6,
+  "max_ms": 915.6
+ },
+ "work_a_summary_out_again": {
+  "n": 3,
+  "median_ms": 955.6,
+  "p95_ms": 1027.8,
+  "max_ms": 1027.8
+ },
+ "the_same_draft_8_times_at_once": {
+  "records": 1,
+  "answers": 8
+ },
+ "layers_4_at_once": {
+  "n": 100,
+  "median_ms": 31.8,
+  "p95_ms": 35.6,
+  "max_ms": 40.6,
+  "per_second": 126
+ },
+ "layers_10_at_once": {
+  "n": 100,
+  "median_ms": 56.2,
+  "p95_ms": 66.1,
+  "max_ms": 73.0,
+  "per_second": 174
+ },
+ "layers_20_at_once": {
+  "n": 100,
+  "median_ms": 114.6,
+  "p95_ms": 149.9,
+  "max_ms": 170.9,
+  "per_second": 166
+ },
+ "memory_after_mb": 448
+}

@@ -227,10 +227,9 @@ test('Phase 2 Tokens: tokens.css defines complete dual-theme palette, typography
   assert.ok(tokensCode.includes('.focus-ring-standard'), 'Standard focus ring token must be defined');
 });
 
-test('Phase 2 Enforcement: Zero raw hex class literals in src/ (outside allowed layerConfig and tokens)', () => {
+test('Phase 2 Enforcement: Zero raw hex class literals in src/ (outside tokens)', () => {
   const allowed = new Set([
-    path.normalize(path.join(ROOT, 'src/styles/tokens.css')),
-    path.normalize(path.join(ROOT, 'src/features/carbon-monitoring/constants/layerConfig.js'))
+    path.normalize(path.join(ROOT, 'src/styles/tokens.css'))
   ]);
 
   function scanDir(dir) {

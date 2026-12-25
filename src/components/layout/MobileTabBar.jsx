@@ -13,7 +13,7 @@ const PRIMARY_TABS = [
   ['workspace-overview', 'nav.short.overview', 'Overview'],
   ['workspace-ledger', 'nav.short.ledger', 'Ledger'],
   ['workspace-evidence', 'nav.short.evidence', 'Evidence'],
-  ['climate-atlas', 'nav.short.atlas', 'Atlas'],
+  ['workspace-observatory', 'nav.short.atlas', 'Atlas'],
 ];
 const ITEMS_BY_ID = Object.fromEntries(navConfig.groups.flatMap((group) => group.items.map((item) => [item.id, item])));
 

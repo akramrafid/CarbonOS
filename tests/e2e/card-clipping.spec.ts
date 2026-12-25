@@ -26,7 +26,7 @@ const ROUTES = [
   { name: 'saas-dashboard', path: '/platform/saas-dashboard' },
   { name: 'esg-workspace', path: '/platform/esg' },
   { name: 'impact', path: '/platform/impact' },
-  { name: 'carbon-monitoring', path: '/carbon-monitoring' },
+  { name: 'earth-observatory', path: '/platform/esg?section=observatory' },
   { name: 'farmers-ai', path: '/farmers-ai' },
   { name: 'farmers-ai-camera', path: '/farmers-ai/camera' },
   { name: 'harvestguard-dashboard', path: '/harvestguard/dashboard' },
@@ -55,7 +55,7 @@ test.describe('Phase 3 Zero Card Clipping & Horizontal Overflow Suite', () => {
         const testSubset = [
           ROUTES.find((r) => r.name === 'home')!,
           ROUTES.find((r) => r.name === 'saas-dashboard')!,
-          ROUTES.find((r) => r.name === 'carbon-monitoring')!,
+          ROUTES.find((r) => r.name === 'earth-observatory')!,
           ROUTES.find((r) => r.name === 'esg-workspace')!,
           ROUTES.find((r) => r.name === 'impact')!,
           ROUTES.find((r) => r.name === 'marketplace')!,

@@ -1,0 +1,679 @@
+{
+ "record": {
+  "title": "Katka coast, Sundarbans, 2026-12-25",
+  "version": 1,
+  "state": "PROCESSED",
+  "reviews": [],
+  "content_sha256": "93d8d21a9a70ec5a3040101f8102ea2aceba35cd8b4583a7cb156d2df98319ca",
+  "created_at": "2026-12-24T20:36:05.278053",
+  "data_origin": "FICTIONAL_DEMONSTRATION",
+  "demonstration": "The organization is fictional. The satellite images are genuine public observations of an example area. No project takes part."
+ },
+ "document": "CARBONOS_MONITORING_SUMMARY",
+ "notice": "Observations from public satellites and records from the ground, with what was worked out from them. This is not a statement about carbon credits: no removal or reduction was verified, and none is claimed.",
+ "site": {
+  "id": "ff4c35cc-bd36-471f-b8df-2c3e74629622",
+  "version": 1,
+  "name": "Katka coast, Sundarbans",
+  "ecosystem": "MANGROVE",
+  "area_ha": 1648.1146163578032,
+  "fingerprint": "c081d577520d36a32c51fb4b58e72986fe203d4e7e3c05fa649812cd2254df4f",
+  "centre_rounded": [
+   89.8,
+   21.86
+  ]
+ },
+ "observations": [
+  {
+   "id": "724dfe81-ce0a-4282-8650-01a5f0b36105",
+   "source": "landsat",
+   "item_id": "LT05_L2SP_137045_20010121_02_T1",
+   "datetime": "2001-01-21T04:05:06.599025Z",
+   "platform": "landsat-5",
+   "level": "Level-2 surface reflectance",
+   "product": "LT51370452001021BKT01",
+   "processing_baseline": null,
+   "resolution_m": 30,
+   "attribution": "Landsat image courtesy of the U.S. Geological Survey",
+   "licence": "No restrictions on use stated by the catalogue; attribution requested",
+   "state": "QUALITY_PASSED",
+   "scene_sha256": "b9b3dafcffff7315f8f7a4ba430cc18f34aacdf904b528176d1477ba48655d1e",
+   "file_sha256": "d39672bddada5050b3b2dc60df2802860b06c1889d4f691ef59836c6953e6299",
+   "fetched_at": "2026-12-24T19:28:24+00:00",
+   "quality": {
+    "valid_share": 0.9999999999999998,
+    "hectares": {
+     "VALID": 1479.41378272839,
+     "WATER": 168.70083362941284,
+     "CLOUD": 0.0,
+     "SHADOW": 0.0,
+     "SNOW": 0.0,
+     "NO_DATA": 0.0,
+     "NEAR_CLOUD": 0.0
+    }
+   }
+  },
+  {
+   "id": "86ac9e52-a6c1-488b-9305-1b2ed3f9b7f2",
+   "source": "landsat",
+   "item_id": "LC08_L2SP_137045_20160115_02_T1",
+   "datetime": "2016-01-15T04:25:18.179204Z",
+   "platform": "landsat-8",
+   "level": "Level-2 surface reflectance",
+   "product": "LC81370452016015LGN02",
+   "processing_baseline": null,
+   "resolution_m": 30,
+   "attribution": "Landsat image courtesy of the U.S. Geological Survey",
+   "licence": "No restrictions on use stated by the catalogue; attribution requested",
+   "state": "QUALITY_PASSED",
+   "scene_sha256": "4408d5ff9bff27f8111354115659a395f3a8db1228bee34366d9121f322152cf",
+   "file_sha256": "98be37d80a4cc35d14c7d18093a124b0a61af6fb547dee596c3e68cf2649c561",
+   "fetched_at": "2026-12-24T19:28:26+00:00",
+   "quality": {
+    "valid_share": 0.9999999999999999,
+    "hectares": {
+     "VALID": 1480.7018702848684,
+     "WATER": 167.4127460729347,
+     "CLOUD": 0.0,
+     "SHADOW": 0.0,
+     "SNOW": 0.0,
+     "NO_DATA": 0.0,
+     "NEAR_CLOUD": 0.0
+    }
+   }
+  },
+  {
+   "id": "cf669a78-f3d1-472c-9ee5-bc9d2bc596bd",
+   "source": "sentinel-2",
+   "item_id": "S2B_45QYE_20180221_1_L2A",
+   "datetime": "2018-02-21T04:42:22.758000Z",
+   "platform": "sentinel-2b",
+   "level": "Level-2A surface reflectance",
+   "product": "S2B_MSIL2A_20180221T042809_N0500_R133_T45QYE_20230917T024201.SAFE",
+   "processing_baseline": "05.00",
+   "resolution_m": 10,
+   "attribution": "Contains modified Copernicus Sentinel data 2018",
+   "licence": "Free, full and open access under EU law",
+   "state": "QUALITY_PASSED",
+   "scene_sha256": "fde9640f1a7ac39c3c4ac1b14166be2ab0ac33ea0fa0b0d5b26848b3898df6e4",
+   "file_sha256": "23371233fc0273bfe403bf92c9e6925a4f961a774b84066b78dcaa46e4324987",
+   "fetched_at": "2026-12-24T19:28:13+00:00",
+   "quality": {
+    "valid_share": 0.97860606845451,
+    "hectares": {
+     "VALID": 1418.3071099439946,
+     "WATER": 194.54785513232838,
+     "CLOUD": 11.666429496934128,
+     "SHADOW": 0.0,
+     "SNOW": 0.0,
+     "NO_DATA": 0.0,
+     "NEAR_CLOUD": 23.593221784545978
+    }
+   }
+  },
+  {
+   "id": "4e1622b4-076e-4be0-b595-b96b8eda32ab",
+   "source": "sentinel-2",
+   "item_id": "S2B_45QYE_20200211_1_L2A",
+   "datetime": "2020-02-11T04:42:25.665000Z",
+   "platform": "sentinel-2b",
+   "level": "Level-2A surface reflectance",
+   "product": "S2B_MSIL2A_20200211T042919_N0500_R133_T45QYE_20230615T231039.SAFE",
+   "processing_baseline": "05.00",
+   "resolution_m": 10,
+   "attribution": "Contains modified Copernicus Sentinel data 2020",
+   "licence": "Free, full and open access under EU law",
+   "state": "QUALITY_PASSED",
+   "scene_sha256": "3d87f458ba68d30b5eeba05bf8b3f9af5418843d895edc5786909bf5f4427750",
+   "file_sha256": "37334d0193e825ef68c71510493f6426d63b11fab8d03c9c1f269331d42eff56",
+   "fetched_at": "2026-12-24T19:28:12+00:00",
+   "quality": {
+    "valid_share": 0.9758734226863165,
+    "hectares": {
+     "VALID": 1403.1416243957085,
+     "WATER": 205.20962724872635,
+     "CLOUD": 16.26528502449021,
+     "SHADOW": 0.0,
+     "SNOW": 0.0,
+     "NO_DATA": 0.0,
+     "NEAR_CLOUD": 23.49807968887839
+    }
+   }
+  },
+  {
+   "id": "95221b08-1fd2-44fd-a543-f82d1d9a39a5",
+   "source": "worldcover",
+   "item_id": "ESA_WorldCover_10m_2021_v200_N21E087",
+   "datetime": "2021-12-31T00:00:00Z",
+   "platform": null,
+   "level": "Published classification",
+   "product": "ESA WorldCover 2021 v200",
+   "processing_baseline": null,
+   "resolution_m": 10,
+   "attribution": "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium",
+   "licence": "CC BY 4.0",
+   "state": "RECEIVED",
+   "scene_sha256": "621d5d09bdf9de987d80760b8ed3aad62e95a88c79c1ecf2af2719aec0c42315",
+   "file_sha256": "3d256a72f197bdf5d003cbbe512877a3ea50db06dc3fad259eb465b3fffd21cb",
+   "fetched_at": "2026-12-24T19:28:26+00:00",
+   "quality": {
+    "valid_share": 1.0,
+    "hectares": {
+     "TREES": 52.09968803153536,
+     "SHRUBLAND": 0.0,
+     "GRASSLAND": 17.50168009846981,
+     "CROPLAND": 2.2731519110659724,
+     "BUILT": 0.3099752605997667,
+     "BARE": 17.26323759031614,
+     "SNOW": 0.0,
+     "WATER": 225.2407412856413,
+     "WETLAND": 0.08742891965517793,
+     "MANGROVES": 1333.3387132605199,
+     "MOSS": 0.0
+    }
+   }
+  },
+  {
+   "id": "7462ca5b-a6ff-4f03-8d6b-67b943753dd0",
+   "source": "sentinel-2",
+   "item_id": "S2A_45QYE_20220215_0_L2A",
+   "datetime": "2022-02-15T04:42:31.080000Z",
+   "platform": "sentinel-2a",
+   "level": "Level-2A surface reflectance",
+   "product": "S2A_MSIL2A_20220215T042851_N0400_R133_T45QYE_20220215T072018.SAFE",
+   "processing_baseline": "04.00",
+   "resolution_m": 10,
+   "attribution": "Contains modified Copernicus Sentinel data 2022",
+   "licence": "Free, full and open access under EU law",
+   "state": "QUALITY_PASSED",
+   "scene_sha256": "60d31910beda5881245fdfc7e9dd4b09575401ffa645fa4f2e25e6c4b4660c7d",
+   "file_sha256": "e4ef347751271d399b9e09f20006d04c547538d8827be28f7bd60f9356048696",
+   "fetched_at": "2026-12-24T19:28:12+00:00",
+   "quality": {
+    "valid_share": 0.9741494484038508,
+    "hectares": {
+     "VALID": 1402.1692211806965,
+     "WATER": 203.34072325058162,
+     "CLOUD": 19.14163153731805,
+     "SHADOW": 0.0,
+     "SNOW": 0.0,
+     "NO_DATA": 0.0,
+     "NEAR_CLOUD": 23.46304038920707
+    }
+   }
+  },
+  {
+   "id": "16ab6621-5caf-454b-9231-eb4683855499",
+   "source": "sentinel-2",
+   "item_id": "S2B_45QYE_20240210_0_L2A",
+   "datetime": "2024-02-10T04:42:31.079000Z",
+   "platform": "sentinel-2b",
+   "level": "Level-2A surface reflectance",
+   "product": "S2B_MSIL2A_20240210T042929_N0510_R133_T45QYE_20240210T064828.SAFE",
+   "processing_baseline": "05.10",
+   "resolution_m": 10,
+   "attribution": "Contains modified Copernicus Sentinel data 2024",
+   "licence": "Free, full and open access under EU law",
+   "state": "QUALITY_PASSED",
+   "scene_sha256": "4c9c847c27d991c15a92f84cd342f38c637abdbc5fdce67111ab24c90834cb18",
+   "file_sha256": "44cb1c57849321b69eba91824ab9046caf74171819e722a8079696aa91b2d644",
+   "fetched_at": "2026-12-24T19:28:19+00:00",
+   "quality": {
+    "valid_share": 0.9734799492572882,
+    "hectares": {
+     "VALID": 1401.502650905613,
+     "WATER": 202.9038821965762,
+     "CLOUD": 19.69527847151948,
+     "SHADOW": 0.0,
+     "SNOW": 0.0,
+     "NO_DATA": 0.0,
+     "NEAR_CLOUD": 24.0128047840946
+    }
+   }
+  },
+  {
+   "id": "a1928f2d-bffe-4d58-aba1-d1591a130f6b",
+   "source": "sentinel-2",
+   "item_id": "S2A_45QYE_20240714_0_L2A",
+   "datetime": "2024-07-14T04:42:32.869000Z",
+   "platform": "sentinel-2a",
+   "level": "Level-2A surface reflectance",
+   "product": "S2A_MSIL2A_20240714T042711_N0510_R133_T45QYE_20240714T092959.SAFE",
+   "processing_baseline": "05.10",
+   "resolution_m": 10,
+   "attribution": "Contains modified Copernicus Sentinel data 2024",
+   "licence": "Free, full and open access under EU law",
+   "state": "QUALITY_FAILED",
+   "scene_sha256": "3d34a32681dd55389fad85e06bba1a43dfa025fe9f95bc0b09c67859c47c77fd",
+   "file_sha256": "80ba1903e218095770d418a1242e4987bb255250d832c19679b1b884423f3b0c",
+   "fetched_at": "2026-12-24T19:28:18+00:00",
+   "quality": {
+    "valid_share": 0.5021808531725213,
+    "hectares": {
+     "VALID": 770.9342714150887,
+     "WATER": 56.717332753575576,
+     "CLOUD": 466.8548792879833,
+     "SHADOW": 129.12556257228053,
+     "SNOW": 0.0,
+     "NO_DATA": 0.0,
+     "NEAR_CLOUD": 224.4825703288753
+    }
+   }
+  },
+  {
+   "id": "fd95525d-0bab-4b3a-92e7-ef44533e9f35",
+   "source": "sentinel-2",
+   "item_id": "S2B_45QYE_20241216_0_L2A",
+   "datetime": "2024-12-16T04:42:31.830000Z",
+   "platform": "sentinel-2b",
+   "level": "Level-2A surface reflectance",
+   "product": "S2B_MSIL2A_20241216T043109_N0511_R133_T45QYE_20241216T062606.SAFE",
+   "processing_baseline": "05.11",
+   "resolution_m": 10,
+   "attribution": "Contains modified Copernicus Sentinel data 2024",
+   "licence": "Free, full and open access under EU law",
+   "state": "QUALITY_PASSED",
+   "scene_sha256": "b3178b596e35e935e95f681d3aa2fb82858b5858b002c9b407de6aaa01544db7",
+   "file_sha256": "61aede337e13919a38e9ef06259aa71b56471040560c986e3df7f176fd6ad50b",
+   "fetched_at": "2026-12-24T19:28:20+00:00",
+   "quality": {
+    "valid_share": 0.979253231759843,
+    "hectares": {
+     "VALID": 1399.6169399637504,
+     "WATER": 214.30462441526228,
+     "CLOUD": 16.098379914357235,
+     "SHADOW": 0.0,
+     "SNOW": 0.0,
+     "NO_DATA": 0.0,
+     "NEAR_CLOUD": 18.094672064433354
+    }
+   }
+  },
+  {
+   "id": "81951b75-d72e-4f49-9b74-4bac2b80a9e5",
+   "source": "sentinel-2",
+   "item_id": "S2A_45QYE_20260209_1_L2A",
+   "datetime": "2026-02-09T04:42:52.190000Z",
+   "platform": "sentinel-2a",
+   "level": "Level-2A surface reflectance",
+   "product": "S2A_MSIL2A_20260209T043901_N0512_R133_T45QYE_20260209T091708.SAFE",
+   "processing_baseline": "05.12",
+   "resolution_m": 10,
+   "attribution": "Contains modified Copernicus Sentinel data 2026",
+   "licence": "Free, full and open access under EU law",
+   "state": "QUALITY_PASSED",
+   "scene_sha256": "c80a56eab1402ad8277fe475cdef173cdb03bc27a3cb1673eca74aed8240ed4d",
+   "file_sha256": "4c0c3c6272fe50eab8291dc9de46f6af256b0aa864775476496968d33b4886b1",
+   "fetched_at": "2026-12-24T19:28:26+00:00",
+   "quality": {
+    "valid_share": 0.9740079524322385,
+    "hectares": {
+     "VALID": 1424.7391749484673,
+     "WATER": 180.53756790384085,
+     "CLOUD": 14.220045595914383,
+     "SHADOW": 0.0,
+     "SNOW": 0.0,
+     "NO_DATA": 0.0,
+     "NEAR_CLOUD": 28.617827909580818
+    }
+   }
+  }
+ ],
+ "vegetation": {
+  "index": "ndvi",
+  "formula": "(NIR - red) / (NIR + red)",
+  "source": "Rouse et al. 1974",
+  "points": [
+   {
+    "scene_id": "724dfe81-ce0a-4282-8650-01a5f0b36105",
+    "date": "2001-01-21",
+    "source": "landsat",
+    "platform": "landsat-5",
+    "valid_share": 0.9999999999999998,
+    "resolution_m": 30,
+    "observed_ha": 1469.0515772550552,
+    "mean": 0.6903389679581963,
+    "sd": 0.11187244799143,
+    "p10": 0.6037342470943508,
+    "p50": 0.7230809926986694,
+    "p90": 0.756462037563324,
+    "reason": null
+   },
+   {
+    "scene_id": "86ac9e52-a6c1-488b-9305-1b2ed3f9b7f2",
+    "date": "2016-01-15",
+    "source": "landsat",
+    "platform": "landsat-8",
+    "valid_share": 0.9999999999999999,
+    "resolution_m": 30,
+    "observed_ha": 1449.825085712941,
+    "mean": 0.6807112217781528,
+    "sd": 0.10663689776934628,
+    "p10": 0.5964034686923462,
+    "p50": 0.7022010684013367,
+    "p90": 0.7630396742547549,
+    "reason": null
+   },
+   {
+    "scene_id": "cf669a78-f3d1-472c-9ee5-bc9d2bc596bd",
+    "date": "2018-02-21",
+    "source": "sentinel-2",
+    "platform": "sentinel-2b",
+    "valid_share": 0.97860606845451,
+    "resolution_m": 10,
+    "observed_ha": 1403.0660747257543,
+    "mean": 0.7476609115214773,
+    "sd": 0.09571516253523102,
+    "p10": 0.7093653015325044,
+    "p50": 0.7681159377098083,
+    "p90": 0.8012121915817261,
+    "reason": null
+   },
+   {
+    "scene_id": "4e1622b4-076e-4be0-b595-b96b8eda32ab",
+    "date": "2020-02-11",
+    "source": "sentinel-2",
+    "platform": "sentinel-2b",
+    "valid_share": 0.9758734226863165,
+    "resolution_m": 10,
+    "observed_ha": 1392.6839934162379,
+    "mean": 0.8054892866639219,
+    "sd": 0.09149253301951434,
+    "p10": 0.7696107152114453,
+    "p50": 0.8214419484138489,
+    "p90": 0.8638672857190243,
+    "reason": null
+   },
+   {
+    "scene_id": "7462ca5b-a6ff-4f03-8d6b-67b943753dd0",
+    "date": "2022-02-15",
+    "source": "sentinel-2",
+    "platform": "sentinel-2a",
+    "valid_share": 0.9741494484038508,
+    "resolution_m": 10,
+    "observed_ha": 1392.3444829852192,
+    "mean": 0.8186406882474647,
+    "sd": 0.09425792299944573,
+    "p10": 0.7872657129627367,
+    "p50": 0.8378034234046936,
+    "p90": 0.8681647777557373,
+    "reason": null
+   },
+   {
+    "scene_id": "16ab6621-5caf-454b-9231-eb4683855499",
+    "date": "2024-02-10",
+    "source": "sentinel-2",
+    "platform": "sentinel-2b",
+    "valid_share": 0.9734799492572882,
+    "resolution_m": 10,
+    "observed_ha": 1389.851516090781,
+    "mean": 0.8159456480318713,
+    "sd": 0.09862884153237918,
+    "p10": 0.7810219526290894,
+    "p50": 0.8302532434463501,
+    "p90": 0.8802630019120696,
+    "reason": null
+   },
+   {
+    "scene_id": "a1928f2d-bffe-4d58-aba1-d1591a130f6b",
+    "date": "2024-07-14",
+    "source": "sentinel-2",
+    "platform": "sentinel-2a",
+    "valid_share": 0.5021808531725213,
+    "resolution_m": 10,
+    "observed_ha": 768.9565301828717,
+    "mean": null,
+    "sd": null,
+    "p10": null,
+    "p50": null,
+    "p90": null,
+    "reason": "TOO_LITTLE_TO_SEE"
+   },
+   {
+    "scene_id": "fd95525d-0bab-4b3a-92e7-ef44533e9f35",
+    "date": "2024-12-16",
+    "source": "sentinel-2",
+    "platform": "sentinel-2b",
+    "valid_share": 0.979253231759843,
+    "resolution_m": 10,
+    "observed_ha": 1391.6922225144287,
+    "mean": 0.8275310375441386,
+    "sd": 0.0938414095305315,
+    "p10": 0.8017431495545794,
+    "p50": 0.844730794429779,
+    "p90": 0.8766823410987854,
+    "reason": null
+   },
+   {
+    "scene_id": "81951b75-d72e-4f49-9b74-4bac2b80a9e5",
+    "date": "2026-02-09",
+    "source": "sentinel-2",
+    "platform": "sentinel-2a",
+    "valid_share": 0.9740079524322385,
+    "resolution_m": 10,
+    "observed_ha": 1417.0521942130981,
+    "mean": 0.7954548949387481,
+    "sd": 0.14237026590101523,
+    "p10": 0.7555483946805425,
+    "p50": 0.8299545351763392,
+    "p90": 0.8640000077660794,
+    "reason": null
+   }
+  ],
+  "min_valid_share": 0.6,
+  "area_ha": 1648.1146163578032,
+  "land_only": true,
+  "is": "A measure of reflected light. It is not biomass and not carbon.",
+  "sensors_mixed": true
+ },
+ "results": [
+  {
+   "id": "b6014c43-1c4c-44e4-9b08-c795df46ab00",
+   "title": "NDVI 2018-02-21 / 2026-02-09",
+   "sha256": "268969e6e2de43d3bf2300f8e17f8f7caf261f5b8f592e46d973a9604585265d",
+   "method": "geo-raster-1.2",
+   "analysis": "CHANGE",
+   "result": {
+    "index": "ndvi",
+    "status": "CALCULATED",
+    "reasons": [],
+    "warnings": [
+     "TIDE_NOT_KNOWN"
+    ],
+    "dates": [
+     "2018-02-21",
+     "2026-02-09",
+     "2024-02-10"
+    ],
+    "season_gap_days": 12,
+    "compared_share": 0.9621945829183604,
+    "hectares": {
+     "LOSS": 9.133165426657929,
+     "STEADY": 1358.4409962643851,
+     "GAIN": 6.562159035569506,
+     "WATER_BOTH": 172.01298287069739,
+     "TO_WATER": 6.847664760287692,
+     "TO_LAND": 0.15979702849043573,
+     "NOT_CONFIRMED": 32.650190501961966,
+     "UNKNOWN": 62.307660469753316
+    },
+    "shift": 0.062483519315719604,
+    "spread": 0.024164512753486633,
+    "threshold": 0.15,
+    "resolution_m": 10,
+    "smallest_patch_ha": 0.05,
+    "confirmed": true,
+    "is": "Places whose reflected light changed. The cause was not established."
+   }
+  }
+ ],
+ "field": {
+  "records": {
+   "VISIT": 0,
+   "TREE_PLOT": 0,
+   "WATER_LEVEL": 0,
+   "COAST": 0,
+   "LAND_COVER_POINT": 0,
+   "BIOCHAR_BATCH": 0,
+   "LAND_DOCUMENT": 0
+  },
+  "accepted": 0,
+  "rice": null,
+  "coast": {
+   "status": "INSUFFICIENT_EVIDENCE",
+   "missing": [
+    "PLANTING_RECORD",
+    "SPECIES",
+    "SURVIVAL_COUNT",
+    "SALINITY",
+    "TIDE",
+    "SOIL_CORES",
+    "HYDROLOGY",
+    "SEA_LEVEL_ASSESSMENT"
+   ],
+   "have": [],
+   "planted": 0,
+   "survival_pct": null,
+   "methodology": "VM0033 v2.1"
+  },
+  "biochar": [],
+  "plots": {
+   "status": "NOT_ESTIMABLE",
+   "reasons": [
+    "NOT_ENOUGH_PLOTS"
+   ],
+   "accepted": 0,
+   "unit": "t/ha",
+   "is": "Aboveground dry biomass of trees on the plots, from an equation"
+  },
+  "land_cover_points": 0,
+  "biomass_map": {
+   "status": "NOT_ESTIMABLE",
+   "reasons": [
+    "NO_TESTED_MODEL"
+   ],
+   "plots_needed": 30
+  }
+ },
+ "gate": {
+  "status": "NOT_CREDITABLE",
+  "creditable_tco2e": null,
+  "ready_for_outside_review": false,
+  "met": 2,
+  "steps": [
+   {
+    "step": "BOUNDARY",
+    "state": "MET",
+    "reasons": []
+   },
+   {
+    "step": "LAND_RIGHTS",
+    "state": "MISSING",
+    "reasons": [
+     "NO_ACCEPTED_DOCUMENT"
+    ]
+   },
+   {
+    "step": "METHODOLOGY",
+    "state": "MISSING",
+    "reasons": [
+     "NO_METHODOLOGY_CHOSEN"
+    ]
+   },
+   {
+    "step": "OBSERVATIONS",
+    "state": "MET",
+    "reasons": []
+   },
+   {
+    "step": "FIELD_PLOTS",
+    "state": "MISSING",
+    "reasons": [
+     "NO_ACCEPTED_FIELD_PLOTS"
+    ]
+   },
+   {
+    "step": "BIOMASS_MODEL",
+    "state": "MISSING",
+    "reasons": [
+     "TOO_FEW_FIELD_PLOTS"
+    ]
+   },
+   {
+    "step": "STOCK_CHANGE",
+    "state": "MISSING",
+    "reasons": [
+     "NO_PROVEN_INCREASE"
+    ]
+   },
+   {
+    "step": "COUNTERFACTUAL",
+    "state": "MISSING",
+    "reasons": [
+     "NO_VALID_COMPARISON"
+    ]
+   },
+   {
+    "step": "ADDITIONALITY",
+    "state": "MISSING",
+    "reasons": [
+     "NO_ACCEPTED_DOCUMENT"
+    ]
+   },
+   {
+    "step": "LEAKAGE",
+    "state": "MISSING",
+    "reasons": [
+     "NO_ACCEPTED_DOCUMENT"
+    ]
+   },
+   {
+    "step": "PERMANENCE",
+    "state": "MISSING",
+    "reasons": [
+     "NO_ACCEPTED_DOCUMENT"
+    ]
+   },
+   {
+    "step": "INDEPENDENT_VERIFICATION",
+    "state": "OUTSIDE",
+    "reasons": []
+   },
+   {
+    "step": "REGISTRY_ISSUANCE",
+    "state": "OUTSIDE",
+    "reasons": []
+   }
+  ],
+  "is": "A list of steps. A credit exists only after a registry issued it, and CarbonOS issues none."
+ },
+ "methods": {
+  "raster": "geo-raster-1.2",
+  "matching": "VM0047 v1.1, Appendix 1",
+  "land_cover": {
+   "used": "ESA WorldCover 2021 v200",
+   "own_model": "REJECTED",
+   "why": "Tested on 8 tiles with expert labels between 84 and 96 E, 20 and 28 N, that the model had never seen",
+   "agreement": {
+    "worldcover_2021": [
+     0.794,
+     0.709,
+     0.862
+    ],
+    "fixed_rules": [
+     0.584,
+     0.466,
+     0.71
+    ],
+    "own_forest": [
+     0.339,
+     0.176,
+     0.534
+    ]
+   },
+   "tiles_in_bangladesh": 1,
+   "local_accuracy": "NOT_EVALUATED"
+  }
+ },
+ "stage": "PROCESSED"
+}

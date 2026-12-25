@@ -77,6 +77,13 @@ export const WORKSPACE_SECTIONS = Object.freeze([
     keywords: ['scope 3', 'supply chain', 'value chain', 'suppliers', 'purchased goods', 'freight'],
   },
   {
+    id: 'observatory', panel: 'observatory', group: 'geospatial', icon: 'map-bold-duotone',
+    capability: 'satellite_statistics',
+    label: 'Earth Observatory', labelKey: 'workspace.sections.observatory',
+    summary: 'Dated satellite images of your land, what changed, records from the field, and what is still missing.',
+    keywords: ['atlas', 'map', 'gis', 'satellite', 'sentinel', 'landsat', 'copernicus', 'forest', 'mangrove', 'rice', 'field', 'plot', 'dmrv', 'mrv', 'biochar', 'climate atlas'],
+  },
+  {
     id: 'organization', panel: 'setup', group: 'administration', icon: 'buildings-2-bold-duotone',
     label: 'Organization & Facilities', labelKey: 'workspace.sections.organization',
     summary: 'Legal entities, facilities, ownership and reporting periods.',

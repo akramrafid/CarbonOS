@@ -65,7 +65,7 @@ test('internal links point at routes that exist in the app', async () => {
   const path = await import('node:path');
   const appDir = path.resolve('src/app');
   const routeExists = (href) => {
-    const clean = href.split('#')[0].replace(/^\//, '');
+    const clean = href.split(/[?#]/)[0].replace(/^\//, '');
     if (clean === '') return true;
     const groups = ['', '(marketing)', '(dashboard)'];
     return groups.some((group) => fs.existsSync(path.join(appDir, group, clean, 'page.jsx')));

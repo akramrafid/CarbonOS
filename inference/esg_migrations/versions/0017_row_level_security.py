@@ -16,9 +16,9 @@ down_revision = '0016'
 branch_labels = None
 depends_on = None
 
-LATER = ('esg_evidence_document', 'esg_climate_forecast', 'esg_climate_alert', 'esg_decarb_scenario', 'esg_decarb_review',  # 0018 to 0021
+LATER = ('esg_evidence_document', 'esg_climate_forecast', 'esg_climate_alert', 'esg_decarb_scenario', 'esg_decarb_review',  # 0018 to 0022
          'esg_compliance_record', 'esg_compliance_review', 'esg_supplier_link', 'esg_supplier_request', 'esg_supplier_submission',
-         'esg_supplier_decision', 'esg_supplier_share', 'esg_supplier_proposal')
+         'esg_supplier_decision', 'esg_supplier_share', 'esg_supplier_proposal', 'esg_geo_record', 'esg_geo_review')
 TABLES = [t for t in tenancy.PROTECTED if t not in LATER]
 
 

@@ -1,0 +1,165 @@
+{
+  "commit": "57300bb",
+  "uncommitted_changes": false,
+  "fixture": "53e836042f39",
+  "dataset": {
+    "id": "shapla-textiles-demo",
+    "version": "1.0.0",
+    "sha256": "e3fbd5687c193da0f331af7112e0fbd40137482c647bf0d49138a1e7793942e4",
+    "notice": "Everything here is fictional: the company, the factories, the utilities, the bills and the readings. Do not use any value as a real factor or statistic."
+  },
+  "runtime": "offline_local",
+  "network": "refused",
+  "presenter": "automated browser, not a person",
+  "segment": "observatory",
+  "browser": "chromium 161.0.8219.4",
+  "language": "en",
+  "theme": "light",
+  "passed": 3,
+  "runs": [
+    {
+      "run": 1,
+      "pass": true,
+      "steps": [
+        {
+          "name": "1-genuine-image",
+          "ms": 6140
+        },
+        {
+          "name": "2-its-origin",
+          "ms": 469
+        },
+        {
+          "name": "3-the-area",
+          "ms": 15
+        },
+        {
+          "name": "4-second-date",
+          "ms": 153
+        },
+        {
+          "name": "5-what-changed",
+          "ms": 958
+        },
+        {
+          "name": "6-what-cannot-be-seen",
+          "ms": 208
+        },
+        {
+          "name": "7-field-evidence",
+          "ms": 864
+        },
+        {
+          "name": "8-green-is-not-carbon",
+          "ms": 839
+        },
+        {
+          "name": "9-summary",
+          "ms": 4943
+        },
+        {
+          "name": "10-what-is-needed",
+          "ms": 46
+        }
+      ],
+      "started": "2026-12-24T21:03:15.925Z",
+      "seconds": 16.296
+    },
+    {
+      "run": 2,
+      "pass": true,
+      "steps": [
+        {
+          "name": "1-genuine-image",
+          "ms": 3647
+        },
+        {
+          "name": "2-its-origin",
+          "ms": 430
+        },
+        {
+          "name": "3-the-area",
+          "ms": 9
+        },
+        {
+          "name": "4-second-date",
+          "ms": 109
+        },
+        {
+          "name": "5-what-changed",
+          "ms": 944
+        },
+        {
+          "name": "6-what-cannot-be-seen",
+          "ms": 100
+        },
+        {
+          "name": "7-field-evidence",
+          "ms": 797
+        },
+        {
+          "name": "8-green-is-not-carbon",
+          "ms": 799
+        },
+        {
+          "name": "9-summary",
+          "ms": 3427
+        },
+        {
+          "name": "10-what-is-needed",
+          "ms": 23
+        }
+      ],
+      "started": "2026-12-24T21:03:32.221Z",
+      "seconds": 11.92
+    },
+    {
+      "run": 3,
+      "pass": true,
+      "steps": [
+        {
+          "name": "1-genuine-image",
+          "ms": 1396
+        },
+        {
+          "name": "2-its-origin",
+          "ms": 435
+        },
+        {
+          "name": "3-the-area",
+          "ms": 18
+        },
+        {
+          "name": "4-second-date",
+          "ms": 115
+        },
+        {
+          "name": "5-what-changed",
+          "ms": 860
+        },
+        {
+          "name": "6-what-cannot-be-seen",
+          "ms": 97
+        },
+        {
+          "name": "7-field-evidence",
+          "ms": 828
+        },
+        {
+          "name": "8-green-is-not-carbon",
+          "ms": 844
+        },
+        {
+          "name": "9-summary",
+          "ms": 2948
+        },
+        {
+          "name": "10-what-is-needed",
+          "ms": 33
+        }
+      ],
+      "started": "2026-12-24T21:03:44.141Z",
+      "seconds": 9.204
+    }
+  ]
+}

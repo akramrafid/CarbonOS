@@ -18,7 +18,7 @@ env:
   NEXT_PUBLIC_FASTAPI_API_URL: http://127.0.0.1:8100
   NEXT_PUBLIC_E2E_TEST_HOOK: "true"
   QA_COMMIT: ${{ github.sha }}  # recorded in each screenshot manifest; the baseline step overrides it
-  ENTERPRISE_ROUTES: "/platform/esg,/platform/esg?section=ledger,/platform/esg?section=evidence,/platform/esg?section=factors,/platform/esg?section=compliance,/platform/esg?section=copilot,/platform/esg?section=settings,/carbon-monitoring,/platform/carbon-registry,/platform/marketplace"
+  ENTERPRISE_ROUTES: "/platform/esg,/platform/esg?section=ledger,/platform/esg?section=evidence,/platform/esg?section=factors,/platform/esg?section=compliance,/platform/esg?section=copilot,/platform/esg?section=settings,/platform/esg?section=observatory,/platform/carbon-registry,/platform/marketplace"
   PUBLIC_ROUTES: "/,/solutions,/pilot"
 
 jobs:
@@ -100,7 +100,7 @@ jobs:
           QA_BASE_URL: http://127.0.0.1:3000
           QA_OUT_FILE: lighthouse.json
           QA_RUNS: "3"
-          QA_ROUTES: "/,/platform/esg,/platform/esg?section=ledger,/platform/esg?section=evidence,/carbon-monitoring,/platform/marketplace"
+          QA_ROUTES: "/,/platform/esg,/platform/esg?section=ledger,/platform/esg?section=evidence,/platform/esg?section=observatory,/platform/marketplace"
         run: node scripts/run_lighthouse_baseline.mjs
 
       - name: Before screenshots from the Phase 02 baseline build

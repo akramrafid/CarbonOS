@@ -1,0 +1,1552 @@
+[
+ {
+  "tile": "dw_33p0446952912_-19p7787157242-20190807",
+  "state": "ok",
+  "item": "S2A_36KWD_20190807_1_L2A",
+  "baseline": "05.00",
+  "labelled": 12599
+ },
+ {
+  "tile": "dw_39p8506792646_-16p2929491086-20190831",
+  "state": "ok",
+  "item": "S2A_37LEC_20190831_1_L2A",
+  "baseline": "05.00",
+  "labelled": 47552
+ },
+ {
+  "tile": "dw_9p8562223893_35p9476847750-20170414",
+  "state": "no scene in the archive"
+ },
+ {
+  "tile": "dw_44p9751179144_-19p6204352999-20190623",
+  "state": "ok",
+  "item": "S2A_38KMD_20190623_1_L2A",
+  "baseline": "05.00",
+  "labelled": 52803
+ },
+ {
+  "tile": "dw_22p2525598847_-33p6300514861-20190207",
+  "state": "ok",
+  "item": "S2A_34HFH_20190207_0_L2A",
+  "baseline": "02.11",
+  "labelled": 50223
+ },
+ {
+  "tile": "dw_22p8902144389_-29p5939006681-20190113",
+  "state": "ok",
+  "item": "S2B_34JFN_20190113_0_L2A",
+  "baseline": "02.11",
+  "labelled": 49490
+ },
+ {
+  "tile": "dw_38p4575598557_18p1060635452-20190527",
+  "state": "ok",
+  "item": "S2B_37QDA_20190527_1_L2A",
+  "baseline": "05.00",
+  "labelled": 56888
+ },
+ {
+  "tile": "dw_35p7258753889_23p9309630213-20191104",
+  "state": "ok",
+  "item": "S2A_36QYM_20191104_1_L2A",
+  "baseline": "05.00",
+  "labelled": 59242
+ },
+ {
+  "tile": "dw_40p8352183080_9p1623202552-20181215",
+  "state": "left out: ValueError: tile reaches over the edge of the image"
+ },
+ {
+  "tile": "dw_43p7886918872_-23p5855397912-20190921",
+  "state": "left out: ValueError: tile reaches over the edge of the image"
+ },
+ {
+  "tile": "dw_34p8147866077_28p5174980418-20170421",
+  "state": "no scene in the archive"
+ },
+ {
+  "tile": "dw_39p8690941522_10p0337619091-20190203",
+  "state": "ok",
+  "item": "S2B_37PEM_20190203_0_L2A",
+  "baseline": "02.11",
+  "labelled": 47201
+ },
+ {
+  "tile": "dw_35p0221595322_31p0832596915-20190516",
+  "state": "ok",
+  "item": "S2B_36RXV_20190516_1_L2A",
+  "baseline": "05.00",
+  "labelled": 42478
+ },
+ {
+  "tile": "dw_45p8881429431_-16p1310714020-20190807",
+  "state": "ok",
+  "item": "S2B_38LNH_20190807_1_L2A",
+  "baseline": "05.00",
+  "labelled": 58800
+ },
+ {
+  "tile": "dw_28p5301207950_31p0400923031-20170420",
+  "state": "no scene in the archive"
+ },
+ {
+  "tile": "dw_-15p3636619060_11p6849145165-20190306",
+  "state": "ok",
+  "item": "S2A_28PDT_20190306_0_L2A",
+  "baseline": "02.11",
+  "labelled": 49885
+ },
+ {
+  "tile": "dw_0p6439946875_5p8141496902-20190305",
+  "state": "left out: ValueError: another projection"
+ },
+ {
+  "tile": "dw_-16p1292451883_11p9601066177-20190115",
+  "state": "ok",
+  "item": "S2A_28PCU_20190115_0_L2A",
+  "baseline": "02.11",
+  "labelled": 19485
+ },
+ {
+  "tile": "dw_43p5546675652_-21p4298683316-20190810",
+  "state": "ok",
+  "item": "S2B_38KLB_20190810_1_L2A",
+  "baseline": "05.00",
+  "labelled": 51625
+ },
+ {
+  "tile": "dw_-11p6487842383_7p0983794960-20190223",
+  "state": "left out: ValueError: another projection"
+ },
+ {
+  "tile": "dw_-15p4808018791_12p0977026683-20190115",
+  "state": "ok",
+  "item": "S2A_28PDU_20190115_0_L2A",
+  "baseline": "02.11",
+  "labelled": 33018
+ },
+ {
+  "tile": "dw_-16p5981177246_14p0699127272-20191020",
+  "state": "ok",
+  "item": "S2B_28PCA_20191020_1_L2A",
+  "baseline": "05.00",
+  "labelled": 46266
+ },
+ {
+  "tile": "dw_-12p2609572603_7p5111676478-20190223",
+  "state": "left out: ValueError: tile reaches over the edge of the image"
+ },
+ {
+  "tile": "dw_-12p6654742990_8p6119360527-20181223",
+  "state": "ok",
+  "item": "S2A_28PGQ_20181223_0_L2A",
+  "baseline": "02.11",
+  "labelled": 0
+ },
+ {
+  "tile": "dw_49p3644571640_-12p2235234286-20190625",
+  "state": "ok",
+  "item": "S2B_39LUG_20190625_3_L2A",
+  "baseline": "05.00",
+  "labelled": 0
+ },
+ {
+  "tile": "dw_-16p3137812376_13p3819324741-20191030",
+  "state": "ok",
+  "item": "S2B_28PCV_20191030_1_L2A",
+  "baseline": "05.00",
+  "labelled": 43609
+ },
+ {
+  "tile": "dw_72p8314397499_19p1609665999-20190329",
+  "state": "left out: ValueError: another projection"
+ },
+ {
+  "tile": "dw_94p4985339347_27p0498068352-20190119",
+  "state": "ok",
+  "item": "S2A_46RFQ_20190119_0_L2A",
+  "baseline": "02.11",
+  "labelled": 28770
+ },
+ {
+  "tile": "dw_89p5106586237_23p3347134686-20191014",
+  "state": "ok",
+  "item": "S2B_45QYF_20191014_1_L2A",
+  "baseline": "05.00",
+  "labelled": 49488
+ },
+ {
+  "tile": "dw_111p5692368237_-6p8905523165-20190628",
+  "state": "ok",
+  "item": "S2A_49MEN_20190628_1_L2A",
+  "baseline": "05.00",
+  "labelled": 43960
+ },
+ {
+  "tile": "dw_98p6305241673_22p8301946164-20190207",
+  "state": "ok",
+  "item": "S2B_47QMF_20190207_0_L2A",
+  "baseline": "02.11",
+  "labelled": 45646
+ },
+ {
+  "tile": "dw_107p9459135480_22p1422143633-20190923",
+  "state": "ok",
+  "item": "S2B_48QYK_20190923_1_L2A",
+  "baseline": "05.00",
+  "labelled": 54150
+ },
+ {
+  "tile": "dw_85p1580394604_26p6828840336-20190327",
+  "state": "ok",
+  "item": "S2B_45RUK_20190327_1_L2A",
+  "baseline": "05.00",
+  "labelled": 56820
+ },
+ {
+  "tile": "dw_85p0142951733_21p0414459584-20190309",
+  "state": "ok",
+  "item": "S2A_45QTD_20190309_0_L2A",
+  "baseline": "02.11",
+  "labelled": 36732
+ },
+ {
+  "tile": "dw_120p3938551259_27p2332682361-20190330",
+  "state": "ok",
+  "item": "S2A_51RTL_20190330_1_L2A",
+  "baseline": "05.00",
+  "labelled": 23042
+ },
+ {
+  "tile": "dw_48p9149032073_-12p9789527261-20190605",
+  "state": "ok",
+  "item": "S2B_39LTF_20190605_1_L2A",
+  "baseline": "05.00",
+  "labelled": 29561
+ },
+ {
+  "tile": "dw_110p7692569994_-7p7619939704-20190713",
+  "state": "ok",
+  "item": "S2B_49MDM_20190713_1_L2A",
+  "baseline": "05.00",
+  "labelled": 54138
+ },
+ {
+  "tile": "dw_79p4808318425_18p7481784481-20190325",
+  "state": "ok",
+  "item": "S2A_44QLF_20190325_1_L2A",
+  "baseline": "05.00",
+  "labelled": 50898
+ },
+ {
+  "tile": "dw_99p7495777373_18p2895249460-20190224",
+  "state": "ok",
+  "item": "S2B_47QNA_20190224_0_L2A",
+  "baseline": "02.11",
+  "labelled": 53661
+ },
+ {
+  "tile": "dw_77p8319653978_11p8225105671-20190330",
+  "state": "ok",
+  "item": "S2B_43PHP_20190330_1_L2A",
+  "baseline": "05.00",
+  "labelled": 46298
+ },
+ {
+  "tile": "dw_79p3310738461_10p6300114618-20190401",
+  "state": "ok",
+  "item": "S2A_44PLS_20190401_1_L2A",
+  "baseline": "05.00",
+  "labelled": 56242
+ },
+ {
+  "tile": "dw_82p1709093201_18p7023130979-20190317",
+  "state": "ok",
+  "item": "S2B_44QPF_20190317_0_L2A",
+  "baseline": "02.11",
+  "labelled": 42838
+ },
+ {
+  "tile": "dw_77p3214471124_12p3270294194-20190325",
+  "state": "ok",
+  "item": "S2A_43PGP_20190325_1_L2A",
+  "baseline": "05.00",
+  "labelled": 3243
+ },
+ {
+  "tile": "dw_80p2301892962_8p0615518503-20181217",
+  "state": "ok",
+  "item": "S2B_44NMP_20181217_0_L2A",
+  "baseline": "02.11",
+  "labelled": 24226
+ },
+ {
+  "tile": "dw_76p0227625521_13p6112592251-20190422",
+  "state": "left out: ValueError: tile reaches over the edge of the image"
+ },
+ {
+  "tile": "dw_106p8164288298_13p2443364235-20190215",
+  "state": "ok",
+  "item": "S2B_48PXV_20190215_0_L2A",
+  "baseline": "02.11",
+  "labelled": 6189
+ },
+ {
+  "tile": "dw_48p2358018093_-15p8702684302-20190625",
+  "state": "left out: ValueError: another projection"
+ },
+ {
+  "tile": "dw_106p5945642054_11p1803956642-20190225",
+  "state": "ok",
+  "item": "S2B_48PXT_20190225_0_L2A",
+  "baseline": "02.11",
+  "labelled": 23728
+ },
+ {
+  "tile": "dw_75p6978027949_32p3701874590-20181219",
+  "state": "ok",
+  "item": "S2B_43SER_20181219_0_L2A",
+  "baseline": "02.11",
+  "labelled": 48540
+ },
+ {
+  "tile": "dw_84p9135464396_28p2423059406-20190501",
+  "state": "ok",
+  "item": "S2A_45RTM_20190501_1_L2A",
+  "baseline": "05.00",
+  "labelled": 35705
+ },
+ {
+  "tile": "dw_81p2733633308_28p6550940924-20181230",
+  "state": "ok",
+  "item": "S2B_44RNS_20181230_0_L2A",
+  "baseline": "02.11",
+  "labelled": 59267
+ },
+ {
+  "tile": "dw_74p3755860693_33p1957637627-20191008",
+  "state": "ok",
+  "item": "S2B_43SDS_20191008_1_L2A",
+  "baseline": "05.00",
+  "labelled": 27576
+ },
+ {
+  "tile": "dw_79p4895668827_29p6641317969-20181218",
+  "state": "ok",
+  "item": "S2A_44RLT_20181218_1_L2A",
+  "baseline": "05.00",
+  "labelled": 55714
+ },
+ {
+  "tile": "dw_81p0430339698_29p2972089953-20190429",
+  "state": "ok",
+  "item": "S2B_44RMT_20190429_1_L2A",
+  "baseline": "05.00",
+  "labelled": 33914
+ },
+ {
+  "tile": "dw_73p1786808577_33p7920133154-20191028",
+  "state": "ok",
+  "item": "S2B_43SCT_20191028_1_L2A",
+  "baseline": "05.00",
+  "labelled": 54465
+ },
+ {
+  "tile": "dw_84p6960154003_27p9671138393-20190506",
+  "state": "ok",
+  "item": "S2B_45RTL_20190506_2_L2A",
+  "baseline": "05.00",
+  "labelled": 51849
+ },
+ {
+  "tile": "dw_72p5923588818_34p2048014672-20191011",
+  "state": "ok",
+  "item": "S2B_43SBT_20191011_1_L2A",
+  "baseline": "05.00",
+  "labelled": 19588
+ },
+ {
+  "tile": "dw_45p0483475803_-20p8336187789-20190812",
+  "state": "ok",
+  "item": "S2A_38KMB_20190812_1_L2A",
+  "baseline": "05.00",
+  "labelled": 55169
+ },
+ {
+  "tile": "dw_80p2873123112_29p2054782949-20190427",
+  "state": "ok",
+  "item": "S2A_44RMT_20190427_1_L2A",
+  "baseline": "05.00",
+  "labelled": 28114
+ },
+ {
+  "tile": "dw_132p9737351930_35p4431659228-20190522",
+  "state": "ok",
+  "item": "S2B_53SLV_20190522_1_L2A",
+  "baseline": "05.00",
+  "labelled": 62434
+ },
+ {
+  "tile": "dw_150p8120767582_-33p8135128870-20190525",
+  "state": "ok",
+  "item": "S2A_56HKH_20190525_1_L2A",
+  "baseline": "05.00",
+  "labelled": 56776
+ },
+ {
+  "tile": "dw_130p7777080529_33p5626865644-20190507",
+  "state": "ok",
+  "item": "S2A_52SFC_20190507_2_L2A",
+  "baseline": "05.00",
+  "labelled": 56643
+ },
+ {
+  "tile": "dw_129p4727739580_33p2416291129-20191101",
+  "state": "ok",
+  "item": "S2B_52SEB_20191101_1_L2A",
+  "baseline": "05.00",
+  "labelled": 60542
+ },
+ {
+  "tile": "dw_149p4255703649_-33p4924554355-20190212",
+  "state": "left out: ValueError: tile reaches over the edge of the image"
+ },
+ {
+  "tile": "dw_121p7866248848_29p9393238982-20181217",
+  "state": "ok",
+  "item": "S2A_51RUP_20181217_0_L2A",
+  "baseline": "02.11",
+  "labelled": 48109
+ },
+ {
+  "tile": "dw_116p4947390477_33p7461479652-20190927",
+  "state": "ok",
+  "item": "S2B_50SMC_20190927_1_L2A",
+  "baseline": "05.00",
+  "labelled": 59960
+ },
+ {
+  "tile": "dw_47p6036428633_-15p7425649061-20190807",
+  "state": "ok",
+  "item": "S2B_38LQH_20190807_1_L2A",
+  "baseline": "05.00",
+  "labelled": 41291
+ },
+ {
+  "tile": "dw_150p6204854565_-29p6856313685-20191022",
+  "state": "ok",
+  "item": "S2A_56JKN_20191022_1_L2A",
+  "baseline": "05.00",
+  "labelled": 21767
+ },
+ {
+  "tile": "dw_75p1276684753_32p1408607080-20181219",
+  "state": "ok",
+  "item": "S2B_43SER_20181219_0_L2A",
+  "baseline": "02.11",
+  "labelled": 51469
+ },
+ {
+  "tile": "dw_72p1668513125_35p1221084713-20190613",
+  "state": "left out: ValueError: another projection"
+ },
+ {
+  "tile": "dw_24p2688586123_-12p8071824930-20190625",
+  "state": "left out: ValueError: another projection"
+ },
+ {
+  "tile": "dw_45p0577736862_-19p6869850238-20190916",
+  "state": "ok",
+  "item": "S2B_38KND_20190916_1_L2A",
+  "baseline": "05.00",
+  "labelled": 37473
+ },
+ {
+  "tile": "dw_87p3491492766_26p7287493838-20190202",
+  "state": "ok",
+  "item": "S2B_45RWK_20190202_0_L2A",
+  "baseline": "02.11",
+  "labelled": 61676
+ },
+ {
+  "tile": "dw_142p3554346233_-10p8808377844-20190510",
+  "state": "ok",
+  "item": "S2A_54LXP_20190510_1_L2A",
+  "baseline": "05.00",
+  "labelled": 44597
+ },
+ {
+  "tile": "dw_150p3615171874_-29p2269778664-20191022",
+  "state": "ok",
+  "item": "S2A_56JKN_20191022_1_L2A",
+  "baseline": "05.00",
+  "labelled": 58388
+ },
+ {
+  "tile": "dw_88p1352904041_26p6828840336-20181231",
+  "state": "ok",
+  "item": "S2B_45RXK_20181231_0_L2A",
+  "baseline": "02.11",
+  "labelled": 42305
+ },
+ {
+  "tile": "dw_85p4153719505_26p8204800842-20190327",
+  "state": "ok",
+  "item": "S2B_45RUK_20190327_1_L2A",
+  "baseline": "05.00",
+  "labelled": 57333
+ },
+ {
+  "tile": "dw_143p5272500789_-13p7244894971-20190907",
+  "state": "ok",
+  "item": "S2A_54LYK_20190907_1_L2A",
+  "baseline": "05.00",
+  "labelled": 39945
+ },
+ {
+  "tile": "dw_81p3382966252_28p1964405904-20181230",
+  "state": "ok",
+  "item": "S2B_44RNS_20181230_0_L2A",
+  "baseline": "02.11",
+  "labelled": 56417
+ },
+ {
+  "tile": "dw_79p9700062424_29p0678822443-20181218",
+  "state": "ok",
+  "item": "S2A_44RLT_20181218_1_L2A",
+  "baseline": "05.00",
+  "labelled": 60324
+ },
+ {
+  "tile": "dw_79p5320063247_28p9761515439-20181218",
+  "state": "ok",
+  "item": "S2A_44RLT_20181218_1_L2A",
+  "baseline": "05.00",
+  "labelled": 41122
+ },
+ {
+  "tile": "dw_7p3294590557_5p8600150404-20181226",
+  "state": "ok",
+  "item": "S2A_32NLM_20181226_0_L2A",
+  "baseline": "02.11",
+  "labelled": 52591
+ },
+ {
+  "tile": "dw_45p0896831579_-20p9712148295-20190812",
+  "state": "left out: ValueError: tile reaches over the edge of the image"
+ },
+ {
+  "tile": "dw_84p9880584034_27p0039414850-20190327",
+  "state": "left out: ValueError: tile reaches over the edge of the image"
+ },
+ {
+  "tile": "dw_47p4682339829_31p8656686068-20190220",
+  "state": "ok",
+  "item": "S2B_38SQA_20190220_0_L2A",
+  "baseline": "02.11",
+  "labelled": 11743
+ },
+ {
+  "tile": "dw_49p4130270225_30p9483616027-20190727",
+  "state": "ok",
+  "item": "S2B_39RUQ_20190727_1_L2A",
+  "baseline": "05.00",
+  "labelled": 43058
+ },
+ {
+  "tile": "dw_106p3815784583_35p8100887244-20191029",
+  "state": "ok",
+  "item": "S2B_48SXE_20191029_1_L2A",
+  "baseline": "05.00",
+  "labelled": 51965
+ },
+ {
+  "tile": "dw_70p8228304348_33p7461479652-20191021",
+  "state": "ok",
+  "item": "S2B_42SXC_20191021_1_L2A",
+  "baseline": "05.00",
+  "labelled": 44540
+ },
+ {
+  "tile": "dw_116p6402902256_6p0434764413-20190302",
+  "state": "ok",
+  "item": "S2B_50NMM_20190302_0_L2A",
+  "baseline": "02.11",
+  "labelled": 56418
+ },
+ {
+  "tile": "dw_106p3448576363_35p4431659228-20191029",
+  "state": "ok",
+  "item": "S2B_48SXE_20191029_1_L2A",
+  "baseline": "05.00",
+  "labelled": 58565
+ },
+ {
+  "tile": "dw_120p8842332005_-33p2172633343-20190715",
+  "state": "ok",
+  "item": "S2B_51HTD_20190715_1_L2A",
+  "baseline": "05.00",
+  "labelled": 7050
+ },
+ {
+  "tile": "dw_115p9426052088_-34p5932238405-20190812",
+  "state": "ok",
+  "item": "S2A_50HMG_20190812_1_L2A",
+  "baseline": "05.00",
+  "labelled": 2950
+ },
+ {
+  "tile": "dw_115p0953668215_-29p2728432167-20190731",
+  "state": "ok",
+  "item": "S2B_50JLN_20190731_1_L2A",
+  "baseline": "05.00",
+  "labelled": 6382
+ },
+ {
+  "tile": "dw_81p4236952477_16p4090455876-20190101",
+  "state": "ok",
+  "item": "S2A_44QND_20190101_0_L2A",
+  "baseline": "02.11",
+  "labelled": 33965
+ },
+ {
+  "tile": "dw_71p5110571120_33p9754747162-20191011",
+  "state": "ok",
+  "item": "S2B_42SYC_20191011_1_L2A",
+  "baseline": "05.00",
+  "labelled": 43906
+ },
+ {
+  "tile": "dw_76p2701350463_31p3611497545-20190331",
+  "state": "ok",
+  "item": "S2A_43RFQ_20190331_1_L2A",
+  "baseline": "05.00",
+  "labelled": 49793
+ },
+ {
+  "tile": "dw_73p1149788229_33p9754747162-20191028",
+  "state": "ok",
+  "item": "S2B_43SCT_20191028_1_L2A",
+  "baseline": "05.00",
+  "labelled": 39388
+ },
+ {
+  "tile": "dw_50p1319058463_26p4076919324-20190930",
+  "state": "ok",
+  "item": "S2A_39RVK_20190930_1_L2A",
+  "baseline": "05.00",
+  "labelled": 53275
+ },
+ {
+  "tile": "dw_137p7928997657_-32p5292830812-20190214",
+  "state": "left out: ValueError: another projection"
+ },
+ {
+  "tile": "dw_76p3674443319_16p3173148872-20190402",
+  "state": "ok",
+  "item": "S2B_43QFU_20190402_1_L2A",
+  "baseline": "05.00",
+  "labelled": 44698
+ },
+ {
+  "tile": "dw_80p2906159963_13p1067403729-20190511",
+  "state": "ok",
+  "item": "S2A_44PMV_20190511_1_L2A",
+  "baseline": "05.00",
+  "labelled": 63133
+ },
+ {
+  "tile": "dw_70p7175323092_22p6467332155-20191008",
+  "state": "ok",
+  "item": "S2B_42QXL_20191008_1_L2A",
+  "baseline": "05.00",
+  "labelled": 58333
+ },
+ {
+  "tile": "dw_104p4779163736_-1p6619023931-20190905",
+  "state": "ok",
+  "item": "S2A_48MVD_20190905_1_L2A",
+  "baseline": "05.00",
+  "labelled": 40258
+ },
+ {
+  "tile": "dw_109p2043317643_-0p1483458364-20190714",
+  "state": "left out: ValueError: tile reaches over the edge of the image"
+ },
+ {
+  "tile": "dw_109p2045930911_-0p1942111866-20190714",
+  "state": "left out: ValueError: tile reaches over the edge of the image"
+ },
+ {
+  "tile": "dw_115p6977747617_5p4930922388-20190302",
+  "state": "ok",
+  "item": "S2B_50NLM_20190302_0_L2A",
+  "baseline": "02.11",
+  "labelled": 16991
+ },
+ {
+  "tile": "dw_116p1440031366_-1p8453637939-20190215",
+  "state": "ok",
+  "item": "S2A_50MLD_20190215_0_L2A",
+  "baseline": "02.11",
+  "labelled": 39245
+ },
+ {
+  "tile": "dw_139p1145221115_-7p6702632700-20191018",
+  "state": "ok",
+  "item": "S2B_54MTS_20191018_1_L2A",
+  "baseline": "05.00",
+  "labelled": 41233
+ },
+ {
+  "tile": "dw_72p2700233150_22p0963490131-20191015",
+  "state": "left out: ValueError: another projection"
+ },
+ {
+  "tile": "dw_100p1421878843_7p6487636984-20190323",
+  "state": "ok",
+  "item": "S2B_47NPJ_20190323_1_L2A",
+  "baseline": "05.00",
+  "labelled": 59650
+ },
+ {
+  "tile": "dw_106p4326264819_9p7585698079-20190113",
+  "state": "ok",
+  "item": "S2B_48PXR_20190113_0_L2A",
+  "baseline": "02.11",
+  "labelled": 57875
+ },
+ {
+  "tile": "dw_98p6565682244_1p7779988722-20190313",
+  "state": "ok",
+  "item": "S2B_47NMB_20190313_0_L2A",
+  "baseline": "02.11",
+  "labelled": 55704
+ },
+ {
+  "tile": "dw_-40p2238009060_-20p2454631116-20190809",
+  "state": "ok",
+  "item": "S2B_24KUC_20190809_1_L2A",
+  "baseline": "05.00",
+  "labelled": 48039
+ },
+ {
+  "tile": "dw_-43p3115886667_-22p9793977120-20181215",
+  "state": "ok",
+  "item": "S2B_23KPQ_20181215_0_L2A",
+  "baseline": "02.11",
+  "labelled": 43876
+ },
+ {
+  "tile": "dw_-49p6975928365_-23p2761735075-20190209",
+  "state": "ok",
+  "item": "S2B_22KFV_20190209_0_L2A",
+  "baseline": "02.11",
+  "labelled": 33404
+ },
+ {
+  "tile": "dw_-61p4600354668_-11p4366179104-20190617",
+  "state": "ok",
+  "item": "S2B_20LPN_20190617_1_L2A",
+  "baseline": "05.00",
+  "labelled": 43100
+ },
+ {
+  "tile": "dw_-67p4539040742_3p8788117757-20190301",
+  "state": "ok",
+  "item": "S2B_19NFE_20190301_0_L2A",
+  "baseline": "02.11",
+  "labelled": 54626
+ },
+ {
+  "tile": "dw_-73p7590235248_-10p7441410543-20190702",
+  "state": "ok",
+  "item": "S2B_18LXP_20190702_1_L2A",
+  "baseline": "05.00",
+  "labelled": 42775
+ },
+ {
+  "tile": "dw_-88p6157110548_18p5287442236-20190110",
+  "state": "ok",
+  "item": "S2B_16QCF_20190110_0_L2A",
+  "baseline": "02.11",
+  "labelled": 49627
+ },
+ {
+  "tile": "dw_-92p0891199073_14p7291147213-20190212",
+  "state": "ok",
+  "item": "S2B_15PWS_20190212_0_L2A",
+  "baseline": "02.11",
+  "labelled": 31327
+ },
+ {
+  "tile": "dw_-34p9948318364_-7p1657444177-20190607",
+  "state": "ok",
+  "item": "S2B_25MBN_20190607_1_L2A",
+  "baseline": "05.00",
+  "labelled": 24367
+ },
+ {
+  "tile": "dw_-35p9437768762_-9p0003584260-20190319",
+  "state": "left out: ValueError: another projection"
+ },
+ {
+  "tile": "dw_-36p6260069619_-5p1233873527-20190605",
+  "state": "ok",
+  "item": "S2A_24MYV_20190605_1_L2A",
+  "baseline": "05.00",
+  "labelled": 23206
+ },
+ {
+  "tile": "dw_-36p7379995966_-5p1863397942-20190605",
+  "state": "ok",
+  "item": "S2A_24MYV_20190605_1_L2A",
+  "baseline": "05.00",
+  "labelled": 28207
+ },
+ {
+  "tile": "dw_-37p7561031964_-4p4983595411-20190809",
+  "state": "ok",
+  "item": "S2B_24MXA_20190809_1_L2A",
+  "baseline": "05.00",
+  "labelled": 53599
+ },
+ {
+  "tile": "dw_-38p2569843796_-9p3591873423-20181227",
+  "state": "ok",
+  "item": "S2A_24LWQ_20181227_0_L2A",
+  "baseline": "02.11",
+  "labelled": 37278
+ },
+ {
+  "tile": "dw_-40p5443792369_-9p3951601660-20190603",
+  "state": "ok",
+  "item": "S2B_24LUQ_20190603_1_L2A",
+  "baseline": "05.00",
+  "labelled": 37265
+ },
+ {
+  "tile": "dw_-42p7274494026_-5p2223126179-20190810",
+  "state": "ok",
+  "item": "S2A_23MQQ_20190810_1_L2A",
+  "baseline": "05.00",
+  "labelled": 45113
+ },
+ {
+  "tile": "dw_-44p4934414392_-3p9227943621-20190709",
+  "state": "ok",
+  "item": "S2B_23MNR_20190709_1_L2A",
+  "baseline": "05.00",
+  "labelled": 31999
+ },
+ {
+  "tile": "dw_-101p3340155395_19p1492754322-20190415",
+  "state": "ok",
+  "item": "S2B_14QKG_20190415_1_L2A",
+  "baseline": "05.00",
+  "labelled": 17044
+ },
+ {
+  "tile": "dw_-66p1236633687_-17p4081066430-20190618",
+  "state": "ok",
+  "item": "S2A_19KHA_20190618_1_L2A",
+  "baseline": "05.00",
+  "labelled": 43656
+ },
+ {
+  "tile": "dw_-99p7961188430_16p7795656716-20190402",
+  "state": "ok",
+  "item": "S2B_14QMD_20190402_1_L2A",
+  "baseline": "05.00",
+  "labelled": 45117
+ },
+ {
+  "tile": "dw_-103p1215801829_19p6349085521-20190207",
+  "state": "ok",
+  "item": "S2B_13QFB_20190207_0_L2A",
+  "baseline": "02.11",
+  "labelled": 54010
+ },
+ {
+  "tile": "dw_-107p4616080181_28p4527469592-20181220",
+  "state": "ok",
+  "item": "S2A_13RBM_20181220_1_L2A",
+  "baseline": "05.00",
+  "labelled": 55723
+ },
+ {
+  "tile": "dw_-99p8163829357_21p3930803099-20190430",
+  "state": "ok",
+  "item": "S2A_14QMJ_20190430_1_L2A",
+  "baseline": "05.00",
+  "labelled": 33939
+ },
+ {
+  "tile": "dw_-110p5317350010_32p2074104318-20190420",
+  "state": "ok",
+  "item": "S2B_12SWA_20190420_1_L2A",
+  "baseline": "05.00",
+  "labelled": 53173
+ },
+ {
+  "tile": "dw_-86p5002648303_14p4827008790-20190323",
+  "state": "left out: ValueError: tile reaches over the edge of the image"
+ },
+ {
+  "tile": "dw_-103p0874414996_20p9497152579-20190329",
+  "state": "ok",
+  "item": "S2B_13QFD_20190329_1_L2A",
+  "baseline": "05.00",
+  "labelled": 52534
+ },
+ {
+  "tile": "dw_-105p1458977892_24p8024046752-20190116",
+  "state": "ok",
+  "item": "S2A_13RDH_20190116_0_L2A",
+  "baseline": "02.11",
+  "labelled": 39474
+ },
+ {
+  "tile": "dw_-100p7724734147_25p2610581772-20190410",
+  "state": "ok",
+  "item": "S2A_14RLN_20190410_1_L2A",
+  "baseline": "05.00",
+  "labelled": 54124
+ },
+ {
+  "tile": "dw_-96p9936356357_18p1060635452-20190310",
+  "state": "ok",
+  "item": "S2B_14QQF_20190310_0_L2A",
+  "baseline": "02.11",
+  "labelled": 49390
+ },
+ {
+  "tile": "dw_34p5390725317_0p8606918681-20181218",
+  "state": "ok",
+  "item": "S2B_36NXF_20181218_0_L2A",
+  "baseline": "02.11",
+  "labelled": 60383
+ },
+ {
+  "tile": "dw_-89p9288115936_14p7578929802-20181231",
+  "state": "left out: ValueError: another projection"
+ },
+ {
+  "tile": "dw_-78p2257063344_35p7552301683-20190205",
+  "state": "left out: ValueError: another projection"
+ },
+ {
+  "tile": "dw_-59p9310945791_-16p1715408286-20190624",
+  "state": "left out: ValueError: another projection"
+ },
+ {
+  "tile": "dw_-69p5585363945_6p0236913882-20190123",
+  "state": "ok",
+  "item": "S2B_19NDG_20190123_0_L2A",
+  "baseline": "02.11",
+  "labelled": 46613
+ },
+ {
+  "tile": "dw_-92p6792117667_30p0715240252-20181210",
+  "state": "ok",
+  "item": "S2B_15RWP_20181210_0_L2A",
+  "baseline": "02.11",
+  "labelled": 49622
+ },
+ {
+  "tile": "dw_-93p3191639801_30p1659526874-20190320",
+  "state": "ok",
+  "item": "S2B_15RVP_20190320_0_L2A",
+  "baseline": "02.11",
+  "labelled": 41619
+ },
+ {
+  "tile": "dw_-93p5757539850_30p0580342163-20190320",
+  "state": "ok",
+  "item": "S2B_15RVP_20190320_0_L2A",
+  "baseline": "02.11",
+  "labelled": 43099
+ },
+ {
+  "tile": "dw_-97p6787272009_26p1774658607-20181213",
+  "state": "ok",
+  "item": "S2B_14RPQ_20181213_0_L2A",
+  "baseline": "02.11",
+  "labelled": 46028
+ },
+ {
+  "tile": "dw_-57p8546943152_-16p5681412098-20190830",
+  "state": "left out: ValueError: tile reaches over the edge of the image"
+ },
+ {
+  "tile": "dw_-64p9202000431_-30p1442848706-20190408",
+  "state": "ok",
+  "item": "S2B_20JLM_20190408_1_L2A",
+  "baseline": "05.00",
+  "labelled": 45916
+ },
+ {
+  "tile": "dw_-59p3986532537_-33p4924554355-20190608",
+  "state": "left out: ValueError: tile reaches over the edge of the image"
+ },
+ {
+  "tile": "dw_-47p9777082120_-18p4944859184-20190609",
+  "state": "left out: ValueError: another projection"
+ },
+ {
+  "tile": "dw_-82p3838887332_28p1334881489-20190129",
+  "state": "ok",
+  "item": "S2A_17RLM_20190129_1_L2A",
+  "baseline": "05.00",
+  "labelled": 51665
+ },
+ {
+  "tile": "dw_-85p9892538565_31p5598996054-20190110",
+  "state": "ok",
+  "item": "S2B_16REV_20190110_0_L2A",
+  "baseline": "02.11",
+  "labelled": 49178
+ },
+ {
+  "tile": "dw_-87p3011863105_31p0293004560-20190110",
+  "state": "ok",
+  "item": "S2B_16RDV_20190110_0_L2A",
+  "baseline": "02.11",
+  "labelled": 54655
+ },
+ {
+  "tile": "dw_-79p7069263339_33p7461479652-20190404",
+  "state": "ok",
+  "item": "S2B_17SPT_20190404_1_L2A",
+  "baseline": "05.00",
+  "labelled": 44780
+ },
+ {
+  "tile": "dw_-59p3362882867_-33p7217821866-20190409",
+  "state": "ok",
+  "item": "S2B_21HTC_20190409_1_L2A",
+  "baseline": "05.00",
+  "labelled": 31530
+ },
+ {
+  "tile": "dw_-58p5289606806_-17p9441017160-20190828",
+  "state": "ok",
+  "item": "S2A_21KUA_20190828_1_L2A",
+  "baseline": "05.00",
+  "labelled": 3610
+ },
+ {
+  "tile": "dw_-81p3781380779_26p2700958817-20190129",
+  "state": "ok",
+  "item": "S2A_17RMK_20190129_1_L2A",
+  "baseline": "05.00",
+  "labelled": 53537
+ },
+ {
+  "tile": "dw_-58p2315603396_-19p8704464246-20190517",
+  "state": "ok",
+  "item": "S2A_21KUU_20190517_1_L2A",
+  "baseline": "05.00",
+  "labelled": 17184
+ },
+ {
+  "tile": "dw_-57p9177796946_-15p9718916571-20190909",
+  "state": "ok",
+  "item": "S2B_21LUC_20190909_1_L2A",
+  "baseline": "05.00",
+  "labelled": 12977
+ },
+ {
+  "tile": "dw_-60p4562124096_-32p3916870306-20190924",
+  "state": "ok",
+  "item": "S2A_20HQK_20190924_1_L2A",
+  "baseline": "05.00",
+  "labelled": 45133
+ },
+ {
+  "tile": "dw_-79p7677008417_-2p0746905450-20190820",
+  "state": "ok",
+  "item": "S2B_17MPT_20190820_1_L2A",
+  "baseline": "05.00",
+  "labelled": 58041
+ },
+ {
+  "tile": "dw_-55p8568854660_-28p1262094615-20190926",
+  "state": "ok",
+  "item": "S2B_21JXJ_20190926_1_L2A",
+  "baseline": "05.00",
+  "labelled": 50569
+ },
+ {
+  "tile": "dw_-56p7864800011_-28p3096708623-20190213",
+  "state": "ok",
+  "item": "S2A_21JWJ_20190213_0_L2A",
+  "baseline": "02.11",
+  "labelled": 50969
+ },
+ {
+  "tile": "dw_-5p5002841466_32p9268669056-20190901",
+  "state": "ok",
+  "item": "S2B_30STB_20190901_1_L2A",
+  "baseline": "05.00",
+  "labelled": 47522
+ },
+ {
+  "tile": "dw_-59p0502088530_-28p5389976134-20190919",
+  "state": "ok",
+  "item": "S2B_21JTJ_20190919_1_L2A",
+  "baseline": "05.00",
+  "labelled": 46548
+ },
+ {
+  "tile": "dw_-72p9399705346_-13p0823745942-20190816",
+  "state": "ok",
+  "item": "S2A_18LYL_20190816_1_L2A",
+  "baseline": "05.00",
+  "labelled": 42386
+ },
+ {
+  "tile": "dw_-77p5865333314_-9p7800693794-20190608",
+  "state": "left out: ValueError: another projection"
+ },
+ {
+  "tile": "dw_-68p8902309961_-16p1094877078-20190815",
+  "state": "left out: ValueError: tile reaches over the edge of the image"
+ },
+ {
+  "tile": "dw_-67p4832906194_-28p1720748117-20190322",
+  "state": "ok",
+  "item": "S2B_19JFJ_20190322_0_L2A",
+  "baseline": "02.11",
+  "labelled": 32834
+ },
+ {
+  "tile": "dw_-69p0339649036_-15p8342956065-20190815",
+  "state": "ok",
+  "item": "S2B_19LDC_20190815_1_L2A",
+  "baseline": "05.00",
+  "labelled": 49938
+ },
+ {
+  "tile": "dw_-72p2623398623_-13p4951627461-20190818",
+  "state": "ok",
+  "item": "S2B_18LYL_20190818_1_L2A",
+  "baseline": "05.00",
+  "labelled": 31528
+ },
+ {
+  "tile": "dw_-77p4469081141_-9p7800693794-20190608",
+  "state": "left out: ValueError: another projection"
+ },
+ {
+  "tile": "dw_-72p8032683423_5p8600150404-20190215",
+  "state": "ok",
+  "item": "S2B_18NYM_20190215_0_L2A",
+  "baseline": "02.11",
+  "labelled": 14503
+ },
+ {
+  "tile": "dw_-64p7649590096_-21p4757336818-20190824",
+  "state": "ok",
+  "item": "S2A_20KLB_20190824_1_L2A",
+  "baseline": "05.00",
+  "labelled": 39726
+ },
+ {
+  "tile": "dw_-69p3961005418_-19p1824661715-20190308",
+  "state": "ok",
+  "item": "S2B_19KDU_20190308_0_L2A",
+  "baseline": "02.11",
+  "labelled": 54703
+ },
+ {
+  "tile": "dw_-118p0035365781_33p8378786656-20190921",
+  "state": "ok",
+  "item": "S2A_11SMT_20190921_1_L2A",
+  "baseline": "05.00",
+  "labelled": 63776
+ },
+ {
+  "tile": "dw_-70p3757497529_-32p9879365833-20190228",
+  "state": "ok",
+  "item": "S2A_19HCD_20190228_0_L2A",
+  "baseline": "02.11",
+  "labelled": 28227
+ },
+ {
+  "tile": "dw_-116p5777417835_32p2325914084-20190317",
+  "state": "ok",
+  "item": "S2B_11SNR_20190317_0_L2A",
+  "baseline": "02.11",
+  "labelled": 27859
+ },
+ {
+  "tile": "dw_-117p2887333221_33p1498984125-20181215",
+  "state": "ok",
+  "item": "S2A_11SMS_20181215_0_L2A",
+  "baseline": "02.11",
+  "labelled": 38587
+ },
+ {
+  "tile": "dw_-5p5752450756_35p4431659228-20170412",
+  "state": "no scene in the archive"
+ },
+ {
+  "tile": "dw_-104p5615434590_25p1747234004-20190121",
+  "state": "ok",
+  "item": "S2B_13REH_20190121_1_L2A",
+  "baseline": "05.00",
+  "labelled": 33270
+ },
+ {
+  "tile": "dw_-71p8353625474_-16p4098607856-20190609",
+  "state": "left out: ValueError: another projection"
+ },
+ {
+  "tile": "dw_-81p1123409937_-6p0317011509-20190321",
+  "state": "ok",
+  "item": "S2A_17MMP_20190321_0_L2A",
+  "baseline": "02.11",
+  "labelled": 27010
+ },
+ {
+  "tile": "dw_-112p6373489016_33p0482751856-20190702",
+  "state": "ok",
+  "item": "S2B_12SUB_20190702_1_L2A",
+  "baseline": "05.00",
+  "labelled": 20716
+ },
+ {
+  "tile": "dw_-114p4609433703_32p9943159501-20190503",
+  "state": "ok",
+  "item": "S2B_11SQS_20190503_1_L2A",
+  "baseline": "05.00",
+  "labelled": 48045
+ },
+ {
+  "tile": "dw_-100p3728788374_22p1422143633-20190430",
+  "state": "ok",
+  "item": "S2A_14QLK_20190430_1_L2A",
+  "baseline": "05.00",
+  "labelled": 48380
+ },
+ {
+  "tile": "dw_-70p9199675266_-17p2102561127-20190924",
+  "state": "ok",
+  "item": "S2B_19KBB_20190924_1_L2A",
+  "baseline": "05.00",
+  "labelled": 49114
+ },
+ {
+  "tile": "dw_-114p6047062778_33p6085519146-20191003",
+  "state": "ok",
+  "item": "S2B_11SQT_20191003_1_L2A",
+  "baseline": "05.00",
+  "labelled": 53552
+ },
+ {
+  "tile": "dw_-104p5261581168_32p9205716615-20181220",
+  "state": "ok",
+  "item": "S2A_13SES_20181220_1_L2A",
+  "baseline": "05.00",
+  "labelled": 57885
+ },
+ {
+  "tile": "dw_7p0867379523_4p8051119857-20181226",
+  "state": "ok",
+  "item": "S2A_32NKL_20181226_0_L2A",
+  "baseline": "02.11",
+  "labelled": 50416
+ },
+ {
+  "tile": "dw_-44p1180871358_-2p4416133466-20190614",
+  "state": "ok",
+  "item": "S2A_23MNT_20190614_1_L2A",
+  "baseline": "05.00",
+  "labelled": 26204
+ },
+ {
+  "tile": "dw_-79p0721649350_21p5918301608-20190103",
+  "state": "ok",
+  "item": "S2A_17QPD_20190103_0_L2A",
+  "baseline": "02.11",
+  "labelled": 56979
+ },
+ {
+  "tile": "dw_-81p4096828913_24p6648086246-20190129",
+  "state": "ok",
+  "item": "S2A_17RMH_20190129_1_L2A",
+  "baseline": "05.00",
+  "labelled": 50903
+ },
+ {
+  "tile": "dw_-95p9902271317_18p4729863469-20190310",
+  "state": "left out: ValueError: another projection"
+ },
+ {
+  "tile": "dw_-44p3572182413_-2p7168054478-20190927",
+  "state": "left out: ValueError: tile reaches over the edge of the image"
+ },
+ {
+  "tile": "dw_-34p9389246804_-8p1747821223-20190607",
+  "state": "ok",
+  "item": "S2B_25MBM_20190607_1_L2A",
+  "baseline": "05.00",
+  "labelled": 35427
+ },
+ {
+  "tile": "dw_-97p9906299360_22p4174064645-20190221",
+  "state": "ok",
+  "item": "S2B_14QNK_20190221_0_L2A",
+  "baseline": "02.11",
+  "labelled": 50960
+ },
+ {
+  "tile": "dw_-71p8956728628_11p1345303140-20181227",
+  "state": "left out: ValueError: another projection"
+ },
+ {
+  "tile": "dw_-71p7101167364_19p8030815028-20190305",
+  "state": "left out: ValueError: tile reaches over the edge of the image"
+ },
+ {
+  "tile": "dw_-80p3422186357_7p4194369474-20181219",
+  "state": "ok",
+  "item": "S2B_17NNJ_20181219_0_L2A",
+  "baseline": "02.11",
+  "labelled": 41172
+ },
+ {
+  "tile": "dw_32p9308336731_-26p2457301031-20190628",
+  "state": "ok",
+  "item": "S2A_36JVR_20190628_2_L2A",
+  "baseline": "05.00",
+  "labelled": 52116
+ },
+ {
+  "tile": "dw_34p7646188757_-0p1483458364-20190825",
+  "state": "ok",
+  "item": "S2B_36MXE_20190825_1_L2A",
+  "baseline": "05.00",
+  "labelled": 35488
+ },
+ {
+  "tile": "dw_27p8408228734_-12p3485289909-20190801",
+  "state": "ok",
+  "item": "S2B_35LNG_20190801_1_L2A",
+  "baseline": "05.00",
+  "labelled": 55570
+ },
+ {
+  "tile": "dw_27p8447099815_-21p9802525340-20190813",
+  "state": "ok",
+  "item": "S2A_35KNR_20190813_1_L2A",
+  "baseline": "05.00",
+  "labelled": 60226
+ },
+ {
+  "tile": "dw_-0p6481384406_6p8231873947-20190226",
+  "state": "ok",
+  "item": "S2A_30NYN_20190226_0_L2A",
+  "baseline": "02.11",
+  "labelled": 59898
+ },
+ {
+  "tile": "dw_34p5655738206_-18p9072740703-20191107",
+  "state": "ok",
+  "item": "S2B_36KXE_20191107_1_L2A",
+  "baseline": "05.00",
+  "labelled": 54974
+ },
+ {
+  "tile": "dw_35p2993165271_-16p7516026106-20190720",
+  "state": "ok",
+  "item": "S2B_36KYG_20190720_1_L2A",
+  "baseline": "05.00",
+  "labelled": 29957
+ },
+ {
+  "tile": "dw_30p3400909548_-2p3040172960-20190702",
+  "state": "ok",
+  "item": "S2B_36MTC_20190702_1_L2A",
+  "baseline": "05.00",
+  "labelled": 19825
+ },
+ {
+  "tile": "dw_10p9099812506_4p9885733865-20190417",
+  "state": "ok",
+  "item": "S2B_32NQL_20190417_1_L2A",
+  "baseline": "05.00",
+  "labelled": 29132
+ },
+ {
+  "tile": "dw_27p3453883464_-10p1011268309-20190612",
+  "state": "ok",
+  "item": "S2B_35LNJ_20190612_1_L2A",
+  "baseline": "05.00",
+  "labelled": 40525
+ },
+ {
+  "tile": "dw_35p8672835341_-0p6069993384-20190112",
+  "state": "ok",
+  "item": "S2A_36MZE_20190112_0_L2A",
+  "baseline": "02.11",
+  "labelled": 41820
+ },
+ {
+  "tile": "dw_35p1837906917_-14p4124697502-20190901",
+  "state": "ok",
+  "item": "S2B_36LYK_20190901_1_L2A",
+  "baseline": "05.00",
+  "labelled": 52049
+ },
+ {
+  "tile": "dw_49p6978250699_-15p9260263069-20190531",
+  "state": "ok",
+  "item": "S2A_39LUC_20190531_1_L2A",
+  "baseline": "05.00",
+  "labelled": 45876
+ },
+ {
+  "tile": "dw_35p7503238666_-18p0816977666-20190720",
+  "state": "ok",
+  "item": "S2B_36KYF_20190720_1_L2A",
+  "baseline": "05.00",
+  "labelled": 35574
+ },
+ {
+  "tile": "dw_22p9018027652_-11p1101645354-20190509",
+  "state": "ok",
+  "item": "S2B_34LGN_20190509_1_L2A",
+  "baseline": "05.00",
+  "labelled": 40471
+ },
+ {
+  "tile": "dw_32p0631383648_31p0400923031-20170404",
+  "state": "no scene in the archive"
+ },
+ {
+  "tile": "dw_-3p9589394764_15p8586613852-20191114",
+  "state": "ok",
+  "item": "S2B_30PUC_20191114_1_L2A",
+  "baseline": "05.00",
+  "labelled": 49625
+ },
+ {
+  "tile": "dw_32p3625875399_26p0407691307-20190203",
+  "state": "ok",
+  "item": "S2A_36RVP_20190203_0_L2A",
+  "baseline": "02.11",
+  "labelled": 53083
+ },
+ {
+  "tile": "dw_29p5484028296_-11p2018952358-20190808",
+  "state": "ok",
+  "item": "S2B_35LQH_20190808_1_L2A",
+  "baseline": "05.00",
+  "labelled": 47224
+ },
+ {
+  "tile": "dw_10p4815970131_35p5348966232-20180116",
+  "state": "no scene in the archive"
+ },
+ {
+  "tile": "dw_30p8573990343_27p8295177887-20190529",
+  "state": "ok",
+  "item": "S2B_36RTR_20190529_1_L2A",
+  "baseline": "05.00",
+  "labelled": 57191
+ },
+ {
+  "tile": "dw_22p2210659928_-18p6779473193-20190809",
+  "state": "ok",
+  "item": "S2A_34KFE_20190809_1_L2A",
+  "baseline": "05.00",
+  "labelled": 32683
+ },
+ {
+  "tile": "dw_55p4263415336_-21p2922722809-20190711",
+  "state": "ok",
+  "item": "S2A_40KCB_20190711_1_L2A",
+  "baseline": "05.00",
+  "labelled": 44061
+ },
+ {
+  "tile": "dw_36p0580993605_-18p4027552180-20190720",
+  "state": "left out: ValueError: another projection"
+ },
+ {
+  "tile": "dw_38p4870102525_8p4743400021-20181215",
+  "state": "ok",
+  "item": "S2B_37PDK_20181215_0_L2A",
+  "baseline": "02.11",
+  "labelled": 54775
+ },
+ {
+  "tile": "dw_28p3178612742_-28p0344787611-20190909",
+  "state": "left out: ValueError: tile reaches over the edge of the image"
+ },
+ {
+  "tile": "dw_39p4465810013_9p2081856054-20190203",
+  "state": "ok",
+  "item": "S2B_37PEL_20190203_0_L2A",
+  "baseline": "02.11",
+  "labelled": 46609
+ },
+ {
+  "tile": "dw_28p3275601956_-26p6585182550-20190805",
+  "state": "ok",
+  "item": "S2B_35JPL_20190805_1_L2A",
+  "baseline": "05.00",
+  "labelled": 43814
+ },
+ {
+  "tile": "dw_38p8030595976_8p8412628038-20181215",
+  "state": "ok",
+  "item": "S2B_37PDK_20181215_0_L2A",
+  "baseline": "02.11",
+  "labelled": 54892
+ },
+ {
+  "tile": "dw_27p6523895234_-27p2547678076-20190813",
+  "state": "ok",
+  "item": "S2A_35JNK_20190813_1_L2A",
+  "baseline": "05.00",
+  "labelled": 33159
+ },
+ {
+  "tile": "dw_26p3012056557_-30p3277462714-20190510",
+  "state": "ok",
+  "item": "S2B_35JMG_20190510_1_L2A",
+  "baseline": "05.00",
+  "labelled": 2642
+ },
+ {
+  "tile": "dw_37p8721508752_12p2352987190-20190117",
+  "state": "ok",
+  "item": "S2B_37PCP_20190117_0_L2A",
+  "baseline": "02.11",
+  "labelled": 10372
+ },
+ {
+  "tile": "dw_35p0158895477_-9p5048772782-20190628",
+  "state": "ok",
+  "item": "S2A_36LYQ_20190628_2_L2A",
+  "baseline": "05.00",
+  "labelled": 16796
+ },
+ {
+  "tile": "dw_57p7293137617_-20p2373692262-20190524",
+  "state": "ok",
+  "item": "S2B_40KEC_20190524_1_L2A",
+  "baseline": "05.00",
+  "labelled": 48664
+ },
+ {
+  "tile": "dw_37p1992325070_9p4833777066-20190117",
+  "state": "ok",
+  "item": "S2B_37PBL_20190117_0_L2A",
+  "baseline": "02.11",
+  "labelled": 40120
+ }
+]

@@ -48,15 +48,7 @@ export const navConfig = {
       title: 'Land & monitoring',
       titleKey: 'nav.groups.geospatial',
       items: [
-        {
-          id: 'climate-atlas',
-          label: 'Climate Atlas',
-          labelKey: 'nav.climateAtlas',
-          route: '/carbon-monitoring',
-          icon: 'map-bold-duotone',
-          capability: 'forest_biomass',
-          keywords: ['atlas', 'map', 'gis', 'biomass', 'satellite', 'sentinel', 'copernicus', 'pixel'],
-        },
+        sectionItem('observatory'),
         {
           id: 'crop-check',
           label: 'Crop leaf check',

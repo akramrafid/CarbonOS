@@ -121,9 +121,9 @@ const en = {
   'sectors/rice-methane': sectorPage('en', {
     title: 'Rice methane', capability: 'sector_projects',
     intro: 'Flooded rice fields release methane. Letting the field dry at set times, known as alternate wetting and drying, can lower it.',
-    today: 'Nothing is calculated for rice. This page is background reading.',
+    today: 'Water levels and other field records can be kept in the Earth Observatory, which shows what is still missing. No methane figure is calculated.',
     needs: ['Water-level records for each field', 'A comparison field with normal flooding', 'Yield, fertiliser and soil records, because drying can raise nitrous oxide', 'An accredited verifier'],
-    method: 'CDM AMS-III.AU, methane reduction by adjusted water management in rice cultivation',
+    method: 'Verra VM0051 version 1.1, improved management in rice production systems. The older CDM method AMS-III.AU was inactivated for Verra projects in March 2023.',
   }),
   'sectors/clean-cookstoves': sectorPage('en', {
     title: 'Clean cookstoves', capability: 'sector_projects',
@@ -142,7 +142,7 @@ const en = {
   'sectors/mangrove-carbon': sectorPage('en', {
     title: 'Mangrove carbon', capability: 'forest_biomass',
     intro: 'Mangroves store carbon in trees and soil. A project earns credit only for a measured change, not for carbon that is already there.',
-    today: 'An experimental model estimates biomass from satellite data. It was trained on synthetic data and has not been checked in a mangrove forest. It produces no credit volume.',
+    today: 'The Earth Observatory shows dated satellite images of a coast and where they changed. It gives no amount of biomass or carbon, because no model was tested against field plots in Bangladesh.',
     needs: ['Field plots that measure trees and soil', 'A baseline of what would happen without the project', 'Rights to the land and the consent of local people', 'An accredited verifier'],
     method: 'Verra VM0033, tidal wetland and seagrass restoration',
   }),
@@ -252,9 +252,9 @@ const bn = {
   'sectors/rice-methane': sectorPage('bn', {
     title: 'ধানখেতের মিথেন', capability: 'sector_projects',
     intro: 'ডুবে থাকা ধানখেত থেকে মিথেন বের হয়। নির্দিষ্ট সময়ে খেত শুকাতে দিলে তা কমতে পারে।',
-    today: 'ধানের জন্য কিছু গণনা করা হয় না। এই পাতা শুধু পড়ার জন্য।',
+    today: 'পানির উচ্চতা ও মাঠের অন্য রেকর্ড আর্থ অবজারভেটরিতে রাখা যায়, সেখানে কী বাকি তা-ও দেখা যায়। মিথেনের কোনো পরিমাণ গণনা করা হয় না।',
     needs: ['প্রতিটি খেতের পানির উচ্চতার রেকর্ড', 'তুলনার জন্য স্বাভাবিকভাবে ডোবানো একটি খেত', 'ফলন, সার ও মাটির রেকর্ড, কারণ শুকালে নাইট্রাস অক্সাইড বাড়তে পারে', 'একজন স্বীকৃত যাচাইকারী'],
-    method: 'CDM AMS-III.AU, ধান চাষে পানি ব্যবস্থাপনা বদলে মিথেন কমানো',
+    method: 'Verra VM0051 সংস্করণ 1.1, ধান চাষের উন্নত ব্যবস্থাপনা। আগের CDM পদ্ধতি AMS-III.AU 2023 সালের মার্চে Verra প্রকল্পের জন্য বন্ধ হয়েছে।',
   }),
   'sectors/clean-cookstoves': sectorPage('bn', {
     title: 'উন্নত চুলা', capability: 'sector_projects',
@@ -273,7 +273,7 @@ const bn = {
   'sectors/mangrove-carbon': sectorPage('bn', {
     title: 'ম্যানগ্রোভের কার্বন', capability: 'forest_biomass',
     intro: 'ম্যানগ্রোভ গাছ ও মাটিতে কার্বন জমা রাখে। প্রকল্প ক্রেডিট পায় শুধু মাপা পরিবর্তনের জন্য, আগে থেকে থাকা কার্বনের জন্য নয়।',
-    today: 'একটি পরীক্ষামূলক মডেল স্যাটেলাইট তথ্য থেকে জীবভর অনুমান করে। এটি কৃত্রিম তথ্যে প্রশিক্ষিত এবং কোনো ম্যানগ্রোভ বনে যাচাই হয়নি। এটি ক্রেডিটের কোনো পরিমাণ দেয় না।',
+    today: 'আর্থ অবজারভেটরি উপকূলের তারিখসহ স্যাটেলাইট ছবি ও কোথায় বদলেছে তা দেখায়। এটি জৈবভর বা কার্বনের কোনো পরিমাণ দেয় না, কারণ বাংলাদেশের মাঠের প্লটের সঙ্গে কোনো মডেল পরীক্ষা হয়নি।',
     needs: ['গাছ ও মাটি মাপা মাঠের প্লট', 'প্রকল্প না হলে কী হতো তার ভিত্তিরেখা', 'জমির অধিকার ও স্থানীয় মানুষের সম্মতি', 'একজন স্বীকৃত যাচাইকারী'],
     method: 'Verra VM0033, জোয়ারভাটার জলাভূমি ও সিগ্রাস পুনরুদ্ধার',
   }),

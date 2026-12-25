@@ -42,7 +42,6 @@ export const ROUTE_CHUNK_LOADERS = {
   // Product pages
   '/platform/esg': () => import('../views/platform/esg/EsgWorkspace'),
   '/platform/esg/callback': () => import('../views/platform/esg/EsgWorkspace'),
-  '/carbon-monitoring': () => import('../views/platform/CarbonMonitoring'),
   '/farmers-ai': () => import('../views/farmers-ai/CropCheck'),
 
   // Development-Only Design System Showcase (404 in production)

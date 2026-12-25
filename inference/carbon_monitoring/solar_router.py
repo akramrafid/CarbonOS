@@ -3,7 +3,6 @@ Phase P2.3 — Grouped Factory Solar FastAPI Router (/api/dmrv/v2/solar).
 """
 import datetime
 import json
-from decimal import Decimal
 from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
@@ -12,7 +11,7 @@ from sqlalchemy.orm import Session
 from .auth import CarbonUser, require_permission
 from .database import get_db
 from .solar_engine import (
-    calculate_grouped_solar_reductions,
+    metered_generation,
     create_grouped_program,
     ingest_generation_intervals,
     register_factory_instance,
@@ -158,16 +157,12 @@ def api_ingest_intervals(
 def api_calculate_solar(
     project_id: str,
     period_id: Optional[str] = None,
-    project_emissions_tco2e: float = 0.0,
-    leakage_tco2e: float = 0.0,
     db: Session = Depends(get_db),
     user: CarbonUser = Depends(require_permission("read")),
 ):
-    return calculate_grouped_solar_reductions(
+    return metered_generation(
         db=db,
         user=user,
         project_id=project_id,
         period_id=period_id,
-        project_emissions_tco2e=Decimal(str(max(0.0, project_emissions_tco2e))),
-        leakage_tco2e=Decimal(str(max(0.0, leakage_tco2e))),
     )

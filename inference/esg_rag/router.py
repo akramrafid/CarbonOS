@@ -863,6 +863,8 @@ from .decarb_router import router as _decarb_router  # noqa: E402
 router.include_router(_decarb_router)
 from .compliance_router import router as _compliance_router, suppliers as _supplier_router  # noqa: E402
 router.include_router(_compliance_router)
+from .geo_router import router as _geo_router  # noqa: E402
+router.include_router(_geo_router)
 router.include_router(_supplier_router)
 
 from .members import router as _members_router  # noqa: E402

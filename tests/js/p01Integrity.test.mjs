@@ -7,7 +7,6 @@ import { RETIRED_ROUTES } from '../../src/config/retiredRoutes.js';
 import { normalizeLanguage, readLanguageCookie } from '../../src/lib/language.js';
 import i18n, { i18nFor } from '../../src/i18n.js';
 import { CROPS, suggestion } from '../../src/views/farmers-ai/crops.js';
-import { ATLAS_TEXT } from '../../src/features/carbon-monitoring/atlasText.js';
 
 await i18n.loadLanguages(['en', 'bn']); // a page loads one of them; these checks read both
 
@@ -52,11 +51,6 @@ test('an unclear leaf photo is not identified, and a bad score is never forced i
     assert.equal(suggestion(crop, [9]), null, `${crop.id}: wrong number of scores`);
     assert.equal(suggestion(crop, scores(9))?.en, crop.labels[0][0], `${crop.id}: a clear score is suggested`);
   }
-});
-
-test('Climate Atlas text has the same keys in both languages and no crediting words as results', () => {
-  assert.deepEqual(keys(ATLAS_TEXT.bn), keys(ATLAS_TEXT.en));
-  assert.doesNotMatch(JSON.stringify(ATLAS_TEXT.en), /creditable|issuance|verified credits|additionality/i);
 });
 
 test('the language cookie is read exactly, and no theme change covers the page', () => {

@@ -1,0 +1,161 @@
+{
+ "source": "Equation as printed in the analysis code of Rahman et al. 2021 (doi 10.5281/zenodo.5544398, CC BY 4.0)",
+ "note": "The diameter range is that of the 326 weighed trees of the test. Species without a weighed tree are named in every plot result.",
+ "equations": {
+  "mahmood-2019-dhw": {
+   "name": "Mahmood et al. 2019, Sundarbans, diameter, height and wood density",
+   "form": "log_dhw",
+   "needs": [
+    "dbh",
+    "height",
+    "density"
+   ],
+   "coefficients": {
+    "cf": 1.0222,
+    "a": -6.7189,
+    "b": 2.1634,
+    "h": 0.3752,
+    "w": 0.6895
+   },
+   "dbh_range_cm": [
+    2.1,
+    78.0
+   ],
+   "region": "Tested on trees of the Bangladesh Sundarbans",
+   "test": {
+    "independent": true,
+    "trees": 77,
+    "bias_pct": 1.0,
+    "bias_pct_low": -4.7,
+    "bias_pct_high": 6.8,
+    "rmse_kg": 30.0,
+    "spread_of_log_ratio": 0.172,
+    "species": [
+     "AMUR",
+     "BAEN",
+     "GEWA",
+     "JHANA",
+     "KAKRA",
+     "KEORA",
+     "KIRPA",
+     "PASSUR",
+     "SUNDRI"
+    ]
+   }
+  },
+  "mahmood-2019-dh": {
+   "name": "Mahmood et al. 2019, Sundarbans, diameter and height",
+   "form": "log_dhw",
+   "needs": [
+    "dbh",
+    "height"
+   ],
+   "coefficients": {
+    "cf": 1.0362,
+    "a": -2.4317,
+    "b": 2.1341,
+    "h": 0.4953
+   },
+   "dbh_range_cm": [
+    2.1,
+    78.0
+   ],
+   "region": "Tested on trees of the Bangladesh Sundarbans",
+   "test": {
+    "independent": true,
+    "trees": 77,
+    "bias_pct": -0.8,
+    "bias_pct_low": -8.3,
+    "bias_pct_high": 7.6,
+    "rmse_kg": 42.1,
+    "spread_of_log_ratio": 0.239,
+    "species": [
+     "AMUR",
+     "BAEN",
+     "GEWA",
+     "JHANA",
+     "KAKRA",
+     "KEORA",
+     "KIRPA",
+     "PASSUR",
+     "SUNDRI"
+    ]
+   }
+  },
+  "mahmood-2019-d": {
+   "name": "Mahmood et al. 2019, Sundarbans, diameter only",
+   "form": "log_dhw",
+   "needs": [
+    "dbh"
+   ],
+   "coefficients": {
+    "cf": 1.0445,
+    "a": -1.9272,
+    "b": 2.3517
+   },
+   "dbh_range_cm": [
+    2.1,
+    78.0
+   ],
+   "region": "Tested on trees of the Bangladesh Sundarbans",
+   "test": {
+    "independent": true,
+    "trees": 77,
+    "bias_pct": 1.3,
+    "bias_pct_low": -10.2,
+    "bias_pct_high": 14.0,
+    "rmse_kg": 65.7,
+    "spread_of_log_ratio": 0.28,
+    "species": [
+     "AMUR",
+     "BAEN",
+     "GEWA",
+     "JHANA",
+     "KAKRA",
+     "KEORA",
+     "KIRPA",
+     "PASSUR",
+     "SUNDRI"
+    ]
+   }
+  },
+  "chave-2014-dhw": {
+   "name": "Chave et al. 2014, tropical trees",
+   "form": "power_dhw",
+   "needs": [
+    "dbh",
+    "height",
+    "density"
+   ],
+   "coefficients": {
+    "a": 0.0673,
+    "b": 0.976
+   },
+   "dbh_range_cm": [
+    2.1,
+    78.0
+   ],
+   "region": "Tested on trees of the Bangladesh Sundarbans",
+   "test": {
+    "independent": true,
+    "trees": 77,
+    "bias_pct": -6.4,
+    "bias_pct_low": -11.6,
+    "bias_pct_high": -1.0,
+    "rmse_kg": 30.9,
+    "spread_of_log_ratio": 0.24,
+    "species": [
+     "AMUR",
+     "BAEN",
+     "GEWA",
+     "JHANA",
+     "KAKRA",
+     "KEORA",
+     "KIRPA",
+     "PASSUR",
+     "SUNDRI"
+    ]
+   }
+  }
+ }
+}

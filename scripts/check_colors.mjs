@@ -3,8 +3,7 @@ import path from 'path';
 
 const SRC_DIR = path.resolve('src');
 const ALLOWED_FILES = new Set([
-  path.join(SRC_DIR, 'styles', 'tokens.css'),
-  path.join(SRC_DIR, 'features', 'carbon-monitoring', 'constants', 'layerConfig.js')
+  path.join(SRC_DIR, 'styles', 'tokens.css')
 ]);
 
 const HEX_CLASS_REGEX = /\b(?:bg|text|border|from|to|via|ring|outline|placeholder)-\[#[0-9a-fA-F]{3,8}\]/g;

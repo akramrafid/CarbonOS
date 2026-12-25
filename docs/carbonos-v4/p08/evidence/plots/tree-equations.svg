@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 306" role="img" aria-label="Tree equations against 77 weighed Sundarbans trees" font-family="system-ui, sans-serif">
+<rect width="760" height="306" fill="#ffffff"/>
+<text x="20" y="28" font-size="16" font-weight="600" fill="#191919">Tree equations against 77 weighed Sundarbans trees</text>
+<text x="20" y="48" font-size="12" fill="#5c5c5c">Total estimated mass against total weighed mass. The trees were not used to make Mahmood 2019. Line: 95 % interval.</text>
+<line x1="268.0" x2="268.0" y1="66" y2="244" stroke="#d9d9d9"/>
+<text x="268.0" y="262" font-size="12" fill="#5c5c5c" text-anchor="middle">-20 %</text>
+<line x1="336.4" x2="336.4" y1="66" y2="244" stroke="#d9d9d9"/>
+<text x="336.4" y="262" font-size="12" fill="#5c5c5c" text-anchor="middle">0 %</text>
+<line x1="404.8" x2="404.8" y1="66" y2="244" stroke="#d9d9d9"/>
+<text x="404.8" y="262" font-size="12" fill="#5c5c5c" text-anchor="middle">20 %</text>
+<line x1="473.2" x2="473.2" y1="66" y2="244" stroke="#d9d9d9"/>
+<text x="473.2" y="262" font-size="12" fill="#5c5c5c" text-anchor="middle">40 %</text>
+<line x1="541.6" x2="541.6" y1="66" y2="244" stroke="#d9d9d9"/>
+<text x="541.6" y="262" font-size="12" fill="#5c5c5c" text-anchor="middle">60 %</text>
+<line x1="610.0" x2="610.0" y1="66" y2="244" stroke="#d9d9d9"/>
+<text x="610.0" y="262" font-size="12" fill="#5c5c5c" text-anchor="middle">80 %</text>
+<line x1="336.4" x2="336.4" y1="66" y2="244" stroke="#191919" stroke-dasharray="4 3"/>
+<text x="336.4" y="282" font-size="12" fill="#191919" text-anchor="middle">as weighed</text>
+<text x="254" y="95.0" font-size="13" fill="#191919" text-anchor="end">Mahmood 2019, d h w</text>
+<line x1="320.3" x2="359.7" y1="91.0" y2="91.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="339.8" cy="91.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="624" y="95.0" font-size="12" fill="#191919">+1.0 % (-5 to +7)</text>
+<text x="254" y="129.0" font-size="13" fill="#191919" text-anchor="end">Mahmood 2019, d h</text>
+<line x1="308.0" x2="362.4" y1="125.0" y2="125.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="333.7" cy="125.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="624" y="129.0" font-size="12" fill="#191919">-0.8 % (-8 to +8)</text>
+<text x="254" y="163.0" font-size="13" fill="#191919" text-anchor="end">Mahmood 2019, d</text>
+<line x1="301.5" x2="384.3" y1="159.0" y2="159.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="340.8" cy="159.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="624" y="163.0" font-size="12" fill="#191919">+1.3 % (-10 to +14)</text>
+<text x="254" y="197.0" font-size="13" fill="#191919" text-anchor="end">Chave 2014</text>
+<line x1="296.7" x2="333.0" y1="193.0" y2="193.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="314.5" cy="193.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="624" y="197.0" font-size="12" fill="#191919">-6.4 % (-12 to -1)</text>
+<text x="254" y="231.0" font-size="13" fill="#191919" text-anchor="end">Komiyama 2005 (not offered)</text>
+<line x1="502.6" x2="605.6" y1="227.0" y2="227.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="553.6" cy="227.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="624" y="231.0" font-size="12" fill="#191919">+63.5 % (+49 to +79)</text>
+</svg>

@@ -1,0 +1,20 @@
+{
+  "title": "Change between two dates where hardly anything can have changed: test plan",
+  "written": "2026-12-25",
+  "written_before": "any image pair of this test was read",
+  "question": "How much of an area does the change map mark although the two images are only days apart, and does it find clearings that were put in on purpose?",
+  "areas": {
+    "mangrove": {"west": 89.60, "south": 22.05, "east": 89.63, "north": 22.08, "what": "Inner Sundarbans, away from the example coast"},
+    "hill_forest": {"west": 92.40, "south": 21.55, "east": 92.43, "north": 21.58, "what": "Hill country in the south-east"},
+    "farmland": {"west": 89.00, "south": 24.60, "east": 89.03, "north": 24.63, "what": "Irrigated plain in the north-west. Fields can really change within days, so its figure is not a false alarm rate"}
+  },
+  "chosen": "Areas and dates from a map and the catalogue, before reading any image. No owner or project is named or meant",
+  "imagery": "Sentinel-2 Level-2A, 1 December to 31 March of the winters 2018/19 to 2025/26, at most 10 percent cloud in the scene, same grid",
+  "pairs": "In each winter the first two suitable scenes that are 5 to 15 days apart; at most 6 winters for each area, latest first",
+  "method": "inference/esg_rag/geo_raster.py change() with its standard values, NDVI, water by MNDWI",
+  "measured": "Share of the comparable area marked as LOSS, GAIN, TO_WATER or TO_LAND",
+  "confirmed": "The same with a third scene, the next suitable one of the winter, where there is one",
+  "planted": "In the later scene of each mangrove and hill forest pair, 40 squares are set to the reflectance of bare ground (blue 0.08, green 0.11, red 0.15, near infrared 0.22, SWIR1 0.32, SWIR2 0.26): 10 each of 20, 30, 50 and 100 m, at random places with NDVI of at least 0.6. A square is found if at least half of its pixels are LOSS",
+  "seed": 20261225,
+  "reading": "If more than 1 percent of a forest area is marked in pairs days apart, the page must say how much is marked without a cause. The planted squares are simulated and say nothing about real clearings, thinning or storm damage"
+}

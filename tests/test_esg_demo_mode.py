@@ -284,6 +284,56 @@ class TestEsgDemoMode(ESGApiTestCase):
             v.join(5)
         self.assertEqual(most, [1, 1, 1])
 
+    def test_a_run_of_visitors_costs_one_workspace_each(self):
+        """While one is loaded, other visitors and the preparation for the next one wait. Nobody then loads what is already there."""
+        import threading
+        import time
+        from esg_rag import demo
+        self.addCleanup(demo._spare.clear)
+        demo._spare.clear()
+        loaded, given = [], []
+
+        def load(db):
+            time.sleep(0.05)
+            loaded.append(1)
+            return f"demo-{len(loaded)}", {}
+
+        def visit():
+            given.append(demo._take_spare(None) or demo._new_workspace(mock.MagicMock()))
+            demo.prepare_spare()
+
+        take = lambda db: demo._spare.pop() if demo._spare else None
+        with mock.patch.object(demo, "_load", load), mock.patch.object(demo, "_take_spare", take), mock.patch.object(demo, "SessionLocal", mock.MagicMock()), \
+                mock.patch.dict(os.environ, {"ESG_DEMO_PREPARE_NEXT": "true", "ESG_ACCESS_MODE": "isolated_demo"}):
+            visitors = [threading.Thread(target=visit) for _ in range(6)]
+            for v in visitors:
+                v.start()
+            for v in visitors:
+                v.join(10)
+        self.assertEqual(len({sub for sub, _ in given}), 6)
+        self.assertLessEqual(len(loaded), 7)
+        self.assertLessEqual(len(demo._spare), 1)
+
+    def test_nothing_is_loaded_for_a_visitor_who_left_while_waiting(self):
+        """Through the whole service: the layers around it must let the news of the lost connection pass."""
+        import asyncio
+        from esg_rag import demo
+        self.addCleanup(demo._spare.clear)
+        demo._spare.clear()
+        scope = {"type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1", "method": "POST", "scheme": "http", "path": "/api/esg/demo/session", "raw_path": b"/api/esg/demo/session",
+                 "root_path": "", "query_string": b"", "headers": [], "client": ("127.0.0.9", 1), "server": ("testserver", 80)}
+        news, sent = [{"type": "http.request", "body": b"", "more_body": False}], []
+
+        async def receive():
+            return news.pop() if news else {"type": "http.disconnect"}
+
+        async def send(message):
+            sent.append(message)
+
+        with mock.patch.object(demo, "_load", side_effect=AssertionError("loaded for nobody")) as load:
+            asyncio.run(self.client.app(scope, receive, send))
+        load.assert_not_called()
+
     def test_a_prepared_workspace_goes_to_one_visitor_only(self):
         from esg_rag import demo
         from esg_rag.ratelimit import SlidingWindow

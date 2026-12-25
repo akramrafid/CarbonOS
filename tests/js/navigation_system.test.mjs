@@ -68,6 +68,9 @@ test('Phase 4 Component Architecture: MobileTabBar implements touch targets and 
 
   assert.ok(content.includes('safe-area-inset-bottom'), 'MobileTabBar must respect safe-area-inset-bottom');
   assert.ok(content.includes('min-h-[48px]'), 'MobileTabBar must provide min 44px (48px) touch targets');
+  const tabs = [...content.matchAll(/^  \['([\w-]+)', 'nav\.short/gm)].map((m) => m[1]);
+  assert.equal(tabs.length, 4);
+  for (const id of tabs) assert.ok(ALL_ITEMS.some((i) => i.id === id), `the tab ${id} must be in the menu`);
   assert.ok(content.includes("aria-label={t('a11y.mobileBottom')}"), 'MobileTabBar must declare accessible nav landmark');
 });
 
@@ -83,7 +86,6 @@ test('navigation holds four groups of working pages, each fully described', () =
 });
 
 test('experimental pages state their capability; the ledger sections do not need to', () => {
-  assert.equal(routeCapability('/carbon-monitoring'), 'forest_biomass');
   assert.equal(routeCapability('/farmers-ai'), 'crop_diagnosis');
   assert.equal(routeCapability('/platform/esg'), null);
   const layout = fs.readFileSync(path.resolve('src/components/layout/AppShell.jsx'), 'utf8');

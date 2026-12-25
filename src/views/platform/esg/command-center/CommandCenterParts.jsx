@@ -190,7 +190,6 @@ export function LatestActivity() {
   const { t, i18n } = useTranslation();
   const C = useCc();
   const events = useEsgData('/api/esg/audit-events?limit=6');
-  const when = (at) => new Intl.DateTimeFormat(i18n.language === 'bn' ? 'bn-BD-u-nu-latn' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(`${at}Z`));
   return (
     <Panel title={C('activityTitle')} actions={<TextLink href={sectionHref('audit')}>{C('activityOpen')}</TextLink>}>
       <Loading state={events} empty={C('activityNone')}>
@@ -198,7 +197,7 @@ export function LatestActivity() {
           {(events.data?.items || []).map((e) => (
             <li key={e.id} className="border-t border-border-subtle py-2 text-ui">
               <span className="font-medium text-fg-primary">{auditText(e.action, t)}</span>
-              <span className="block text-caption text-fg-muted">{personName(e.actor_sub, t)} · {when(e.created_at)}</span>
+              <span className="block text-caption text-fg-muted">{personName(e.actor_sub, t)} · {formatMoment(e.created_at, i18n.language)}</span>
             </li>
           ))}
         </ol>

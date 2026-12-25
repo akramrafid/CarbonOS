@@ -63,6 +63,26 @@ test.describe("Guided bill intake", () => {
     await expect(next).toBeDisabled();
   });
 
+  test("a slow answer never takes the focus from somebody who is typing the next value", async ({ page }) => {
+    await page.goto(INTAKE);
+    await page.getByRole("button", { name: "Use the sample bill" }).click();
+    await page.getByRole("button", { name: "Read the bill" }).click();
+    const value = (key: string) => page.locator(`[data-value="${key}"]`);
+    await expect(value("energy.kwh.total")).toContainText("158,400 kWh", { timeout: 30_000 });
+    let late = false;
+    await page.route(/\/gaps$/, async (route) => { const answer = await route.fetch(); await page.waitForTimeout(2500); await route.fulfill({ response: answer }); late = true; });
+    await value("energy.kwh.total").locator("[data-confirm-value]").click();
+    await expect(value("energy.kwh.total")).toHaveAttribute("data-state", "verified");
+    await value("cost.total").getByRole("button", { name: /^Change/ }).click();
+    const field = value("cost.total").locator('input[name="value"]');
+    await field.fill("19");
+    await expect.poll(() => late).toBe(true);
+    await page.waitForTimeout(300);
+    await page.keyboard.type("00 800"); // the space would press a button that had taken the focus
+    await expect(field).toHaveValue("1900 800");
+    await expect(page.locator('[data-value][data-state="verified"]')).toHaveCount(1);
+  });
+
   test("a document with an unknown layout produces no guessed values", async ({ page }) => {
     await page.goto(INTAKE);
     await page.locator('input[type="file"]').setInputFiles({

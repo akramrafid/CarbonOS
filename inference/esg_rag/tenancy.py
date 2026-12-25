@@ -29,13 +29,13 @@ OWNED = (  # organization_id NOT NULL
     "esg_metric_observation", "esg_disclosure_response", "esg_bill", "esg_bill_value",
     "esg_evidence_document", "esg_climate_forecast", "esg_climate_alert",
     "esg_decarb_scenario", "esg_decarb_review", "esg_compliance_record", "esg_compliance_review", "esg_supplier_link", "esg_supplier_request",
-    "esg_supplier_submission", "esg_supplier_decision", "esg_supplier_share", "esg_supplier_proposal")
+    "esg_supplier_submission", "esg_supplier_decision", "esg_supplier_share", "esg_supplier_proposal", "esg_geo_record", "esg_geo_review")
 SHARED = ("esg_emission_factor", "esg_bill_parameter", "esg_bill_profile")  # organization_id NULL = for everybody
 DOCUMENTS = ("esg_rag_document", "esg_rag_querylog")  # tenant_id; the global corpora have fixed owners
 GLOBAL_DOCUMENT_OWNERS = ("global_regulatory", "global_ef")
 APPEND_ONLY = ("esg_audit_event", "esg_report_snapshot", "esg_calculation_run", "esg_calculation_line",
                "esg_climate_forecast", "esg_decarb_scenario", "esg_decarb_review", "esg_compliance_record", "esg_compliance_review",
-               "esg_supplier_request", "esg_supplier_submission", "esg_supplier_decision", "esg_supplier_proposal")
+               "esg_supplier_request", "esg_supplier_submission", "esg_supplier_decision", "esg_supplier_proposal", "esg_geo_record", "esg_geo_review")
 OTHERS = ("esg_organization", "esg_membership", "esg_invitation", "esg_audit_event", "esg_rag_chunk")
 PROTECTED = OWNED + SHARED + DOCUMENTS + OTHERS
 READ_ONLY = ("esg_emission_factors", "esg_alembic_version")

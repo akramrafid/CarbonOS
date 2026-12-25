@@ -255,6 +255,13 @@ jobs:
           cache-dependency-path: inference/requirements-esg.txt
       - run: pip install -r inference/requirements-esg.txt
       - run: npx playwright install --with-deps chromium
+      - name: PostgreSQL for one of the sizes
+        # A real installation uses PostgreSQL. With SQLite alone nobody saw that the Command Center stopped working there.
+        if: matrix.size == 'tablet'
+        run: |
+          sudo systemctl start postgresql
+          sudo -u postgres psql -v ON_ERROR_STOP=1 -c "create role e2e login superuser password 'e2e'" -c "create database e2e owner e2e"
+          echo "E2E_DATABASE_URL=postgresql+psycopg2://e2e:e2e@127.0.0.1:5432/e2e" >> "$GITHUB_ENV"
       - name: E2E (production build + standalone ESG API)
         env:
           ESG_PYTHON: python
