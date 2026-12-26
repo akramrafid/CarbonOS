@@ -2,6 +2,7 @@
 // compared with the answer of the service, drafts are "not sent" until the service has them, and no credit is ever shown.
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { onPageError } from "./page-errors";
 
 const base = () => test.info().project.use.baseURL ?? "http://127.0.0.1:3100";
 const view = (page: Page, id: string) => page.locator(`[data-observatory-view="${id}"]`);
@@ -30,7 +31,7 @@ const answerOf = (page: Page, part: string | RegExp) => page.waitForResponse((r)
 test("ten steps: from a genuine image to an honest answer about credits", async ({ page }) => {
   test.setTimeout(240_000);
   const problems: string[] = [];
-  page.on("pageerror", (e) => problems.push(e.message));
+  onPageError(page, (m) => problems.push(m));
   // 1 and 2: the site, its newest clear image and where the image comes from
   const list = answerOf(page, "/scenes");
   await open(page);

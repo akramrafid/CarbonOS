@@ -32,7 +32,7 @@ The limits are those of [03](03_ACCEPTANCE_PLAN.md), written before the code. No
 | U1 | Automatic accessibility check, two languages, light and dark, three sizes | 0 findings | 0 | [15](15_UI_AND_ACCESSIBILITY.md) |
 | U2 | Green sign on a project that nobody outside verified | 0 | 0 | [15](15_UI_AND_ACCESSIBILITY.md) |
 | Q1 | All tests of P00 to P09 | No failure, changed counts explained | Met on the laptop after one repair. In CI a test server of P09 started too late twice; found and repaired, see [16](16_REGRESSION_AND_CI.md#a-failed-job-and-a-wrong-guess). The last commit: in the pull request | [16](16_REGRESSION_AND_CI.md) |
-| Q2 | Browser tests at the first try | Every second try explained | Four reasons found and repaired; CI in the pull request | [16](16_REGRESSION_AND_CI.md#second-tries) |
+| Q2 | Browser tests at the first try | Every second try explained | Five reasons found and repaired; CI in the pull request | [16](16_REGRESSION_AND_CI.md#second-tries) |
 
 ## Verdict for each area
 

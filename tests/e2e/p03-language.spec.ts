@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { onPageError } from "./page-errors";
 
 // The language somebody chooses must take effect at once and stay chosen. F-06 (P02) failed now and then because a theme
 // change covered the page with a 620 ms snapshot that swallowed the next click. These tests click by position, without
@@ -52,7 +53,7 @@ test("language: rapid changes end on the last choice, in the page, the cookie an
 test("language: server and browser agree in Bangla, so nothing is rendered twice", async ({ page, context }) => {
   const problems: string[] = [];
   page.on("console", (m) => { if (m.type() === "error") problems.push(m.text()); });
-  page.on("pageerror", (e) => problems.push(e.message));
+  onPageError(page, (m) => problems.push(m));
   await open(page);
   await clickAt(page, BANGLA);
   await expect.poll(() => lang(page)).toBe("bn");

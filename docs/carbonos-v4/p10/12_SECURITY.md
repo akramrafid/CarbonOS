@@ -44,6 +44,24 @@
 | An owner who controls two organizations | Could invite themselves under another address. The program sees two identities. Only an outside register of accredited bodies could help |
 | Scanner for running web services (HawkScan) | **Not run.** It has no key here and sends its results to an outside service, which this phase does not allow |
 
+## Which programs look for faults, and what none of them sees
+
+| Program | Where | What it covers |
+|---|---|---|
+| gitleaks 8.30.1 | Each CI run | Secrets in the files of the commit |
+| gitleaks over the history | By hand, 26 December 2026 | The 13 commits of P10: nothing found. The history before: 11 places. Eight hold the known keys of OpenWeather and Blynk, copied into old files and reports. **They stay compromised until their owner has ended them (P01).** Three are harmless: a wrong token on purpose in a test, and twice a one-time invitation from a trial on a laptop |
+| pip-audit 2.9.0 | Each CI run | Known holes in the Python packages. One is left out on purpose, with the reason beside it |
+| npm audit | By hand, the same day | Known holes in the JavaScript packages: 0 |
+
+**No outside scanning service was ever active here.** The checks of the last 30 pull requests name none: only GitHub Actions and Vercel. Nothing was switched on, because that needs the decision of the owner.
+
+| Not covered | What it would find |
+|---|---|
+| Reading the code for typical faults (static analysis) | Unsafe use of a function, unchecked input |
+| Attacking a running copy (HawkScan and others) | Faults that show only while it runs. The tests of this phase attack it, but the same author wrote both |
+| The history in each CI run | A secret that was added and removed between two pushes |
+| Known holes in the server image | Faults of the operating system inside it |
+
 ## Privacy
 
 People appear in records by their account. In files for others they are numbered. The name and the address of an invited reviewer are visible to the owner's organization. **Nothing is sent by CarbonOS**: the owner hands over the link.

@@ -19,7 +19,7 @@
 
 ## In CI, for the exact last commit
 
-Three earlier commits ran twice in CI. On `57cb29b` 48 of 50 jobs passed: one failed and one ran out of time. On `97eb436` it was 49. For both see [below](#a-failed-job-and-a-wrong-guess). On `bd25261` all 50 passed:
+Four earlier commits ran twice in CI. On `e74ac5c` all 54 jobs passed in the end, but one needed a new start and one test a third try, see [below](#a-third-try-behind-a-green-tick). On `57cb29b` 48 of 50 jobs passed: one failed and one ran out of time. On `97eb436` it was 49. For both see [below](#a-failed-job-and-a-wrong-guess). On `bd25261` all 50 passed:
 
 | Suite | Result |
 |---|---|
@@ -103,6 +103,23 @@ One thing is not proven: why 0.6 s became more than 10 s. The machine in CI was 
 ## A job that ran out of time
 
 On `57cb29b` one of two jobs for Firefox and WebKit was cancelled at its limit of 40 minutes, after 306 of 324 tests and with no failure. The other needed 28 minutes for the same tests. Each browser now has a job of its own. The limit is unchanged.
+
+## A third try behind a green tick
+
+On commit `e74ac5c` all six runs ended green. One of them hid something: in WebKit, *the example says what it is* (P10) passed only at its **third** try. A job stays green when a later try passes, so the logs are read and not only the ticks.
+
+| Question | Answer |
+|---|---|
+| What failed | The test lists errors of the page and expects none. It found four, all "… due to access control checks" |
+| Where they came from | The recording shows the test opening the next page while the page before still waited for four answers. WebKit reports a request that is cut off in this way with these words |
+| Proof | Provoked on purpose: one answer held back, then the page left. WebKit reports it each time, Chromium says nothing |
+| A fault of the program | No. Nothing was refused and nothing was missing on the page |
+| Repair | Eight test files listened for page errors in the same way. They now share one listener that leaves out this one message ([file](../../../tests/e2e/page-errors.ts)) |
+| What that could hide | A real refusal between two origins, in WebKit only. Its data would be missing in every browser, and Chromium and Firefox run the same tests |
+
+On the laptop with this repair, first try: 75 passed in Chromium. In WebKit 29 passed and **one failed**: after 14 normal seconds the browser never answered the closing of an empty helper tab, which the accessibility checker opens, until the time ran out. Repeated six times, it passed six times. Why the browser hung is **not known**; no page of the program was involved.
+
+In the same round the job for the service failed **before any test ran**: the store of server images had reached its limit for downloads. It was started again and passed. Both attempts are kept on GitHub.
 
 ## After these repairs, on the laptop
 

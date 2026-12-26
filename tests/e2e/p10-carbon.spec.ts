@@ -2,6 +2,7 @@
 // service, a second person decides, and the pages say plainly that nothing is registered, issued or verified here.
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { onPageError } from "./page-errors";
 
 const PARTS = ["overview", "place", "method", "case", "risk", "evidence", "monitoring", "review", "outside", "units", "whatif", "history"];
 const VIEWS = ["projects", "units", "checks", "prices", "reviews", "methods"];
@@ -51,7 +52,7 @@ async function examples(page: Page) {
 test("the example says what it is, its figures are those of the service, and nothing about it looks verified", async ({ page }) => {
   test.setTimeout(240_000);
   const problems: string[] = [];
-  page.on("pageerror", (e) => problems.push(e.message));
+  onPageError(page, (m) => problems.push(m));
   const loaded = await examples(page);
   await expect(page.locator("[data-tried] li")).toHaveCount(4);
   await expect(page.locator("[data-refused]").filter({ hasText: /: Refused$/ })).toHaveCount(4);
