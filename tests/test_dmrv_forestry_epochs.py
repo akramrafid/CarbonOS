@@ -199,7 +199,18 @@ class TestForestryArrAndMangrove(unittest.TestCase):
         self.assertGreater(float(strata_bd["STR-BRACKISH"]["non_co2_ch4_tco2e"]), 1000.0)
         self.assertEqual(float(strata_bd["STR-SALINE"]["non_co2_ch4_tco2e"]), 0.0)
         self.assertGreater(body["net_draft_removals_tco2e"], 0.0)
-        self.assertEqual(body["breakdown"]["verification_status"], "DRAFT_PENDING_VVB_VERIFICATION")
+        self.assertEqual(body["breakdown"]["verification_status"], "RESEARCH_ONLY_NOT_CREDITABLE")
+
+        # P10, A1 and A2: what nobody stated is asked for. It is never 0 and never 18 %.
+        silent = self.client.post(f"/api/dmrv/v2/forestry/projects/{pid}/epoch-deltas", headers=self._h(), json={"baseline_period_id": p0["id"], "current_period_id": p1["id"]})
+        self.assertEqual({e["loc"][-1] for e in silent.json()["detail"]}, {"delta_baseline_tco2e", "leakage_tco2e"})
+        plain = self.client.post(f"/api/dmrv/v2/forestry/projects/{pid}/strata", headers=self._h(), json={
+            "stratum_code": "NOT-STATED", "stratum_name": "Nobody rated the risk", "eco_zone": "SUNDARBANS_MANGROVE", "allometric_model": "KOMIYAMA_MANGROVE", "area_ha": 1.0}).json()
+        self.assertIsNone(plain["buffer_pool_pct"])
+        refused = self.client.post(f"/api/dmrv/v2/forestry/projects/{pid}/epoch-deltas", headers=self._h(), json={
+            "baseline_period_id": p0["id"], "current_period_id": p1["id"], "delta_baseline_tco2e": 1.0, "leakage_tco2e": 1.0})
+        self.assertEqual(refused.status_code, 422)
+        self.assertIn("no stated buffer", refused.json()["detail"])
 
         # Uncalibrated LOI soil core MUST block epoch delta with 422 ForestryQaBlockers
         bad_plot = self.client.post(
@@ -221,7 +232,7 @@ class TestForestryArrAndMangrove(unittest.TestCase):
         blocked_delta = self.client.post(
             f"/api/dmrv/v2/forestry/projects/{pid}/epoch-deltas",
             headers=self._h(),
-            json={"baseline_period_id": p0["id"], "current_period_id": p1["id"]},
+            json={"baseline_period_id": p0["id"], "current_period_id": p1["id"], "delta_baseline_tco2e": 500.0, "leakage_tco2e": 100.0},
         )
         self.assertEqual(blocked_delta.status_code, 422)
         self.assertIn("UNVALIDATED_LOI_SOIL_CORE", blocked_delta.text)

@@ -106,7 +106,7 @@ def create_stratum(
     area_ha: float,
     root_to_shoot_ratio: float = 0.24,
     carbon_fraction: Optional[float] = None,
-    buffer_pool_pct: float = 18.0,
+    buffer_pool_pct: Optional[float] = None,
 ) -> ForestryStratum:
     proj = _get_project_scoped(db, user, project_id)
     if proj.project_type not in {"ARR", "MANGROVE"}:
@@ -141,7 +141,7 @@ def create_stratum(
         area_ha=float(area_ha),
         root_to_shoot_ratio=float(root_to_shoot_ratio),
         carbon_fraction=float(cf),
-        buffer_pool_pct=float(buffer_pool_pct),
+        buffer_pool_pct=None if buffer_pool_pct is None else float(buffer_pool_pct),
     )
     db.add(row)
     db.commit()
@@ -409,11 +409,12 @@ def compute_and_record_epoch_delta(
     project_id: str,
     baseline_period_id: str,
     current_period_id: str,
-    delta_baseline_tco2e: float = 0.0,
-    leakage_tco2e: float = 0.0,
+    delta_baseline_tco2e: float,
+    leakage_tco2e: float,
 ) -> ForestryEpochDelta:
     """
-    Computes true multi-epoch net draft removals between baseline period t0 and current period t1.
+    Research only (P08, P10): the deductions below are not those of a methodology in force, and the address is closed.
+    Computes multi-epoch net draft removals between baseline period t0 and current period t1.
     Deducts baseline delta, VM0033 salinity CH4 emissions, leakage, AFOLU non-permanence buffer,
     and Verra precision uncertainty discount when 90% RME > 10%.
     """
@@ -446,6 +447,8 @@ def compute_and_record_epoch_delta(
     stratum_deltas = []
 
     for st1 in s1["strata"]:
+        if st1["buffer_pool_pct"] is None:
+            raise HTTPException(status_code=422, detail=f"Stratum '{st1['stratum_code']}' has no stated buffer. None is assumed.")
         st0 = s0_map.get(st1["stratum_id"])
         if not st0 or st0["plot_count"] == 0 or st1["plot_count"] == 0:
             raise HTTPException(
@@ -488,7 +491,7 @@ def compute_and_record_epoch_delta(
 
     breakdown = {
         "crediting_basis": "EPOCH_REMOVAL_DELTA",
-        "verification_status": "DRAFT_PENDING_VVB_VERIFICATION",
+        "verification_status": "RESEARCH_ONLY_NOT_CREDITABLE",
         "elapsed_years": str(_q4(elapsed_years)),
         "worst_stratum_rme_90_pct": worst_rme,
         "verra_uncertainty_discount_pct": str(_q4(unc_discount_pct)),

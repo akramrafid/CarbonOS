@@ -2,6 +2,7 @@
 // is simulated says so, what is not measured stays unmeasured, and nobody closes an incident about their own meter.
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { onPageError } from "./page-errors";
 
 const base = () => test.info().project.use.baseURL ?? "http://127.0.0.1:3100";
 const view = (page: Page, id: string) => page.locator(`[data-monitoring-view="${id}"]`);
@@ -40,7 +41,7 @@ async function factory(page: Page) {
 test("from an empty register to a closed incident", async ({ page }) => {
   test.setTimeout(240_000);
   const problems: string[] = [];
-  page.on("pageerror", (e) => problems.push(e.message));
+  onPageError(page, (m) => problems.push(m));
   await factory(page);
 
   // Everything simulated says so, and the page does not claim that something is happening now.

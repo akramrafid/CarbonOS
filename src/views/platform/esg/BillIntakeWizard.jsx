@@ -77,7 +77,7 @@ function UploadStep({ facilities, isDemoWorkspace, onUploaded }) {
       <label className="flex min-h-6 items-center gap-2 text-ui text-fg-secondary">
         <input type="checkbox" name="ocr" value="true" className="h-4 w-4" /> {t('workspace.intake.scanned')}
       </label>
-      <MainButton type="submit" disabled={action.busy}>{t(action.busy ? 'workspace.intake.uploading' : 'workspace.intake.upload')}</MainButton>
+      <MainButton type="submit" disabled={action.busy || sampleAction.busy}>{t(action.busy ? 'workspace.intake.uploading' : 'workspace.intake.upload')}</MainButton>
     </form>
   );
 }

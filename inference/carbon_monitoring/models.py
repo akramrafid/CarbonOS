@@ -327,7 +327,7 @@ class AccreditedValidator(Base):
     validator_name = Column(String(255), nullable=False)
     validator_organization = Column(String(255), nullable=False)
     public_key_hex = Column(String(128), nullable=False, unique=True)
-    accreditation_standard = Column(String(100), default="Verra VVB / ISO 14065", nullable=False)
+    accreditation_standard = Column(String(100), nullable=False)  # as stated by the administrator, never assumed
     registered_by_sub = Column(String(128), nullable=True)
     is_active = Column(Boolean, default=True, nullable=False)
     revoked_at = Column(DateTime, nullable=True)

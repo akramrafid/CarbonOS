@@ -41,7 +41,7 @@ class ForestryStratum(Base):
     area_ha = Column(Float, nullable=False)
     root_to_shoot_ratio = Column(Float, nullable=False, default=0.24)
     carbon_fraction = Column(Float, nullable=False, default=0.47)
-    buffer_pool_pct = Column(Float, nullable=False, default=18.0)
+    buffer_pool_pct = Column(Float)  # empty = nobody stated a risk rating
     created_at = Column(DateTime, nullable=False, default=datetime.datetime.utcnow)
 
     __table_args__ = (
@@ -142,9 +142,9 @@ class ForestryEpochDelta(Base):
     methodology_code = Column(String(32), nullable=False)
     elapsed_years = Column(Float, nullable=False)
     delta_project_tco2e = Column(Float, nullable=False)
-    delta_baseline_tco2e = Column(Float, nullable=False, default=0.0)
+    delta_baseline_tco2e = Column(Float, nullable=False)
     non_co2_emissions_tco2e = Column(Float, nullable=False, default=0.0)
-    leakage_tco2e = Column(Float, nullable=False, default=0.0)
+    leakage_tco2e = Column(Float, nullable=False)
     buffer_withheld_tco2e = Column(Float, nullable=False, default=0.0)
     uncertainty_deduction_tco2e = Column(Float, nullable=False, default=0.0)
     net_draft_removals_tco2e = Column(Float, nullable=False)

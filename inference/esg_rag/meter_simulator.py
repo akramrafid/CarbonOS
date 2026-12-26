@@ -141,6 +141,7 @@ def install(db, owner, author, reviewer, facility_id, days=28, seed=1, now=None)
 
 def _install(db, owner, author, reviewer, facility_id, zone, quarters, seed, now) -> dict:
     why, start = "Simulation for the demonstration", now - quarters * QUARTER - dt.timedelta(minutes=16)
+    run, answers = produce(start, quarters, seed, zone), []  # before the first write: SQLite has one writer, and others wait for it
     device = lambda **more: registry.create_device(db, author, {"facility_id": facility_id, "origin": SIMULATED, "maker": "CarbonOS simulator", "firmware": VERSION, **more}).id
     gateway = device(role="GATEWAY", name="Simulated gateway", model="invented", serial="SIM-GW-1", gateway_id=None)
     registry.move_device(db, reviewer, gateway, "IN_SERVICE", why)
@@ -152,7 +153,6 @@ def _install(db, owner, author, reviewer, facility_id, zone, quarters, seed, now
         setting = registry.propose_setting(db, author, ids[code], {"valid_from": start - dt.timedelta(days=1), "parent_id": ids.get(above), "device_id": meter, "content": content, "reason": why})
         registry.decide(db, reviewer, "SETTING", setting.id, True, why)
     row, key = registry.create_key(db, owner, gateway, 1)
-    run, answers = produce(start, quarters, seed, zone), []
     for n in range(0, len(run.readings), meter_entrance.MOST_READINGS):
         answers.append(meter_entrance.receive(db, f"Bearer {key}", f"SIM-{seed}-{n}", now.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), None,
                                               body(run.readings[n:n + meter_entrance.MOST_READINGS]), now))

@@ -4,6 +4,7 @@ No-login demonstration sessions for the ESG workspace.
 Each visitor gets an isolated organization (is_demo=True) loaded by demo_seed.py, and signed two-hour tokens for four
 people. The organization and the roles are never accepted from the client.
 """
+import collections
 import contextlib
 import datetime
 import logging
@@ -43,25 +44,34 @@ _demo_session_limiter = _SlidingWindow(
 )
 
 
-_seeding = threading.Lock()
+_turns: collections.deque = collections.deque()  # who loads, and behind them who waits, in the order of arrival
+_turn = threading.Condition()
 
 
 @contextlib.contextmanager
-def _one_workspace_at_a_time(db: Session):
-    """Load one workspace at a time, so a run of new visitors cannot keep every other write waiting.
+def one_load_at_a_time(db: Session):
+    """Load one workspace or one simulated factory at a time, first come first served, so a run of new visitors cannot keep every other
+    write waiting.
 
     SQLite has one writer, and a waiting request looks again only every 100 ms. Workspaces loaded back to back took the
-    lock each time before the others looked, until those failed with "database is locked".
-    ponytail: one lock per process; PostgreSQL needs none, but there the work is Python and shares one core anyway.
+    lock each time before the others looked, until those failed with "database is locked". A plain lock has no order: a visitor
+    could wait half a minute while others who came later were served.
+    ponytail: one queue per process; PostgreSQL needs none, but there the work is Python and shares one core anyway.
     """
-    if not _seeding.acquire(timeout=30):
-        raise HTTPException(503, "Many demonstrations are starting. Try again in a moment.", headers={"Retry-After": "10"})
+    me = object()
+    with _turn:
+        _turns.append(me)
+        if not _turn.wait_for(lambda: _turns[0] is me, timeout=30):
+            _turns.remove(me)
+            raise HTTPException(503, "Many demonstrations are starting. Try again in a moment.", headers={"Retry-After": "10"})
     try:
         yield
         if db.get_bind().dialect.name == "sqlite":
-            time.sleep(0.15)
+            time.sleep(0.3)
     finally:
-        _seeding.release()
+        with _turn:
+            _turns.remove(me)
+            _turn.notify_all()
 
 
 def enforce_demo_upload_limits(db: Session, principal: Principal, file_size_bytes: int) -> None:
@@ -89,7 +99,7 @@ def enforce_demo_upload_limits(db: Session, principal: Principal, file_size_byte
         )
 
 
-_spare: list = []  # at most one workspace that nobody has been given yet: (sub, seeded)
+_spare: list = []  # workspaces that nobody has been given yet, oldest first: (sub, seeded)
 
 
 def _load(db: Session) -> tuple:
@@ -103,23 +113,34 @@ def _new_workspace(db: Session, gone=lambda: False) -> tuple:
     """A visitor who had to wait looks again whether a workspace was prepared meanwhile. Without this look every visit in a run of
     visitors cost two workspaces, their own and a prepared one, and the last ones waited half a minute. For somebody who has left
     the page while waiting nothing is loaded: the people behind would wait for it."""
-    with _one_workspace_at_a_time(db):
+    with one_load_at_a_time(db):
         if gone():
             raise HTTPException(503, "The visitor has left")
         return _take_spare(db) or _load(db)
 
 
-def prepare_spare() -> None:
-    """Load the next visitor's workspace now, so that visitor does not wait for it (ESG_DEMO_PREPARE_NEXT=true).
+def _keep_ready() -> int:
+    """How many workspaces are kept ready: ESG_DEMO_PREPARE_NEXT is `true` for one, or a number up to 5; anything else is none."""
+    asked = os.getenv("ESG_DEMO_PREPARE_NEXT", "").strip().lower()
+    return 1 if asked == "true" else min(int(asked), 5) if asked.isdecimal() else 0
 
-    ponytail: one per process, kept in memory. After a restart an unused one is removed like any expired workspace.
+
+def prepare_spare() -> None:
+    """Load the next visitors' workspaces now, so that they do not wait. A second one ready is for visitors who arrive together; it costs
+    one load once, and after that every visit still costs one. People who wait come first: this waits until nobody does.
+
+    ponytail: per process, kept in memory. After a restart an unused one is removed like any expired workspace.
     """
-    if os.getenv("ESG_DEMO_PREPARE_NEXT", "").lower() != "true" or get_access_mode() != "isolated_demo" or _spare:
+    if get_access_mode() != "isolated_demo":
         return
     try:
-        with SessionLocal() as db, _one_workspace_at_a_time(db):
-            if not _spare:
-                _spare.append(_load(db))
+        while len(_spare) < _keep_ready():
+            with _turn:
+                if not _turn.wait_for(lambda: not _turns, timeout=60):
+                    return  # the visitors who are waiting prepare the next one after their own
+            with SessionLocal() as db, one_load_at_a_time(db):
+                if len(_spare) < _keep_ready():
+                    _spare.append(_load(db))
     except Exception:  # the next visitor's own request loads the workspace, and reports what is wrong
         log.exception("No demo workspace could be prepared")
 
@@ -127,7 +148,7 @@ def prepare_spare() -> None:
 def _take_spare(db: Session):
     """The prepared workspace, for exactly one visitor; its lifetime starts now. None when there is none."""
     try:
-        sub, seeded = _spare.pop()
+        sub, seeded = _spare.pop(0)
     except IndexError:
         return None
     tenancy.bind(db, user_sub=sub, organization_id=seeded["organization_id"])
@@ -266,7 +287,7 @@ def reset_demo_session(
         raise HTTPException(403, "Reset operation is restricted to demo workspaces.")
     if principal.sub.endswith(compliance_demo.SUFFIX):
         raise HTTPException(403, "The fictional supplier is reset together with the factory's workspace.")
-    with _one_workspace_at_a_time(db):
+    with one_load_at_a_time(db):
         seeded = demo_seed.seed_demo_organization(db, sub=principal.sub, org_id=principal.organization_id)
     log.info("Reset demo workspace org=%s sub=%s", principal.organization_id, principal.sub)
     return _session_response(principal.sub, seeded)

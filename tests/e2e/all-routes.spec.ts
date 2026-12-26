@@ -5,6 +5,7 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { RETIRED_ROUTES } from "../../src/config/retiredRoutes.js";
 import { WORKSPACE_SECTIONS } from "../../src/config/workspaceSections.js";
+import { onPageError } from "./page-errors";
 
 const ROUTES = [
   "/", "/how-it-works", "/technology", "/solutions", "/pilot", "/bangladesh-pilot",
@@ -37,7 +38,7 @@ for (const route of ROUTES) {
           }).observe({ type: "layout-shift", buffered: true });
         }, theme);
         const page = await context.newPage();
-        page.on("pageerror", (e) => found.push(`${at}: page error ${e.message.slice(0, 200)}`));
+        onPageError(page, (m) => found.push(`${at}: page error ${m.slice(0, 200)}`));
         page.on("console", (m) => {
           // Map tiles and the satellite service are outside this computer; every other error counts.
           if (m.type() === "error" && !(route === "/no-such-page" && m.text().includes("404")) && !/^https?:\/\/(?!127\.0\.0\.1)/.test(m.location().url)) found.push(`${at}: console ${m.text().slice(0, 200)}`);

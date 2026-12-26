@@ -21,7 +21,7 @@ export default {
     ndwi: 'High over open water.', mndwi: 'Separates water from land and built areas.', ndmi: 'Follows the water in leaves.', nbr: 'Falls after fire or clearing.', quality: 'What the image can be used for. Clouds, shadows and gaps are left out of every figure.',
     land_cover: 'ESA WorldCover, a published map of 2021. Its accuracy at this place was not measured.',
   },
-  map: 'Map of {{site}}', mapHint: 'Arrow keys move the map, + and − zoom. The button below reads the middle of the map.', unsupported: 'This device cannot draw the map. The same picture is shown without it.', backgroundPlain: 'Background: plain', backgroundPicture: 'Background: satellite',
+  map: 'Map of {{site}}', mapHint: 'Arrow keys move the map, + and − zoom.', mapRead: 'The button below reads the middle of the map.', unsupported: 'This device cannot draw the map. The same picture is shown without it.', backgroundPlain: 'Background: plain', backgroundPicture: 'Background: satellite',
   background: 'The land around the site is an undated background by Esri. It is not evidence.', backgroundOff: 'No background is loaded: it would tell an outside company roughly where you look.', backgroundMissing: 'The background could not be loaded. The stored images do not need it.', light: 'Picture without map', lightNote: 'Uses less memory and data.', withMap: 'Back to the map',
   opacity: 'Strength of the layer', loadingLayer: 'Loading the picture…', pictureAlt: '{{layer}} on {{date}}', showEvidence: 'About this image', legend: 'Legend',
   table: 'Table: {{name}}',

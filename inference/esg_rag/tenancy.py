@@ -33,7 +33,8 @@ OWNED = (  # organization_id NOT NULL
     "esg_decarb_scenario", "esg_decarb_review", "esg_compliance_record", "esg_compliance_review", "esg_supplier_link", "esg_supplier_request",
     "esg_supplier_submission", "esg_supplier_decision", "esg_supplier_share", "esg_supplier_proposal", "esg_geo_record", "esg_geo_review",
     "esg_device", "esg_meter_point", "esg_meter_setting", "esg_meter_event", "esg_device_key", "esg_calibration", "esg_reading_batch", "esg_reading", "esg_incident",
-    "esg_facility_assignment", "esg_meter_watch", "esg_meter_watch_run", "esg_notice", "esg_retention_policy", "esg_archive")
+    "esg_facility_assignment", "esg_meter_watch", "esg_meter_watch_run", "esg_notice", "esg_retention_policy", "esg_archive",
+    "esg_carbon_project", "esg_carbon_record", "esg_carbon_event", "esg_carbon_lot", "esg_carbon_entry", "esg_carbon_grant", "esg_carbon_opinion")
 SHARED = ("esg_emission_factor", "esg_bill_parameter", "esg_bill_profile")  # organization_id NULL = for everybody
 DOCUMENTS = ("esg_rag_document", "esg_rag_querylog")  # tenant_id; the global corpora have fixed owners
 GLOBAL_DOCUMENT_OWNERS = ("global_regulatory", "global_ef")
@@ -41,7 +42,7 @@ APPEND_ONLY = ("esg_audit_event", "esg_report_snapshot", "esg_calculation_run", 
                "esg_climate_forecast", "esg_decarb_scenario", "esg_decarb_review", "esg_compliance_record", "esg_compliance_review",
                "esg_supplier_request", "esg_supplier_submission", "esg_supplier_decision", "esg_supplier_proposal", "esg_geo_record", "esg_geo_review",
                "esg_meter_point", "esg_meter_setting", "esg_meter_event", "esg_calibration", "esg_reading_batch", "esg_reading",
-               "esg_meter_watch_run", "esg_archive")
+               "esg_meter_watch_run", "esg_archive", "esg_carbon_project", "esg_carbon_record", "esg_carbon_event", "esg_carbon_lot", "esg_carbon_entry", "esg_carbon_opinion")
 OTHERS = ("esg_organization", "esg_membership", "esg_invitation", "esg_audit_event", "esg_rag_chunk")
 PROTECTED = OWNED + SHARED + DOCUMENTS + OTHERS
 READ_ONLY = ("esg_emission_factors", "esg_alembic_version")
@@ -51,10 +52,11 @@ _KEY = "esg_tenancy"
 # another one. A row without a facility belongs to the whole organization and is hidden from them.
 BY_FACILITY = {"esg_facility": "id", **{t: "facility_id" for t in (
     "esg_device", "esg_meter_point", "esg_incident", "esg_evidence_document", "esg_activity_record", "esg_bill", "esg_equipment", "esg_facility_ownership",
-    "esg_facility_assignment", "esg_meter_watch", "esg_meter_watch_run", "esg_notice", "esg_archive")}}
+    "esg_facility_assignment", "esg_meter_watch", "esg_meter_watch_run", "esg_notice", "esg_archive", "esg_carbon_project")}}
 BY_PARENT = {"esg_meter_setting": ("point_id", "esg_meter_point"), "esg_reading": ("point_id", "esg_meter_point"), "esg_device_key": ("device_id", "esg_device"),
              "esg_calibration": ("device_id", "esg_device"), "esg_reading_batch": ("device_id", "esg_device"),
-             "esg_bill_value": ("bill_id", "esg_bill"), "esg_equipment_event": ("equipment_id", "esg_equipment")}
+             "esg_bill_value": ("bill_id", "esg_bill"), "esg_equipment_event": ("equipment_id", "esg_equipment"),
+             **{t: ("project_id", "esg_carbon_project") for t in ("esg_carbon_record", "esg_carbon_event", "esg_carbon_lot", "esg_carbon_entry", "esg_carbon_grant", "esg_carbon_opinion")}}
 
 
 def _apply(connection, values: dict) -> None:
@@ -94,6 +96,8 @@ def _only_these_facilities(state):
 
 @lru_cache(maxsize=256)
 def _criteria(facilities):
+    # A program of its own, such as the timer, loads only what it uses. The filter needs every table, or it cannot be made.
+    from . import carbon_tables, climate_tables, compliance_tables, decarb_tables, geo_tables, ledger_models, meter_tables, models as _models  # noqa: F401
     from .database import EsgBase
     models = {m.class_.__tablename__: m.class_ for m in EsgBase.registry.mappers}
     out = [with_loader_criteria(models[t], getattr(models[t], column).in_(facilities), include_aliases=True) for t, column in BY_FACILITY.items()]
@@ -159,6 +163,15 @@ def policies():
         out.append((t, "supplier_read", "SELECT", linked.format(t, "supplier_organization_id"), None))
     for t, more in (("esg_supplier_submission", ""), ("esg_supplier_share", " AND revoked_at IS NULL")):  # and the other way round
         out.append((t, "buyer_read", "SELECT", f"buyer_organization_id = {_ORG}{more} AND " + linked.format(t, "organization_id"), None))
+    # The outside reviewer of a carbon project: reads the one file named in an open invitation, and nothing else of the owner.
+    mine = f"reviewer_organization_id = {_ORG}"
+    out.append(("esg_carbon_grant", "reviewer_read", "SELECT", mine, None))
+    out.append(("esg_carbon_grant", "reviewer_end", "UPDATE", f"{mine} AND status = 'ACTIVE'", f"{mine} AND status = 'ENDED'"))
+    out.append(("esg_carbon_grant", "holder_read", "SELECT", f"token_sha256 = {_INVITE}", None))
+    out.append(("esg_carbon_grant", "holder_answer", "UPDATE", f"token_sha256 = {_INVITE} AND status = 'INVITED'", f"token_sha256 = {_INVITE} AND {mine} AND status IN ('ACTIVE','DECLINED')"))
+    out.append(("esg_carbon_record", "reviewer_read", "SELECT", "kind = 'DOSSIER' AND EXISTS (SELECT 1 FROM esg_carbon_grant g WHERE g.dossier_id = esg_carbon_record.id "
+                f"AND g.status = 'ACTIVE' AND g.expires_at > now() AND g.reviewer_organization_id = {_ORG})", None))
+    out.append(("esg_carbon_opinion", "owner_read", "SELECT", f"owner_organization_id = {_ORG}", None))
     # A gateway has no membership. The hash of its key opens one row, for reading; the organization comes from that row.
     out.append(("esg_device_key", "holder_read", "SELECT", f"key_sha256 = {_INVITE}", None))
     # The reading service must see which organization has a file waiting. It then enters that organization to do the work.
@@ -183,9 +196,13 @@ def facility_policies():
     return own + [(t, f"{_LIMIT} = '' OR {column} IN (SELECT id FROM {parent})") for t, (column, parent) in BY_PARENT.items()]
 
 
+# Serial numbers are compared over the whole organization, so a block is written only by somebody who sees all of them.
+WRITTEN_BY_WHOLE = ("esg_carbon_lot",)
+
+
 def facility_policy_ddl(only):
     """For the given tables: a migration names those that exist at its revision."""
-    return [f"CREATE POLICY facility ON {t} AS RESTRICTIVE FOR ALL USING ({rule}) WITH CHECK ({rule})" for t, rule in facility_policies() if t in only]
+    return [f"CREATE POLICY facility ON {t} AS RESTRICTIVE FOR ALL USING ({rule}) WITH CHECK ({_LIMIT + " = ''" if t in WRITTEN_BY_WHOLE else rule})" for t, rule in facility_policies() if t in only]
 
 
 def policy_ddl(only=PROTECTED):

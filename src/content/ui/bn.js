@@ -98,6 +98,7 @@ export default {
       metricsSummary: 'পর্যালোচনাসহ পরিবেশ, সামাজিক ও সুশাসন-সংক্রান্ত পর্যবেক্ষণ।', copilot: 'ক্লাইমেট কোপাইলট',
       decarbonization: 'ডিকার্বনাইজেশন স্টুডিও', decarbonizationSummary: 'আপনার অনুমোদিত ভিত্তি বছর ও নিজের অনুমান থেকে কোন ব্যবস্থা টাকার তুলনায় সবচেয়ে বেশি নিঃসরণ কমায়।',
       monitoring: 'শিল্প পর্যবেক্ষণ', monitoringSummary: 'একটি স্থাপনার মিটারগুলো কী গুনেছে, তা কতটা ব্যবহার করা যায় এবং কী দেখা দরকার।',
+      carbonProjects: 'কার্বন প্রকল্প', carbonProjectsSummary: 'একটি কার্বন প্রকল্প কী বলে, কোন প্রমাণ আছে, কে পর্যালোচনা করেছেন এবং কী বাকি।',
       observatory: 'আর্থ অবজারভেটরি', observatorySummary: 'আপনার জমির তারিখসহ স্যাটেলাইট ছবি, কী বদলেছে, মাঠের রেকর্ড এবং কী এখনো বাকি।',
       climate: 'ক্লাইমেট ইন্টেলিজেন্স', climateSummary: 'অনুমোদিত তথ্য থেকে পূর্বাভাস ও অস্বাভাবিক রেকর্ড, প্রতিটির সীমা ও সীমাবদ্ধতাসহ।',
       copilotSummary: 'আপনার নথি ও রেকর্ড থেকে উৎসসহ উত্তর। কিছু বদলায় না।', supplyChain: 'সাপ্লাই চেইন (Scope 3)',
@@ -476,6 +477,7 @@ export default {
     audit: {
       entity: {
         meter: 'মিটার',
+        carbon_project: 'কার্বন প্রকল্প', carbon_record: 'কার্বন প্রকল্পের রেকর্ড', carbon_lot: 'ইউনিটের ব্লক', carbon_entry: 'ইউনিটের রেজিস্ট্রি এন্ট্রি', carbon_grant: 'বাইরের পর্যালোচকের প্রবেশাধিকার', carbon_opinion: 'বাইরের পর্যালোচকের মতামত', carbon_period: 'পর্যবেক্ষণের সময়কাল', carbon_method: 'প্রকল্পের পদ্ধতি', carbon_baseline: 'প্রকল্পের ভিত্তিরেখা', carbon_additionality: 'প্রকল্পের অতিরিক্ততা', carbon_risk: 'প্রকল্পের ঝুঁকি', carbon_evidence: 'প্রকল্পের প্রমাণ', carbon_report: 'পর্যবেক্ষণ প্রতিবেদন', carbon_action: 'সংশোধন', carbon_answer: 'সংশোধনের উত্তর', carbon_statement: 'বাইরের বিবৃতি', carbon_reference: 'রেজিস্ট্রি নম্বর', carbon_scenario: 'অনুমানের হিসাব', carbon_price: 'দেখা দাম', carbon_dossier: 'প্রকল্প ফাইল',
         geo_site: 'জায়গা', geo_scene: 'স্যাটেলাইট ছবি', geo_result: 'ছবি থেকে পাওয়া ফল', geo_field: 'মাঠের রেকর্ড', geo_report: 'পর্যবেক্ষণের সারসংক্ষেপ', geo_record: 'অবজারভেটরির রেকর্ড',
         compliance_profile: 'প্রতিষ্ঠান সম্পর্কে বক্তব্য', compliance_answer: 'শর্তের উত্তর', compliance_source: 'আইন বা মানের উৎস', compliance_cbam: 'CBAM সহায়ক তথ্য', compliance_footprint: 'পণ্যের ফুটপ্রিন্ট', compliance_package: 'প্রস্তুতি প্যাকেজ', compliance_supplier_draft: 'ক্রেতার জন্য খসড়া উত্তর', compliance_record: 'কমপ্লায়েন্স রেকর্ড',
         supplier: 'সরবরাহকারী সম্পর্ক', supplier_request: 'সরবরাহকারীর কাছে অনুরোধ', supplier_submission: 'সরবরাহকারীর উত্তর', supplier_document: 'শেয়ার করা নথি', supplier_decision: 'সরবরাহকারীর উত্তর নিয়ে সিদ্ধান্ত',

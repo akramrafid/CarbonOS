@@ -330,6 +330,89 @@ class SqliteMigrationTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "cannot hold them"):
             back()
 
+    def test_0027_adds_carbon_projects_and_holds_what_no_program_may_do(self):
+        command.upgrade(alembic_config(self.url), "0026")
+        before = rows(self.engine)
+        self.migrate()
+        self.assertEqual({t: v for t, v in rows(self.engine).items() if not t.startswith("esg_carbon_")}, before)
+        self.assertEqual(sum(len(v) for t, (_, v) in rows(self.engine).items() if t.startswith("esg_carbon_")), 0)
+        command.downgrade(alembic_config(self.url), "0026")
+        self.assertEqual(rows(self.engine), before)
+        self.migrate()
+        org = self.scalar("SELECT id FROM esg_organization WHERE NOT is_demo ORDER BY id LIMIT 1")
+        user = self.scalar(f"SELECT user_sub FROM esg_membership WHERE organization_id = '{org}' LIMIT 1") or "nobody"
+        t, no = "'2026-01-01 00:00:00'", "false" if self.engine.dialect.name == "postgresql" else "0"
+        demo, other = "11111111-1111-1111-1111-111111111111", "22222222-2222-2222-2222-222222222222"
+        yes = "true" if no == "false" else "1"
+        doc = lambda i: f"INSERT INTO esg_evidence_document (id, organization_id, version, document_type, sensitivity, origin, language, sha256, status, scan_status, file_status, findings, attempts, uploaded_by, reviewed_by, created_at, updated_at) VALUES ('{i}', '{org}', 1, 'other', 'confidential', 'upload', 'en', 'h', 'APPROVED', 'NOT_SCANNED', 'NOT_RETAINED', '[]', 0, 'a', 'b', {t}, {t})"
+        project = lambda i, o, origin: f"INSERT INTO esg_carbon_project (id, organization_id, category, data_origin, created_by, created_at) VALUES ('{i}', '{o}', 'MANGROVE', '{origin}', 'a', {t})"
+        lot = lambda i, first, last, prefix="VCS-1", proof="'paper'", origin="APPROVED_RECORDS", o=org, p="p", series="s", quantity=None: (
+            "INSERT INTO esg_carbon_lot (id, organization_id, project_id, data_origin, programme, registry_reference, issuance_reference, prefix, suffix, series, first_no, last_no, quantity, unit, vintage_start, vintage_end, holder, evidence_id, client_key, created_by, created_at) "
+            f"VALUES ('{i}', '{o}', '{p}', '{origin}', 'x', 'x', 'x', '{prefix}', '', '{series}', {first}, {last}, {quantity or last - first + 1}, 'tCO2e', '2025-01-01', '2025-12-31', 'x', {proof}, '{i}', 'a', {t})")
+        entry = lambda i, first, last, kind="RETIRED", proof="'paper'", of="l1": (
+            "INSERT INTO esg_carbon_entry (id, organization_id, project_id, lot_id, kind, first_no, last_no, effective_on, counterpart, reason, registry_reference, evidence_id, client_key, created_by, created_at) "
+            f"VALUES ('{i}', '{org}', 'p', '{of}', '{kind}', {first}, {last}, '2026-01-01', 'x', 'x', 'x', {proof}, '{i}', 'a', {t})")
+        event = lambda i, subject, of, code, actor="b": f"INSERT INTO esg_carbon_event (id, organization_id, project_id, subject, subject_id, code, content, actor, created_at) VALUES ('{i}', '{org}', 'p', '{subject}', '{of}', '{code}', '{{}}', '{actor}', {t})"
+        record = lambda i, kind, origin="APPROVED_RECORDS": f"INSERT INTO esg_carbon_record (id, organization_id, project_id, kind, record_key, version, title, data_origin, content, content_sha256, created_by, created_at) VALUES ('{i}', '{org}', 'p', '{kind}', '{i}', 1, 'x', '{origin}', '{{}}', 'h', 'a', {t})"
+        opinion = lambda i, o=other, sha="h", by="z": f"INSERT INTO esg_carbon_opinion (id, organization_id, owner_organization_id, project_id, grant_id, dossier_id, dossier_sha256, version, conclusion, content, content_sha256, reviewer_name, created_by, created_at) VALUES ('{i}', '{o}', '{org}', 'p', 'g', 'file', '{sha}', 1, 'FINDINGS_OPEN', '{{}}', 'c', 'x', '{by}', {t})"
+        for o, flag in ((demo, yes), (other, no)):
+            self.execute(f"INSERT INTO esg_organization (id, name, is_demo, created_by_sub, created_at) VALUES ('{o}', '{o[:4]}', {flag}, 'x', {t})")
+        self.execute(doc("paper"), project("p", org, "APPROVED_RECORDS"), project("d", demo, "FICTIONAL_DEMONSTRATION"), lot("l1", 1, 1000))
+        refused = {
+            "a real project in an example": project("q", demo, "APPROVED_RECORDS"),
+            "an example project in a real organization": project("q", org, "FICTIONAL_DEMONSTRATION"),
+            "a simulated record in a real organization": record("q", "REPORT", "FICTIONAL_DEMONSTRATION"),
+            "simulated units in a real organization": lot("q", 5000, 5001, "SIM-1", "NULL", "FICTIONAL_DEMONSTRATION"),
+            "the mark of a simulation on real units": lot("q", 5000, 5001, "SIM-1"),
+            "units of an example without the mark": lot("q", 1, 2, "VCS-1", "NULL", "FICTIONAL_DEMONSTRATION", demo, "d"),
+            "real units without a document": lot("q", 5000, 5001, proof="NULL"),
+            "a quantity that is not the range": lot("q", 5000, 5001, quantity=3),
+            "numbers inside another block": lot("q", 500, 600),
+            "numbers across the end of another block": lot("q", 1000, 1200),
+            "units of an unconfirmed block": entry("q", 1, 10),
+            "the author confirms": event("q", "LOT", "l1", "ACCEPTED", "a"),
+            "a decision about nothing": event("q", "LOT", "zz", "ACCEPTED"),
+            "an unknown step": event("q", "PROJECT", "p", "TO_ISSUED"),
+            "the author closes the internal review": event("q", "PROJECT", "p", "TO_INTERNALLY_REVIEWED", "a"),
+        }
+        for what, sql in refused.items():
+            with self.subTest(what), self.assertRaises(sa.exc.DBAPIError):
+                self.execute(sql)
+        self.execute(lot("l2", 1001, 1200), lot("l3", 1, 10, series="other"), event("e1", "LOT", "l1", "ACCEPTED"), entry("r1", 1, 100), entry("r2", 101, 200, "TRANSFERRED"), entry("v1", 50, 60, "REVERSED"))
+        for what, sql in {
+            "retired twice": entry("q", 100, 120), "transferred after retirement": entry("q", 1, 1, "TRANSFERRED"), "cancelled after transfer": entry("q", 200, 201, "CANCELLED"), "a loss written twice": entry("q", 60, 61, "REVERSED"),
+            "beyond the block": entry("q", 990, 1001), "without a document": entry("q", 300, 301, proof="NULL"), "a second decision": event("q", "LOT", "l1", "RETURNED", "c"), "taken back without a second person": event("q", "LOT", "l1", "VOIDED"),
+        }.items():
+            with self.subTest(what), self.assertRaises(sa.exc.DBAPIError):
+                self.execute(sql)
+        self.execute(event("e2", "LOT", "l1", "VOID_PROPOSED"))
+        with self.assertRaisesRegex(sa.exc.DBAPIError, "used units"):
+            self.execute(event("q", "LOT", "l1", "VOIDED", "c"))
+        self.execute(event("e3", "ENTRY", "r1", "ACCEPTED"), event("e4", "ENTRY", "r1", "VOID_PROPOSED"))
+        with self.assertRaisesRegex(sa.exc.DBAPIError, "two people"):
+            self.execute(event("q", "ENTRY", "r1", "VOIDED"))
+        self.execute(event("e5", "ENTRY", "r1", "VOIDED", "c"), entry("r3", 1, 100, "CANCELLED"))  # a mistake that two people took back frees the units
+        grant = lambda state, who: ("INSERT INTO esg_carbon_grant (id, organization_id, project_id, dossier_id, dossier_sha256, owner_name, title, reviewer_name, reviewer_email, reviewer_organization_id, data_origin, status, token_sha256, expires_at, invited_by, invited_at, accepted_by) "
+                                    f"VALUES ('g', '{org}', 'p', 'file', 'h', 'x', 'x', 'x', 'x', {who}, 'APPROVED_RECORDS', '{state}', 'k', {t}, 'a', {t}, 'z')")
+        self.execute(record("file", "DOSSIER"))
+        with self.assertRaises(sa.exc.DBAPIError):
+            self.execute(opinion("q"))  # no invitation
+        with self.assertRaises(sa.exc.DBAPIError):
+            self.execute(grant("ACTIVE", f"'{org}'"))  # the owner reviews itself
+        self.execute(grant("ACTIVE", f"'{other}'"))
+        for what, sql in {"the owner's own organization": opinion("q", org), "a third organization": opinion("q", demo), "another file": opinion("q", sha="other"), "a member of the owner": opinion("q", by=user)}.items():
+            if user == "nobody" and what == "a member of the owner":
+                self.fail("the fixture has no member to test with")
+            with self.subTest(what), self.assertRaises(sa.exc.DBAPIError):
+                self.execute(sql)
+        self.execute(opinion("o1"))
+        for table in ("project", "record", "event", "lot", "entry", "opinion"):
+            for sql in (f"UPDATE esg_carbon_{table} SET organization_id = organization_id", f"DELETE FROM esg_carbon_{table}"):
+                with self.subTest(sql), self.assertRaisesRegex(sa.exc.DBAPIError, "append-only"):
+                    self.execute(sql)
+        with self.assertRaisesRegex(RuntimeError, "cannot hold them"):
+            command.downgrade(alembic_config(self.url), "0026")
+
     def test_0025_tables_that_grow_can_be_asked_who_points_to_a_row(self):
         """Without an index the removal of one ledger record read the whole table: 13 seconds for each new visitor of the demonstration."""
         self.migrate()

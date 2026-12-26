@@ -10,6 +10,7 @@ import i18n from '../../../i18n';
 import { DEFAULT_SECTION_ID, permissionsOf, resolveSection, sectionHref } from '../../../config/workspaceSections';
 import { usePublishWorkspace } from '../../../context/WorkspaceContext';
 import { loadReviewQueue } from './reviewQueue';
+import { CapabilityStatus } from '../../../components/ui/CapabilityStatus';
 import WorkspaceSection, { SectionOpening } from './WorkspaceSection';
 import { esgGet, esgSend, clearEsgSession, hasEsgToken, setEsgSession } from '../../../lib/esgApi';
 import {
@@ -37,6 +38,8 @@ const NOT_READ = { types: null, periods: null, facilities: null, error: null };
 function safeStorage(fn) {
   try { return fn(); } catch { return null; }
 }
+
+const NOTE_ABOVE = { carbon: 'carbon_projects', studio: 'decarbonization_plans', compliance: 'compliance_preparation' };
 
 export default function EsgWorkspace() {
   const [user, setUser] = useState(undefined); // undefined = loading, null = signed out / offline
@@ -282,6 +285,8 @@ export default function EsgWorkspace() {
           </div>
         </aside>
       )}
+      {/* One element from the first paint on: drawn again by the panel, the same sentence would appear a second time two seconds later. */}
+      {NOTE_ABOVE[section.panel] && <CapabilityStatus id={NOTE_ABOVE[section.panel]} withNote className="mb-5" />}
       {children}
     </div>
   );

@@ -1,0 +1,55 @@
+{
+ "database": "PostgreSQL",
+ "results": {
+  "P1 list of 1,000 projects": {
+   "times": 40,
+   "middle_ms": 18,
+   "p95_ms": 25,
+   "limit_ms": 300
+  },
+  "P1 search in 1,000 projects": {
+   "times": 40,
+   "middle_ms": 16,
+   "p95_ms": 16,
+   "limit_ms": 300
+  },
+  "P2 project with 500 pieces of evidence": {
+   "times": 20,
+   "middle_ms": 207,
+   "p95_ms": 261,
+   "limit_ms": 500
+  },
+  "P3 one entry beside 10,000": {
+   "times": 20,
+   "middle_ms": 53,
+   "p95_ms": 98,
+   "limit_ms": 250
+  },
+  "P4 frozen file, made": {
+   "times": 5,
+   "middle_ms": 394,
+   "p95_ms": 446,
+   "limit_ms": 3000
+  },
+  "P4 frozen file, exported": {
+   "times": 5,
+   "middle_ms": 51,
+   "p95_ms": 98,
+   "limit_ms": 3000
+  }
+ },
+ "also": {
+  "40 reviews of one project, ten at a time": {
+   "all_ms": 344,
+   "middle_ms": 77,
+   "p95_ms": 108
+  },
+  "memory of the process with service and test, highest": "232 MB",
+  "size in the database, with indexes": {
+   "esg_carbon_project": "0.5 MB, 483 bytes a row",
+   "esg_carbon_record": "3.6 MB, 2448 bytes a row",
+   "esg_carbon_event": "1.4 MB, 983 bytes a row",
+   "esg_carbon_entry": "5.9 MB, 612 bytes a row"
+  }
+ }
+}

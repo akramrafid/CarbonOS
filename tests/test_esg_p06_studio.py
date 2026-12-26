@@ -244,9 +244,11 @@ class NothingButAPlan(StudioCase):
 
     def test_the_ledger_does_not_know_the_studio(self):
         package = Path(decarb_service.__file__).parent
-        users = sorted(p.name for p in package.glob("*.py") if not p.name.startswith("decarb_")
+        users = sorted(p.name for p in package.glob("*.py") if not p.name.startswith(("decarb_", "carbon_"))
                        and re.search(r"decarb_(service|plan|model|optimizer|economics|tables|router)|esg_decarb", p.read_text(encoding="utf-8")))
         self.assertEqual(users, ["router.py", "tenancy.py"])
+        # Carbon Projects (P10) can point at a saved plan, which never counts as evidence. It calculates none.
+        self.assertEqual({m for p in package.glob("carbon_*.py") for m in re.findall(r"decarb_\w+", p.read_text(encoding="utf-8"))}, {"decarb_tables"})
         for name in ("decarb_plan.py", "decarb_model.py", "decarb_optimizer.py", "decarb_economics.py"):
             code = (package / name).read_text(encoding="utf-8")
             self.assertNotRegex(code, r"climate_forecast|import time|random|requests|httpx|urllib|sqlalchemy")

@@ -85,6 +85,11 @@ jobs:
           include-hidden-files: true
 
   browsers:
+    # One job for each browser. All three in one job took 28 minutes on one machine and more than 40 on another.
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [desktop-firefox, desktop-webkit, mobile-webkit]
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -108,11 +113,11 @@ jobs:
         run: |
           tests/e2e/serve.sh > serve.log 2>&1 &
           for _ in $(seq 300); do curl -sf -o /dev/null http://127.0.0.1:3100/ && curl -sf -o /dev/null http://127.0.0.1:8100/readyz && break; sleep 1; done
-          npx playwright test --project=desktop-firefox --project=desktop-webkit --project=mobile-webkit --workers=2 --reporter=line
+          npx playwright test --project=${{ matrix.project }} --workers=2 --reporter=line
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
-          name: browsers-failures
+          name: browsers-failures-${{ matrix.project }}
           retention-days: 14
           path: |
             test-results/

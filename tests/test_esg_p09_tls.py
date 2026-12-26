@@ -9,6 +9,7 @@ import sys
 import tempfile
 import threading
 import time
+import traceback
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -52,18 +53,27 @@ class TlsCase(MeterCase):
         return k["id"], k["key"]
 
     def serve(self, cert=None, port=0):
-        """The same program as in service, with a certificate, on a port of this computer."""
+        """The same program as in service, with a certificate, on a port of this computer. Without its start-up step: the framework
+        reads all routes again there, once for each of these new programs. That took more than 10 s in CI (25 December 2026, in UTC)."""
         certfile, keyfile = (cert or self.ca.server())[:2]
-        return self._run(uvicorn.Config(self.counted, host="127.0.0.1", port=port, log_level="critical", ssl_certfile=certfile, ssl_keyfile=keyfile))
+        return self._run(uvicorn.Config(self.counted, host="127.0.0.1", port=port, log_level="critical", lifespan="off", ssl_certfile=certfile, ssl_keyfile=keyfile))
 
     def _run(self, config):
-        server = uvicorn.Server(config)
-        thread = threading.Thread(target=server.run, daemon=True)
+        server, ended = uvicorn.Server(config), []
+
+        def work():
+            try:
+                server.run()
+            except BaseException:  # SystemExit too: a thread ends with it without a word
+                ended.append(traceback.format_exc())
+        thread = threading.Thread(target=work, daemon=True)
         thread.start()
         until = time.monotonic() + 10
-        while not server.started and time.monotonic() < until:
+        while not server.started and thread.is_alive() and time.monotonic() < until:
             time.sleep(0.01)
-        self.assertTrue(server.started)
+        if not server.started:  # say where it stands, or why it ended
+            at = sys._current_frames().get(thread.ident)
+            self.fail("the server did not start within 10 s:\n" + "".join(ended or (traceback.format_stack(at) if at else ["its thread has ended"])))
 
         def end():
             server.should_exit = server.force_exit = True
@@ -146,7 +156,7 @@ class OnTheWay(TlsCase):
         for secret in (self.key.encode(), b"MAIN", b"kWh", b"Bearer", self.org_a.encode()):
             self.assertNotIn(secret, heard)
         # The same ear on a line without encryption, so that this test is known to be able to fail.
-        plain = Line(self._run(uvicorn.Config(self.counted, host="127.0.0.1", port=0, log_level="critical")))
+        plain = Line(self._run(uvicorn.Config(self.counted, host="127.0.0.1", port=0, log_level="critical", lifespan="off")))
         self.addCleanup(plain.close)
         with socket.create_connection(("127.0.0.1", plain.port)) as s:
             s.sendall(f"POST /api/esg/meters/readings HTTP/1.1\r\nHost: x\r\nAuthorization: Bearer {self.key}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".encode())

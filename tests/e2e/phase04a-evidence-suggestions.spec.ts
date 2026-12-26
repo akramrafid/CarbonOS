@@ -6,6 +6,7 @@ import { createHmac, randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { E2E_JWT_SECRET } from "../../playwright.config";
+import { onPageError } from "./page-errors";
 
 const API = `${process.env.QA_API_URL ?? "http://127.0.0.1:8100"}/api/esg`;
 const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
@@ -97,7 +98,7 @@ test.describe("Phase 04A Evidence Vault extraction suggestions", () => {
     const billId = await seedBill(request, token, run);
 
     const pageErrors: string[] = [];
-    page.on("pageerror", (e) => pageErrors.push(e.message));
+    onPageError(page, (m) => pageErrors.push(m));
 
     await page.addInitScript((t) => {
       (window as any).__ESG_E2E_TOKEN__ = t;

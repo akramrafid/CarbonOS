@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from . import demo_seed, meter_entrance as entrance, meter_incidents as incidents, meter_registry as registry, meter_retention as retention, meter_simulator as simulator, meter_time, meter_views as views, meter_watch as watch
+from . import demo, demo_seed, meter_entrance as entrance, meter_incidents as incidents, meter_registry as registry, meter_retention as retention, meter_simulator as simulator, meter_time, meter_views as views, meter_watch as watch
 from .auth import Principal, require
 from .database import get_db
 from .ledger import _get, _need
@@ -377,4 +377,6 @@ def simulate(body: FacilityIn, p: Principal = Depends(limited("plan", "write")),
     owner = db.query(ESGMembership).filter(ESGMembership.organization_id == p.organization_id, ESGMembership.role == "org_owner").first().user_sub
     who = lambda person, role: Principal(sub=demo_seed.subject(owner, person), organization_id=p.organization_id, role=role, is_demo=True, is_platform_operator=False)
     roles = demo_seed.fixture()["people"]
-    return run(simulator.install, db, *(who(x, roles[x]) for x in ("owner", "contributor", "reviewer")), body.facility_id)
+    db.commit()  # nothing is held while waiting for the turn
+    with demo.one_load_at_a_time(db):
+        return run(simulator.install, db, *(who(x, roles[x]) for x in ("owner", "contributor", "reviewer")), body.facility_id)

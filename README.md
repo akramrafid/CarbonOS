@@ -92,6 +92,7 @@ How it was tested: [reading bills](docs/carbonos-v4/p04/04_OCR_DATASET_AND_EVALU
 | **Compliance** | GRI, IFRS S2, CBAM and rules of Bangladesh, each with version, provision and source | Lists gaps and never says that a company complies. No lawyer has checked it |
 | **Earth Observatory** | Sentinel-2 and Landsat with cloud masks; a hidden pixel stays hidden | Our own land-cover model reached 34 % agreement in a new region and was thrown away. No tonnes, no credits |
 | **Industrial Monitoring** | Counters, balances, peaks, comparison with bills, incidents | 100,000 simulated readings with faults: none lost, none stored twice. Checks run by a timer, for simulated meters only. The rule for unusual use missed its limits twice and is off |
+| **Carbon Projects** | Compares a project with the published conditions of a method, follows every figure to its source, and refuses number ranges that overlap. Units are written down from a registry's document, never made here | 25,000 random cases gave the same answers in a second program; of 40 simultaneous attempts to use the same units, one succeeds. It names no amount of tonnes and no price, and it is no registry |
 | **Supplier network** | A supplier shares single documents with one buyer and can take them back | Tested by the team; no real supplier has used it |
 
 ### From a meter to a decision
@@ -108,10 +109,10 @@ The encrypted way was tested on one computer with invented certificates: expired
 |---|---|
 | Scope 1 and 2 accounting, locked reports, audit trail, bill evidence | Works and is tested. No outside party has reviewed it |
 | Scope 3 | Counts only the categories a user enters |
-| Demonstration workspace, Industrial Monitoring | Work with an invented company and simulated readings |
+| Demonstration workspace, Industrial Monitoring, Carbon Projects | Work with an invented company, simulated readings and simulated units |
 | Forecasts, unusual records, Copilot, decarbonization plans, compliance, suppliers, forest, biochar, rooftop solar and crop tools | Experimental. Nothing they produce reaches the ledger by itself |
 | EU CBAM export, forest credit volumes, registry export | Withdrawn, because the results were wrong or unsupported |
-| Carbon credits, payments to farmers, connected sensors, links to any registry or government body | Do not exist |
+| Issue or sale of carbon credits, payments to farmers, connected sensors, links to any registry or government body | Do not exist |
 
 There is no approved grid emission factor for Bangladesh in the software. An organisation must enter one with its source, and a second person must approve it. The demonstration uses an invented value and says so.
 
@@ -144,14 +145,14 @@ npm run check:claims
 .venv/bin/python -m unittest discover -s tests -p "test_esg*.py"
 ```
 
-Results of phase P09 in CI ([report](docs/carbonos-v4/p09/21_REGRESSION_AND_CI.md)):
+Results of phase P10 in CI ([report](docs/carbonos-v4/p10/16_REGRESSION_AND_CI.md)):
 
 | Check | Result |
 |---|---|
-| Tests of the ESG service, on SQLite and on PostgreSQL 16 | 1,071 run on each, 0 failed |
-| Browser tests on a desktop | 274 passed, 3 skipped. Tablet, phone, Firefox and WebKit run too |
-| Rehearsals of the demonstration without a network | 51 of 51 |
-| Mutation tests: errors planted in the calculation and noticed | 92.78 to 98.98 % in the accounting files |
+| Tests of the ESG service, on SQLite and on PostgreSQL 16 | 1,274 run on each, 0 failed |
+| Browser tests | Desktop 287, tablet 276, phone 275, Firefox and WebKit 308 passed |
+| Rehearsals of the demonstration without a network | Passed in Chromium, Firefox and WebKit |
+| Mutation tests: errors planted in the calculation and noticed | 88.28 to 98.98 % in twelve files |
 
 CI also scans for secrets, audits the dependencies and checks the texts for claims that the software cannot support.
 
@@ -170,6 +171,7 @@ CI also scans for secrets, audits the dependencies and checks the texts for clai
 | [P08](docs/carbonos-v4/p08/00_EXECUTIVE_SUMMARY.md) | Earth Observatory | Conditional pass |
 | [P09](docs/carbonos-v4/p09/22_P09_ACCEPTANCE_REPORT.md) | Industrial Monitoring | Conditional pass for the software; **blocked** for real devices |
 | [P09-R01](docs/carbonos-v4/p09-r01/13_ACCEPTANCE_MATRIX.md) | Repairs to P09 | Seven of eight repairs meet their goals; finding unusual use does **not** |
+| [P10](docs/carbonos-v4/p10/17_ACCEPTANCE_MATRIX.md) | Carbon projects and integrity of units | Conditional pass for the isolated software. Real credits, a registry and real reviewers stay **blocked** |
 
 The project gives these results to itself. "Conditional pass" means that the software works in its tests, while some goals were missed or real data and outside review are still lacking. Each report says which.
 

@@ -4,7 +4,6 @@
 // bring. Right: what it rests on. Below: the plan in detail. Every figure is the service's answer to the inputs on this
 // page; nothing here changes the ledger.
 import { useMemo, useState } from 'react';
-import { CapabilityStatus } from '../../../../components/ui/CapabilityStatus';
 import { Tabs } from '../../../../components/ui/Tabs';
 import { Loading, keepInAddress, useEsgData } from '../ui';
 import { useSearchParams } from 'next/navigation';
@@ -27,7 +26,6 @@ export default function StudioPanel({ me, can }) {
   const context = useEsgData(`${API}/context`);
   return (
     <div className="space-y-5" data-studio>
-      <CapabilityStatus id="decarbonization_plans" withNote />
       <Loading state={context} tall>{context.data && <Studio context={context.data} me={me} can={can} />}</Loading>
       {context.loading && !context.data && <p className="sr-only" role="status">{S('loading')}</p>}
     </div>

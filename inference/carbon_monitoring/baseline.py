@@ -12,7 +12,7 @@ from .osm_intelligence import (
 
 class SyntheticControlEngine:
     """
-    Abadie et al. Synthetic Control Estimator for Activity-Matched Dynamic Baselines (Verra VM0047).
+    Abadie et al. Synthetic Control Estimator for activity-matched comparison. This is not the matching of VM0047 v1.1 (see esg_rag/geo_matching.py) and gives no creditable baseline.
     Constructs a counterfactual baseline from a convex combination of un-intervened donor plots
     within the same ecological stratum.
     """

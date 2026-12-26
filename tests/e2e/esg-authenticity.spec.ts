@@ -2,11 +2,12 @@
 // each old address shows one notice and no figures.
 import { test, expect } from "@playwright/test";
 import { RETIRED_ROUTES } from "../../src/config/retiredRoutes.js";
+import { onPageError } from "./page-errors";
 
 for (const path of Object.keys(RETIRED_ROUTES)) {
   test(`${path} shows a notice and no figures`, async ({ page }) => {
     const errors: string[] = [];
-    page.on("pageerror", (e) => errors.push(String(e)));
+    onPageError(page, (m) => errors.push(m));
     await page.goto(path);
     const notice = page.locator("[data-prototype-notice]");
     await expect(notice.getByRole("heading", { level: 1, name: "This page has been taken down" })).toBeVisible();
